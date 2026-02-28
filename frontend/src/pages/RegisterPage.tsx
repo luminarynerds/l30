@@ -501,8 +501,8 @@ export default function RegisterPage(): React.ReactElement {
                 <span className="text-sm hidden sm:inline">Account</span>
               </div>
               <div className={`w-8 h-0.5 ${registrationStep >= 2 ? 'bg-lsc-orange' : 'bg-lsc-border dark:bg-earth-700'}`} />
-              <div className={`flex items-center gap-2 ${registrationStep === 2 ? 'text-lsc-orange font-medium' : 'text-lsc-dark/40 dark:text-lsc-cream/40'}`}>
-                <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${registrationStep === 2 ? 'bg-lsc-orange text-white' : 'bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/50'}`}>
+              <div className={`flex items-center gap-2 ${registrationStep === 2 ? 'text-lsc-orange font-medium' : 'text-lsc-dark/40 dark:text-lsc-cream/70'}`}>
+                <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${registrationStep === 2 ? 'bg-lsc-orange text-white' : 'bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70'}`}>
                   2
                 </div>
                 <span className="text-sm hidden sm:inline">Preferences</span>
@@ -646,7 +646,7 @@ export default function RegisterPage(): React.ReactElement {
                     </p>
                   </div>
                 ) : (
-                  <p id="email-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
+                  <p id="email-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {t('auth.emailHint')}
                   </p>
                 )}
@@ -714,7 +714,7 @@ export default function RegisterPage(): React.ReactElement {
                     {fieldErrors.password}
                   </p>
                 ) : !formData.password && (
-                  <p id="password-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
+                  <p id="password-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {t('auth.passwordHint')}
                   </p>
                 )}
@@ -850,7 +850,7 @@ export default function RegisterPage(): React.ReactElement {
                           >
                             <div className="font-medium">{suggestion.address}</div>
                             {suggestion.city && (
-                              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
+                              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                                 {suggestion.city}, {suggestion.state} {suggestion.zip_code}
                               </div>
                             )}
@@ -916,7 +916,7 @@ export default function RegisterPage(): React.ReactElement {
                 </button>
               </div>
 
-              <p className="text-center text-sm text-lsc-dark/50 dark:text-lsc-cream/40">
+              <p className="text-center text-sm text-lsc-dark/50 dark:text-lsc-cream/70">
                 You can update these preferences anytime in your account settings.
               </p>
               </>)}
@@ -925,7 +925,7 @@ export default function RegisterPage(): React.ReactElement {
         )}
 
         {/* Footer */}
-        <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
+        <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           {t('auth.byCreatingAccount')}{' '}
           <a href="/privacy" className="hover:underline text-lsc-orange dark:text-lsc-orange-light">{t('auth.privacyPolicy')}</a>
         </p>

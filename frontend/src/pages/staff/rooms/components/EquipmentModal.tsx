@@ -49,7 +49,7 @@ export function EquipmentModal({
               value={formData.name}
               onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
               required
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               placeholder="e.g., Projector, Whiteboard"
             />
           </div>
@@ -63,7 +63,7 @@ export function EquipmentModal({
               value={formData.equipment_code}
               onChange={e => setFormData(prev => ({ ...prev, equipment_code: e.target.value }))}
               required
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               placeholder="e.g., PROJ-001"
             />
           </div>
@@ -76,7 +76,7 @@ export function EquipmentModal({
               type="text"
               value={formData.category}
               onChange={e => setFormData(prev => ({ ...prev, category: e.target.value }))}
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               placeholder="e.g., AV Equipment"
             />
           </div>
@@ -89,7 +89,7 @@ export function EquipmentModal({
               value={formData.description}
               onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))}
               rows={2}
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
 

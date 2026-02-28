@@ -77,19 +77,19 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
             <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Booking Confirmation</h3>
             <div className="space-y-3">
               <div className="flex justify-between py-2 border-b border-earth-100 dark:border-earth-700">
-                <span className="text-earth-600 dark:text-earth-400">Room</span>
+                <span className="text-earth-600 dark:text-earth-300">Room</span>
                 <span className="font-semibold text-earth-900 dark:text-earth-50">{room.name}</span>
               </div>
               <div className="flex justify-between py-2 border-b border-earth-100 dark:border-earth-700">
-                <span className="text-earth-600 dark:text-earth-400">Duration</span>
+                <span className="text-earth-600 dark:text-earth-300">Duration</span>
                 <span className="font-semibold text-earth-900 dark:text-earth-50">{room.walk_in_duration_minutes} minutes</span>
               </div>
               <div className="flex justify-between py-2 border-b border-earth-100 dark:border-earth-700">
-                <span className="text-earth-600 dark:text-earth-400">Check-in</span>
+                <span className="text-earth-600 dark:text-earth-300">Check-in</span>
                 <span className="font-semibold text-earth-900 dark:text-earth-50">Now</span>
               </div>
               <div className="flex justify-between py-2">
-                <span className="text-earth-600 dark:text-earth-400">Check-out</span>
+                <span className="text-earth-600 dark:text-earth-300">Check-out</span>
                 <span className="font-semibold text-earth-900 dark:text-earth-50">{endTime}</span>
               </div>
             </div>
@@ -148,7 +148,7 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
         {/* Back Button */}
         <button
           onClick={onBack}
-          className="flex items-center gap-2 text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-100 font-medium"
+          className="flex items-center gap-2 text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100 font-medium"
         >
           <ArrowLeft className="w-5 h-5" />
           Back to Room List
@@ -179,17 +179,17 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
 
           <div className="space-y-3">
             <div className="flex justify-between py-2 border-b border-earth-100 dark:border-earth-700">
-              <span className="text-earth-600 dark:text-earth-400">Position in Queue</span>
+              <span className="text-earth-600 dark:text-earth-300">Position in Queue</span>
               <span className="font-bold text-blue-600 text-lg">#{queuePosition}</span>
             </div>
             <div className="flex justify-between py-2 border-b border-earth-100 dark:border-earth-700">
-              <span className="text-earth-600 dark:text-earth-400">Estimated Wait</span>
+              <span className="text-earth-600 dark:text-earth-300">Estimated Wait</span>
               <span className="font-semibold text-earth-900 dark:text-earth-50">
                 {estimatedWait ? `~${estimatedWait} minutes` : 'Calculating...'}
               </span>
             </div>
             <div className="flex justify-between py-2">
-              <span className="text-earth-600 dark:text-earth-400">Room</span>
+              <span className="text-earth-600 dark:text-earth-300">Room</span>
               <span className="font-semibold text-earth-900 dark:text-earth-50">{room.name}</span>
             </div>
           </div>
@@ -206,7 +206,7 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
           <div className="mt-6">
             <div className="flex justify-between mb-2">
               <span className="text-sm font-medium text-earth-700 dark:text-earth-200">Estimated Progress</span>
-              <span className="text-sm text-earth-600 dark:text-earth-400">{Math.min(queuePosition || 1, 100)}%</span>
+              <span className="text-sm text-earth-600 dark:text-earth-300">{Math.min(queuePosition || 1, 100)}%</span>
             </div>
             <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-3">
               <div
@@ -222,7 +222,7 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
         {/* Back Button */}
         <button
           onClick={onBack}
-          className="flex items-center gap-2 text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-100 font-medium"
+          className="flex items-center gap-2 text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100 font-medium"
         >
           <ArrowLeft className="w-5 h-5" />
           Back to Room List
@@ -243,13 +243,13 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h3 className="font-bold text-lg text-earth-900 dark:text-earth-50">{room.name}</h3>
-                {room.description && <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{room.description}</p>}
+                {room.description && <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{room.description}</p>}
               </div>
             </div>
 
             <div className="space-y-2 text-sm">
               <div className="flex gap-2">
-                <Clock className="w-4 h-4 text-earth-600 dark:text-earth-400 mt-0.5" />
+                <Clock className="w-4 h-4 text-earth-600 dark:text-earth-300 mt-0.5" />
                 <span>
                   <strong>{room.walk_in_duration_minutes} minutes</strong> - expires at {endTime}
                 </span>

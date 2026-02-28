@@ -75,7 +75,7 @@ export default function EssentialsHomePage() {
         {/* Call to Action for Guests */}
         {!isAuthenticated && (
           <div className="text-center">
-            <p className="text-sm sm:text-base text-earth-600 dark:text-earth-400 mb-3 sm:mb-4">
+            <p className="text-sm sm:text-base text-earth-600 dark:text-earth-300 mb-3 sm:mb-4">
               Don't have a library card?
             </p>
             <button

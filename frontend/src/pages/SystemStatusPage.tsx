@@ -95,7 +95,7 @@ export default function SystemStatusPage() {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">System Status</h1>
-        <p className="text-earth-600 dark:text-earth-400 mt-1">
+        <p className="text-earth-600 dark:text-earth-300 mt-1">
           Transparent, real-time information about our systems.
         </p>
       </div>
@@ -232,17 +232,17 @@ function ActiveIssuesSection({
                   <AlertTriangle className="w-4 h-4 text-amber-500" aria-hidden="true" />
                   <h3 className="font-medium text-earth-900 dark:text-earth-50">{issue.title}</h3>
                 </div>
-                <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                   {issue.patron_message || issue.description}
                 </p>
                 {issue.degraded_features && issue.degraded_features.length > 0 && (
-                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                     Affected: {issue.degraded_features.join(', ')}
                   </p>
                 )}
               </div>
               {issue.estimated_fix_time && (
-                <div className="flex items-center gap-1 text-sm text-earth-600 dark:text-earth-400 flex-shrink-0">
+                <div className="flex items-center gap-1 text-sm text-earth-600 dark:text-earth-300 flex-shrink-0">
                   <Clock className="w-4 h-4" aria-hidden="true" />
                   <span>
                     Est. fix:{' '}
@@ -367,7 +367,7 @@ function StaffNotificationsSection({ token }: { token: string }) {
       <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
         <Bell className="w-5 h-5" aria-hidden="true" /> Staff Alerts
       </h2>
-      <p className="text-sm text-earth-600 dark:text-earth-400 mb-3">
+      <p className="text-sm text-earth-600 dark:text-earth-300 mb-3">
         You're notified first so you can help patrons proactively. Tech issues are never your fault.
       </p>
       <div className="space-y-2">
@@ -379,7 +379,7 @@ function StaffNotificationsSection({ token }: { token: string }) {
             <div className="flex items-start justify-between">
               <div>
                 <p className="font-medium text-earth-900 dark:text-earth-50 text-sm">{n.title}</p>
-                <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{n.message}</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{n.message}</p>
                 {n.patron_talking_points && (
                   <div className="mt-2 bg-blue-50 dark:bg-blue-900/20 rounded px-3 py-2">
                     <p className="text-xs font-medium text-blue-800 dark:text-blue-300">What to tell patrons:</p>
@@ -402,7 +402,7 @@ function StaffNotificationsSection({ token }: { token: string }) {
                 </button>
               )}
             </div>
-            <p className="text-xs text-earth-500 dark:text-earth-400 mt-2">
+            <p className="text-xs text-earth-500 dark:text-earth-300 mt-2">
               {n.created_at && new Date(n.created_at).toLocaleString()}
             </p>
           </div>
@@ -479,7 +479,7 @@ function MetricCard({
 }) {
   return (
     <div className={`border rounded-lg p-3 ${status === 'warning' ? 'bg-amber-50 border-amber-200 dark:border-amber-800' : 'bg-white dark:bg-earth-800'}`}>
-      <div className="flex items-center gap-2 text-earth-600 dark:text-earth-400 text-xs">{icon} {label}</div>
+      <div className="flex items-center gap-2 text-earth-600 dark:text-earth-300 text-xs">{icon} {label}</div>
       <p className={`text-lg font-semibold mt-1 ${status === 'warning' ? 'text-amber-700' : 'text-earth-900 dark:text-earth-50'}`}>
         {value}
       </p>
@@ -544,7 +544,7 @@ function WebSocketHealthSection() {
         />
       </div>
       {Object.keys(data.channel_subscriptions).length > 0 && (
-        <div className="mt-3 text-xs text-earth-600 dark:text-earth-400 flex flex-wrap gap-2">
+        <div className="mt-3 text-xs text-earth-600 dark:text-earth-300 flex flex-wrap gap-2">
           {Object.entries(data.channel_subscriptions).map(([ch, count]) => (
             <span key={ch} className="rounded bg-earth-100 px-2 py-0.5 dark:bg-earth-700 dark:text-earth-300">
               {ch}: {count}
@@ -552,7 +552,7 @@ function WebSocketHealthSection() {
           ))}
         </div>
       )}
-      <p className="text-xs text-earth-500 dark:text-earth-400 mt-2">
+      <p className="text-xs text-earth-500 dark:text-earth-300 mt-2">
         Total messages sent: {data.total_messages_sent.toLocaleString()} |
         Total connections accepted: {data.total_connections_accepted.toLocaleString()}
       </p>
@@ -596,7 +596,7 @@ function OfflineModeSection({
       <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
         <CloudOff className="w-5 h-5" aria-hidden="true" /> Offline Mode
       </h2>
-      <p className="text-sm text-earth-600 dark:text-earth-400 mb-3">
+      <p className="text-sm text-earth-600 dark:text-earth-300 mb-3">
         When the system is down, activate offline mode. Staff continue serving patrons with paper forms.
         All data syncs when connectivity returns.
       </p>
@@ -656,7 +656,7 @@ function PaperBackupsSection({ token }: { token: string }) {
       <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
         <FileText className="w-5 h-5" aria-hidden="true" /> Paper Backup Procedures
       </h2>
-      <p className="text-sm text-earth-600 dark:text-earth-400 mb-3">
+      <p className="text-sm text-earth-600 dark:text-earth-300 mb-3">
         Ready-to-print forms and step-by-step manual procedures.
         Library service never stops, even during a complete outage.
       </p>
@@ -667,11 +667,11 @@ function PaperBackupsSection({ token }: { token: string }) {
             <div key={proc.id} className="border rounded-lg p-4 bg-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-800">
               <div className="flex items-center justify-between">
                 <h3 className="font-medium text-earth-900 dark:text-earth-50 text-sm">{proc.title}</h3>
-                <span className="text-xs text-earth-600 dark:text-earth-400 bg-earth-100 dark:bg-earth-700 px-2 py-0.5 rounded">
+                <span className="text-xs text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700 px-2 py-0.5 rounded">
                   {proc.backup_type.replace(/_/g, ' ')}
                 </span>
               </div>
-              <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">{proc.description}</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{proc.description}</p>
               {proc.trigger_conditions && (
                 <p className="text-xs text-amber-600 mt-1">Use when: {proc.trigger_conditions}</p>
               )}
@@ -687,7 +687,7 @@ function PaperBackupsSection({ token }: { token: string }) {
           ))}
         </div>
       ) : (
-        <p className="text-sm text-earth-600 dark:text-earth-400 italic">
+        <p className="text-sm text-earth-600 dark:text-earth-300 italic">
           No paper backup procedures configured yet. Admin can add them from the settings.
         </p>
       )}
@@ -736,7 +736,7 @@ function ReportIssueSection({ token }: { token: string }) {
 
       {!open ? (
         <button
-          className="px-4 py-2 border border-earth-300 dark:border-earth-600 rounded text-sm text-earth-700 dark:text-earth-200 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
+          className="px-4 py-2 border border-earth-300 dark:border-earth-500 rounded text-sm text-earth-700 dark:text-earth-200 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
           onClick={() => setOpen(true)}
         >
           Report a new issue
@@ -828,7 +828,7 @@ function ReportIssueSection({ token }: { token: string }) {
             </button>
           </div>
 
-          <p className="text-xs text-earth-600 dark:text-earth-400">
+          <p className="text-xs text-earth-600 dark:text-earth-300">
             A patron-friendly message will be automatically generated.
             Staff will receive talking points so they can help patrons without feeling blamed.
           </p>

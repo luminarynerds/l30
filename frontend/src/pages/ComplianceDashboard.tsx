@@ -116,7 +116,7 @@ export default function ComplianceDashboard(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Compliance Dashboard
               </h1>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                 Overview of organizational compliance status
               </p>
             </div>
@@ -144,7 +144,7 @@ export default function ComplianceDashboard(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70">
                     Compliance Score
                   </p>
                   <p className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mt-2">
@@ -161,7 +161,7 @@ export default function ComplianceDashboard(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70">
                     Policies In Compliance
                   </p>
                   <p className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mt-2">
@@ -178,7 +178,7 @@ export default function ComplianceDashboard(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70">
                     At Risk
                   </p>
                   <p className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mt-2">
@@ -195,7 +195,7 @@ export default function ComplianceDashboard(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70">
                     Critical Alerts
                   </p>
                   <p className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mt-2">
@@ -331,7 +331,7 @@ export default function ComplianceDashboard(): React.ReactElement {
             <div className="px-6 py-12 text-center">
               <CheckCircle2 className="w-12 h-12 text-green-600 dark:text-green-400 mx-auto mb-3 opacity-50" />
               <p className="text-lsc-dark dark:text-lsc-cream font-medium">No alerts</p>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60 text-sm mt-1">
+              <p className="text-lsc-dark/60 dark:text-lsc-cream/70 text-sm mt-1">
                 All compliance items are current
               </p>
             </div>
@@ -367,14 +367,14 @@ export default function ComplianceDashboard(): React.ReactElement {
                           >
                             {alert.severity.toUpperCase()}
                           </span>
-                          <span className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase">
+                          <span className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase">
                             {alert.type}
                           </span>
                         </div>
                         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
                           {alert.title}
                         </h3>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                           {alert.description}
                         </p>
                       </div>
@@ -391,7 +391,7 @@ export default function ComplianceDashboard(): React.ReactElement {
                             </span>
                           )}
                         </div>
-                        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                           Due: {new Date(alert.due_date).toLocaleDateString()}
                         </div>
                       </div>

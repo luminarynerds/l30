@@ -76,11 +76,11 @@ export const HoldOnCheckinModal: React.FC<HoldOnCheckinModalProps> = ({
           {/* Patron and Holds Info */}
           <div className="space-y-2 bg-earth-50 dark:bg-earth-900 rounded-lg p-4">
             <div className="flex justify-between items-start">
-              <span className="text-sm text-earth-600 dark:text-earth-400">Patron:</span>
+              <span className="text-sm text-earth-600 dark:text-earth-300">Patron:</span>
               <span className="font-semibold text-earth-900 dark:text-earth-50">{patronName}</span>
             </div>
             <div className="flex justify-between items-start">
-              <span className="text-sm text-earth-600 dark:text-earth-400">Ready holds:</span>
+              <span className="text-sm text-earth-600 dark:text-earth-300">Ready holds:</span>
               <span className="font-bold text-lg text-amber-600">{holdsCount}</span>
             </div>
           </div>
@@ -99,7 +99,7 @@ export const HoldOnCheckinModal: React.FC<HoldOnCheckinModalProps> = ({
               <button
                 onClick={onViewHolds}
                 disabled={isLoading || isAcknowledged}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-earth-900 dark:text-earth-50 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-earth-900 dark:text-earth-50 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 disabled:opacity-50 disabled:cursor-not-allowed transition"
               >
                 View Hold Details
               </button>
@@ -123,7 +123,7 @@ export const HoldOnCheckinModal: React.FC<HoldOnCheckinModalProps> = ({
           </div>
 
           {/* Accessibility note */}
-          <p className="text-xs text-earth-600 dark:text-earth-400 text-center pt-2">
+          <p className="text-xs text-earth-600 dark:text-earth-300 text-center pt-2">
             This modal cannot be closed without acknowledging the holds.
           </p>
         </div>

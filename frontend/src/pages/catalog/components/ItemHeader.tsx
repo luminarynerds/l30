@@ -164,43 +164,43 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
           <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
             {item.isbn && (
               <div>
-                <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">ISBN</dt>
+                <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">ISBN</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream font-mono text-xs">{item.isbn}</dd>
               </div>
             )}
             {item.publisher && (
               <div>
-                <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Publisher</dt>
+                <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Publisher</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.publisher}</dd>
               </div>
             )}
             {item.page_count && (
               <div>
-                <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Pages</dt>
+                <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Pages</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.page_count}</dd>
               </div>
             )}
             {item.publication_year && (
               <div>
-                <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Year</dt>
+                <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Year</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.publication_year}</dd>
               </div>
             )}
             {item.call_number && (
               <div>
-                <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Call Number</dt>
+                <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Call Number</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream font-mono text-xs">{item.call_number}</dd>
               </div>
             )}
             {item.location && (
               <div>
-                <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Location</dt>
+                <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Location</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.location}</dd>
               </div>
             )}
             {item.barcode && (
               <div>
-                <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Barcode</dt>
+                <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Barcode</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream font-mono text-xs">{item.barcode}</dd>
               </div>
             )}

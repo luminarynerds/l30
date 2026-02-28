@@ -241,7 +241,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
         {/* Context Details */}
         {Object.keys(problem.context).length > 0 && (
           <div className="bg-white/50 dark:bg-earth-800/50 rounded p-3 space-y-2">
-            <p className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase tracking-wide">
+            <p className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase tracking-wide">
               Details
             </p>
             <div className="space-y-1 text-sm text-earth-700 dark:text-earth-200">
@@ -294,7 +294,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
         {/* Suggested Solutions */}
         {problem.solutions.length > 0 && (
           <div className="bg-white/50 dark:bg-earth-800/50 rounded p-3">
-            <p className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase tracking-wide mb-2">
+            <p className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase tracking-wide mb-2">
               Suggested Solutions
             </p>
             <ul className="space-y-1">
@@ -330,7 +330,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                             e.target.value ? parseFloat(e.target.value) : null
                           )
                         }
-                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-600 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-white"
+                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-white"
                       />
                     </div>
                   )}
@@ -344,7 +344,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                         placeholder="e.g., Library error, Hardship"
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-600 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-white"
+                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-white"
                       />
                     </div>
                   )}
@@ -358,7 +358,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                         placeholder="e.g., Staff discretion, Exception approved"
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-600 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-white"
+                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-white"
                       />
                     </div>
                   )}
@@ -372,7 +372,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                         placeholder="e.g., ID verified, Renewal processed"
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-600 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-white"
+                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-white"
                       />
                     </div>
                   )}

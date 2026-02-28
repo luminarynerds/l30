@@ -91,7 +91,7 @@ export default function StaffKnowledgeBase() {
                 <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">
                   Staff Knowledge Base
                 </h1>
-                <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
+                <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">
                   Policies, procedures, how-tos, and answers all in one place
                 </p>
               </div>

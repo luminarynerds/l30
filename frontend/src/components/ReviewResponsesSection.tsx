@@ -162,7 +162,7 @@ function ResponseItem({
   }
 
   return (
-    <div className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-4 border border-lsc-border dark:border-earth-600">
+    <div className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
       {/* Author Badge */}
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-2 flex-1">

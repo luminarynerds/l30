@@ -112,7 +112,7 @@ export default function SiteSearchPage(): React.ReactElement {
                     {item.snippet && (
                       <p className="mt-1 text-sm text-lsc-brown/75 dark:text-lsc-cream/75 line-clamp-2">{item.snippet}</p>
                     )}
-                    <p className="mt-2 text-xs text-lsc-brown/60 dark:text-lsc-cream/60">{item.url}</p>
+                    <p className="mt-2 text-xs text-lsc-brown/60 dark:text-lsc-cream/70">{item.url}</p>
                   </div>
                 </div>
               </Link>

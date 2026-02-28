@@ -28,7 +28,7 @@ const WORK_TYPE_COLORS: Record<FocusWorkType, string> = {
  */
 const CompactIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) => {
   if (!status.in_focus_time) {
-    return <span className="text-xs text-earth-600 dark:text-earth-400">Available</span>
+    return <span className="text-xs text-earth-600 dark:text-earth-300">Available</span>
   }
 
   const endTime = status.block?.end_time ? new Date(status.block.end_time) : null
@@ -38,7 +38,7 @@ const CompactIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) => 
     <div className="flex items-center gap-1">
       <div className="w-2 h-2 bg-red-600 rounded-full animate-pulse" />
       <span className="text-xs font-semibold text-red-600">In Focus Time</span>
-      <span className="text-xs text-earth-600 dark:text-earth-400">({minutesLeft}m)</span>
+      <span className="text-xs text-earth-600 dark:text-earth-300">({minutesLeft}m)</span>
     </div>
   )
 }
@@ -163,7 +163,7 @@ export const FocusTimeStatusIndicator: React.FC<FocusTimeStatusIndicatorProps> =
     if (variant === 'status-light') {
       return <div className="w-6 h-6 bg-earth-300 dark:bg-earth-600 rounded-full" />
     }
-    return <span className="text-xs text-earth-500 dark:text-earth-400">Loading...</span>
+    return <span className="text-xs text-earth-500 dark:text-earth-300">Loading...</span>
   }
 
   switch (variant) {

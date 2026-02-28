@@ -91,7 +91,7 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
 
         {description && <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">{description}</p>}
 
-        <div className="flex items-center gap-6 text-sm text-earth-600 dark:text-earth-400">
+        <div className="flex items-center gap-6 text-sm text-earth-600 dark:text-earth-300">
           {estimated_hours !== null && (
             <div className="flex items-center gap-2">
               <Clock className="w-5 h-5" />
@@ -127,7 +127,7 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
         <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6">Courses in this Path</h2>
         <div className="space-y-4">
           {courses.length === 0 ? (
-            <p className="text-earth-600 dark:text-earth-400 text-center py-8">No courses in this path yet.</p>
+            <p className="text-earth-600 dark:text-earth-300 text-center py-8">No courses in this path yet.</p>
           ) : (
             courses.map((course) => (
               <CourseInPathCard key={course.id} {...course} />

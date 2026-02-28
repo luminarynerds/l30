@@ -103,7 +103,7 @@ export default function MeetingRecordingPlayer({ recordingUrl }: MeetingRecordin
 
       {sourceType === "external" && (
         <div className="flex flex-col items-center justify-center py-8 gap-4 bg-lsc-cream dark:bg-earth-700 rounded-lg">
-          <Video className="h-12 w-12 text-lsc-dark/40 dark:text-lsc-cream/40" />
+          <Video className="h-12 w-12 text-lsc-dark/40 dark:text-lsc-cream/70" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm text-center">
             This recording is hosted on an external platform.
           </p>

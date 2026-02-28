@@ -197,7 +197,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
       case "denied":
         return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
       default:
-        return "text-earth-600 dark:text-earth-400 bg-earth-100 dark:bg-earth-700"
+        return "text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700"
     }
   }
 
@@ -370,7 +370,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                           {request.description}
                         </p>
-                        <div className="flex flex-wrap items-center gap-4 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                        <div className="flex flex-wrap items-center gap-4 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                           <span className="flex items-center gap-1">
                             <User className="w-3 h-3" />
                             {request.requester_name}

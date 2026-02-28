@@ -136,9 +136,9 @@ function ReviewQueueCard({ item, onExpand, isExpanded }: {
             {formatDate(item.submitted_at)}
           </span>
           {isExpanded ? (
-            <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+            <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+            <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
           )}
         </div>
       </button>
@@ -300,7 +300,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                 'p-3 rounded-lg border flex items-center justify-center gap-2 transition-colors',
                 decision === 'approve'
                   ? 'bg-green-100 border-green-500 text-green-700 dark:bg-green-900/30 dark:border-green-500 dark:text-green-300'
-                  : 'border-lsc-border dark:border-earth-600 hover:border-green-300 text-lsc-dark dark:text-lsc-cream'
+                  : 'border-lsc-border dark:border-earth-500 hover:border-green-300 text-lsc-dark dark:text-lsc-cream'
               )}
             >
               <CheckCircle className="w-4 h-4" />
@@ -312,7 +312,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                 'p-3 rounded-lg border flex items-center justify-center gap-2 transition-colors',
                 decision === 'reject'
                   ? 'bg-red-100 border-red-500 text-red-700 dark:bg-red-900/30 dark:border-red-500 dark:text-red-300'
-                  : 'border-lsc-border dark:border-earth-600 hover:border-red-300 text-lsc-dark dark:text-lsc-cream'
+                  : 'border-lsc-border dark:border-earth-500 hover:border-red-300 text-lsc-dark dark:text-lsc-cream'
               )}
             >
               <XCircle className="w-4 h-4" />
@@ -324,7 +324,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                 'p-3 rounded-lg border flex items-center justify-center gap-2 transition-colors',
                 decision === 'needs_revision'
                   ? 'bg-amber-100 border-amber-500 text-amber-700 dark:bg-amber-900/30 dark:border-amber-500 dark:text-amber-300'
-                  : 'border-lsc-border dark:border-earth-600 hover:border-amber-300 text-lsc-dark dark:text-lsc-cream'
+                  : 'border-lsc-border dark:border-earth-500 hover:border-amber-300 text-lsc-dark dark:text-lsc-cream'
               )}
             >
               <RotateCcw className="w-4 h-4" />
@@ -336,7 +336,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                 'p-3 rounded-lg border flex items-center justify-center gap-2 transition-colors',
                 decision === 'escalate'
                   ? 'bg-purple-100 border-purple-500 text-purple-700 dark:bg-purple-900/30 dark:border-purple-500 dark:text-purple-300'
-                  : 'border-lsc-border dark:border-earth-600 hover:border-purple-300 text-lsc-dark dark:text-lsc-cream'
+                  : 'border-lsc-border dark:border-earth-500 hover:border-purple-300 text-lsc-dark dark:text-lsc-cream'
               )}
             >
               <AlertTriangle className="w-4 h-4" />
@@ -358,7 +358,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                   ? 'Tell the author what needs to be fixed...'
                   : 'Internal notes (optional)...'
               }
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
             />
           </div>
 
@@ -373,7 +373,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                 onChange={(e) => setRejectionReason(e.target.value)}
                 rows={2}
                 placeholder="Tell the author why their book was rejected..."
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
           )}
@@ -382,7 +382,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
           <div className="flex gap-3 pt-2">
             <button
               onClick={onClose}
-              className="px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700"
+              className="px-4 py-2 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700"
             >
               Cancel
             </button>
@@ -458,9 +458,9 @@ function AuthorVerificationCard({ author, onVerify }: {
             {formatDate(author.created_at)}
           </span>
           {expanded ? (
-            <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+            <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+            <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
           )}
         </div>
       </button>
@@ -511,7 +511,7 @@ function AuthorVerificationCard({ author, onVerify }: {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Any notes about this author..."
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
 
@@ -659,7 +659,7 @@ function MARCEditModal({ ebookId, onClose }: {
                   onChange={(e) => setNewSubject(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addSubject())}
                   placeholder="Add LCSH subject..."
-                  className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
                 <button
                   onClick={addSubject}
@@ -684,7 +684,7 @@ function MARCEditModal({ ebookId, onClose }: {
                   value={lcCallNumber}
                   onChange={(e) => setLcCallNumber(e.target.value)}
                   placeholder="e.g., PS3557.R489"
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-mono"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-mono"
                 />
               </div>
               <div>
@@ -696,7 +696,7 @@ function MARCEditModal({ ebookId, onClose }: {
                   value={deweyNumber}
                   onChange={(e) => setDeweyNumber(e.target.value)}
                   placeholder="e.g., 813.54"
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-mono"
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-mono"
                 />
               </div>
             </div>
@@ -721,7 +721,7 @@ function MARCEditModal({ ebookId, onClose }: {
                 <select
                   value={exportFormat}
                   onChange={(e) => setExportFormat(e.target.value as 'marc21' | 'marcxml' | 'dublin_core')}
-                  className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 >
                   <option value="marc21">MARC21 Binary (.mrc)</option>
                   <option value="marcxml">MARCXML (.xml)</option>
@@ -729,7 +729,7 @@ function MARCEditModal({ ebookId, onClose }: {
                 </select>
                 <button
                   onClick={handleExport}
-                  className="px-4 py-2 border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 flex items-center gap-2"
+                  className="px-4 py-2 border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 flex items-center gap-2"
                 >
                   <FileDown className="w-4 h-4" />
                   Download
@@ -747,7 +747,7 @@ function MARCEditModal({ ebookId, onClose }: {
         <div className="flex justify-end gap-3 p-4 border-t border-lsc-border dark:border-earth-700">
           <button
             onClick={onClose}
-            className="px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700"
+            className="px-4 py-2 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700"
           >
             Cancel
           </button>

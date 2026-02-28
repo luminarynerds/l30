@@ -343,7 +343,7 @@ export default function HomePage(): React.ReactElement {
               <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1 max-w-2xl">
                 {t('home.nonBookLending.description')}
               </p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
                 {t('home.nonBookLending.categories.cakePans')} · {t('home.nonBookLending.categories.tools')} · {t('home.nonBookLending.categories.games')} · {t('home.nonBookLending.categories.instruments')}
               </p>
             </div>
@@ -461,7 +461,7 @@ export default function HomePage(): React.ReactElement {
             </Link>
             <Link
               to="/board/meetings"
-              className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 font-medium hover:text-lsc-orange dark:hover:text-lsc-orange-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded motion-safe:transition-colors"
+              className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 font-medium hover:text-lsc-orange dark:hover:text-lsc-orange-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded motion-safe:transition-colors"
             >
               {t('home.about.boardMeetings')} →
             </Link>

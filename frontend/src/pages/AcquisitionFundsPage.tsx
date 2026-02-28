@@ -119,7 +119,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
     const colors: Record<string, string> = {
       active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
       inactive: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-      closed: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400',
+      closed: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
     }
     return colors[status] || colors.active
   }
@@ -153,12 +153,12 @@ export default function AcquisitionFundsPage(): React.ReactElement {
               <DollarSign className="w-8 h-8 text-lsc-orange" />
               Acquisition Funds
             </h1>
-            <p className="text-earth-600 dark:text-earth-400 mt-1">Manage budget allocations and track spending</p>
+            <p className="text-earth-600 dark:text-earth-300 mt-1">Manage budget allocations and track spending</p>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowRolloverModal(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
             >
               <RefreshCw className="w-4 h-4" />
               Rollover
@@ -180,7 +180,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
             aria-label="Filter by fiscal year"
             value={fiscalYear}
             onChange={(e) => setFiscalYear(parseInt(e.target.value))}
-            className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+            className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
           >
             {[currentYear - 2, currentYear - 1, currentYear, currentYear + 1].map((year) => (
               <option key={year} value={year}>FY {year}</option>
@@ -191,7 +191,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
             aria-label="Filter by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+            className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
           >
             <option value="">All Statuses</option>
             <option value="active">Active</option>
@@ -205,7 +205,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-earth-600 dark:text-earth-400">Total Budget</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Total Budget</p>
                 <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">${totals.initial.toLocaleString()}</p>
               </div>
               <div className="p-3 rounded-full bg-blue-100 dark:bg-blue-900/30">
@@ -216,7 +216,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-earth-600 dark:text-earth-400">Available</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Available</p>
                 <p className="text-2xl font-bold text-green-600 dark:text-green-400">${totals.current.toLocaleString()}</p>
               </div>
               <div className="p-3 rounded-full bg-green-100 dark:bg-green-900/30">
@@ -227,7 +227,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-earth-600 dark:text-earth-400">Encumbered</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Encumbered</p>
                 <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">${totals.encumbered.toLocaleString()}</p>
               </div>
               <div className="p-3 rounded-full bg-orange-100 dark:bg-orange-900/30">
@@ -238,7 +238,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-earth-600 dark:text-earth-400">Spent</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Spent</p>
                 <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">${totals.spent.toLocaleString()}</p>
               </div>
               <div className="p-3 rounded-full bg-purple-100 dark:bg-purple-900/30">
@@ -259,15 +259,15 @@ export default function AcquisitionFundsPage(): React.ReactElement {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50">
-                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Fund</th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Code</th>
-                    <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Initial</th>
-                    <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Available</th>
-                    <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Encumbered</th>
-                    <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Spent</th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Utilization</th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Status</th>
-                    <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Actions</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Fund</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Code</th>
+                    <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Initial</th>
+                    <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Available</th>
+                    <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Encumbered</th>
+                    <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Spent</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Utilization</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Status</th>
+                    <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -281,11 +281,11 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                           <div>
                             <p className="font-medium text-earth-900 dark:text-earth-100">{fund.name}</p>
                             {fund.description && (
-                              <p className="text-xs text-earth-600 dark:text-earth-400">{fund.description}</p>
+                              <p className="text-xs text-earth-600 dark:text-earth-300">{fund.description}</p>
                             )}
                           </div>
                         </td>
-                        <td className="py-3 px-4 font-mono text-sm text-earth-600 dark:text-earth-400">{fund.code}</td>
+                        <td className="py-3 px-4 font-mono text-sm text-earth-600 dark:text-earth-300">{fund.code}</td>
                         <td className="py-3 px-4 text-right text-earth-900 dark:text-earth-100">${fund.allocated_amount.toLocaleString()}</td>
                         <td className="py-3 px-4 text-right text-green-600 dark:text-green-400">${fund.available_amount.toLocaleString()}</td>
                         <td className="py-3 px-4 text-right text-orange-600 dark:text-orange-400">${fund.encumbered_amount.toLocaleString()}</td>
@@ -298,7 +298,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                                 style={{ width: `${Math.min(100, utilization)}%` }}
                               />
                             </div>
-                            <span className="text-xs text-earth-600 dark:text-earth-400">{utilization.toFixed(0)}%</span>
+                            <span className="text-xs text-earth-600 dark:text-earth-300">{utilization.toFixed(0)}%</span>
                           </div>
                         </td>
                         <td className="py-3 px-4">
@@ -309,7 +309,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                         <td className="py-3 px-4 text-right">
                           <button
                             onClick={() => openEditModal(fund)}
-                            className="p-1 text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200"
+                            className="p-1 text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-200"
                           >
                             <Edit className="w-4 h-4" />
                           </button>
@@ -322,7 +322,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
             </div>
 
             {fundsData?.items.length === 0 && (
-              <div className="p-8 text-center text-earth-600 dark:text-earth-400">
+              <div className="p-8 text-center text-earth-600 dark:text-earth-300">
                 No funds found for FY {fiscalYear}.
               </div>
             )}
@@ -349,7 +349,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     required
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
                 {!editingFund && (
@@ -362,7 +362,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                         onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
                         required
                         placeholder="e.g., ADULT-FIC"
-                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                       />
                     </div>
                     <div>
@@ -371,7 +371,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                         id="fund-form-fiscal-year"
                         value={formData.fiscal_year}
                         onChange={(e) => setFormData({ ...formData, fiscal_year: parseInt(e.target.value) })}
-                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                       >
                         {[currentYear - 1, currentYear, currentYear + 1].map((year) => (
                           <option key={year} value={year}>FY {year}</option>
@@ -381,7 +381,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                     <div>
                       <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Initial Amount *</label>
                       <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-earth-600 dark:text-earth-400">$</span>
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-earth-600 dark:text-earth-300">$</span>
                         <input
                           type="number"
                           value={formData.allocated_amount}
@@ -389,7 +389,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                           required
                           min="0"
                           step="0.01"
-                          className="w-full pl-7 pr-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                          className="w-full pl-7 pr-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                         />
                       </div>
                     </div>
@@ -401,7 +401,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     rows={2}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
               </form>
@@ -409,7 +409,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                 <button
                   type="button"
                   onClick={() => { setShowModal(false); setEditingFund(null) }}
-                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
                 >
                   Cancel
                 </button>
@@ -435,7 +435,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                 <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Rollover Funds</h3>
               </div>
               <div className="p-4 space-y-4">
-                <p className="text-earth-600 dark:text-earth-400">
+                <p className="text-earth-600 dark:text-earth-300">
                   Create new funds for the next fiscal year based on current FY {fiscalYear} funds.
                 </p>
                 <div>
@@ -444,7 +444,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                     id="rollover-target-year"
                     value={rolloverTarget}
                     onChange={(e) => setRolloverTarget(parseInt(e.target.value))}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   >
                     <option value={currentYear + 1}>FY {currentYear + 1}</option>
                     <option value={currentYear + 2}>FY {currentYear + 2}</option>
@@ -460,7 +460,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
               <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
                 <button
                   onClick={() => setShowRolloverModal(false)}
-                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
                 >
                   Cancel
                 </button>

@@ -77,7 +77,7 @@ export const BookDropExceptionsPanel: React.FC<BookDropExceptionsPanelProps> = (
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {getExceptionTypeLabel(exception.exception_type)}
                     </p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                       {exception.message} | {formatDate(exception.created_at)}
                     </p>
                   </div>

@@ -199,7 +199,7 @@ export default function CardApplicationPage(): React.ReactElement {
           className={`px-6 py-3 font-medium text-sm transition-colors ${
             activeTab === 'apply'
               ? 'border-b-2 border-lsc-orange text-lsc-orange'
-              : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              : 'text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           }`}
         >
           Apply for a Card
@@ -209,7 +209,7 @@ export default function CardApplicationPage(): React.ReactElement {
           className={`px-6 py-3 font-medium text-sm transition-colors ${
             activeTab === 'check'
               ? 'border-b-2 border-lsc-orange text-lsc-orange'
-              : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              : 'text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           }`}
         >
           Check Application Status
@@ -230,7 +230,7 @@ export default function CardApplicationPage(): React.ReactElement {
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
                 Thank you, {submittedApplication.first_name}! Your library card application has been received. We will review it and notify you at <strong>{submittedApplication.email}</strong> within 1-2 business days.
               </p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-6">
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-6">
                 Application ID: #{submittedApplication.id}
               </p>
               <button
@@ -436,7 +436,7 @@ export default function CardApplicationPage(): React.ReactElement {
                     <IdCard className="w-5 h-5" />
                     ID Verification (Optional)
                   </h3>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
                     Providing ID information can speed up your application review.
                   </p>
                   <div className="grid md:grid-cols-2 gap-4">
@@ -563,11 +563,11 @@ export default function CardApplicationPage(): React.ReactElement {
               </div>
               <dl className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Applicant</dt>
+                  <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Applicant</dt>
                   <dd className="text-lsc-dark dark:text-lsc-cream font-medium">{checkedApplication.full_name}</dd>
                 </div>
                 <div>
-                  <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Submitted</dt>
+                  <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Submitted</dt>
                   <dd className="text-lsc-dark dark:text-lsc-cream font-medium">
                     {new Date(checkedApplication.submitted_at).toLocaleDateString()}
                   </dd>
@@ -575,14 +575,14 @@ export default function CardApplicationPage(): React.ReactElement {
                 {checkedApplication.reviewed_at && (
                   <>
                     <div>
-                      <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Reviewed</dt>
+                      <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Reviewed</dt>
                       <dd className="text-lsc-dark dark:text-lsc-cream font-medium">
                         {new Date(checkedApplication.reviewed_at).toLocaleDateString()}
                       </dd>
                     </div>
                     {checkedApplication.reviewed_by_name && (
                       <div>
-                        <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Reviewed By</dt>
+                        <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Reviewed By</dt>
                         <dd className="text-lsc-dark dark:text-lsc-cream font-medium">{checkedApplication.reviewed_by_name}</dd>
                       </div>
                     )}
@@ -613,7 +613,7 @@ export default function CardApplicationPage(): React.ReactElement {
 
       {/* Already have an account? */}
       <section className="text-center py-4">
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/60">
+        <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
           Already have an account?{' '}
           <Link to="/login" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline decoration-lsc-orange/30 hover:decoration-lsc-orange transition-colors">
             Sign in here

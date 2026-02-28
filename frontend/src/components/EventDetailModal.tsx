@@ -320,7 +320,7 @@ function StarRating({ rating, reviewCount }: { rating: number | null; reviewCoun
             className={`w-4 h-4 ${
               star <= Math.round(rating)
                 ? 'text-amber-400 fill-amber-400'
-                : 'text-earth-300 dark:text-earth-400'
+                : 'text-earth-300 dark:text-earth-300'
             }`}
             aria-hidden="true"
           />
@@ -419,7 +419,7 @@ function RelatedEventsSection({
             </div>
 
             {/* Arrow indicator */}
-            <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors" aria-hidden="true" />
+            <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors" aria-hidden="true" />
           </div>
         ))}
       </div>
@@ -737,7 +737,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                           ? 'text-red-600 dark:text-red-400 font-semibold'
                           : 'text-orange-600 dark:text-orange-400 font-medium'
                         : capacityInfo.level === 'full'
-                        ? 'text-earth-600 dark:text-earth-400 font-medium'
+                        ? 'text-earth-600 dark:text-earth-300 font-medium'
                         : 'text-lsc-dark/70 dark:text-lsc-cream/80'
                     }`}>
                       {spotsInfo}

@@ -28,13 +28,13 @@ export const BookDropList: React.FC<BookDropListProps> = ({
       case "active":
         return "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
       case "inactive":
-        return "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400"
+        return "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
       case "maintenance":
         return "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400"
       case "completed":
         return "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
       default:
-        return "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400"
+        return "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
     }
   }
 
@@ -100,7 +100,7 @@ export const BookDropList: React.FC<BookDropListProps> = ({
                           ? "text-green-600 dark:text-green-400"
                           : drop.status === "maintenance"
                           ? "text-amber-600 dark:text-amber-400"
-                          : "text-earth-600 dark:text-earth-400"
+                          : "text-earth-600 dark:text-earth-300"
                       }`}
                     />
                   </div>
@@ -117,7 +117,7 @@ export const BookDropList: React.FC<BookDropListProps> = ({
                       Code: {drop.code} | {drop.branch_location}
                       {drop.physical_location && ` - ${drop.physical_location}`}
                     </p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                       Backdating: {getBackdateModeLabel(drop.backdate_mode)}
                       {drop.exempt_overnight_fines && " | Exempt overnight fines"}
                     </p>

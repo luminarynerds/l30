@@ -41,7 +41,7 @@ export default function QueueDisplay() {
       </div>
 
       {isLoading ? (
-        <div className="p-6 text-center text-earth-600 dark:text-earth-400">
+        <div className="p-6 text-center text-earth-600 dark:text-earth-300">
           <div className="animate-pulse">Loading queue information...</div>
         </div>
       ) : (
@@ -58,7 +58,7 @@ export default function QueueDisplay() {
 
               {room.first_in_queue_wait_minutes !== null &&
                 room.first_in_queue_wait_minutes !== undefined && (
-                  <div className="text-sm text-earth-600 dark:text-earth-400">
+                  <div className="text-sm text-earth-600 dark:text-earth-300">
                     Estimated wait: <strong>~{Math.max(0, room.first_in_queue_wait_minutes)} minutes</strong>
                   </div>
                 )}
@@ -78,7 +78,7 @@ export default function QueueDisplay() {
                   </div>
                 ))}
                 {room.queue_length > 5 && (
-                  <span className="text-xs text-earth-600 dark:text-earth-400">+{room.queue_length - 5} more</span>
+                  <span className="text-xs text-earth-600 dark:text-earth-300">+{room.queue_length - 5} more</span>
                 )}
               </div>
             </div>

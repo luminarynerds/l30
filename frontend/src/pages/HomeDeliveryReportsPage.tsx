@@ -69,7 +69,7 @@ function StatCard({
       </div>
       <p className={`text-2xl font-bold ${color}`}>{value}</p>
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{label}</p>
-      {sub && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-0.5">{sub}</p>}
+      {sub && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-0.5">{sub}</p>}
     </div>
   );
 }
@@ -81,7 +81,7 @@ function ProgressBar({ value, max, color = 'bg-lsc-orange' }: { value: number; m
       <div className="flex-1 bg-lsc-border dark:bg-earth-700 rounded-full h-2">
         <div className={`${color} h-2 rounded-full transition-all`} style={{ width: `${pct}%` }} />
       </div>
-      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 w-8 text-right">{pct}%</span>
+      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 w-8 text-right">{pct}%</span>
     </div>
   );
 }
@@ -98,7 +98,7 @@ function RatingBar({ rating, count, total }: { rating: number; count: number; to
       <div className="flex-1 bg-lsc-border dark:bg-earth-700 rounded-full h-1.5">
         <div className="bg-yellow-500 h-1.5 rounded-full" style={{ width: `${pct}%` }} />
       </div>
-      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 w-10 text-right">{count}</span>
+      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 w-10 text-right">{count}</span>
     </div>
   );
 }
@@ -300,7 +300,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                   onChange={(e) => setAnalyticsStart(e.target.value)}
                   className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
-                <span className="text-lsc-dark/50 dark:text-lsc-cream/50">to</span>
+                <span className="text-lsc-dark/50 dark:text-lsc-cream/70">to</span>
                 <input
                   type="date"
                   value={analyticsEnd}
@@ -414,7 +414,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                       </div>
                       {Object.keys(serviceAnalytics.volunteer_analytics.hours_by_activity_type).length > 0 && (
                         <div>
-                          <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">Hours by Activity</p>
+                          <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-2">Hours by Activity</p>
                           {Object.entries(serviceAnalytics.volunteer_analytics.hours_by_activity_type).map(([type, hours]) => (
                             <div key={type} className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                               <span className="capitalize">{type.replace(/_/g, ' ')}</span>
@@ -499,14 +499,14 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                         type="date"
                         value={analyticsStart}
                         onChange={(e) => setAnalyticsStart(e.target.value)}
-                        className="px-2 py-1 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs text-lsc-dark dark:text-lsc-cream"
+                        className="px-2 py-1 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded text-xs text-lsc-dark dark:text-lsc-cream"
                       />
-                      <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">to</span>
+                      <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">to</span>
                       <input
                         type="date"
                         value={analyticsEnd}
                         onChange={(e) => setAnalyticsEnd(e.target.value)}
-                        className="px-2 py-1 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs text-lsc-dark dark:text-lsc-cream"
+                        className="px-2 py-1 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded text-xs text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
                   </div>
@@ -545,7 +545,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                                 style={{ width: `${deliveryAnalytics.total_deliveries > 0 ? (count / deliveryAnalytics.total_deliveries) * 100 : 0}%` }}
                               />
                             </div>
-                            <span className="w-8 text-right text-lsc-dark/60 dark:text-lsc-cream/60">{count}</span>
+                            <span className="w-8 text-right text-lsc-dark/60 dark:text-lsc-cream/70">{count}</span>
                           </div>
                         ))}
                       </div>
@@ -642,7 +642,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                           <tr key={patron.patron_id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30">
                             <td className="px-4 py-3">
                               <p className="font-medium text-lsc-dark dark:text-lsc-cream">{patron.patron_name}</p>
-                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{patron.patron_library_card}</p>
+                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{patron.patron_library_card}</p>
                             </td>
                             <td className="px-4 py-3">
                               <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${
@@ -661,7 +661,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                             </td>
                             <td className="px-4 py-3 text-lsc-dark/80 dark:text-lsc-cream/80">
                               {patron.total_items_delivered}
-                              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-1">
+                              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 ml-1">
                                 ({patron.average_items_per_delivery?.toFixed(1)} avg)
                               </span>
                             </td>
@@ -706,7 +706,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                           </span>
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">{v.name}</p>
-                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 capitalize">{v.recognition_level}</p>
+                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 capitalize">{v.recognition_level}</p>
                           </div>
                           <span className="text-sm font-bold text-lsc-orange">{v.hours}h</span>
                         </div>
@@ -728,7 +728,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                           </span>
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">{v.name}</p>
-                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 capitalize">{v.recognition_level}</p>
+                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 capitalize">{v.recognition_level}</p>
                           </div>
                           <span className="text-sm font-bold text-lsc-orange">{v.deliveries}</span>
                         </div>
@@ -759,7 +759,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                             <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
                             <span className="font-medium text-lsc-dark dark:text-lsc-cream">{milestone.volunteer_name}</span>
                             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{milestone.milestone}</span>
-                            <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">({milestone.total_hours}h)</span>
+                            <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">({milestone.total_hours}h)</span>
                           </div>
                         ))}
                       </div>
@@ -799,7 +799,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                               <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${
                                 v.volunteer_status === 'active'
                                   ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
-                                  : 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-400'
+                                  : 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300'
                               }`}>
                                 {v.volunteer_status}
                               </span>
@@ -853,7 +853,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                           {metric.value?.toFixed(1) ?? 'N/A'}
                         </p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{metric.label}</p>
-                        {metric.value && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">/ 5.0</p>}
+                        {metric.value && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">/ 5.0</p>}
                       </div>
                     ))}
                   </div>
@@ -909,7 +909,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                                   </span>
                                 </>
                               ) : (
-                                <span className="text-lsc-dark/50 dark:text-lsc-cream/50">No data</span>
+                                <span className="text-lsc-dark/50 dark:text-lsc-cream/70">No data</span>
                               )}
                             </div>
                           ))}
@@ -961,7 +961,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                     <select
                       value={exportType}
                       onChange={(e) => setExportType(e.target.value as typeof exportType)}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                     >
                       <option value="deliveries">Deliveries</option>
                       <option value="patrons">Patron Records</option>
@@ -996,7 +996,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                         type="date"
                         value={exportStart}
                         onChange={(e) => setExportStart(e.target.value)}
-                        className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                        className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                       />
                     </div>
                     <div>
@@ -1005,7 +1005,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                         type="date"
                         value={exportEnd}
                         onChange={(e) => setExportEnd(e.target.value)}
-                        className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                        className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                       />
                     </div>
                   </div>

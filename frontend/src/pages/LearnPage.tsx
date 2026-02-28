@@ -555,7 +555,7 @@ export default function LearnPage() {
                           {path.is_enrolled && path.progress !== undefined && ` • ${path.progress}% complete`}
                         </p>
                       </div>
-                      <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                      <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
                     </Link>
                   ))}
                 </div>
@@ -646,7 +646,7 @@ export default function LearnPage() {
             {/* Search No Results */}
             {searchTerm && filteredEnrolled.length === 0 && enrolledCourses.length > 0 && (
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">
-                <Search aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/40 dark:text-lsc-cream/40 mb-3" />
+                <Search aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/40 dark:text-lsc-cream/70 mb-3" />
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No courses match "{searchTerm}"</p>
                 <button onClick={() => setSearchTerm('')} className="text-sm text-lsc-orange hover:underline mt-2">
                   Clear search

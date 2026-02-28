@@ -453,7 +453,7 @@ function LogReadingView({
           onChange={(e) => setMinutes(Math.min(120, Math.max(5, parseInt(e.target.value) || 5)))}
           className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
         />
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
           You have {status?.minutes_remaining} minutes remaining. Logging {minutes} minutes.
         </p>
       </div>
@@ -474,7 +474,7 @@ function LogReadingView({
           rows={3}
           className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
         />
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-right">
+        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-right">
           {note.length}/200 characters
         </p>
       </div>

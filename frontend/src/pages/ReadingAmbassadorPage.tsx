@@ -117,7 +117,7 @@ export default function ReadingAmbassadorPage() {
           <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
             Reading Ambassadors
           </h1>
-          <p className="text-earth-600 dark:text-earth-400">
+          <p className="text-earth-600 dark:text-earth-300">
             Certified teachers leading reading initiatives in schools
           </p>
         </div>
@@ -125,7 +125,7 @@ export default function ReadingAmbassadorPage() {
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
-            <h3 className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-2">
+            <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
               Total Ambassadors
             </h3>
             <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">
@@ -133,7 +133,7 @@ export default function ReadingAmbassadorPage() {
             </p>
           </div>
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
-            <h3 className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-2">
+            <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
               Active
             </h3>
             <p className="text-3xl font-bold text-green-600">
@@ -141,7 +141,7 @@ export default function ReadingAmbassadorPage() {
             </p>
           </div>
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
-            <h3 className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-2">
+            <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
               Pending
             </h3>
             <p className="text-3xl font-bold text-yellow-600">
@@ -149,7 +149,7 @@ export default function ReadingAmbassadorPage() {
             </p>
           </div>
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
-            <h3 className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-2">
+            <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
               Expired
             </h3>
             <p className="text-3xl font-bold text-red-600">
@@ -168,7 +168,7 @@ export default function ReadingAmbassadorPage() {
               <select
                 value={selectedSchoolId}
                 onChange={(e) => setSelectedSchoolId(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- Choose a school --</option>
                 {schools.map((school) => (
@@ -185,7 +185,7 @@ export default function ReadingAmbassadorPage() {
               <select
                 value={filterLevel}
                 onChange={(e) => setFilterLevel(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- All Levels --</option>
                 {levels.map((level) => (
@@ -202,7 +202,7 @@ export default function ReadingAmbassadorPage() {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- All Status --</option>
                 {statuses.map((status) => (
@@ -217,12 +217,12 @@ export default function ReadingAmbassadorPage() {
 
         {/* Certifications */}
         {loading ? (
-          <div className="text-center py-12 text-earth-600 dark:text-earth-400">
+          <div className="text-center py-12 text-earth-600 dark:text-earth-300">
             Loading certifications...
           </div>
         ) : filteredCerts.length === 0 ? (
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-            <p className="text-earth-600 dark:text-earth-400">
+            <p className="text-earth-600 dark:text-earth-300">
               No reading ambassador certifications found.
             </p>
           </div>
@@ -238,7 +238,7 @@ export default function ReadingAmbassadorPage() {
                     <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-1">
                       {cert.teacherName}
                     </h3>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">{cert.schoolName}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">{cert.schoolName}</p>
                   </div>
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-semibold ${LEVEL_COLORS[cert.level.toLowerCase()] || 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'}`}
@@ -249,19 +249,19 @@ export default function ReadingAmbassadorPage() {
 
                 <div className="space-y-2 mb-4">
                   <div className="flex justify-between text-sm">
-                    <span className="text-earth-600 dark:text-earth-400">Earned:</span>
+                    <span className="text-earth-600 dark:text-earth-300">Earned:</span>
                     <span className="font-semibold text-earth-900 dark:text-earth-50">
                       {new Date(cert.dateEarned).toLocaleDateString()}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-earth-600 dark:text-earth-400">Expires:</span>
+                    <span className="text-earth-600 dark:text-earth-300">Expires:</span>
                     <span className="font-semibold text-earth-900 dark:text-earth-50">
                       {new Date(cert.expiresAt).toLocaleDateString()}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-earth-600 dark:text-earth-400">Cert #:</span>
+                    <span className="text-earth-600 dark:text-earth-300">Cert #:</span>
                     <span className="font-mono text-xs text-earth-900 dark:text-earth-50">
                       {cert.certificationNumber}
                     </span>
@@ -314,21 +314,21 @@ export default function ReadingAmbassadorPage() {
 
               <div className="border-4 border-yellow-400 rounded-lg p-8 bg-yellow-50 dark:bg-yellow-900/10 text-center space-y-6 mb-8">
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">This certifies that</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300 mb-2">This certifies that</p>
                   <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">
                     {selectedCert.teacherName}
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-earth-600 dark:text-earth-400 mb-2">has achieved the status of</p>
+                  <p className="text-earth-600 dark:text-earth-300 mb-2">has achieved the status of</p>
                   <p className="text-2xl font-bold text-earth-900 dark:text-earth-50 uppercase">
                     {selectedCert.level} Reading Ambassador
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">
+                  <p className="text-sm text-earth-600 dark:text-earth-300 mb-2">
                     for exceptional service to reading programs
                   </p>
                   <p className="text-sm text-earth-700 dark:text-earth-300">
@@ -336,15 +336,15 @@ export default function ReadingAmbassadorPage() {
                   </p>
                 </div>
 
-                <div className="border-t-2 border-earth-300 dark:border-earth-600 pt-6">
-                  <p className="text-sm text-earth-600 dark:text-earth-400">Date Earned</p>
+                <div className="border-t-2 border-earth-300 dark:border-earth-500 pt-6">
+                  <p className="text-sm text-earth-600 dark:text-earth-300">Date Earned</p>
                   <p className="text-lg font-semibold text-earth-900 dark:text-earth-50">
                     {new Date(selectedCert.dateEarned).toLocaleDateString()}
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-xs text-earth-600 dark:text-earth-400">Certificate Number</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-300">Certificate Number</p>
                   <p className="text-sm font-mono text-earth-900 dark:text-earth-50">
                     {selectedCert.certificationNumber}
                   </p>

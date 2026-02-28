@@ -42,7 +42,7 @@ export const PTOBalanceCard: React.FC<Props> = ({ balance, isLoading, onRequestC
           <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 capitalize">
             {balance.pto_type.toLowerCase()} Days
           </h3>
-          <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">Available days to use</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">Available days to use</p>
         </div>
         <Calendar className="w-8 h-8 text-indigo-600" />
       </div>
@@ -50,9 +50,9 @@ export const PTOBalanceCard: React.FC<Props> = ({ balance, isLoading, onRequestC
       <div className="space-y-4">
         {/* Available Days - Main Metric */}
         <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border-l-4 border-green-500">
-          <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Days Available</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300 mb-1">Days Available</p>
           <p className="text-3xl font-bold text-green-600">{available.toFixed(1)}</p>
-          <p className="text-xs text-earth-600 dark:text-earth-400 mt-2">
+          <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
             ✓ You have {available.toFixed(1)} days to use before year-end
           </p>
         </div>
@@ -60,15 +60,15 @@ export const PTOBalanceCard: React.FC<Props> = ({ balance, isLoading, onRequestC
         {/* Breakdown */}
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="bg-white dark:bg-earth-800 rounded p-3">
-            <p className="text-xs text-earth-600 dark:text-earth-400">Annual</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300">Annual</p>
             <p className="text-lg font-semibold text-earth-900 dark:text-earth-50">{balance.annual_allotment}</p>
           </div>
           <div className="bg-white dark:bg-earth-800 rounded p-3">
-            <p className="text-xs text-earth-600 dark:text-earth-400">Used</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300">Used</p>
             <p className="text-lg font-semibold text-earth-900 dark:text-earth-50">{balance.used_days}</p>
           </div>
           <div className="bg-white dark:bg-earth-800 rounded p-3">
-            <p className="text-xs text-earth-600 dark:text-earth-400">Pending</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300">Pending</p>
             <p className="text-lg font-semibold text-blue-600">{balance.pending_days.toFixed(1)}</p>
           </div>
         </div>
@@ -77,7 +77,7 @@ export const PTOBalanceCard: React.FC<Props> = ({ balance, isLoading, onRequestC
         <div>
           <div className="flex justify-between items-center mb-2">
             <span className="text-xs font-medium text-earth-700 dark:text-earth-200">Usage Progress</span>
-            <span className="text-xs text-earth-600 dark:text-earth-400">{utilizationPercent.toFixed(0)}%</span>
+            <span className="text-xs text-earth-600 dark:text-earth-300">{utilizationPercent.toFixed(0)}%</span>
           </div>
           <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2">
             <div

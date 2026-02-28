@@ -175,7 +175,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
                               <div>
                                 <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p>
                                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.author}</p>
-                                {item.isbn && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{item.isbn}</p>}
+                                {item.isbn && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">{item.isbn}</p>}
                               </div>
                             </td>
                             <td className="px-4 py-3 text-center font-medium">{item.quantity}</td>

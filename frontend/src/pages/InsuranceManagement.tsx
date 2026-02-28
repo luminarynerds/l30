@@ -217,7 +217,7 @@ export default function InsuranceManagement(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Insurance Policies
               </h1>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                 Manage and track insurance policies
               </p>
             </div>
@@ -279,7 +279,7 @@ export default function InsuranceManagement(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-12 text-center">
             <FileText className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/20 mx-auto mb-4" />
             <p className="text-lsc-dark dark:text-lsc-cream font-medium">No policies found</p>
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/60 text-sm mt-1">
+            <p className="text-lsc-dark/60 dark:text-lsc-cream/70 text-sm mt-1">
               {searchQuery ? 'Try adjusting your search criteria' : 'Create your first insurance policy'}
             </p>
           </div>
@@ -323,10 +323,10 @@ export default function InsuranceManagement(): React.ReactElement {
                             <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                               {policy.policy_name}
                             </p>
-                            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                               {policy.provider}
                             </p>
-                            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
                               #{policy.policy_number}
                             </p>
                           </div>
@@ -336,7 +336,7 @@ export default function InsuranceManagement(): React.ReactElement {
                             <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                               ${policy.coverage_amount.toLocaleString()}
                             </p>
-                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 capitalize">
+                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 capitalize">
                               {COVERAGE_TYPES.find((t) => t.value === policy.coverage_type)?.label}
                             </p>
                           </div>
@@ -364,7 +364,7 @@ export default function InsuranceManagement(): React.ReactElement {
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                             ${policy.premium_amount.toLocaleString()}
                           </p>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                             {PAYMENT_FREQUENCIES.find((f) => f.value === policy.payment_frequency)?.label}
                           </p>
                         </td>

@@ -172,7 +172,7 @@ export function AccessibleToggle({
  * Consistent input styling classes
  */
 export const inputClasses = `
-  w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-3
+  w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3
   bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream
   focus:ring-2 focus:ring-lsc-orange focus:border-transparent focus:outline-none
   disabled:opacity-50 disabled:cursor-not-allowed
@@ -183,7 +183,7 @@ export const inputClasses = `
  * Consistent select styling classes
  */
 export const selectClasses = `
-  w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-3
+  w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3
   bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream
   focus:ring-2 focus:ring-lsc-orange focus:border-transparent focus:outline-none
   disabled:opacity-50 disabled:cursor-not-allowed
@@ -194,7 +194,7 @@ export const selectClasses = `
  * Consistent textarea styling classes
  */
 export const textareaClasses = `
-  w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-3
+  w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3
   bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream
   focus:ring-2 focus:ring-lsc-orange focus:border-transparent focus:outline-none
   disabled:opacity-50 disabled:cursor-not-allowed

@@ -209,7 +209,7 @@ export default function IndieGenrePage(): React.ReactElement {
                     {related}
                   </Link>
                   {i < data.related_genres.length - 1 && (
-                    <span className="text-lsc-dark/40 dark:text-lsc-cream/40 mx-2">·</span>
+                    <span className="text-lsc-dark/40 dark:text-lsc-cream/70 mx-2">·</span>
                   )}
                 </span>
               ))}

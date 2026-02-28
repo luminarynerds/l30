@@ -278,7 +278,7 @@ export default function BoardMeetingsPage() {
       <div className="mb-8 bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-5 space-y-4">
         {/* Text search */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lsc-dark/40 dark:text-lsc-cream/40 pointer-events-none" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lsc-dark/40 dark:text-lsc-cream/70 pointer-events-none" />
           <input
             type="text"
             value={query}
@@ -290,7 +290,7 @@ export default function BoardMeetingsPage() {
           {query && (
             <button
               onClick={() => setQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-dark dark:hover:text-lsc-cream"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               aria-label="Clear search text"
             >
               <X className="h-4 w-4" />
@@ -302,7 +302,7 @@ export default function BoardMeetingsPage() {
         <div className="flex flex-wrap gap-3 items-end">
           {/* Meeting type */}
           <div className="flex flex-col gap-1 min-w-[160px]">
-            <label className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 flex items-center gap-1">
+            <label className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 flex items-center gap-1">
               <Filter className="h-3 w-3" /> Type
             </label>
             <select
@@ -318,7 +318,7 @@ export default function BoardMeetingsPage() {
 
           {/* Status */}
           <div className="flex flex-col gap-1 min-w-[140px]">
-            <label className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Status</label>
+            <label className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70">Status</label>
             <select
               value={meetingStatus}
               onChange={(e) => setMeetingStatus(e.target.value)}
@@ -332,7 +332,7 @@ export default function BoardMeetingsPage() {
 
           {/* Date from */}
           <div className="flex flex-col gap-1 min-w-[140px]">
-            <label className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60">From</label>
+            <label className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70">From</label>
             <input
               type="date"
               value={dateFrom}
@@ -343,7 +343,7 @@ export default function BoardMeetingsPage() {
 
           {/* Date to */}
           <div className="flex flex-col gap-1 min-w-[140px]">
-            <label className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60">To</label>
+            <label className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70">To</label>
             <input
               type="date"
               value={dateTo}
@@ -367,7 +367,7 @@ export default function BoardMeetingsPage() {
           {isSearchActive && (
             <button
               onClick={clearFilters}
-              className="self-end pb-2 flex items-center gap-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream underline underline-offset-2"
+              className="self-end pb-2 flex items-center gap-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream underline underline-offset-2"
             >
               <X className="h-3.5 w-3.5" />
               Clear filters
@@ -387,13 +387,13 @@ export default function BoardMeetingsPage() {
             <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
               Search Results
               {!searchLoading && (
-                <span className="ml-2 text-base font-normal text-lsc-dark/60 dark:text-lsc-cream/60">
+                <span className="ml-2 text-base font-normal text-lsc-dark/60 dark:text-lsc-cream/70">
                   ({searchTotal} {searchTotal === 1 ? "meeting" : "meetings"})
                 </span>
               )}
             </h2>
             {searchLoading && (
-              <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 animate-pulse">Searching...</span>
+              <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 animate-pulse">Searching...</span>
             )}
           </div>
 
@@ -401,7 +401,7 @@ export default function BoardMeetingsPage() {
             <div className="text-center py-16 bg-lsc-white dark:bg-earth-800 rounded-xl shadow">
               <Search className="mx-auto h-10 w-10 text-lsc-dark/20 dark:text-lsc-cream/20 mb-3" />
               <p className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-1">No meetings found</p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
                 Try adjusting your search terms or filters.
               </p>
               <button

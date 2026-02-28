@@ -133,7 +133,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
             rows={3}
             className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none"
           />
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
             {deliveryNotes.length}/500
           </p>
         </div>
@@ -250,7 +250,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
             rows={4}
             className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none"
           />
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
             {deliveryNotes.length}/500 characters
           </p>
         </div>
@@ -275,7 +275,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
           </button>
         </div>
 
-        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
           A staff member will review your request and contact you within
           2 business days to confirm details.
         </p>

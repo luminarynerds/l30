@@ -176,7 +176,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
             </button>
             <div>
               <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Service Continuity Priorities</h1>
-              <p className="text-earth-600 dark:text-earth-400 mt-1">Recovery Time Objectives (RTO) and Recovery Point Objectives (RPO)</p>
+              <p className="text-earth-600 dark:text-earth-300 mt-1">Recovery Time Objectives (RTO) and Recovery Point Objectives (RPO)</p>
             </div>
           </div>
           <button
@@ -222,7 +222,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
             <select
               value={filterPriority || ""}
               onChange={(e) => setFilterPriority(e.target.value || null)}
-              className="p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-green-500 outline-none"
+              className="p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none"
             >
               <option value="">All Priorities</option>
               {priorities.map((p) => (
@@ -238,7 +238,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
             <select
               value={filterCategory || ""}
               onChange={(e) => setFilterCategory(e.target.value || null)}
-              className="p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-green-500 outline-none"
+              className="p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none"
             >
               <option value="">All Categories</option>
               {categories.map((cat) => (
@@ -275,21 +275,21 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                     <div className="flex-1">
                       <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50">{service.service_name}</h3>
                       {service.service_description && (
-                        <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{service.service_description}</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{service.service_description}</p>
                       )}
                     </div>
 
                     {expandedService === service.id ? (
-                      <EyeOff className="w-5 h-5 text-earth-600 dark:text-earth-400 ml-3 flex-shrink-0" />
+                      <EyeOff className="w-5 h-5 text-earth-600 dark:text-earth-300 ml-3 flex-shrink-0" />
                     ) : (
-                      <Eye className="w-5 h-5 text-earth-600 dark:text-earth-400 ml-3 flex-shrink-0" />
+                      <Eye className="w-5 h-5 text-earth-600 dark:text-earth-300 ml-3 flex-shrink-0" />
                     )}
                   </div>
 
                   {/* Key Metrics */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
                     <div className="p-3 bg-white dark:bg-earth-800 rounded border-2 border-earth-200 dark:border-earth-700">
-                      <div className="text-xs font-semibold text-earth-600 dark:text-earth-400">RTO</div>
+                      <div className="text-xs font-semibold text-earth-600 dark:text-earth-300">RTO</div>
                       <div className="text-lg font-bold text-earth-900 dark:text-earth-50 flex items-center gap-1">
                         <Clock className="w-4 h-4" />
                         {service.rto_minutes}min
@@ -297,7 +297,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                     </div>
 
                     <div className="p-3 bg-white dark:bg-earth-800 rounded border-2 border-earth-200 dark:border-earth-700">
-                      <div className="text-xs font-semibold text-earth-600 dark:text-earth-400">RPO</div>
+                      <div className="text-xs font-semibold text-earth-600 dark:text-earth-300">RPO</div>
                       <div className="text-lg font-bold text-earth-900 dark:text-earth-50 flex items-center gap-1">
                         <BarChart3 className="w-4 h-4" />
                         {service.rpo_minutes}min
@@ -305,12 +305,12 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                     </div>
 
                     <div className="p-3 bg-white dark:bg-earth-800 rounded border-2 border-earth-200 dark:border-earth-700">
-                      <div className="text-xs font-semibold text-earth-600 dark:text-earth-400">Category</div>
+                      <div className="text-xs font-semibold text-earth-600 dark:text-earth-300">Category</div>
                       <div className="text-lg font-bold text-earth-900 dark:text-earth-50">{service.service_category}</div>
                     </div>
 
                     <div className="p-3 bg-white dark:bg-earth-800 rounded border-2 border-earth-200 dark:border-earth-700">
-                      <div className="text-xs font-semibold text-earth-600 dark:text-earth-400">Fallback</div>
+                      <div className="text-xs font-semibold text-earth-600 dark:text-earth-300">Fallback</div>
                       <div className="text-sm font-bold text-earth-900 dark:text-earth-50">
                         {service.has_paper_process || service.has_phone_process ? (
                           <CheckCircle2 className="w-5 h-5 text-green-600" />
@@ -323,7 +323,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
 
                   {/* Expanded Details */}
                   {expandedService === service.id && (
-                    <div className="mt-4 pt-4 border-t-2 border-earth-300 dark:border-earth-600 space-y-3">
+                    <div className="mt-4 pt-4 border-t-2 border-earth-300 dark:border-earth-500 space-y-3">
                       {service.manual_workaround && (
                         <div>
                           <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-2">Manual Workaround:</h4>
@@ -338,12 +338,12 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                           <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-2">Fallback Procedures:</h4>
                           <div className="flex gap-2">
                             {service.has_paper_process && (
-                              <span className="px-3 py-1 bg-white dark:bg-earth-800 rounded border-2 border-earth-300 dark:border-earth-600 text-sm font-semibold">
+                              <span className="px-3 py-1 bg-white dark:bg-earth-800 rounded border-2 border-earth-300 dark:border-earth-500 text-sm font-semibold">
                                 📋 Paper Forms
                               </span>
                             )}
                             {service.has_phone_process && (
-                              <span className="px-3 py-1 bg-white dark:bg-earth-800 rounded border-2 border-earth-300 dark:border-earth-600 text-sm font-semibold">
+                              <span className="px-3 py-1 bg-white dark:bg-earth-800 rounded border-2 border-earth-300 dark:border-earth-500 text-sm font-semibold">
                                 ☎️ Phone Process
                               </span>
                             )}
@@ -358,7 +358,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                             {service.required_staff_roles.map((role) => (
                               <span
                                 key={role}
-                                className="px-2 py-1 bg-white dark:bg-earth-800 rounded border border-earth-300 dark:border-earth-600 text-xs font-semibold"
+                                className="px-2 py-1 bg-white dark:bg-earth-800 rounded border border-earth-300 dark:border-earth-500 text-xs font-semibold"
                               >
                                 {role}
                               </span>
@@ -374,7 +374,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                             {service.critical_forms.map((form) => (
                               <span
                                 key={form}
-                                className="px-2 py-1 bg-white dark:bg-earth-800 rounded border border-earth-300 dark:border-earth-600 text-xs font-semibold"
+                                className="px-2 py-1 bg-white dark:bg-earth-800 rounded border border-earth-300 dark:border-earth-500 text-xs font-semibold"
                               >
                                 {form}
                               </span>
@@ -392,7 +392,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
           <div className="bg-green-50 dark:bg-green-900/20 border-2 border-green-200 dark:border-green-800 rounded-lg p-8 text-center">
             <Shield className="w-12 h-12 text-green-600 mx-auto mb-3" />
             <p className="text-earth-700 dark:text-earth-200 font-semibold">No services configured yet</p>
-            <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">Add services to establish your continuity priorities</p>
+            <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">Add services to establish your continuity priorities</p>
           </div>
         )}
       </div>
@@ -420,7 +420,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                     value={form.service_name}
                     onChange={(e) => setForm({ ...form, service_name: e.target.value })}
                     placeholder="e.g., Circulation System"
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-green-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none"
                   />
                 </div>
 
@@ -429,7 +429,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                   <select
                     value={form.service_category}
                     onChange={(e) => setForm({ ...form, service_category: e.target.value })}
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-green-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none"
                   >
                     <option value="">Select...</option>
                     {categories.map((cat) => (
@@ -447,7 +447,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                   value={form.service_description}
                   onChange={(e) => setForm({ ...form, service_description: e.target.value })}
                   placeholder="Describe the service..."
-                  className="w-full p-3 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-green-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none"
                   rows={2}
                 />
               </div>
@@ -457,7 +457,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                 <select
                   value={form.priority}
                   onChange={(e) => setForm({ ...form, priority: e.target.value })}
-                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-green-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none"
                 >
                   <option value="">Select...</option>
                   {priorities.map((p) => (
@@ -476,7 +476,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                     min="0"
                     value={form.rto_minutes}
                     onChange={(e) => setForm({ ...form, rto_minutes: parseInt(e.target.value) || 0 })}
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-green-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none"
                   />
                 </div>
 
@@ -487,7 +487,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                     min="0"
                     value={form.rpo_minutes}
                     onChange={(e) => setForm({ ...form, rpo_minutes: parseInt(e.target.value) || 0 })}
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-green-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none"
                   />
                 </div>
 
@@ -498,7 +498,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                     min="0"
                     value={form.max_acceptable_downtime}
                     onChange={(e) => setForm({ ...form, max_acceptable_downtime: parseInt(e.target.value) || 0 })}
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-green-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none"
                   />
                 </div>
               </div>
@@ -509,7 +509,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                   value={form.manual_workaround}
                   onChange={(e) => setForm({ ...form, manual_workaround: e.target.value })}
                   placeholder="Describe manual backup procedures..."
-                  className="w-full p-3 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-green-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none"
                   rows={2}
                 />
               </div>
@@ -518,7 +518,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                 <button
                   onClick={() => setShowCreateModal(false)}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 font-semibold disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 font-semibold disabled:opacity-50"
                 >
                   Cancel
                 </button>

@@ -94,7 +94,7 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
           <h2 className="text-xl font-bold text-earth-900 dark:text-earth-50">
             {isTeamView ? 'Team PTO Calendar' : 'Your PTO Calendar'}
           </h2>
-          {userName && <p className="text-sm text-earth-600 dark:text-earth-400">{userName}</p>}
+          {userName && <p className="text-sm text-earth-600 dark:text-earth-300">{userName}</p>}
         </div>
         <div className="text-center">
           <p className="text-lg font-semibold text-earth-900 dark:text-earth-50">
@@ -109,7 +109,7 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
           onClick={prevMonth}
           className="p-2 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
         >
-          <ChevronLeft className="w-5 h-5 text-earth-600 dark:text-earth-400" />
+          <ChevronLeft className="w-5 h-5 text-earth-600 dark:text-earth-300" />
         </button>
         <div className="flex gap-2">
           <button
@@ -123,7 +123,7 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
           onClick={nextMonth}
           className="p-2 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
         >
-          <ChevronRight className="w-5 h-5 text-earth-600 dark:text-earth-400" />
+          <ChevronRight className="w-5 h-5 text-earth-600 dark:text-earth-300" />
         </button>
       </div>
 
@@ -162,7 +162,7 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
                   min-h-20 p-2 border border-earth-200 dark:border-earth-700 text-sm
                   ${!day ? 'bg-earth-50 dark:bg-earth-900' : 'bg-white dark:bg-earth-800'}
                   ${isToday ? 'bg-yellow-50 dark:bg-yellow-900/20' : ''}
-                  ${!isCurrentMonth ? 'text-earth-500 dark:text-earth-400' : 'text-earth-900 dark:text-earth-50'}
+                  ${!isCurrentMonth ? 'text-earth-500 dark:text-earth-300' : 'text-earth-900 dark:text-earth-50'}
                 `}
               >
                 {day && (
@@ -181,7 +181,7 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
                         </div>
                       ))}
                       {dayRequests.length > 2 && (
-                        <p className="text-xs text-earth-600 dark:text-earth-400 px-1">+{dayRequests.length - 2} more</p>
+                        <p className="text-xs text-earth-600 dark:text-earth-300 px-1">+{dayRequests.length - 2} more</p>
                       )}
                     </div>
                   </>
@@ -223,7 +223,7 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
       {/* Empty State */}
       {requests.length === 0 && (
         <div className="mt-6 p-8 text-center bg-earth-50 dark:bg-earth-900 rounded-lg">
-          <p className="text-earth-600 dark:text-earth-400">No PTO requests scheduled yet</p>
+          <p className="text-earth-600 dark:text-earth-300">No PTO requests scheduled yet</p>
         </div>
       )}
     </div>

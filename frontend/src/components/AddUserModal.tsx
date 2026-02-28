@@ -82,7 +82,7 @@ export default function AddUserModal({
             className={`w-full px-4 py-2 rounded-lg border bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors ${
               form.errors.email
                 ? 'border-red-500 dark:border-red-400'
-                : 'border-earth-300 dark:border-earth-600'
+                : 'border-earth-300 dark:border-earth-500'
             }`}
           />
           {form.errors.email && (
@@ -112,13 +112,13 @@ export default function AddUserModal({
               className={`w-full px-4 py-2 pr-12 rounded-lg border bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors ${
                 form.errors.password
                   ? 'border-red-500 dark:border-red-400'
-                  : 'border-earth-300 dark:border-earth-600'
+                  : 'border-earth-300 dark:border-earth-500'
               }`}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-cream-200"
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-earth-600 dark:text-earth-300 hover:text-earth-700 dark:hover:text-cream-200"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? (
@@ -147,7 +147,7 @@ export default function AddUserModal({
             value={form.formData.first_name}
             onChange={form.handleChange}
             placeholder="John"
-            className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+            className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
           />
         </div>
 
@@ -163,7 +163,7 @@ export default function AddUserModal({
             value={form.formData.last_name}
             onChange={form.handleChange}
             placeholder="Doe"
-            className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+            className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
           />
         </div>
 
@@ -183,7 +183,7 @@ export default function AddUserModal({
             className={`w-full px-4 py-2 rounded-lg border bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors ${
               form.errors.role
                 ? 'border-red-500 dark:border-red-400'
-                : 'border-earth-300 dark:border-earth-600'
+                : 'border-earth-300 dark:border-earth-500'
             }`}
           >
             {USER_ROLES.map((role) => (
@@ -214,7 +214,7 @@ export default function AddUserModal({
             type="button"
             onClick={onClose}
             disabled={form.loading}
-            className="flex-1 px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+            className="flex-1 px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
           >
             Cancel
           </button>

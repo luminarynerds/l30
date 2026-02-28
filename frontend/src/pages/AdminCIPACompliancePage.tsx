@@ -277,7 +277,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                       {stats.active_sessions}
                     </p>
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                       {stats.workstations_in_use} / {stats.workstations_total} workstations
                     </p>
                   </div>
@@ -290,7 +290,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                     <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                       {stats.active_minor_sessions}
                     </p>
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                       {stats.minor_sessions_today} today
                     </p>
                   </div>
@@ -303,7 +303,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                     <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
                       {stats.active_bypasses}
                     </p>
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                       {stats.expiring_bypasses} expiring soon
                     </p>
                   </div>
@@ -316,7 +316,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                     <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                       {(stats.filtering_enabled_rate * 100).toFixed(1)}%
                     </p>
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                       Policy compliance: {(stats.policy_acceptance_compliance * 100).toFixed(1)}%
                     </p>
                   </div>
@@ -390,7 +390,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                           {session.is_minor ? (
                             <UserX className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                           ) : (
-                            <Monitor className="w-5 h-5 text-earth-600 dark:text-earth-400" />
+                            <Monitor className="w-5 h-5 text-earth-600 dark:text-earth-300" />
                           )}
                         </div>
                         <div>
@@ -412,7 +412,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             {session.patron_name || "Guest"} - Started {formatDate(session.started_at)}
                           </p>
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                             Filtering: {session.content_filtering_enabled ? "Enabled" : "Disabled"}
                             {session.minor_filtering_enabled && " (Enhanced for minors)"}
                           </p>
@@ -458,7 +458,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           Workstation: {bypass.workstation_id} - Approved by {bypass.approved_by_name}
                         </p>
-                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                           {bypass.duration_minutes} min - Ends {formatDate(bypass.bypass_end)}
                         </p>
                       </div>

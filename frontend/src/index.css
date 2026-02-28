@@ -37,7 +37,7 @@
   --bg-subtle: #F8F7F6;
   --bg-muted: #F0EFED;
   --dark-card-bg: #2F2E2C;
-  --dark-border: #3D3B38;
+  --dark-border: #7B7874;
   --dark-text-light: #F8F7F6;
 
   /* Legacy variables for compatibility */
@@ -70,7 +70,7 @@ body {
   background-color: #232221;       /* Dark mode background - cooler, less brown */
   color: #ffffff;
   --accent-orange: #BFA67D;        /* Softer gold for dark mode: 7:1 on dark bg */
-  --text-muted: #A09C96;           /* Lighter muted text for dark mode */
+  --text-muted: #D5D3D0;           /* Lighter muted text for dark mode - 10:1 on dark bg */
   --focus-ring-color: #BFA67D;     /* Match dark mode accent */
 }
 
@@ -351,7 +351,8 @@ textarea:focus-visible,
 }
 
 .dark.high-contrast .text-earth-300,
-.dark.high-contrast .text-earth-400 {
+.dark.high-contrast .text-earth-400,
+.dark.high-contrast .text-earth-200 {
   color: #ffffff !important;
 }
 

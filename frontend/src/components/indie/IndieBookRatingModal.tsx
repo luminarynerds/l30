@@ -111,7 +111,7 @@ export const IndieBookRatingModal: React.FC<IndieBookRatingModalProps> = ({
                   className={`w-10 h-10 transition-all ${
                     rating && value <= rating
                       ? 'fill-yellow-500 text-yellow-500'
-                      : 'text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-yellow-500'
+                      : 'text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-yellow-500'
                   } ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
                 />
               </button>
@@ -139,7 +139,7 @@ export const IndieBookRatingModal: React.FC<IndieBookRatingModalProps> = ({
             className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800 disabled:opacity-50 disabled:cursor-not-allowed"
             rows={4}
           />
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
             {reviewText.length}/5000 characters
           </p>
         </div>

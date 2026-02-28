@@ -25,9 +25,9 @@ export function getStatusBadgeClasses(status: PatronStatus): string {
     case "blocked":
       return "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
     case "deceased":
-      return "bg-earth-100 dark:bg-earth-700/50 text-earth-600 dark:text-earth-400"
+      return "bg-earth-100 dark:bg-earth-700/50 text-earth-600 dark:text-earth-300"
     default:
-      return "bg-earth-100 dark:bg-earth-700/50 text-earth-600 dark:text-earth-400"
+      return "bg-earth-100 dark:bg-earth-700/50 text-earth-600 dark:text-earth-300"
   }
 }
 
@@ -90,7 +90,7 @@ export function getStatusAvatarClasses(status: PatronStatus): { bg: string; icon
     case "deceased":
       return {
         bg: "bg-earth-100 dark:bg-earth-700/50",
-        icon: "text-earth-600 dark:text-earth-400",
+        icon: "text-earth-600 dark:text-earth-300",
       }
     default:
       return {

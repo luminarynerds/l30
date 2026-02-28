@@ -67,7 +67,7 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
         <div className="text-center py-12">
           <Clock className="w-12 h-12 text-sage/30 mx-auto mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active holds</p>
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-2 max-w-sm mx-auto">
+          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mt-2 max-w-sm mx-auto">
             When you place a hold, your spot is guaranteed. We'll notify you by email when it's your turn.
           </p>
         </div>
@@ -76,7 +76,7 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
           {holds.map((hold) => (
             <div
               key={hold.id}
-              className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-600 bg-cream dark:bg-earth-800"
+              className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
@@ -90,7 +90,7 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
                           ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
                           : hold.status === 'pending'
                           ? 'bg-amber/20 text-amber'
-                          : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
+                          : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
                       }`}
                     >
                       {hold.status}
@@ -111,7 +111,7 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
                           in queue
                         </span>
                       </div>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1.5 ml-1">
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1.5 ml-1">
                         Your place is saved automatically.
                         {hold.position <= 3
                           ? ' You\'re near the front - we\'ll notify you when it\'s ready!'
@@ -133,7 +133,7 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
                     )}
                   </div>
                   {hold.status === 'ready' && (
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-3">
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-3">
                       Available at the holds shelf - just bring your library card.
                     </p>
                   )}

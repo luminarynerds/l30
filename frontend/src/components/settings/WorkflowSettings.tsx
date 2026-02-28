@@ -75,7 +75,7 @@ export function WorkflowSettings() {
               className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all border-2 ${
                 draft.default_list_view === view
                   ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-200'
-                  : 'border-earth-200 dark:border-earth-600 bg-earth-50 dark:bg-earth-700/30 text-earth-700 dark:text-earth-300 hover:border-earth-300 dark:hover:border-earth-500'
+                  : 'border-earth-200 dark:border-earth-500 bg-earth-50 dark:bg-earth-700/30 text-earth-700 dark:text-earth-300 hover:border-earth-300 dark:hover:border-earth-500'
               }`}
             >
               {view === 'grid' && '⊞'} {view === 'list' && '≡'}{' '}
@@ -84,7 +84,7 @@ export function WorkflowSettings() {
             </button>
           ))}
         </div>
-        <p className="text-xs text-earth-600 dark:text-earth-400 mt-3">
+        <p className="text-xs text-earth-600 dark:text-earth-300 mt-3">
           Choose how items are displayed in list views by default.
         </p>
       </SettingsSection>
@@ -109,7 +109,7 @@ export function WorkflowSettings() {
               focus_mode: e.target.value as any,
             })
           }
-          className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <option value="balanced">
             Balanced - Show all features (recommended)
@@ -121,7 +121,7 @@ export function WorkflowSettings() {
             Deep Dive - Show everything, including advanced options
           </option>
         </select>
-        <p className="text-xs text-earth-600 dark:text-earth-400 mt-3">
+        <p className="text-xs text-earth-600 dark:text-earth-300 mt-3">
           {draft.focus_mode === 'balanced' &&
             'Shows all features and actions. Good for most users.'}
           {draft.focus_mode === 'quick_scan' &&
@@ -146,11 +146,11 @@ export function WorkflowSettings() {
                 className={`rounded-lg border p-3 text-left transition-colors ${
                   enabled
                     ? 'border-blue-400 bg-blue-50 dark:bg-blue-900/30'
-                    : 'border-earth-200 dark:border-earth-600 bg-earth-50 dark:bg-earth-700/30'
+                    : 'border-earth-200 dark:border-earth-500 bg-earth-50 dark:bg-earth-700/30'
                 }`}
               >
                 <p className="font-medium text-earth-900 dark:text-white">{template.label}</p>
-                <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+                <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                   {enabled ? 'Enabled' : 'Disabled'}
                 </p>
               </button>
@@ -159,11 +159,11 @@ export function WorkflowSettings() {
         </div>
       </SettingsSection>
 
-      <div className="space-y-3 p-4 bg-earth-50 dark:bg-earth-700/30 rounded-lg border border-earth-200 dark:border-earth-600">
+      <div className="space-y-3 p-4 bg-earth-50 dark:bg-earth-700/30 rounded-lg border border-earth-200 dark:border-earth-500">
         <h4 className="font-medium text-earth-900 dark:text-white">
           Workflow Management
         </h4>
-        <p className="text-sm text-earth-600 dark:text-earth-400">
+        <p className="text-sm text-earth-600 dark:text-earth-300">
           Additional workflow features such as saved filters, custom templates,
           and quick access shortcuts can be configured from the Dashboard or
           relevant feature pages.

@@ -309,7 +309,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
                   disabled={item.available === 0}
                   className={`w-full py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${
                     item.available === 0
-                      ? 'bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/50 cursor-not-allowed'
+                      ? 'bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70 cursor-not-allowed'
                       : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
                   }`}
                 >
@@ -346,7 +346,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
                       ) : cert.status === 'in_progress' ? (
                         <Clock aria-hidden="true" className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
                       ) : (
-                        <Lock aria-hidden="true" className="w-6 h-6 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                        <Lock aria-hidden="true" className="w-6 h-6 text-lsc-dark/50 dark:text-lsc-cream/70" />
                       )}
                     </div>
                     <div className="flex-1">

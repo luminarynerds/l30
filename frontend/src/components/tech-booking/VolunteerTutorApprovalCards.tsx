@@ -73,7 +73,7 @@ export function VolunteerTutorApprovalCards({
     return (
       <Card>
         <CardContent className="text-center py-8">
-          <p className="text-earth-600 dark:text-earth-400">No volunteer tutors to review</p>
+          <p className="text-earth-600 dark:text-earth-300">No volunteer tutors to review</p>
         </CardContent>
       </Card>
     )
@@ -117,7 +117,7 @@ export function VolunteerTutorApprovalCards({
         <div className="space-y-1 text-sm">
           {tutor.email && (
             <div className="flex items-center gap-2 text-earth-700 dark:text-earth-200">
-              <Mail className="w-4 h-4 text-earth-500 dark:text-earth-400" />
+              <Mail className="w-4 h-4 text-earth-500 dark:text-earth-300" />
               <a href={`mailto:${tutor.email}`} className="hover:underline">
                 {tutor.email}
               </a>
@@ -125,7 +125,7 @@ export function VolunteerTutorApprovalCards({
           )}
           {tutor.phone && (
             <div className="flex items-center gap-2 text-earth-700 dark:text-earth-200">
-              <Phone className="w-4 h-4 text-earth-500 dark:text-earth-400" />
+              <Phone className="w-4 h-4 text-earth-500 dark:text-earth-300" />
               <a href={`tel:${tutor.phone}`} className="hover:underline">
                 {tutor.phone}
               </a>
@@ -165,7 +165,7 @@ export function VolunteerTutorApprovalCards({
         {tutor.total_sessions > 0 && (
           <div className="flex items-center justify-between text-sm p-2 bg-white dark:bg-earth-800 rounded border dark:border-earth-700">
             <div>
-              <div className="text-earth-600 dark:text-earth-400">Sessions</div>
+              <div className="text-earth-600 dark:text-earth-300">Sessions</div>
               <div className="font-bold text-lg">{tutor.total_sessions}</div>
             </div>
             <div className="flex items-center gap-1">

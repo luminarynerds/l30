@@ -99,8 +99,8 @@ export default function TourPage(): React.ReactElement {
               }`}
               aria-pressed={i === activePanel}
             >
-              <p.icon className={`w-5 h-5 ${i === activePanel ? 'text-lsc-orange' : 'text-lsc-dark/40 dark:text-lsc-cream/40'}`} aria-hidden="true" />
-              <span className={`text-xs font-medium ${i === activePanel ? 'text-lsc-orange' : 'text-lsc-dark/60 dark:text-lsc-cream/60'}`}>
+              <p.icon className={`w-5 h-5 ${i === activePanel ? 'text-lsc-orange' : 'text-lsc-dark/40 dark:text-lsc-cream/70'}`} aria-hidden="true" />
+              <span className={`text-xs font-medium ${i === activePanel ? 'text-lsc-orange' : 'text-lsc-dark/60 dark:text-lsc-cream/70'}`}>
                 {p.title}
               </span>
             </button>
@@ -147,7 +147,7 @@ export default function TourPage(): React.ReactElement {
         <div className="flex items-center justify-between pt-4">
           <button
             onClick={() => navigate('/onboarding/branch')}
-            className="flex items-center gap-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange transition-colors"
+            className="flex items-center gap-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Back
@@ -155,7 +155,7 @@ export default function TourPage(): React.ReactElement {
           <div className="flex items-center gap-3">
             <button
               onClick={handleSkip}
-              className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange transition-colors underline"
+              className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors underline"
             >
               Skip to homepage
             </button>

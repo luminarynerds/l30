@@ -136,7 +136,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold mb-2">Focus Time Approval Queue</h2>
-        <p className="text-earth-600 dark:text-earth-400">
+        <p className="text-earth-600 dark:text-earth-300">
           Review and approve focus time requests from your team members
         </p>
       </div>
@@ -146,7 +146,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
           <CardContent className="pt-6">
             <div className="text-center py-8">
               <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto mb-2" />
-              <p className="text-earth-600 dark:text-earth-400">No pending focus time approvals</p>
+              <p className="text-earth-600 dark:text-earth-300">No pending focus time approvals</p>
             </div>
           </CardContent>
         </Card>
@@ -174,7 +174,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
                           <Badge variant="secondary">PENDING</Badge>
-                          <span className="text-sm text-earth-600 dark:text-earth-400">
+                          <span className="text-sm text-earth-600 dark:text-earth-300">
                             Requested{' '}
                             {approval.requested_at
                               ? new Date(approval.requested_at).toLocaleDateString()

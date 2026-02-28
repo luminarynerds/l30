@@ -427,7 +427,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
           {/* Search and filters */}
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex-1 min-w-[200px] max-w-md relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
               <input
                 type="text"
                 placeholder={`Search ${viewMode}...`}
@@ -491,7 +491,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                           <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                             <span>{tag.patron_count} patrons</span>
                             {!tag.is_active && (
-                              <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-earth-600 dark:text-earth-400">
+                              <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-earth-600 dark:text-earth-300">
                                 Inactive
                               </span>
                             )}
@@ -573,7 +573,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                                 {group.name}
                               </span>
                               {!group.is_active && (
-                                <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-xs text-earth-600 dark:text-earth-400">
+                                <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-xs text-earth-600 dark:text-earth-300">
                                   Inactive
                                 </span>
                               )}
@@ -582,7 +582,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                               {group.member_count} members
                             </p>
                           </div>
-                          <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                          <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
                         </div>
                       </button>
                     ))}

@@ -91,7 +91,7 @@ function getHintColors(type: HintType): string {
       return 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800 text-yellow-700 dark:text-yellow-400';
     case 'info':
     default:
-      return 'bg-lsc-cream/50 dark:bg-earth-700/50 border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70';
+      return 'bg-lsc-cream/50 dark:bg-earth-700/50 border-lsc-border dark:border-earth-500 text-lsc-dark/70 dark:text-lsc-cream/70';
   }
 }
 
@@ -226,7 +226,7 @@ export function DecisionHelpHint({
     <div className={clsx('inline-flex items-center group relative', className)}>
       <button
         type="button"
-        className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-full"
+        className="text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-full"
         aria-label="Show hint"
         onMouseEnter={() => setIsExpanded(true)}
         onMouseLeave={() => setIsExpanded(false)}
@@ -350,7 +350,7 @@ export function FieldWithHint({
         </span>
 
         {description && (
-          <span className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
+          <span className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-0.5">
             {description}
           </span>
         )}

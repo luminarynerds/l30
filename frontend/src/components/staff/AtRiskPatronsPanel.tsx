@@ -380,7 +380,7 @@ export default function AtRiskPatronsPanel({
                     </div>
                   </div>
 
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
                     {patron.reason}
                   </p>
                 </div>

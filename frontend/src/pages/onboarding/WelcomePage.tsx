@@ -79,7 +79,7 @@ export default function WelcomePage(): React.ReactElement {
             </button>
             <button
               onClick={handleSkip}
-              className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors underline decoration-lsc-dark/20 dark:decoration-lsc-cream/20 hover:decoration-lsc-orange"
+              className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors underline decoration-lsc-dark/20 dark:decoration-lsc-cream/20 hover:decoration-lsc-orange"
             >
               Skip to homepage
             </button>

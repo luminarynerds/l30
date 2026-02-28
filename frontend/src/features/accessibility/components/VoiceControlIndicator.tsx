@@ -88,7 +88,7 @@ export function VoiceControlIndicator() {
           {isListening ? (
             <Mic className="w-4 h-4 text-green-500" aria-hidden="true" />
           ) : (
-            <MicOff className="w-4 h-4 text-earth-500 dark:text-earth-400" aria-hidden="true" />
+            <MicOff className="w-4 h-4 text-earth-500 dark:text-earth-300" aria-hidden="true" />
           )}
           <span className="text-sm">
             {isListening ? 'Listening...' : 'Paused'}
@@ -158,7 +158,7 @@ export function VoiceControlIndicator() {
             <div className="p-4 overflow-y-auto max-h-[60vh]">
               {Object.entries(groupedCommands).map(([category, cmds]) => (
                 <div key={category} className="mb-6 last:mb-0">
-                  <h3 className="text-sm font-medium text-earth-600 dark:text-earth-400 uppercase tracking-wider mb-2">
+                  <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider mb-2">
                     {category}
                   </h3>
                   <ul className="space-y-2">
@@ -170,7 +170,7 @@ export function VoiceControlIndicator() {
                         <span className="flex-shrink-0 px-2 py-1 bg-earth-100 dark:bg-earth-700 rounded text-earth-700 dark:text-earth-300 font-mono text-xs">
                           "{cmd.phrases[0]}"
                         </span>
-                        <span className="text-earth-600 dark:text-earth-400">
+                        <span className="text-earth-600 dark:text-earth-300">
                           {cmd.description}
                         </span>
                       </li>
@@ -181,7 +181,7 @@ export function VoiceControlIndicator() {
             </div>
 
             <div className="p-4 bg-earth-50 dark:bg-earth-900 border-t border-earth-200 dark:border-earth-700">
-              <p className="text-xs text-earth-600 dark:text-earth-400 text-center">
+              <p className="text-xs text-earth-600 dark:text-earth-300 text-center">
                 Tip: Speak clearly and wait for the "Listening..." indicator
               </p>
             </div>

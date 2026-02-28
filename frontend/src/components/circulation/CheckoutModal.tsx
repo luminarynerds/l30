@@ -328,7 +328,7 @@ export default function CheckoutModal({
                 Search Patron by Email or Name
               </label>
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
                 <input
                   ref={searchInputRef}
                   id="patron-search"
@@ -359,11 +359,11 @@ export default function CheckoutModal({
                       <div className="font-medium text-lsc-dark dark:text-lsc-cream">
                         {patron.first_name} {patron.last_name}
                       </div>
-                      <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                         {patron.email}
                       </div>
                       {patron.library_card && (
-                        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                           Card: {patron.library_card}
                         </div>
                       )}
@@ -374,7 +374,7 @@ export default function CheckoutModal({
             )}
 
             {showSearchResults && searchResults.length === 0 && !isSearching && (
-              <div className="p-4 text-center text-lsc-dark/60 dark:text-lsc-cream/60 text-sm">
+              <div className="p-4 text-center text-lsc-dark/60 dark:text-lsc-cream/70 text-sm">
                 No patrons found. Try a different search.
               </div>
             )}
@@ -387,7 +387,7 @@ export default function CheckoutModal({
                 <h3 className="font-bold text-lg text-lsc-dark dark:text-lsc-cream">
                   {patronState.patron.first_name} {patronState.patron.last_name}
                 </h3>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                   {patronState.patron.email}
                 </p>
               </div>
@@ -410,7 +410,7 @@ export default function CheckoutModal({
             {/* Patron Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <div className="p-3 bg-lsc-cream/50 dark:bg-earth-900/50 rounded-lg border border-lsc-border dark:border-earth-700">
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 font-medium">
+                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">
                   Current Checkouts
                 </div>
                 <div className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mt-1">
@@ -419,7 +419,7 @@ export default function CheckoutModal({
               </div>
 
               <div className="p-3 bg-lsc-cream/50 dark:bg-earth-900/50 rounded-lg border border-lsc-border dark:border-earth-700">
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 font-medium">
+                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">
                   Active Holds
                 </div>
                 <div className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mt-1">
@@ -428,7 +428,7 @@ export default function CheckoutModal({
               </div>
 
               <div className="p-3 bg-lsc-cream/50 dark:bg-earth-900/50 rounded-lg border border-lsc-border dark:border-earth-700">
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 font-medium">
+                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">
                   Library Card
                 </div>
                 <div className="text-sm font-mono text-lsc-dark dark:text-lsc-cream mt-1">
@@ -443,7 +443,7 @@ export default function CheckoutModal({
                     : 'bg-lsc-cream/50 dark:bg-earth-900/50 border-lsc-border dark:border-earth-700'
                 }`}
               >
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 font-medium">
+                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">
                   Total Fines
                 </div>
                 <div
@@ -471,7 +471,7 @@ export default function CheckoutModal({
                   Scan or Enter Item Barcode
                 </label>
                 <div className="relative">
-                  <Barcode className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+                  <Barcode className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
                   <input
                     ref={barcodeInputRef}
                     id="checkout-barcode"
@@ -569,7 +569,7 @@ export default function CheckoutModal({
             {patronState.loadingCheckouts ? (
               <div className="flex items-center justify-center py-4">
                 <Loader2 className="w-5 h-5 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
-                <span className="ml-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <span className="ml-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                   Loading checkouts...
                 </span>
               </div>
@@ -593,7 +593,7 @@ export default function CheckoutModal({
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
                             {checkout.item_title || 'Unknown Item'}
                           </p>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                             Due: {new Date(checkout.due_date).toLocaleDateString()}
                           </p>
                         </div>
@@ -630,7 +630,7 @@ export default function CheckoutModal({
                 </div>
               </div>
             ) : (
-              <div className="p-3 text-center text-lsc-dark/60 dark:text-lsc-cream/60 text-sm">
+              <div className="p-3 text-center text-lsc-dark/60 dark:text-lsc-cream/70 text-sm">
                 No recent checkouts
               </div>
             )}
@@ -639,7 +639,7 @@ export default function CheckoutModal({
             {patronState.loadingFines ? (
               <div className="flex items-center justify-center py-4">
                 <Loader2 className="w-5 h-5 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
-                <span className="ml-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <span className="ml-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                   Loading fines...
                 </span>
               </div>
@@ -662,11 +662,11 @@ export default function CheckoutModal({
                           {fine.reason}
                         </p>
                         {fine.description && (
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 truncate">
                             {fine.description}
                           </p>
                         )}
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                           {new Date(fine.created_at).toLocaleDateString()}
                         </p>
                       </div>
@@ -697,7 +697,7 @@ export default function CheckoutModal({
       </div>
 
       {/* Footer Info */}
-      <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center pt-3 mt-4 border-t border-lsc-border dark:border-earth-700">
+      <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center pt-3 mt-4 border-t border-lsc-border dark:border-earth-700">
         <p>
           {!patronState.patron
             ? 'Search for a patron by email or name to begin'

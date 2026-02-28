@@ -420,14 +420,14 @@ export default function CommitteesSection({
                               </span>
                             )}
                           </div>
-                          <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                             Since {new Date(member.appointed_date).toLocaleDateString()}
                           </div>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 text-center py-4">
+                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 text-center py-4">
                       No active members in this committee
                     </p>
                   )}

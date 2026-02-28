@@ -76,7 +76,7 @@ export default function OnboardingChecklist() {
   if (!checklists || checklists.length === 0) {
     return (
       <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
-        <p className="text-earth-600 dark:text-earth-400">No onboarding checklists assigned yet.</p>
+        <p className="text-earth-600 dark:text-earth-300">No onboarding checklists assigned yet.</p>
       </div>
     );
   }
@@ -102,7 +102,7 @@ export default function OnboardingChecklist() {
                   {checklist.title}
                 </h3>
                 {checklist.description && (
-                  <p className="text-earth-600 dark:text-earth-400 text-sm">{checklist.description}</p>
+                  <p className="text-earth-600 dark:text-earth-300 text-sm">{checklist.description}</p>
                 )}
               </div>
               {checklist.is_completed && (
@@ -118,7 +118,7 @@ export default function OnboardingChecklist() {
                 <span className="text-sm font-medium text-earth-700 dark:text-earth-200">
                   Progress: {completedItems}/{totalItems}
                 </span>
-                <span className="text-sm text-earth-600 dark:text-earth-400">
+                <span className="text-sm text-earth-600 dark:text-earth-300">
                   {Math.round(progressPercent)}%
                 </span>
               </div>
@@ -158,7 +158,7 @@ export default function OnboardingChecklist() {
                           ? 'bg-green-600 border-green-600'
                           : isOverdue
                             ? 'border-red-400 hover:border-red-600'
-                            : 'border-earth-300 dark:border-earth-600 hover:border-blue-500'
+                            : 'border-earth-300 dark:border-earth-500 hover:border-blue-500'
                       }`}
                     >
                       {item.completed && (
@@ -169,18 +169,18 @@ export default function OnboardingChecklist() {
                       <p
                         className={`font-medium ${
                           item.completed
-                            ? 'text-earth-600 dark:text-earth-400 line-through'
+                            ? 'text-earth-600 dark:text-earth-300 line-through'
                             : 'text-earth-900 dark:text-earth-50'
                         }`}
                       >
                         {item.title}
                       </p>
                       {item.description && (
-                        <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                        <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                           {item.description}
                         </p>
                       )}
-                      <div className="flex items-center gap-2 mt-2 text-xs text-earth-600 dark:text-earth-400">
+                      <div className="flex items-center gap-2 mt-2 text-xs text-earth-600 dark:text-earth-300">
                         <Clock className="w-3 h-3" />
                         Due in {item.due_days} days
                         {item.completed && (

@@ -196,7 +196,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Unified Compliance Audit
               </h1>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+              <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                 Consolidated compliance monitoring, audit trails, and regulatory reporting
               </p>
             </div>
@@ -242,7 +242,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                   'flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-t-lg border-b-2 transition-colors',
                   activeTab === key
                     ? 'border-lsc-orange text-lsc-orange bg-lsc-cream/50 dark:bg-earth-700/50'
-                    : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                    : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
                 )}
               >
                 <Icon className="w-4 h-4" />
@@ -270,7 +270,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
               {/* Compliance Score */}
               <div className="lg:col-span-1 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6 flex flex-col items-center">
-                <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">
+                <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-3">
                   Compliance Score
                 </p>
                 <ScoreRing score={dashboard.compliance_score} />
@@ -282,7 +282,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                   <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
                     <ClipboardCheck className="w-5 h-5 text-green-600 dark:text-green-400" />
                   </div>
-                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70">
                     Requirements
                   </p>
                 </div>
@@ -307,7 +307,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                   <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center">
                     <ShieldAlert className="w-5 h-5 text-red-600 dark:text-red-400" />
                   </div>
-                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70">
                     Open Violations
                   </p>
                 </div>
@@ -321,7 +321,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                         key={sev}
                         className={clsx(
                           'px-1.5 py-0.5 rounded font-medium',
-                          SEVERITY_COLORS[sev] ?? 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
+                          SEVERITY_COLORS[sev] ?? 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
                         )}
                       >
                         {count} {sev}
@@ -337,7 +337,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                   <div className="w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center">
                     <AlertTriangle className="w-5 h-5 text-orange-600 dark:text-orange-400" />
                   </div>
-                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70">
                     Open Incidents
                   </p>
                 </div>
@@ -357,7 +357,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                   <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
                     <Users className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                   </div>
-                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70">
                     Flagged Access (30d)
                   </p>
                 </div>
@@ -387,7 +387,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                             {REGULATION_LABELS[reg] ?? reg.toUpperCase()}
                           </span>
-                          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                             {data.compliant}/{data.total} ({data.score}%)
                           </span>
                         </div>
@@ -408,7 +408,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                     )
                   )}
                   {Object.keys(dashboard.requirements.by_regulation).length === 0 && (
-                    <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 text-center py-4">
+                    <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 text-center py-4">
                       No requirements registered yet
                     </p>
                   )}
@@ -424,7 +424,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                 {dashboard.upcoming_deadlines.length === 0 ? (
                   <div className="text-center py-8">
                     <CheckCircle2 className="w-10 h-10 text-green-500 mx-auto mb-2 opacity-50" />
-                    <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+                    <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70">
                       No upcoming deadlines
                     </p>
                   </div>
@@ -444,7 +444,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                           <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
                             {dl.title}
                           </p>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                             {REGULATION_LABELS[dl.regulation] ?? dl.regulation}
                           </p>
                         </div>
@@ -458,7 +458,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                               {dl.days_until}d
                             </span>
                           )}
-                          <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">
+                          <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/70">
                             {dl.due_date}
                           </p>
                         </div>
@@ -529,7 +529,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
               <ShieldAlert className="w-5 h-5 text-red-500" />
               Compliance Violations
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
               View and manage detected compliance violations. Run a scan to detect new violations.
             </p>
             <Link
@@ -547,7 +547,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
               <AlertTriangle className="w-5 h-5 text-orange-500" />
               Incident Reporting
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
               Report, track, and manage compliance incidents through their full lifecycle.
               {pendingNotifications > 0 && (
                 <span className="ml-2 font-medium text-red-600 dark:text-red-400">
@@ -570,7 +570,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
               <Eye className="w-5 h-5 text-indigo-500" />
               Immutable Audit Trail
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
               Tamper-evident, hash-chained audit log. Query who accessed what, when, and why.
               Verify chain integrity to detect any unauthorized modifications.
             </p>
@@ -597,7 +597,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
               <FileBarChart className="w-5 h-5 text-teal-500" />
               Compliance Reports
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
               Generate reports for regulators and board: CIPA E-Rate, law enforcement transparency,
               board executive summary, staff access review, incident/violation summaries, and more.
             </p>

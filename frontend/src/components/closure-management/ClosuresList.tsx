@@ -48,7 +48,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
 
   if (isLoading) {
     return (
-      <div className="p-6 text-center text-earth-600 dark:text-earth-400">
+      <div className="p-6 text-center text-earth-600 dark:text-earth-300">
         <Clock className="w-8 h-8 mx-auto mb-2 animate-spin" />
         Loading closures...
       </div>
@@ -57,7 +57,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
 
   if (closures.length === 0) {
     return (
-      <div className="p-6 text-center text-earth-600 dark:text-earth-400">
+      <div className="p-6 text-center text-earth-600 dark:text-earth-300">
         <CheckCircle className="w-8 h-8 mx-auto mb-2 text-green-600" />
         <p>No active or upcoming closures</p>
       </div>
@@ -179,17 +179,17 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <Calendar className="w-5 h-5 text-earth-500 dark:text-earth-400" />
+                      <Calendar className="w-5 h-5 text-earth-500 dark:text-earth-300" />
                       <h4 className="font-medium text-earth-900 dark:text-earth-50">
                         {closure.reason}
                       </h4>
                     </div>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">
+                    <p className="text-sm text-earth-600 dark:text-earth-300">
                       {new Date(closure.start_date).toLocaleDateString()} -{' '}
                       {new Date(closure.end_date).toLocaleDateString()}
                     </p>
                     {closure.description && (
-                      <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                      <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                         {closure.description}
                       </p>
                     )}

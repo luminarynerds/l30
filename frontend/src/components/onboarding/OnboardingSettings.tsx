@@ -78,7 +78,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
                 type="checkbox"
                 checked={showTooltips}
                 onChange={(e) => toggleTooltips(e.target.checked)}
-                className="w-5 h-5 text-lsc-orange border-lsc-border dark:border-earth-600 rounded focus:ring-lsc-orange"
+                className="w-5 h-5 text-lsc-orange border-lsc-border dark:border-earth-500 rounded focus:ring-lsc-orange"
               />
               <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                 Show helpful tips and tooltips
@@ -118,7 +118,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
                 type="checkbox"
                 checked={showFeatureHighlights}
                 onChange={(e) => toggleFeatureHighlights(e.target.checked)}
-                className="w-5 h-5 text-lsc-orange border-lsc-border dark:border-earth-600 rounded focus:ring-lsc-orange"
+                className="w-5 h-5 text-lsc-orange border-lsc-border dark:border-earth-500 rounded focus:ring-lsc-orange"
               />
               <span className="text-sm text-lsc-dark dark:text-lsc-cream">
                 Show new feature highlights

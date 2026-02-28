@@ -109,7 +109,7 @@ function QuestionCard({
                 <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 ${
                   localAnswer === option.value
                     ? 'border-lsc-orange bg-lsc-orange'
-                    : 'border-lsc-border dark:border-earth-600'
+                    : 'border-lsc-border dark:border-earth-500'
                 }`}>
                   {localAnswer === option.value && (
                     <div className="w-full h-full rounded-full bg-white dark:bg-earth-800 scale-50 block" />
@@ -151,7 +151,7 @@ function QuestionCard({
               >
                 <div className="flex items-center gap-3">
                   <div className={`w-4 h-4 rounded border-2 flex-shrink-0 flex items-center justify-center ${
-                    selected ? 'border-lsc-orange bg-lsc-orange' : 'border-lsc-border dark:border-earth-600'
+                    selected ? 'border-lsc-orange bg-lsc-orange' : 'border-lsc-border dark:border-earth-500'
                   }`}>
                     {selected && <CheckCircle className="w-3 h-3 text-white" />}
                   </div>
@@ -264,7 +264,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
                       {form.plain_language_title || form.title}
                     </p>
                     {form.plain_language_title && form.plain_language_title !== form.title && (
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{form.title}</p>
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{form.title}</p>
                     )}
                     <div className="flex items-center gap-3 mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
                       {form.form_number && <span className="font-mono">{form.form_number}</span>}
@@ -380,9 +380,9 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
           <div className="space-y-2">
             {(results.printable_checklist as Array<{ item: string; form_number?: string; completed: boolean }>).map((item, idx) => (
               <div key={idx} className="flex items-center gap-3 text-sm text-lsc-dark dark:text-earth-50">
-                <div className="w-4 h-4 border-2 border-lsc-border dark:border-earth-600 rounded flex-shrink-0" />
+                <div className="w-4 h-4 border-2 border-lsc-border dark:border-earth-500 rounded flex-shrink-0" />
                 <span>{item.item}</span>
-                {item.form_number && <span className="font-mono text-xs text-lsc-dark/60 dark:text-lsc-cream/60">({item.form_number})</span>}
+                {item.form_number && <span className="font-mono text-xs text-lsc-dark/60 dark:text-lsc-cream/70">({item.form_number})</span>}
               </div>
             ))}
           </div>

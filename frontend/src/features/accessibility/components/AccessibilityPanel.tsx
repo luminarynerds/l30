@@ -233,15 +233,15 @@ export default function AccessibilityPanel(props: AccessibilityPanelProps) {
                 <div className="space-y-2 text-sm">
                   <div className="flex items-center justify-between">
                     <span className="text-earth-700 dark:text-earth-300">Toggle Reading Ruler</span>
-                    <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-600">R</kbd>
+                    <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-500">R</kbd>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-earth-700 dark:text-earth-300">Toggle Focus Mode</span>
-                    <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-600">F</kbd>
+                    <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-500">F</kbd>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-earth-700 dark:text-earth-300">Open Accessibility Panel</span>
-                    <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-600">A</kbd>
+                    <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-500">A</kbd>
                   </div>
                 </div>
               </div>
@@ -251,22 +251,22 @@ export default function AccessibilityPanel(props: AccessibilityPanelProps) {
                 <div className="space-y-2 text-sm">
                   <div className="flex items-center justify-between">
                     <span className="text-earth-700 dark:text-earth-300">Skip to Main Content</span>
-                    <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-600">Tab</kbd>
+                    <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-500">Tab</kbd>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-earth-700 dark:text-earth-300">Search Catalog</span>
                     <div className="flex gap-1">
-                      <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-600">Ctrl</kbd>
-                      <span className="text-earth-600 dark:text-earth-400">+</span>
-                      <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-600">K</kbd>
+                      <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-500">Ctrl</kbd>
+                      <span className="text-earth-600 dark:text-earth-300">+</span>
+                      <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-500">K</kbd>
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-earth-700 dark:text-earth-300">Go to Home Page</span>
                     <div className="flex gap-1">
-                      <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-600">Ctrl</kbd>
-                      <span className="text-earth-600 dark:text-earth-400">+</span>
-                      <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-600">H</kbd>
+                      <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-500">Ctrl</kbd>
+                      <span className="text-earth-600 dark:text-earth-300">+</span>
+                      <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-500">H</kbd>
                     </div>
                   </div>
                 </div>
@@ -277,20 +277,20 @@ export default function AccessibilityPanel(props: AccessibilityPanelProps) {
                 <div className="space-y-2 text-sm">
                   <div className="flex items-center justify-between">
                     <span className="text-earth-700 dark:text-earth-300">Close Dialog/Modal</span>
-                    <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-600">Esc</kbd>
+                    <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-500">Esc</kbd>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-earth-700 dark:text-earth-300">Activate Button/Link</span>
                     <div className="flex gap-1">
-                      <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-600">Enter</kbd>
-                      <span className="text-earth-600 dark:text-earth-400">or</span>
-                      <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-600">Space</kbd>
+                      <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-500">Enter</kbd>
+                      <span className="text-earth-600 dark:text-earth-300">or</span>
+                      <kbd className="px-2 py-1 bg-earth-100 dark:bg-earth-800 rounded text-xs font-mono border border-earth-300 dark:border-earth-500">Space</kbd>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <p className="text-xs text-earth-600 dark:text-earth-400 pt-2 border-t border-earth-200 dark:border-earth-700">
+              <p className="text-xs text-earth-600 dark:text-earth-300 pt-2 border-t border-earth-200 dark:border-earth-700">
                 Note: Keyboard shortcuts help you navigate faster and reduce mouse usage, which can be helpful for users with motor difficulties or those who prefer keyboard navigation.
               </p>
             </div>
@@ -367,7 +367,7 @@ export default function AccessibilityPanel(props: AccessibilityPanelProps) {
           <button
             type="button"
             onClick={props.onReset}
-            className="flex items-center justify-center gap-2 px-4 py-2 bg-earth-100 dark:bg-dark-bg-tertiary hover:bg-earth-200 dark:hover:bg-dark-border text-earth-700 dark:text-earth-400 font-medium rounded-lg transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-earth-500/50"
+            className="flex items-center justify-center gap-2 px-4 py-2 bg-earth-100 dark:bg-dark-bg-tertiary hover:bg-earth-200 dark:hover:bg-dark-border text-earth-700 dark:text-earth-300 font-medium rounded-lg transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-earth-500/50"
           >
             <RotateCcw className="w-4 h-4" aria-hidden="true" />
             <span className="text-sm">{props.labels.reset}</span>

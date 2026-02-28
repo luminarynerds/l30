@@ -64,7 +64,7 @@ export default function RelatedGuides({ currentGuideId }: RelatedGuidesProps): R
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light">
               {guide.title}
             </span>
-            <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light" />
+            <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light" />
           </Link>
         ))}
       </div>

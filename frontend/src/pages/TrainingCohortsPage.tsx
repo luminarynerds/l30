@@ -167,7 +167,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
 
   const getStatusBadge = (status: string) => {
     const colors: Record<string, string> = {
-      planned: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400',
+      planned: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
       active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
       completed: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
       cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
@@ -185,7 +185,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
               <Users className="w-8 h-8 text-lsc-orange" />
               Training Cohorts
             </h1>
-            <p className="text-earth-600 dark:text-earth-400 mt-1">Manage staff training groups and assignments</p>
+            <p className="text-earth-600 dark:text-earth-300 mt-1">Manage staff training groups and assignments</p>
           </div>
           <button
             onClick={() => { resetForm(); setEditingCohort(null); setShowModal(true) }}
@@ -201,7 +201,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+            className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
           >
             <option value="">All Statuses</option>
             <option value="planned">Planned</option>
@@ -237,9 +237,9 @@ export default function TrainingCohortsPage(): React.ReactElement {
                           {cohort.status}
                         </span>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-earth-500 dark:text-earth-400" />
+                      <ChevronRight className="w-5 h-5 text-earth-500 dark:text-earth-300" />
                     </div>
-                    <div className="mt-3 flex items-center gap-4 text-sm text-earth-600 dark:text-earth-400">
+                    <div className="mt-3 flex items-center gap-4 text-sm text-earth-600 dark:text-earth-300">
                       <span className="flex items-center gap-1">
                         <Users className="w-4 h-4" />
                         {cohort.member_count}{cohort.max_members ? `/${cohort.max_members}` : ''}
@@ -253,7 +253,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                 ))}
 
                 {cohortsData?.items.length === 0 && (
-                  <div className="text-center py-8 text-earth-600 dark:text-earth-400">
+                  <div className="text-center py-8 text-earth-600 dark:text-earth-300">
                     No cohorts found.
                   </div>
                 )}
@@ -282,7 +282,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                         <div className="flex gap-2">
                           <button
                             onClick={() => openEditModal(cohortDetail)}
-                            className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200 rounded-lg hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
+                            className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-200 rounded-lg hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
                           >
                             <Edit className="w-5 h-5" />
                           </button>
@@ -295,9 +295,9 @@ export default function TrainingCohortsPage(): React.ReactElement {
                         </div>
                       </div>
                       {cohortDetail.description && (
-                        <p className="mt-3 text-earth-600 dark:text-earth-400">{cohortDetail.description}</p>
+                        <p className="mt-3 text-earth-600 dark:text-earth-300">{cohortDetail.description}</p>
                       )}
-                      <div className="mt-4 flex items-center gap-6 text-sm text-earth-600 dark:text-earth-400">
+                      <div className="mt-4 flex items-center gap-6 text-sm text-earth-600 dark:text-earth-300">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-4 h-4" />
                           {new Date(cohortDetail.start_date).toLocaleDateString()}
@@ -327,13 +327,13 @@ export default function TrainingCohortsPage(): React.ReactElement {
                             <div key={member.user_id} className="flex items-center justify-between p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                               <div>
                                 <p className="font-medium text-earth-900 dark:text-earth-100">{member.user_name}</p>
-                                <p className="text-sm text-earth-600 dark:text-earth-400">{member.email}</p>
+                                <p className="text-sm text-earth-600 dark:text-earth-300">{member.email}</p>
                               </div>
                               <div className="flex items-center gap-3">
                                 <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                                   member.role === 'facilitator'
                                     ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400'
-                                    : 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400'
+                                    : 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
                                 }`}>
                                   {member.role}
                                 </span>
@@ -343,7 +343,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                                     style={{ width: `${member.progress_percentage}%` }}
                                   />
                                 </div>
-                                <span className="text-xs text-earth-600 dark:text-earth-400">{member.progress_percentage}%</span>
+                                <span className="text-xs text-earth-600 dark:text-earth-300">{member.progress_percentage}%</span>
                                 <button
                                   onClick={() => removeMemberMutation.mutate({ cohortId: cohortDetail.id, userId: member.user_id })}
                                   className="p-1 text-red-500 hover:text-red-700 dark:text-red-300"
@@ -355,7 +355,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                           ))}
                         </div>
                       ) : (
-                        <p className="text-earth-600 dark:text-earth-400 text-center py-4">No members yet.</p>
+                        <p className="text-earth-600 dark:text-earth-300 text-center py-4">No members yet.</p>
                       )}
                     </div>
 
@@ -372,11 +372,11 @@ export default function TrainingCohortsPage(): React.ReactElement {
                           {cohortDetail.trainings.map((training: CohortTraining) => (
                             <div key={training.id} className="flex items-center justify-between p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                               <div className="flex items-center gap-3">
-                                <BookOpen className="w-5 h-5 text-earth-500 dark:text-earth-400" />
+                                <BookOpen className="w-5 h-5 text-earth-500 dark:text-earth-300" />
                                 <div>
                                   <p className="font-medium text-earth-900 dark:text-earth-100">{training.training_name}</p>
                                   {training.due_date && (
-                                    <p className="text-sm text-earth-600 dark:text-earth-400">Due: {new Date(training.due_date).toLocaleDateString()}</p>
+                                    <p className="text-sm text-earth-600 dark:text-earth-300">Due: {new Date(training.due_date).toLocaleDateString()}</p>
                                   )}
                                 </div>
                               </div>
@@ -397,7 +397,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                           ))}
                         </div>
                       ) : (
-                        <p className="text-earth-600 dark:text-earth-400 text-center py-4">No training assigned yet.</p>
+                        <p className="text-earth-600 dark:text-earth-300 text-center py-4">No training assigned yet.</p>
                       )}
                     </div>
                   </>
@@ -405,8 +405,8 @@ export default function TrainingCohortsPage(): React.ReactElement {
               </div>
             ) : (
               <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-8 text-center">
-                <Users className="w-12 h-12 text-earth-300 dark:text-earth-400 mx-auto mb-4" />
-                <p className="text-earth-600 dark:text-earth-400">Select a cohort to view details</p>
+                <Users className="w-12 h-12 text-earth-300 dark:text-earth-300 mx-auto mb-4" />
+                <p className="text-earth-600 dark:text-earth-300">Select a cohort to view details</p>
               </div>
             )}
           </div>
@@ -432,7 +432,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     required
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
                 <div>
@@ -441,7 +441,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     rows={2}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -452,7 +452,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                       value={formData.start_date}
                       onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                     />
                   </div>
                   <div>
@@ -461,7 +461,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                       type="date"
                       value={formData.end_date}
                       onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                     />
                   </div>
                 </div>
@@ -472,7 +472,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                     value={formData.max_members || ''}
                     onChange={(e) => setFormData({ ...formData, max_members: e.target.value ? parseInt(e.target.value) : undefined })}
                     min="1"
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
               </form>
@@ -480,7 +480,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                 <button
                   type="button"
                   onClick={() => { setShowModal(false); setEditingCohort(null) }}
-                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
                 >
                   Cancel
                 </button>
@@ -512,7 +512,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                     type="number"
                     value={newMemberUserId}
                     onChange={(e) => setNewMemberUserId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
                 <div>
@@ -520,7 +520,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                   <select
                     value={newMemberRole}
                     onChange={(e) => setNewMemberRole(e.target.value as 'member' | 'facilitator')}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   >
                     <option value="member">Member</option>
                     <option value="facilitator">Facilitator</option>
@@ -530,7 +530,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
               <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
                 <button
                   onClick={() => setShowAddMemberModal(false)}
-                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
                 >
                   Cancel
                 </button>

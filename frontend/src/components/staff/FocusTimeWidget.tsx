@@ -54,7 +54,7 @@ export const FocusTimeWidget: React.FC = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <p className="text-sm text-earth-600 dark:text-earth-400">No focus time blocks scheduled</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300">No focus time blocks scheduled</p>
           <Button
             size="sm"
             variant="outline"

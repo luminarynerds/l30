@@ -251,10 +251,10 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
           aria-expanded={isOpen}
           disabled={isLoading}
         >
-          <Share2 aria-hidden="true" className="w-5 h-5 text-earth-600 dark:text-earth-400" />
+          <Share2 aria-hidden="true" className="w-5 h-5 text-earth-600 dark:text-earth-300" />
         </button>
         {shouldShowCounts && totalShares > 0 && (
-          <span className="text-xs font-medium text-earth-600 dark:text-earth-400">{totalShares}</span>
+          <span className="text-xs font-medium text-earth-600 dark:text-earth-300">{totalShares}</span>
         )}
 
         {isOpen && (

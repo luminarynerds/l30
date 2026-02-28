@@ -323,7 +323,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       case "broken":
         return <XCircle className="w-4 h-4 text-red-500" />
       default:
-        return <Clock className="w-4 h-4 text-earth-500 dark:text-earth-400" />
+        return <Clock className="w-4 h-4 text-earth-500 dark:text-earth-300" />
     }
   }
 
@@ -589,7 +589,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                       </button>
                     </div>
                     {brokenLinks.length === 0 ? (
-                      <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/70">
                         <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-2" />
                         <p>No broken links detected</p>
                       </div>
@@ -601,7 +601,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                               <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
                                 {link.url}
                               </p>
-                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                                 {link.last_error_message || `HTTP ${link.last_http_status}`}
                               </p>
                             </div>
@@ -632,7 +632,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                       </button>
                     </div>
                     {alerts.length === 0 ? (
-                      <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/70">
                         <Bell className="w-12 h-12 mx-auto text-green-500 mb-2" />
                         <p>No open alerts</p>
                       </div>
@@ -711,7 +711,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                                   <ExternalLink className="w-3 h-3 inline ml-1" />
                                 </a>
                               </div>
-                              <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                              <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                                 <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded">
                                   {getSourceLabel(link.source)}
                                 </span>
@@ -784,7 +784,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                                   <ExternalLink className="w-3 h-3 inline ml-1" />
                                 </a>
                               </div>
-                              <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                              <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                                 <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded">
                                   {getSourceLabel(link.source)}
                                 </span>
@@ -865,7 +865,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                               <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                                 {alert.message}
                               </p>
-                              <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                              <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                                 <span>Type: {alert.alert_type}</span>
                                 <span>Created: {new Date(alert.created_at).toLocaleString()}</span>
                                 {alert.acknowledged_at && (
@@ -934,7 +934,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                       </div>
                       {urlHistory.length === 0 ? (
                         <div className="p-8 text-center">
-                          <History className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-400 mb-4" />
+                          <History className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-300 mb-4" />
                           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No history found for this URL</p>
                         </div>
                       ) : (
@@ -955,11 +955,11 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                                     )}
                                   </div>
                                 </div>
-                                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                                   {new Date(check.checked_at).toLocaleString()}
                                 </span>
                               </div>
-                              <div className="mt-2 flex flex-wrap gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                              <div className="mt-2 flex flex-wrap gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                                 {check.response_time_ms !== null && (
                                   <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded">
                                     {formatResponseTime(check.response_time_ms)}
@@ -986,7 +986,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                                 </p>
                               )}
                               {check.final_url && check.final_url !== check.url && (
-                                <p className="mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                                <p className="mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                                   Redirected to: {check.final_url}
                                 </p>
                               )}
@@ -1083,14 +1083,14 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                         <span className={`px-3 py-1 rounded-full ${
                           config.notify_on_broken
                             ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                            : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400"
+                            : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
                         }`}>
                           Notify on broken: {config.notify_on_broken ? "Yes" : "No"}
                         </span>
                         <span className={`px-3 py-1 rounded-full ${
                           config.notify_on_recovered
                             ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                            : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400"
+                            : "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
                         }`}>
                           Notify on recovery: {config.notify_on_recovered ? "Yes" : "No"}
                         </span>

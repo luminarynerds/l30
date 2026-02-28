@@ -345,7 +345,7 @@ const PatronRow: React.FC<PatronRowProps> = ({
           {isBulkSelected ? (
             <CheckSquare className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           ) : (
-            <Square className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
+            <Square className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
           )}
         </button>
       )}

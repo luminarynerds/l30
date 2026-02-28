@@ -184,7 +184,7 @@ export default function AnnouncementsPage(): React.ReactElement {
 
   const getPriorityBadge = (priority: string) => {
     const colors: Record<string, string> = {
-      low: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400',
+      low: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
       normal: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
       high: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
       urgent: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
@@ -194,7 +194,7 @@ export default function AnnouncementsPage(): React.ReactElement {
 
   const getStatusBadge = (status: string) => {
     const colors: Record<string, string> = {
-      draft: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400',
+      draft: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
       published: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
       archived: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
     }
@@ -211,7 +211,7 @@ export default function AnnouncementsPage(): React.ReactElement {
               <Megaphone className="w-8 h-8 text-lsc-orange" />
               Announcements
             </h1>
-            <p className="text-earth-600 dark:text-earth-400 mt-1">Library news and updates</p>
+            <p className="text-earth-600 dark:text-earth-300 mt-1">Library news and updates</p>
           </div>
           {isStaff && (
             <button
@@ -228,7 +228,7 @@ export default function AnnouncementsPage(): React.ReactElement {
         <div className="mb-6">
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center gap-2 text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-100"
+            className="flex items-center gap-2 text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100"
           >
             <Filter className="w-4 h-4" />
             Filter by Category
@@ -239,7 +239,7 @@ export default function AnnouncementsPage(): React.ReactElement {
               <button
                 onClick={() => setCategoryFilter('')}
                 className={`px-3 py-1 rounded-full text-sm ${
-                  !categoryFilter ? 'bg-lsc-orange text-white' : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-400'
+                  !categoryFilter ? 'bg-lsc-orange text-white' : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300'
                 }`}
               >
                 All
@@ -251,7 +251,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                   className={`px-3 py-1 rounded-full text-sm flex items-center gap-1 ${
                     categoryFilter === cat.value
                       ? 'bg-lsc-orange text-white'
-                      : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-400'
+                      : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300'
                   }`}
                 >
                   <cat.icon className="w-3 h-3" />
@@ -303,9 +303,9 @@ export default function AnnouncementsPage(): React.ReactElement {
                       {announcement.title}
                     </h2>
                     {announcement.summary && (
-                      <p className="mt-2 text-earth-600 dark:text-earth-400">{announcement.summary}</p>
+                      <p className="mt-2 text-earth-600 dark:text-earth-300">{announcement.summary}</p>
                     )}
-                    <div className="mt-3 flex items-center gap-4 text-sm text-earth-600 dark:text-earth-400">
+                    <div className="mt-3 flex items-center gap-4 text-sm text-earth-600 dark:text-earth-300">
                       <span>{new Date(announcement.created_at).toLocaleDateString()}</span>
                       {announcement.expires_at && (
                         <span>Expires: {new Date(announcement.expires_at).toLocaleDateString()}</span>
@@ -334,7 +334,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                       )}
                       <button
                         onClick={() => openEditModal(announcement)}
-                        className="p-2 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg"
+                        className="p-2 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg"
                         title="Edit"
                       >
                         <Edit className="w-4 h-4" />
@@ -354,8 +354,8 @@ export default function AnnouncementsPage(): React.ReactElement {
 
             {announcementsData?.items.length === 0 && (
               <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-                <Megaphone className="w-12 h-12 text-earth-300 dark:text-earth-400 mx-auto mb-4" />
-                <p className="text-earth-600 dark:text-earth-400">No announcements found.</p>
+                <Megaphone className="w-12 h-12 text-earth-300 dark:text-earth-300 mx-auto mb-4" />
+                <p className="text-earth-600 dark:text-earth-300">No announcements found.</p>
               </div>
             )}
           </div>
@@ -364,21 +364,21 @@ export default function AnnouncementsPage(): React.ReactElement {
         {/* Pagination */}
         {announcementsData && announcementsData.total > 10 && (
           <div className="mt-6 flex items-center justify-between">
-            <p className="text-sm text-earth-600 dark:text-earth-400">
+            <p className="text-sm text-earth-600 dark:text-earth-300">
               Page {page} of {Math.ceil(announcementsData.total / 10)}
             </p>
             <div className="flex gap-2">
               <button
                 onClick={() => setPage(page - 1)}
                 disabled={page === 1}
-                className="px-3 py-1 rounded bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-400 disabled:opacity-50"
+                className="px-3 py-1 rounded bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 disabled:opacity-50"
               >
                 Previous
               </button>
               <button
                 onClick={() => setPage(page + 1)}
                 disabled={page * 10 >= announcementsData.total}
-                className="px-3 py-1 rounded bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-400 disabled:opacity-50"
+                className="px-3 py-1 rounded bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 disabled:opacity-50"
               >
                 Next
               </button>
@@ -406,7 +406,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                     required
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
                 <div>
@@ -416,7 +416,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                     value={formData.summary}
                     onChange={(e) => setFormData({ ...formData, summary: e.target.value })}
                     placeholder="Brief summary for preview"
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
                 <div>
@@ -426,7 +426,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                     onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                     required
                     rows={6}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -435,7 +435,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                     <select
                       value={formData.category}
                       onChange={(e) => setFormData({ ...formData, category: e.target.value as unknown })}
-                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                     >
                       {CATEGORIES.map((cat) => (
                         <option key={cat.value} value={cat.value}>{cat.label}</option>
@@ -447,7 +447,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                     <select
                       value={formData.priority}
                       onChange={(e) => setFormData({ ...formData, priority: e.target.value as unknown })}
-                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                     >
                       {PRIORITIES.map((pri) => (
                         <option key={pri.value} value={pri.value}>{pri.label}</option>
@@ -461,7 +461,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                     type="date"
                     value={formData.expires_at}
                     onChange={(e) => setFormData({ ...formData, expires_at: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
                 <div className="flex items-center gap-2">
@@ -470,7 +470,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                     id="pinned"
                     checked={formData.pinned}
                     onChange={(e) => setFormData({ ...formData, pinned: e.target.checked })}
-                    className="rounded border-earth-300 dark:border-earth-600"
+                    className="rounded border-earth-300 dark:border-earth-500"
                   />
                   <label htmlFor="pinned" className="text-sm text-earth-700 dark:text-earth-300">Pin to top</label>
                 </div>
@@ -479,7 +479,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                 <button
                   type="button"
                   onClick={() => { setShowModal(false); setEditingAnnouncement(null) }}
-                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
                 >
                   Cancel
                 </button>
@@ -519,7 +519,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                 <div className="prose dark:prose-invert max-w-none">
                   <p className="whitespace-pre-wrap text-earth-700 dark:text-earth-300">{selectedAnnouncement.content}</p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-earth-200 dark:border-earth-700 text-sm text-earth-600 dark:text-earth-400">
+                <div className="mt-6 pt-4 border-t border-earth-200 dark:border-earth-700 text-sm text-earth-600 dark:text-earth-300">
                   <p>Posted: {new Date(selectedAnnouncement.created_at).toLocaleString()}</p>
                   {selectedAnnouncement.expires_at && (
                     <p>Expires: {new Date(selectedAnnouncement.expires_at).toLocaleDateString()}</p>
