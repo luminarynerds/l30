@@ -26,6 +26,7 @@ import {
   Feather,
   BookOpenCheck,
   Gavel,
+  CircleUser,
 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -267,7 +268,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                     to="/account"
                     className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-border/50 dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-cream rounded-full text-sm font-medium transition-colors hover:bg-lsc-border dark:hover:bg-lsc-dark/40 touch-manipulation"
                   >
-                    <UserCircle aria-hidden="true" className="w-4 h-4" />
+                    <CircleUser aria-hidden="true" className="w-4 h-4" />
                     {t('navigation.myAccount')}
                   </Link>
                 )}
