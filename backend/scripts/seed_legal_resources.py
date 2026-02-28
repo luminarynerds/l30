@@ -1128,8 +1128,8 @@ async def main():
             except ProgrammingError as e:
                 if "does not exist" in str(e):
                     await db.rollback()
-                    print(f"  SKIPPED clinic registrations: table does not exist yet (migration pending)")
-                    print(f"  Re-run this script after the legal_clinic_registrations migration is applied.")
+                    print("  SKIPPED clinic registrations: table does not exist yet (migration pending)")
+                    print("  Re-run this script after the legal_clinic_registrations migration is applied.")
                 else:
                     raise
 

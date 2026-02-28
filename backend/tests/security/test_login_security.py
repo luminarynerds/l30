@@ -123,7 +123,7 @@ class TestBruteForceLogin:
             assert resp.status_code == 401, f"Attempt {i+1} should be 401"
 
         # The next attempt must be rejected with 423 LOCKED
-        resp = await _login(client, test_user_data["email"], f"WrongAgain1!")
+        resp = await _login(client, test_user_data["email"], "WrongAgain1!")
         assert resp.status_code == 423
         assert "locked" in _get_detail(resp).lower()
 
@@ -433,7 +433,7 @@ class TestPasswordResetSecurity:
         })
 
         # Create a real user
-        user = _make_user(test_db, email="real@library.test")
+        _ = _make_user(test_db, email="real@library.test")
         await test_db.commit()
 
         resp2 = await client.post("/api/v1/auth/forgot-password", json={

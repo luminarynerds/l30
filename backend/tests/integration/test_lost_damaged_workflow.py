@@ -562,7 +562,7 @@ class TestAuthorizationChecks:
         active_checkout: Checkout,
     ):
         """Verify patrons cannot file claims via staff endpoint."""
-        service = ClaimsReturnedService(db)
+        _ = ClaimsReturnedService(db)
 
         # This should fail because patron is not staff
         # (In real implementation, would be caught at dependency level)

@@ -88,7 +88,7 @@ async def seed():
                 selected_items = random.sample(item_ids, min(num_items, len(item_ids)))
 
                 for idx, item_id in enumerate(selected_items):
-                    notes = random.choice(NOTES)
+                    _ = random.choice(NOTES)
                     await session.execute(
                         text("""INSERT INTO list_items
                         (list_id, catalog_item_id, added_at, created_at, updated_at)

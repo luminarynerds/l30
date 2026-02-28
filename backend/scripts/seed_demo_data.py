@@ -290,7 +290,7 @@ async def seed_staff_picks(session: AsyncSession):
             picks_item = StaffPicksItem(
                 list_id=list_obj.id,
                 catalog_item_id=item.id,
-                staff_notes=f"Great book! Recommended for all ages.",
+                staff_notes="Great book! Recommended for all ages.",
                 display_order=idx,
                 added_by_id=staff_user.id,
                 added_at=now,

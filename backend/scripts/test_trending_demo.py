@@ -91,7 +91,7 @@ async def display_trending_demo():
                 print(f"  - Average Rating:    {book['average_rating']:.2f} × 2 = {rating_score:.2f}")
             else:
                 rating_score = 0
-                print(f"  - Average Rating:    N/A × 2 = 0")
+                print("  - Average Rating:    N/A × 2 = 0")
 
             total = (book['borrows_7d'] * 3) + book['borrows_30d'] + rating_score
             print(f"  - TOTAL SCORE:       {total:.2f}")

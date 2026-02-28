@@ -202,7 +202,7 @@ async def seed():
 
         await session.commit()
 
-        print(f"\n✅ Seeding Complete!")
+        print("\n✅ Seeding Complete!")
         print(f"  📚 Added {added_works} works")
         print(f"  📖 Added {added_instances} instances")
 
@@ -213,7 +213,7 @@ async def seed():
         works_count = works_result.scalar()
         instances_count = instances_result.scalar()
 
-        print(f"\n📊 Database Status:")
+        print("\n📊 Database Status:")
         print(f"  Total Works: {works_count}")
         print(f"  Total Instances: {instances_count}")
 

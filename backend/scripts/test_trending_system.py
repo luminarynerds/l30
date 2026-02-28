@@ -28,7 +28,7 @@ def test_trending_formula():
     avg_rating = 4.5
 
     score = (borrows_7d * 3) + (borrows_30d * 1) + (avg_rating * 2)
-    print(f"Test 1 - Recently Popular Book:")
+    print("Test 1 - Recently Popular Book:")
     print(f"  - Borrows (7 days): {borrows_7d}")
     print(f"  - Borrows (30 days): {borrows_30d}")
     print(f"  - Average Rating: {avg_rating}")
@@ -42,7 +42,7 @@ def test_trending_formula():
     avg_rating = 4.8
 
     score = (borrows_7d * 3) + (borrows_30d * 1) + (avg_rating * 2)
-    print(f"Test 2 - Older Popular Book:")
+    print("Test 2 - Older Popular Book:")
     print(f"  - Borrows (7 days): {borrows_7d}")
     print(f"  - Borrows (30 days): {borrows_30d}")
     print(f"  - Average Rating: {avg_rating}")
@@ -56,7 +56,7 @@ def test_trending_formula():
     avg_rating = 5.0
 
     score = (borrows_7d * 3) + (borrows_30d * 1) + (avg_rating * 2)
-    print(f"Test 3 - New High-Quality Book:")
+    print("Test 3 - New High-Quality Book:")
     print(f"  - Borrows (7 days): {borrows_7d}")
     print(f"  - Borrows (30 days): {borrows_30d}")
     print(f"  - Average Rating: {avg_rating}")

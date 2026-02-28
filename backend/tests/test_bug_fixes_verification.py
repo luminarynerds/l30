@@ -88,7 +88,7 @@ class TestBugFixVerification:
         item_id = test_catalog_item.id
 
         # FIX: Call process_expired_holds to expire the hold and release the item
-        count = await process_expired_holds(test_db)
+        _ = await process_expired_holds(test_db)
         await test_db.commit()
 
         # Verify the item is now available

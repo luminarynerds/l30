@@ -318,10 +318,10 @@ async def main():
             print("=" * 70)
             print("✅ Database seeding complete!")
             print("=" * 70)
-            print(f"\n📊 Summary:")
+            print("\n📊 Summary:")
             print(f"   • {len(vendors)} vendors ready")
             print(f"   • {len(databases)} databases ready")
-            print(f"\nAvailable databases:")
+            print("\nAvailable databases:")
             for db in databases:
                 print(f"   • {db.name}")
 

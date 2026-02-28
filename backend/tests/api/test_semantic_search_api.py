@@ -384,13 +384,13 @@ class TestEmbeddingManagementEndpoints:
     def test_embedding_stats(self, client):
         """Test embedding stats endpoint structure."""
         # This endpoint queries DB directly, so we need mock execution
-        with patch("app.api.v1.semantic_search.AsyncSession") as mock_session:
+        with patch("app.api.v1.semantic_search.AsyncSession"):
             response = client.get("/api/v1/search/embeddings/stats")
             # Endpoint might fail with mock DB, but should return valid status
             assert response.status_code in [200, 500]
 
     def test_embedding_health(self, client):
         """Test embedding health endpoint structure."""
-        with patch("app.api.v1.semantic_search.AsyncSession") as mock_session:
+        with patch("app.api.v1.semantic_search.AsyncSession"):
             response = client.get("/api/v1/search/embeddings/health")
             assert response.status_code in [200, 500]

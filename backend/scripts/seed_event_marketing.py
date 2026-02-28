@@ -118,7 +118,7 @@ async def seed_database():
             flyer_count = 0
             for campaign in campaigns:
                 for size in ["letter", "half_letter"]:
-                    flyer = await EventMarketingService.generate_flyer(
+                    _ = await EventMarketingService.generate_flyer(
                         db=db,
                         campaign_id=campaign.id,
                         size=size,
@@ -146,7 +146,7 @@ async def seed_database():
             for campaign in campaigns:
                 for source in ["email", "facebook", "flyer", "qr_code"]:
                     for i in range(3):
-                        tracking = await EventMarketingService.create_tracking_link(
+                        _ = await EventMarketingService.create_tracking_link(
                             db=db,
                             campaign_id=campaign.id,
                             source=source,
@@ -171,7 +171,7 @@ async def seed_database():
 
                 # Add feedback responses
                 for i in range(5):
-                    feedback = await EventMarketingService.submit_feedback(
+                    _ = await EventMarketingService.submit_feedback(
                         db=db,
                         campaign_id=campaign.id,
                         overall_rating=4 if i % 2 == 0 else 5,
@@ -191,7 +191,7 @@ async def seed_database():
             # Commit all changes
             await db.commit()
             print("\n✨ Database seeding complete!")
-            print(f"\nCreated Sample Data:")
+            print("\nCreated Sample Data:")
             print(f"  - {len(events)} Events")
             print(f"  - {len(campaigns)} Marketing Campaigns")
             print(f"  - {distribution_count} Channel Distributions")
@@ -199,7 +199,7 @@ async def seed_database():
             print(f"  - {graphic_count} Shareable Graphics")
             print(f"  - {tracking_count} Tracking Links")
             print(f"  - {feedback_count} Feedback Responses")
-            print(f"\n📊 Access the dashboard at: /admin/event-marketing")
+            print("\n📊 Access the dashboard at: /admin/event-marketing")
 
         except Exception as e:
             await db.rollback()

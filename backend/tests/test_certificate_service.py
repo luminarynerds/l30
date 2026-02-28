@@ -477,7 +477,7 @@ async def test_get_program_certificates_verified_only(certificate_service, mock_
     """Test retrieving verified certificates for a program."""
     # Setup
     cert_verified = CompletionCertificate(id=1, program_id=1, is_verified=True)
-    cert_unverified = CompletionCertificate(id=2, program_id=1, is_verified=False)
+    _ = CompletionCertificate(id=2, program_id=1, is_verified=False)
 
     mock_result = AsyncMock()
     mock_result.scalars().all.return_value = [cert_verified]

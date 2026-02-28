@@ -78,13 +78,13 @@ def run_script(script_name: str) -> bool:
             print("✓")
             return True
         else:
-            print(f"✗")
+            print("✗")
             print(f"    STDOUT: {result.stdout}")
             print(f"    STDERR: {result.stderr}")
             return False
 
     except subprocess.TimeoutExpired:
-        print(f"✗ (TIMEOUT)")
+        print("✗ (TIMEOUT)")
         return False
     except Exception as e:
         print(f"✗ ({e})")
@@ -115,7 +115,7 @@ def main():
             missing_scripts.append(script_name)
 
     if missing_scripts:
-        print(f"\n⚠️  Missing scripts:")
+        print("\n⚠️  Missing scripts:")
         for script in missing_scripts:
             print(f"   - {script}")
 
@@ -129,7 +129,7 @@ def main():
         print(f"[{i}/{len(SEED_SCRIPTS)}] {description}")
 
         if not (Path("scripts") / script_name).exists():
-            print(f"  ⚠️  Skipped (not found)")
+            print("  ⚠️  Skipped (not found)")
             skipped += 1
         elif run_script(script_name):
             successful += 1
@@ -154,7 +154,7 @@ def main():
         print("  4. Check database logs for constraint violations")
         return 1
 
-    print(f"\n✅ All seed scripts completed successfully!")
+    print("\n✅ All seed scripts completed successfully!")
     print("\nNext steps:")
     print("  1. Verify data: python debug_seeded_data.py")
     print("  2. Run SQL queries: psql -f verify_seeded_data.sql")

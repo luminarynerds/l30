@@ -392,7 +392,7 @@ class TestCacheWarmingLazyInit:
             mock_from_url.return_value = mock_client
 
             # First cache access should trigger connection
-            result = await cache.get_cached("test_key")
+            _ = await cache.get_cached("test_key")
 
             # Connection should have been attempted
             mock_from_url.assert_called_once()

@@ -421,7 +421,7 @@ class TestCrossAggregateCirculationE2E:
 
         # Simulate the saga: finance aggregate charges replacement cost
         account = PatronAccount()
-        fine_id = account.charge_replacement_cost(
+        _ = account.charge_replacement_cost(
             loan_id="loan-1",
             item_copy_id="copy-1",
             replacement_cents=3000,

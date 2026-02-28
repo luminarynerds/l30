@@ -146,7 +146,7 @@ class TestOverdueReminders:
 
             if mock_email.called:
                 # Email should contain item info
-                email_content = str(mock_email.call_args_list)
+                _ = str(mock_email.call_args_list)
                 # Due date info should be included
 
 
@@ -324,7 +324,7 @@ class TestFineNotifications:
             await notify_new_fines()
 
             if mock_email.called:
-                email_content = str(mock_email.call_args_list)
+                _ = str(mock_email.call_args_list)
                 # Should include amount and reason
 
     @pytest.mark.asyncio
@@ -563,7 +563,7 @@ class TestNotificationTemplating:
 
             if mock_email.called:
                 # Verify patron name is in email
-                email_content = str(mock_email.call_args_list)
+                _ = str(mock_email.call_args_list)
                 # Should include personalization
 
     @pytest.mark.asyncio
@@ -656,4 +656,4 @@ class TestSecurityNotifications:
 
             if mock_email.called:
                 # Should include reset link
-                email_args = str(mock_email.call_args_list)
+                _ = str(mock_email.call_args_list)

@@ -265,7 +265,7 @@ class TestFineAccrual:
 
         # Depending on grace period, fine may not be created yet
         result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout.id))
-        fine = result.scalar_one_or_none()
+        _ = result.scalar_one_or_none()
 
         # Fine may or may not exist depending on grace period
 
@@ -640,7 +640,7 @@ class TestMultipleFineHandling:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that balance is calculated correctly across multiple fines"""
-        now = datetime.now(timezone.utc)
+        _ = datetime.now(timezone.utc)
 
         # Create 2 fines
         fine1 = Fine(

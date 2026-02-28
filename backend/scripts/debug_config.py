@@ -63,7 +63,7 @@ def check_env_files():
 
     # Check pydantic settings location
     print_subsection("Pydantic Settings Configuration")
-    print(f"  Pydantic env_file setting: '.env'")
+    print("  Pydantic env_file setting: '.env'")
     print(f"  Current working directory: {os.getcwd()}")
     print(f"  PYTHONPATH: {os.environ.get('PYTHONPATH', 'Not set')}")
 
@@ -285,7 +285,7 @@ async def check_database_connection():
 
         try:
             async with engine.begin() as conn:
-                result = await conn.exec("SELECT 1")
+                _ = await conn.exec("SELECT 1")
                 print("✓ Database connection successful")
                 return True
         except Exception as e:
@@ -452,7 +452,7 @@ async def main():
     check_env_files()
     show_environment_variables()
     show_sensitive_variables()
-    settings = show_pydantic_settings()
+    _ = show_pydantic_settings()
     show_docker_volumes()
     check_seed_data_info()
     show_configuration_summary()

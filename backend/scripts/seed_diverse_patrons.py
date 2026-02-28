@@ -331,7 +331,7 @@ async def seed_diverse_patrons():
 
         created_count = 0
         skipped_count = 0
-        guardian_user = None
+        _ = None
 
         # Get catalog items and item copies for circulation
         catalog_items = await get_or_create_catalog_items(db, 50)
@@ -367,7 +367,7 @@ async def seed_diverse_patrons():
 
             if existing_user:
                 print(f"⊘ SKIPPED: {email}")
-                print(f"  Reason: Account already exists\n")
+                print("  Reason: Account already exists\n")
                 skipped_count += 1
                 continue
 
@@ -426,7 +426,7 @@ async def seed_diverse_patrons():
 
                 # Remember guardian for later child associations
                 if role == UserRole.PATRON and "guardian" in email:
-                    guardian_user = user
+                    _ = user
 
                 created_count += 1
 
@@ -452,7 +452,7 @@ async def seed_diverse_patrons():
                         if circ_type in ("overdue", "at_limit"):
                             item_idx += len(patron_items)
                     else:
-                        print(f"  ⚠️  No items available for circulation data")
+                        print("  ⚠️  No items available for circulation data")
 
                 # Add fines if specified
                 if patron_data.get("add_fines"):
@@ -546,7 +546,7 @@ async def add_circulation_data(db, user, catalog_items, item_copies, circulation
                     returned_at=now - timedelta(days=45 - i * 10),
                 )
                 db.add(checkout)
-        print(f"  📚 Added 5 completed checkouts (reading history)")
+        print("  📚 Added 5 completed checkouts (reading history)")
 
 
 async def add_fines(db, user):
@@ -589,7 +589,7 @@ async def add_holds(db, user, catalog_items, holds_type):
                     created_at=now - timedelta(days=5),
                 )
                 db.add(hold)
-        print(f"  ⏱️  Added 3 active holds (pending)")
+        print("  ⏱️  Added 3 active holds (pending)")
 
     elif holds_type == "expired":
         # Create expired holds
@@ -604,7 +604,7 @@ async def add_holds(db, user, catalog_items, holds_type):
                     expires_at=now - timedelta(days=5),
                 )
                 db.add(hold)
-        print(f"  ❌ Added 2 expired holds")
+        print("  ❌ Added 2 expired holds")
 
 
 async def add_program_enrollment(db, user, program):
@@ -663,7 +663,7 @@ async def add_accessibility_preferences(db, user):
         hide_gamification=False,
     )
     db.add(prefs)
-    print(f"  ♿ Added accessibility preferences (dyslexia font, high contrast)")
+    print("  ♿ Added accessibility preferences (dyslexia font, high contrast)")
 
 
 async def verify_diverse_patrons():
