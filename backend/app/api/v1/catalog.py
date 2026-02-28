@@ -51,7 +51,7 @@ from ...schemas.catalog import (
 from ...services.catalog_marc_service import catalog_marc_service
 from ...services.catalog_search_service import catalog_search_service
 from ...services.storage_service import get_storage
-from .auth import get_current_user
+from .auth import get_current_user, get_optional_user
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
 
@@ -565,7 +565,7 @@ async def list_catalog_root(
     per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     include_facets: bool = Query(False, description="Include facet counts in response"),
     db: AsyncSession = Depends(get_db),
-    current_user: User | None = Depends(lambda: None),
+    current_user: User | None = Depends(get_optional_user),
 ):
     """List all catalog items with optional filtering. Root endpoint - delegates to shared search logic."""
     return await _execute_catalog_search(
@@ -604,7 +604,7 @@ async def list_catalog_items(
     per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     include_facets: bool = Query(False, description="Include facet counts in response"),
     db: AsyncSession = Depends(get_db),
-    current_user: User | None = Depends(lambda: None),
+    current_user: User | None = Depends(get_optional_user),
 ):
     """List all catalog items with optional filtering."""
     return await _execute_catalog_search(
@@ -892,7 +892,7 @@ async def search_catalog(
     per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     include_facets: bool = Query(False, description="Include facet counts in response"),
     db: AsyncSession = Depends(get_db),
-    current_user: User | None = Depends(lambda: None),
+    current_user: User | None = Depends(get_optional_user),
 ):
     """Search catalog items with filtering, caching, and role-based access control."""
     return await _execute_catalog_search(
@@ -933,7 +933,7 @@ async def get_catalog_item_by_barcode(
     request: Request,
     barcode: str,
     db: AsyncSession = Depends(get_db),
-    current_user: User | None = Depends(lambda: None),
+    current_user: User | None = Depends(get_optional_user),
 ):
     """Look up a catalog item by its barcode. Used for self-checkout."""
     cache_key = make_cache_key("catalog:item:barcode", barcode=barcode, user_role=current_user.role.value if current_user else "public")
@@ -973,7 +973,7 @@ async def get_catalog_item_by_id(
     request: Request,
     item_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User | None = Depends(lambda: None),
+    current_user: User | None = Depends(get_optional_user),
 ):
     """Get a specific catalog item by ID."""
     cache_key = f"catalog:item:id:{item_id}:user:{current_user.role.value if current_user else 'public'}"
@@ -1011,7 +1011,7 @@ async def get_catalog_item(
     request: Request,
     item_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User | None = Depends(lambda: None),
+    current_user: User | None = Depends(get_optional_user),
 ):
     """Get a specific catalog item by ID (backward compatibility endpoint)."""
     cache_key = f"catalog:item:id:{item_id}:user:{current_user.role.value if current_user else 'public'}"
