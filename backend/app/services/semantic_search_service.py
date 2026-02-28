@@ -28,6 +28,7 @@ from ..models.embeddings import (
 )
 from ..models.catalog import CatalogItem
 from ..models.gutenberg import GutenbergBook
+from ..models.library_document import LibraryDocument, LibraryDocumentChunk
 from ..core.config import get_settings
 from app.core.datetime_utils import utc_now
 
@@ -45,18 +46,26 @@ class SemanticSearchService:
     def __init__(self, db: AsyncSession):
         self.db = db
         self.settings = get_settings()
-        self.embedding_model = "text-embedding-3-small"
-        self.embedding_dimension = EMBEDDING_DIM
+        self.embedding_api_url = self.settings.embedding_api_url
+        self.embedding_model = self.settings.embedding_model
+        self.embedding_dimension = self.settings.embedding_dimension
         self.cache_ttl_hours = 24
 
     # =========================================================================
     # Embedding Generation
     # =========================================================================
 
-    async def generate_embedding(self, text: str) -> Optional[list[float]]:
-        """Generate embedding for text using OpenAI-compatible API.
+    def _build_headers(self) -> dict[str, str]:
+        """Build request headers, including auth only when an API key is set."""
+        headers = {"Content-Type": "application/json"}
+        if self.settings.openai_api_key:
+            headers["Authorization"] = f"Bearer {self.settings.openai_api_key}"
+        return headers
 
-        Uses text-embedding-3-small (1536 dimensions) for cost efficiency.
+    async def generate_embedding(self, text: str) -> Optional[list[float]]:
+        """Generate embedding for text using an OpenAI-compatible API.
+
+        Works with OpenAI, Ollama, or any compatible endpoint.
         Truncates input to ~8000 tokens worth of text.
         """
         try:
@@ -66,15 +75,11 @@ class SemanticSearchService:
 
             async with httpx.AsyncClient(timeout=30.0) as client:
                 response = await client.post(
-                    "https://api.openai.com/v1/embeddings",
-                    headers={
-                        "Authorization": f"Bearer {self.settings.openai_api_key}",
-                        "Content-Type": "application/json",
-                    },
+                    self.embedding_api_url,
+                    headers=self._build_headers(),
                     json={
                         "model": self.embedding_model,
                         "input": text,
-                        "dimensions": self.embedding_dimension,
                     },
                 )
                 response.raise_for_status()
@@ -92,20 +97,17 @@ class SemanticSearchService:
 
         The embedding API supports batch input, reducing round trips.
         Max ~2048 inputs per batch for text-embedding-3-small.
+        Ollama also supports batch input via the OpenAI-compatible endpoint.
         """
         try:
             cleaned = [t[:32000].strip() for t in texts]
             async with httpx.AsyncClient(timeout=60.0) as client:
                 response = await client.post(
-                    "https://api.openai.com/v1/embeddings",
-                    headers={
-                        "Authorization": f"Bearer {self.settings.openai_api_key}",
-                        "Content-Type": "application/json",
-                    },
+                    self.embedding_api_url,
+                    headers=self._build_headers(),
                     json={
                         "model": self.embedding_model,
                         "input": cleaned,
-                        "dimensions": self.embedding_dimension,
                     },
                 )
                 response.raise_for_status()
@@ -187,6 +189,7 @@ class SemanticSearchService:
                 TextEmbedding.entity_type.in_([
                     "catalog_item_combined", "catalog_item_title",
                     "gutenberg_combined", "overdrive_combined",
+                    "library_document",
                 ])
             )
 
@@ -646,6 +649,37 @@ class SemanticSearchService:
                         "is_available": True,  # Gutenberg books are always available
                     }
 
+            elif source_collection == "document" or entity_type == "library_document":
+                chunk_stmt = select(LibraryDocumentChunk).where(
+                    LibraryDocumentChunk.id == entity_id
+                )
+                chunk_result = await self.db.execute(chunk_stmt)
+                chunk = chunk_result.scalar_one_or_none()
+                if chunk:
+                    # Load parent document for metadata
+                    doc_stmt = select(LibraryDocument).where(
+                        LibraryDocument.id == chunk.document_id
+                    )
+                    doc_result = await self.db.execute(doc_stmt)
+                    doc = doc_result.scalar_one_or_none()
+                    if doc:
+                        item_data = {
+                            "id": f"document:{chunk.id}",
+                            "source": "document",
+                            "source_id": str(chunk.id),
+                            "title": doc.title,
+                            "author": None,
+                            "description": chunk.chunk_text[:300],
+                            "cover_url": None,
+                            "format": doc.document_type,
+                            "subjects": doc.tags,
+                            "is_available": True,
+                            "document_id": doc.id,
+                            "section_title": chunk.section_title,
+                            "chunk_index": chunk.chunk_index,
+                            "publish_date": doc.publish_date.isoformat() if doc.publish_date else None,
+                        }
+
             if item_data:
                 item_data["relevance_score"] = round(float(similarity), 4)
                 item_data["similarity_score"] = round(float(similarity), 4)
@@ -790,6 +824,10 @@ class SemanticSearchService:
                 count_stmt = select(func.count(GutenbergBook.id))
                 count_result = await self.db.execute(count_stmt)
                 total = count_result.scalar() or 0
+            elif entity_type == "library_document":
+                count_stmt = select(func.count(LibraryDocumentChunk.id))
+                count_result = await self.db.execute(count_stmt)
+                total = count_result.scalar() or 0
             else:
                 total = 0
 
@@ -870,6 +908,53 @@ class SemanticSearchService:
                     "description": "",
                     "subjects": book.subjects,
                     "source_collection": "gutenberg",
+                })
+            return items
+
+        elif entity_type == "library_document":
+            # Library document chunks — each chunk gets its own embedding
+            stmt = select(LibraryDocumentChunk)
+            if skip_existing:
+                embedded_ids = (
+                    select(TextEmbedding.entity_id)
+                    .where(
+                        and_(
+                            TextEmbedding.entity_type == "library_document",
+                            TextEmbedding.is_generated == True,
+                        )
+                    )
+                    .scalar_subquery()
+                )
+                stmt = stmt.where(~LibraryDocumentChunk.id.in_(embedded_ids))
+
+            result = await self.db.execute(stmt)
+            chunks = result.scalars().all()
+
+            # Pre-load parent document titles for context
+            doc_ids = list({c.document_id for c in chunks})
+            doc_map = {}
+            if doc_ids:
+                doc_stmt = select(LibraryDocument).where(LibraryDocument.id.in_(doc_ids))
+                doc_result = await self.db.execute(doc_stmt)
+                for doc in doc_result.scalars().all():
+                    doc_map[doc.id] = doc
+
+            items = []
+            for chunk in chunks:
+                doc = doc_map.get(chunk.document_id)
+                doc_title = doc.title if doc else "Unknown Document"
+                doc_type = doc.document_type if doc else "other"
+                # Prefix chunk with document context for richer embedding
+                context_prefix = f"{doc_title} ({doc_type})"
+                if chunk.section_title:
+                    context_prefix += f" - {chunk.section_title}"
+                items.append({
+                    "id": chunk.id,
+                    "title": context_prefix,
+                    "author": None,
+                    "description": chunk.chunk_text,
+                    "subjects": doc.tags if doc and doc.tags else None,
+                    "source_collection": "document",
                 })
             return items
 
