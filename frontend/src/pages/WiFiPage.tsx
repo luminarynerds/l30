@@ -8,7 +8,7 @@ export default function WiFiPage() {
   const [copied, setCopied] = useState<string | null>(null)
 
   const networkName = 'LSC-Public'
-  const password = 'LibraryWifi2024'
+  const password = 'LibraryWifi2026'
 
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text)
