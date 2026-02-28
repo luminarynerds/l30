@@ -399,10 +399,10 @@ async def get_monthly_report(
     month_start = today.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     month_end = today
 
-    # Previous month for comparison
-    first_day_this_month = today.replace(day=1)
-    last_day_prev_month = first_day_this_month - timedelta(days=1)
-    prev_month_start = last_day_prev_month.replace(day=1)
+    # Previous month for comparison (reserved for future use)
+    # first_day_this_month = today.replace(day=1)
+    # last_day_prev_month = first_day_this_month - timedelta(days=1)
+    # prev_month_start = last_day_prev_month.replace(day=1)
 
     service = BoardReportService(db)
 

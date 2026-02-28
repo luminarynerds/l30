@@ -558,7 +558,7 @@ async def create_print_job(
         )
 
         # Generate release code
-        release_code = await service.generate_release_code(job.id)
+        await service.generate_release_code(job.id)
 
         return NewPrintJobResponse.model_validate(job)
     except ValueError as e:

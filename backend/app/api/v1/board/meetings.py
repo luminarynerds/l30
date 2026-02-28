@@ -355,7 +355,7 @@ async def generate_meeting_brief(
             )
 
     # Verify meeting exists
-    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
+    await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
 
     # Check for existing brief
     result = await db.execute(

@@ -313,7 +313,7 @@ async def get_patron_notes(
     Staff only - notes are internal and not visible to patrons.
     """
     # Verify patron exists
-    patron = await get_or_404(db, User, patron_id, "Patron not found")
+    await get_or_404(db, User, patron_id, "Patron not found")
 
     # Build query
     query = select(PatronNote).where(
@@ -380,7 +380,7 @@ async def create_patron_note(
     Staff only - notes are internal and not visible to patrons.
     """
     # Verify patron exists
-    patron = await get_or_404(db, User, patron_id, "Patron not found")
+    await get_or_404(db, User, patron_id, "Patron not found")
 
     # If using a template, prepend template content
     content = note_in.content
@@ -680,7 +680,7 @@ async def get_patron_preferences(
     Includes flags like large print preference, fragile item handling, etc.
     """
     # Verify patron exists
-    patron = await get_or_404(db, User, patron_id, "Patron not found")
+    await get_or_404(db, User, patron_id, "Patron not found")
 
     # Get or create preferences
     result = await db.execute(
@@ -727,7 +727,7 @@ async def update_patron_preferences(
     - Extra time needed during checkout
     """
     # Verify patron exists
-    patron = await get_or_404(db, User, patron_id, "Patron not found")
+    await get_or_404(db, User, patron_id, "Patron not found")
 
     # Get or create preferences
     result = await db.execute(
@@ -794,7 +794,7 @@ async def get_patron_messages(
     Staff only.
     """
     # Verify patron exists
-    patron = await get_or_404(db, User, patron_id, "Patron not found")
+    await get_or_404(db, User, patron_id, "Patron not found")
 
     # Build query
     query = select(PatronMessage).where(PatronMessage.patron_id == patron_id)

@@ -55,7 +55,7 @@ async def add_favorite(
 ):
     """Add a catalog item to favorites."""
     # Check if catalog item exists
-    item = await get_or_404(db, CatalogItem, data.catalog_item_id, "Catalog item not found")
+    await get_or_404(db, CatalogItem, data.catalog_item_id, "Catalog item not found")
 
     # Check if already favorited
     existing = await db.execute(
@@ -374,7 +374,7 @@ async def add_to_list(
         raise HTTPException(status_code=404, detail="List not found")
 
     # Check catalog item exists
-    item = await get_or_404(db, CatalogItem, data.catalog_item_id, "Catalog item not found")
+    await get_or_404(db, CatalogItem, data.catalog_item_id, "Catalog item not found")
 
     # Check if already in list
     existing = await db.execute(

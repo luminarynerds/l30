@@ -342,7 +342,7 @@ async def get_hold_stats(
 
     # Average wait time - Note: fulfilled_at and placed_at columns don't exist in Hold model
     # Using created_at as a placeholder for now, this needs proper migration to add these fields
-    thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
+    # thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
     # Commenting out until fulfilled_at and placed_at columns are added to Hold model
     # avg_wait_result = await db.execute(
     #     select(func.avg(

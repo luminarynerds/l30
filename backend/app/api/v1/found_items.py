@@ -31,6 +31,7 @@ from app.schemas.found_items import (
     FileClaimRequest,
     FoundItemCreateRequest,
     FoundItemListResponse,
+    FoundItemMatchResponse,
     FoundItemResponse,
     FoundItemSearchRequest,
     FoundItemUpdateRequest,
@@ -78,7 +79,7 @@ async def create_storage_location(
 
     # Check if location code already exists
     existing = await db.execute(
-        f"SELECT id FROM found_item_storage_locations WHERE location_code = %s"
+        "SELECT id FROM found_item_storage_locations WHERE location_code = %s"
     )
     if existing.scalar():
         raise HTTPException(

@@ -41,6 +41,7 @@ from ...schemas.circulation import (
     OnWayCancelResponse,
     PatronOnWayRequest,
     PatronOnWayResponse,
+    PatronOnWayStatusItem,
     PatronOnWayStatusResponse,
     PullListItem,
     PullListResponse,

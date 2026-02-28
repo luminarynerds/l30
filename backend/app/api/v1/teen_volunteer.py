@@ -598,7 +598,7 @@ async def get_my_stats(
 
     # Get recent achievements (limit to 5)
     from sqlalchemy import func
-    recent_achievements_result = await db.execute(
+    await db.execute(
         select(TeenAchievementResponse.__class__.__mro__[1])  # Get the actual model
         .where(TeenAchievementResponse.__class__.__mro__[1].volunteer_id == volunteer.id)
         .order_by(TeenAchievementResponse.__class__.__mro__[1].earned_date.desc())

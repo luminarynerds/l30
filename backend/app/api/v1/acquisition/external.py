@@ -664,7 +664,7 @@ async def bulk_lookup_isbns(
                     BulkISBNResult(
                         isbn=isbn,
                         success=False,
-                        error=f"Invalid ISBN format",
+                        error="Invalid ISBN format",
                     )
                 )
                 failed += 1

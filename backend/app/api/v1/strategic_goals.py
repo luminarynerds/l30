@@ -288,7 +288,7 @@ async def reorder_goals(
     require_admin(current_user)
 
     # Verify plan exists
-    plan = await get_or_404(db, StrategicPlan, plan_id, "Plan not found")
+    await get_or_404(db, StrategicPlan, plan_id, "Plan not found")
 
     # Update display_order for each goal
     for index, goal_id in enumerate(reorder_data.goal_ids):

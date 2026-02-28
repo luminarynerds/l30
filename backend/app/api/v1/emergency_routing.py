@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from .dependencies import get_db, get_current_user
 from ...models.user import User
 from ...models.emergency_routing import (
-    BuildingStatus, IncidentSeverity, ContactType, FollowUpStatus
+    BuildingStatus, EmergencyContact, IncidentSeverity, ContactType, FollowUpStatus
 )
 from ...schemas.emergency_routing import (
     BuildingStatusUpdate, BuildingStatusQueryResponse, BuildingStatusLogResponse,
@@ -270,7 +270,6 @@ async def list_emergency_contacts(
         result = await db.execute(select(EmergencyContact))
         contacts = result.scalars().all()
 
-    from ...models.emergency_routing import EmergencyContact
     return [EmergencyContactResponse.model_validate(c) for c in contacts]
 
 
