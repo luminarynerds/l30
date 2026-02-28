@@ -672,3 +672,5 @@ class CourseFeedbackListResponse(BaseModel):
     total: int
     page: int
     page_size: int
+    pending_count: int = 0
+    issue_count: int = 0

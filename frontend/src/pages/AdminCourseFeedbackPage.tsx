@@ -43,6 +43,8 @@ interface FeedbackListResponse {
   total: number;
   page: number;
   page_size: number;
+  pending_count: number;
+  issue_count: number;
 }
 
 const FEEDBACK_TYPE_CONFIG: Record<string, { label: string; icon: React.ElementType; classes: string }> = {
@@ -90,7 +92,7 @@ export default function AdminCourseFeedbackPage() {
   const [filterType, setFilterType] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
   const [expandedId, setExpandedId] = useState<number | null>(null);
-  const [adminNotes, setAdminNotes] = useState('');
+  const [adminNotes, setAdminNotes] = useState<Record<number, string>>({});
   const [updating, setUpdating] = useState<number | null>(null);
 
   const pageSize = 25;
@@ -121,13 +123,14 @@ export default function AdminCourseFeedbackPage() {
   const handleStatusUpdate = async (feedbackId: number, newStatus: string) => {
     setUpdating(feedbackId);
     try {
+      const notes = adminNotes[feedbackId] || '';
       await api.patch(`/api/v1/learning/admin/feedback/${feedbackId}`, {
         status: newStatus,
-        admin_notes: adminNotes || undefined,
+        admin_notes: notes || undefined,
       });
       toast.success(`Feedback marked as ${newStatus}`);
       setExpandedId(null);
-      setAdminNotes('');
+      setAdminNotes(prev => { const next = { ...prev }; delete next[feedbackId]; return next; });
       fetchFeedback();
     } catch (err: unknown) {
       const error = err as { message?: string };
@@ -139,9 +142,9 @@ export default function AdminCourseFeedbackPage() {
 
   const totalPages = data ? Math.ceil(data.total / pageSize) : 0;
 
-  // Counts by status
-  const pendingCount = data?.items.filter(i => i.status === 'pending').length ?? 0;
-  const issueCount = data?.items.filter(i => !['helpful', 'not_helpful'].includes(i.feedback_type)).length ?? 0;
+  // Aggregate counts from API (across all pages, not just current)
+  const pendingCount = data?.pending_count ?? 0;
+  const issueCount = data?.issue_count ?? 0;
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -234,7 +237,9 @@ export default function AdminCourseFeedbackPage() {
                 <button
                   onClick={() => {
                     setExpandedId(expandedId === fb.id ? null : fb.id);
-                    setAdminNotes(fb.admin_notes || '');
+                    if (expandedId !== fb.id) {
+                      setAdminNotes(prev => ({ ...prev, [fb.id]: fb.admin_notes || '' }));
+                    }
                   }}
                   className="w-full text-left px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors"
                   aria-expanded={expandedId === fb.id}
@@ -320,8 +325,8 @@ export default function AdminCourseFeedbackPage() {
                       </label>
                       <textarea
                         id={`notes-${fb.id}`}
-                        value={adminNotes}
-                        onChange={(e) => setAdminNotes(e.target.value)}
+                        value={adminNotes[fb.id] ?? ''}
+                        onChange={(e) => setAdminNotes(prev => ({ ...prev, [fb.id]: e.target.value }))}
                         rows={2}
                         maxLength={2000}
                         className="w-full text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
