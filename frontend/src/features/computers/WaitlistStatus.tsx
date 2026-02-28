@@ -1,0 +1,30 @@
+import React, { useState, useEffect } from 'react'
+import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card'
+import api from '../../api/client'
+
+export function WaitlistStatus() {
+  const [position, setPosition] = useState<{ queue_position: number; computer_id: number; status: string } | null>(null)
+
+  useEffect(() => {
+    api.get('/api/v1/computers/waitlist/position')
+      .then(setPosition)
+      .catch(() => setPosition(null))
+  }, [])
+
+  if (!position) return null
+
+  return (
+    <Card className="w-full">
+      <CardHeader>
+        <CardTitle>Waitlist Status</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="text-center">
+          <div className="text-4xl font-bold text-blue-600 mb-2">#{position.queue_position}</div>
+          <div className="text-gray-500">Your position in the queue</div>
+          <div className="text-sm text-gray-400 mt-1">Computer #{position.computer_id}</div>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}

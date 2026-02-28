@@ -1,0 +1,72 @@
+import { useState, useCallback } from 'react'
+import api from '../../api/client'
+
+interface EquipmentItem {
+  id: number
+  name: string
+  description: string | null
+  equipment_type: string
+  status: string
+  condition: string
+  barcode: string
+  location: string | null
+  image_url: string | null
+  max_checkout_days: number
+  requires_agreement: boolean
+}
+
+interface EquipmentLoan {
+  id: number
+  equipment_id: number
+  equipment_name: string
+  checked_out_at: string
+  due_date: string
+  returned_at: string | null
+  status: string
+  is_overdue: boolean
+}
+
+export type { EquipmentItem, EquipmentLoan }
+
+export function useEquipmentLoans() {
+  const [equipment, setEquipment] = useState<EquipmentItem[]>([])
+  const [loans, setLoans] = useState<EquipmentLoan[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const fetchEquipment = useCallback(async (type?: string) => {
+    setLoading(true)
+    try {
+      let url = '/api/v1/equipment?available_only=true'
+      if (type) url += `&equipment_type=${type}`
+      const data = await api.get(url)
+      setEquipment(data.items || [])
+    } catch (err: any) {
+      setError(err.message || 'Failed to load equipment')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  const fetchLoans = useCallback(async () => {
+    try {
+      const data = await api.get('/api/v1/equipment/checkouts/mine')
+      setLoans(data.items || data || [])
+    } catch (err: any) {
+      setError(err.message || 'Failed to load loans')
+    }
+  }, [])
+
+  const checkoutEquipment = useCallback(async (equipmentId: number) => {
+    const result = await api.post('/api/v1/equipment/checkouts', { equipment_id: equipmentId })
+    await fetchLoans()
+    return result
+  }, [fetchLoans])
+
+  const returnEquipment = useCallback(async (loanId: number) => {
+    await api.post(`/api/v1/equipment/checkouts/${loanId}/return`, {})
+    await fetchLoans()
+  }, [fetchLoans])
+
+  return { equipment, loans, loading, error, fetchEquipment, fetchLoans, checkoutEquipment, returnEquipment }
+}

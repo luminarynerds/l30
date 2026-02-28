@@ -1,0 +1,39 @@
+import React, { useEffect, useState } from 'react'
+import { usePrintJobs } from './usePrintJobs'
+
+interface PrintCostEstimateProps {
+  pages: number
+  copies: number
+  colorMode: string
+  doubleSided: boolean
+}
+
+export function PrintCostEstimate({ pages, copies, colorMode, doubleSided }: PrintCostEstimateProps) {
+  const { getCostEstimate } = usePrintJobs()
+  const [estimate, setEstimate] = useState<{ total: number; subtotal: number; discount: number } | null>(null)
+
+  useEffect(() => {
+    if (pages > 0) {
+      getCostEstimate({
+        pages,
+        copies,
+        color_mode: colorMode,
+        double_sided: doubleSided,
+      }).then(setEstimate).catch(() => {})
+    }
+  }, [pages, copies, colorMode, doubleSided, getCostEstimate])
+
+  if (!estimate) return null
+
+  return (
+    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+      <div className="text-sm font-medium text-blue-800">Cost Estimate</div>
+      <div className="text-2xl font-bold text-blue-900">${estimate.total.toFixed(2)}</div>
+      {estimate.discount > 0 && (
+        <div className="text-xs text-blue-600">
+          Discount: -${estimate.discount.toFixed(2)}
+        </div>
+      )}
+    </div>
+  )
+}
