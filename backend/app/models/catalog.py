@@ -1,7 +1,7 @@
 from enum import Enum
 
 from app.models.mixins import TimestampMixin
-from sqlalchemy import Boolean, Column, DateTime
+from sqlalchemy import Boolean, Column, DateTime, Index
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
@@ -206,3 +206,39 @@ class CatalogItem(Base, TimestampMixin):
     )
     checkouts = relationship("Checkout", back_populates="item")
     holds = relationship("Hold", back_populates="item")
+    images = relationship(
+        "CatalogImage", back_populates="catalog_item", cascade="all, delete-orphan",
+        order_by="CatalogImage.display_order",
+    )
+
+
+class CatalogImage(Base):
+    """Images uploaded for a catalog item (cover photos, back covers, etc.)."""
+
+    __tablename__ = "catalog_images"
+
+    id = Column(Integer, primary_key=True, index=True)
+    catalog_item_id = Column(
+        Integer,
+        ForeignKey("catalog_items.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    image_url = Column(String(500), nullable=False)
+    image_key = Column(String(200), nullable=False)
+    is_primary = Column(Boolean, default=False, nullable=False)
+    caption = Column(String(255), nullable=True)
+    display_order = Column(Integer, default=0, nullable=False)
+    file_size = Column(Integer, nullable=True)
+    content_type = Column(String(100), nullable=True)
+    uploaded_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    uploaded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
+    # Relationships
+    catalog_item = relationship("CatalogItem", back_populates="images")
+    uploaded_by = relationship("User", foreign_keys=[uploaded_by_id])
+
+    __table_args__ = (
+        Index("ix_catalog_images_item_id", "catalog_item_id"),
+        Index("ix_catalog_images_primary", "catalog_item_id", "is_primary"),
+    )

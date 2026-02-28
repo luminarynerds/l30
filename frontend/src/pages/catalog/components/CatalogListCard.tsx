@@ -67,7 +67,9 @@ export default function CatalogListCard({
   const [imageError, setImageError] = useState(false)
 
   const formatLabel = FORMAT_LABELS[item.item_type] || item.item_type
-  const hasCover = item.cover_url && !imageError
+  const primaryImage = item.images?.find((img) => img.is_primary) ?? item.images?.[0]
+  const coverSrc = primaryImage?.image_url || item.cover_url
+  const hasCover = coverSrc && !imageError
   const statusText = statusLabel(item.status)
   const dotColor = statusColor(item.status)
   const dotColorClass = DOT_COLORS[dotColor]
@@ -93,7 +95,7 @@ export default function CatalogListCard({
           <div className="w-20 min-w-[80px] h-[120px] rounded-lg flex-shrink-0 overflow-hidden shadow-sm">
             {hasCover ? (
               <img
-                src={item.cover_url!}
+                src={coverSrc!}
                 alt={`Cover of ${item.title}`}
                 className="w-full h-full object-cover"
                 loading="lazy"
