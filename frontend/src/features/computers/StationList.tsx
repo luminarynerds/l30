@@ -3,11 +3,11 @@ import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/ca
 import { useComputerSessions } from './useComputerSessions'
 
 const STATUS_COLORS: Record<string, string> = {
-  available: 'bg-green-100 text-green-800',
-  in_use: 'bg-red-100 text-red-800',
-  reserved: 'bg-yellow-100 text-yellow-800',
-  maintenance: 'bg-gray-100 text-gray-800',
-  offline: 'bg-gray-200 text-gray-600',
+  available: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
+  in_use: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
+  reserved: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300',
+  maintenance: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-200',
+  offline: 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300',
 }
 
 export function StationList() {
@@ -15,7 +15,7 @@ export function StationList() {
 
   useEffect(() => { fetchStations() }, [fetchStations])
 
-  if (loading) return <div className="animate-pulse h-48 bg-gray-100 rounded-lg" />
+  if (loading) return <div className="animate-pulse h-48 bg-earth-100 dark:bg-earth-800 rounded-lg" />
 
   return (
     <Card className="w-full">
@@ -25,14 +25,14 @@ export function StationList() {
       <CardContent>
         <div className="grid gap-3">
           {stations.map((station) => (
-            <div key={station.id} className="flex justify-between items-center p-3 border rounded-lg">
+            <div key={station.id} className="flex justify-between items-center p-3 border border-earth-200 dark:border-earth-700 rounded-lg">
               <div>
-                <div className="font-medium">{station.name}</div>
-                <div className="text-sm text-gray-500">{station.location} | {station.computer_type}</div>
-                <div className="text-xs text-gray-400">Max: {station.max_session_minutes}min</div>
+                <div className="font-medium text-earth-900 dark:text-earth-50">{station.name}</div>
+                <div className="text-sm text-earth-600 dark:text-earth-300">{station.location} | {station.computer_type}</div>
+                <div className="text-xs text-earth-500 dark:text-earth-400">Max: {station.max_session_minutes}min</div>
               </div>
               <div className="flex items-center gap-3">
-                <span className={`px-2 py-1 rounded text-xs font-medium ${STATUS_COLORS[station.status] || 'bg-gray-100'}`}>
+                <span className={`px-2 py-1 rounded text-xs font-medium ${STATUS_COLORS[station.status] || 'bg-earth-100 dark:bg-earth-700'}`}>
                   {station.status.replace('_', ' ')}
                 </span>
                 {station.status === 'available' && (

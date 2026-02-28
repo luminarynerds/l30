@@ -7,7 +7,7 @@ export function RoomList() {
 
   useEffect(() => { fetchRooms() }, [fetchRooms])
 
-  if (loading) return <div className="animate-pulse h-48 bg-gray-100 rounded-lg" />
+  if (loading) return <div className="animate-pulse h-48 bg-earth-100 dark:bg-earth-800 rounded-lg" />
 
   return (
     <div className="grid gap-4 md:grid-cols-2">
@@ -18,19 +18,19 @@ export function RoomList() {
           </CardHeader>
           <CardContent>
             {room.image_url && <img src={room.image_url} alt={room.name} className="w-full h-40 object-cover rounded-lg mb-3" />}
-            <div className="space-y-1 text-sm text-gray-600">
+            <div className="space-y-1 text-sm text-earth-600 dark:text-earth-300">
               <div>Capacity: {room.capacity} people</div>
               <div>Type: {room.room_type.replace('_', ' ')}</div>
               {room.floor && <div>Floor: {room.floor}</div>}
               {room.amenities.length > 0 && (
                 <div className="flex flex-wrap gap-1 mt-2">
                   {room.amenities.map((a) => (
-                    <span key={a} className="px-2 py-0.5 bg-gray-100 rounded text-xs">{a}</span>
+                    <span key={a} className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-xs text-earth-700 dark:text-earth-200">{a}</span>
                   ))}
                 </div>
               )}
               {room.requires_approval && (
-                <div className="text-amber-600 text-xs mt-1">Requires staff approval</div>
+                <div className="text-amber-600 dark:text-amber-400 text-xs mt-1">Requires staff approval</div>
               )}
             </div>
           </CardContent>
