@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
 from ..core.email import send_new_arrival_alert_email
+from ..core.frontend_routes import routes
 from ..core.logging import get_logger
 from ..models.marketing import (
     InterestCategory,
@@ -124,7 +125,7 @@ class NewArrivalsService:
                     "title": record.title,
                     "author": record.author,
                     "cover_url": record.cover_image_url if hasattr(record, 'cover_image_url') else None,
-                    "catalog_url": f"{settings.frontend_url}/catalog/{record.id}",
+                    "catalog_url": routes.url(settings.frontend_url, routes.catalog_item, id=record.id),
                 })
         except Exception as e:
             logger.error(f"Error querying catalog for alerts: {e}")
@@ -198,7 +199,7 @@ class NewArrivalsService:
             email_category=f"alert_{alert.id}",
         )
         unsubscribe_url = unsubscribe_service.generate_unsubscribe_url(unsubscribe_token)
-        preferences_url = f"{settings.frontend_url}/account/alerts"
+        preferences_url = routes.url(settings.frontend_url, routes.account_alerts)
 
         # Send email alert
         if alert.delivery_method in ["email", "both"]:
@@ -262,7 +263,7 @@ class NewArrivalsService:
             from ..services.sms_service import sms_service
             from ..models.sms import SMSNotificationType
 
-            message = f"New arrivals at the library! {items_count} new item(s) in {category_name}. View at {settings.frontend_url}/catalog"
+            message = f"New arrivals at the library! {items_count} new item(s) in {category_name}. View at {routes.url(settings.frontend_url, routes.catalog)}"
 
             await sms_service.queue_sms(
                 user_id=user.id,

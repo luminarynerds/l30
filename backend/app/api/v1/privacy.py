@@ -27,6 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.config import get_settings
 from ...core.database import get_db
+from ...core.frontend_routes import routes
 from ...core.shortcuts import get_or_404
 from ...core.email import (
     send_deletion_cancelled_email,
@@ -1016,7 +1017,7 @@ async def request_account_deletion(
 
     # Send confirmation email
     try:
-        cancel_url = f"{settings.frontend_url}/account/settings"
+        cancel_url = routes.url(settings.frontend_url, routes.account_settings)
         await send_deletion_request_email(
             to_email=current_user.email,
             first_name=current_user.first_name,
@@ -1412,7 +1413,7 @@ async def send_parental_consent_email(
     consent_token: str,
 ) -> None:
     """Send parental consent request email."""
-    consent_url = f"{settings.frontend_url}/consent?token={consent_token}"
+    consent_url = f"{routes.url(settings.frontend_url, routes.consent)}?token={consent_token}"
 
     subject = f"Parental Consent Required - Library Account for {child_name}"
     body = f"""

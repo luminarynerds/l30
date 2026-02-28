@@ -15,6 +15,7 @@ from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
+from ..core.frontend_routes import routes
 from ..core.logging import get_logger
 from ..models.marketing import (
     EmailUnsubscribeToken,
@@ -89,11 +90,11 @@ class UnsubscribeService:
 
     def generate_unsubscribe_url(self, token: str) -> str:
         """Generate the full unsubscribe URL for a token."""
-        return f"{settings.frontend_url}/unsubscribe?token={token}"
+        return f"{routes.url(settings.frontend_url, routes.unsubscribe)}?token={token}"
 
     def generate_preferences_url(self, token: str) -> str:
         """Generate URL to manage all email preferences."""
-        return f"{settings.frontend_url}/email-preferences?token={token}"
+        return f"{routes.url(settings.frontend_url, routes.email_preferences)}?token={token}"
 
     def generate_list_unsubscribe_header(self, token: str) -> dict:
         """

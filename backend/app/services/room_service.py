@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
 from ..core.email import COLORS, send_email
+from ..core.frontend_routes import routes
 from ..models.room import (RecurrencePattern, ReservationStatus, Room,
                            RoomEquipment, RoomReservation, RoomType,
                            RoomUsageStats, RoomWaitlist, RoomWaitlistStatus)
@@ -910,7 +911,7 @@ async def send_waitlist_notification(
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{settings.frontend_url}/rooms/{room.id}/book?start={available_start_time.isoformat()}&end={available_end_time.isoformat()}"
+            <a href="{routes.url(settings.frontend_url, routes.room_book, id=room.id)}?start={available_start_time.isoformat()}&end={available_end_time.isoformat()}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 Book This Time Slot
@@ -1000,7 +1001,7 @@ async def send_reservation_confirmation(
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{settings.frontend_url}/rooms/my-reservations"
+            <a href="{routes.url(settings.frontend_url, routes.rooms_my_reservations)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 View My Reservations
@@ -1051,7 +1052,7 @@ async def send_reservation_reminder(
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{settings.frontend_url}/rooms/my-reservations"
+            <a href="{routes.url(settings.frontend_url, routes.rooms_my_reservations)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 View Reservation
@@ -1120,7 +1121,7 @@ async def send_approval_notification(
         </div>
 
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{settings.frontend_url}/rooms"
+            <a href="{routes.url(settings.frontend_url, routes.rooms)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 Browse Rooms
@@ -1175,7 +1176,7 @@ async def send_cancellation_notification(
         </div>
 
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{settings.frontend_url}/rooms"
+            <a href="{routes.url(settings.frontend_url, routes.rooms)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 Book Another Room

@@ -24,6 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.config import get_settings
 from ....core.database import get_db
+from ....core.frontend_routes import routes
 from ....core.shortcuts import get_or_404
 from ....core.email import send_email, COLORS
 from ....core.rate_limit import limiter
@@ -108,7 +109,7 @@ async def reset_patron_password(
 
     if reset_request.send_email:
         # Send password reset email
-        reset_link = f"{settings.frontend_url}/reset-password?token={reset_token}"
+        reset_link = f"{routes.url(settings.frontend_url, routes.reset_password)}?token={reset_token}"
 
         subject = "Password Reset Request"
         html_content = f"""
@@ -943,7 +944,7 @@ async def get_library_card_data(
         library_card_number=library_card,
         barcode_value=library_card,
         library_name=settings.app_name,
-        library_logo_url=f"{settings.frontend_url}/logo.png",
+        library_logo_url=routes.url(settings.frontend_url, routes.logo),
         expiration_date=expiration_date,
         card_type=card_type,
         issue_date=datetime.now(timezone.utc),
