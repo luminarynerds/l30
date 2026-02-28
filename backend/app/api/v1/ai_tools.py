@@ -261,7 +261,19 @@ async def chat_with_ai_tool(
     - **tool_id**: The AI tool to chat with (ernie, reader, writer, garden)
     - **message**: Your message to the AI
     - **conversation_history**: Optional previous messages for context
+
+    Guardrails are enforced automatically:
+    - Blocked topics are rejected before calling the model
+    - Usage limits are checked per-role
+    - Model allowlists are validated
+    - Disclaimers and content filters are applied to responses
+    - All usage is logged for audit
     """
+    from ...services.ai_guardrails_service import (
+        check_prompt_guardrails, check_usage_limits, check_model_allowed,
+        apply_response_guardrails, build_guarded_system_prompt, log_ai_usage,
+    )
+
     # Get the AI tool
     result = await db.execute(select(AITool).where(AITool.tool_id == tool_id))
     tool = result.scalar_one_or_none()
@@ -279,19 +291,48 @@ async def chat_with_ai_tool(
             detail="Authentication required for this AI tool",
         )
 
+    # --- Guardrails: Usage limits ---
+    if current_user:
+        allowed, reason = await check_usage_limits(db, current_user.id, current_user.role.value if hasattr(current_user.role, 'value') else str(current_user.role))
+        if not allowed:
+            guardrail_result_blocked = type('GR', (), {'blocked': True, 'block_reason': reason, 'triggered_ids': []})()
+            await log_ai_usage(db, current_user.id, tool_id, tool.model, request.message, None, None,
+                               guardrail_result=guardrail_result_blocked, success=False, error_message=reason)
+            return ChatResponse(success=False, tool_id=tool_id, error=reason)
+
+    # --- Guardrails: Model allowlist ---
+    model_ok, model_reason = await check_model_allowed(db, tool.model)
+    if not model_ok:
+        return ChatResponse(success=False, tool_id=tool_id, error=model_reason)
+
+    # --- Guardrails: Content guardrails (blocked topics, filters, etc.) ---
+    guardrail_result = await check_prompt_guardrails(db, request.message, tool_id)
+
+    if guardrail_result.blocked:
+        await log_ai_usage(db, current_user.id if current_user else None, tool_id, tool.model,
+                           request.message, None, None, guardrail_result=guardrail_result,
+                           success=False, error_message=guardrail_result.block_reason)
+        return ChatResponse(
+            success=False,
+            tool_id=tool_id,
+            error=guardrail_result.block_reason,
+        )
+
     # Get Ollama URL
     base_url = await get_ollama_base_url(db)
 
     # Build prompt with conversation history
     prompt = request.message
     if request.conversation_history:
-        # Format conversation history
         history_text = ""
-        for msg in request.conversation_history[-10:]:  # Last 10 messages
+        for msg in request.conversation_history[-10:]:
             role = msg.get("role", "user")
             content = msg.get("content", "")
             history_text += f"{role}: {content}\n"
         prompt = f"{history_text}user: {request.message}"
+
+    # Apply guardrail system prompt modifications
+    system_prompt = build_guarded_system_prompt(tool.system_prompt, guardrail_result)
 
     # Call Ollama
     import time
@@ -303,7 +344,7 @@ async def chat_with_ai_tool(
             payload = {
                 "model": tool.model,
                 "prompt": prompt,
-                "system": tool.system_prompt,
+                "system": system_prompt,
                 "stream": False,
                 "options": {
                     "temperature": tool.temperature,
@@ -316,20 +357,40 @@ async def chat_with_ai_tool(
             if response.status_code == 200:
                 data = response.json()
                 generation_time = int((time.time() - start_time) * 1000)
+                raw_response = data.get("response", "")
+
+                # Apply post-generation guardrails (disclaimers, filters)
+                final_response = apply_response_guardrails(raw_response, guardrail_result)
 
                 # Update usage stats
                 tool.usage_count += 1
                 tool.last_used_at = datetime.now(timezone.utc)
+
+                # Log the usage for audit
+                await log_ai_usage(
+                    db, current_user.id if current_user else None, tool_id, tool.model,
+                    request.message, final_response, generation_time,
+                    prompt_tokens=data.get("prompt_eval_count", 0),
+                    completion_tokens=data.get("eval_count", 0),
+                    guardrail_result=guardrail_result,
+                    system_prompt=system_prompt,
+                )
+
                 await db.commit()
 
                 return ChatResponse(
                     success=True,
-                    response=data.get("response", ""),
+                    response=final_response,
                     tool_id=tool_id,
                     model_used=tool.model,
                     generation_time_ms=generation_time,
                 )
             else:
+                await log_ai_usage(
+                    db, current_user.id if current_user else None, tool_id, tool.model,
+                    request.message, None, None, success=False,
+                    error_message=f"HTTP {response.status_code}",
+                )
                 return ChatResponse(
                     success=False,
                     tool_id=tool_id,
@@ -337,12 +398,20 @@ async def chat_with_ai_tool(
                 )
 
     except httpx.ConnectError:
+        await log_ai_usage(
+            db, current_user.id if current_user else None, tool_id, tool.model,
+            request.message, None, None, success=False, error_message="Connection refused",
+        )
         return ChatResponse(
             success=False,
             tool_id=tool_id,
             error="AI service unavailable - please try again later",
         )
     except Exception as e:
+        await log_ai_usage(
+            db, current_user.id if current_user else None, tool_id, tool.model,
+            request.message, None, None, success=False, error_message=str(e),
+        )
         return ChatResponse(success=False, tool_id=tool_id, error=f"Error: {str(e)}")
 
 
