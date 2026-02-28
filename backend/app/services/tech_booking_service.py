@@ -262,7 +262,7 @@ async def send_appointment_reminder(
         if not contact_email:
             return False
 
-        subject = f"Reminder: Your Tech Help Session is Tomorrow"
+        subject = "Reminder: Your Tech Help Session is Tomorrow"
 
         body = f"""
         <h2>Upcoming Tech Help Session</h2>

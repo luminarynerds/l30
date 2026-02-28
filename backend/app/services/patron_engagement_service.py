@@ -74,7 +74,7 @@ class PatronEngagementService:
         subject, html_body = self._render_100th_checkout_email(user)
 
         # Queue notification
-        notification = await NotificationService.queue_notification(
+        notification = await notification_service.queue_notification(
             user_id=user_id,
             notification_type=NotificationType.CHECKOUT_RECEIPT,  # Reuse circulation type
             recipient_email=user.email,
@@ -116,7 +116,7 @@ class PatronEngagementService:
             subject, html_body = self._render_anniversary_email(user, years_member)
 
             # Queue notification
-            notification = await NotificationService.queue_notification(
+            notification = await notification_service.queue_notification(
                 user_id=user_id,
                 notification_type=NotificationType.TRAINING_MILESTONE_REACHED,
                 recipient_email=user.email,
@@ -167,7 +167,7 @@ class PatronEngagementService:
         )
 
         # Queue notification
-        notification = await NotificationService.queue_notification(
+        notification = await notification_service.queue_notification(
             user_id=user_id,
             notification_type=NotificationType.EVENT_REMINDER,
             recipient_email=attendee_email,

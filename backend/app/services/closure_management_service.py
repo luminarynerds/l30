@@ -229,7 +229,7 @@ class ClosureManagementService:
                 )
             )
         )
-        holds = result.scalars().all()
+        result.scalars().all()
 
         # In production, this would send actual notifications via email/SMS.
         # Mark as complete even when no hold patrons are currently affected.
@@ -286,7 +286,7 @@ class ClosureManagementService:
                 )
             )
         )
-        staff_members = result.scalars().all()
+        result.scalars().all()
 
         # In production, send notifications as a cascade through leadership.
         closure.staff_notified = True
@@ -343,7 +343,7 @@ class ClosureManagementService:
                 )
             )
         )
-        events = result.scalars().all()
+        result.scalars().all()
 
         # In production, this also notifies registered attendees.
         closure.events_canceled = True

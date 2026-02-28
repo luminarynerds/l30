@@ -677,7 +677,6 @@ class GenealogyResearchService:
 
         # Match persons to documents
         for person in persons:
-            full_name = f"{person.given_names} {person.surname or ''}".strip()
 
             for doc in documents:
                 if (person.id, doc.id) in existing_links:

@@ -328,7 +328,6 @@ class BarcodeService:
                 )
 
         # Determine which Code 128 subset would be used
-        is_all_numeric_pairs = len(barcode) % 2 == 0 and barcode.isdigit()
 
         return BarcodeValidationResult(
             is_valid=True,

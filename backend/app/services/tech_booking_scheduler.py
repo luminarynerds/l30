@@ -161,7 +161,7 @@ async def suggest_follow_ups() -> None:
                         # Suggest follow-up if comprehension is below 4
                         if avg_comprehension < 4:
                             # Create follow-up record
-                            follow_up = await tech_booking_service.schedule_follow_up(
+                            await tech_booking_service.schedule_follow_up(
                                 db,
                                 original_booking_id=booking.id,
                                 suggested_topics=[booking.topic],
