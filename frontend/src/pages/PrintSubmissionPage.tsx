@@ -1,32 +1,44 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { getAccessToken } from '../utils/tokenStore';
 import PrintCostConfirmation from '../components/print/PrintCostConfirmation';
 import PrintPreviewModal from '../components/print/PrintPreviewModal';
 import api from '../api/api';
 
-interface PrintJobRequest {
+const ALLOWED_EXTENSIONS = ['.pdf', '.png', '.jpg', '.jpeg', '.gif', '.webp'];
+const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+interface PrintFormData {
   job_name: string;
   pages: number;
   copies: number;
   color_mode: 'blackwhite' | 'color';
   double_sided: boolean;
-  device_name?: string;
-  device_type?: string;
 }
 
 export default function PrintSubmissionPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [formData, setFormData] = useState<PrintJobRequest>({
+  const [file, setFile] = useState<File | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+  const [formData, setFormData] = useState<PrintFormData>({
     job_name: '',
     pages: 1,
     copies: 1,
     color_mode: 'blackwhite',
     double_sided: true,
   });
+  const [serverPages, setServerPages] = useState<number | null>(null);
   const [estimatedCost, setEstimatedCost] = useState<number | null>(null);
   const [showPreview, setShowPreview] = useState(false);
   const [showCostConfirmation, setShowCostConfirmation] = useState(false);
@@ -38,7 +50,6 @@ export default function PrintSubmissionPage() {
       return;
     }
 
-    // Fetch user's print quota
     const fetchQuota = async () => {
       try {
         const response = await api.get('/print/quota');
@@ -51,16 +62,52 @@ export default function PrintSubmissionPage() {
     fetchQuota();
   }, [user, navigate]);
 
-  const calculateEstimatedCost = (data: PrintJobRequest) => {
-    // Base calculation (these will come from server pricing in real implementation)
+  const calculateEstimatedCost = useCallback((data: PrintFormData, pages?: number) => {
     const bwRate = 0.10;
     const colorRate = 0.50;
-    const totalPages = data.pages * data.copies;
+    const effectivePages = pages ?? data.pages;
+    const totalPages = effectivePages * data.copies;
     const rate = data.color_mode === 'color' ? colorRate : bwRate;
     const baseCost = totalPages * rate;
-    const finalCost = Math.max(0.25, baseCost); // Minimum charge
+    const finalCost = Math.max(0.25, baseCost);
     setEstimatedCost(finalCost);
-  };
+  }, []);
+
+  const validateAndSetFile = useCallback((f: File) => {
+    setError(null);
+
+    const ext = '.' + f.name.split('.').pop()?.toLowerCase();
+    if (!ALLOWED_EXTENSIONS.includes(ext)) {
+      setError(`File type ${ext} not supported. Allowed: ${ALLOWED_EXTENSIONS.join(', ')}`);
+      return;
+    }
+    if (f.size > MAX_FILE_SIZE) {
+      setError(`File too large (${formatFileSize(f.size)}). Maximum: ${formatFileSize(MAX_FILE_SIZE)}`);
+      return;
+    }
+
+    setFile(f);
+    setServerPages(null);
+
+    // Auto-set job name from filename if empty
+    if (!formData.job_name) {
+      const nameWithoutExt = f.name.replace(/\.[^.]+$/, '');
+      setFormData(prev => ({ ...prev, job_name: nameWithoutExt }));
+    }
+  }, [formData.job_name]);
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    const f = e.dataTransfer.files[0];
+    if (f) validateAndSetFile(f);
+  }, [validateAndSetFile]);
+
+  const handleFileInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (f) validateAndSetFile(f);
+    e.target.value = '';
+  }, [validateAndSetFile]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
@@ -69,16 +116,18 @@ export default function PrintSubmissionPage() {
       [name]: type === 'number' ? parseInt(value) : type === 'checkbox' ? (e.target as HTMLInputElement).checked : value,
     };
     setFormData(newFormData);
-    calculateEstimatedCost(newFormData);
+    calculateEstimatedCost(newFormData, serverPages ?? undefined);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
+    const effectivePages = serverPages ?? formData.pages;
+
     // Validate quota
     if (quota && !quota.quota_override_enabled) {
-      const totalPages = formData.pages * formData.copies;
+      const totalPages = effectivePages * formData.copies;
       if (totalPages > quota.pages_remaining) {
         setError(`Insufficient page quota. You have ${quota.pages_remaining} pages remaining.`);
         return;
@@ -91,16 +140,51 @@ export default function PrintSubmissionPage() {
 
     setLoading(true);
     try {
-      const response = await api.post('/print/submit', formData);
+      let response;
+
+      if (file) {
+        // File upload via FormData
+        const fd = new window.FormData();
+        fd.append('file', file);
+        fd.append('job_name', formData.job_name);
+        fd.append('copies', String(formData.copies));
+        fd.append('color_mode', formData.color_mode);
+        fd.append('paper_size', 'letter');
+        fd.append('double_sided', String(formData.double_sided));
+
+        const accessToken = getAccessToken();
+        const res = await fetch('/api/v1/print/jobs', {
+          method: 'POST',
+          headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+          body: fd,
+        });
+
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({ detail: 'Upload failed' }));
+          throw new Error(errBody.detail || 'Upload failed');
+        }
+
+        response = await res.json();
+        setServerPages(response.pages);
+      } else {
+        // Legacy metadata-only path
+        const res = await api.post('/print/submit', {
+          ...formData,
+          pages: effectivePages,
+        });
+        response = res.data;
+      }
+
       setShowCostConfirmation(true);
-      // Store job info for next step
-      localStorage.setItem('pendingPrintJob', JSON.stringify(response.data));
+      localStorage.setItem('pendingPrintJob', JSON.stringify(response));
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Failed to submit print job');
+      setError(err.message || err.response?.data?.detail || 'Failed to submit print job');
     } finally {
       setLoading(false);
     }
   };
+
+  const effectivePages = serverPages ?? formData.pages;
 
   return (
     <div className="max-w-2xl mx-auto py-8 px-4">
@@ -129,6 +213,59 @@ export default function PrintSubmissionPage() {
       )}
 
       <form onSubmit={handleSubmit} className="bg-white dark:bg-earth-800 shadow rounded-lg p-6">
+        {/* File Upload Zone */}
+        <div className="mb-6">
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
+            Upload Document
+          </label>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept={ALLOWED_EXTENSIONS.join(',')}
+            onChange={handleFileInput}
+            className="hidden"
+          />
+          <div
+            onClick={() => fileInputRef.current?.click()}
+            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={handleDrop}
+            className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer ${
+              file ? 'border-blue-400 bg-blue-50 dark:bg-blue-900/20' :
+              dragOver ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' :
+              'border-earth-300 dark:border-earth-600 hover:border-earth-400 dark:hover:border-earth-500'
+            }`}
+          >
+            {file ? (
+              <div className="space-y-1">
+                <p className="text-blue-600 dark:text-blue-400 font-medium">{file.name}</p>
+                <p className="text-sm text-earth-500 dark:text-earth-400">
+                  {formatFileSize(file.size)}
+                  {serverPages && ` \u00b7 ${serverPages} page${serverPages !== 1 ? 's' : ''}`}
+                </p>
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); setFile(null); setServerPages(null); }}
+                  className="text-sm text-red-500 hover:text-red-700"
+                >
+                  Remove file
+                </button>
+              </div>
+            ) : (
+              <div className="text-earth-600 dark:text-earth-300">
+                <p className="text-lg mb-1">Drag & drop your file here</p>
+                <p className="text-sm">or click to browse</p>
+                <p className="text-xs mt-2">PDF, PNG, JPG, GIF, WebP (max 25MB)</p>
+              </div>
+            )}
+          </div>
+          {!file && (
+            <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+              No file? You can enter page count manually below.
+            </p>
+          )}
+        </div>
+
         <div className="grid grid-cols-2 gap-6 mb-6">
           <div>
             <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
@@ -148,15 +285,19 @@ export default function PrintSubmissionPage() {
           <div>
             <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
               Number of Pages
+              {file && <span className="text-xs text-blue-500 ml-1">(auto-detected on upload)</span>}
             </label>
             <input
               type="number"
               name="pages"
-              value={formData.pages}
+              value={serverPages ?? formData.pages}
               onChange={handleInputChange}
               min="1"
               required
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              disabled={!!file}
+              className={`w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                file ? 'bg-earth-100 dark:bg-earth-700 cursor-not-allowed' : ''
+              }`}
             />
           </div>
 
@@ -211,7 +352,7 @@ export default function PrintSubmissionPage() {
               <span className="text-2xl font-bold text-blue-600">${estimatedCost.toFixed(2)}</span>
             </div>
             <p className="text-sm text-earth-600 dark:text-earth-300 mt-2">
-              Total pages: {formData.pages * formData.copies}
+              Total pages: {effectivePages * formData.copies}
             </p>
           </div>
         )}
@@ -227,15 +368,15 @@ export default function PrintSubmissionPage() {
           </button>
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || (!file && !formData.job_name)}
             className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-earth-400"
           >
-            {loading ? 'Submitting...' : 'Submit Print Job'}
+            {loading ? 'Uploading...' : 'Submit Print Job'}
           </button>
         </div>
       </form>
 
-      {showPreview && <PrintPreviewModal onClose={() => setShowPreview(false)} formData={formData} />}
+      {showPreview && <PrintPreviewModal onClose={() => setShowPreview(false)} formData={{ ...formData, pages: effectivePages }} file={file} />}
       {showCostConfirmation && <PrintCostConfirmation onClose={() => setShowCostConfirmation(false)} />}
     </div>
   );

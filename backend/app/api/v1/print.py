@@ -4,9 +4,12 @@ Print Management API Routes
 Endpoints for print job submission, release, payment processing, quota management,
 and staff printer management.
 """
+import os
+import uuid
 from decimal import Decimal
 from typing import Optional, List
 
+import aiofiles
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Form
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -15,6 +18,7 @@ import logging
 from ...core.database import get_db
 from ...core.exceptions import InternalServerError
 from ...core.error_codes import ErrorCode
+from ...core.file_validation import validate_file_type, validate_file_size, extract_page_count
 from .dependencies import require_staff, require_admin, get_current_user
 from ...models.user import User
 
@@ -535,32 +539,90 @@ async def resolve_printer_alert(
 # Enhanced Endpoints (using proper schemas and services)
 # ============================================================================
 
+MAX_PAGES_PER_JOB = 500
+UPLOAD_DIR = "/app/uploads/print_jobs"
+
+
 @router.post("/jobs", response_model=NewPrintJobResponse, status_code=201)
 async def create_print_job(
-    request: PrintJobCreateRequest,
+    file: UploadFile = File(...),
+    job_name: str = Form(..., min_length=1, max_length=255),
+    copies: int = Form(1, ge=1, le=100),
+    color_mode: str = Form("blackwhite"),
+    paper_size: str = Form("letter"),
+    double_sided: bool = Form(True),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Upload and create a new print job using validated schema."""
+    """Upload a file and create a new print job."""
     service = PrintService(db)
 
     try:
+        # Read file content
+        content = await file.read()
+        if not content:
+            raise HTTPException(status_code=400, detail="Empty file")
+
+        # Validate file type by magic bytes
+        mime_type = validate_file_type(content[:16], file.filename or "upload")
+        if not mime_type:
+            raise HTTPException(
+                status_code=400,
+                detail="Unsupported file type. Allowed: PDF, PNG, JPG, GIF, WebP"
+            )
+
+        # Validate file size
+        if not validate_file_size(len(content), 'print'):
+            raise HTTPException(status_code=400, detail="File exceeds 25MB limit")
+
+        # Extract page count
+        pages = extract_page_count(content, mime_type)
+        if pages is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Could not determine page count from file"
+            )
+
+        if pages > MAX_PAGES_PER_JOB:
+            raise HTTPException(
+                status_code=400,
+                detail=f"File has {pages} pages, maximum is {MAX_PAGES_PER_JOB}"
+            )
+
+        # Save file to disk
+        ext = os.path.splitext(file.filename or "upload")[1].lower() or ".bin"
+        job_uid = str(uuid.uuid4())
+        user_dir = os.path.join(UPLOAD_DIR, str(current_user.id))
+        os.makedirs(user_dir, exist_ok=True)
+        file_path = os.path.join(user_dir, f"{job_uid}{ext}")
+
+        async with aiofiles.open(file_path, 'wb') as f:
+            await f.write(content)
+
+        # Create print job
         job = await service.submit_print_job(
             user_id=current_user.id,
-            job_name=request.job_name,
-            pages=request.pages,
-            copies=request.copies,
-            color_mode=ColorMode(request.color_mode),
-            double_sided=request.double_sided,
-            device_id=request.device_id,
-            device_name=request.device_name,
-            device_type=request.device_type,
+            job_name=job_name,
+            pages=pages,
+            copies=copies,
+            color_mode=ColorMode(color_mode),
+            double_sided=double_sided,
+            file_path=file_path,
+            file_mime_type=mime_type,
         )
 
+        # Store file size on the job
+        job.file_size_bytes = len(content)
+        await db.commit()
+        await db.refresh(job)
+
         # Generate release code
-        await service.generate_release_code(job.id)
+        release_code = await service.generate_release_code(job.id)
+        job.release_code = release_code
 
         return NewPrintJobResponse.model_validate(job)
+    except HTTPException:
+        raise
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception:
