@@ -13,7 +13,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from ...models.learning import Course, CourseFeedback, Lesson
+from ...models.learning import Course, CourseFeedback, Lesson, Module
 from ...models.user import User, UserRole
 from ...schemas.learning import (
     CourseFeedbackAdminResponse,
@@ -51,13 +51,21 @@ async def submit_feedback(
             status_code=status.HTTP_404_NOT_FOUND, detail="Course not found"
         )
 
-    # Verify lesson exists if provided
+    # Verify lesson exists and belongs to the specified course (via Module)
     if payload.lesson_id is not None:
-        result = await db.execute(select(Lesson).where(Lesson.id == payload.lesson_id))
+        result = await db.execute(
+            select(Lesson)
+            .join(Module, Lesson.module_id == Module.id)
+            .where(
+                Lesson.id == payload.lesson_id,
+                Module.course_id == payload.course_id,
+            )
+        )
         lesson = result.scalar_one_or_none()
         if not lesson:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, detail="Lesson not found"
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Lesson not found or does not belong to the specified course",
             )
 
     feedback = CourseFeedback(
@@ -80,7 +88,7 @@ async def submit_feedback(
 
 
 def _require_staff(user: User):
-    if user.role not in (UserRole.STAFF, UserRole.ADMIN):
+    if user.role not in (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Staff or admin access required",
@@ -177,11 +185,25 @@ async def list_feedback(
             )
         )
 
+    # Aggregate counts across all feedback (not just current page)
+    pending_result = await db.execute(
+        select(func.count()).where(CourseFeedback.status == "pending")
+    )
+    pending_count = pending_result.scalar() or 0
+
+    issue_types = ("content_error", "broken_link", "accessibility", "other")
+    issue_result = await db.execute(
+        select(func.count()).where(CourseFeedback.feedback_type.in_(issue_types))
+    )
+    issue_count = issue_result.scalar() or 0
+
     return CourseFeedbackListResponse(
         items=items,
         total=total,
         page=page,
         page_size=page_size,
+        pending_count=pending_count,
+        issue_count=issue_count,
     )
 
 
@@ -232,7 +254,7 @@ async def delete_feedback(
     current_user: User = Depends(get_current_user),
 ):
     """Delete a feedback entry (admin only)."""
-    if current_user.role != UserRole.ADMIN:
+    if current_user.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only admins can delete feedback",
