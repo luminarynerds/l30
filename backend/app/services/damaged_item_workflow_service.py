@@ -22,6 +22,7 @@ from sqlalchemy.orm import selectinload
 
 from ..core.config import get_settings
 from ..core.email import send_email, COLORS
+from ..core.frontend_routes import routes
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus
 from ..models.fine import Fine, FineStatus, FineType
@@ -777,7 +778,7 @@ class DamagedItemWorkflowService:
         damage_description: str,
     ) -> bool:
         """Send notification to patron about damage charge."""
-        account_url = f"{settings.frontend_url}/my-account/fines"
+        account_url = routes.url(settings.frontend_url, routes.account_fines)
         item_title = item.title if item else "Unknown item"
 
         html = f"""

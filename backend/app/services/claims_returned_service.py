@@ -22,6 +22,7 @@ from sqlalchemy.orm import selectinload
 
 from ..core.config import get_settings
 from ..core.email import send_email, COLORS
+from ..core.frontend_routes import routes
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus
 from ..models.fine import Fine, FineStatus, FineType
@@ -288,7 +289,7 @@ class ClaimsReturnedService:
                 # Prepare notification context data
                 item_title = checkout.item.title if checkout.item else "Unknown Item"
                 patron_name = patron.full_name
-                dispute_url = f"{settings.frontend_url}/staff/disputes/claims-returned/{dispute.id}"
+                dispute_url = routes.url(settings.frontend_url, routes.staff_disputes_claims_returned, id=dispute.id)
 
                 context_data = {
                     "dispute_id": dispute.id,
@@ -715,7 +716,7 @@ class ClaimsReturnedService:
         credit_amount: Decimal,
     ) -> bool:
         """Send notification to patron about dispute resolution."""
-        account_url = f"{settings.frontend_url}/my-account/fines"
+        account_url = routes.url(settings.frontend_url, routes.account_fines)
         patron = dispute.patron
         item_title = "Unknown item"
         if dispute.checkout and dispute.checkout.item:
