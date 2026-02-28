@@ -36,7 +36,7 @@ from .equipment import (
 )
 from .patron_account import (
     PatronAccount, PatronTransaction,
-    TransactionType, TransactionStatus, PaymentMethod as AccountPaymentMethod
+    TransactionType, TransactionStatus, AccountPaymentMethod
 )
 from .permission import Permission, RolePermission, RoleSettings
 from .emergency_operations import OfflineMode, OfflineModeStatus, PaperBackupForm
