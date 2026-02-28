@@ -74,7 +74,7 @@ export function WaitlistTimeline({
                     'bg-lsc-orange/20 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light',
                     !reduceMotion && 'animate-pulse',
                   ],
-                  node.state === 'future' && 'bg-transparent border-lsc-border dark:border-earth-600 text-lsc-dark/40 dark:text-lsc-cream/40 border-dashed'
+                  node.state === 'future' && 'bg-transparent border-lsc-border dark:border-earth-500 text-lsc-dark/40 dark:text-lsc-cream/70 border-dashed'
                 )}
               >
                 {node.state === 'completed' ? '✓' : idx + 1}
@@ -83,7 +83,7 @@ export function WaitlistTimeline({
                 {node.label}
               </span>
               {node.sublabel && (
-                <span className="text-[10px] text-lsc-dark/50 dark:text-lsc-cream/50 text-center">
+                <span className="text-[10px] text-lsc-dark/50 dark:text-lsc-cream/70 text-center">
                   {node.sublabel}
                 </span>
               )}
@@ -113,7 +113,7 @@ export function WaitlistTimeline({
                   'bg-lsc-orange/20 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light',
                   !reduceMotion && 'animate-pulse',
                 ],
-                node.state === 'future' && 'bg-transparent border-lsc-border dark:border-earth-600 text-lsc-dark/40 dark:text-lsc-cream/40 border-dashed'
+                node.state === 'future' && 'bg-transparent border-lsc-border dark:border-earth-500 text-lsc-dark/40 dark:text-lsc-cream/70 border-dashed'
               )}
             >
               {node.state === 'completed' ? '✓' : idx + 1}
@@ -121,7 +121,7 @@ export function WaitlistTimeline({
             <div className="min-w-0">
               <p className="text-xs font-medium text-lsc-dark dark:text-lsc-cream truncate">{node.label}</p>
               {node.sublabel && (
-                <p className="text-[10px] text-lsc-dark/50 dark:text-lsc-cream/50 truncate">{node.sublabel}</p>
+                <p className="text-[10px] text-lsc-dark/50 dark:text-lsc-cream/70 truncate">{node.sublabel}</p>
               )}
             </div>
           </div>

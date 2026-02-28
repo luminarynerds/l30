@@ -48,7 +48,7 @@ export function ProductivitySettings() {
         />
 
         {draft.enable_focus_timer && (
-          <div className="mt-6 ml-8 space-y-4 p-4 bg-earth-50 dark:bg-earth-700/30 rounded-lg border border-earth-200 dark:border-earth-600">
+          <div className="mt-6 ml-8 space-y-4 p-4 bg-earth-50 dark:bg-earth-700/30 rounded-lg border border-earth-200 dark:border-earth-500">
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
                 Focus duration (minutes)
@@ -64,9 +64,9 @@ export function ProductivitySettings() {
                     focus_timer_duration: parseInt(e.target.value) || 25,
                   })
                 }
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-400 mt-2">
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
                 Recommended: 25 minutes
               </p>
             </div>
@@ -86,9 +86,9 @@ export function ProductivitySettings() {
                     break_duration: parseInt(e.target.value) || 5,
                   })
                 }
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-400 mt-2">
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
                 Recommended: 5 minutes
               </p>
             </div>

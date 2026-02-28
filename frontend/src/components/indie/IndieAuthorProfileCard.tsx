@@ -135,7 +135,7 @@ export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
                 {author.total_followers}
               </span>
             </div>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Followers</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Followers</p>
           </div>
 
           {/* Books */}
@@ -143,7 +143,7 @@ export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
             <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
               {author.approved_books}
             </div>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Books</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Books</p>
           </div>
 
           {/* Rating */}
@@ -154,7 +154,7 @@ export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
                 {author.average_rating ? author.average_rating.toFixed(1) : 'N/A'}
               </span>
             </div>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
               {author.rating_count} ratings
             </p>
           </div>
@@ -167,7 +167,7 @@ export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
                 {author.monthly_borrows}
               </span>
             </div>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Monthly</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Monthly</p>
           </div>
         </div>
 

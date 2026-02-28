@@ -144,8 +144,8 @@ export default function BoardReportSchedulesPage() {
       {/* Schedules List */}
       {schedules.length === 0 ? (
         <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
-          <Clock className="w-12 h-12 text-earth-500 dark:text-earth-400 mx-auto mb-4" />
-          <p className="text-earth-600 dark:text-earth-400 mb-4">No schedules configured</p>
+          <Clock className="w-12 h-12 text-earth-500 dark:text-earth-300 mx-auto mb-4" />
+          <p className="text-earth-600 dark:text-earth-300 mb-4">No schedules configured</p>
           <button
             onClick={() => setShowForm(true)}
             className="px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90"
@@ -165,7 +165,7 @@ export default function BoardReportSchedulesPage() {
                   <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                     {schedule.name}
                   </h3>
-                  <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                  <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                     {formatScheduleDescription(schedule)}
                   </p>
                 </div>
@@ -182,7 +182,7 @@ export default function BoardReportSchedulesPage() {
 
               <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
                 <div>
-                  <p className="text-earth-600 dark:text-earth-400">Format</p>
+                  <p className="text-earth-600 dark:text-earth-300">Format</p>
                   <p className="font-medium text-earth-900 dark:text-white">
                     {schedule.report_format === "both"
                       ? "PowerPoint & PDF"
@@ -192,7 +192,7 @@ export default function BoardReportSchedulesPage() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-earth-600 dark:text-earth-400">Recipients</p>
+                  <p className="text-earth-600 dark:text-earth-300">Recipients</p>
                   <p className="font-medium text-earth-900 dark:text-white">
                     {(schedule.recipient_emails?.length || 0) +
                       (schedule.recipient_user_ids?.length || 0)}{" "}
@@ -202,14 +202,14 @@ export default function BoardReportSchedulesPage() {
               </div>
 
               {schedule.last_run_at && (
-                <div className="mb-4 text-xs text-earth-600 dark:text-earth-400">
+                <div className="mb-4 text-xs text-earth-600 dark:text-earth-300">
                   Last run: {new Date(schedule.last_run_at).toLocaleDateString()}
                   {schedule.last_status && ` (${schedule.last_status})`}
                 </div>
               )}
 
               {schedule.next_run_at && (
-                <div className="mb-4 text-xs text-earth-600 dark:text-earth-400">
+                <div className="mb-4 text-xs text-earth-600 dark:text-earth-300">
                   Next run: {new Date(schedule.next_run_at).toLocaleDateString()}
                 </div>
               )}
@@ -356,7 +356,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
                 required
               />
             </div>
@@ -368,7 +368,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
               <select
                 value={formData.frequency}
                 onChange={(e) => setFormData({ ...formData, frequency: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
               >
                 <option value="monthly">Monthly</option>
                 <option value="quarterly">Quarterly</option>
@@ -389,7 +389,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
                   onChange={(e) =>
                     setFormData({ ...formData, day_of_month: parseInt(e.target.value) })
                   }
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
                 />
               </div>
             )}
@@ -402,7 +402,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
                 type="time"
                 value={formData.time_of_day}
                 onChange={(e) => setFormData({ ...formData, time_of_day: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
               />
             </div>
 
@@ -413,7 +413,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
               <select
                 value={formData.report_format}
                 onChange={(e) => setFormData({ ...formData, report_format: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
               >
                 <option value="both">PowerPoint & PDF</option>
                 <option value="powerpoint">PowerPoint Only</option>
@@ -431,7 +431,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addEmail())}
-                  className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
+                  className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
                   placeholder="Enter email address"
                 />
                 <button

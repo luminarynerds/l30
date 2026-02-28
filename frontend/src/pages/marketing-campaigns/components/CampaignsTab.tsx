@@ -148,7 +148,7 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
       <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
         <div className="flex flex-1 gap-3 w-full md:w-auto">
           <div className="relative flex-1 md:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
             <input
               type="text"
               placeholder="Search campaigns..."
@@ -212,7 +212,7 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
                       <td className="px-4 py-3">
                         <div>
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream">{campaign.name}</p>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 line-clamp-1">{campaign.subject}</p>
+                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 line-clamp-1">{campaign.subject}</p>
                         </div>
                       </td>
                       <td className="px-4 py-3">
@@ -243,7 +243,7 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
                             {campaign.stats.open_rate.toFixed(1)}%
                           </span>
                         ) : (
-                          <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">-</span>
+                          <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70">-</span>
                         )}
                       </td>
                       <td className="px-4 py-3">

@@ -307,25 +307,25 @@ export default function PublicCommentsSection({
                           </span>
                         )}
                         {comment.comment_type && (
-                          <span className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <span className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                             {getCommentTypeIcon(comment.comment_type)}
                             {comment.comment_type.replace('_', ' ')}
                           </span>
                         )}
                         {comment.meeting_title && (
-                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                             {comment.meeting_title}
                           </span>
                         )}
                       </div>
 
                       <div className="flex items-center gap-2 mb-2">
-                        <User className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                        <User className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/70" />
                         <span className="font-medium text-lsc-dark dark:text-lsc-cream">
                           {comment.is_anonymous ? 'Anonymous' : comment.commenter_name}
                         </span>
                         {comment.commenter_email && !comment.is_anonymous && (
-                          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                             ({comment.commenter_email})
                           </span>
                         )}
@@ -339,7 +339,7 @@ export default function PublicCommentsSection({
                         )}
                       </p>
 
-                      <div className="flex flex-wrap gap-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <div className="flex flex-wrap gap-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                         <span>Submitted: {new Date(comment.submitted_at).toLocaleString()}</span>
                         {comment.moderated_at && (
                           <span>Moderated: {new Date(comment.moderated_at).toLocaleString()}</span>

@@ -22,7 +22,7 @@ export const RubricViewer: React.FC<Props> = ({
 
   if (criteria.length === 0) {
     return (
-      <div className="text-center py-8 text-earth-600 dark:text-earth-400">
+      <div className="text-center py-8 text-earth-600 dark:text-earth-300">
         <Scale className="h-12 w-12 mx-auto mb-4 opacity-50" />
         <p>This rubric has no criteria defined yet.</p>
       </div>
@@ -57,20 +57,20 @@ export const RubricViewer: React.FC<Props> = ({
 
       {/* Rubric Grid */}
       <div className="overflow-x-auto">
-        <table className="min-w-full border-collapse border border-earth-300 dark:border-earth-600">
+        <table className="min-w-full border-collapse border border-earth-300 dark:border-earth-500">
           <thead>
             <tr className="bg-earth-100 dark:bg-earth-800">
-              <th className="border border-earth-300 dark:border-earth-600 px-4 py-3 text-left font-semibold text-earth-900 dark:text-white min-w-[200px]">
+              <th className="border border-earth-300 dark:border-earth-500 px-4 py-3 text-left font-semibold text-earth-900 dark:text-white min-w-[200px]">
                 Criteria
               </th>
               {levels.map((level) => (
                 <th
                   key={level}
-                  className="border border-earth-300 dark:border-earth-600 px-4 py-3 text-center font-semibold text-earth-900 dark:text-white min-w-[180px]"
+                  className="border border-earth-300 dark:border-earth-500 px-4 py-3 text-center font-semibold text-earth-900 dark:text-white min-w-[180px]"
                 >
                   <div className="flex flex-col items-center gap-1">
                     <span className="text-lg">{rubric.level_labels?.[level] || `Level ${level}`}</span>
-                    <span className="text-sm font-normal text-earth-600 dark:text-earth-400">
+                    <span className="text-sm font-normal text-earth-600 dark:text-earth-300">
                       ({level})
                     </span>
                   </div>
@@ -84,12 +84,12 @@ export const RubricViewer: React.FC<Props> = ({
                 key={criterion.id}
                 className={idx % 2 === 0 ? 'bg-white dark:bg-earth-900' : 'bg-earth-50 dark:bg-earth-800'}
               >
-                <td className="border border-earth-300 dark:border-earth-600 px-4 py-4 align-top">
+                <td className="border border-earth-300 dark:border-earth-500 px-4 py-4 align-top">
                   <div className="font-semibold text-earth-900 dark:text-white mb-1">
                     {criterion.name}
                   </div>
                   {criterion.description && !compact && (
-                    <div className="text-sm text-earth-600 dark:text-earth-400">
+                    <div className="text-sm text-earth-600 dark:text-earth-300">
                       {criterion.description}
                     </div>
                   )}
@@ -104,7 +104,7 @@ export const RubricViewer: React.FC<Props> = ({
                   return (
                     <td
                       key={level}
-                      className="border border-earth-300 dark:border-earth-600 px-4 py-4 align-top text-sm text-earth-700 dark:text-earth-300"
+                      className="border border-earth-300 dark:border-earth-500 px-4 py-4 align-top text-sm text-earth-700 dark:text-earth-300"
                     >
                       {descriptors.length > 0 ? (
                         <ul className={`${compact ? 'list-none space-y-1' : 'list-disc list-inside space-y-2'}`}>
@@ -115,7 +115,7 @@ export const RubricViewer: React.FC<Props> = ({
                           ))}
                         </ul>
                       ) : (
-                        <span className="text-earth-500 dark:text-earth-400 italic">Not specified</span>
+                        <span className="text-earth-500 dark:text-earth-300 italic">Not specified</span>
                       )}
                     </td>
                   );

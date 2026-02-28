@@ -315,7 +315,7 @@ export default function BoardReportsPage() {
           className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
             activeTab === "dashboard"
               ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-white shadow-sm"
-              : "text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-white"
+              : "text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-white"
           }`}
         >
           <BarChart3 className="w-4 h-4" />
@@ -326,7 +326,7 @@ export default function BoardReportsPage() {
           className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
             activeTab === "archive"
               ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-white shadow-sm"
-              : "text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-white"
+              : "text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-white"
           }`}
         >
           <Archive className="w-4 h-4" />
@@ -340,7 +340,7 @@ export default function BoardReportsPage() {
           {previewLoading ? (
             <div className="flex items-center justify-center py-16">
               <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-primary" />
-              <span className="ml-3 text-earth-600 dark:text-earth-400">Loading dashboard data...</span>
+              <span className="ml-3 text-earth-600 dark:text-earth-300">Loading dashboard data...</span>
             </div>
           ) : previewData ? (
             <>
@@ -365,7 +365,7 @@ export default function BoardReportsPage() {
           ) : (
             <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
               <BarChart3 className="w-12 h-12 text-earth-400 mx-auto mb-4" />
-              <p className="text-earth-600 dark:text-earth-400 mb-4">
+              <p className="text-earth-600 dark:text-earth-300 mb-4">
                 Generate your first report to see the dashboard
               </p>
               <button
@@ -386,7 +386,7 @@ export default function BoardReportsPage() {
           {reports.length === 0 ? (
             <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
               <Archive className="w-12 h-12 text-earth-400 mx-auto mb-4" />
-              <p className="text-earth-600 dark:text-earth-400 mb-4">No reports archived yet</p>
+              <p className="text-earth-600 dark:text-earth-300 mb-4">No reports archived yet</p>
               <button
                 onClick={generateMonthlyReport}
                 disabled={generating}
@@ -456,7 +456,7 @@ export default function BoardReportsPage() {
                             <span className="text-earth-400 text-xs">Not sent</span>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-400">
+                        <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-300">
                           {report.generated_at ? formatDate(report.generated_at) : "-"}
                         </td>
                         <td className="px-4 py-3 text-sm">
@@ -519,7 +519,7 @@ export default function BoardReportsPage() {
                 >
                   Previous
                 </button>
-                <span className="text-sm text-earth-600 dark:text-earth-400">
+                <span className="text-sm text-earth-600 dark:text-earth-300">
                   Showing {skip + 1}-{Math.min(skip + limit, skip + reports.length)} reports
                 </span>
                 <button
@@ -618,7 +618,7 @@ function KeyMetricsCards({ data }: { data: ReportStats }) {
             )}
           </div>
           <p className="text-2xl font-bold text-earth-900 dark:text-white">{metric.value}</p>
-          <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{metric.label}</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{metric.label}</p>
         </div>
       ))}
     </div>
@@ -680,7 +680,7 @@ function CirculationChart({ data }: { data: ReportStats }) {
           )}
         </BarChart>
       </ResponsiveContainer>
-      <div className="mt-3 text-sm text-earth-600 dark:text-earth-400">
+      <div className="mt-3 text-sm text-earth-600 dark:text-earth-300">
         Avg checkout duration: <span className="font-medium text-earth-900 dark:text-white">{data.circulation.avg_checkout_duration_days.toFixed(1)} days</span>
       </div>
     </div>
@@ -723,10 +723,10 @@ function CollectionPieChart({ data }: { data: ReportStats }) {
         </PieChart>
       </ResponsiveContainer>
       <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
-        <div className="text-earth-600 dark:text-earth-400">
+        <div className="text-earth-600 dark:text-earth-300">
           Total Titles: <span className="font-medium text-earth-900 dark:text-white">{data.collection.total_titles.toLocaleString()}</span>
         </div>
-        <div className="text-earth-600 dark:text-earth-400">
+        <div className="text-earth-600 dark:text-earth-300">
           Availability: <span className="font-medium text-earth-900 dark:text-white">{data.collection.availability_rate.toFixed(1)}%</span>
         </div>
       </div>
@@ -768,7 +768,7 @@ function FinancialSummary({ data }: { data: ReportStats }) {
         </div>
 
         <div className="bg-earth-50 dark:bg-earth-800 rounded-lg p-3">
-          <p className="text-xs text-earth-600 dark:text-earth-400 mb-1">Outstanding Fines</p>
+          <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Outstanding Fines</p>
           <p className="text-lg font-bold text-earth-900 dark:text-white">
             {data.financial.outstanding_fines_count.toLocaleString()} accounts
           </p>
@@ -810,7 +810,7 @@ function PeriodComparison({ data }: { data: ReportStats }) {
           <TrendingUp className="w-5 h-5 text-amber-600" />
           Period Comparison
         </h3>
-        <p className="text-sm text-earth-500 dark:text-earth-400 text-center py-8">
+        <p className="text-sm text-earth-500 dark:text-earth-300 text-center py-8">
           No comparison data available. Generate a report with comparison enabled.
         </p>
       </div>
@@ -862,7 +862,7 @@ function PeriodComparison({ data }: { data: ReportStats }) {
             <div key={item.label} className="flex items-center justify-between py-2 border-b border-earth-100 dark:border-earth-800 last:border-0">
               <div>
                 <p className="text-sm font-medium text-earth-800 dark:text-earth-200">{item.label}</p>
-                <div className="flex gap-3 text-xs text-earth-500 dark:text-earth-400 mt-0.5">
+                <div className="flex gap-3 text-xs text-earth-500 dark:text-earth-300 mt-0.5">
                   <span>Current: {formatVal(item.current)}</span>
                   <span>Previous: {formatVal(item.previous)}</span>
                 </div>
@@ -873,7 +873,7 @@ function PeriodComparison({ data }: { data: ReportStats }) {
         })}
       </div>
 
-      <div className="mt-4 p-3 bg-earth-50 dark:bg-earth-800 rounded-lg text-xs text-earth-600 dark:text-earth-400">
+      <div className="mt-4 p-3 bg-earth-50 dark:bg-earth-800 rounded-lg text-xs text-earth-600 dark:text-earth-300">
         Comparison period: {new Date(data.comparison.period.start_date).toLocaleDateString()} - {new Date(data.comparison.period.end_date).toLocaleDateString()}
       </div>
     </div>
@@ -1002,7 +1002,7 @@ function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalProps) {
             </button>
           </div>
 
-          <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+          <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
             Send the report with PowerPoint and PDF attachments to board members.
           </p>
 
@@ -1021,7 +1021,7 @@ function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalProps) {
                     addEmail();
                   }
                 }}
-                className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
+                className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
                 placeholder="board.member@example.com"
               />
               <button
@@ -1159,7 +1159,7 @@ function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
                   type="date"
                   value={formData.start_date}
                   onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
                   required
                 />
               </div>
@@ -1171,7 +1171,7 @@ function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
                   type="date"
                   value={formData.end_date}
                   onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
                   required
                 />
               </div>
@@ -1184,7 +1184,7 @@ function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
               <select
                 value={formData.export_format}
                 onChange={(e) => setFormData({ ...formData, export_format: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
               >
                 <option value="both">PowerPoint & PDF</option>
                 <option value="powerpoint">PowerPoint Only</option>
@@ -1220,7 +1220,7 @@ function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
                       addEmail();
                     }
                   }}
-                  className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
+                  className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
                   placeholder="board.member@example.com"
                 />
                 <button

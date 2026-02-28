@@ -71,7 +71,7 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
         <div className="text-center py-12">
           <Book className="w-12 h-12 text-sage/30 mx-auto mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active checkouts</p>
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-2 max-w-sm mx-auto">
+          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mt-2 max-w-sm mx-auto">
             When you check out items, due dates appear here. Most items can be renewed up to 2 times if no one else is waiting.
           </p>
         </div>
@@ -83,7 +83,7 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
               className={`p-4 rounded-xl border-2 ${
                 isOverdue(checkout.due_date)
                   ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20'
-                  : 'border-sage/20 dark:border-earth-600 bg-cream dark:bg-earth-800'
+                  : 'border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800'
               }`}
             >
               <div className="flex items-start justify-between">

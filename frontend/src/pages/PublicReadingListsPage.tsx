@@ -136,7 +136,7 @@ function ListCard({ list, isDark }: { list: PublicReadingListPreview; isDark: bo
           </h3>
           <p className={clsx(
             'text-sm truncate',
-            isDark ? 'text-earth-500' : 'text-earth-600 dark:text-earth-400'
+            isDark ? 'text-earth-500' : 'text-earth-600 dark:text-earth-300'
           )}>
             by {list.creator.name}
           </p>
@@ -154,7 +154,7 @@ function ListCard({ list, isDark }: { list: PublicReadingListPreview; isDark: bo
       {list.description && (
         <p className={clsx(
           'text-sm line-clamp-2 mb-3',
-          isDark ? 'text-earth-500' : 'text-earth-600 dark:text-earth-400'
+          isDark ? 'text-earth-500' : 'text-earth-600 dark:text-earth-300'
         )}>
           {list.description}
         </p>
@@ -163,7 +163,7 @@ function ListCard({ list, isDark }: { list: PublicReadingListPreview; isDark: bo
       {/* Metadata Row */}
       <div className={clsx(
         'flex flex-wrap items-center gap-3 text-xs pb-3 mb-3 border-b',
-        isDark ? 'border-earth-600 text-earth-500' : 'border-earth-200 dark:border-earth-700 text-earth-600 dark:text-earth-400'
+        isDark ? 'border-earth-600 text-earth-500' : 'border-earth-200 dark:border-earth-700 text-earth-600 dark:text-earth-300'
       )}>
         <div className="flex items-center gap-1">
           <BookOpen className="w-4 h-4" aria-hidden="true" />
@@ -179,7 +179,7 @@ function ListCard({ list, isDark }: { list: PublicReadingListPreview; isDark: bo
       {list.share_stats && list.share_stats.total_shares > 0 && (
         <div className={clsx(
           'grid grid-cols-4 gap-2 text-xs',
-          isDark ? 'text-earth-500' : 'text-earth-600 dark:text-earth-400'
+          isDark ? 'text-earth-500' : 'text-earth-600 dark:text-earth-300'
         )}>
           <div className="text-center">
             <div className={clsx(
@@ -232,7 +232,7 @@ function EmptyState({ isDark }: { isDark: boolean }) {
     )}>
       <Library className={clsx(
         'w-12 h-12 mx-auto mb-4 opacity-50',
-        isDark ? 'text-earth-600 dark:text-earth-400' : 'text-earth-500'
+        isDark ? 'text-earth-600 dark:text-earth-300' : 'text-earth-500'
       )} aria-hidden="true" />
       <h3 className={clsx(
         'text-lg font-bold mb-2',
@@ -242,7 +242,7 @@ function EmptyState({ isDark }: { isDark: boolean }) {
       </h3>
       <p className={clsx(
         'text-sm',
-        isDark ? 'text-earth-500' : 'text-earth-600 dark:text-earth-400'
+        isDark ? 'text-earth-500' : 'text-earth-600 dark:text-earth-300'
       )}>
         Try adjusting your search or filters to find reading lists to explore.
       </p>
@@ -407,9 +407,9 @@ export default function PublicReadingListsPage() {
                 'flex-1 flex items-center gap-2 rounded-lg border-2 px-4 py-2 transition-colors',
                 isDark
                   ? 'bg-earth-800 border-earth-600 focus-within:border-lsc-orange'
-                  : 'bg-white dark:bg-earth-800 border-earth-300 dark:border-earth-600 focus-within:border-lsc-orange'
+                  : 'bg-white dark:bg-earth-800 border-earth-300 dark:border-earth-500 focus-within:border-lsc-orange'
               )}>
-                <Search className="w-5 h-5 text-earth-500 dark:text-earth-400" aria-hidden="true" />
+                <Search className="w-5 h-5 text-earth-500 dark:text-earth-300" aria-hidden="true" />
                 <input
                   type="text"
                   value={searchInput}
@@ -425,7 +425,7 @@ export default function PublicReadingListsPage() {
                   <button
                     type="button"
                     onClick={handleClearSearch}
-                    className="text-earth-500 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-300 transition-colors"
+                    className="text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300 transition-colors"
                     aria-label="Clear search"
                   >
                     <X className="w-5 h-5" aria-hidden="true" />
@@ -449,7 +449,7 @@ export default function PublicReadingListsPage() {
                   'w-full md:w-auto px-4 py-2 rounded-lg border-2 font-semibold flex items-center gap-2 justify-center md:justify-start transition-colors',
                   isDark
                     ? 'bg-earth-800 border-earth-600 text-lsc-cream hover:bg-earth-700'
-                    : 'bg-white dark:bg-earth-800 border-earth-300 dark:border-earth-600 text-earth-900 dark:text-earth-50 hover:bg-earth-50 dark:hover:bg-earth-800'
+                    : 'bg-white dark:bg-earth-800 border-earth-300 dark:border-earth-500 text-earth-900 dark:text-earth-50 hover:bg-earth-50 dark:hover:bg-earth-800'
                 )}
                 aria-label="Sort options"
                 aria-expanded={showFilters}
@@ -503,7 +503,7 @@ export default function PublicReadingListsPage() {
             <div className="mb-6">
               <p className={clsx(
                 'text-sm font-medium',
-                isDark ? 'text-earth-500' : 'text-earth-600 dark:text-earth-400'
+                isDark ? 'text-earth-500' : 'text-earth-600 dark:text-earth-300'
               )}>
                 {pagination?.total_count === 0
                   ? 'No reading lists found'
@@ -550,7 +550,7 @@ export default function PublicReadingListsPage() {
                 }}>
                   <div className={clsx(
                     'text-sm font-medium',
-                    isDark ? 'text-earth-500' : 'text-earth-600 dark:text-earth-400'
+                    isDark ? 'text-earth-500' : 'text-earth-600 dark:text-earth-300'
                   )}>
                     Page {pagination.page} of {pagination.total_pages}
                   </div>
@@ -566,8 +566,8 @@ export default function PublicReadingListsPage() {
                             ? 'bg-earth-700 text-lsc-cream hover:bg-earth-600'
                             : 'bg-earth-200 dark:bg-earth-600 text-earth-900 dark:text-earth-50 hover:bg-earth-300 dark:hover:bg-earth-500'
                           : isDark
-                          ? 'bg-earth-800 text-earth-600 dark:text-earth-400 cursor-not-allowed'
-                          : 'bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-400 cursor-not-allowed'
+                          ? 'bg-earth-800 text-earth-600 dark:text-earth-300 cursor-not-allowed'
+                          : 'bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-300 cursor-not-allowed'
                       )}
                       aria-label="Previous page"
                     >
@@ -610,8 +610,8 @@ export default function PublicReadingListsPage() {
                             ? 'bg-earth-700 text-lsc-cream hover:bg-earth-600'
                             : 'bg-earth-200 dark:bg-earth-600 text-earth-900 dark:text-earth-50 hover:bg-earth-300 dark:hover:bg-earth-500'
                           : isDark
-                          ? 'bg-earth-800 text-earth-600 dark:text-earth-400 cursor-not-allowed'
-                          : 'bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-400 cursor-not-allowed'
+                          ? 'bg-earth-800 text-earth-600 dark:text-earth-300 cursor-not-allowed'
+                          : 'bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-300 cursor-not-allowed'
                       )}
                       aria-label="Next page"
                     >

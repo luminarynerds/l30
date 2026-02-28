@@ -132,11 +132,11 @@ export default function BoardMembersPage() {
 
       {error ? (
         <div className="text-center py-12">
-          <p className="text-earth-600 dark:text-earth-400">{error}</p>
+          <p className="text-earth-600 dark:text-earth-300">{error}</p>
         </div>
       ) : members.length === 0 ? (
         <div className="text-center py-12">
-          <p className="text-earth-600 dark:text-earth-400">
+          <p className="text-earth-600 dark:text-earth-300">
             Board member information will be available soon.
           </p>
         </div>

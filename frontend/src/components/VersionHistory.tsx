@@ -83,14 +83,14 @@ export function VersionHistory({
     return (
       <div className="flex items-center justify-center py-8">
         <div className="motion-safe:animate-spin">⚙️</div>
-        <span className="ml-2 text-earth-600 dark:text-earth-400">Loading history...</span>
+        <span className="ml-2 text-earth-600 dark:text-earth-300">Loading history...</span>
       </div>
     );
   }
 
   if (!history || history.length === 0) {
     return (
-      <div className="text-center py-8 text-earth-600 dark:text-earth-400">
+      <div className="text-center py-8 text-earth-600 dark:text-earth-300">
         <Clock size={32} className="mx-auto mb-2 opacity-50" />
         <p>No change history available for this {entityType.toLowerCase()}</p>
       </div>
@@ -101,7 +101,7 @@ export function VersionHistory({
     <div className="space-y-3">
       <div className="mb-4">
         <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Version History</h3>
-        <p className="text-sm text-earth-600 dark:text-earth-400">
+        <p className="text-sm text-earth-600 dark:text-earth-300">
           Total versions: {history.length}
         </p>
       </div>
@@ -125,7 +125,7 @@ export function VersionHistory({
                   <p className="font-semibold text-earth-900 dark:text-earth-50">
                     Version {entry.version_number}
                   </p>
-                  <p className="text-xs text-earth-600 dark:text-earth-400">
+                  <p className="text-xs text-earth-600 dark:text-earth-300">
                     {formatDate(entry.created_at)}
                   </p>
                 </div>
@@ -135,7 +135,7 @@ export function VersionHistory({
               </div>
               <ChevronDown
                 size={20}
-                className={`text-earth-600 dark:text-earth-400 transition-transform ${
+                className={`text-earth-600 dark:text-earth-300 transition-transform ${
                   expandedVersion === entry.version_number ? 'rotate-180' : ''
                 }`}
               />

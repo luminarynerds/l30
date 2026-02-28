@@ -77,7 +77,7 @@ export function IndieAudiobookDetailPage() {
       <div className="min-h-screen bg-lsc-white dark:bg-lsc-dark flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-8 h-8 animate-spin text-lsc-orange mx-auto mb-4" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Loading audiobook details...</p>
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Loading audiobook details...</p>
         </div>
       </div>
     )
@@ -135,7 +135,7 @@ export function IndieAudiobookDetailPage() {
               </h1>
 
               {/* Metadata */}
-              <div className="flex flex-wrap gap-6 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+              <div className="flex flex-wrap gap-6 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
                 {audiobook.narrator_name && (
                   <div className="flex items-center gap-2">
                     <span className="font-medium">Narrated by:</span>
@@ -175,7 +175,7 @@ export function IndieAudiobookDetailPage() {
                   <span className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                     {audiobook.average_rating.toFixed(1)}
                   </span>
-                  <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                     ({audiobook.rating_count} ratings)
                   </span>
                 </div>
@@ -211,7 +211,7 @@ export function IndieAudiobookDetailPage() {
                         <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                           {audiobook.available_copies}
                         </div>
-                        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                           Available
                         </div>
                       </div>
@@ -219,7 +219,7 @@ export function IndieAudiobookDetailPage() {
                         <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                           {audiobook.total_copies}
                         </div>
-                        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                           Total Copies
                         </div>
                       </div>
@@ -240,7 +240,7 @@ export function IndieAudiobookDetailPage() {
                     className={`w-full py-3 ${
                       isAvailable
                         ? 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
-                        : 'bg-lsc-dark/10 dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/50 cursor-not-allowed'
+                        : 'bg-lsc-dark/10 dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70 cursor-not-allowed'
                     }`}
                   >
                     {borrowMutation.isPending ? (
@@ -281,14 +281,14 @@ export function IndieAudiobookDetailPage() {
                       <Download className="w-4 h-4" />
                       {audiobook.total_borrows}
                     </div>
-                    <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Total Borrows</div>
+                    <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Total Borrows</div>
                   </div>
                   <div>
                     <div className="flex items-center gap-1 text-lsc-dark dark:text-lsc-cream font-semibold">
                       <Users className="w-4 h-4" />
                       {audiobook.total_borrows}
                     </div>
-                    <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                       Total Listeners
                     </div>
                   </div>

@@ -99,7 +99,7 @@ export default function PerfectionismAntidotesPage() {
           <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-2">
             Perfectionism Antidotes
           </h1>
-          <p className="text-xl text-earth-600 dark:text-earth-400">
+          <p className="text-xl text-earth-600 dark:text-earth-300">
             Permission to be human. Embrace progress over perfection.
           </p>
         </div>
@@ -133,7 +133,7 @@ export default function PerfectionismAntidotesPage() {
                 <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-2">
                   {antidote.title}
                 </h3>
-                <p className="text-earth-600 dark:text-earth-400 mb-4">{antidote.description}</p>
+                <p className="text-earth-600 dark:text-earth-300 mb-4">{antidote.description}</p>
                 <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded mb-4 border-l-4 border-blue-400">
                   <p className="text-sm font-semibold text-earth-900 dark:text-earth-50 mb-1">Reminder:</p>
                   <p className="text-earth-700 dark:text-earth-200">{antidote.reminder_text}</p>
@@ -167,7 +167,7 @@ export default function PerfectionismAntidotesPage() {
           <div className="space-y-4">
             {milestones.length === 0 ? (
               <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
-                <p className="text-earth-600 dark:text-earth-400 text-lg">
+                <p className="text-earth-600 dark:text-earth-300 text-lg">
                   No milestones yet. Celebrate your progress by recording achievements!
                 </p>
               </div>
@@ -182,7 +182,7 @@ export default function PerfectionismAntidotesPage() {
                       <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50">
                         {milestone.title}
                       </h3>
-                      <p className="text-earth-600 dark:text-earth-400 mt-2">{milestone.what_happened}</p>
+                      <p className="text-earth-600 dark:text-earth-300 mt-2">{milestone.what_happened}</p>
                     </div>
                     {!milestone.is_celebrated && (
                       <button
@@ -207,7 +207,7 @@ export default function PerfectionismAntidotesPage() {
             <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
               Coaching Sessions
             </h2>
-            <p className="text-earth-600 dark:text-earth-400 mb-6">
+            <p className="text-earth-600 dark:text-earth-300 mb-6">
               Work with a coach or mentor to overcome perfectionism challenges.
             </p>
             <button className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold">

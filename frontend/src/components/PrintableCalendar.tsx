@@ -364,7 +364,7 @@ export default function PrintableCalendar({
                   {['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map(day => (
                     <th
                       key={day}
-                      className="border border-lsc-border dark:border-earth-600 bg-lsc-cream dark:bg-earth-700 p-2 text-center text-sm font-semibold text-lsc-dark dark:text-lsc-cream print:bg-earth-100 print:text-black"
+                      className="border border-lsc-border dark:border-earth-500 bg-lsc-cream dark:bg-earth-700 p-2 text-center text-sm font-semibold text-lsc-dark dark:text-lsc-cream print:bg-earth-100 print:text-black"
                     >
                       {day}
                     </th>

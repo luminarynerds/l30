@@ -362,7 +362,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
             </div>
             <button
               onClick={() => navigate("/staff/book-drop")}
-              className="flex items-center gap-2 px-4 py-2 text-earth-600 dark:text-earth-400 hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-600 rounded-lg transition"
+              className="flex items-center gap-2 px-4 py-2 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-600 rounded-lg transition"
             >
               <Home className="w-4 h-4" />
               Back to Management
@@ -374,7 +374,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
             <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
               <AlertCircle className="w-16 h-16 text-blue-500 mx-auto mb-4" />
               <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">No Active Session</h2>
-              <p className="text-earth-600 dark:text-earth-400 mb-6">Start a new fast processing session to begin scanning items</p>
+              <p className="text-earth-600 dark:text-earth-300 mb-6">Start a new fast processing session to begin scanning items</p>
               <button
                 onClick={handleStartSession}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition"
@@ -388,7 +388,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
               {/* Session Header with Statistics */}
               <div className="grid grid-cols-5 gap-4 mb-8">
                 <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4">
-                  <div className="text-sm font-semibold text-earth-600 dark:text-earth-400">Total Scanned</div>
+                  <div className="text-sm font-semibold text-earth-600 dark:text-earth-300">Total Scanned</div>
                   <div className="text-4xl font-bold text-earth-900 dark:text-earth-50">{activeSession?.total_items || 0}</div>
                 </div>
                 <div className="bg-green-50 dark:bg-green-900/20 rounded-lg shadow p-4 border-l-4 border-green-500">
@@ -416,7 +416,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                   <div className="flex items-center justify-between mb-8">
                     <div className="text-center">
                       <div className="text-6xl font-mono font-bold text-earth-900 dark:text-earth-50">{formatTime(elapsedSeconds)}</div>
-                      <div className="text-sm text-earth-600 dark:text-earth-400 mt-2">Elapsed Time</div>
+                      <div className="text-sm text-earth-600 dark:text-earth-300 mt-2">Elapsed Time</div>
                     </div>
                     <button
                       onClick={() => setSoundEnabled(!soundEnabled)}
@@ -456,7 +456,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                         }
                       }}
                       placeholder="Ready to scan..."
-                      className="w-full px-4 py-3 text-2xl font-mono border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-blue-500 focus:outline-none"
+                      className="w-full px-4 py-3 text-2xl font-mono border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-blue-500 focus:outline-none"
                       autoFocus
                       disabled={isProcessing}
                     />
@@ -484,7 +484,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                   )}
 
                   {isProcessing && (
-                    <div className="flex items-center justify-center gap-2 text-earth-600 dark:text-earth-400">
+                    <div className="flex items-center justify-center gap-2 text-earth-600 dark:text-earth-300">
                       <Loader2 className="w-6 h-6 motion-safe:animate-spin" />
                       Processing...
                     </div>
@@ -497,7 +497,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg p-8 max-w-sm">
                     <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4">Damage Check Required</h3>
-                    <p className="text-earth-600 dark:text-earth-400 mb-6">{lastResult.exception_message}</p>
+                    <p className="text-earth-600 dark:text-earth-300 mb-6">{lastResult.exception_message}</p>
                     <div className="flex gap-4">
                       <button
                         onClick={() => {

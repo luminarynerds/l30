@@ -130,7 +130,7 @@ export default function BoardManagementPage(): React.ReactElement {
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
               Auto-compile all materials for an upcoming meeting into a single, downloadable prep packet.
             </p>
-            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70">
               Select a meeting from the Meetings tab, then click "Prep Packet" to generate a comprehensive briefing document including the agenda, pending motions, financial snapshot, compliance status, and open action items.
             </p>
             <a

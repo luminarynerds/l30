@@ -155,7 +155,7 @@ export function IndieAudiobookFormPage() {
           <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
             Upload Audiobook
           </h1>
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/60">
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
             Share your audiobook with our community
           </p>
         </div>
@@ -166,7 +166,7 @@ export function IndieAudiobookFormPage() {
             className={`flex items-center justify-center w-10 h-10 rounded-full font-semibold ${
               ['metadata', 'file', 'success'].indexOf(step) >= 0
                 ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-dark/10 dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60'
+                : 'bg-lsc-dark/10 dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70'
             }`}
           >
             1
@@ -176,7 +176,7 @@ export function IndieAudiobookFormPage() {
             className={`flex items-center justify-center w-10 h-10 rounded-full font-semibold ${
               ['file', 'success'].indexOf(step) >= 0
                 ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-dark/10 dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60'
+                : 'bg-lsc-dark/10 dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70'
             }`}
           >
             2
@@ -186,7 +186,7 @@ export function IndieAudiobookFormPage() {
             className={`flex items-center justify-center w-10 h-10 rounded-full font-semibold ${
               step === 'success'
                 ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-dark/10 dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60'
+                : 'bg-lsc-dark/10 dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70'
             }`}
           >
             3
@@ -226,7 +226,7 @@ export function IndieAudiobookFormPage() {
                   maxLength={1000}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none h-32"
                 />
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                   {formData.description.length} / 1000
                 </div>
               </div>
@@ -408,7 +408,7 @@ export function IndieAudiobookFormPage() {
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                         {audioFile ? audioFile.name : 'Choose audio file or drag and drop'}
                       </p>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                         Supported: MP3, M4A, M4B, AAC, OGG, FLAC, Opus
                       </p>
                     </div>
@@ -483,7 +483,7 @@ export function IndieAudiobookFormPage() {
                 <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                   Upload Complete!
                 </h2>
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/60">
+                <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
                   Your audiobook has been uploaded successfully. It's now submitted for review.
                 </p>
               </div>

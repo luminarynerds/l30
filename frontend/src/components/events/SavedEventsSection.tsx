@@ -139,7 +139,7 @@ export default function SavedEventsSection({
                     </div>
                     <button
                       onClick={() => onToggleBookmark(event.id)}
-                      className="p-2 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                      className="p-2 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 transition-colors"
                       aria-label={`Remove ${event.title} from saved`}
                     >
                       <Trash2 aria-hidden="true" className="w-4 h-4" />
@@ -147,7 +147,7 @@ export default function SavedEventsSection({
                   </div>
                 ))}
                 {pastEvents.length > 3 && (
-                  <p className="text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <p className="text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/70">
                     And {pastEvents.length - 3} more...
                   </p>
                 )}

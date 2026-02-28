@@ -22,7 +22,7 @@ export default function StatCard({
     <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{title}</p>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{title}</p>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{value}</p>
           {trend !== undefined && (
             <p className={`text-xs mt-1 ${trend >= 0 ? 'text-green-600' : 'text-red-600'}`}>

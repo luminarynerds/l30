@@ -27,7 +27,7 @@ export default function SubscribersTab({ token }: { token: string }): React.Reac
       {/* Search & Filter */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
           <input
             type="text"
             placeholder="Search by email or name..."
@@ -52,26 +52,26 @@ export default function SubscribersTab({ token }: { token: string }): React.Reac
       {/* Stats Summary */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Total Subscribers</p>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Total Subscribers</p>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             {subscriberData?.total.toLocaleString() ?? '-'}
           </p>
         </div>
         <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Active</p>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Active</p>
           <p className="text-2xl font-bold text-green-600 dark:text-green-400">
             {subscribers.filter((s) => s.status === 'active').length}
           </p>
         </div>
         <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Pending</p>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Pending</p>
           <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
             {subscribers.filter((s) => s.status === 'pending').length}
           </p>
         </div>
         <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Unsubscribed</p>
-          <p className="text-2xl font-bold text-earth-600 dark:text-earth-400">
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Unsubscribed</p>
+          <p className="text-2xl font-bold text-earth-600 dark:text-earth-300">
             {subscribers.filter((s) => s.status === 'unsubscribed').length}
           </p>
         </div>
@@ -108,7 +108,7 @@ export default function SubscribersTab({ token }: { token: string }): React.Reac
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                           {subscriber.first_name} {subscriber.last_name}
                         </p>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{subscriber.email}</p>
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{subscriber.email}</p>
                       </div>
                     </td>
                     <td className="px-4 py-3">
@@ -133,7 +133,7 @@ export default function SubscribersTab({ token }: { token: string }): React.Reac
                           </span>
                         ))}
                         {subscriber.interests.length > 3 && (
-                          <span className="px-2 py-0.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <span className="px-2 py-0.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                             +{subscriber.interests.length - 3} more
                           </span>
                         )}

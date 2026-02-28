@@ -226,7 +226,7 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
                     type="checkbox"
                     checked={formData.proficiency_levels.includes(level)}
                     onChange={() => handleProficiencyChange(level)}
-                    className="h-4 w-4 rounded border-lsc-border dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange"
+                    className="h-4 w-4 rounded border-lsc-border dark:border-earth-500 text-lsc-orange focus:ring-lsc-orange"
                   />
                   <span className="capitalize text-lsc-dark dark:text-lsc-cream font-medium">
                     {level}

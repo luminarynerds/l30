@@ -381,7 +381,7 @@ export default function AdminPersonalizationConfigPage() {
                   <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
                     {config.label}
                   </h2>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">{config.description}</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">{config.description}</p>
                 </div>
               </div>
 
@@ -399,7 +399,7 @@ export default function AdminPersonalizationConfigPage() {
                         [config.key]: e.target.value,
                       }))
                     }
-                    className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                    className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                   >
                     <option value="">Select an option...</option>
                     {getAvailableOptionsForSection(config).map((option) => (
@@ -417,7 +417,7 @@ export default function AdminPersonalizationConfigPage() {
                   </button>
                 </div>
                 {getAvailableOptionsForSection(config).length === 0 && (
-                  <p className="text-sm text-earth-600 dark:text-earth-400 mt-2">
+                  <p className="text-sm text-earth-600 dark:text-earth-300 mt-2">
                     All available options are already enabled.
                   </p>
                 )}
@@ -430,7 +430,7 @@ export default function AdminPersonalizationConfigPage() {
                 </h3>
 
                 {config.options.length === 0 ? (
-                  <div className="text-center py-6 text-earth-600 dark:text-earth-400">
+                  <div className="text-center py-6 text-earth-600 dark:text-earth-300">
                     No options enabled yet. Add one to get started.
                   </div>
                 ) : (
@@ -451,7 +451,7 @@ export default function AdminPersonalizationConfigPage() {
                                 Position {index + 1}
                               </span>
                             </div>
-                            <p className="text-sm text-earth-600 dark:text-earth-400">
+                            <p className="text-sm text-earth-600 dark:text-earth-300">
                               {option.description}
                             </p>
 
@@ -472,7 +472,7 @@ export default function AdminPersonalizationConfigPage() {
                             <button
                               onClick={() => handleMoveOption(config.key, option.value, 'up')}
                               disabled={index === 0}
-                              className="p-2 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                              className="p-2 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                               title="Move up"
                             >
                               <ChevronUp className="w-4 h-4" />
@@ -480,7 +480,7 @@ export default function AdminPersonalizationConfigPage() {
                             <button
                               onClick={() => handleMoveOption(config.key, option.value, 'down')}
                               disabled={index === config.options.length - 1}
-                              className="p-2 text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                              className="p-2 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                               title="Move down"
                             >
                               <ChevronDown className="w-4 h-4" />
@@ -509,14 +509,14 @@ export default function AdminPersonalizationConfigPage() {
         {/* Reason & Save Section */}
         <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-400 mb-1">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
               Reason for Changes (optional)
             </label>
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Describe why you're making these changes..."
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               rows={3}
             />
           </div>
@@ -524,7 +524,7 @@ export default function AdminPersonalizationConfigPage() {
           {/* Summary */}
           <div className="grid grid-cols-3 gap-4 p-3 bg-earth-50 dark:bg-earth-700/50 rounded">
             <div>
-              <p className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase">
+              <p className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase">
                 Themes Enabled
               </p>
               <p className="text-2xl font-bold text-earth-900 dark:text-white">
@@ -532,7 +532,7 @@ export default function AdminPersonalizationConfigPage() {
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase">
+              <p className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase">
                 Fonts Enabled
               </p>
               <p className="text-2xl font-bold text-earth-900 dark:text-white">
@@ -540,7 +540,7 @@ export default function AdminPersonalizationConfigPage() {
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase">
+              <p className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase">
                 Focus Modes Enabled
               </p>
               <p className="text-2xl font-bold text-earth-900 dark:text-white">

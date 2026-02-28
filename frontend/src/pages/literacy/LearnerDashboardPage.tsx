@@ -115,7 +115,7 @@ export const LearnerDashboardPage: React.FC = () => {
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-earth-600 dark:text-earth-400">Loading your dashboard...</p>
+          <p className="text-earth-600 dark:text-earth-300">Loading your dashboard...</p>
         </div>
       </div>
     );
@@ -127,7 +127,7 @@ export const LearnerDashboardPage: React.FC = () => {
       <div className="bg-white dark:bg-earth-800 shadow">
         <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
           <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">Welcome Back!</h1>
-          <p className="mt-2 text-earth-600 dark:text-earth-400">Your literacy learning journey continues here.</p>
+          <p className="mt-2 text-earth-600 dark:text-earth-300">Your literacy learning journey continues here.</p>
         </div>
       </div>
 
@@ -138,7 +138,7 @@ export const LearnerDashboardPage: React.FC = () => {
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-earth-600 dark:text-earth-400 text-sm font-medium">Current Level</p>
+                <p className="text-earth-600 dark:text-earth-300 text-sm font-medium">Current Level</p>
                 <p className="text-3xl font-bold text-blue-600 mt-2">
                   {learnerData?.currentLevel?.replace(/_/g, ' ').toUpperCase()}
                 </p>
@@ -151,7 +151,7 @@ export const LearnerDashboardPage: React.FC = () => {
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-earth-600 dark:text-earth-400 text-sm font-medium">Total Hours</p>
+                <p className="text-earth-600 dark:text-earth-300 text-sm font-medium">Total Hours</p>
                 <p className="text-3xl font-bold text-green-600 mt-2">
                   {Math.round(learnerData?.totalHoursAttended || 0)}
                 </p>
@@ -164,7 +164,7 @@ export const LearnerDashboardPage: React.FC = () => {
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-earth-600 dark:text-earth-400 text-sm font-medium">Sessions</p>
+                <p className="text-earth-600 dark:text-earth-300 text-sm font-medium">Sessions</p>
                 <p className="text-3xl font-bold text-purple-600 mt-2">
                   {learnerData?.totalSessionsCompleted}
                 </p>
@@ -177,7 +177,7 @@ export const LearnerDashboardPage: React.FC = () => {
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-earth-600 dark:text-earth-400 text-sm font-medium">Goals Completed</p>
+                <p className="text-earth-600 dark:text-earth-300 text-sm font-medium">Goals Completed</p>
                 <p className="text-3xl font-bold text-amber-600 mt-2">
                   {learnerData?.completedGoals}
                 </p>
@@ -254,8 +254,8 @@ export const LearnerDashboardPage: React.FC = () => {
                     <div className="flex justify-between items-start">
                       <div>
                         <p className="font-semibold text-earth-900 dark:text-earth-50">{session.tutorName}</p>
-                        <p className="text-earth-600 dark:text-earth-400 text-sm">{session.scheduledDate} at {session.startTime}</p>
-                        <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">{session.location}</p>
+                        <p className="text-earth-600 dark:text-earth-300 text-sm">{session.scheduledDate} at {session.startTime}</p>
+                        <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">{session.location}</p>
                       </div>
                       <button className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-sm font-medium hover:bg-blue-200">
                         View Details
@@ -264,7 +264,7 @@ export const LearnerDashboardPage: React.FC = () => {
                   </div>
                 ))
               ) : (
-                <p className="text-earth-600 dark:text-earth-400">No upcoming sessions scheduled</p>
+                <p className="text-earth-600 dark:text-earth-300">No upcoming sessions scheduled</p>
               )}
             </div>
           </div>
@@ -282,7 +282,7 @@ export const LearnerDashboardPage: React.FC = () => {
                     <p className="font-semibold text-earth-900 dark:text-earth-50 mb-2">{goal.goalStatement}</p>
                     <div className="space-y-2">
                       <div className="flex justify-between text-sm">
-                        <p className="text-earth-600 dark:text-earth-400">Progress</p>
+                        <p className="text-earth-600 dark:text-earth-300">Progress</p>
                         <p className="text-earth-900 dark:text-earth-50 font-medium">{goal.progressPercentage}%</p>
                       </div>
                       <div className="bg-earth-200 dark:bg-earth-600 rounded-full h-2">
@@ -291,12 +291,12 @@ export const LearnerDashboardPage: React.FC = () => {
                           style={{ width: `${goal.progressPercentage}%` }}
                         ></div>
                       </div>
-                      <p className="text-earth-600 dark:text-earth-400 text-xs">{goal.daysRemaining} days remaining</p>
+                      <p className="text-earth-600 dark:text-earth-300 text-xs">{goal.daysRemaining} days remaining</p>
                     </div>
                   </div>
                 ))
               ) : (
-                <p className="text-earth-600 dark:text-earth-400">No active goals. <a href="#" className="text-blue-600 hover:underline">Create one</a></p>
+                <p className="text-earth-600 dark:text-earth-300">No active goals. <a href="#" className="text-blue-600 hover:underline">Create one</a></p>
               )}
             </div>
           </div>
@@ -309,7 +309,7 @@ export const LearnerDashboardPage: React.FC = () => {
             {recommendations.map((resource) => (
               <div key={resource.id} className="border border-earth-200 dark:border-earth-700 rounded-lg p-4 hover:shadow-lg transition-shadow">
                 <p className="font-semibold text-earth-900 dark:text-earth-50 text-sm mb-2">{resource.title}</p>
-                <p className="text-earth-600 dark:text-earth-400 text-xs mb-1">{resource.author}</p>
+                <p className="text-earth-600 dark:text-earth-300 text-xs mb-1">{resource.author}</p>
                 <div className="flex justify-between items-center text-xs mb-2">
                   <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-1 rounded">{resource.level}</span>
                   <span className="text-yellow-500">★ {resource.score.toFixed(1)}</span>

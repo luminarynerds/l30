@@ -83,7 +83,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
         {mandatoryPolicies.length > 0 && (
           <div className="mt-2">
             <div className="flex items-center justify-between text-sm mb-2">
-              <span className="text-earth-600 dark:text-earth-400">Completion</span>
+              <span className="text-earth-600 dark:text-earth-300">Completion</span>
               <span className="font-semibold">
                 {acknowledgedCount}/{mandatoryCount}
               </span>
@@ -139,12 +139,12 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
                         </div>
 
                         {policy.description && (
-                          <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">
+                          <p className="text-sm text-earth-600 dark:text-earth-300 mb-2">
                             {policy.description}
                           </p>
                         )}
 
-                        <p className="text-xs text-earth-600 dark:text-earth-400">
+                        <p className="text-xs text-earth-600 dark:text-earth-300">
                           v{policy.version} • Effective:{' '}
                           {new Date(policy.effective_date).toLocaleDateString()}
                         </p>
@@ -202,7 +202,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
             })}
           </div>
         ) : (
-          <p className="text-earth-600 dark:text-earth-400 text-center py-8">No policies available</p>
+          <p className="text-earth-600 dark:text-earth-300 text-center py-8">No policies available</p>
         )}
 
         {mandatoryCount > 0 && acknowledgedCount === mandatoryCount && (

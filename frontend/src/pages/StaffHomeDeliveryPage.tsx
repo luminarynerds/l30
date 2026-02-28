@@ -1102,7 +1102,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                     value={reviewNotes}
                     onChange={(e) => setReviewNotes(e.target.value)}
                     rows={3}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                     placeholder="Optional notes..."
                   />
                 </div>
@@ -1112,7 +1112,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                     value={denialReason}
                     onChange={(e) => setDenialReason(e.target.value)}
                     rows={2}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                     placeholder="Required if denying..."
                   />
                 </div>
@@ -1163,7 +1163,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                   <select
                     value={newDeliveryEnrollmentId || ""}
                     onChange={(e) => setNewDeliveryEnrollmentId(Number(e.target.value) || null)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="">Select patron...</option>
                     {enrollmentsData?.enrollments?.filter(e => e.status === EntityStatus.ACTIVE).map((e) => (
@@ -1177,7 +1177,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                     type="date"
                     value={newDeliveryDate}
                     onChange={(e) => setNewDeliveryDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
               </div>
@@ -1227,7 +1227,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                     type="text"
                     value={newRouteName}
                     onChange={(e) => setNewRouteName(e.target.value)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                     placeholder="e.g., North Side Route"
                   />
                 </div>
@@ -1237,7 +1237,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                     type="date"
                     value={newRouteDate}
                     onChange={(e) => setNewRouteDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
                 <div>
@@ -1245,7 +1245,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                   <select
                     value={newRouteVolunteerId || ""}
                     onChange={(e) => setNewRouteVolunteerId(Number(e.target.value) || null)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="">No volunteer assigned</option>
                     {volunteersData?.volunteers?.filter(v => v.status === EntityStatus.ACTIVE).map((v) => (

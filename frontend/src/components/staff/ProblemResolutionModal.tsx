@@ -67,7 +67,7 @@ export default function ProblemResolutionModal({
     info: { bg: "bg-blue-50 dark:bg-blue-900/20", border: "border-blue-200 dark:border-blue-800", text: "text-blue-700 dark:text-blue-300" },
     warning: { bg: "bg-yellow-50 dark:bg-yellow-900/20", border: "border-yellow-200 dark:border-yellow-800", text: "text-yellow-700 dark:text-yellow-300" },
     error: { bg: "bg-red-50 dark:bg-red-900/20", border: "border-red-200 dark:border-red-800", text: "text-red-700 dark:text-red-300" },
-    critical: { bg: "bg-red-100 dark:bg-red-900/30", border: "border-red-300 dark:border-earth-600", text: "text-red-800 dark:text-red-300" },
+    critical: { bg: "bg-red-100 dark:bg-red-900/30", border: "border-red-300 dark:border-earth-500", text: "text-red-800 dark:text-red-300" },
   }
   const colors = severityColors[problem.severity as keyof typeof severityColors] || severityColors.warning
 
@@ -206,12 +206,12 @@ export default function ProblemResolutionModal({
             <SeverityIcon className={`${colors.text} h-6 w-6 flex-shrink-0 mt-1`} />
             <div className="flex-1">
               <h2 className="text-lg font-bold text-earth-900 dark:text-earth-50">{problem.title}</h2>
-              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{problem.description}</p>
+              <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{problem.description}</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-earth-500 dark:text-earth-400 hover:text-earth-600 dark:hover:text-earth-300 flex-shrink-0"
+            className="text-earth-500 dark:text-earth-300 hover:text-earth-600 dark:hover:text-earth-300 flex-shrink-0"
             disabled={actionInProgress}
           >
             <X className="h-5 w-5" />
@@ -229,7 +229,7 @@ export default function ProblemResolutionModal({
                   if (Array.isArray(value)) return null // Skip arrays for now
                   return (
                     <div key={key} className="flex justify-between">
-                      <dt className="text-earth-600 dark:text-earth-400 font-medium">{humanizeKey(key)}:</dt>
+                      <dt className="text-earth-600 dark:text-earth-300 font-medium">{humanizeKey(key)}:</dt>
                       <dd className="text-earth-900 dark:text-earth-50 font-semibold">{formatValue(value)}</dd>
                     </div>
                   )
@@ -252,7 +252,7 @@ export default function ProblemResolutionModal({
                 <ul className="mt-3 space-y-2">
                   {problem.solutions.map((solution, idx) => (
                     <li key={idx} className="flex gap-2 text-sm text-earth-700 dark:text-earth-200">
-                      <span className="text-earth-500 dark:text-earth-400">•</span>
+                      <span className="text-earth-500 dark:text-earth-300">•</span>
                       <span>{solution}</span>
                     </li>
                   ))}
@@ -273,13 +273,13 @@ export default function ProblemResolutionModal({
                       key={action.action_type}
                       onClick={() => handleActionClick(action)}
                       disabled={actionInProgress}
-                      className="p-3 rounded-lg border border-earth-300 dark:border-earth-600 hover:border-blue-500 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 text-left transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="p-3 rounded-lg border border-earth-300 dark:border-earth-500 hover:border-blue-500 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 text-left transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <div className="flex items-start gap-3">
                         <IconComponent className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
                         <div className="flex-1">
                           <div className="font-semibold text-earth-900 dark:text-earth-50">{action.label}</div>
-                          <div className="text-sm text-earth-600 dark:text-earth-400">{action.description}</div>
+                          <div className="text-sm text-earth-600 dark:text-earth-300">{action.description}</div>
                         </div>
                       </div>
                     </button>
@@ -298,7 +298,7 @@ export default function ProblemResolutionModal({
               </button>
 
               <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-3">{selectedAction.label}</h3>
-              <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">{selectedAction.description}</p>
+              <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">{selectedAction.description}</p>
 
               {selectedAction.required_input && (
                 <div className="mb-4">
@@ -310,7 +310,7 @@ export default function ProblemResolutionModal({
                         <select
                           value={inputValue}
                           onChange={(e) => setInputValue(e.target.value)}
-                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-md text-sm"
+                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md text-sm"
                         >
                           <option value="">Choose an item...</option>
                           {problem.context.items_checked_out.map((item: any) => (
@@ -325,7 +325,7 @@ export default function ProblemResolutionModal({
                           value={inputValue}
                           onChange={(e) => setInputValue(e.target.value)}
                           placeholder={getInputPlaceholder()}
-                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-md text-sm"
+                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md text-sm"
                         />
                       )}
                     </div>
@@ -336,7 +336,7 @@ export default function ProblemResolutionModal({
                       value={inputValue}
                       onChange={(e) => setInputValue(e.target.value)}
                       placeholder={getInputPlaceholder()}
-                      className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-md text-sm"
+                      className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md text-sm"
                       autoFocus
                     />
                   )}

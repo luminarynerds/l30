@@ -318,7 +318,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
               <span>{resource.timeEstimate} to get started</span>
               {resource.difficulty && (
                 <>
-                  <span className="text-lsc-dark/40 dark:text-lsc-cream/40">•</span>
+                  <span className="text-lsc-dark/40 dark:text-lsc-cream/70">•</span>
                   <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                     {resource.difficulty === 'easy' ? 'Pretty straightforward' : resource.difficulty === 'medium' ? 'One small hoop' : 'Worth the setup'}
                   </span>
@@ -416,7 +416,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
             {resource.privacyPolicyUrl && (
               <div className="p-4 bg-earth-50 dark:bg-earth-800/50 rounded-lg border border-earth-200 dark:border-earth-700">
                 <div className="flex items-start gap-3">
-                  <Shield className="w-5 h-5 text-earth-600 dark:text-earth-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <Shield className="w-5 h-5 text-earth-600 dark:text-earth-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <div className="flex-1 space-y-2">
                     <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide">
                       Privacy & Data
@@ -508,7 +508,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
             </div>
           ))}
         </div>
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center mt-4">
+        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center mt-4">
           No single vendor. No single point of failure. That's the point.
         </p>
       </div>
@@ -530,7 +530,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
               Search Hoopla and Kanopy catalogs, check out content, and manage your streaming - all in one place.
             </p>
           </div>
-          <ArrowRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors flex-shrink-0" aria-hidden="true" />
+          <ArrowRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors flex-shrink-0" aria-hidden="true" />
         </Link>
       )}
 
@@ -630,7 +630,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       {/* OverDrive notice - moved down, tightened language */}
       <div className="bg-lsc-cream dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 rounded-xl p-5">
         <div className="flex gap-4">
-          <Shield aria-hidden="true" className="w-6 h-6 text-lsc-dark/50 dark:text-lsc-cream/50 flex-shrink-0 mt-0.5" />
+          <Shield aria-hidden="true" className="w-6 h-6 text-lsc-dark/50 dark:text-lsc-cream/70 flex-shrink-0 mt-0.5" />
           <div className="space-y-2">
             <h2 className="text-base font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Looking for OverDrive or Libby?

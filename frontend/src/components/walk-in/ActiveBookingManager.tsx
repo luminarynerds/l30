@@ -73,7 +73,7 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
         <div className="flex items-start justify-between mb-4">
           <div>
             <h3 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-1">{booking.room_name}</h3>
-            <p className="text-sm text-earth-600 dark:text-earth-400">Walk-in Booking</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">Walk-in Booking</p>
           </div>
           <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-4 py-2 rounded-full font-semibold text-sm flex items-center gap-1">
             <CheckCircle className="w-5 h-5" />
@@ -85,11 +85,11 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
         <div className="bg-white dark:bg-earth-800 rounded-lg p-4 mb-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Time Remaining</p>
+              <p className="text-sm text-earth-600 dark:text-earth-300 mb-1">Time Remaining</p>
               <p className="text-4xl font-bold text-blue-600 font-mono">{timeRemaining}</p>
             </div>
             <div className="text-right">
-              <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Check-out Time</p>
+              <p className="text-sm text-earth-600 dark:text-earth-300 mb-1">Check-out Time</p>
               <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">
                 {endTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </p>
@@ -100,7 +100,7 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
         {/* Booking Info */}
         <div className="grid grid-cols-2 gap-4 text-sm mb-6">
           <div className="bg-white dark:bg-earth-800 rounded p-3">
-            <p className="text-earth-600 dark:text-earth-400 mb-1">Check-in</p>
+            <p className="text-earth-600 dark:text-earth-300 mb-1">Check-in</p>
             <p className="font-semibold text-earth-900 dark:text-earth-50">
               {new Date(booking.start_time).toLocaleTimeString([], {
                 hour: '2-digit',
@@ -109,7 +109,7 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
             </p>
           </div>
           <div className="bg-white dark:bg-earth-800 rounded p-3">
-            <p className="text-earth-600 dark:text-earth-400 mb-1">Duration</p>
+            <p className="text-earth-600 dark:text-earth-300 mb-1">Duration</p>
             <p className="font-semibold text-earth-900 dark:text-earth-50">
               {Math.round(
                 (endTime.getTime() - new Date(booking.start_time).getTime()) / 60000

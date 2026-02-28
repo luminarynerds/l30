@@ -91,9 +91,9 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
           placeholder="parent@example.com"
           required
           disabled={loading}
-          className="mt-1 w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
+          className="mt-1 w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
         />
-        <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+        <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
           Enter the email address of the parent account you want to link to.
         </p>
       </div>
@@ -110,9 +110,9 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
           disabled={loading}
           maxLength={500}
           rows={3}
-          className="mt-1 w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
+          className="mt-1 w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
         />
-        <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+        <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
           {message.length}/500 characters
         </p>
       </div>
@@ -130,7 +130,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="px-4 py-2 text-earth-700 dark:text-earth-200 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-600 rounded-md hover:bg-earth-50 dark:hover:bg-earth-800 disabled:bg-earth-50 dark:disabled:bg-earth-900 disabled:opacity-50"
+            className="px-4 py-2 text-earth-700 dark:text-earth-200 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-500 rounded-md hover:bg-earth-50 dark:hover:bg-earth-800 disabled:bg-earth-50 dark:disabled:bg-earth-900 disabled:opacity-50"
           >
             Cancel
           </button>

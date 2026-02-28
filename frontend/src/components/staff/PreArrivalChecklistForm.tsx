@@ -290,7 +290,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
                     </Badge>
                   </div>
                   {item.description && (
-                    <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{item.description}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{item.description}</p>
                   )}
                 </div>
 
@@ -314,7 +314,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
               </div>
             ))
           ) : (
-            <p className="text-earth-600 dark:text-earth-400 text-center py-8">No checklist items yet</p>
+            <p className="text-earth-600 dark:text-earth-300 text-center py-8">No checklist items yet</p>
           )}
         </div>
       </CardContent>

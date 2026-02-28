@@ -92,9 +92,9 @@ export default function BannedBooksPage() {
       case 'RESTRICTED':
         return <AlertTriangle className="w-5 h-5 text-yellow-600" />
       case 'WITHDRAWN':
-        return <Clock className="w-5 h-5 text-earth-600 dark:text-earth-400" />
+        return <Clock className="w-5 h-5 text-earth-600 dark:text-earth-300" />
       default:
-        return <Clock className="w-5 h-5 text-earth-500 dark:text-earth-400" />
+        return <Clock className="w-5 h-5 text-earth-500 dark:text-earth-300" />
     }
   }
 
@@ -110,7 +110,7 @@ export default function BannedBooksPage() {
       case 'WITHDRAWN':
         return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
       default:
-        return 'bg-earth-100 text-earth-600 dark:bg-earth-900/30 dark:text-earth-400'
+        return 'bg-earth-100 text-earth-600 dark:bg-earth-900/30 dark:text-earth-300'
     }
   }
 
@@ -416,7 +416,7 @@ export default function BannedBooksPage() {
                     required
                     value={form.title}
                     onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                     placeholder="e.g. The Catcher in the Rye"
                   />
                 </div>
@@ -429,7 +429,7 @@ export default function BannedBooksPage() {
                     type="text"
                     value={form.author || ''}
                     onChange={e => setForm(f => ({ ...f, author: e.target.value || null }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                     placeholder="e.g. J.D. Salinger"
                   />
                 </div>
@@ -445,7 +445,7 @@ export default function BannedBooksPage() {
                     type="text"
                     value={form.isbn || ''}
                     onChange={e => setForm(f => ({ ...f, isbn: e.target.value || null }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                     placeholder="e.g. 978-0-316-76948-0"
                   />
                 </div>
@@ -458,7 +458,7 @@ export default function BannedBooksPage() {
                     required
                     value={form.primary_reason}
                     onChange={e => setForm(f => ({ ...f, primary_reason: e.target.value as ChallengeReason }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                   >
                     {(Object.entries(CHALLENGE_REASON_LABELS) as [ChallengeReason, string][]).map(
                       ([value, label]) => (
@@ -479,7 +479,7 @@ export default function BannedBooksPage() {
                   rows={4}
                   value={form.challenger_complaint}
                   onChange={e => setForm(f => ({ ...f, challenger_complaint: e.target.value }))}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                   placeholder="Please describe your specific concerns about this material..."
                 />
               </div>
@@ -495,7 +495,7 @@ export default function BannedBooksPage() {
                     required
                     value={form.challenger_name}
                     onChange={e => setForm(f => ({ ...f, challenger_name: e.target.value }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                     placeholder="Your full name"
                   />
                 </div>
@@ -508,7 +508,7 @@ export default function BannedBooksPage() {
                     type="text"
                     value={form.challenger_contact || ''}
                     onChange={e => setForm(f => ({ ...f, challenger_contact: e.target.value || null }))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
                     placeholder="How can we reach you with our response?"
                   />
                 </div>

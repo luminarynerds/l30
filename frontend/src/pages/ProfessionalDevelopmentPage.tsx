@@ -215,7 +215,7 @@ export default function ProfessionalDevelopmentPage() {
           <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
             Professional Development
           </h1>
-          <p className="text-earth-600 dark:text-earth-400">
+          <p className="text-earth-600 dark:text-earth-300">
             Training modules for teachers and librarians
           </p>
         </div>
@@ -230,7 +230,7 @@ export default function ProfessionalDevelopmentPage() {
               <select
                 value={selectedSchoolId}
                 onChange={(e) => setSelectedSchoolId(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
               >
                 <option value="">-- Choose a school --</option>
                 {schools.map((school) => (
@@ -280,12 +280,12 @@ export default function ProfessionalDevelopmentPage() {
         {view === 'browse' && (
           <div className="space-y-6">
             {loading ? (
-              <div className="text-center py-12 text-earth-600 dark:text-earth-400">
+              <div className="text-center py-12 text-earth-600 dark:text-earth-300">
                 Loading modules...
               </div>
             ) : modules.length === 0 ? (
               <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                <p className="text-earth-600 dark:text-earth-400">
+                <p className="text-earth-600 dark:text-earth-300">
                   No training modules available for this school.
                 </p>
               </div>
@@ -331,7 +331,7 @@ export default function ProfessionalDevelopmentPage() {
                         </div>
                       </div>
 
-                      <p className="text-earth-600 dark:text-earth-400 text-sm mb-4">
+                      <p className="text-earth-600 dark:text-earth-300 text-sm mb-4">
                         {module.description}
                       </p>
 
@@ -355,7 +355,7 @@ export default function ProfessionalDevelopmentPage() {
                           disabled={status === 'completed'}
                           className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
                             status === 'completed'
-                              ? 'bg-earth-200 dark:bg-earth-700 text-earth-500 dark:text-earth-400 cursor-not-allowed'
+                              ? 'bg-earth-200 dark:bg-earth-700 text-earth-500 dark:text-earth-300 cursor-not-allowed'
                               : 'bg-earth-600 text-white hover:bg-earth-700'
                           }`}
                         >
@@ -374,13 +374,13 @@ export default function ProfessionalDevelopmentPage() {
         {view === 'progress' && (
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
             {completions.length === 0 ? (
-              <div className="p-12 text-center text-earth-600 dark:text-earth-400">
+              <div className="p-12 text-center text-earth-600 dark:text-earth-300">
                 No modules started yet. Start a module to track your progress!
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-600">
+                  <thead className="bg-earth-100 dark:bg-earth-700 border-b border-earth-300 dark:border-earth-500">
                     <tr>
                       <th className="px-6 py-3 text-left text-sm font-semibold text-earth-900 dark:text-earth-50">
                         Module
@@ -425,10 +425,10 @@ export default function ProfessionalDevelopmentPage() {
                               {completion.assessmentScore.toFixed(1)}%
                             </span>
                           ) : (
-                            <span className="text-earth-600 dark:text-earth-400">--</span>
+                            <span className="text-earth-600 dark:text-earth-300">--</span>
                           )}
                         </td>
-                        <td className="px-6 py-4 text-earth-600 dark:text-earth-400 text-sm">
+                        <td className="px-6 py-4 text-earth-600 dark:text-earth-300 text-sm">
                           {completion.completedDate
                             ? new Date(completion.completedDate).toLocaleDateString()
                             : '--'}
@@ -447,7 +447,7 @@ export default function ProfessionalDevelopmentPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {certificates.length === 0 ? (
               <div className="col-span-full bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                <p className="text-earth-600 dark:text-earth-400">
+                <p className="text-earth-600 dark:text-earth-300">
                   No certificates earned yet. Complete training modules to earn certificates!
                 </p>
               </div>
@@ -465,17 +465,17 @@ export default function ProfessionalDevelopmentPage() {
                     <p className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
                       {cert.teacherName}
                     </p>
-                    <p className="text-earth-600 dark:text-earth-400 mb-4">
+                    <p className="text-earth-600 dark:text-earth-300 mb-4">
                       has successfully completed the course
                     </p>
                     <p className="text-xl font-semibold text-earth-900 dark:text-earth-50 mb-6">
                       {cert.moduleName}
                     </p>
-                    <div className="border-t-2 border-earth-300 dark:border-earth-600 pt-4">
-                      <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">
+                    <div className="border-t-2 border-earth-300 dark:border-earth-500 pt-4">
+                      <p className="text-sm text-earth-600 dark:text-earth-300 mb-2">
                         Date: {new Date(cert.dateAwarded).toLocaleDateString()}
                       </p>
-                      <p className="text-sm text-earth-600 dark:text-earth-400">
+                      <p className="text-sm text-earth-600 dark:text-earth-300">
                         Level: {cert.certificateLevel}
                       </p>
                     </div>
@@ -502,7 +502,7 @@ export default function ProfessionalDevelopmentPage() {
                         <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">
                           Overview
                         </h3>
-                        <p className="text-earth-700 dark:text-earth-400 mb-4">
+                        <p className="text-earth-700 dark:text-earth-300 mb-4">
                           {selectedModule.description}
                         </p>
                       </div>
@@ -515,7 +515,7 @@ export default function ProfessionalDevelopmentPage() {
                           {selectedModule.objectives.map((obj, idx) => (
                             <li
                               key={idx}
-                              className="flex items-start text-earth-700 dark:text-earth-400"
+                              className="flex items-start text-earth-700 dark:text-earth-300"
                             >
                               <span className="mr-3">✓</span>
                               <span>{obj}</span>
@@ -528,7 +528,7 @@ export default function ProfessionalDevelopmentPage() {
                         <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">
                           Content
                         </h3>
-                        <p className="text-earth-700 dark:text-earth-400 whitespace-pre-wrap">
+                        <p className="text-earth-700 dark:text-earth-300 whitespace-pre-wrap">
                           {selectedModule.content}
                         </p>
                       </div>
@@ -548,7 +548,7 @@ export default function ProfessionalDevelopmentPage() {
                         <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4">
                           Question {currentQuestion} of {selectedModule.quizItems.length}
                         </h3>
-                        <p className="text-earth-700 dark:text-earth-400 font-semibold mb-4">
+                        <p className="text-earth-700 dark:text-earth-300 font-semibold mb-4">
                           {selectedModule.quizItems[currentQuestion - 1].question}
                         </p>
                       </div>
@@ -557,7 +557,7 @@ export default function ProfessionalDevelopmentPage() {
                         {selectedModule.quizItems[currentQuestion - 1].options.map((option, idx) => (
                           <label
                             key={idx}
-                            className="flex items-center p-3 border border-earth-300 dark:border-earth-600 rounded-lg cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition"
+                            className="flex items-center p-3 border border-earth-300 dark:border-earth-500 rounded-lg cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition"
                           >
                             <input
                               type="radio"
@@ -609,17 +609,17 @@ export default function ProfessionalDevelopmentPage() {
                   <h3 className="text-2xl font-bold text-earth-900 dark:text-earth-50">
                     Module Completed!
                   </h3>
-                  <p className="text-xl text-earth-700 dark:text-earth-400">
+                  <p className="text-xl text-earth-700 dark:text-earth-300">
                     Your Score: <span className="font-bold">{quizScore.toFixed(1)}%</span>
                   </p>
-                  <p className="text-earth-600 dark:text-earth-400">
+                  <p className="text-earth-600 dark:text-earth-300">
                     Certificate has been generated and added to your profile.
                   </p>
                 </div>
               )}
 
               {!quizSubmitted && (
-                <div className="mt-6 pt-6 border-t border-earth-300 dark:border-earth-600">
+                <div className="mt-6 pt-6 border-t border-earth-300 dark:border-earth-500">
                   <button
                     onClick={() => {
                       setShowModuleModal(false)

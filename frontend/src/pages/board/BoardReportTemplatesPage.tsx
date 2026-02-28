@@ -104,7 +104,7 @@ export default function BoardReportTemplatesPage() {
       {/* Templates Grid */}
       {templates.length === 0 ? (
         <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
-          <p className="text-earth-600 dark:text-earth-400 mb-4">No templates created yet</p>
+          <p className="text-earth-600 dark:text-earth-300 mb-4">No templates created yet</p>
           <button
             onClick={() => setShowForm(true)}
             className="px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90"
@@ -125,7 +125,7 @@ export default function BoardReportTemplatesPage() {
                     {template.name}
                   </h3>
                   {template.description && (
-                    <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                       {template.description}
                     </p>
                   )}
@@ -137,7 +137,7 @@ export default function BoardReportTemplatesPage() {
 
               {/* Sections */}
               <div className="mb-4">
-                <p className="text-xs font-medium text-earth-600 dark:text-earth-400 mb-2">
+                <p className="text-xs font-medium text-earth-600 dark:text-earth-300 mb-2">
                   Included Sections:
                 </p>
                 <div className="flex flex-wrap gap-1">
@@ -293,7 +293,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
                 required
               />
             </div>
@@ -305,7 +305,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
               <textarea
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
                 rows={3}
               />
             </div>

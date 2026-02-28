@@ -54,7 +54,7 @@ export default function Breadcrumbs(): React.ReactElement | null {
       {parentCrumb && (
         <Link
           to={parentCrumb.path}
-          className="inline-flex items-center gap-1.5 mt-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded"
+          className="inline-flex items-center gap-1.5 mt-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded"
         >
           <ArrowLeft aria-hidden="true" className="w-3 h-3" />
           Back to {parentCrumb.label}

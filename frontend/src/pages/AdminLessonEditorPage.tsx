@@ -338,7 +338,7 @@ export default function AdminLessonEditorPage() {
               required
               value={lesson.title}
               onChange={(e) => setLesson({ ...lesson, title: e.target.value })}
-              className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
 
@@ -351,7 +351,7 @@ export default function AdminLessonEditorPage() {
                 id="lesson-type"
                 value={lesson.lesson_type}
                 onChange={(e) => setLesson({ ...lesson, lesson_type: e.target.value as LessonType })}
-                className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               >
                 {Object.entries(LESSON_TYPE_CONFIG).map(([value, config]) => (
                   <option key={value} value={value}>{config.label}</option>
@@ -368,7 +368,7 @@ export default function AdminLessonEditorPage() {
                 min="1"
                 value={lesson.estimated_minutes || ''}
                 onChange={(e) => setLesson({ ...lesson, estimated_minutes: parseInt(e.target.value) || null })}
-                className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>
 
@@ -381,7 +381,7 @@ export default function AdminLessonEditorPage() {
                 min="0"
                 value={lesson.xp_reward}
                 onChange={(e) => setLesson({ ...lesson, xp_reward: parseInt(e.target.value) || 0 })}
-                className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>
 
@@ -394,7 +394,7 @@ export default function AdminLessonEditorPage() {
                 value={lesson.sensory_notes}
                 onChange={(e) => setLesson({ ...lesson, sensory_notes: e.target.value })}
                 placeholder="e.g., loud audio"
-                className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>
           </div>
@@ -415,7 +415,7 @@ export default function AdminLessonEditorPage() {
                   Content (Markdown supported)
                 </label>
                 {previewMode ? (
-                  <div className="prose dark:prose-invert max-w-none p-4 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-cream/30 dark:bg-earth-700/30 min-h-[300px]">
+                  <div className="prose dark:prose-invert max-w-none p-4 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-cream/30 dark:bg-earth-700/30 min-h-[300px]">
                     <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize((lesson.content.body as string || '').replace(/\n/g, '<br/>')) }} />
                   </div>
                 ) : (
@@ -424,7 +424,7 @@ export default function AdminLessonEditorPage() {
                     value={(lesson.content.body as string) || ''}
                     onChange={(e) => updateContent('body', e.target.value)}
                     placeholder="Write your lesson content here using Markdown..."
-                    className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
+                    className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
                   />
                 )}
               </div>
@@ -446,7 +446,7 @@ export default function AdminLessonEditorPage() {
                   value={(lesson.content.video_url as string) || ''}
                   onChange={(e) => updateContent('video_url', e.target.value)}
                   placeholder="https://youtube.com/watch?v=... or https://vimeo.com/..."
-                  className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
               <div>
@@ -458,7 +458,7 @@ export default function AdminLessonEditorPage() {
                   value={(lesson.content.transcript as string) || ''}
                   onChange={(e) => updateContent('transcript', e.target.value)}
                   placeholder="Video transcript for accessibility..."
-                  className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
             </div>
@@ -498,7 +498,7 @@ export default function AdminLessonEditorPage() {
                   {quizQuestions.map((question, qIndex) => (
                     <div
                       key={qIndex}
-                      className="p-4 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-cream/20 dark:bg-earth-700/20"
+                      className="p-4 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-cream/20 dark:bg-earth-700/20"
                     >
                       <div className="flex items-start gap-3 mb-4">
                         <GripVertical className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 cursor-grab mt-2" />
@@ -511,7 +511,7 @@ export default function AdminLessonEditorPage() {
                             value={question.question_text}
                             onChange={(e) => updateQuestion(qIndex, 'question_text', e.target.value)}
                             placeholder="Enter your question..."
-                            className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                            className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                           />
                         </div>
                         <button
@@ -546,7 +546,7 @@ export default function AdminLessonEditorPage() {
                               value={option.text}
                               onChange={(e) => updateOption(qIndex, oIndex, 'text', e.target.value)}
                               placeholder={`Option ${oIndex + 1}`}
-                              className="flex-1 border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                              className="flex-1 border border-lsc-border dark:border-earth-500 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
                             />
                             {question.options.length > 2 && (
                               <button
@@ -580,7 +580,7 @@ export default function AdminLessonEditorPage() {
                           value={question.explanation}
                           onChange={(e) => updateQuestion(qIndex, 'explanation', e.target.value)}
                           placeholder="Explain why this answer is correct..."
-                          className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                          className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
                         />
                       </div>
                     </div>
@@ -602,7 +602,7 @@ export default function AdminLessonEditorPage() {
                   value={(lesson.content.instructions as string) || ''}
                   onChange={(e) => updateContent('instructions', e.target.value)}
                   placeholder="Step-by-step instructions for this exercise..."
-                  className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
               <div>
@@ -614,7 +614,7 @@ export default function AdminLessonEditorPage() {
                   value={(lesson.content.starter_code as string) || ''}
                   onChange={(e) => updateContent('starter_code', e.target.value)}
                   placeholder="// Starter code or template..."
-                  className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
+                  className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
                 />
               </div>
               <div>
@@ -626,7 +626,7 @@ export default function AdminLessonEditorPage() {
                   value={(lesson.content.solution as string) || ''}
                   onChange={(e) => updateContent('solution', e.target.value)}
                   placeholder="// Expected solution..."
-                  className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
+                  className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
                 />
               </div>
             </div>
@@ -648,7 +648,7 @@ export default function AdminLessonEditorPage() {
                 value={lesson.summary}
                 onChange={(e) => setLesson({ ...lesson, summary: e.target.value })}
                 placeholder="Brief summary of this lesson..."
-                className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>
             <div className="space-y-4">
@@ -661,7 +661,7 @@ export default function AdminLessonEditorPage() {
                   value={lesson.visual_aid_url}
                   onChange={(e) => setLesson({ ...lesson, visual_aid_url: e.target.value })}
                   placeholder="https://..."
-                  className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
               <div>
@@ -673,7 +673,7 @@ export default function AdminLessonEditorPage() {
                   value={lesson.audio_narration_url}
                   onChange={(e) => setLesson({ ...lesson, audio_narration_url: e.target.value })}
                   placeholder="https://..."
-                  className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
             </div>
@@ -685,7 +685,7 @@ export default function AdminLessonEditorPage() {
           <button
             type="button"
             onClick={() => navigate(`/admin/courses/${courseId}/edit`)}
-            className="px-6 py-3 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+            className="px-6 py-3 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
           >
             Cancel
           </button>

@@ -293,7 +293,7 @@ export default function AdminEmailNotificationConfigPage() {
                 ? 'Email notifications are currently ENABLED globally'
                 : 'Email notifications are currently DISABLED globally'}
             </p>
-            <p className="text-xs mt-1 text-earth-600 dark:text-earth-400">
+            <p className="text-xs mt-1 text-earth-600 dark:text-earth-300">
               {config.notifications_enabled
                 ? 'All configured notifications will be sent to patrons according to their preferences.'
                 : 'No notifications will be sent until this setting is enabled. Individual notification types may also be disabled.'}
@@ -310,7 +310,7 @@ export default function AdminEmailNotificationConfigPage() {
                 <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
                   Enable Email Notifications Globally
                 </h2>
-                <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                   Master switch for all notification types
                 </p>
               </div>
@@ -356,7 +356,7 @@ export default function AdminEmailNotificationConfigPage() {
                 />
               </button>
             </div>
-            <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+            <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
               Send notifications to patrons before due dates
             </p>
             {config.courtesy_notice_enabled && (
@@ -374,11 +374,11 @@ export default function AdminEmailNotificationConfigPage() {
                       onChange={(e) =>
                         handleConfigChange('courtesy_notice_days_before', parseInt(e.target.value))
                       }
-                      className="w-24 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                      className="w-24 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                     />
-                    <span className="text-sm text-earth-600 dark:text-earth-400">days</span>
+                    <span className="text-sm text-earth-600 dark:text-earth-300">days</span>
                   </div>
-                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-2">
+                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
                     Example: Setting to 3 will send notices 3 days before items are due
                   </p>
                 </div>
@@ -408,7 +408,7 @@ export default function AdminEmailNotificationConfigPage() {
                 />
               </button>
             </div>
-            <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+            <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
               Send periodic notices for overdue items and manage suspension
             </p>
             {config.overdue_notice_enabled && (
@@ -426,9 +426,9 @@ export default function AdminEmailNotificationConfigPage() {
                       onChange={(e) =>
                         handleConfigChange('overdue_notice_frequency_days', parseInt(e.target.value))
                       }
-                      className="w-24 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                      className="w-24 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                     />
-                    <span className="text-sm text-earth-600 dark:text-earth-400">days</span>
+                    <span className="text-sm text-earth-600 dark:text-earth-300">days</span>
                   </div>
                 </div>
                 <div>
@@ -447,9 +447,9 @@ export default function AdminEmailNotificationConfigPage() {
                           parseInt(e.target.value)
                         )
                       }
-                      className="w-24 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                      className="w-24 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                     />
-                    <span className="text-sm text-earth-600 dark:text-earth-400">notices</span>
+                    <span className="text-sm text-earth-600 dark:text-earth-300">notices</span>
                   </div>
                 </div>
               </div>
@@ -464,7 +464,7 @@ export default function AdminEmailNotificationConfigPage() {
                 Hold Notifications
               </h2>
             </div>
-            <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+            <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
               Control when to notify patrons about their holds
             </p>
 
@@ -475,7 +475,7 @@ export default function AdminEmailNotificationConfigPage() {
                   <p className="font-medium text-earth-900 dark:text-white">
                     Notify when hold is placed
                   </p>
-                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                     Confirm placement and position in queue
                   </p>
                 </div>
@@ -499,7 +499,7 @@ export default function AdminEmailNotificationConfigPage() {
               <div className="flex items-center justify-between p-4 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                 <div>
                   <p className="font-medium text-earth-900 dark:text-white">Notify when hold is ready</p>
-                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                     Alert patron that item is available for pickup
                   </p>
                 </div>
@@ -525,7 +525,7 @@ export default function AdminEmailNotificationConfigPage() {
                   <p className="font-medium text-earth-900 dark:text-white">
                     Notify when hold is expiring
                   </p>
-                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                     Remind patrons to pick up their holds before expiration
                   </p>
                 </div>
@@ -559,9 +559,9 @@ export default function AdminEmailNotificationConfigPage() {
                       onChange={(e) =>
                         handleConfigChange('hold_expiring_soon_days', parseInt(e.target.value))
                       }
-                      className="w-24 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                      className="w-24 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                     />
-                    <span className="text-sm text-earth-600 dark:text-earth-400">days</span>
+                    <span className="text-sm text-earth-600 dark:text-earth-300">days</span>
                   </div>
                 </div>
               )}
@@ -590,7 +590,7 @@ export default function AdminEmailNotificationConfigPage() {
                 />
               </button>
             </div>
-            <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+            <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
               Send reminders for upcoming library events
             </p>
             {config.event_reminder_enabled && (
@@ -607,9 +607,9 @@ export default function AdminEmailNotificationConfigPage() {
                     onChange={(e) =>
                       handleConfigChange('event_reminder_days_before', parseInt(e.target.value))
                     }
-                    className="w-24 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                    className="w-24 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                   />
-                  <span className="text-sm text-earth-600 dark:text-earth-400">days</span>
+                  <span className="text-sm text-earth-600 dark:text-earth-300">days</span>
                 </div>
               </div>
             )}
@@ -623,7 +623,7 @@ export default function AdminEmailNotificationConfigPage() {
                 Patron Default Preferences
               </h2>
             </div>
-            <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+            <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
               Default notification preferences for new patron accounts
             </p>
 
@@ -632,7 +632,7 @@ export default function AdminEmailNotificationConfigPage() {
               <div className="flex items-center justify-between p-4 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                 <div>
                   <p className="font-medium text-earth-900 dark:text-white">Email Notifications</p>
-                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                     Enable email by default for new patrons
                   </p>
                 </div>
@@ -656,7 +656,7 @@ export default function AdminEmailNotificationConfigPage() {
               <div className="flex items-center justify-between p-4 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                 <div>
                   <p className="font-medium text-earth-900 dark:text-white">SMS Notifications</p>
-                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                     Enable SMS by default for new patrons
                   </p>
                 </div>
@@ -687,7 +687,7 @@ export default function AdminEmailNotificationConfigPage() {
               Notification Templates
             </h2>
           </div>
-          <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+          <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
             Preview of notification templates (read-only)
           </p>
 
@@ -701,11 +701,11 @@ export default function AdminEmailNotificationConfigPage() {
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
                     <p className="font-medium text-earth-900 dark:text-white">{template.name}</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                       Subject: {template.subject}
                     </p>
                   </div>
-                  <span className="text-earth-500 dark:text-earth-400">
+                  <span className="text-earth-500 dark:text-earth-300">
                     {selectedTemplate?.id === template.id ? '▼' : '▶'}
                   </span>
                 </div>
@@ -713,7 +713,7 @@ export default function AdminEmailNotificationConfigPage() {
                 {selectedTemplate?.id === template.id && (
                   <div className="mt-4 pt-4 border-t border-earth-200 dark:border-earth-700 space-y-3">
                     <div>
-                      <p className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase mb-1">
+                      <p className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase mb-1">
                         Preview
                       </p>
                       <p className="text-sm text-earth-700 dark:text-earth-300 italic p-2 bg-earth-50 dark:bg-earth-700/50 rounded">
@@ -721,7 +721,7 @@ export default function AdminEmailNotificationConfigPage() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase mb-2">
+                      <p className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase mb-2">
                         Available Variables
                       </p>
                       <div className="flex flex-wrap gap-2">
@@ -750,7 +750,7 @@ export default function AdminEmailNotificationConfigPage() {
               Send Test Email
             </h2>
           </div>
-          <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+          <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
             Send a sample notification email to verify configuration
           </p>
 
@@ -760,7 +760,7 @@ export default function AdminEmailNotificationConfigPage() {
               value={config.test_email_address || ''}
               onChange={(e) => handleConfigChange('test_email_address', e.target.value)}
               placeholder="admin@library.org"
-              className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder-earth-500"
+              className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder-earth-500"
             />
             <button
               onClick={handleTestEmail}
@@ -789,26 +789,26 @@ export default function AdminEmailNotificationConfigPage() {
             className="w-full flex items-center justify-between"
           >
             <h2 className="text-xl font-semibold text-earth-900 dark:text-white">Audit Trail</h2>
-            <span className="text-earth-500 dark:text-earth-400">{showAuditTrail ? '▼' : '▶'}</span>
+            <span className="text-earth-500 dark:text-earth-300">{showAuditTrail ? '▼' : '▶'}</span>
           </button>
 
           {showAuditTrail && (
             <div className="mt-4 space-y-3 border-t border-earth-200 dark:border-earth-700 pt-4">
               {auditLogs.length === 0 ? (
-                <p className="text-sm text-earth-600 dark:text-earth-400">No audit logs available</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">No audit logs available</p>
               ) : (
                 auditLogs.map((log) => (
                   <div key={log.id} className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <p className="font-medium text-earth-900 dark:text-white">{log.action}</p>
-                        <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+                        <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                           By {log.changed_by} on {new Date(log.changed_at).toLocaleString()}
                         </p>
                         {Object.keys(log.changes).length > 0 && (
                           <div className="mt-2 space-y-1">
                             {Object.entries(log.changes).map(([field, change]) => (
-                              <p key={field} className="text-xs text-earth-600 dark:text-earth-400">
+                              <p key={field} className="text-xs text-earth-600 dark:text-earth-300">
                                 <span className="font-mono">{field}</span>: {String(change.old)} →{' '}
                                 {String(change.new)}
                               </p>
@@ -834,7 +834,7 @@ export default function AdminEmailNotificationConfigPage() {
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Describe why you're making these changes..."
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               rows={3}
             />
           </div>
@@ -842,7 +842,7 @@ export default function AdminEmailNotificationConfigPage() {
           {/* Summary Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-3 bg-earth-50 dark:bg-earth-700/50 rounded">
             <div>
-              <p className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase">
+              <p className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase">
                 Notifications
               </p>
               <p className="text-2xl font-bold text-earth-900 dark:text-white">
@@ -850,7 +850,7 @@ export default function AdminEmailNotificationConfigPage() {
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase">
+              <p className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase">
                 Types Enabled
               </p>
               <p className="text-2xl font-bold text-earth-900 dark:text-white">
@@ -865,7 +865,7 @@ export default function AdminEmailNotificationConfigPage() {
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase">
+              <p className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase">
                 Email Default
               </p>
               <p className="text-2xl font-bold text-earth-900 dark:text-white">
@@ -873,7 +873,7 @@ export default function AdminEmailNotificationConfigPage() {
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase">
+              <p className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase">
                 SMS Default
               </p>
               <p className="text-2xl font-bold text-earth-900 dark:text-white">

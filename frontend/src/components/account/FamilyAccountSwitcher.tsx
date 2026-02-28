@@ -98,7 +98,7 @@ export const FamilyAccountSwitcher: React.FC<FamilyAccountSwitcherProps> = ({
       {isOpen && (
         <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg shadow-lg z-50">
           {loading ? (
-            <div className="p-4 flex items-center justify-center gap-2 text-earth-600 dark:text-earth-400">
+            <div className="p-4 flex items-center justify-center gap-2 text-earth-600 dark:text-earth-300">
               <Loader className="w-4 h-4 animate-spin" />
               <span className="text-sm">Loading accounts...</span>
             </div>
@@ -114,13 +114,13 @@ export const FamilyAccountSwitcher: React.FC<FamilyAccountSwitcherProps> = ({
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-medium text-earth-900 dark:text-earth-50">{account.name}</p>
-                      <p className="text-xs text-earth-600 dark:text-earth-400">{account.email}</p>
+                      <p className="text-xs text-earth-600 dark:text-earth-300">{account.email}</p>
                     </div>
                     <span className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 px-2 py-1 rounded">
                       {getRelationshipLabel(account.relationship)}
                     </span>
                   </div>
-                  <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+                  <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">
                     View all family accounts from the Family tab. Full switching coming soon!
                   </p>
                 </div>

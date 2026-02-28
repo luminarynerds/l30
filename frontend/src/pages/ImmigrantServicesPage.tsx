@@ -236,7 +236,7 @@ function ServiceCard({ service, isSelected, onSelect, onClick }: ServiceCardProp
         <div className="text-4xl mb-3">{service.icon}</div>
         <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-2">{service.title}</h3>
         <p className="text-earth-700 dark:text-earth-200 text-sm leading-relaxed">{service.description}</p>
-        <div className="mt-4 pt-4 border-t border-earth-300 dark:border-earth-600 border-opacity-50">
+        <div className="mt-4 pt-4 border-t border-earth-300 dark:border-earth-500 border-opacity-50">
           <span className="text-indigo-600 font-semibold text-sm">
             Explore →
           </span>
@@ -256,7 +256,7 @@ function StatCard({ title, value, icon }: StatCardProps) {
   return (
     <div className="bg-white dark:bg-earth-800 rounded-lg shadow-md p-6 text-center">
       <div className="text-3xl mb-3">{icon}</div>
-      <p className="text-earth-600 dark:text-earth-400 text-sm mb-2">{title}</p>
+      <p className="text-earth-600 dark:text-earth-300 text-sm mb-2">{title}</p>
       <p className="text-3xl font-bold text-indigo-600">{value}</p>
     </div>
   )

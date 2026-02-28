@@ -26,7 +26,7 @@ export function SettingsToggle({
           {label}
         </span>
         {description && (
-          <span className="text-sm text-earth-600 dark:text-earth-400 block mt-1">
+          <span className="text-sm text-earth-600 dark:text-earth-300 block mt-1">
             {description}
           </span>
         )}

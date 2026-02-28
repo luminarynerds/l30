@@ -145,7 +145,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
                 )}
               </button>
 
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center pt-2">
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center pt-2">
                 💡 Tip: Most barcode scanners automatically submit when done scanning.
               </p>
             </form>

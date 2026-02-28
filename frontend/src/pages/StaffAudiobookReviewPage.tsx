@@ -159,7 +159,7 @@ function ReviewCard({ audiobook, onAction }: {
             {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
           </button>
           <div className="flex-1 min-w-0">
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Preview audio quality</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Preview audio quality</p>
             <div className="h-1 bg-lsc-dark/10 dark:bg-earth-700 rounded-full mt-2 overflow-hidden">
               <div className="h-full w-1/4 bg-lsc-orange"></div>
             </div>
@@ -168,7 +168,7 @@ function ReviewCard({ audiobook, onAction }: {
         </div>
 
         {/* Submission Info */}
-        <div className="flex items-center gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+        <div className="flex items-center gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
           <Clock className="w-4 h-4" />
           <span>Submitted {new Date(audiobook.submitted_at).toLocaleDateString()}</span>
         </div>
@@ -345,7 +345,7 @@ export default function StaffAudiobookReviewPage() {
         <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Audiobook Review Queue
         </h1>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/60">
+        <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
           {audiobooks?.length || 0} audiobook{audiobooks?.length !== 1 ? 's' : ''} awaiting review
         </p>
       </div>

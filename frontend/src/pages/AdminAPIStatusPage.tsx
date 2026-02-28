@@ -271,7 +271,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       case "maintenance":
         return "text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/30"
       default:
-        return "text-earth-600 dark:text-earth-400 bg-earth-100 dark:bg-earth-700"
+        return "text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700"
     }
   }
 
@@ -429,7 +429,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
                             {service.description || service.endpoint || "No description"}
                           </p>
                           {service.response_time_ms && (
-                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                               Response: {service.response_time_ms}ms
                             </p>
                           )}
@@ -513,7 +513,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                             {incident.description}
                           </p>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                             Started: {new Date(incident.started_at).toLocaleString()}
                             {incident.resolved_at && ` | Resolved: ${new Date(incident.resolved_at).toLocaleString()}`}
                           </p>

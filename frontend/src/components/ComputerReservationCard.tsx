@@ -60,7 +60,7 @@ export function ComputerReservationCard({
           <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">
             {computer.name}
           </h3>
-          <p className="text-sm text-earth-600 dark:text-earth-400">{computer.computer_number}</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300">{computer.computer_number}</p>
         </div>
         <span className={`px-3 py-1 rounded-full text-sm font-medium ${getTypeColor(computer.computer_type)}`}>
           {getComputerTypeLabel(computer.computer_type)}
@@ -144,7 +144,7 @@ export function ComputerReservationCard({
             <select
               value={selectedDuration}
               onChange={(e) => setSelectedDuration(Number(e.target.value))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-earth-50"
             >
               <option value={30}>30 minutes</option>
               <option value={60}>1 hour</option>
@@ -159,7 +159,7 @@ export function ComputerReservationCard({
             <input
               type="datetime-local"
               onChange={(e) => setSelectedTime(new Date(e.target.value))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-earth-50"
             />
           </div>
 

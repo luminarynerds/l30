@@ -72,7 +72,7 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
           {favorites.map((favorite) => (
             <div
               key={favorite.id}
-              className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-600 bg-cream dark:bg-earth-800"
+              className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">

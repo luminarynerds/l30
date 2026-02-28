@@ -56,7 +56,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
     >
       {/* Icon */}
       <div className="w-16 h-16 rounded-xl bg-white dark:bg-lsc-dark shadow-sm flex items-center justify-center mb-4">
-        <span className="text-lsc-dark/40 dark:text-lsc-cream/40">{icon}</span>
+        <span className="text-lsc-dark/40 dark:text-lsc-cream/70">{icon}</span>
       </div>
 
       {/* Title */}

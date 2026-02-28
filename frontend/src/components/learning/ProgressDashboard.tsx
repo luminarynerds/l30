@@ -70,15 +70,15 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
           <div className="grid grid-cols-3 gap-4 mt-4">
             <div className="text-center">
               <p className="text-2xl font-bold text-green-600">{progress.completed_lessons}</p>
-              <p className="text-xs text-earth-600 dark:text-earth-400">Completed</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300">Completed</p>
             </div>
             <div className="text-center">
               <p className="text-2xl font-bold text-blue-600">{progress.in_progress_lessons}</p>
-              <p className="text-xs text-earth-600 dark:text-earth-400">In Progress</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300">In Progress</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl font-bold text-earth-500 dark:text-earth-400">{remainingLessons}</p>
-              <p className="text-xs text-earth-600 dark:text-earth-400">Remaining</p>
+              <p className="text-2xl font-bold text-earth-500 dark:text-earth-300">{remainingLessons}</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300">Remaining</p>
             </div>
           </div>
         </CardContent>
@@ -92,7 +92,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
           <CardContent className="space-y-4">
             <div>
               <p className="font-semibold">{progress.next_lesson_title}</p>
-              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+              <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                 {progress.total_lessons - progress.completed_lessons} lesson(s) remaining
               </p>
             </div>
@@ -130,15 +130,15 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
         <CardContent>
           <div className="space-y-3 text-sm">
             <div className="flex justify-between">
-              <span className="text-earth-600 dark:text-earth-400">Total Lessons</span>
+              <span className="text-earth-600 dark:text-earth-300">Total Lessons</span>
               <span className="font-semibold">{progress.total_lessons}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-earth-600 dark:text-earth-400">Completion Rate</span>
+              <span className="text-earth-600 dark:text-earth-300">Completion Rate</span>
               <span className="font-semibold">{progress.progress_percentage.toFixed(1)}%</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-earth-600 dark:text-earth-400">Status</span>
+              <span className="text-earth-600 dark:text-earth-300">Status</span>
               <span className={`font-semibold ${allCompleted ? 'text-green-600' : 'text-blue-600'}`}>
                 {allCompleted ? 'Completed' : 'In Progress'}
               </span>

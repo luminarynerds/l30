@@ -203,7 +203,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
                 }
                 className="w-full"
               />
-              <div className="text-sm text-earth-600 dark:text-earth-400 text-center">
+              <div className="text-sm text-earth-600 dark:text-earth-300 text-center">
                 Level {formData.urgency_level}
                 {formData.urgency_level === 5 && ' (CRITICAL)'}
               </div>

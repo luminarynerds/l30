@@ -122,7 +122,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
         <div className="mb-6 space-y-4">
           {/* Search Input */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
             <input
               type="text"
               placeholder="Search by title or author..."
@@ -134,7 +134,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
             {searchQuery && (
               <button
                 onClick={() => handleSearchChange('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/40 hover:text-lsc-dark dark:text-lsc-cream/40 dark:hover:text-lsc-cream transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/40 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors"
                 aria-label="Clear search"
               >
                 <X className="w-4 h-4" />
@@ -248,7 +248,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
                   .map((page, index, array) => (
                     <React.Fragment key={page}>
                       {index > 0 && array[index - 1] !== page - 1 && (
-                        <span className="px-2 text-lsc-dark/40 dark:text-lsc-cream/40">...</span>
+                        <span className="px-2 text-lsc-dark/40 dark:text-lsc-cream/70">...</span>
                       )}
                       <button
                         onClick={() => setCurrentPage(page)}

@@ -230,7 +230,7 @@ export default function SelectionListPage(): React.ReactElement {
 
   const getPriorityBadge = (priority: string) => {
     const colors: Record<string, string> = {
-      low: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400',
+      low: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
       normal: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
       high: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
       urgent: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
@@ -271,7 +271,7 @@ export default function SelectionListPage(): React.ReactElement {
               <ClipboardList className="w-8 h-8 text-lsc-orange" />
               Selection List
             </h1>
-            <p className="text-earth-600 dark:text-earth-400 mt-1">Wishlist items for acquisition consideration</p>
+            <p className="text-earth-600 dark:text-earth-300 mt-1">Wishlist items for acquisition consideration</p>
           </div>
           <div className="flex items-center gap-2">
             {selectedItems.length > 0 && (
@@ -299,10 +299,10 @@ export default function SelectionListPage(): React.ReactElement {
             <Sparkles className="w-5 h-5 text-lsc-orange" />
             Intelligent Collection Development
           </h2>
-          <p className="text-earth-600 dark:text-earth-400 mt-1">Stop guessing what to buy: demand, hold pressure, gaps, peer signals, and one-click purchase consideration.</p>
+          <p className="text-earth-600 dark:text-earth-300 mt-1">Stop guessing what to buy: demand, hold pressure, gaps, peer signals, and one-click purchase consideration.</p>
 
           {intelligenceLoading ? (
-            <div className="py-6 text-earth-600 dark:text-earth-400 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading intelligence report…</div>
+            <div className="py-6 text-earth-600 dark:text-earth-300 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading intelligence report…</div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
               {[
@@ -321,7 +321,7 @@ export default function SelectionListPage(): React.ReactElement {
                     {(items as CollectionInsightItem[]).slice(0, 5).map((item) => (
                       <div key={item.key} className="rounded-lg bg-earth-50 dark:bg-earth-900/40 p-2">
                         <div className="text-sm font-medium text-earth-900 dark:text-earth-100">{item.title}</div>
-                        <div className="text-xs text-earth-600 dark:text-earth-400">{item.reason}</div>
+                        <div className="text-xs text-earth-600 dark:text-earth-300">{item.reason}</div>
                         <button
                           onClick={() => addInsight(item)}
                           disabled={addInsightMutation.isPending}
@@ -331,7 +331,7 @@ export default function SelectionListPage(): React.ReactElement {
                         </button>
                       </div>
                     ))}
-                    {(items as CollectionInsightItem[]).length === 0 && <div className="text-xs text-earth-600 dark:text-earth-400">No signals right now.</div>}
+                    {(items as CollectionInsightItem[]).length === 0 && <div className="text-xs text-earth-600 dark:text-earth-300">No signals right now.</div>}
                   </div>
                 </div>
               ))}
@@ -343,7 +343,7 @@ export default function SelectionListPage(): React.ReactElement {
         <div className="mb-6">
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center gap-2 text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-100"
+            className="flex items-center gap-2 text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100"
           >
             <Filter className="w-4 h-4" />
             Filters
@@ -354,7 +354,7 @@ export default function SelectionListPage(): React.ReactElement {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+                className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
               >
                 <option value="">All Statuses</option>
                 <option value="pending">Pending</option>
@@ -365,7 +365,7 @@ export default function SelectionListPage(): React.ReactElement {
               <select
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+                className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
               >
                 <option value="">All Priorities</option>
                 {PRIORITIES.map((p) => (
@@ -375,7 +375,7 @@ export default function SelectionListPage(): React.ReactElement {
               {pendingCount > 0 && (
                 <button
                   onClick={selectAllPending}
-                  className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
+                  className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700"
                 >
                   Select All Pending ({pendingCount})
                 </button>
@@ -400,16 +400,16 @@ export default function SelectionListPage(): React.ReactElement {
                         type="checkbox"
                         checked={selectedItems.length === pendingCount && pendingCount > 0}
                         onChange={() => selectedItems.length === pendingCount ? setSelectedItems([]) : selectAllPending()}
-                        className="rounded border-earth-300 dark:border-earth-600"
+                        className="rounded border-earth-300 dark:border-earth-500"
                       />
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Title</th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Author</th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">ISBN</th>
-                    <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Price</th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Priority</th>
-                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Status</th>
-                    <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-400">Actions</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Title</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Author</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">ISBN</th>
+                    <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Price</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Priority</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Status</th>
+                    <th className="text-right py-3 px-4 text-sm font-medium text-earth-600 dark:text-earth-300">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -425,7 +425,7 @@ export default function SelectionListPage(): React.ReactElement {
                             type="checkbox"
                             checked={selectedItems.includes(item.id)}
                             onChange={(e) => toggleSelectItem(item.id, pendingIndex, pendingIds, e.nativeEvent instanceof MouseEvent && e.nativeEvent.shiftKey)}
-                            className="rounded border-earth-300 dark:border-earth-600"
+                            className="rounded border-earth-300 dark:border-earth-500"
                             title="Hold Shift to select range"
                           />
                         )}
@@ -433,11 +433,11 @@ export default function SelectionListPage(): React.ReactElement {
                       <td className="py-3 px-4">
                         <p className="font-medium text-earth-900 dark:text-earth-100">{item.title}</p>
                         {item.publisher && (
-                          <p className="text-xs text-earth-600 dark:text-earth-400">{item.publisher}</p>
+                          <p className="text-xs text-earth-600 dark:text-earth-300">{item.publisher}</p>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-earth-600 dark:text-earth-400">{item.author || '-'}</td>
-                      <td className="py-3 px-4 font-mono text-sm text-earth-600 dark:text-earth-400">{item.isbn || '-'}</td>
+                      <td className="py-3 px-4 text-earth-600 dark:text-earth-300">{item.author || '-'}</td>
+                      <td className="py-3 px-4 font-mono text-sm text-earth-600 dark:text-earth-300">{item.isbn || '-'}</td>
                       <td className="py-3 px-4 text-right text-earth-900 dark:text-earth-100">
                         {item.price ? `$${item.price.toFixed(2)}` : '-'}
                       </td>
@@ -467,8 +467,8 @@ export default function SelectionListPage(): React.ReactElement {
             </div>
 
             {selectionData?.items.length === 0 && (
-              <div className="p-8 text-center text-earth-600 dark:text-earth-400">
-                <ClipboardList className="w-12 h-12 mx-auto mb-4 text-earth-300 dark:text-earth-400" />
+              <div className="p-8 text-center text-earth-600 dark:text-earth-300">
+                <ClipboardList className="w-12 h-12 mx-auto mb-4 text-earth-300 dark:text-earth-300" />
                 <p>No items in selection list.</p>
               </div>
             )}
@@ -513,7 +513,7 @@ export default function SelectionListPage(): React.ReactElement {
                       placeholder="Search by title, author, or ISBN"
                       aria-label="Search by title, author, or ISBN"
                       onKeyDown={(e) => e.key === 'Enter' && handleExternalSearch()}
-                      className="flex-1 px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      className="flex-1 px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                     />
                     <button
                       onClick={handleExternalSearch}
@@ -533,11 +533,11 @@ export default function SelectionListPage(): React.ReactElement {
                           className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg cursor-pointer hover:bg-earth-100 dark:hover:bg-earth-700"
                         >
                           <div className="flex items-start gap-3">
-                            <BookOpen className="w-10 h-10 text-earth-500 dark:text-earth-400 flex-shrink-0" />
+                            <BookOpen className="w-10 h-10 text-earth-500 dark:text-earth-300 flex-shrink-0" />
                             <div className="flex-1 min-w-0">
                               <p className="font-medium text-earth-900 dark:text-earth-100">{result.title}</p>
-                              <p className="text-sm text-earth-600 dark:text-earth-400">{result.author}</p>
-                              <div className="mt-1 flex items-center gap-3 text-xs text-earth-600 dark:text-earth-400">
+                              <p className="text-sm text-earth-600 dark:text-earth-300">{result.author}</p>
+                              <div className="mt-1 flex items-center gap-3 text-xs text-earth-600 dark:text-earth-300">
                                 {result.isbn && <span>ISBN: {result.isbn}</span>}
                                 {result.publisher && <span>{result.publisher}</span>}
                                 {result.price && <span>${result.price.toFixed(2)}</span>}
@@ -559,7 +559,7 @@ export default function SelectionListPage(): React.ReactElement {
                       value={formData.title}
                       onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
@@ -569,7 +569,7 @@ export default function SelectionListPage(): React.ReactElement {
                         type="text"
                         value={formData.author}
                         onChange={(e) => setFormData({ ...formData, author: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                       />
                     </div>
                     <div>
@@ -578,7 +578,7 @@ export default function SelectionListPage(): React.ReactElement {
                         type="text"
                         value={formData.isbn}
                         onChange={(e) => setFormData({ ...formData, isbn: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                       />
                     </div>
                   </div>
@@ -589,7 +589,7 @@ export default function SelectionListPage(): React.ReactElement {
                         type="text"
                         value={formData.publisher}
                         onChange={(e) => setFormData({ ...formData, publisher: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                       />
                     </div>
                     <div>
@@ -605,7 +605,7 @@ export default function SelectionListPage(): React.ReactElement {
                             setFormData(rest as SelectionListCreateData)
                           }
                         }}
-                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                       />
                     </div>
                   </div>
@@ -624,7 +624,7 @@ export default function SelectionListPage(): React.ReactElement {
                           }
                         }}
                         step="0.01"
-                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                       />
                     </div>
                     <div>
@@ -634,7 +634,7 @@ export default function SelectionListPage(): React.ReactElement {
                         value={formData.format}
                         onChange={(e) => setFormData({ ...formData, format: e.target.value })}
                         placeholder="Hardcover, Paperback..."
-                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                       />
                     </div>
                     <div>
@@ -642,7 +642,7 @@ export default function SelectionListPage(): React.ReactElement {
                       <select
                         value={formData.priority}
                         onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                        className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                       >
                         {PRIORITIES.map((p) => (
                           <option key={p.value} value={p.value}>{p.label}</option>
@@ -656,7 +656,7 @@ export default function SelectionListPage(): React.ReactElement {
                       value={formData.notes}
                       onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                       rows={2}
-                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                     />
                   </div>
                 </div>
@@ -665,7 +665,7 @@ export default function SelectionListPage(): React.ReactElement {
               <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
                 <button
                   onClick={() => { setShowAddModal(false); resetForm() }}
-                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
                 >
                   Cancel
                 </button>
@@ -700,7 +700,7 @@ export default function SelectionListPage(): React.ReactElement {
                   <select
                     value={selectedVendor || ''}
                     onChange={(e) => setSelectedVendor(e.target.value ? parseInt(e.target.value) : null)}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   >
                     <option value="">Select vendor...</option>
                     {vendorsData?.items.map((vendor) => (
@@ -713,7 +713,7 @@ export default function SelectionListPage(): React.ReactElement {
                   <select
                     value={selectedFund || ''}
                     onChange={(e) => setSelectedFund(e.target.value ? parseInt(e.target.value) : null)}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   >
                     <option value="">Select fund...</option>
                     {fundsData?.items.map((fund) => (
@@ -725,7 +725,7 @@ export default function SelectionListPage(): React.ReactElement {
               <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
                 <button
                   onClick={() => setShowConvertModal(false)}
-                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300"
+                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
                 >
                   Cancel
                 </button>

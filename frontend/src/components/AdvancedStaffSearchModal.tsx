@@ -218,9 +218,9 @@ export function AdvancedStaffSearchModal({
         <div className="border-b border-earth-200 dark:border-earth-700 p-4">
           <div className="flex items-center gap-2">
             {isLoading ? (
-              <Loader2 className="h-5 w-5 animate-spin text-earth-600 dark:text-earth-400" />
+              <Loader2 className="h-5 w-5 animate-spin text-earth-600 dark:text-earth-300" />
             ) : (
-              <Search className="h-5 w-5 text-earth-600 dark:text-earth-400" />
+              <Search className="h-5 w-5 text-earth-600 dark:text-earth-300" />
             )}
             <input
               ref={searchInputRef}
@@ -237,7 +237,7 @@ export function AdvancedStaffSearchModal({
                 className="p-1 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded"
                 aria-label="Clear search"
               >
-                <X className="h-5 w-5 text-earth-600 dark:text-earth-400" aria-hidden="true" />
+                <X className="h-5 w-5 text-earth-600 dark:text-earth-300" aria-hidden="true" />
               </button>
             )}
             {isListening ? (
@@ -253,7 +253,7 @@ export function AdvancedStaffSearchModal({
                 className="p-2 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg"
                 title="Voice search (Accessibility)"
               >
-                <Mic className="h-5 w-5 text-earth-600 dark:text-earth-400" />
+                <Mic className="h-5 w-5 text-earth-600 dark:text-earth-300" />
               </button>
             )}
           </div>
@@ -318,14 +318,14 @@ export function AdvancedStaffSearchModal({
               )}
 
               {/* Result count */}
-              <div className="p-2 text-xs text-earth-600 dark:text-earth-400 text-center border-t border-earth-200 dark:border-earth-700">
+              <div className="p-2 text-xs text-earth-600 dark:text-earth-300 text-center border-t border-earth-200 dark:border-earth-700">
                 {filteredResults.total_results} result
                 {filteredResults.total_results !== 1 ? 's' : ''} found in{' '}
                 <span className="font-medium">search</span>
               </div>
             </div>
           ) : query.trim() ? (
-            <div className="p-8 text-center text-earth-600 dark:text-earth-400">
+            <div className="p-8 text-center text-earth-600 dark:text-earth-300">
               <p>No results found for "{query}"</p>
               <p className="text-sm mt-1">Try searching by patron name, ISBN, or item title</p>
             </div>
@@ -342,7 +342,7 @@ export function AdvancedStaffSearchModal({
                     className="w-full text-left px-3 py-2 rounded hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 transition-colors text-sm text-earth-700 dark:text-earth-200"
                   >
                     <div className="flex items-center gap-2">
-                      <Search className="h-4 w-4 text-earth-600 dark:text-earth-400" />
+                      <Search className="h-4 w-4 text-earth-600 dark:text-earth-300" />
                       {search}
                     </div>
                   </button>
@@ -355,7 +355,7 @@ export function AdvancedStaffSearchModal({
                     staffSearchService.clearRecentSearches();
                     setRecentSearches([]);
                   }}
-                  className="w-full mt-3 text-xs text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200"
+                  className="w-full mt-3 text-xs text-earth-600 dark:text-earth-300 hover:text-earth-700 dark:hover:text-earth-200"
                 >
                   Clear recent searches
                 </button>
@@ -365,9 +365,9 @@ export function AdvancedStaffSearchModal({
         </div>
 
         {/* Footer */}
-        <div className="border-t border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900 px-4 py-3 text-xs text-earth-600 dark:text-earth-400">
+        <div className="border-t border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900 px-4 py-3 text-xs text-earth-600 dark:text-earth-300">
           <div className="flex justify-between items-center">
-            <span>Press <kbd className="px-2 py-1 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-600 rounded font-mono text-xs">ESC</kbd> to close</span>
+            <span>Press <kbd className="px-2 py-1 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-500 rounded font-mono text-xs">ESC</kbd> to close</span>
             <span>Voice search available for accessibility</span>
           </div>
         </div>
@@ -405,13 +405,13 @@ function SearchResultItem({ result }: SearchResultItemProps) {
       <div className="flex-1 min-w-0">
         <p className="font-medium text-earth-900 dark:text-earth-50">{result.title}</p>
         {result.subtitle && (
-          <p className="text-sm text-earth-600 dark:text-earth-400 truncate">{result.subtitle}</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300 truncate">{result.subtitle}</p>
         )}
         {result.snippet && (
-          <p className="text-xs text-earth-600 dark:text-earth-400 truncate mt-0.5">{result.snippet}</p>
+          <p className="text-xs text-earth-600 dark:text-earth-300 truncate mt-0.5">{result.snippet}</p>
         )}
       </div>
-      <span className="text-xs px-2 py-1 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 rounded">
+      <span className="text-xs px-2 py-1 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 rounded">
         {result.entity_type}
       </span>
     </a>

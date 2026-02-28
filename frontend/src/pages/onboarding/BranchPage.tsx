@@ -79,7 +79,7 @@ export default function BranchPage(): React.ReactElement {
               ))}
             </div>
           ) : branches.length === 0 ? (
-            <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/60">
+            <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/70">
               <Building2 className="w-12 h-12 mx-auto mb-3 opacity-40" />
               <p>No branches found. You can set this later in your account settings.</p>
             </div>
@@ -111,11 +111,11 @@ export default function BranchPage(): React.ReactElement {
                         {branch.name}
                       </h3>
                       {branch.address_line1 && (
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-0.5">
                           {branch.address_line1}{branch.city ? `, ${branch.city}` : ''}{branch.state ? `, ${branch.state}` : ''} {branch.zip_code || ''}
                         </p>
                       )}
-                      <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                         {branch.phone && (
                           <span className="flex items-center gap-1">
                             <Clock className="w-3 h-3" aria-hidden="true" />
@@ -150,7 +150,7 @@ export default function BranchPage(): React.ReactElement {
                 Upcoming at this branch
               </h3>
             </div>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
               Check out events and programs at your branch after setup!
             </p>
           </div>
@@ -160,7 +160,7 @@ export default function BranchPage(): React.ReactElement {
         <div className="flex items-center justify-between pt-4">
           <button
             onClick={() => navigate('/onboarding/preferences')}
-            className="flex items-center gap-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange transition-colors"
+            className="flex items-center gap-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Back
@@ -168,7 +168,7 @@ export default function BranchPage(): React.ReactElement {
           <div className="flex items-center gap-3">
             <button
               onClick={handleSkip}
-              className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange transition-colors underline"
+              className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors underline"
             >
               Skip to homepage
             </button>

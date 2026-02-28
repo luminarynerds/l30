@@ -150,7 +150,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="font-medium">{system.system_name}</p>
-                        <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+                        <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                           {system.description}
                         </p>
                       </div>
@@ -201,7 +201,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
                       </Badge>
                     </div>
                     {prov.system_access?.description && (
-                      <p className="text-sm text-earth-600 dark:text-earth-400">
+                      <p className="text-sm text-earth-600 dark:text-earth-300">
                         {prov.system_access.description}
                       </p>
                     )}
@@ -211,7 +211,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
                   </div>
                 </div>
 
-                <div className="text-xs text-earth-600 dark:text-earth-400 space-y-1">
+                <div className="text-xs text-earth-600 dark:text-earth-300 space-y-1">
                   <p>Type: {prov.system_access?.access_type}</p>
                   {prov.provisioned_at && (
                     <p>
@@ -239,7 +239,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
               </div>
             ))
           ) : (
-            <p className="text-earth-600 dark:text-earth-400 text-center py-8">
+            <p className="text-earth-600 dark:text-earth-300 text-center py-8">
               No system access requested yet
             </p>
           )}

@@ -202,7 +202,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
             Connect your library card to borrow eBooks and audiobooks for free through the Libby app.
             It works on phones, tablets, and computers.
           </p>
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mb-4 max-w-md mx-auto">
+          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mb-4 max-w-md mx-auto">
             All you need is your library card number. If you're not sure how, our staff can walk you through
             it in person or over the phone - just ask!
           </p>
@@ -216,7 +216,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
       ) : (
         <>
           {/* Tabs */}
-          <div className="flex gap-2 mb-6 border-b border-sage/20 dark:border-earth-600">
+          <div className="flex gap-2 mb-6 border-b border-sage/20 dark:border-earth-500">
             <button
               onClick={() => setActiveTab('checkouts')}
               className={`px-4 py-2 font-medium transition-colors ${
@@ -254,7 +254,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                     No digital checkouts yet
                   </p>
-                  <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1 max-w-sm mx-auto">
+                  <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mt-1 max-w-sm mx-auto">
                     Search the catalog for eBooks and audiobooks. Digital items are borrowed instantly -
                     no trip to the library needed! They return automatically, so no late fees.
                   </p>
@@ -269,7 +269,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                           ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20'
                           : isExpiringSoon(checkout.expires_at)
                           ? 'border-amber/50 bg-amber/10'
-                          : 'border-sage/20 dark:border-earth-600 bg-cream dark:bg-earth-800'
+                          : 'border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800'
                       }`}
                     >
                       <div className="flex items-start gap-4">
@@ -379,7 +379,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                 <div className="text-center py-12">
                   <Clock className="w-12 h-12 text-sage/30 mx-auto mb-3" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No digital holds</p>
-                  <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1 max-w-sm mx-auto">
+                  <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mt-1 max-w-sm mx-auto">
                     If a digital title is checked out by someone else, you can place a hold.
                     Your spot is saved and we'll notify you when it's available - it will be
                     delivered automatically to your device.
@@ -390,7 +390,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                   {holds.map((hold) => (
                     <div
                       key={hold.id}
-                      className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-600 bg-cream dark:bg-earth-800"
+                      className="p-4 rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800"
                     >
                       <div className="flex items-start gap-4">
                         {/* Cover image */}
@@ -418,7 +418,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
                                     hold.status === 'ready'
                                       ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
                                       : hold.status === 'suspended'
-                                      ? 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
+                                      ? 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
                                       : 'bg-amber/20 text-amber'
                                   }`}
                                 >

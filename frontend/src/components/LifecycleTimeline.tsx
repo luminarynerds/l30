@@ -158,7 +158,7 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
 
   if (!events || events.length === 0) {
     return (
-      <div className="text-center py-8 text-earth-600 dark:text-earth-400">
+      <div className="text-center py-8 text-earth-600 dark:text-earth-300">
         <p>No lifecycle events recorded yet.</p>
       </div>
     )
@@ -170,7 +170,7 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
         Item Lifecycle History ({events.length} event{events.length !== 1 ? 's' : ''})
       </h3>
 
-      <div className="relative border-l-2 border-earth-300 dark:border-earth-600 pl-6 space-y-6">
+      <div className="relative border-l-2 border-earth-300 dark:border-earth-500 pl-6 space-y-6">
         {events.map((event, _index) => {
           const isExpanded = expandedEvents.has(event.id)
           const hasMetadata = event.metadata && Object.keys(event.metadata).length > 0
@@ -193,7 +193,7 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${eventTypeColors[event.event_type]}`}>
                         {eventTypeLabels[event.event_type]}
                       </span>
-                      <span className="text-xs text-earth-600 dark:text-earth-400">
+                      <span className="text-xs text-earth-600 dark:text-earth-300">
                         {formatDate(event.created_at)}
                       </span>
                     </div>
@@ -203,7 +203,7 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
                     )}
 
                     {event.performed_by_name && (
-                      <p className="text-xs text-earth-600 dark:text-earth-400">
+                      <p className="text-xs text-earth-600 dark:text-earth-300">
                         By: {event.performed_by_name}
                       </p>
                     )}
@@ -224,7 +224,7 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
                   <div className="mt-3 pt-3 border-t border-earth-200 dark:border-earth-700">
                     <p className="text-xs font-semibold text-earth-700 dark:text-earth-200 mb-2">Details:</p>
                     <div className="bg-earth-50 dark:bg-earth-900 rounded p-2">
-                      <pre className="text-xs text-earth-600 dark:text-earth-400 overflow-x-auto">
+                      <pre className="text-xs text-earth-600 dark:text-earth-300 overflow-x-auto">
                         {JSON.stringify(event.metadata, null, 2)}
                       </pre>
                     </div>
