@@ -152,6 +152,7 @@ export default function EssentialsAccountPage() {
           <button
             onClick={() => setShowSettings(!showSettings)}
             aria-expanded={showSettings}
+            aria-controls="essentials-settings-panel"
             className="flex items-center justify-center sm:justify-start gap-2 px-4 py-2.5 min-h-[44px] bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg text-sm sm:text-base text-earth-900 dark:text-white hover:bg-earth-50 dark:hover:bg-earth-700 active:bg-earth-100 dark:active:bg-earth-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800"
           >
             <Settings className="w-4 h-4" aria-hidden="true" />
@@ -169,18 +170,18 @@ export default function EssentialsAccountPage() {
 
         {/* Settings Panel (progressive disclosure) */}
         {showSettings && (
-          <div className="mt-5 sm:mt-6 bg-white dark:bg-earth-800 rounded-lg shadow p-4 sm:p-5 md:p-6">
+          <div id="essentials-settings-panel" className="mt-5 sm:mt-6 bg-white dark:bg-earth-800 rounded-lg shadow p-4 sm:p-5 md:p-6">
             <h3 className="text-base sm:text-lg font-bold text-earth-900 dark:text-white mb-3 sm:mb-4">
               Settings
             </h3>
             <div className="space-y-2 sm:space-y-3">
-              <button className="w-full text-left px-4 py-2 min-h-[40px] sm:min-h-[44px] text-sm sm:text-base hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-orange-500 focus-visible:ring-inset">
+              <button className="w-full text-left px-4 py-2 min-h-[40px] sm:min-h-[44px] text-sm sm:text-base hover:bg-earth-100 text-earth-900 dark:text-white dark:bg-earth-700 dark:hover:bg-earth-600 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-orange-500 focus-visible:ring-inset">
                 Change Password
               </button>
-              <button className="w-full text-left px-4 py-2 min-h-[40px] sm:min-h-[44px] text-sm sm:text-base hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-orange-500 focus-visible:ring-inset">
+              <button className="w-full text-left px-4 py-2 min-h-[40px] sm:min-h-[44px] text-sm sm:text-base hover:bg-earth-100 text-earth-900 dark:text-white dark:bg-earth-700 dark:hover:bg-earth-600 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-orange-500 focus-visible:ring-inset">
                 Notification Preferences
               </button>
-              <button className="w-full text-left px-4 py-2 min-h-[40px] sm:min-h-[44px] text-sm sm:text-base hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-orange-500 focus-visible:ring-inset">
+              <button className="w-full text-left px-4 py-2 min-h-[40px] sm:min-h-[44px] text-sm sm:text-base hover:bg-earth-100 text-earth-900 dark:text-white dark:bg-earth-700 dark:hover:bg-earth-600 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-orange-500 focus-visible:ring-inset">
                 Accessibility Settings
               </button>
             </div>
