@@ -41,12 +41,14 @@ import {
   BarChart3,
   Eye,
   PlusCircle,
+  ListChecks,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { LifecycleTimeline as LifecycleTimelineComponent } from "../components/LifecycleTimeline"
 
 // Stage icons mapping
 const STAGE_ICONS: Record<LifecycleStage, React.ElementType> = {
+  selection: ListChecks,
   acquisition: Package,
   cataloging: BookOpen,
   circulation: ArrowRightLeft,
@@ -59,6 +61,7 @@ const STAGE_ICONS: Record<LifecycleStage, React.ElementType> = {
 
 // Stage color classes
 const STAGE_COLORS: Record<LifecycleStage, { bg: string; text: string; border: string }> = {
+  selection: { bg: "bg-teal-100 dark:bg-teal-900/30", text: "text-teal-700 dark:text-teal-400", border: "border-teal-200 dark:border-teal-800" },
   acquisition: { bg: "bg-blue-100 dark:bg-blue-900/30", text: "text-blue-700 dark:text-blue-400", border: "border-blue-200 dark:border-blue-800" },
   cataloging: { bg: "bg-purple-100 dark:bg-purple-900/30", text: "text-purple-700 dark:text-purple-400", border: "border-purple-200 dark:border-purple-800" },
   circulation: { bg: "bg-green-100 dark:bg-green-900/30", text: "text-green-700 dark:text-green-400", border: "border-green-200 dark:border-green-800" },

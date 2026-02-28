@@ -7,6 +7,7 @@ import toast from "react-hot-toast"
 import EditPurchaseOrderModal from "../components/acquisition/EditPurchaseOrderModal"
 import RejectPOModal from "../components/acquisition/RejectPOModal"
 import ReceiveItemsModal from "../components/acquisition/ReceiveItemsModal"
+import WorkflowNextStep from "../components/WorkflowNextStep"
 
 const API_BASE = "/api/v1/acquisition"
 const RELEASES_API = "/api/v1/releases"
@@ -424,6 +425,12 @@ export default function StaffAcquisitionPage(): React.ReactElement {
         <StaffSidebar activeTab="acquisition" />
         <section className="flex-1 min-w-0 space-y-6">
           <div><h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Acquisitions</h1><p className="text-lsc-dark/70 dark:text-lsc-cream/80">Manage funds, vendors, and purchase orders</p></div>
+          <WorkflowNextStep
+            currentStage="Acquisition"
+            nextStage="Cataloging"
+            hint="Received items? Catalog them next."
+            nextPath="/staff/cataloging"
+          />
           <div className="flex gap-2 border-b border-lsc-border dark:border-earth-700 overflow-x-auto">
             {TABS.map((tab) => (<button key={tab.id} onClick={() => setActiveTab(tab.id)} className={"flex items-center gap-2 px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap " + (activeTab === tab.id ? "border-earth-600 text-lsc-orange" : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70")}><tab.icon aria-hidden="true" className="w-4 h-4" />{tab.label}</button>))}
           </div>
