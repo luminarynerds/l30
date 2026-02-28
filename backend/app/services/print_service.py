@@ -6,7 +6,7 @@ and integration with payment systems.
 """
 import os
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Optional, Dict, List
 
@@ -171,8 +171,8 @@ class PrintService:
             raise ValueError(f"Print job {job_id} not found")
 
         job.status = PrintJobStatus.printing
-        job.sent_to_printer_at = datetime.now(datetime.timezone.utc)
-        job.printing_started_at = datetime.now(datetime.timezone.utc)
+        job.sent_to_printer_at = datetime.now(timezone.utc)
+        job.printing_started_at = datetime.now(timezone.utc)
 
         await self.db.commit()
         return job
@@ -184,7 +184,7 @@ class PrintService:
             raise ValueError(f"Print job {job_id} not found")
 
         job.status = PrintJobStatus.completed
-        job.completed_at = datetime.now(datetime.timezone.utc)
+        job.completed_at = datetime.now(timezone.utc)
 
         if release_station_id:
             job.release_station_id = release_station_id
@@ -213,7 +213,7 @@ class PrintService:
             raise ValueError(f"Print job {job_id} not found")
 
         job.status = PrintJobStatus.failed
-        job.failed_at = datetime.now(datetime.timezone.utc)
+        job.failed_at = datetime.now(timezone.utc)
         job.failure_reason = failure_reason
         job.last_error = last_error
 
@@ -230,7 +230,7 @@ class PrintService:
             raise ValueError(f"Cannot cancel job with status {job.status}")
 
         job.status = PrintJobStatus.cancelled
-        job.cancelled_at = datetime.now(datetime.timezone.utc)
+        job.cancelled_at = datetime.now(timezone.utc)
 
         # Refund user's quota
         if job.user_id:
@@ -279,8 +279,8 @@ class PrintService:
         if not job.payment_processed:
             raise ValueError("Payment must be processed before release")
 
-        job.release_timestamp = datetime.now(datetime.timezone.utc)
-        job.released_at = datetime.now(datetime.timezone.utc)
+        job.release_timestamp = datetime.now(timezone.utc)
+        job.released_at = datetime.now(timezone.utc)
         job.status = PrintJobStatus.completed
         job.card_number_scanned = card_number_last_4
 
@@ -429,7 +429,7 @@ class PrintService:
             await self.db.flush()
 
         # Reset monthly quota if needed
-        now = datetime.now(datetime.timezone.utc)
+        now = datetime.now(timezone.utc)
         if quota.month_starts_on and (now - quota.month_starts_on).days >= 30:
             quota.pages_used_this_month = 0
             quota.cost_incurred_this_month = Decimal("0.00")
@@ -446,7 +446,7 @@ class PrintService:
         )
         quotas = result.scalars().all()
 
-        now = datetime.now(datetime.timezone.utc)
+        now = datetime.now(timezone.utc)
         for quota in quotas:
             quota.pages_used_this_month = 0
             quota.cost_incurred_this_month = Decimal("0.00")
@@ -509,7 +509,7 @@ class PrintService:
             raise ValueError(f"Scan job {scan_id} not found")
 
         scan.status = ScanToEmailStatus.sent
-        scan.email_sent_at = datetime.now(datetime.timezone.utc)
+        scan.email_sent_at = datetime.now(timezone.utc)
         if file_path:
             scan.file_path = file_path
         if file_size_bytes:
