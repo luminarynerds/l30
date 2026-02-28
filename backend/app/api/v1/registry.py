@@ -224,6 +224,8 @@ def register_catalog_extended_routers(app: FastAPI) -> None:
         app.include_router(semantic_search.router, prefix="/api/v1")
     except (ImportError, ModuleNotFoundError):
         pass  # pgvector not installed, semantic search disabled
+    library_documents = _lazy_import('app.api.v1.library_documents')
+    app.include_router(library_documents.router, prefix="/api/v1")
 
 
 def register_tech_booking_routers(app: FastAPI) -> None:

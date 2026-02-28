@@ -45,6 +45,7 @@ class EntityType(str, Enum):
     CATALOG_ITEM_SUBJECT = "catalog_item_subject"
     GUTENBERG_COMBINED = "gutenberg_combined"
     OVERDRIVE_COMBINED = "overdrive_combined"
+    LIBRARY_DOCUMENT = "library_document"
     AUTHOR_PROFILE = "author_profile"
     REVIEW_TEXT = "review_text"
     ANNOTATION = "annotation"
@@ -67,8 +68,11 @@ class EmbeddingStatus(str, Enum):
     PARTIAL = "partial"
 
 
-# Embedding dimension for text-embedding-3-small
-EMBEDDING_DIM = 1536
+# Embedding dimension - configurable via EMBEDDING_DIMENSION env var
+# Default 1536 matches OpenAI text-embedding-3-small.
+# For Ollama models: nomic-embed-text=768, mxbai-embed-large=1024, all-minilm=384
+import os
+EMBEDDING_DIM = int(os.environ.get("EMBEDDING_DIMENSION", "1536"))
 
 
 class TextEmbedding(Base):
