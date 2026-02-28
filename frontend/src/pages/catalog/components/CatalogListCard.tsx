@@ -123,14 +123,14 @@ export default function CatalogListCard({
 
           {/* Description - hidden in quiet mode */}
           {!quietMode && item.description && (
-            <p className="text-[13px] text-lsc-dark/60 dark:text-lsc-cream/60 line-clamp-2 mb-3">
+            <p className="text-[13px] text-lsc-dark/75 dark:text-lsc-cream/75 line-clamp-2 mb-3">
               {item.description}
             </p>
           )}
 
           {/* Traffic-light format + status row */}
           <div className="flex flex-wrap gap-x-4 gap-y-[6px] pt-[10px] border-t border-lsc-border dark:border-earth-700">
-            <div className="flex items-center gap-[6px] text-xs text-lsc-dark/60 dark:text-lsc-cream/60 font-semibold">
+            <div className="flex items-center gap-[6px] text-xs text-lsc-dark/75 dark:text-lsc-cream/70 font-semibold">
               {FORMAT_ICONS[item.item_type] || FORMAT_ICONS.other}
               <span>
                 {formatLabel}
@@ -138,13 +138,13 @@ export default function CatalogListCard({
               </span>
               <span
                 className={clsx(
-                  'w-[9px] h-[9px] rounded-full flex-shrink-0',
+                  'w-3 h-3 rounded-full flex-shrink-0',
                   dotColorClass,
                 )}
                 aria-label={statusText}
               />
               {!quietMode && (
-                <span className="text-[11px] text-lsc-dark/50 dark:text-lsc-cream/50 font-normal">
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
                   {statusText}
                 </span>
               )}

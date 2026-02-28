@@ -52,7 +52,7 @@ function FilterGroup({
 }) {
   return (
     <div className="mb-5">
-      <h3 className="text-[12px] font-bold text-lsc-dark/50 dark:text-lsc-cream/50 uppercase tracking-[0.06em] pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700">
+      <h3 className="text-[12px] font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-[0.06em] pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700">
         {title}
       </h3>
       {values.map((facet) => {
@@ -60,7 +60,7 @@ function FilterGroup({
         return (
           <label
             key={facet.value}
-            className="flex items-center gap-[10px] py-[7px] text-sm text-lsc-dark/60 dark:text-lsc-cream/60 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream"
+            className="flex items-center gap-[10px] py-[7px] text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream"
           >
             <input
               type="checkbox"
@@ -138,6 +138,8 @@ function FilterContent({
           )}
         </span>
       </button>
+
+      <div className="mb-5" />
 
       {/* Filter groups from facets */}
       {facets && (
