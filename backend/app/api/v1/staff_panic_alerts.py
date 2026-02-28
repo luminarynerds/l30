@@ -131,7 +131,7 @@ async def trigger_panic_alert(
             timestamp=datetime.now(timezone.utc),
         )
 
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to trigger panic alert")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

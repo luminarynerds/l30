@@ -393,7 +393,7 @@ async def test_find_applicable_policy_all_match(db: AsyncSession, sample_user: U
 @pytest.mark.asyncio
 async def test_find_applicable_policy_specific_role(db: AsyncSession, sample_user: User, sample_item: CatalogItem):
     """Test finding policy specific to a user role."""
-    patron_policy = await create_or_update_fine_policy(
+    _patron_policy = await create_or_update_fine_policy(
         db,
         name="Patron Policy",
         policy_type=FinePolicyType.daily_rate,
@@ -402,7 +402,7 @@ async def test_find_applicable_policy_specific_role(db: AsyncSession, sample_use
         fine_per_day=Decimal("0.50"),
     )
 
-    general_policy = await create_or_update_fine_policy(
+    _general_policy = await create_or_update_fine_policy(
         db,
         name="General Policy",
         policy_type=FinePolicyType.daily_rate,

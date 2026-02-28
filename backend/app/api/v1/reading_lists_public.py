@@ -237,7 +237,7 @@ async def browse_public_reading_lists(
             },
         }
 
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to fetch public reading lists")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -283,7 +283,7 @@ async def search_creators(
             "count": len(creators),
         }
 
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to search creators")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -374,7 +374,7 @@ async def get_public_list_preview(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to fetch public reading list preview")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -436,7 +436,7 @@ async def get_trending_lists(
             "count": len(trending),
         }
 
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to fetch trending lists")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 

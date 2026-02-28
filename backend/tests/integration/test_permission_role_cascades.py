@@ -184,7 +184,7 @@ async def test_patron_max_checkouts_enforcement(test_db, test_patron, patron_rol
     test_db.add_all(checkouts)
     try:
         await test_db.commit()
-    except:
+    except Exception:
         await test_db.rollback()
 
     # Verify count

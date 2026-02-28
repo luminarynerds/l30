@@ -164,7 +164,7 @@ async def seed():
                             }
                         )
                         checkouts_added += 1
-                    except:
+                    except Exception:
                         pass  # Handle duplicate active checkouts
 
                     # Create holds on popular items (15% probability)
@@ -184,7 +184,7 @@ async def seed():
                                 }
                             )
                             holds_added += 1
-                        except:
+                        except Exception:
                             pass
 
                     # Create fines for overdue items (20% of overdue)
@@ -208,7 +208,7 @@ async def seed():
                                 }
                             )
                             fines_added += 1
-                        except:
+                        except Exception:
                             pass
 
             await session.commit()

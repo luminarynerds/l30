@@ -206,7 +206,7 @@ async def get_flagged_content(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Error fetching flagged content")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -251,7 +251,7 @@ async def get_flag_details(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Error fetching flag details")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -330,7 +330,7 @@ async def resolve_flag(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Error resolving flag")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -384,7 +384,7 @@ async def submit_flag_feedback(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Error submitting feedback")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -490,7 +490,7 @@ async def get_flag_statistics(
             false_positive_rate=round(false_positive_rate, 2)
         )
 
-    except Exception as e:
+    except Exception:
         logger.exception("Error getting statistics")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -532,7 +532,7 @@ async def get_statistics_by_type(
             "period_days": days
         }
 
-    except Exception as e:
+    except Exception:
         logger.exception("Error getting type statistics")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -573,6 +573,6 @@ async def get_statistics_by_review_type(
             "period_days": days
         }
 
-    except Exception as e:
+    except Exception:
         logger.exception("Error getting review type statistics")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)

@@ -145,7 +145,7 @@ async def submit_quiz(
 
     try:
         await db.commit()
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to save quiz submission")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
@@ -205,7 +205,7 @@ async def start_quiz_attempt(
     try:
         await db.commit()
         await db.refresh(attempt)
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to start quiz attempt")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)

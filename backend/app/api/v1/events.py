@@ -371,7 +371,7 @@ async def create_event(
     try:
         await db.commit()
         await db.refresh(event)
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to create event")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)

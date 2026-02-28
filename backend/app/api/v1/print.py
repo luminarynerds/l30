@@ -175,7 +175,7 @@ async def submit_print_job(
         return PrintJobResponse.from_orm(job)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
+    except Exception:
         logger.exception("Error submitting print job")
         raise InternalServerError(code=ErrorCode.INTERNAL_ERROR)
 
@@ -563,7 +563,7 @@ async def create_print_job(
         return NewPrintJobResponse.model_validate(job)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
+    except Exception:
         logger.exception("Error creating print job")
         raise InternalServerError(code=ErrorCode.INTERNAL_ERROR)
 
@@ -722,7 +722,7 @@ async def release_job_to_printer(
         return NewPrintJobResponse.model_validate(job)
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Error releasing print job")
         raise InternalServerError(code=ErrorCode.INTERNAL_ERROR)
 
