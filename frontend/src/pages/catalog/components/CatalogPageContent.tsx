@@ -684,7 +684,7 @@ export default function CatalogPage(): React.ReactElement {
             {isLoading ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-label={t('common.loading')} /> : t('common.search')}
           </button>
         </form>
-        <div className="max-w-[720px] mx-auto text-center pt-[6px] text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+        <div className="max-w-[720px] mx-auto text-center pt-[6px] text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1">
           Tip: press{' '}
           <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">/</kbd>{' '}
           to search,{' '}
