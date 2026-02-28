@@ -15,11 +15,11 @@ export function PrintPreview({ jobName, pageCount, previewUrl }: PrintPreviewPro
       </CardHeader>
       <CardContent>
         {previewUrl ? (
-          <div className="border rounded-lg overflow-hidden">
+          <div className="border border-earth-200 dark:border-earth-700 rounded-lg overflow-hidden">
             <img src={previewUrl} alt={`Preview of ${jobName}`} className="w-full" />
           </div>
         ) : (
-          <div className="bg-gray-100 rounded-lg p-8 text-center text-gray-500">
+          <div className="bg-earth-100 dark:bg-earth-800 rounded-lg p-8 text-center text-earth-600 dark:text-earth-300">
             <div className="text-lg mb-2">{jobName}</div>
             <div className="text-sm">{pageCount} page{pageCount !== 1 ? 's' : ''}</div>
           </div>

@@ -172,7 +172,7 @@ function DashboardTab() {
   }
 
   if (!dashboard) {
-    return <p className="text-gray-500 py-8 text-center">No data available yet.</p>
+    return <p className="text-earth-600 dark:text-earth-300 py-8 text-center">No data available yet.</p>
   }
 
   const stats = [
@@ -236,7 +236,7 @@ function DashboardTab() {
                 })}
             </div>
           ) : (
-            <p className="text-sm text-gray-500">No check-in data yet.</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">No check-in data yet.</p>
           )}
         </div>
 
@@ -270,7 +270,7 @@ function DashboardTab() {
                 })}
             </div>
           ) : (
-            <p className="text-sm text-gray-500">No attendance data yet.</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">No attendance data yet.</p>
           )}
         </div>
       </div>
@@ -312,7 +312,7 @@ function DashboardTab() {
             </table>
           </div>
         ) : (
-          <p className="text-sm text-gray-500">No sessions yet. Create your first one!</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300">No sessions yet. Create your first one!</p>
         )}
       </div>
     </div>
@@ -542,7 +542,7 @@ function CheckInTab({
     return (
       <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
         <UserCheck size={40} className="mx-auto text-gray-400 mb-3" />
-        <p className="text-gray-500">Select a session from the Sessions tab to start checking in attendees.</p>
+        <p className="text-earth-600 dark:text-earth-300">Select a session from the Sessions tab to start checking in attendees.</p>
       </div>
     )
   }
@@ -812,7 +812,7 @@ function CheckInTab({
             </table>
           </div>
         ) : (
-          <p className="text-sm text-gray-500 text-center py-4">No check-ins yet.</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300 text-center py-4">No check-ins yet.</p>
         )}
       </div>
     </div>
@@ -876,7 +876,7 @@ function TrendsTab() {
       {!roi && (
         <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
           <TrendingUp size={40} className="mx-auto text-gray-400 mb-3" />
-          <p className="text-gray-500">No trend data available yet. Start tracking attendance to see analytics.</p>
+          <p className="text-earth-600 dark:text-earth-300">No trend data available yet. Start tracking attendance to see analytics.</p>
         </div>
       )}
     </div>

@@ -3,11 +3,11 @@ import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/ca
 import { useRoomBookings } from './useRoomBookings'
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: 'bg-yellow-100 text-yellow-800',
-  confirmed: 'bg-green-100 text-green-800',
-  cancelled: 'bg-gray-100 text-gray-600',
-  rejected: 'bg-red-100 text-red-800',
-  completed: 'bg-blue-100 text-blue-800',
+  pending: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300',
+  confirmed: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
+  cancelled: 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300',
+  rejected: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
+  completed: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300',
 }
 
 export function MyBookings() {
@@ -20,24 +20,24 @@ export function MyBookings() {
       <CardHeader><CardTitle>My Room Bookings</CardTitle></CardHeader>
       <CardContent>
         {bookings.length === 0 ? (
-          <p className="text-gray-500 text-center py-4">No bookings yet</p>
+          <p className="text-earth-600 dark:text-earth-300 text-center py-4">No bookings yet</p>
         ) : (
           <div className="space-y-3">
             {bookings.map((booking) => (
-              <div key={booking.id} className="p-3 border rounded-lg">
+              <div key={booking.id} className="p-3 border border-earth-200 dark:border-earth-700 rounded-lg">
                 <div className="flex justify-between items-start">
                   <div>
-                    <div className="font-medium">Room #{booking.room_id}</div>
-                    <div className="text-sm text-gray-500">
+                    <div className="font-medium text-earth-900 dark:text-earth-50">Room #{booking.room_id}</div>
+                    <div className="text-sm text-earth-600 dark:text-earth-300">
                       {new Date(booking.start_time).toLocaleString()} - {new Date(booking.end_time).toLocaleTimeString()}
                     </div>
-                    {booking.purpose && <div className="text-sm text-gray-400">{booking.purpose}</div>}
+                    {booking.purpose && <div className="text-sm text-earth-500 dark:text-earth-400">{booking.purpose}</div>}
                     {booking.rejection_reason && <div className="text-sm text-red-500">Reason: {booking.rejection_reason}</div>}
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className={`px-2 py-0.5 rounded text-xs font-medium ${STATUS_STYLES[booking.status] || 'bg-gray-100'}`}>{booking.status}</span>
+                    <span className={`px-2 py-0.5 rounded text-xs font-medium ${STATUS_STYLES[booking.status] || 'bg-earth-100 dark:bg-earth-700'}`}>{booking.status}</span>
                     {['pending', 'confirmed'].includes(booking.status) && (
-                      <button onClick={() => cancelBooking(booking.id)} className="px-2 py-1 border text-red-600 text-xs rounded">Cancel</button>
+                      <button onClick={() => cancelBooking(booking.id)} className="px-2 py-1 border border-earth-200 dark:border-earth-700 text-red-600 dark:text-red-400 text-xs rounded">Cancel</button>
                     )}
                   </div>
                 </div>

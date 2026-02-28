@@ -9,8 +9,8 @@ export function AccountBalance() {
     fetchBalance()
   }, [fetchBalance])
 
-  if (loading) return <div className="animate-pulse h-24 bg-gray-100 rounded-lg" />
-  if (error) return <div className="text-red-600 p-4">{error}</div>
+  if (loading) return <div className="animate-pulse h-24 bg-earth-100 dark:bg-earth-800 rounded-lg" />
+  if (error) return <div className="text-red-600 dark:text-red-400 p-4">{error}</div>
   if (!account) return null
 
   const isLowBalance = account.balance <= account.low_balance_threshold
@@ -21,15 +21,15 @@ export function AccountBalance() {
         <CardTitle>Account Balance</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="text-3xl font-bold mb-2">
+        <div className="text-3xl font-bold mb-2 text-earth-900 dark:text-earth-50">
           ${account.balance.toFixed(2)}
         </div>
         {isLowBalance && (
-          <div className="text-sm text-amber-600 font-medium mb-2">
+          <div className="text-sm text-amber-600 dark:text-amber-400 font-medium mb-2">
             Low balance - consider adding funds
           </div>
         )}
-        <div className="text-sm text-gray-500 space-y-1">
+        <div className="text-sm text-earth-600 dark:text-earth-300 space-y-1">
           <div>Total deposited: ${account.total_deposited.toFixed(2)}</div>
           <div>Total spent: ${account.total_spent.toFixed(2)}</div>
         </div>
