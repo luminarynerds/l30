@@ -114,7 +114,7 @@ export function WayfindingModal({ isOpen, onClose, item, reduceMotion }: Wayfind
           <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">{branchName} Floor Map</p>
           <div className="grid grid-cols-4 grid-rows-4 gap-1.5 aspect-square max-w-[320px]">
             {MAP_AREAS.filter((a, i, arr) => arr.findIndex((b) => `${b.row}-${b.col}` === `${a.row}-${a.col}`) === i).map((area) => {
-              const isTarget = area.code === section.code
+              const isTarget = MAP_AREAS.some((b) => b.row === area.row && b.col === area.col && b.code === section.code)
               return (
                 <div
                   key={`${area.row}-${area.col}`}
