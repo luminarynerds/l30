@@ -1003,7 +1003,7 @@ async def update_incident_status(
     db: AsyncSession = Depends(get_db),
 ):
     """Update the status of a compliance incident."""
-    incident = await UnifiedComplianceService.update_incident_status(
+    await UnifiedComplianceService.update_incident_status(
         db=db,
         incident_id=incident_id,
         new_status=IncidentStatus(data.status),

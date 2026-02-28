@@ -665,7 +665,7 @@ async def add_peer_comparison_data(
 ):
     """Add annual statistics data for a peer library."""
     # Verify library exists
-    library = await get_or_404(db, PeerComparisonLibrary, peer_id, "Peer library not found")
+    await get_or_404(db, PeerComparisonLibrary, peer_id, "Peer library not found")
 
     # Check for existing data for this year
     existing_result = await db.execute(

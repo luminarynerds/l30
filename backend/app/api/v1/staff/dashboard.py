@@ -669,7 +669,6 @@ async def get_active_patrons(
     """Get active patrons currently using the library."""
     now = datetime.now(timezone.utc)
     today = now.date()
-    current_hour = now.hour
     hour_ago = now - timedelta(hours=1)
 
     result = await db.execute(

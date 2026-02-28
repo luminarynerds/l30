@@ -154,7 +154,7 @@ async def send_event_thank_you(
 
     try:
         service = PatronEngagementService(db)
-        notification = await service.send_event_thank_you(
+        await service.send_event_thank_you(
             user_id=user_id,
             event_id=event_id,
             event_title=event_title,
