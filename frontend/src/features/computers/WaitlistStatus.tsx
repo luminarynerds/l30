@@ -20,9 +20,9 @@ export function WaitlistStatus() {
       </CardHeader>
       <CardContent>
         <div className="text-center">
-          <div className="text-4xl font-bold text-blue-600 mb-2">#{position.queue_position}</div>
-          <div className="text-gray-500">Your position in the queue</div>
-          <div className="text-sm text-gray-400 mt-1">Computer #{position.computer_id}</div>
+          <div className="text-4xl font-bold text-blue-600 dark:text-blue-400 mb-2">#{position.queue_position}</div>
+          <div className="text-earth-600 dark:text-earth-300">Your position in the queue</div>
+          <div className="text-sm text-earth-500 dark:text-earth-400 mt-1">Computer #{position.computer_id}</div>
         </div>
       </CardContent>
     </Card>

@@ -56,12 +56,12 @@ export function PrintUpload() {
           onDragLeave={() => setDragOver(false)}
           onDrop={handleDrop}
           className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
-            dragOver ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-gray-400'
+            dragOver ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-earth-300 dark:border-earth-600 hover:border-earth-400 dark:hover:border-earth-500'
           }`}
         >
-          <div className="text-gray-500">
+          <div className="text-earth-600 dark:text-earth-300">
             {fileName ? (
-              <span className="text-blue-600 font-medium">{fileName}</span>
+              <span className="text-blue-600 dark:text-blue-400 font-medium">{fileName}</span>
             ) : (
               <>
                 <p className="text-lg mb-1">Drag & drop your file here</p>
@@ -72,8 +72,8 @@ export function PrintUpload() {
           </div>
         </div>
 
-        {error && <div className="text-red-600 text-sm mt-2">{error}</div>}
-        {success && <div className="text-green-600 text-sm mt-2">Print job submitted successfully!</div>}
+        {error && <div className="text-red-600 dark:text-red-400 text-sm mt-2">{error}</div>}
+        {success && <div className="text-green-600 dark:text-green-400 text-sm mt-2">Print job submitted successfully!</div>}
 
         {fileName && (
           <button

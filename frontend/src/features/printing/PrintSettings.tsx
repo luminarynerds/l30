@@ -22,33 +22,33 @@ export function PrintSettings({ settings, onChange, costEstimate }: PrintSetting
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium mb-1">Copies</label>
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Copies</label>
             <input
               type="number"
               min="1"
               max="100"
               value={settings.copies}
               onChange={(e) => onChange({ ...settings, copies: parseInt(e.target.value) || 1 })}
-              className="w-full p-2 border rounded"
+              className="w-full p-2 border border-earth-200 dark:border-earth-700 rounded bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Color</label>
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Color</label>
             <select
               value={settings.color_mode}
               onChange={(e) => onChange({ ...settings, color_mode: e.target.value })}
-              className="w-full p-2 border rounded"
+              className="w-full p-2 border border-earth-200 dark:border-earth-700 rounded bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
             >
               <option value="blackwhite">Black & White</option>
               <option value="color">Color</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Paper Size</label>
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Paper Size</label>
             <select
               value={settings.paper_size}
               onChange={(e) => onChange({ ...settings, paper_size: e.target.value })}
-              className="w-full p-2 border rounded"
+              className="w-full p-2 border border-earth-200 dark:border-earth-700 rounded bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
             >
               <option value="letter">Letter</option>
               <option value="legal">Legal</option>
@@ -62,26 +62,26 @@ export function PrintSettings({ settings, onChange, costEstimate }: PrintSetting
               checked={settings.double_sided}
               onChange={(e) => onChange({ ...settings, double_sided: e.target.checked })}
             />
-            <label htmlFor="double-sided" className="text-sm font-medium">Double-sided</label>
+            <label htmlFor="double-sided" className="text-sm font-medium text-earth-700 dark:text-earth-200">Double-sided</label>
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1">Page Range (optional)</label>
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Page Range (optional)</label>
           <input
             type="text"
             placeholder="e.g. 1-5, 8, 10-12"
             value={settings.page_range}
             onChange={(e) => onChange({ ...settings, page_range: e.target.value })}
-            className="w-full p-2 border rounded"
+            className="w-full p-2 border border-earth-200 dark:border-earth-700 rounded bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
           />
         </div>
 
         {costEstimate && (
-          <div className="bg-gray-50 p-3 rounded-lg">
-            <div className="text-sm text-gray-600">Estimated Cost</div>
-            <div className="text-2xl font-bold">${costEstimate.total.toFixed(2)}</div>
-            <div className="text-xs text-gray-500">
+          <div className="bg-earth-50 dark:bg-earth-800 p-3 rounded-lg">
+            <div className="text-sm text-earth-600 dark:text-earth-300">Estimated Cost</div>
+            <div className="text-2xl font-bold text-earth-900 dark:text-earth-50">${costEstimate.total.toFixed(2)}</div>
+            <div className="text-xs text-earth-500 dark:text-earth-400">
               ${costEstimate.cost_per_page.toFixed(2)} per page
             </div>
           </div>
