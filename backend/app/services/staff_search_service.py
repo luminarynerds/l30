@@ -443,7 +443,7 @@ class StaffSearchService:
             if ratio > 0.6:  # Only count if >60% similar
                 best_score = max(best_score, ratio * 0.7)  # Cap fuzzy matches at 0.7
 
-        return min(best_score + 0.5, 1.0)  # Boost scores, cap at 1.0
+        return best_score
 
     def _get_suggestions(
         self, query: str, results: list[StaffSearchResult]
