@@ -2,10 +2,8 @@ import { useState, useRef, useCallback, useEffect } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft, AlertCircle, Keyboard, BookMarked, Loader2 } from 'lucide-react'
-import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
-import toast from 'react-hot-toast'
 
 import { useItemDetail } from './hooks/useItemDetail'
 import { useItemActions } from './hooks/useItemActions'
@@ -20,8 +18,6 @@ import { ItemReviews } from './components/ItemReviews'
 import { RelatedItems } from './components/RelatedItems'
 import { PlaceHoldModal } from './components/PlaceHoldModal'
 import { WayfindingModal } from './components/WayfindingModal'
-import VariantCoverGallery from './components/VariantCoverGallery'
-import StreamingAvailability from '@/components/StreamingAvailability'
 
 // Text-to-Speech utilities
 function speakText(text: string, onEnd?: () => void): void {
@@ -314,46 +310,6 @@ export default function CatalogItemPage(): React.ReactElement {
           />
         </div>
       </div>
-
-      {/* Streaming availability section */}
-      <StreamingAvailability
-        catalogItemId={item.id}
-        catalogItemTitle={item.title}
-      />
-
-      {/* Variant Cover Gallery - for graphic novels/comics */}
-      {(item.item_type === 'book' || item.subjects?.toLowerCase().includes('comic')) && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8">
-          <VariantCoverGallery
-            variants={[
-              {
-                id: '1',
-                type: 'standard',
-                artist: 'Jim Lee',
-                imageUrl: undefined,
-              },
-              {
-                id: '2',
-                type: 'variant',
-                artist: 'Greg Capullo',
-                printRun: 'Limited to 5,000 copies',
-              },
-              {
-                id: '3',
-                type: 'virgin_art',
-                artist: 'Arturo Lozzi',
-                retailerExclusive: 'Comic Book Store',
-              },
-              {
-                id: '4',
-                type: 'photo',
-                retailerExclusive: 'Amazon Exclusive',
-              },
-            ]}
-            seriesTitle={item.title}
-          />
-        </div>
-      )}
 
       {/* Similar available now */}
       <RelatedItems items={similarAvailableNow} />
