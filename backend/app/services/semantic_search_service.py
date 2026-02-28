@@ -45,18 +45,26 @@ class SemanticSearchService:
     def __init__(self, db: AsyncSession):
         self.db = db
         self.settings = get_settings()
-        self.embedding_model = "text-embedding-3-small"
-        self.embedding_dimension = EMBEDDING_DIM
+        self.embedding_api_url = self.settings.embedding_api_url
+        self.embedding_model = self.settings.embedding_model
+        self.embedding_dimension = self.settings.embedding_dimension
         self.cache_ttl_hours = 24
 
     # =========================================================================
     # Embedding Generation
     # =========================================================================
 
-    async def generate_embedding(self, text: str) -> Optional[list[float]]:
-        """Generate embedding for text using OpenAI-compatible API.
+    def _build_headers(self) -> dict[str, str]:
+        """Build request headers, including auth only when an API key is set."""
+        headers = {"Content-Type": "application/json"}
+        if self.settings.openai_api_key:
+            headers["Authorization"] = f"Bearer {self.settings.openai_api_key}"
+        return headers
 
-        Uses text-embedding-3-small (1536 dimensions) for cost efficiency.
+    async def generate_embedding(self, text: str) -> Optional[list[float]]:
+        """Generate embedding for text using an OpenAI-compatible API.
+
+        Works with OpenAI, Ollama, or any compatible endpoint.
         Truncates input to ~8000 tokens worth of text.
         """
         try:
@@ -66,15 +74,11 @@ class SemanticSearchService:
 
             async with httpx.AsyncClient(timeout=30.0) as client:
                 response = await client.post(
-                    "https://api.openai.com/v1/embeddings",
-                    headers={
-                        "Authorization": f"Bearer {self.settings.openai_api_key}",
-                        "Content-Type": "application/json",
-                    },
+                    self.embedding_api_url,
+                    headers=self._build_headers(),
                     json={
                         "model": self.embedding_model,
                         "input": text,
-                        "dimensions": self.embedding_dimension,
                     },
                 )
                 response.raise_for_status()
@@ -92,20 +96,17 @@ class SemanticSearchService:
 
         The embedding API supports batch input, reducing round trips.
         Max ~2048 inputs per batch for text-embedding-3-small.
+        Ollama also supports batch input via the OpenAI-compatible endpoint.
         """
         try:
             cleaned = [t[:32000].strip() for t in texts]
             async with httpx.AsyncClient(timeout=60.0) as client:
                 response = await client.post(
-                    "https://api.openai.com/v1/embeddings",
-                    headers={
-                        "Authorization": f"Bearer {self.settings.openai_api_key}",
-                        "Content-Type": "application/json",
-                    },
+                    self.embedding_api_url,
+                    headers=self._build_headers(),
                     json={
                         "model": self.embedding_model,
                         "input": cleaned,
-                        "dimensions": self.embedding_dimension,
                     },
                 )
                 response.raise_for_status()
