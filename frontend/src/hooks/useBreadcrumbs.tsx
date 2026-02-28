@@ -73,6 +73,52 @@ export function useBreadcrumbs(): Breadcrumb[] {
         case 'accessibility':
           label = 'Accessibility Settings'
           break
+        case 'faq':
+          label = 'FAQ'
+          break
+        case 'ask-librarian':
+          label = 'Ask a Librarian'
+          break
+        case 'public-reading-lists':
+          label = 'Public Reading Lists'
+          break
+        case 'banned-books':
+          label = 'Banned Books'
+          break
+        case 'about-us':
+          label = 'About Us'
+          break
+        case 'our-story':
+          label = 'Our Story'
+          break
+        case 'donate':
+          label = 'Donate'
+          break
+        case 'privacy':
+          label = 'Privacy Policy'
+          break
+        case 'terms':
+          label = 'Terms of Service'
+          break
+        case 'tech-support':
+          label = 'Tech Support'
+          break
+        case 'seed-library':
+          label = 'Seed Library'
+          break
+        case 'book-clubs':
+          label = 'Book Clubs'
+          break
+        case 'learning-paths':
+          label = 'Learning Paths'
+          break
+        case 'interlibrary-loan':
+          label = 'Interlibrary Loan'
+          break
+        case 'card-application':
+        case 'apply-for-card':
+          label = 'Library Card Application'
+          break
         case 'course':
           // If this is a course ID, we'll show "Course Details"
           if (params.id && !isNaN(Number(params.id))) {
