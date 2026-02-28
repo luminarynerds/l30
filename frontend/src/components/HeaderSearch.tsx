@@ -184,12 +184,17 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
     setIsStaffSearching(true)
 
     try {
-      const [patrons, items, orders, events] = await Promise.all([
+      const [patronsResult, itemsResult, ordersResult, eventsResult] = await Promise.allSettled([
         searchPatrons(token, searchQuery, 1),
         searchCatalog({ query: searchQuery, page: 1, per_page: 25 }),
         getPurchaseOrders({ page: 1, per_page: 100 }),
         getEvents({ search: searchQuery, page: 1, per_page: 50, upcoming: false }),
       ])
+
+      const patrons = patronsResult.status === 'fulfilled' ? patronsResult.value : { patrons: [], total: 0, page: 1, per_page: 20 }
+      const items = itemsResult.status === 'fulfilled' ? itemsResult.value : { items: [], total: 0, page: 1, per_page: 25, pages: 0 }
+      const orders = ordersResult.status === 'fulfilled' ? ordersResult.value : { items: [], total: 0, page: 1, per_page: 100 }
+      const events = eventsResult.status === 'fulfilled' ? eventsResult.value : { data: [], pagination: { page: 1, per_page: 50, total: 0, total_pages: 0, has_next: false, has_previous: false } }
 
       const patronResults: StaffSearchResult[] = patrons.patrons.map((patron) => ({
         id: `patron-${patron.id}`,
