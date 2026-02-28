@@ -14,7 +14,9 @@ from ...models.computer import (
     GuestPass, SessionExtensionRequest, ComputerUsageStats,
     ComputerType, ComputerStatus, ReservationStatus, WaitlistStatus, ExtensionStatus
 )
-from ...models.user import User
+from ...models.user import User, UserRole
+
+_STAFF_ROLES = (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN)
 from ...services import computer_service
 from ...services import session_manager, waitlist_service
 from ...schemas.computer import (
@@ -80,6 +82,25 @@ async def list_computers(
     )
 
 
+@router.get("/available")
+async def get_available_computers(
+    start_time: datetime = Query(...),
+    duration_minutes: int = Query(..., gt=0),
+    computer_type: Optional[str] = Query(None),
+    branch_id: Optional[int] = Query(None),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Get list of available computers for a given time slot."""
+    computers = await computer_service.get_available_computers(
+        db, start_time, duration_minutes, computer_type, branch_id
+    )
+
+    return {
+        "available_count": len(computers),
+        "computers": [ComputerResponse.model_validate(c) for c in computers],
+    }
+
+
 @router.get("/{computer_id}", response_model=ComputerResponse)
 async def get_computer(
     computer_id: int,
@@ -109,25 +130,6 @@ async def check_computer_availability(
     )
 
     return {"computer_id": computer_id, "is_available": is_available}
-
-
-@router.get("/available")
-async def get_available_computers(
-    start_time: datetime = Query(...),
-    duration_minutes: int = Query(..., gt=0),
-    computer_type: Optional[str] = Query(None),
-    branch_id: Optional[int] = Query(None),
-    db: AsyncSession = Depends(get_db),
-) -> dict:
-    """Get list of available computers for a given time slot."""
-    computers = await computer_service.get_available_computers(
-        db, start_time, duration_minutes, computer_type, branch_id
-    )
-
-    return {
-        "available_count": len(computers),
-        "computers": [ComputerResponse.model_validate(c) for c in computers],
-    }
 
 
 # Reservation Endpoints
@@ -183,7 +185,7 @@ async def get_reservation(
         raise HTTPException(status_code=404, detail="Reservation not found")
 
     # Check access
-    if reservation.patron_id != current_user.id and not current_user.is_staff:
+    if reservation.patron_id != current_user.id and not current_user.role in _STAFF_ROLES:
         raise HTTPException(status_code=403, detail="Access denied")
 
     return ReservationResponse.model_validate(reservation)
@@ -227,7 +229,7 @@ async def cancel_reservation(
         raise HTTPException(status_code=404, detail="Reservation not found")
 
     # Check access
-    if reservation.patron_id != current_user.id and not current_user.is_staff:
+    if reservation.patron_id != current_user.id and not current_user.role in _STAFF_ROLES:
         raise HTTPException(status_code=403, detail="Access denied")
 
     reservation.status = ReservationStatus.cancelled
@@ -267,7 +269,7 @@ async def end_session(
         raise HTTPException(status_code=404, detail="Session not found")
 
     # Check access (patron or staff)
-    if session.patron_id != current_user.id and not current_user.is_staff:
+    if session.patron_id != current_user.id and not current_user.role in _STAFF_ROLES:
         raise HTTPException(status_code=403, detail="Access denied")
 
     ended_session = await computer_service.end_session(
@@ -319,7 +321,7 @@ async def approve_extension(
     current_user: User = Depends(get_current_user),
 ) -> ExtensionRequestResponse:
     """Approve a session extension request (staff only)."""
-    if not current_user.is_staff:
+    if not current_user.role in _STAFF_ROLES:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     extension_request = await db.get(SessionExtensionRequest, extension_id)
@@ -343,7 +345,7 @@ async def create_guest_pass(
     current_user: User = Depends(get_current_user),
 ) -> GuestPassResponse:
     """Create a guest pass for non-cardholders (staff only)."""
-    if not current_user.is_staff:
+    if not current_user.role in _STAFF_ROLES:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     guest_pass = await computer_service.create_guest_pass(
@@ -432,7 +434,7 @@ async def get_computer_stats(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Get usage statistics for a computer (staff only)."""
-    if not current_user.is_staff:
+    if not current_user.role in _STAFF_ROLES:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     from sqlalchemy import select
@@ -471,7 +473,7 @@ async def get_system_stats(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Get system-wide computer usage statistics (staff only)."""
-    if not current_user.is_staff:
+    if not current_user.role in _STAFF_ROLES:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     from sqlalchemy import select, func
@@ -683,7 +685,7 @@ async def delete_reservation(
     if not reservation:
         raise HTTPException(status_code=404, detail="Reservation not found")
 
-    if reservation.patron_id != current_user.id and not current_user.is_staff:
+    if reservation.patron_id != current_user.id and not current_user.role in _STAFF_ROLES:
         raise HTTPException(status_code=403, detail="Access denied")
 
     if reservation.status in (ReservationStatus.completed, ReservationStatus.cancelled):
@@ -717,7 +719,7 @@ async def check_in_reservation(
     if not reservation:
         raise HTTPException(status_code=404, detail="Reservation not found")
 
-    if reservation.patron_id != current_user.id and not current_user.is_staff:
+    if reservation.patron_id != current_user.id and not current_user.role in _STAFF_ROLES:
         raise HTTPException(status_code=403, detail="Access denied")
 
     if reservation.status != ReservationStatus.confirmed:

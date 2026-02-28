@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.patron_account import (
     PatronAccount, PatronTransaction,
-    TransactionType, TransactionStatus, PaymentMethod
+    TransactionType, TransactionStatus, AccountAccountPaymentMethod
 )
 from app.models.user import User
 
@@ -43,7 +43,7 @@ async def add_funds(
     db: AsyncSession,
     patron_id: int,
     amount: Decimal,
-    payment_method: PaymentMethod,
+    payment_method: AccountPaymentMethod,
     processed_by_id: Optional[int] = None,
     notes: Optional[str] = None,
 ) -> PatronTransaction:
@@ -86,7 +86,17 @@ async def charge(
     reference_type: Optional[str] = None,
     reference_id: Optional[int] = None,
 ) -> PatronTransaction:
-    account = await get_or_create_account(db, patron_id)
+    # Lock the account row to prevent concurrent balance modifications
+    result = await db.execute(
+        select(PatronAccount)
+        .where(PatronAccount.patron_id == patron_id)
+        .with_for_update()
+    )
+    account = result.scalar_one_or_none()
+    if not account:
+        account = PatronAccount(patron_id=patron_id)
+        db.add(account)
+        await db.flush()
 
     if not account.is_active:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Account is inactive")
@@ -109,7 +119,7 @@ async def charge(
         amount=amount,
         balance_before=balance_before,
         balance_after=account.balance,
-        payment_method=PaymentMethod.SYSTEM,
+        payment_method=AccountPaymentMethod.SYSTEM,
         description=description,
         reference_type=reference_type,
         reference_id=reference_id,
@@ -143,7 +153,7 @@ async def refund(
         amount=amount,
         balance_before=balance_before,
         balance_after=account.balance,
-        payment_method=PaymentMethod.SYSTEM,
+        payment_method=AccountPaymentMethod.SYSTEM,
         description=f"Refund: {reason}",
         processed_by_id=processed_by_id,
         receipt_number=_generate_receipt(),

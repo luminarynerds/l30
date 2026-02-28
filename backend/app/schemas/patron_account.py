@@ -6,7 +6,7 @@ from typing import Optional, List
 
 from pydantic import BaseModel, Field
 
-from app.models.patron_account import TransactionType, TransactionStatus, PaymentMethod
+from app.models.patron_account import TransactionType, TransactionStatus, AccountPaymentMethod
 
 
 class AccountBalanceResponse(BaseModel):
@@ -28,13 +28,13 @@ class AccountBalanceResponse(BaseModel):
 
 class DepositRequest(BaseModel):
     amount: Decimal = Field(..., gt=0, le=500, description="Amount to deposit")
-    payment_method: PaymentMethod
+    payment_method: AccountPaymentMethod
     notes: Optional[str] = Field(None, max_length=500)
 
 
 class StaffDepositRequest(BaseModel):
     amount: Decimal = Field(..., gt=0, le=1000)
-    payment_method: PaymentMethod
+    payment_method: AccountPaymentMethod
     notes: Optional[str] = Field(None, max_length=500)
 
 
@@ -52,7 +52,7 @@ class TransactionResponse(BaseModel):
     amount: Decimal
     balance_before: Decimal
     balance_after: Decimal
-    payment_method: Optional[PaymentMethod] = None
+    payment_method: Optional[AccountPaymentMethod] = None
     description: str
     reference_type: Optional[str] = None
     reference_id: Optional[int] = None
