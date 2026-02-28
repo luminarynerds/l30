@@ -175,7 +175,7 @@ async def list_requirements(
     db: AsyncSession = Depends(get_db),
 ):
     """List compliance requirements with filtering."""
-    query = select(ComplianceRequirement).where(
+    query = select(UnifiedComplianceRequirement).where(
         and_(
             UnifiedComplianceRequirement.organization_id == current_user.organization_id,
             UnifiedComplianceRequirement.is_active == is_active,
@@ -296,7 +296,7 @@ async def update_requirement(
 ):
     """Update a compliance requirement."""
     result = await db.execute(
-        select(ComplianceRequirement).where(
+        select(UnifiedComplianceRequirement).where(
             and_(
                 UnifiedComplianceRequirement.id == requirement_id,
                 UnifiedComplianceRequirement.organization_id == current_user.organization_id,
@@ -345,7 +345,7 @@ async def verify_requirement(
 ):
     """Record verification of a compliance requirement."""
     result = await db.execute(
-        select(ComplianceRequirement).where(
+        select(UnifiedComplianceRequirement).where(
             and_(
                 UnifiedComplianceRequirement.id == requirement_id,
                 UnifiedComplianceRequirement.organization_id == current_user.organization_id,

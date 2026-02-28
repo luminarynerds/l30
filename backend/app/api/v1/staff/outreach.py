@@ -27,7 +27,7 @@ from ....models.outreach import (
     OutreachStatistics, PartnerStatus, VisitStatus, BulkCheckoutStatus,
     DepositStatus, InstitutionalCardStatus
 )
-from ....models.user import User
+from ....models.user import User, UserRole
 from ....schemas.outreach import (
     OutreachPartnerResponse, OutreachVisitResponse, BulkCheckoutResponse,
     OutreachDepositResponse, InstitutionalCardResponse,
