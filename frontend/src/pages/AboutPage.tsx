@@ -3,18 +3,17 @@ import {
   MapPin,
   Phone,
   Mail,
-  Library,
   BookOpen,
   Sparkles,
-  BookMarked,
   Lightbulb,
   Target,
   Trophy,
   ArrowRight,
-  CheckCircle2,
   ChevronRight,
   Lock,
   Users,
+  Scale,
+  AlertTriangle,
 } from 'lucide-react';
 import StandardPageLayout from '@/components/StandardPageLayout'
 
@@ -50,43 +49,28 @@ interface Stat {
 const timelineEvents: TimelineEvent[] = [
   {
     year: '1952',
-    title: 'A Small Beginning',
-    description: 'Little Schitt Creek Library opens in a cozy storefront on Main Street with just 500 books and a dream.',
-  },
-  {
-    year: '1968',
-    title: 'Growing Pains',
-    description: 'Book drives, bake sales, and generous donors help us expand to over 10,000 items. The children\'s section gets its own corner!',
+    title: 'Founded',
+    description: 'Opens in a donated storefront on Main Street with 500 books and volunteer staff.',
   },
   {
     year: '1985',
-    title: 'A New Home',
-    description: 'We move into our current beautiful building on Oak Street, with room to breathe and space to grow.',
+    title: 'New Home',
+    description: 'Moves into our current building on Oak Street, with room to grow.',
   },
   {
     year: '1997',
-    title: 'Going Digital',
-    description: 'Our first public computers arrive! Patrons line up to send their first emails and explore this "world wide web" thing.',
-  },
-  {
-    year: '2007',
-    title: 'Elmdale Branch Opens',
-    description: 'We expand our reach with a second location to serve our growing community.',
+    title: 'First Computers',
+    description: 'Public internet access arrives. Patrons line up to explore this "world wide web" thing.',
   },
   {
     year: '2020',
     title: 'Pandemic Pivot',
-    description: 'Curbside pickup, virtual story times, and WiFi hotspot lending keep us connected when we can\'t be together.',
-  },
-  {
-    year: '2024',
-    title: 'AI Initiative Launch',
-    description: 'We launch our community-designed AI library system—privacy-first, transparency-focused, and built entirely on library property.',
+    description: 'Curbside pickup, virtual story times, and WiFi hotspot lending keep us connected.',
   },
   {
     year: '2025',
-    title: 'Makerspace Launch',
-    description: 'Our state-of-the-art Makerspace opens with 3D printers, laser cutters, and creative tools for all ages.',
+    title: 'AI Soft Launch',
+    description: 'Community-designed AI system goes live in November—privacy-first, built on a server in our back closet.',
   },
 ];
 
@@ -196,166 +180,41 @@ const libraryStats: Stat[] = [
   { value: '4', label: 'Feline Staff' },
 ];
 
-const values = [
-  'Free access to information for everyone-no barriers, no exceptions',
-  'Programs for every age, interest, and ability level',
-  'A judgment-free zone where curiosity is celebrated and all questions are welcome',
-  'Both timeless wisdom and emerging knowledge-think books AND AI literacy',
-  'A cozy, welcoming atmosphere where everyone feels at home',
-  'Free WiFi, comfortable seating, and yes-you can drink your coffee here',
-];
-
-const challenges = [
-  {
-    icon: Target,
-    title: 'Book the Bookmobile',
-    description: 'Our mobile library (a bus that brings books to neighborhoods without a nearby library) is 25 years old and needs major repairs. We are fundraising $80,000 for a replacement vehicle so we can continue serving 200+ rural patrons.',
-  },
-  {
-    icon: Lightbulb,
-    title: 'Expand the Makerspace',
-    description: 'The Makerspace (our creative workshop with 3D printers, laser cutters, and other tools) has been so popular that we need more equipment. Current wait time to use the 3D printer: 3 weeks.',
-  },
-  {
-    icon: Trophy,
-    title: 'What We\'ve Overcome',
-    description: 'This year alone, we\'ve weathered a roof leak (RIP, mystery section ceiling tile), a surprise visit from a family of raccoons, and the Great Printer Paper Shortage of March.',
-  },
-];
-
 export default function AboutPage(): React.ReactElement {
   return (
     <StandardPageLayout
       title="About the Library"
-      subtitle="From dusty card catalogs to cutting-edge Makerspaces, we've been here for it all."
+      subtitle="A small-town library figuring it out—honestly."
       icon={BookOpen}
     >
 
-      {/* How It All Started */}
-      <section className="py-12 bg-white dark:bg-earth-800">
-        <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-xl p-8 border border-lsc-border dark:border-earth-500">
-            <div className="flex items-start gap-4">
-              <div className="flex-shrink-0 w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
-                <Sparkles className="w-6 h-6 text-sage-600 dark:text-sage-400" />
-              </div>
-              <div>
-                <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-                  How It All Started
-                </h2>
-                <div className="prose prose-earth dark:prose-invert max-w-none">
-                  <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                    In 1952, a group of determined book lovers in Little Schitt Creek decided that their small town deserved big ideas. They pooled their personal collections, convinced the owner of an empty storefront to let them use it rent-free, and opened their doors with exactly 500 books, a card catalog, and boundless optimism.
-                  </p>
-                  <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                    Those early volunteers could never have imagined what their little lending library would become: a hub of learning, connection, and community spanning multiple locations and serving thousands of patrons each year.
-                  </p>
-                  <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
-                    We've come a long way from that first storefront-but we've never forgotten our roots. We're still a place where everyone belongs, where questions are always welcome, and where the love of reading brings us all together.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* What We're About */}
-      <section className="py-12 bg-lsc-cream dark:bg-lsc-dark">
-        <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500">
-            <div className="flex items-start gap-4">
-              <div className="flex-shrink-0 w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
-                <Heart className="w-6 h-6 text-sage-600 dark:text-sage-400" />
-              </div>
-              <div className="flex-1">
-                <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
-                  What We're About
-                </h2>
-                <p className="text-earth-600 dark:text-earth-300 mb-6">
-                  We believe libraries are more than just books (though we really love books). Our guiding principles:
-                </p>
-                <ul className="space-y-4">
-                  {values.map((value, index) => (
-                    <li key={index} className="flex items-start gap-3">
-                      <div className="flex-shrink-0 w-6 h-6 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center mt-0.5">
-                        <CheckCircle2 className="w-4 h-4 text-sage-600 dark:text-sage-400" />
-                      </div>
-                      <span className="text-earth-700 dark:text-earth-300">{value}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Our Locations */}
+      {/* Our Story */}
       <section className="py-12 bg-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-5xl">
-          <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-3">
-            Our Locations
-          </h2>
-          <p className="text-earth-600 dark:text-earth-300 text-center mb-10 max-w-2xl mx-auto">
-            Three branches (plus one bus!) serve our growing community. Come visit us!
-          </p>
-
-          <div className="space-y-4">
-            {locations.map((location) => (
-              <div
-                key={location.name}
-                className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-500 hover:shadow-md transition-shadow group cursor-pointer"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="flex-shrink-0 w-10 h-10 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
-                      <MapPin className="w-5 h-5 text-sage-600 dark:text-sage-400" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-lsc-dark dark:text-lsc-cream">{location.name}</h3>
-                      <p className="text-sm text-earth-600 dark:text-earth-300">
-                        {location.address}, {location.city}
-                      </p>
-                      <p className="text-sm text-earth-600 dark:text-earth-300">
-                        {location.hours}
-                      </p>
-                    </div>
-                  </div>
-                  <ChevronRight className="w-5 h-5 text-earth-500 dark:text-earth-300 group-hover:text-lsc-orange transition-colors" />
+          <div className="grid md:grid-cols-2 gap-10 items-start">
+            <div>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="flex-shrink-0 w-10 h-10 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
+                  <Sparkles className="w-5 h-5 text-sage-600 dark:text-sage-400" />
                 </div>
+                <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                  Our Story
+                </h2>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* A Brief (Colorful) History */}
-      <section className="py-16 bg-lsc-cream dark:bg-lsc-dark">
-        <div className="container mx-auto px-4 max-w-5xl">
-          <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-3">
-            A Brief (Colorful) History
-          </h2>
-          <p className="text-earth-600 dark:text-earth-300 text-center mb-12">
-            The highlights, the hijinks, and the LSC milestones. It's all here, friends.
-          </p>
-
-          <div className="grid md:grid-cols-2 gap-8 items-start">
-            {/* Left side - decorative illustration placeholder */}
-            <div className="hidden md:flex items-center justify-center">
-              <div className="w-64 h-64 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
-                <Library className="w-32 h-32 text-sage-300 dark:text-sage-600" />
-              </div>
+              <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
+                In 1952, a group of book lovers pooled their personal collections, convinced a storefront owner to let them use his empty shop rent-free, and opened their doors with 500 books and boundless optimism. Seventy-plus years later, we've grown into a multi-branch system serving thousands of patrons—but we've never lost the scrappy, figure-it-out spirit of that first lending library.
+              </p>
+              <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
+                We're still a place where everyone belongs and questions are welcome. We're also a place that's honest about what we're getting right and what we're still figuring out.
+              </p>
             </div>
-
-            {/* Right side - timeline */}
-            <div className="space-y-6">
+            <div className="space-y-4">
               {timelineEvents.map((event) => (
                 <div key={event.year} className="flex gap-4">
-                  <div className="flex-shrink-0 w-16 text-right">
-                    <span className="font-bold text-lsc-orange dark:text-lsc-orange-light">{event.year}</span>
+                  <div className="flex-shrink-0 w-14 text-right">
+                    <span className="font-bold text-lsc-orange dark:text-lsc-orange-light text-sm">{event.year}</span>
                   </div>
-                  <div className="flex-1 pb-6 border-l-2 border-sage-200 dark:border-sage-700 pl-4 relative">
+                  <div className="flex-1 border-l-2 border-sage-200 dark:border-sage-700 pl-4 relative pb-1">
                     <div className="absolute -left-[5px] top-1.5 w-2 h-2 bg-sage-400 dark:bg-sage-500 rounded-full" />
                     <p className="text-earth-700 dark:text-earth-300 text-sm leading-relaxed">
                       <span className="font-semibold">{event.title}:</span> {event.description}
@@ -368,34 +227,115 @@ export default function AboutPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Building the Library of the Future */}
-      <section className="py-16 bg-gradient-to-br from-sage-50 to-lsc-cream dark:from-earth-700 dark:to-lsc-dark">
+      {/* By the Numbers */}
+      <section className="py-10 bg-sage-100 dark:bg-sage-900">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
+            {libraryStats.map((stat) => (
+              <div key={stat.label} className="text-center">
+                <div className="text-3xl md:text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-1">
+                  {stat.value}
+                </div>
+                <div className="text-sm text-earth-600 dark:text-earth-300">{stat.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* What Digital Lending Actually Costs */}
+      <section className="py-16 bg-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-5xl">
-          <div className="mb-12">
-            <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
-              Building the Library of the Future
+          <div className="flex items-center gap-3 mb-6">
+            <div className="flex-shrink-0 w-10 h-10 bg-amber-100 dark:bg-amber-900/50 rounded-full flex items-center justify-center">
+              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+            </div>
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              What Digital Lending Actually Costs
             </h2>
-            <p className="text-earth-600 dark:text-earth-300 max-w-2xl">
-              How we created an AI-powered library that puts community values first
-            </p>
           </div>
 
-          {/* The Challenge */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500 mb-6">
-            <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-              <Target className="w-5 h-5 text-lsc-orange" />
-              The Problem We Faced (2024)
-            </h3>
-            <div className="grid md:grid-cols-2 gap-6 mb-6">
-              <div>
-                <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                  Our patrons were struggling. Searches in our catalog returned confusing results. Digital resources—databases, ebooks, streaming—lived in seven different places with seven different logins. Our reference librarians spent more time troubleshooting passwords than doing actual research.
-                </p>
-                <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
-                  Seniors felt left behind by technology. Parents couldn't find books reflecting their families' stories without already knowing exactly what to search for. And our staff was drowning—simple questions took 12 minutes to answer.
-                </p>
+          <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6 max-w-3xl">
+            We use OverDrive and Libby because our patrons need digital access. We also think you should know how the economics actually work—because they're not great.
+          </p>
+
+          <div className="bg-lsc-cream dark:bg-lsc-dark/50 rounded-xl p-6 border border-lsc-border dark:border-earth-500 mb-6">
+            <div className="grid md:grid-cols-3 gap-6 text-sm">
+              <div className="flex items-start gap-3">
+                <span className="text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">$40–65</span>
+                <span className="text-earth-600 dark:text-earth-300">per ebook license for us (you'd pay $10–15 for the same book)</span>
               </div>
-              <div className="bg-lsc-cream dark:bg-lsc-dark/50 rounded-lg p-6">
+              <div className="flex items-start gap-3">
+                <span className="text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">26 loans</span>
+                <span className="text-earth-600 dark:text-earth-300">or 2 years—then the license expires and we buy it again</span>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">1 copy</span>
+                <span className="text-earth-600 dark:text-earth-300">per borrower—artificial scarcity for a file that could be copied infinitely</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            <div>
+              <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
+                When you borrow a physical book, we buy it once and lend it until it falls apart. Simple. When you borrow an ebook, we're renting access under terms set by publishers who charge libraries 3–5x the consumer price. Some publishers won't sell to libraries at all, or they embargo new releases for months.
+              </p>
+              <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
+                We participate in this system because the alternative—cutting off digital access for patrons who can't get to a branch, who need adjustable text sizes, or who want a book at 10pm—is worse. But we're not going to pretend the model is fair.
+              </p>
+            </div>
+            <div className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-5 border border-lsc-border dark:border-earth-500">
+              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">What we're doing about it</h4>
+              <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
+                <li className="flex gap-2">
+                  <span className="text-lsc-orange font-bold">→</span>
+                  <span>Maintaining a strong physical collection as our foundation</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="text-lsc-orange font-bold">→</span>
+                  <span>Publishing our digital vs. physical spending annually</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="text-lsc-orange font-bold">→</span>
+                  <span>Supporting fair library lending legislation at the state level</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="text-lsc-orange font-bold">→</span>
+                  <span>Exploring open-source lending alternatives</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Why We Built Our Own AI */}
+      <section className="py-16 bg-lsc-cream dark:bg-lsc-dark">
+        <div className="container mx-auto px-4 max-w-5xl">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="flex-shrink-0 w-10 h-10 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
+              <Sparkles className="w-5 h-5 text-sage-600 dark:text-sage-400" />
+            </div>
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              Why We Built Our Own AI
+            </h2>
+          </div>
+          <p className="text-earth-600 dark:text-earth-300 mb-8 ml-[52px]">
+            And what keeps us up at night about it
+          </p>
+
+          {/* The Problem */}
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500 mb-6">
+            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+              <Target className="w-5 h-5 text-lsc-orange" />
+              The Problem
+            </h3>
+            <div className="grid md:grid-cols-2 gap-6">
+              <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
+                Our catalog search was broken. Digital resources lived in seven different places with seven different logins. Staff spent more time troubleshooting passwords than doing actual research. Seniors felt left behind. Parents couldn't find books reflecting their families' stories. Something had to change.
+              </p>
+              <div className="bg-lsc-cream dark:bg-lsc-dark/50 rounded-lg p-5">
                 <div className="space-y-3 text-sm">
                   <div className="flex items-start gap-3">
                     <span className="text-lsc-orange font-bold">67%</span>
@@ -416,44 +356,43 @@ export default function AboutPage(): React.ReactElement {
 
           {/* Our Approach */}
           <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500 mb-6">
-            <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-lsc-orange" />
-              What We Built: AI on Our Terms
+              What We Did
             </h3>
             <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6">
-              We knew big tech's solutions weren't for us. No cloud storage of patron data. No training on your reading history. No mysterious black boxes we couldn't explain. So over 18 months, with a dedicated server in our back closet, we built our own AI system guided by community input and library values.
+              We could have bought a vendor solution. We didn't. Big tech's off-the-shelf tools meant cloud storage of patron data, opaque algorithms, and zero community input. So we spent 18 months building our own system on a server in our back closet, guided by listening sessions with seniors, parents, teens, and staff.
             </p>
-
-            <div className="grid md:grid-cols-3 gap-4 mb-6">
+            <div className="grid md:grid-cols-3 gap-4">
               <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
                 <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                   <Heart className="w-4 h-4 text-lsc-orange" />
                   Community-Shaped
                 </h4>
-                <p className="text-sm text-earth-600 dark:text-earth-300">Listening sessions with seniors, parents, staff, and teens informed every decision—from how our AI assistant talks to what biases we test for.</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Listening sessions informed every decision—from how our AI talks to what biases we test for.</p>
               </div>
               <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
                 <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                   <Lock className="w-4 h-4 text-lsc-orange" />
                   Privacy First
                 </h4>
-                <p className="text-sm text-earth-600 dark:text-earth-300">Sessions are wiped when you close the tab. No logging of searches. No profiles built from reading history. Your data never leaves the library network.</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Sessions are wiped when you close the tab. No search logging. No reading profiles. Your data never leaves our network.</p>
               </div>
               <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
                 <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                   <Lightbulb className="w-4 h-4 text-lsc-orange" />
-                  Completely Transparent
+                  Transparent
                 </h4>
-                <p className="text-sm text-earth-600 dark:text-earth-300">Every feature includes plain-language explanations. We publish our AI Evaluation Scorecard so others can hold us accountable.</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Every feature includes plain-language explanations. We publish our AI Evaluation Scorecard so you can hold us accountable.</p>
               </div>
             </div>
           </div>
 
-          {/* The Results */}
+          {/* Results + Honesty */}
           <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500 mb-6">
-            <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Trophy className="w-5 h-5 text-lsc-orange" />
-              What Happened Next
+              What Happened
             </h3>
             <div className="grid md:grid-cols-3 gap-4 mb-6 text-center">
               <div>
@@ -466,179 +405,181 @@ export default function AboutPage(): React.ReactElement {
               </div>
               <div>
                 <div className="text-3xl font-bold text-lsc-orange mb-1">3 min</div>
-                <p className="text-sm text-earth-600 dark:text-earth-300">Average question resolution (down from 12)</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Avg question resolution (was 12)</p>
               </div>
             </div>
 
-            <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6">
-              But numbers don't tell the whole story. Here's what actually changed for real people:
+            <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
+              <strong>We haven't cut a single position.</strong> Staff went from spending 60% of their time on routine queries (password resets, catalog navigation) to 25%. The time they got back went into 40+ new programs, community outreach, and actual research assistance—genealogy, local history, the work that made them want to be librarians.
             </p>
+
+            <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-5 border border-amber-200 dark:border-amber-800 mb-6">
+              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">What we worry about</h4>
+              <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">
+                Is it perfect? No. We worry about over-reliance on tools our small team has to maintain. We worry that future budget pressures could turn "staff have more time" into "we need fewer staff." We worry about the biases we haven't found yet. We publish our scorecard not because we're proud of every number, but because accountability requires sunlight. We'd rather you see where we fall short than trust us blindly.
+              </p>
+            </div>
 
             <div className="space-y-4">
               <div className="bg-lsc-cream/50 dark:bg-lsc-dark/30 rounded-lg p-5 border-l-4 border-lsc-orange">
                 <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Eleanor Chen, 74</p>
                 <p className="text-earth-700 dark:text-earth-300 text-sm italic">"I used to be afraid of computers. Now I come in three times a week. She helped me find books about my mother's village in Taiwan—books I didn't even know existed. And she never makes me feel slow."</p>
               </div>
-
               <div className="bg-lsc-cream/50 dark:bg-lsc-dark/30 rounded-lg p-5 border-l-4 border-lsc-orange">
                 <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Marcus Williams, Parent</p>
                 <p className="text-earth-700 dark:text-earth-300 text-sm italic">"My son asked for books with Black astronauts. The old system gave us nothing. The new recommendation tool gave us six titles, including one by a local author. We've read them all twice."</p>
               </div>
-
-              <div className="bg-lsc-cream/50 dark:bg-lsc-dark/30 rounded-lg p-5 border-l-4 border-lsc-orange">
-                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Jamie Torres, Reference Librarian</p>
-                <p className="text-earth-700 dark:text-earth-300 text-sm italic">"I was the biggest skeptic on staff. I thought AI would replace us. Instead, it handles the routine questions so I can actually do reference work. Last month I helped someone trace their family back five generations."</p>
-              </div>
             </div>
-          </div>
-
-          {/* Staff Impact */}
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500">
-            <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-              <Users className="w-5 h-5 text-lsc-orange" />
-              AI Didn't Replace Our Staff—It Let Them Be Librarians Again
-            </h3>
-            <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6">
-              Here's something we want to be absolutely clear about: <strong>we haven't cut a single position.</strong> Before AI, staff spent roughly 60% of their time on routine queries—password resets, catalog navigation, basic tech support. Now that number is closer to 25%.
-            </p>
-            <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6">
-              The time they got back? It went into the work that matters:
-            </p>
-            <ul className="space-y-3">
-              <li className="flex gap-3">
-                <span className="text-lsc-orange font-bold">→</span>
-                <span className="text-earth-700 dark:text-earth-300"><strong>Programming:</strong> We added 40+ new programs last year, including coding clubs and tech help for seniors.</span>
-              </li>
-              <li className="flex gap-3">
-                <span className="text-lsc-orange font-bold">→</span>
-                <span className="text-earth-700 dark:text-earth-300"><strong>Outreach:</strong> Staff now visit the senior center, food bank, and high school regularly.</span>
-              </li>
-              <li className="flex gap-3">
-                <span className="text-lsc-orange font-bold">→</span>
-                <span className="text-earth-700 dark:text-earth-300"><strong>Deep Research:</strong> Librarians are doing actual research assistance again—genealogy, local history—instead of just pointing at computers.</span>
-              </li>
-              <li className="flex gap-3">
-                <span className="text-lsc-orange font-bold">→</span>
-                <span className="text-earth-700 dark:text-earth-300"><strong>Collection Development:</strong> More time to read reviews and build a collection that reflects our actual community.</span>
-              </li>
-            </ul>
           </div>
         </div>
       </section>
 
-      {/* Meet the Staff */}
+      {/* When Someone Wants a Book Removed */}
       <section className="py-16 bg-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-5xl">
-          <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-3">
-            Meet the Staff
-          </h2>
-          <p className="text-earth-600 dark:text-earth-300 text-center mb-10 max-w-2xl mx-auto">
-            A ragtag band of book lovers, technology enthusiasts, and community champions. We're here to help.
+          <div className="flex items-center gap-3 mb-6">
+            <div className="flex-shrink-0 w-10 h-10 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
+              <Scale className="w-5 h-5 text-sage-600 dark:text-sage-400" />
+            </div>
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              When Someone Wants a Book Removed
+            </h2>
+          </div>
+
+          <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6 max-w-3xl">
+            It happens. People feel strongly about what's on our shelves, and we respect that enough to have a real process—not a rubber stamp in either direction.
+          </p>
+
+          <div className="grid md:grid-cols-2 gap-6 mb-6">
+            <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Our position</h3>
+              <p className="text-earth-700 dark:text-earth-300 leading-relaxed text-sm">
+                Every person has the right to choose what they read—and the right <em>not</em> to read something. No one has the right to make that choice for someone else. We curate our collection thoughtfully (that's our job), but we don't remove materials because they make some people uncomfortable. Discomfort and harm are different things.
+              </p>
+            </div>
+            <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">The process</h3>
+              <ol className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
+                <li className="flex gap-2">
+                  <span className="text-lsc-orange font-bold flex-shrink-0">1.</span>
+                  <span>Submit a formal Request for Reconsideration (front desk or online)</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="text-lsc-orange font-bold flex-shrink-0">2.</span>
+                  <span>Requester must have read the complete work</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="text-lsc-orange font-bold flex-shrink-0">3.</span>
+                  <span>A review committee (2 staff, 3 community members) reads it in full</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="text-lsc-orange font-bold flex-shrink-0">4.</span>
+                  <span>Committee evaluates against our collection development policy</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="text-lsc-orange font-bold flex-shrink-0">5.</span>
+                  <span>Written decision issued within 60 days</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="text-lsc-orange font-bold flex-shrink-0">6.</span>
+                  <span>The book stays on the shelf during review</span>
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          <div className="bg-sage-50 dark:bg-sage-900/30 rounded-xl p-6 border border-sage-200 dark:border-sage-800 mb-6">
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Transparency report</h3>
+            <div className="grid grid-cols-3 gap-4 text-center mb-4">
+              <div>
+                <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">3</div>
+                <p className="text-xs text-earth-600 dark:text-earth-300">Formal challenges received (2025–2026)</p>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">3</div>
+                <p className="text-xs text-earth-600 dark:text-earth-300">Retained on shelf after review</p>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">0</div>
+                <p className="text-xs text-earth-600 dark:text-earth-300">Books removed due to a challenge in our history</p>
+              </div>
+            </div>
+          </div>
+
+          <p className="text-earth-600 dark:text-earth-300 text-sm leading-relaxed max-w-3xl">
+            We subscribe to the American Library Association's <em>Library Bill of Rights</em> and the <em>Freedom to Read Statement</em>. These aren't just posters on our wall—they're how we operate. If you have concerns about something in our collection, we genuinely want to hear from you. Start the conversation at the front desk or email us at{' '}
+            <a href="mailto:howdy@littleschitt.com" className="text-lsc-orange hover:underline">howdy@littleschitt.com</a>.
+          </p>
+        </div>
+      </section>
+
+      {/* Meet the Staff */}
+      <section className="py-16 bg-lsc-cream dark:bg-lsc-dark">
+        <div className="container mx-auto px-4 max-w-5xl">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="flex-shrink-0 w-10 h-10 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
+              <Users className="w-5 h-5 text-sage-600 dark:text-sage-400" />
+            </div>
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              Meet the Staff
+            </h2>
+          </div>
+          <p className="text-earth-600 dark:text-earth-300 mb-8 ml-[52px]">
+            A ragtag band of book lovers, technology enthusiasts, and community champions.
           </p>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {staffMembers.map((member) => (
               <div
                 key={member.name}
-                className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 text-center border border-lsc-border dark:border-earth-500"
+                className="bg-white dark:bg-earth-700 rounded-xl p-5 text-center border border-lsc-border dark:border-earth-500"
               >
-                <div className={`w-16 h-16 ${member.color} rounded-full flex items-center justify-center mx-auto mb-4`}>
-                  <span className="text-xl font-bold text-white">{member.initials}</span>
+                <div className={`w-14 h-14 ${member.color} rounded-full flex items-center justify-center mx-auto mb-3`}>
+                  <span className="text-lg font-bold text-white">{member.initials}</span>
                 </div>
-                <h3 className="font-bold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-bold text-lsc-dark dark:text-lsc-cream text-sm">
                   {member.name}
                   {member.nickname && (
                     <span className="text-earth-600 dark:text-earth-300 font-normal"> "{member.nickname}"</span>
                   )}
                 </h3>
-                <p className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium mb-2">{member.role}</p>
-                <p className="text-sm text-earth-600 dark:text-earth-300">{member.bio}</p>
+                <p className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium mb-1">{member.role}</p>
+                <p className="text-xs text-earth-600 dark:text-earth-300">{member.bio}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* A Note on the Stacks */}
-      <section className="py-12 bg-lsc-cream dark:bg-lsc-dark">
-        <div className="container mx-auto px-4 max-w-4xl">
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500">
-            <div className="flex items-start gap-4">
-              <div className="flex-shrink-0 w-12 h-12 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
-                <BookMarked className="w-6 h-6 text-sage-600 dark:text-sage-400" />
-              </div>
-              <div>
-                <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-                  A Note on the Stacks
-                </h2>
-                <div className="prose prose-earth dark:prose-invert max-w-none">
-                  <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                    Since 1952, our library has been a home for over 67,000 items: from hardcovers to streaming films, from audiobooks to ukuleles (yes, really!). But what matters more than our collection is how we use it.
-                  </p>
-                  <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                    Our collection philosophy is simple: <strong>something for everyone</strong>. We balance classics with contemporary voices, bestsellers with hidden gems, and popular demand with diverse perspectives. We believe libraries should challenge, comfort, educate, and entertain-sometimes all at once.
-                  </p>
-                  <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
-                    If you can't find what you're looking for, just ask! We love a good book hunt, and if we don't have it, we can probably get it through interlibrary loan. (We've made some weird requests. Try us.)
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* By the Numbers */}
-      <section className="py-10 bg-sage-100 dark:bg-sage-900">
-        <div className="container mx-auto px-4">
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-8">
-            By the Numbers
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
-            {libraryStats.map((stat) => (
-              <div key={stat.label} className="text-center">
-                <div className="text-3xl md:text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-1">
-                  {stat.value}
-                </div>
-                <div className="text-sm text-earth-600 dark:text-earth-300">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Current Challenges */}
-      <section className="py-16 bg-white dark:bg-earth-800">
-        <div className="container mx-auto px-4 max-w-4xl">
+      {/* Our Locations */}
+      <section className="py-12 bg-white dark:bg-earth-800">
+        <div className="container mx-auto px-4 max-w-5xl">
           <div className="flex items-center gap-3 mb-8">
-            <div className="flex-shrink-0 w-10 h-10 bg-lsc-orange rounded-full flex items-center justify-center">
-              <Target className="w-5 h-5 text-white" />
+            <div className="flex-shrink-0 w-10 h-10 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
+              <MapPin className="w-5 h-5 text-sage-600 dark:text-sage-400" />
             </div>
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              Current Challenges
+              Our Locations
             </h2>
           </div>
 
-          <p className="text-earth-600 dark:text-earth-300 mb-8">
-            Every year brings new adventures (and new challenges). Here's what we're working on-and what we've already conquered.
-          </p>
-
-          <div className="space-y-6">
-            {challenges.map((challenge) => (
+          <div className="space-y-3">
+            {locations.map((location) => (
               <div
-                key={challenge.title}
-                className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-500"
+                key={location.name}
+                className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-500 hover:shadow-md transition-shadow group cursor-pointer"
               >
-                <div className="flex items-start gap-4">
-                  <div className="flex-shrink-0 w-10 h-10 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
-                    <challenge.icon className="w-5 h-5 text-sage-600 dark:text-sage-400" />
-                  </div>
+                <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-2">{challenge.title}</h3>
-                    <p className="text-earth-600 dark:text-earth-300 text-sm leading-relaxed">
-                      {challenge.description}
+                    <h3 className="font-bold text-lsc-dark dark:text-lsc-cream">{location.name}</h3>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">
+                      {location.address}, {location.city}
+                    </p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">
+                      {location.hours}
                     </p>
                   </div>
+                  <ChevronRight className="w-5 h-5 text-earth-500 dark:text-earth-300 group-hover:text-lsc-orange transition-colors" />
                 </div>
               </div>
             ))}
@@ -646,14 +587,14 @@ export default function AboutPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Newsletter / Contact CTA */}
-      <section className="py-16 bg-lsc-cream dark:bg-lsc-dark">
+      {/* Contact CTA */}
+      <section className="py-12 bg-lsc-cream dark:bg-lsc-dark">
         <div className="container mx-auto px-4 max-w-2xl text-center">
           <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             Come Say Hi
           </h2>
           <p className="text-earth-600 dark:text-earth-300 mb-8">
-            We'd love to meet you! Stop by any of our locations, give us a call, or send us a message. We're always happy to answer questions, recommend books, or just chat about what you're reading.
+            Stop by, call, or email. We're happy to answer questions, recommend books, or just talk about what you're reading.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
