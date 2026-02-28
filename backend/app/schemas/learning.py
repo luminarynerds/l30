@@ -606,3 +606,71 @@ class ComprehensiveAnalyticsResponse(BaseModel):
 
     # Recent activity feed
     recent_activity: List[RecentActivityItem] = []
+
+
+# ============ COURSE FEEDBACK SCHEMAS ============
+
+
+class CourseFeedbackType(str, Enum):
+    helpful = "helpful"
+    not_helpful = "not_helpful"
+    content_error = "content_error"
+    broken_link = "broken_link"
+    accessibility = "accessibility"
+    other = "other"
+
+
+class CourseFeedbackStatus(str, Enum):
+    pending = "pending"
+    reviewed = "reviewed"
+    resolved = "resolved"
+    dismissed = "dismissed"
+
+
+class CourseFeedbackCreate(BaseModel):
+    course_id: int
+    lesson_id: Optional[int] = None
+    feedback_type: CourseFeedbackType
+    comment: Optional[str] = Field(None, max_length=2000)
+
+
+class CourseFeedbackResponse(BaseModel):
+    id: int
+    user_id: Optional[int] = None
+    course_id: int
+    lesson_id: Optional[int] = None
+    feedback_type: str
+    rating: Optional[float] = None
+    comment: Optional[str] = None
+    status: str
+    admin_notes: Optional[str] = None
+    reviewed_by_id: Optional[int] = None
+    reviewed_at: Optional[datetime] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class CourseFeedbackAdminResponse(CourseFeedbackResponse):
+    """Extended response with user and course details for admin views."""
+    user_name: Optional[str] = None
+    user_email: Optional[str] = None
+    course_title: Optional[str] = None
+    lesson_title: Optional[str] = None
+    reviewer_name: Optional[str] = None
+
+
+class CourseFeedbackAdminUpdate(BaseModel):
+    status: Optional[CourseFeedbackStatus] = None
+    admin_notes: Optional[str] = Field(None, max_length=2000)
+
+
+class CourseFeedbackListResponse(BaseModel):
+    items: List[CourseFeedbackAdminResponse]
+    total: int
+    page: int
+    page_size: int
+    pending_count: int = 0
+    issue_count: int = 0
