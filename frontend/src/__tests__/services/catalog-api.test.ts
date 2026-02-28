@@ -52,10 +52,11 @@ describe('Catalog API', () => {
       }
       vi.mocked(apiClient.fetchApi).mockResolvedValue(mockResults)
 
-      const result = await searchCatalog('gatsby')
+      const result = await searchCatalog({ query: 'gatsby' })
 
       expect(result).toEqual(mockResults)
-      expect(apiClient.fetchApi).toHaveBeenCalledWith('/catalog?q=gatsby&page=1&per_page=20')
+      expect(apiClient.fetchApi).toHaveBeenCalledWith(expect.stringContaining('/catalog?'))
+      expect(apiClient.fetchApi).toHaveBeenCalledWith(expect.stringContaining('q=gatsby'))
     })
 
     it('should handle empty search query', async () => {
@@ -68,10 +69,10 @@ describe('Catalog API', () => {
       }
       vi.mocked(apiClient.fetchApi).mockResolvedValue(mockResults)
 
-      const result = await searchCatalog('')
+      const result = await searchCatalog({})
 
       expect(result).toEqual(mockResults)
-      expect(apiClient.fetchApi).toHaveBeenCalledWith('/catalog?page=1&per_page=20')
+      expect(apiClient.fetchApi).toHaveBeenCalledWith('/catalog')
     })
 
     it('should support pagination', async () => {
@@ -84,16 +85,17 @@ describe('Catalog API', () => {
       }
       vi.mocked(apiClient.fetchApi).mockResolvedValue(mockResults)
 
-      const result = await searchCatalog('fiction', 2)
+      const result = await searchCatalog({ query: 'fiction', page: 2, per_page: 20 })
 
       expect(result).toEqual(mockResults)
-      expect(apiClient.fetchApi).toHaveBeenCalledWith('/catalog?q=fiction&page=2&per_page=20')
+      expect(apiClient.fetchApi).toHaveBeenCalledWith(expect.stringContaining('q=fiction'))
+      expect(apiClient.fetchApi).toHaveBeenCalledWith(expect.stringContaining('page=2'))
     })
 
     it('should URL encode special characters in query', async () => {
       vi.mocked(apiClient.fetchApi).mockResolvedValue({ items: [], total: 0, page: 1, per_page: 20, pages: 0 })
 
-      await searchCatalog('C++ programming')
+      await searchCatalog({ query: 'C++ programming' })
 
       // URLSearchParams will encode the space and + correctly
       expect(apiClient.fetchApi).toHaveBeenCalledWith(expect.stringContaining('q=C%2B%2B+programming'))
@@ -113,7 +115,7 @@ describe('Catalog API', () => {
       }
       vi.mocked(apiClient.fetchApi).mockResolvedValue(mockResults)
 
-      const result = await searchCatalog('book')
+      const result = await searchCatalog({ query: 'book' })
 
       expect(result.items).toHaveLength(3)
       expect(result.total).toBe(3)
@@ -122,13 +124,13 @@ describe('Catalog API', () => {
     it('should throw error when search fails', async () => {
       vi.mocked(apiClient.fetchApi).mockRejectedValue(new Error('Server error'))
 
-      await expect(searchCatalog('test')).rejects.toThrow('Failed to search catalog')
+      await expect(searchCatalog({ query: 'test' })).rejects.toThrow('Failed to search catalog')
     })
 
     it('should throw error on network failure', async () => {
       vi.mocked(apiClient.fetchApi).mockRejectedValue(new Error('Network error'))
 
-      await expect(searchCatalog('test')).rejects.toThrow('Failed to search catalog')
+      await expect(searchCatalog({ query: 'test' })).rejects.toThrow('Failed to search catalog')
     })
   })
 

@@ -1,5 +1,5 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
-import { buildQueryString, extractErrorMessage } from '@/lib/apiHelpers'
+import { buildQueryString, extractErrorMessage } from '@/lib/api-helpers'
 
 // ==================== User Management Types ====================
 
