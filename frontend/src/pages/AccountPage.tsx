@@ -107,10 +107,7 @@ export default function AccountPage(): React.ReactElement {
 
   const { isEssentialsMode } = useEssentialsMode()
 
-  // Render essentials mode account page if enabled
-  if (isEssentialsMode && isAuthenticated) {
-    return <EssentialsAccountPage />
-  }
+  // === ALL hooks must be called before any conditional returns (Rules of Hooks) ===
 
   // Initial data loading
   useEffect(() => {
@@ -152,12 +149,6 @@ export default function AccountPage(): React.ReactElement {
     }
   }, [activeTab, location.pathname, searchParams])
 
-  const handleTabChange = (tabId: string) => {
-    const nextTab = tabId as AccountTab
-    setActiveTab(nextTab)
-    navigate(`/account?tab=${nextTab}`, { replace: true })
-  }
-
   // Load data when tabs are activated
   useEffect(() => {
     if (isAuthenticated && token && activeTab === 'favorites') {
@@ -178,6 +169,24 @@ export default function AccountPage(): React.ReactElement {
       sessions.fetch()
     }
   }, [isAuthenticated, token, activeTab])
+
+  // Redirect unauthenticated users to the full login page
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      navigate('/login', { state: { from: '/account' }, replace: true })
+    }
+  }, [isLoading, isAuthenticated, navigate])
+
+  const handleTabChange = (tabId: string) => {
+    const nextTab = tabId as AccountTab
+    setActiveTab(nextTab)
+    navigate(`/account?tab=${nextTab}`, { replace: true })
+  }
+
+  // Render essentials mode account page if enabled
+  if (isEssentialsMode && isAuthenticated) {
+    return <EssentialsAccountPage />
+  }
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -316,13 +325,6 @@ export default function AccountPage(): React.ReactElement {
       </div>
     )
   }
-
-  // Redirect unauthenticated users to the full login page
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      navigate('/login', { state: { from: '/account' }, replace: true })
-    }
-  }, [isLoading, isAuthenticated, navigate])
 
   if (!isAuthenticated) {
     return (

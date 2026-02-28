@@ -8,22 +8,21 @@ import {
 
 interface UseRoomsOptions {
   token: string | null
-  roomTypeFilter: string
-  includeInactive: boolean
   enabled: boolean
+  filters: {
+    roomTypeFilter: string
+    includeInactive: boolean
+  }
 }
 
-/**
- * Hook for managing staff rooms - fetching, creating, and updating
- */
-export function useRooms({ token, roomTypeFilter, includeInactive, enabled }: UseRoomsOptions) {
+export function useRooms({ token, enabled, filters }: UseRoomsOptions) {
   const queryClient = useQueryClient()
+  const { roomTypeFilter, includeInactive } = filters
 
-  // Fetch rooms
-  const { data: roomsData, isLoading: roomsLoading, refetch: refetchRooms } = useQuery({
+  const { data: roomsData, isLoading, refetch } = useQuery({
     queryKey: ["staff-rooms", roomTypeFilter, includeInactive],
     queryFn: async () => {
-      if (!token) return { items: [], total: 0 }
+      if (!token) return { items: [], total: 0, page: 1, per_page: 50 }
       return await getStaffRooms(token, {
         include_inactive: includeInactive,
         ...(roomTypeFilter ? { room_type: roomTypeFilter } : {}),
@@ -32,7 +31,6 @@ export function useRooms({ token, roomTypeFilter, includeInactive, enabled }: Us
     enabled: !!token && enabled,
   })
 
-  // Create mutation
   const createRoomMutation = useMutation({
     mutationFn: (data: StaffRoomCreate) => createStaffRoom(token!, data),
     onSuccess: () => {
@@ -42,7 +40,6 @@ export function useRooms({ token, roomTypeFilter, includeInactive, enabled }: Us
     onError: (error: Error) => toast.error(error.message),
   })
 
-  // Update mutation
   const updateRoomMutation = useMutation({
     mutationFn: ({ id, data }: { id: number; data: StaffRoomUpdate }) =>
       updateStaffRoom(token!, id, data),
@@ -53,7 +50,6 @@ export function useRooms({ token, roomTypeFilter, includeInactive, enabled }: Us
     onError: (error: Error) => toast.error(error.message),
   })
 
-  // Deactivate mutation
   const deactivateRoomMutation = useMutation({
     mutationFn: (roomId: number) => deactivateStaffRoom(token!, roomId),
     onSuccess: () => {
@@ -63,7 +59,6 @@ export function useRooms({ token, roomTypeFilter, includeInactive, enabled }: Us
     onError: (error: Error) => toast.error(error.message),
   })
 
-  // Activate mutation
   const activateRoomMutation = useMutation({
     mutationFn: (roomId: number) => activateStaffRoom(token!, roomId),
     onSuccess: () => {
@@ -73,13 +68,22 @@ export function useRooms({ token, roomTypeFilter, includeInactive, enabled }: Us
     onError: (error: Error) => toast.error(error.message),
   })
 
+  const handleSaveRoom = (editingRoom: StaffRoom | null, data: StaffRoomCreate | StaffRoomUpdate) => {
+    if (editingRoom) {
+      updateRoomMutation.mutate({ id: editingRoom.id, data })
+    } else {
+      createRoomMutation.mutate(data as StaffRoomCreate)
+    }
+  }
+
   return {
-    roomsData,
-    roomsLoading,
-    refetchRooms,
+    rooms: roomsData?.items,
+    isLoading,
+    refetch,
     createRoomMutation,
     updateRoomMutation,
     deactivateRoomMutation,
     activateRoomMutation,
+    handleSaveRoom,
   }
 }
