@@ -29,7 +29,7 @@ class TransactionStatus(str, enum.Enum):
     REVERSED = "reversed"
 
 
-class PaymentMethod(str, enum.Enum):
+class AccountPaymentMethod(str, enum.Enum):
     CASH = "cash"
     CREDIT_CARD = "credit_card"
     DEBIT_CARD = "debit_card"
@@ -62,7 +62,7 @@ class PatronAccount(Base):
 
     # Relationships
     patron = relationship("User", backref="patron_account")
-    transactions = relationship("PatronTransaction", back_populates="account", lazy="dynamic")
+    transactions = relationship("PatronTransaction", back_populates="account", lazy="selectin")
 
     __table_args__ = (
         Index("ix_patron_accounts_balance", "balance"),
@@ -90,7 +90,7 @@ class PatronTransaction(Base):
     balance_after = Column(Numeric(10, 2), nullable=False)
 
     payment_method = Column(
-        SQLEnum(PaymentMethod, name="paymentmethod", create_type=False),
+        SQLEnum(AccountPaymentMethod, name="accountpaymentmethod", create_type=False),
         nullable=True
     )
 
