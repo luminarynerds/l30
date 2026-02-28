@@ -420,7 +420,6 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
           aria-expanded={isExpanded}
         >
           <Search aria-hidden="true" className="w-5 h-5" />
-          <span className="hidden xl:inline">{t('common.search')}</span>
           <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 text-xs bg-white/10 dark:bg-earth-800/10 rounded text-lsc-cream/60">
             Ctrl+K
           </kbd>
