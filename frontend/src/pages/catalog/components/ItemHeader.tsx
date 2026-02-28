@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Calendar, MapPin, AlertTriangle } from 'lucide-react'
+import { Calendar, MapPin, AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import type { CatalogItem } from '@/api/api'
 import {
@@ -19,6 +19,7 @@ interface ItemHeaderProps {
 
 export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps): React.ReactElement {
   const [descExpanded, setDescExpanded] = useState(false)
+  const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const statusConfig = getStatusConfig(item.status)
   const subjects = item.subjects?.split(',').map((s) => s.trim()).filter(Boolean) || []
   const sensoryWarnings = SENSORY_WARNINGS[item.item_type]
@@ -29,19 +30,71 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
     ? item.description!.slice(0, SHORT_DESC_LEN).replace(/\s+\S*$/, '') + '...'
     : item.description
 
+  // Build list of all available images (uploaded images first, then cover_url as fallback)
+  const allImages: { url: string; alt: string }[] = []
+  if (item.images && item.images.length > 0) {
+    // Show primary image first, then the rest
+    const sorted = [...item.images].sort((a, b) => {
+      if (a.is_primary && !b.is_primary) return -1
+      if (!a.is_primary && b.is_primary) return 1
+      return a.display_order - b.display_order
+    })
+    sorted.forEach((img) => {
+      allImages.push({ url: img.image_url, alt: img.caption || `${item.title} image` })
+    })
+  } else if (item.cover_url) {
+    allImages.push({ url: item.cover_url, alt: `${item.title} cover` })
+  }
+
+  const hasMultipleImages = allImages.length > 1
+  const safeIndex = allImages.length > 0 ? currentImageIndex % allImages.length : 0
+
   return (
     <div className="flex flex-col md:flex-row gap-6 md:gap-8">
-      {/* Cover */}
+      {/* Cover / Image gallery */}
       {showImages !== false && (
         <div className="flex-shrink-0 mx-auto md:mx-0">
-          <div className="w-[200px] md:w-56 h-[300px] md:h-80 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center shadow-md overflow-hidden">
-            {item.cover_url ? (
-              <img
-                src={item.cover_url}
-                alt={`${item.title} cover`}
-                className="w-full h-full object-cover"
-                loading="lazy"
-              />
+          <div className="relative w-[200px] md:w-56 h-[300px] md:h-80 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center shadow-md overflow-hidden">
+            {allImages.length > 0 ? (
+              <>
+                <img
+                  src={allImages[safeIndex].url}
+                  alt={allImages[safeIndex].alt}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+                {hasMultipleImages && (
+                  <>
+                    <button
+                      onClick={() => setCurrentImageIndex((safeIndex - 1 + allImages.length) % allImages.length)}
+                      className="absolute left-1 top-1/2 -translate-y-1/2 p-1 bg-black/40 hover:bg-black/60 text-white rounded-full transition-colors"
+                      aria-label="Previous image"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => setCurrentImageIndex((safeIndex + 1) % allImages.length)}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 p-1 bg-black/40 hover:bg-black/60 text-white rounded-full transition-colors"
+                      aria-label="Next image"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
+                      {allImages.map((_, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => setCurrentImageIndex(idx)}
+                          className={clsx(
+                            'w-2 h-2 rounded-full transition-colors',
+                            idx === safeIndex ? 'bg-white' : 'bg-white/40 hover:bg-white/70'
+                          )}
+                          aria-label={`View image ${idx + 1}`}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+              </>
             ) : (
               <>
                 {getItemIcon(item.item_type)}

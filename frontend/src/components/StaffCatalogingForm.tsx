@@ -2,6 +2,8 @@ import { useRef, useCallback, useEffect } from 'react'
 import { Loader2, Check, X, AlertCircle } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import ProgressiveDisclosure from './ProgressiveDisclosure'
+import CatalogImageUpload from './catalog/CatalogImageUpload'
+import type { CatalogImage } from '@/api/catalog-api'
 
 interface FormData {
   title: string
@@ -24,6 +26,14 @@ interface StaffCatalogingFormProps {
   onSubmit: (e: React.FormEvent) => void
   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
   onClose: () => void
+  /** ID of the item being edited (needed for image uploads) */
+  editingItemId?: number
+  /** Current images on the item */
+  images?: CatalogImage[]
+  /** Auth token for image upload API calls */
+  token?: string
+  /** Callback when images are added/deleted */
+  onImagesChanged?: () => void
 }
 
 const ITEM_TYPES = [
@@ -59,6 +69,10 @@ export default function StaffCatalogingForm({
   onSubmit,
   onChange,
   onClose,
+  editingItemId,
+  images,
+  token,
+  onImagesChanged,
 }: StaffCatalogingFormProps): React.ReactElement {
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const titleInputRef = useRef<HTMLInputElement>(null)
@@ -333,6 +347,23 @@ export default function StaffCatalogingForm({
               </div>
             </div>
           </ProgressiveDisclosure>
+
+          {/* Image Upload - only visible when editing an existing item */}
+          {isEditing && editingItemId && token && onImagesChanged && (
+            <ProgressiveDisclosure
+              title="Images"
+              description={`Manage item images${images && images.length > 0 ? ` (${images.length})` : ''}`}
+              defaultExpanded={false}
+              priority="secondary"
+            >
+              <CatalogImageUpload
+                itemId={editingItemId}
+                images={images || []}
+                token={token}
+                onImagesChanged={onImagesChanged}
+              />
+            </ProgressiveDisclosure>
+          )}
 
           {/* Action Buttons */}
           <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
