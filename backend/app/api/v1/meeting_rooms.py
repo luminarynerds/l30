@@ -240,6 +240,35 @@ async def cancel_booking(
 staff_router = APIRouter(prefix="/staff/rooms", tags=["staff-room-bookings"])
 
 
+@staff_router.get("/bookings/pending", response_model=BookingListResponse)
+async def list_pending_bookings(
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff: list all pending room bookings awaiting approval."""
+    query = select(RoomReservation).where(
+        RoomReservation.status == ReservationStatus.pending
+    )
+
+    count_query = select(func.count()).select_from(query.subquery())
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    query = query.order_by(RoomReservation.start_time.asc())
+    query = query.offset((page - 1) * per_page).limit(per_page)
+    result = await db.execute(query)
+    bookings = list(result.scalars().all())
+
+    return BookingListResponse(
+        items=[BookingResponse.model_validate(b) for b in bookings],
+        total=total,
+        page=page,
+        per_page=per_page,
+    )
+
+
 @staff_router.post("/bookings/{booking_id}/approve", response_model=BookingResponse)
 async def approve_booking(
     booking_id: int,

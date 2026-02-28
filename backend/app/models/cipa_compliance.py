@@ -10,7 +10,7 @@ Models for Children's Internet Protection Act (CIPA) compliance:
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Index, Integer, Numeric, String, Text
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -221,7 +221,7 @@ class ComputerSession(Base):
     )
 
     # Session identification
-    session_token = Column(String(255), unique=True, nullable=False, index=True)
+    session_token = Column(String(255), unique=True, nullable=True, index=True)
 
     # Status
     status = Column(
@@ -235,7 +235,7 @@ class ComputerSession(Base):
     patron_type = Column(String(50), nullable=True)
 
     # Location/device
-    workstation_id = Column(String(100), nullable=False, index=True)
+    workstation_id = Column(String(100), nullable=True, index=True)
     branch_location = Column(String(100), nullable=True)
 
     # Policy acceptance reference
@@ -273,6 +273,27 @@ class ComputerSession(Base):
     # Network info (hashed for privacy)
     ip_address = Column(String(45), nullable=True)
 
+    # ── Booking-system columns ──────────────────────────────────────
+    reservation_id = Column(
+        Integer, ForeignKey("computer_reservations.id", ondelete="SET NULL"),
+        nullable=True, index=True
+    )
+    computer_id = Column(
+        Integer, ForeignKey("computers.id", ondelete="SET NULL"),
+        nullable=True, index=True
+    )
+    session_start_time = Column(DateTime(timezone=True), nullable=True)
+    session_end_time = Column(DateTime(timezone=True), nullable=True)
+    actual_end_time = Column(DateTime(timezone=True), nullable=True)
+    auto_logout_at = Column(DateTime(timezone=True), nullable=True)
+    auto_logout_executed = Column(Boolean, default=False, nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False, index=True)
+    was_extended = Column(Boolean, default=False, nullable=False)
+    warning_sent_at = Column(DateTime(timezone=True), nullable=True)
+    user_initiated_logout = Column(Boolean, default=False, nullable=False)
+    logoff_reason = Column(String(255), nullable=True)
+    print_jobs_count = Column(Integer, default=0, nullable=False)
+
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
@@ -287,6 +308,9 @@ class ComputerSession(Base):
         Index("ix_computer_session_workstation_status", "workstation_id", "status"),
         Index("ix_computer_session_patron", "patron_id", "started_at"),
         Index("ix_computer_session_active", "status", "started_at"),
+        Index("ix_computer_session_computer_id", "computer_id"),
+        Index("ix_computer_session_reservation", "reservation_id"),
+        Index("ix_computer_session_is_active", "is_active"),
     )
 
     @property
