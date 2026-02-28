@@ -153,7 +153,7 @@ async def seed_circulation_history():
                         "renewal_count": 0
                     })
                     checkouts_created += 1
-                except:
+                except Exception:
                     continue
 
         await session.commit()
@@ -223,7 +223,7 @@ async def seed_holds():
                             "expiration_date": expiration_date
                         })
                         holds_created += 1
-                    except:
+                    except Exception:
                         continue
 
         await session.commit()
@@ -295,7 +295,7 @@ async def seed_fines():
                     "reason": f"{days_late} days overdue"
                 })
                 fines_created += 1
-            except:
+            except Exception:
                 continue
 
         await session.commit()

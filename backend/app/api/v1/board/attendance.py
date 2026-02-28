@@ -106,7 +106,7 @@ async def mark_absent_endpoint(
         await db.commit()
         await db.refresh(attendance)
         return attendance
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to mark absent")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
@@ -193,7 +193,7 @@ async def checkin_endpoint(
         await db.commit()
         await db.refresh(attendance)
         return attendance
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to check in")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
@@ -283,7 +283,7 @@ async def checkout_endpoint(
         await db.commit()
         await db.refresh(attendance)
         return attendance
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to check out")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)

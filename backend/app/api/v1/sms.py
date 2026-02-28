@@ -144,7 +144,7 @@ async def initiate_phone_verification(
 
     except SMSValidationError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
+    except Exception:
         logger.exception("Phone verification error")
         raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 
@@ -645,7 +645,7 @@ async def staff_send_sms(
             "status": sms.status.value,
         }
 
-    except Exception as e:
+    except Exception:
         logger.exception("Staff SMS send error")
         raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 

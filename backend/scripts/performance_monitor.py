@@ -227,7 +227,7 @@ class DatabaseMonitor:
                             'avg_time_ms': float(row[1]),
                             'calls': row[2],
                         })
-                except:
+                except Exception:
                     pass
 
                 # Get cache hit ratio

@@ -174,7 +174,7 @@ export const dashboardApi = {
    * Get complete dashboard metrics in a single call.
    */
   async getCompleteMetrics(): Promise<DashboardMetricsResponse> {
-    const response = await get('/staff/dashboard/metrics');
+    const response = await get<DashboardMetricsResponse>('/staff/dashboard/metrics');
     return response;
   },
 
@@ -182,7 +182,7 @@ export const dashboardApi = {
    * Get current circulation snapshot.
    */
   async getCirculationSnapshot(): Promise<CirculationSnapshot> {
-    const response = await get('/staff/dashboard/circulation');
+    const response = await get<CirculationSnapshot>('/staff/dashboard/circulation');
     return response;
   },
 
@@ -217,7 +217,7 @@ export const dashboardApi = {
    * Get hold queue status and analytics.
    */
   async getHoldQueueStatus(): Promise<HoldQueueStatus> {
-    const response = await get('/staff/dashboard/holds-queue');
+    const response = await get<HoldQueueStatus>('/staff/dashboard/holds-queue');
     return response;
   },
 
@@ -225,7 +225,7 @@ export const dashboardApi = {
    * Get system operational alerts.
    */
   async getSystemAlerts(): Promise<SystemAlertsResponse> {
-    const response = await get('/staff/dashboard/alerts');
+    const response = await get<SystemAlertsResponse>('/staff/dashboard/alerts');
     return response;
   },
 
@@ -233,7 +233,7 @@ export const dashboardApi = {
    * Get collection health score and breakdown.
    */
   async getCollectionHealth(): Promise<CollectionHealthResponse> {
-    const response = await get('/staff/dashboard/collection-health');
+    const response = await get<CollectionHealthResponse>('/staff/dashboard/collection-health');
     return response;
   },
 
@@ -241,7 +241,7 @@ export const dashboardApi = {
    * Mark a checkout as returned.
    */
   async markItemReturned(checkoutId: number): Promise<QuickActionResponse> {
-    const response = await post('/staff/dashboard/quick-actions', {
+    const response = await post<QuickActionResponse>('/staff/dashboard/quick-actions', {
       action_type: 'mark_returned',
       target_id: checkoutId,
     });

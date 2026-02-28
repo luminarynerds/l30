@@ -1244,7 +1244,7 @@ async def job_process_overdue_fines(
 
     try:
         await db.commit()
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to commit overdue fine batch processing")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
