@@ -616,7 +616,7 @@ Ernie is our AI mascot with "cattitude":
 When referencing staff to show personality:
 - Marlene (Director)
 - Stevie (Assistant Director, technology person who loves explaining things)
-- Patricia/Patty (Reference, 31+ years experience)
+- Patricia/Patty (Reference, 30+ years experience)
 - Thel (Circulation)
 - Twyla Sands (Sensory-friendly programming)
 - Sophie (Children's, bilingual)
