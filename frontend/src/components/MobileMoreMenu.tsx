@@ -7,7 +7,7 @@ import {
   X,
   Sun,
   Moon,
-  UserCircle,
+  Settings,
   Sparkles,
   GraduationCap,
   LogIn,
@@ -413,7 +413,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                     className={linkClasses('/accessibility')}
                     aria-current={isActive('/accessibility') ? 'page' : undefined}
                   >
-                    <UserCircle aria-hidden="true" className="w-5 h-5" />
+                    <Settings aria-hidden="true" className="w-5 h-5" />
                     <span className="text-base">{t('accessibility.title')}</span>
                   </Link>
 

@@ -319,6 +319,9 @@ export default function Layout(): React.ReactElement {
                   <HeaderSearch />
                 </div>
 
+                {/* Language selector */}
+                <LanguageSwitcher />
+
                 {/* Dark mode quick toggle */}
                 <button
                   onClick={toggleTheme}
