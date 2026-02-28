@@ -510,12 +510,10 @@ def register_circulation_operations_routers(app: FastAPI) -> None:
 
 
 def register_patron_extended_routers(app: FastAPI) -> None:
-    """Register extended patron services routers (SMS, segmentation, engagement)."""
+    """Register extended patron services routers (SMS, engagement)."""
     sms = _lazy_import('app.api.v1.sms')
-    patron_segmentation = _lazy_import('app.api.v1.patron_segmentation')
     patron_engagement = _lazy_import('app.api.v1.patron_engagement')
     app.include_router(sms.router, prefix="/api/v1")
-    app.include_router(patron_segmentation.router, prefix="/api/v1")
     app.include_router(patron_engagement.router, prefix="/api/v1")
 
 
