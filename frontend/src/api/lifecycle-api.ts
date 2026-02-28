@@ -3,6 +3,7 @@ import { fetchApi, isApiError } from '@/lib/api-client'
 // ==================== Lifecycle Types ====================
 
 export type LifecycleEventType =
+  | 'selected' | 'selection_approved' | 'patron_requested'
   | 'ordered' | 'received'
   | 'cataloging_started' | 'cataloged'
   | 'copy_created' | 'shelved'
@@ -54,6 +55,12 @@ export interface LifecycleEventCreate {
 
 // Lifecycle stage groupings for UI display
 export const LIFECYCLE_STAGES = {
+  selection: {
+    label: 'Selection',
+    description: 'Identifying and selecting materials for the collection',
+    color: 'teal',
+    events: ['selected', 'selection_approved', 'patron_requested'] as LifecycleEventType[],
+  },
   acquisition: {
     label: 'Acquisition',
     description: 'Item ordering and receiving',
@@ -108,6 +115,9 @@ export type LifecycleStage = keyof typeof LIFECYCLE_STAGES
 
 // Event type labels for display
 export const LIFECYCLE_EVENT_LABELS: Record<LifecycleEventType, string> = {
+  selected: 'Added to Selection List',
+  selection_approved: 'Selection Approved',
+  patron_requested: 'Patron Requested',
   ordered: 'Ordered',
   received: 'Received',
   cataloging_started: 'Cataloging Started',
@@ -237,6 +247,7 @@ export function getCurrentStage(events: LifecycleEvent[]): LifecycleStage | null
 export function getLifecycleStats(timeline: LifecycleTimeline) {
   const events = timeline.events
   const stats: Record<LifecycleStage, number> = {
+    selection: 0,
     acquisition: 0,
     cataloging: 0,
     circulation: 0,
