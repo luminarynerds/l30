@@ -11,7 +11,7 @@ from datetime import datetime
 from ....core.database import get_db
 from ..auth import get_current_user
 from ....models.user import User
-from ....models.indie_author import IndieAuthor, IndieEbook
+from ....models.indie_author import IndieAuthor, IndieEbook, IndieEbookBorrow
 from ....models.indie_features import IndieAuthorFollow, IndieBorrowHistory
 from pydantic import BaseModel, Field
 from app.core.datetime_utils import utc_now
@@ -259,9 +259,9 @@ async def get_rating_info(
 
     # Check user's current rating
     rating_result = await db.execute(
-        select(IndieBookRating).where(
-            IndieBookRating.user_id == current_user.id,
-            IndieBookRating.ebook_id == ebook_id,
+        select(IndieEbookBorrow).where(
+            IndieEbookBorrow.user_id == current_user.id,
+            IndieEbookBorrow.ebook_id == ebook_id,
         )
     )
     user_rating = rating_result.scalars().first()
