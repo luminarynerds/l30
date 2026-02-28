@@ -184,7 +184,10 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="ask-librarian" element={<AskLibrarianPage />} />
       <Route path="transparency/material-costs" element={<MaterialCostComparisonPage />} />
       <Route path="apply-for-card" element={<Navigate to="/card-application" replace />} />
+      <Route path="card" element={<Navigate to="/card-application" replace />} />
       <Route path="card-application" element={<CardApplicationPage />} />
+      <Route path="resources" element={<Navigate to="/digital" replace />} />
+      <Route path="resources/digital" element={<Navigate to="/digital" replace />} />
       <Route path="status" element={<StatusPage />} />
       <Route path="system-status" element={<SystemStatusPage />} />
       <Route path="emergency-operations" element={withAuth(<EmergencyOperationsDashboardPage />)} />
