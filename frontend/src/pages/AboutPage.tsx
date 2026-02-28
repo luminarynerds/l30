@@ -68,9 +68,9 @@ const timelineEvents: TimelineEvent[] = [
     description: 'Curbside pickup, virtual story times, and WiFi hotspot lending keep us connected.',
   },
   {
-    year: '2024',
-    title: 'AI Launch',
-    description: 'Community-designed AI system goes live—privacy-first, built on a server in our back closet.',
+    year: '2025',
+    title: 'AI Soft Launch',
+    description: 'Community-designed AI system goes live in November—privacy-first, built on a server in our back closet.',
   },
 ];
 
@@ -493,7 +493,7 @@ export default function AboutPage(): React.ReactElement {
             <div className="grid grid-cols-3 gap-4 text-center mb-4">
               <div>
                 <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">3</div>
-                <p className="text-xs text-earth-600 dark:text-earth-300">Formal challenges received (2024–2025)</p>
+                <p className="text-xs text-earth-600 dark:text-earth-300">Formal challenges received (2025–2026)</p>
               </div>
               <div>
                 <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">3</div>
