@@ -309,13 +309,13 @@ export default function AIToolsPage(): React.ReactElement {
             Harold (board member, retired accountant, skeptical of everything) asked the obvious question: "How much does it cost?" Stevie had an answer: we could run open-source models on a refurbished server for less than what we spend on printer toner.
           </p>
           <p>
-            Patricia (31 years at the reference desk, seen every trend come and go) asked the better question: "What problem does it solve?" The answer: patrons need help with writing, research, and recommendations at 2 AM when we're closed. They need answers without judgment. They need tools that don't spy on them.
+            Patricia (30 years at the reference desk, seen every trend come and go) asked the better question: "What problem does it solve?" The answer: patrons need help with writing, research, and recommendations at 2 AM when we're closed. They need answers without judgment. They need tools that don't spy on them.
           </p>
           <p>
             Marlene approved the pilot. Within months, we had a writing assistant running on a computer in our server room. Then we expanded. Now we have a whole suite of tools, and the results speak for themselves. Nothing leaves the building. Nothing gets sold. Nothing gets used to train corporate models.
           </p>
           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-            We're not trying to replace librarians. We're trying to extend their reach. Patty's 40 years of reader's advisory expertise now helps people at 2 AM. Ernie's judgment is now available 24/7. And Stevie gets to stop answering the wifi password question.
+            We're not trying to replace librarians. We're trying to extend their reach. Patty's 30 years of reader's advisory expertise now helps people at 2 AM. Ernie's judgment is now available 24/7. And Stevie gets to stop answering the wifi password question.
           </p>
           <p className="italic">
             Big tech wants AI to extract value from communities. We want AI to give value back. That's the difference.
@@ -414,7 +414,7 @@ export default function AIToolsPage(): React.ReactElement {
           <div className="space-y-6">
             <div className="border-l-4 border-lsc-orange pl-6">
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 italic mb-3">
-                "I used to be afraid of the computers. Now I come in three times a week to chat with Penny. She helped me find books about my mother's village in Taiwan—books I didn't even know existed. And she never makes me feel slow."
+                "I used to be afraid of the computers. Now I come in three times a week to chat with Ernie. She helped me find books about my mother's village in Taiwan—books I didn't even know existed. And she never makes me feel slow."
               </p>
               <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 — Eleanor Chen, 74, retired teacher
