@@ -67,7 +67,7 @@ function getBranchName(item: CatalogItem): string {
 function getAuthorSort(item: CatalogItem): string {
   if (!item.author) return ''
   const parts = item.author.split(/[,\s]+/).filter(Boolean)
-  return parts.length > 1 ? parts[parts.length - 1].toUpperCase() : parts[0]?.toUpperCase() ?? ''
+  return parts[0]?.toUpperCase() ?? ''
 }
 
 // Floor map sections in grid layout
