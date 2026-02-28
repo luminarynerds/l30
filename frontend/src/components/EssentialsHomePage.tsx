@@ -1,10 +1,44 @@
+import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { BookOpen, Calendar, MessageCircle, User } from 'lucide-react'
 
+// Library hours configuration (matches LibraryStatusBanner)
+const LIBRARY_HOURS: Record<number, { open: number; close: number }> = {
+  0: { open: 13, close: 17 },  // Sunday: 1 PM - 5 PM
+  1: { open: 9, close: 20 },   // Monday: 9 AM - 8 PM
+  2: { open: 9, close: 20 },   // Tuesday: 9 AM - 8 PM
+  3: { open: 9, close: 20 },   // Wednesday: 9 AM - 8 PM
+  4: { open: 9, close: 20 },   // Thursday: 9 AM - 8 PM
+  5: { open: 10, close: 18 },  // Friday: 10 AM - 6 PM
+  6: { open: 10, close: 18 },  // Saturday: 10 AM - 6 PM
+}
+
+function formatTime(hour: number): string {
+  const h = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour
+  const period = hour >= 12 ? 'PM' : 'AM'
+  return `${h}:00 ${period}`
+}
+
 export default function EssentialsHomePage() {
   const navigate = useNavigate()
   const { isAuthenticated } = useAuth()
+
+  const hoursText = useMemo(() => {
+    const now = new Date()
+    const hours = LIBRARY_HOURS[now.getDay()]
+    const currentTime = now.getHours() + now.getMinutes() / 60
+    const isOpen = currentTime >= hours.open && currentTime < hours.close
+    if (isOpen) {
+      return `Open until ${formatTime(hours.close)}`
+    }
+    if (currentTime < hours.open) {
+      return `Opens at ${formatTime(hours.open)}`
+    }
+    const nextDay = (now.getDay() + 1) % 7
+    const nextHours = LIBRARY_HOURS[nextDay]
+    return `Opens tomorrow at ${formatTime(nextHours.open)}`
+  }, [])
 
   const essentialTasks = [
     {
@@ -68,7 +102,7 @@ export default function EssentialsHomePage() {
         {/* Library Status */}
         <div className="bg-lsc-cream dark:bg-earth-800 rounded-lg p-4 sm:p-5 md:p-6 mb-8 sm:mb-10 md:mb-12">
           <p className="text-sm sm:text-base text-earth-700 dark:text-earth-300">
-            <span className="font-bold">Library hours today:</span> Open until 8:00 PM
+            <span className="font-bold">Library hours today:</span> {hoursText}
           </p>
         </div>
 
