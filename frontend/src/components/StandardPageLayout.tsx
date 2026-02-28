@@ -2,16 +2,17 @@
  * StandardPageLayout Component
  *
  * The shared page wrapper for all core landing pages. Provides a consistent
- * structural skeleton: breadcrumbs, header (icon + title + subtitle),
+ * structural skeleton: header (icon + title + subtitle),
  * loading skeleton, empty state, and content area.
  *
  * Each page controls its own content via children; this component owns
  * the chrome so every page looks and feels the same.
  *
+ * Note: Breadcrumbs are rendered by the Layout component globally,
+ * so they are NOT duplicated here.
+ *
  * Accessibility:
- * - Single <main> landmark per page
  * - Single <h1> provided automatically
- * - Breadcrumb nav for wayfinding
  * - Loading skeleton during data fetches (no blank pages)
  * - Empty state when no data (no blank sections)
  * - All decorative icons have aria-hidden="true"
@@ -28,11 +29,10 @@
  * </StandardPageLayout>
  */
 
-import { useLocation, Link } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { PackageOpen } from 'lucide-react'
 import { type LucideIcon } from 'lucide-react'
 
-import Breadcrumb, { type BreadcrumbItem } from '@/components/Breadcrumb'
 import PageSkeleton from '@/components/PageSkeleton'
 
 interface StandardPageLayoutProps {
@@ -44,8 +44,6 @@ interface StandardPageLayoutProps {
   subtitle?: string
   /** Decorative icon next to the heading */
   icon?: LucideIcon
-  /** Custom breadcrumb items (auto-generated from URL if omitted) */
-  breadcrumbs?: BreadcrumbItem[]
   /** Show loading skeleton instead of content */
   isLoading?: boolean
   /** Show empty state instead of content */
@@ -66,63 +64,21 @@ const maxWidthMap: Record<string, string> = {
   '7xl': 'max-w-7xl',
 }
 
-/**
- * Convert a URL path segment to title case.
- * "digital-resources" -> "Digital Resources"
- */
-function segmentToLabel(segment: string): string {
-  return segment
-    .split('-')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ')
-}
-
-/**
- * Auto-generate breadcrumb items from the current URL path.
- * Always starts with Home -> /, then builds intermediate segments.
- * The last segment has no href (current page).
- */
-function useAutoBreadcrumbs(): BreadcrumbItem[] {
-  const location = useLocation()
-  const segments = location.pathname.split('/').filter(Boolean)
-
-  if (segments.length === 0) return []
-
-  return segments.map((segment, index) => {
-    const isLast = index === segments.length - 1
-    const label = segmentToLabel(segment)
-
-    if (isLast) {
-      return { label }
-    }
-
-    return {
-      label,
-      href: '/' + segments.slice(0, index + 1).join('/'),
-    }
-  })
-}
-
 export default function StandardPageLayout({
   title,
   children,
   subtitle,
   icon: Icon,
-  breadcrumbs,
   isLoading = false,
   isEmpty = false,
   emptyMessage = 'Nothing here yet',
   emptyAction,
   maxWidth = '6xl',
 }: StandardPageLayoutProps): React.ReactElement {
-  const autoBreadcrumbs = useAutoBreadcrumbs()
-  const resolvedBreadcrumbs = breadcrumbs ?? autoBreadcrumbs
   const containerClass = maxWidthMap[maxWidth] ?? maxWidthMap['6xl']
 
   return (
-    <main className={`${containerClass} mx-auto px-4 sm:px-6 py-8`}>
-      <Breadcrumb items={resolvedBreadcrumbs} />
-
+    <div className={`${containerClass} mx-auto`}>
       <header className="mb-10">
         <div className="flex items-center gap-3">
           {Icon && (
@@ -167,6 +123,6 @@ export default function StandardPageLayout({
       ) : (
         <div className="space-y-10">{children}</div>
       )}
-    </main>
+    </div>
   )
 }
