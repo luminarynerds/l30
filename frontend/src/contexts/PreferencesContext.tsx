@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { useAuth } from './AuthContext';
+import { useAccessibility } from '../features/accessibility/hooks/useAccessibility';
 import api from '../api/api';
 
 export interface UserPreferences {
@@ -94,6 +95,7 @@ const PreferencesContext = createContext<PreferencesContextType>({
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
+  const { updateSetting } = useAccessibility();
   const [preferences, setPreferences] = useState<UserPreferences>(() => {
     // Security note: User preferences are stored in localStorage for persistence across sessions.
     // This is a deliberate tradeoff - these preferences (theme, font size, accessibility settings)
@@ -133,6 +135,25 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       refreshPreferences();
     }
   }, [isAuthenticated, refreshPreferences]);
+
+  // Sync accessibility-related preferences to UnifiedAccessibilityContext.
+  // DOM class application (dyslexia-font, high-contrast, reduce-motion) is managed
+  // exclusively by cssApplicator.ts via UnifiedAccessibilityProvider. We bridge
+  // the two systems here so that API-loaded preferences are reflected in the DOM.
+  const prevSyncRef = useRef({ dyslexia_font: preferences.dyslexia_font, high_contrast: preferences.high_contrast, reduced_motion: preferences.reduced_motion });
+  useEffect(() => {
+    const prev = prevSyncRef.current;
+    if (prev.dyslexia_font !== preferences.dyslexia_font) {
+      updateSetting('dyslexiaFont', preferences.dyslexia_font);
+    }
+    if (prev.high_contrast !== preferences.high_contrast) {
+      updateSetting('highContrast', preferences.high_contrast);
+    }
+    if (prev.reduced_motion !== preferences.reduced_motion) {
+      updateSetting('reduceMotion', preferences.reduced_motion);
+    }
+    prevSyncRef.current = { dyslexia_font: preferences.dyslexia_font, high_contrast: preferences.high_contrast, reduced_motion: preferences.reduced_motion };
+  }, [preferences.dyslexia_font, preferences.high_contrast, preferences.reduced_motion, updateSetting]);
 
   // Apply non-theme preferences to document.
   // NOTE: Theme (.dark class) is NOT applied here — it is managed exclusively by
