@@ -11,6 +11,7 @@ from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
+from ..core.frontend_routes import routes
 from ..core.database import AsyncSessionLocal
 from ..core.email import send_email, COLORS
 from ..core.logging import get_logger
@@ -282,7 +283,7 @@ async def _send_account_transition_notification(
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{settings.frontend_url}/account"
+            <a href="{routes.url(settings.frontend_url, routes.account)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 View My Account

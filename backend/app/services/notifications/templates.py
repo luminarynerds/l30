@@ -9,6 +9,7 @@ from typing import Dict
 
 from ...core.config import get_settings
 from ...core.email import COLORS
+from ...core.frontend_routes import routes
 from .types import NotificationType, NotificationTemplate
 
 settings = get_settings()
@@ -279,7 +280,7 @@ def render_checkout_receipt_email(user, item, checkout) -> tuple:
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{settings.frontend_url}/my-account/checkouts"
+            <a href="{routes.url(settings.frontend_url, routes.account_checkouts)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 View My Checkouts
@@ -331,7 +332,7 @@ def render_due_date_reminder_email(user, item, checkout, days_until_due: int) ->
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{settings.frontend_url}/my-account/checkouts"
+            <a href="{routes.url(settings.frontend_url, routes.account_checkouts)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 Renew or View Checkouts
@@ -391,7 +392,7 @@ def render_overdue_notice_email(
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{settings.frontend_url}/my-account/checkouts"
+            <a href="{routes.url(settings.frontend_url, routes.account_checkouts)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 View My Checkouts
@@ -453,7 +454,7 @@ def render_hold_ready_email(user, item, hold) -> tuple:
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{settings.frontend_url}/my-account/holds"
+            <a href="{routes.url(settings.frontend_url, routes.account_holds)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 View My Holds
@@ -504,7 +505,7 @@ def render_hold_expiring_email(user, item, hold, days_until_expiry: int) -> tupl
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{settings.frontend_url}/my-account/holds"
+            <a href="{routes.url(settings.frontend_url, routes.account_holds)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 View My Holds

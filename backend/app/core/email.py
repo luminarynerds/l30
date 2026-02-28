@@ -4,6 +4,7 @@ from typing import Optional
 import httpx
 
 from .config import get_settings
+from .frontend_routes import routes
 from .logging import get_logger
 
 settings = get_settings()
@@ -323,7 +324,7 @@ async def send_password_reset_email(
     to_email: str, reset_token: str, first_name: str
 ) -> bool:
     """Send password reset email."""
-    reset_url = f"{settings.frontend_url}/reset-password?token={reset_token}"
+    reset_url = f"{routes.url(settings.frontend_url, routes.reset_password)}?token={reset_token}"
 
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -354,7 +355,7 @@ async def send_verification_email(
     to_email: str, verification_token: str, first_name: str
 ) -> bool:
     """Send email verification email."""
-    verify_url = f"{settings.frontend_url}/verify-email?token={verification_token}"
+    verify_url = f"{routes.url(settings.frontend_url, routes.verify_email)}?token={verification_token}"
 
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -383,7 +384,7 @@ async def send_magic_link_email(
     to_email: str, magic_link_token: str, first_name: str
 ) -> bool:
     """Send magic link login email for passwordless authentication."""
-    magic_link_url = f"{settings.frontend_url}/auth/magic-link?token={magic_link_token}"
+    magic_link_url = f"{routes.url(settings.frontend_url, routes.auth_magic_link)}?token={magic_link_token}"
 
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -430,7 +431,7 @@ async def send_hold_ready_notification(
 
     Returns True if email was sent successfully, False otherwise.
     """
-    holds_url = f"{settings.frontend_url}/my-account/holds"
+    holds_url = routes.url(settings.frontend_url, routes.account_holds)
     author_line = f"<p style=\"color: {COLORS['text_light']}; margin: 5px 0;\">by {book_author}</p>" if book_author else ""
     location_section = f"""
         <tr>
@@ -718,7 +719,7 @@ async def send_indie_review_notification(
 ) -> bool:
     """Send indie ebook review status notification to author."""
     status_label = decision.replace("_", " ").title()
-    dashboard_url = f"{settings.frontend_url}/indie/dashboard"
+    dashboard_url = routes.url(settings.frontend_url, routes.indie_dashboard)
     notes_section = f"""
         <p style="color: {COLORS['body']}; margin-top: 16px;">
             Reviewer notes: {notes}
@@ -768,7 +769,7 @@ async def send_indie_author_verification_notification(
 ) -> bool:
     """Send author verification status notification."""
     status_label = decision.replace("_", " ").title()
-    dashboard_url = f"{settings.frontend_url}/indie/dashboard"
+    dashboard_url = routes.url(settings.frontend_url, routes.indie_dashboard)
     notes_section = f"""
         <p style="color: {COLORS['body']}; margin-top: 16px;">
             Notes from staff: {notes}
@@ -818,7 +819,7 @@ async def send_newsletter_double_optin_email(
 
     Returns True if email was sent successfully, False otherwise.
     """
-    confirm_url = f"{settings.frontend_url}/newsletter/confirm?token={confirmation_token}"
+    confirm_url = f"{routes.url(settings.frontend_url, routes.newsletter_confirm)}?token={confirmation_token}"
     name = first_name if first_name else "there"
 
     html = f"""
@@ -958,7 +959,7 @@ async def send_new_arrival_alert_email(
         </tr>
         """
 
-    catalog_url = f"{settings.frontend_url}/catalog?category={category_name.lower().replace(' ', '-')}"
+    catalog_url = f"{routes.url(settings.frontend_url, routes.catalog)}?category={category_name.lower().replace(' ', '-')}"
 
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">

@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
 from ..core.email import COLORS
+from ..core.frontend_routes import routes
 from ..models.user import User
 from ..models.circulation import Checkout, CheckoutStatus
 from ..models.event_registration import EventRegistration, RegistrationStatus
@@ -216,7 +217,7 @@ class PatronEngagementService:
             </p>
 
             <p style="text-align: center; margin: 30px 0;">
-                <a href="{settings.frontend_url}/my-account/checkouts"
+                <a href="{routes.url(settings.frontend_url, routes.account_checkouts)}"
                    style="background-color: {COLORS['button']}; color: white; padding: 14px 32px;
                           text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold;">
                     View Your Checkouts
@@ -266,7 +267,7 @@ class PatronEngagementService:
             </p>
 
             <p style="text-align: center; margin: 30px 0;">
-                <a href="{settings.frontend_url}/my-account"
+                <a href="{routes.url(settings.frontend_url, routes.my_account)}"
                    style="background-color: {COLORS['button']}; color: white; padding: 14px 32px;
                           text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold;">
                     Visit Your Account
@@ -315,7 +316,7 @@ class PatronEngagementService:
             </p>
 
             <p style="text-align: center; margin: 30px 0;">
-                <a href="{settings.frontend_url}/events"
+                <a href="{routes.url(settings.frontend_url, routes.events)}"
                    style="background-color: {COLORS['button']}; color: white; padding: 14px 32px;
                           text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold;">
                     Explore More Events

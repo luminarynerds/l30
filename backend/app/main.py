@@ -6,6 +6,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from .api.v1.registry import register_all_routers
+from .core.branding import get_branding
 from .core.config import get_settings
 from .core.exceptions import APIError
 from .core.logging import get_logger, setup_logging
@@ -41,11 +42,12 @@ setup_sentry()
 logger = get_logger(__name__)
 
 settings = get_settings()
+branding = get_branding()
 
 app = FastAPI(
-    title=settings.app_name,
-    description="Little Schitt Creek Library System API",
-    version="0.1.0",
+    title=branding.API_TITLE,
+    description=branding.API_DESCRIPTION,
+    version=branding.API_VERSION,
     docs_url="/docs",
     redoc_url="/redoc",
 )

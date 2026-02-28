@@ -21,6 +21,7 @@ from sqlalchemy.orm import selectinload
 
 from ..core.config import get_settings
 from ..core.email import send_email, COLORS
+from ..core.frontend_routes import routes
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus
 from ..models.fine import Fine, FineStatus, FineType
@@ -653,7 +654,7 @@ class LostItemWorkflowService:
         lost_type: LostItemType,
     ) -> bool:
         """Send notification to patron about lost item."""
-        account_url = f"{settings.frontend_url}/my-account/fines"
+        account_url = routes.url(settings.frontend_url, routes.account_fines)
         item_title = item.title if item else "Unknown item"
         item_author = item.author if item else None
         author_line = f"<p style=\"color: {COLORS['text_light']}; margin: 5px 0;\">by {item_author}</p>" if item_author else ""
@@ -724,7 +725,7 @@ class LostItemWorkflowService:
         credit_amount: Decimal,
     ) -> bool:
         """Send notification to patron that their lost item was found."""
-        account_url = f"{settings.frontend_url}/my-account/fines"
+        account_url = routes.url(settings.frontend_url, routes.account_fines)
         item_title = item.title if item else "Unknown item"
 
         credit_section = ""

@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.config import get_settings
 from ...core.email import send_email, get_can_spam_footer, COLORS
+from ...core.frontend_routes import routes
 from .types import NotificationType
 from .templates import DomainTemplateProvider
 
@@ -164,7 +165,7 @@ class EmailSenderService:
             </p>
 
             <p style="text-align: center; margin: 30px 0;">
-                <a href="{settings.frontend_url}/my-account/checkouts"
+                <a href="{routes.url(settings.frontend_url, routes.account_checkouts)}"
                    style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                           text-decoration: none; border-radius: 5px; display: inline-block;">
                     View My Checkouts
@@ -216,7 +217,7 @@ class EmailSenderService:
             </p>
 
             <p style="text-align: center; margin: 30px 0;">
-                <a href="{settings.frontend_url}/my-account/checkouts"
+                <a href="{routes.url(settings.frontend_url, routes.account_checkouts)}"
                    style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                           text-decoration: none; border-radius: 5px; display: inline-block;">
                     Renew or View Checkouts
@@ -276,7 +277,7 @@ class EmailSenderService:
             </p>
 
             <p style="text-align: center; margin: 30px 0;">
-                <a href="{settings.frontend_url}/my-account/checkouts"
+                <a href="{routes.url(settings.frontend_url, routes.account_checkouts)}"
                    style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                           text-decoration: none; border-radius: 5px; display: inline-block;">
                     View My Checkouts
@@ -338,7 +339,7 @@ class EmailSenderService:
             </p>
 
             <p style="text-align: center; margin: 30px 0;">
-                <a href="{settings.frontend_url}/my-account/holds"
+                <a href="{routes.url(settings.frontend_url, routes.account_holds)}"
                    style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                           text-decoration: none; border-radius: 5px; display: inline-block;">
                     View My Holds
@@ -389,7 +390,7 @@ class EmailSenderService:
             </p>
 
             <p style="text-align: center; margin: 30px 0;">
-                <a href="{settings.frontend_url}/my-account/holds"
+                <a href="{routes.url(settings.frontend_url, routes.account_holds)}"
                    style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                           text-decoration: none; border-radius: 5px; display: inline-block;">
                     View My Holds

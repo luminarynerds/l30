@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
 from ..core.email import send_email, COLORS
+from ..core.frontend_routes import routes
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus
 from ..models.fine import Fine, FineStatus, FineType
@@ -120,7 +121,7 @@ async def send_lost_item_notification(
     Returns:
         True if email was sent successfully, False otherwise
     """
-    account_url = f"{settings.frontend_url}/my-account/fines"
+    account_url = routes.url(settings.frontend_url, routes.account_fines)
     author_line = f"<p style=\"color: {COLORS['text_light']}; margin: 5px 0;\">by {item_author}</p>" if item_author else ""
 
     html = f"""

@@ -5,6 +5,7 @@ from pathlib import Path
 from jinja2 import Template
 
 from ..core.config import get_settings
+from ..core.frontend_routes import routes
 from ..models.acquisition import PurchaseOrder
 
 settings = get_settings()
@@ -23,7 +24,7 @@ def render_po_submitted_email(po: PurchaseOrder) -> str:
         total_amount=f"{po.total_amount:.2f}",
         fund_name=po.fund.name if po.fund else "N/A",
         item_count=len(po.items),
-        view_url=f"{settings.frontend_url}/staff/acquisition",
+        view_url=routes.url(settings.frontend_url, routes.staff_acquisition),
     )
 
 
@@ -38,7 +39,7 @@ def render_po_approved_email(po: PurchaseOrder, approved_by_name: str) -> str:
         approved_by=approved_by_name,
         vendor_name=po.vendor.name if po.vendor else "N/A",
         total_amount=f"{po.total_amount:.2f}",
-        view_url=f"{settings.frontend_url}/staff/acquisition",
+        view_url=routes.url(settings.frontend_url, routes.staff_acquisition),
     )
 
 
@@ -54,7 +55,7 @@ def render_po_rejected_email(po: PurchaseOrder, rejected_by_name: str) -> str:
         vendor_name=po.vendor.name if po.vendor else "N/A",
         total_amount=f"{po.total_amount:.2f}",
         rejection_notes=po.rejection_notes or "No notes provided",
-        view_url=f"{settings.frontend_url}/staff/acquisition",
+        view_url=routes.url(settings.frontend_url, routes.staff_acquisition),
     )
 
 
