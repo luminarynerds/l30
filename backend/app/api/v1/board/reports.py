@@ -124,7 +124,7 @@ async def generate_board_report(
 
         return db_report
 
-    except Exception as e:
+    except Exception:
         logger.exception("Error generating board report")
         raise InternalServerError(code=ErrorCode.INTERNAL_ERROR)
 
@@ -419,7 +419,7 @@ async def get_monthly_report(
 
         return report_data
 
-    except Exception as e:
+    except Exception:
         logger.exception("Error generating monthly report")
         raise InternalServerError(code=ErrorCode.INTERNAL_ERROR)
 

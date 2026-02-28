@@ -291,7 +291,7 @@ async def create_fine(
     try:
         await db.commit()
         await db.refresh(fine)
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to create fine")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
@@ -1130,7 +1130,7 @@ async def create_payment_plan(
     try:
         await db.commit()
         await db.refresh(payment_plan)
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to create payment plan")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
@@ -1261,7 +1261,7 @@ async def update_payment_plan(
     try:
         await db.commit()
         await db.refresh(plan)
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to update payment plan")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
@@ -1350,7 +1350,7 @@ async def record_payment_plan_payment(
     try:
         await db.commit()
         await db.refresh(plan)
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to record payment")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)

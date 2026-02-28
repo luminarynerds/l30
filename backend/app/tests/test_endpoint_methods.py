@@ -82,8 +82,6 @@ def route_analysis() -> Dict:
 @pytest.fixture
 def endpoint_specs(route_analysis) -> Dict[str, EndpointSpec]:
     """Parse all endpoint specifications."""
-    specs = {}
-
     # Build a map of endpoints
     endpoint_map = defaultdict(set)
 
@@ -434,11 +432,11 @@ class EndpointGapReporter:
         method_stats = route_analysis.get("method_stats", {})
 
         report_lines.extend([
-            f"\nSummary:",
+            "\nSummary:",
             f"  Total Endpoints: {total_endpoints}",
             f"  Total Issues Found: {total_issues}",
             f"  Coverage: {100 * (1 - total_issues/total_endpoints if total_endpoints > 0 else 0):.1f}%",
-            f"\nMethod Distribution:",
+            "\nMethod Distribution:",
         ])
 
         for method in ["GET", "POST", "PUT", "PATCH", "DELETE"]:
@@ -456,7 +454,7 @@ class EndpointGapReporter:
 
         if critical_issues:
             report_lines.extend([
-                f"\nTop Issues (showing first 20):",
+                "\nTop Issues (showing first 20):",
             ])
 
             for issue in critical_issues[:20]:
