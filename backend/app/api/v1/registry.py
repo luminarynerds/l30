@@ -309,6 +309,16 @@ def register_patron_services_routers(app: FastAPI) -> None:
     app.include_router(notification_preferences.router, prefix="/api/v1")
     patron_reading_insights = _lazy_import('app.api.v1.patron_reading_insights')
     app.include_router(patron_reading_insights.router, prefix="/api/v1")
+    meeting_rooms = _lazy_import('app.api.v1.meeting_rooms')
+    app.include_router(meeting_rooms.router, prefix="/api/v1")
+    app.include_router(meeting_rooms.staff_router, prefix="/api/v1")
+
+
+def register_patron_account_routers(app: FastAPI) -> None:
+    """Register patron account and billing routers."""
+    patron_account = _lazy_import('app.api.v1.patron_account')
+    app.include_router(patron_account.router, prefix="/api/v1")
+    app.include_router(patron_account.staff_router, prefix="/api/v1")
 
 
 def register_additional_staff_routers(app: FastAPI) -> None:
@@ -527,6 +537,8 @@ def register_all_routers(app: FastAPI) -> None:
     register_indie_platform_routers(app)
     # Batch 1A - Ready routers
     register_patron_services_routers(app)
+    # Patron Account & Billing
+    register_patron_account_routers(app)
     register_additional_staff_routers(app)
     register_reading_extended_routers(app)
     register_integration_extended_routers(app)

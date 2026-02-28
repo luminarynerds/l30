@@ -1,0 +1,63 @@
+import React, { useEffect } from 'react'
+import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card'
+import { usePrintJobs } from './usePrintJobs'
+
+export function PrintQueue() {
+  const { jobs, loading, error, fetchJobs, cancelJob, releaseJob } = usePrintJobs()
+
+  useEffect(() => {
+    fetchJobs()
+  }, [fetchJobs])
+
+  if (loading) return <div className="animate-pulse h-32 bg-gray-100 rounded-lg" />
+  if (error) return <div className="text-red-600 p-4">{error}</div>
+
+  const pendingJobs = jobs.filter(j => ['submitted', 'held', 'queued'].includes(j.status))
+
+  return (
+    <Card className="w-full">
+      <CardHeader>
+        <CardTitle>Print Queue ({pendingJobs.length})</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {pendingJobs.length === 0 ? (
+          <p className="text-gray-500 text-center py-4">No pending print jobs</p>
+        ) : (
+          <div className="space-y-3">
+            {pendingJobs.map((job) => (
+              <div key={job.id} className="flex justify-between items-center p-3 border rounded-lg">
+                <div>
+                  <div className="font-medium">{job.job_name}</div>
+                  <div className="text-sm text-gray-500">
+                    {job.pages} pages - {job.color_mode} - ${job.cost.toFixed(2)}
+                  </div>
+                  <div className="text-xs text-gray-400">
+                    Status: {job.status} | {new Date(job.submitted_at).toLocaleString()}
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  {(job.status === 'submitted' || job.status === 'held') && (
+                    <button
+                      onClick={() => releaseJob(job.id)}
+                      className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700"
+                    >
+                      Release
+                    </button>
+                  )}
+                  {job.status !== 'completed' && job.status !== 'cancelled' && (
+                    <button
+                      onClick={() => cancelJob(job.id)}
+                      className="px-3 py-1 border border-red-300 text-red-600 text-sm rounded hover:bg-red-50"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}

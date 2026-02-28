@@ -1,0 +1,31 @@
+import { useState, useCallback } from 'react'
+import api from '../../api/client'
+
+interface AvailabilitySlot {
+  start_time: string
+  end_time: string
+  is_available: boolean
+}
+
+export type { AvailabilitySlot }
+
+export function useAvailability() {
+  const [slots, setSlots] = useState<AvailabilitySlot[]>([])
+  const [loading, setLoading] = useState(false)
+
+  const fetchAvailability = useCallback(async (date: string, computerId?: number) => {
+    setLoading(true)
+    try {
+      let url = `/api/v1/computers/availability?date=${date}`
+      if (computerId) url += `&computer_id=${computerId}`
+      const data = await api.get(url)
+      setSlots(data.slots || [])
+    } catch {
+      setSlots([])
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  return { slots, loading, fetchAvailability }
+}
