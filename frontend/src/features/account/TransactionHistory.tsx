@@ -20,19 +20,19 @@ export function TransactionHistory() {
       </CardHeader>
       <CardContent>
         {transactions.length === 0 ? (
-          <p className="text-gray-500 text-center py-4">No transactions yet</p>
+          <p className="text-earth-600 dark:text-earth-300 text-center py-4">No transactions yet</p>
         ) : (
           <div className="space-y-2">
             {transactions.map((txn) => (
-              <div key={txn.id} className="flex justify-between items-center p-3 border rounded-lg">
+              <div key={txn.id} className="flex justify-between items-center p-3 border border-earth-200 dark:border-earth-700 rounded-lg">
                 <div>
-                  <div className="font-medium">{txn.description}</div>
-                  <div className="text-sm text-gray-500">
+                  <div className="font-medium text-earth-900 dark:text-earth-50">{txn.description}</div>
+                  <div className="text-sm text-earth-600 dark:text-earth-300">
                     {new Date(txn.created_at).toLocaleDateString()} - {txn.receipt_number || ''}
                   </div>
                 </div>
                 <div className={`font-bold ${
-                  txn.transaction_type === 'charge' ? 'text-red-600' : 'text-green-600'
+                  txn.transaction_type === 'charge' ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'
                 }`}>
                   {txn.transaction_type === 'charge' ? '-' : '+'}${txn.amount.toFixed(2)}
                 </div>
@@ -45,15 +45,15 @@ export function TransactionHistory() {
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="px-3 py-1 border rounded disabled:opacity-50"
+              className="px-3 py-1 border border-earth-200 dark:border-earth-700 rounded disabled:opacity-50 text-earth-700 dark:text-earth-200"
             >
               Previous
             </button>
-            <span className="px-3 py-1">Page {page} of {totalPages}</span>
+            <span className="px-3 py-1 text-earth-700 dark:text-earth-200">Page {page} of {totalPages}</span>
             <button
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="px-3 py-1 border rounded disabled:opacity-50"
+              className="px-3 py-1 border border-earth-200 dark:border-earth-700 rounded disabled:opacity-50 text-earth-700 dark:text-earth-200"
             >
               Next
             </button>

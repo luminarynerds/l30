@@ -49,19 +49,19 @@ export function AddFundsModal({ isOpen, onClose, onSuccess }: AddFundsModalProps
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-        <h2 className="text-xl font-bold mb-4">Add Funds</h2>
+      <div className="bg-white dark:bg-earth-800 rounded-lg p-6 max-w-md w-full mx-4">
+        <h2 className="text-xl font-bold mb-4 text-earth-900 dark:text-earth-50">Add Funds</h2>
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
-            <label className="block text-sm font-medium mb-2">Select Amount</label>
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">Select Amount</label>
             <div className="grid grid-cols-4 gap-2">
               {PRESET_AMOUNTS.map((preset) => (
                 <button
                   key={preset}
                   type="button"
                   onClick={() => { setAmount(preset); setCustomAmount('') }}
-                  className={`p-2 border rounded text-center ${
-                    amount === preset && !customAmount ? 'bg-blue-600 text-white' : 'hover:bg-gray-50'
+                  className={`p-2 border border-earth-200 dark:border-earth-700 rounded text-center ${
+                    amount === preset && !customAmount ? 'bg-blue-600 text-white' : 'hover:bg-earth-50 dark:hover:bg-earth-700 text-earth-700 dark:text-earth-200'
                   }`}
                 >
                   ${preset}
@@ -77,17 +77,17 @@ export function AddFundsModal({ isOpen, onClose, onSuccess }: AddFundsModalProps
                 min="0.01"
                 max="500"
                 step="0.01"
-                className="w-full p-2 border rounded"
+                className="w-full p-2 border border-earth-200 dark:border-earth-700 rounded bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
               />
             </div>
           </div>
 
           <div className="mb-4">
-            <label className="block text-sm font-medium mb-2">Payment Method</label>
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">Payment Method</label>
             <select
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value)}
-              className="w-full p-2 border rounded"
+              className="w-full p-2 border border-earth-200 dark:border-earth-700 rounded bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
             >
               {PAYMENT_METHODS.map((pm) => (
                 <option key={pm.value} value={pm.value}>{pm.label}</option>
@@ -95,13 +95,13 @@ export function AddFundsModal({ isOpen, onClose, onSuccess }: AddFundsModalProps
             </select>
           </div>
 
-          {error && <div className="text-red-600 text-sm mb-4">{error}</div>}
+          {error && <div className="text-red-600 dark:text-red-400 text-sm mb-4">{error}</div>}
 
           <div className="flex gap-2 justify-end">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border rounded hover:bg-gray-50"
+              className="px-4 py-2 border border-earth-200 dark:border-earth-700 rounded hover:bg-earth-50 dark:hover:bg-earth-700 text-earth-700 dark:text-earth-200"
             >
               Cancel
             </button>
