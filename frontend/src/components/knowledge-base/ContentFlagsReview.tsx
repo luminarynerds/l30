@@ -119,7 +119,7 @@ export default function ContentFlagsReview() {
       {!flags || flags.length === 0 ? (
         <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
           <Flag className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-3" />
-          <p className="text-earth-600 dark:text-earth-400">
+          <p className="text-earth-600 dark:text-earth-300">
             {statusFilter === 'pending' ? 'No pending flags. Content is up to date!' : 'No flags matching this filter.'}
           </p>
         </div>
@@ -148,14 +148,14 @@ export default function ContentFlagsReview() {
                       {REASON_LABELS[flag.reason] || flag.reason}
                     </div>
                   </div>
-                  <span className="text-xs text-earth-500 dark:text-earth-400 flex-shrink-0">
+                  <span className="text-xs text-earth-500 dark:text-earth-300 flex-shrink-0">
                     {new Date(flag.created_at).toLocaleDateString()}
                   </span>
                 </div>
 
                 <p className="text-earth-700 dark:text-earth-200 mb-3">{flag.description}</p>
 
-                <p className="text-sm text-earth-500 dark:text-earth-400 mb-4">
+                <p className="text-sm text-earth-500 dark:text-earth-300 mb-4">
                   Article ID: #{flag.article_id}
                 </p>
 
@@ -163,9 +163,9 @@ export default function ContentFlagsReview() {
                 {flag.reviewer_notes && (
                   <div className="bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700 rounded-lg p-3 mb-4">
                     <p className="text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Reviewer Notes:</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-400">{flag.reviewer_notes}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">{flag.reviewer_notes}</p>
                     {flag.reviewed_at && (
-                      <p className="text-xs text-earth-500 dark:text-earth-400 mt-2">
+                      <p className="text-xs text-earth-500 dark:text-earth-300 mt-2">
                         Reviewed on {new Date(flag.reviewed_at).toLocaleDateString()}
                       </p>
                     )}
@@ -183,7 +183,7 @@ export default function ContentFlagsReview() {
                         <select
                           value={resolveStatus}
                           onChange={e => setResolveStatus(e.target.value)}
-                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-orange-500"
                         >
                           <option value="resolved">Resolved - Content Updated</option>
                           <option value="dismissed">Dismissed - No Action Needed</option>
@@ -199,7 +199,7 @@ export default function ContentFlagsReview() {
                           onChange={e => setReviewerNotes(e.target.value)}
                           placeholder="Describe what action was taken..."
                           rows={3}
-                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-orange-500"
                         />
                       </div>
                       <div className="flex gap-3">

@@ -92,7 +92,7 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
                 <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">
                   Closure Management
                 </h1>
-                <p className="text-earth-600 dark:text-earth-400 mt-1">
+                <p className="text-earth-600 dark:text-earth-300 mt-1">
                   {branchName}
                 </p>
               </div>
@@ -214,7 +214,7 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
                 </div>
                 <div>
                   <h3 className="font-medium text-earth-900 dark:text-earth-50">Click "Close Today"</h3>
-                  <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
+                  <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">
                     Use the one-click button to immediately create a closure for today.
                     Provide a reason and optional documentation.
                   </p>
@@ -229,7 +229,7 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
                   <h3 className="font-medium text-earth-900 dark:text-earth-50">
                     Notify Patrons & Staff
                   </h3>
-                  <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
+                  <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">
                     Automatic notifications are sent to patrons with holds and all
                     branch staff. Supervisors are notified in the cascade.
                   </p>
@@ -244,7 +244,7 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
                   <h3 className="font-medium text-earth-900 dark:text-earth-50">
                     Update External Services
                   </h3>
-                  <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
+                  <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">
                     Update your website, phone message, social media, Google Maps,
                     and Apple Maps. Check off each item as completed.
                   </p>
@@ -259,7 +259,7 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
                   <h3 className="font-medium text-earth-900 dark:text-earth-50">
                     Manage Events & Programs
                   </h3>
-                  <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
+                  <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">
                     Cancel events scheduled for today and reschedule programs as
                     needed. Attendees will be automatically notified.
                   </p>
@@ -274,7 +274,7 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
                   <h3 className="font-medium text-earth-900 dark:text-earth-50">
                     Coordinate with Partners
                   </h3>
-                  <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
+                  <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">
                     Notify partner organizations who need to be aware of your
                     closure. This ensures continuity of service for shared patrons.
                   </p>
@@ -289,7 +289,7 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
                   <h3 className="font-medium text-earth-900 dark:text-earth-50">
                     Plan Reopening
                   </h3>
-                  <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
+                  <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">
                     When ready to reopen, craft an announcement message and schedule
                     it. Patrons will be notified when doors reopen.
                   </p>

@@ -138,7 +138,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
                   onChange={(e) =>
                     setFormData({ ...formData, feedback_type: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   {availableTypes.length > 0 ? (
                     availableTypes.map((t) => (
@@ -167,14 +167,14 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
                       className={`p-2 rounded transition ${
                         parseInt(formData.rating) >= r
                           ? 'bg-amber-500 text-black'
-                          : 'bg-earth-200 dark:bg-earth-600 text-earth-600 dark:text-earth-400 hover:bg-earth-300 dark:hover:bg-earth-500'
+                          : 'bg-earth-200 dark:bg-earth-600 text-earth-600 dark:text-earth-300 hover:bg-earth-300 dark:hover:bg-earth-500'
                       }`}
                     >
                       <Star className="w-4 h-4 fill-current" />
                     </button>
                   ))}
                 </div>
-                <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+                <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                   {getRatingLabel(parseInt(formData.rating))}
                 </p>
               </div>
@@ -269,14 +269,14 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
 
                 <p className="text-sm text-earth-700 dark:text-earth-200 mb-2">{item.comments}</p>
 
-                <p className="text-xs text-earth-600 dark:text-earth-400">
+                <p className="text-xs text-earth-600 dark:text-earth-300">
                   {new Date(item.created_at).toLocaleDateString()} at{' '}
                   {new Date(item.created_at).toLocaleTimeString()}
                 </p>
               </div>
             ))
           ) : (
-            <p className="text-earth-600 dark:text-earth-400 text-center py-8">
+            <p className="text-earth-600 dark:text-earth-300 text-center py-8">
               No feedback submitted yet
             </p>
           )}
@@ -288,12 +288,12 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
             <h3 className="font-semibold mb-3">Feedback Summary</h3>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-earth-600 dark:text-earth-400">Total Responses</p>
+                <p className="text-earth-600 dark:text-earth-300">Total Responses</p>
                 <p className="text-2xl font-bold">{feedback.length}</p>
               </div>
               {feedback.filter((f) => f.rating).length > 0 && (
                 <div>
-                  <p className="text-earth-600 dark:text-earth-400">Average Rating</p>
+                  <p className="text-earth-600 dark:text-earth-300">Average Rating</p>
                   <p className="text-2xl font-bold">
                     {(
                       feedback

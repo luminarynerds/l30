@@ -95,7 +95,7 @@ export const TYPOGRAPHY = {
   sectionSubtitle: 'text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-6',
   cardTitle: 'font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange motion-safe:transition-colors',
   cardBody: 'text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2',
-  cardLabel: 'text-xs text-lsc-dark/50 dark:text-lsc-cream/60 uppercase tracking-wide',
+  cardLabel: 'text-xs text-lsc-dark/50 dark:text-lsc-cream/70 uppercase tracking-wide',
 } as const
 
 // ============================================================================

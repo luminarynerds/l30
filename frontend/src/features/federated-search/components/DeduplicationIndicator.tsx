@@ -113,7 +113,7 @@ export function DeduplicationIndicator({
               </div>
 
               {/* Interpretation */}
-              <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                 {getConfidenceMessage(dedup.confidence)}
               </p>
             </div>
@@ -127,7 +127,7 @@ export function DeduplicationIndicator({
                 {dedup.matchedSources.map(source => (
                   <li
                     key={source}
-                    className="text-xs text-earth-600 dark:text-earth-400 flex items-center gap-2"
+                    className="text-xs text-earth-600 dark:text-earth-300 flex items-center gap-2"
                   >
                     <span className="w-1.5 h-1.5 bg-blue-500 rounded-full" aria-hidden="true" />
                     {formatSourceName(source)}
@@ -139,7 +139,7 @@ export function DeduplicationIndicator({
             {/* Merge Reason */}
             {dedup.mergeReason && (
               <div className="mt-3 pt-3 border-t border-earth-200 dark:border-earth-700">
-                <p className="text-xs text-earth-600 dark:text-earth-400">
+                <p className="text-xs text-earth-600 dark:text-earth-300">
                   <strong>Reason:</strong> {dedup.mergeReason}
                 </p>
               </div>

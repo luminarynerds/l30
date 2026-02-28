@@ -338,7 +338,7 @@ LIMIT 10`)
                 {Object.entries(prefixes).map(([prefix, uri]) => (
                   <div key={prefix} className="text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
                     <span className="text-lsc-orange">{prefix}:</span>{" "}
-                    <span className="text-lsc-dark/50 dark:text-lsc-cream/50">&lt;{uri}&gt;</span>
+                    <span className="text-lsc-dark/50 dark:text-lsc-cream/70">&lt;{uri}&gt;</span>
                   </div>
                 ))}
               </div>

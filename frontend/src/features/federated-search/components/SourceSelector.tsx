@@ -146,7 +146,7 @@ export function SourceSelector({
         </button>
         <button
           onClick={selectNone}
-          className="text-xs px-2 py-1 rounded text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 focus:outline-none focus:ring-2 focus:ring-earth-500 focus:ring-offset-2"
+          className="text-xs px-2 py-1 rounded text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 focus:outline-none focus:ring-2 focus:ring-earth-500 focus:ring-offset-2"
           aria-label="Deselect all sources"
         >
           None
@@ -166,7 +166,7 @@ export function SourceSelector({
       </div>
 
       {/* Selected Count */}
-      <div className="text-xs text-earth-600 dark:text-earth-400 pt-2 border-t border-earth-200 dark:border-earth-700">
+      <div className="text-xs text-earth-600 dark:text-earth-300 pt-2 border-t border-earth-200 dark:border-earth-700">
         {selectedSources.length === 0
           ? 'No sources selected'
           : `${selectedSources.length} source${selectedSources.length === 1 ? '' : 's'} selected`}
@@ -196,7 +196,7 @@ function SourceCheckbox({ source, isSelected, onChange }: SourceCheckboxProps): 
         type="checkbox"
         checked={isSelected}
         onChange={onChange}
-        className="w-4 h-4 mt-0.5 rounded border-earth-300 dark:border-earth-600 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500 cursor-pointer"
+        className="w-4 h-4 mt-0.5 rounded border-earth-300 dark:border-earth-500 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500 cursor-pointer"
         aria-label={`Include ${source.name} in search`}
         aria-describedby={`source-desc-${source.id}`}
       />
@@ -208,7 +208,7 @@ function SourceCheckbox({ source, isSelected, onChange }: SourceCheckboxProps): 
 
           {/* Status Badge */}
           {!source.enabled && (
-            <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-400">
+            <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-300">
               <AlertCircle className="w-3 h-3" aria-hidden="true" />
               Disabled
             </span>
@@ -225,12 +225,12 @@ function SourceCheckbox({ source, isSelected, onChange }: SourceCheckboxProps): 
         </div>
 
         {/* Description */}
-        <p id={`source-desc-${source.id}`} className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">
+        <p id={`source-desc-${source.id}`} className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">
           {source.description}
         </p>
 
         {/* Metadata */}
-        <div className="flex items-center justify-between mt-1.5 text-xs text-earth-600 dark:text-earth-400">
+        <div className="flex items-center justify-between mt-1.5 text-xs text-earth-600 dark:text-earth-300">
           <span>Avg. confidence: {source.averageConfidence}%</span>
           <span>~{source.estimatedResponseTime}ms</span>
         </div>

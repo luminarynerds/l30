@@ -34,7 +34,7 @@ export const RubricCard: React.FC<Props> = ({
               {rubric.title}
             </h3>
             {rubric.category && (
-              <span className="text-sm text-earth-600 dark:text-earth-400 capitalize">
+              <span className="text-sm text-earth-600 dark:text-earth-300 capitalize">
                 {rubric.category.replace(/_/g, ' ')}
               </span>
             )}
@@ -64,13 +64,13 @@ export const RubricCard: React.FC<Props> = ({
             </span>
           ))}
           {rubric.tags.length > 4 && (
-            <span className="text-xs text-earth-500 dark:text-earth-400">+{rubric.tags.length - 4} more</span>
+            <span className="text-xs text-earth-500 dark:text-earth-300">+{rubric.tags.length - 4} more</span>
           )}
         </div>
       )}
 
       <div className="flex items-center justify-between pt-3 border-t border-earth-100 dark:border-earth-700">
-        <div className="flex items-center gap-4 text-sm text-earth-600 dark:text-earth-400">
+        <div className="flex items-center gap-4 text-sm text-earth-600 dark:text-earth-300">
           <span className="flex items-center gap-1">
             <ListChecks className="h-4 w-4" />
             {rubric.criteria_count || rubric.criteria?.length || 0} criteria
@@ -87,7 +87,7 @@ export const RubricCard: React.FC<Props> = ({
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-earth-500 dark:text-earth-400 hover:text-blue-500 dark:hover:text-blue-400"
+              className="text-earth-500 dark:text-earth-300 hover:text-blue-500 dark:hover:text-blue-400"
               title="View source"
             >
               <ExternalLink className="h-4 w-4" />

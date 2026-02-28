@@ -103,7 +103,7 @@ function ProgressRing({ progress, size = 60, strokeWidth = 6 }: { progress: numb
 
 function BadgeCard({ badge }: { badge: Achievement }) {
   return (
-    <div className={`relative p-3 rounded-xl border-2 transition-all ${badge.earned ? "bg-gradient-to-br from-amber-50 to-amber-100 dark:from-lsc-dark/30 dark:to-lsc-dark/30 border-lsc-border dark:border-earth-600" : "bg-lsc-cream dark:bg-earth-800 border-lsc-border dark:border-earth-700 opacity-60"}`}>
+    <div className={`relative p-3 rounded-xl border-2 transition-all ${badge.earned ? "bg-gradient-to-br from-amber-50 to-amber-100 dark:from-lsc-dark/30 dark:to-lsc-dark/30 border-lsc-border dark:border-earth-500" : "bg-lsc-cream dark:bg-earth-800 border-lsc-border dark:border-earth-700 opacity-60"}`}>
       <div className={`w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2 ${badge.earned ? "bg-lsc-cream dark:bg-lsc-orange-light text-lsc-orange dark:text-lsc-orange-light/50" : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70"}`}>
         {ICON_MAP[badge.icon] || <Star className="w-6 h-6" />}
       </div>

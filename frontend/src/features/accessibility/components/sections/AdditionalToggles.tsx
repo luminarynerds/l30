@@ -84,7 +84,7 @@ export default function AdditionalToggles({
           <div className="flex items-center justify-between">
             <label
               htmlFor={id}
-              className="text-sm font-medium text-earth-700 dark:text-earth-400"
+              className="text-sm font-medium text-earth-700 dark:text-earth-300"
             >
               {label}
             </label>
@@ -97,7 +97,7 @@ export default function AdditionalToggles({
             />
           </div>
           {description && (
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
               {description}
             </p>
           )}

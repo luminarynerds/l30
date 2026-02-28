@@ -55,7 +55,7 @@ export function PatronSessionDetailsCard({
             <CardTitle className="text-lg">
               {booking.topic.replace(/_/g, ' ')}
             </CardTitle>
-            <div className="flex items-center gap-2 mt-2 text-sm text-earth-600 dark:text-earth-400">
+            <div className="flex items-center gap-2 mt-2 text-sm text-earth-600 dark:text-earth-300">
               <Calendar className="w-4 h-4" />
               {format(startTime, 'MMM d, yyyy')}
               <Clock className="w-4 h-4 ml-3" />
@@ -118,7 +118,7 @@ export function PatronSessionDetailsCard({
                   <p className="text-sm text-earth-700 dark:text-earth-200 mb-2">{note.content}</p>
                   {note.topics_covered && note.topics_covered.length > 0 && (
                     <div className="mb-2">
-                      <div className="text-xs font-semibold text-earth-600 dark:text-earth-400 mb-1">
+                      <div className="text-xs font-semibold text-earth-600 dark:text-earth-300 mb-1">
                         Topics Covered:
                       </div>
                       <div className="flex flex-wrap gap-1">
@@ -131,7 +131,7 @@ export function PatronSessionDetailsCard({
                     </div>
                   )}
                   {note.patron_comprehension_level && (
-                    <div className="text-xs text-earth-600 dark:text-earth-400">
+                    <div className="text-xs text-earth-600 dark:text-earth-300">
                       Comprehension Level: {note.patron_comprehension_level}/5
                     </div>
                   )}
@@ -170,7 +170,7 @@ export function PatronSessionDetailsCard({
                       {resource.title}
                     </div>
                     {resource.description && (
-                      <div className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+                      <div className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                         {resource.description}
                       </div>
                     )}
@@ -248,13 +248,13 @@ export function PatronSessionDetailsCard({
               <div className="p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded border border-indigo-200 dark:border-indigo-800">
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <div className="text-earth-600 dark:text-earth-400">Before</div>
+                    <div className="text-earth-600 dark:text-earth-300">Before</div>
                     <div className="text-lg font-bold text-indigo-600">
                       {impact.confidence_before || '-'}/5
                     </div>
                   </div>
                   <div>
-                    <div className="text-earth-600 dark:text-earth-400">After</div>
+                    <div className="text-earth-600 dark:text-earth-300">After</div>
                     <div className="text-lg font-bold text-green-600">
                       {impact.confidence_after || '-'}/5
                     </div>

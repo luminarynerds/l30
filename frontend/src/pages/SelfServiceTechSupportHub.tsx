@@ -317,7 +317,7 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
                   </div>
 
                   {guide.isComingSoon ? (
-                    <span className="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-medium bg-lsc-border text-lsc-dark/50 dark:bg-earth-700 dark:text-lsc-cream/50 cursor-not-allowed">
+                    <span className="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-medium bg-lsc-border text-lsc-dark/50 dark:bg-earth-700 dark:text-lsc-cream/70 cursor-not-allowed">
                       Coming Soon
                     </span>
                   ) : (

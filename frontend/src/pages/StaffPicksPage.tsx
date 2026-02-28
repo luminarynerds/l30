@@ -478,7 +478,7 @@ export default function StaffPicksPage(): React.ReactElement {
                                 Published
                               </span>
                             ) : (
-                              <span className="flex items-center gap-1 px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 text-xs font-medium rounded-full">
+                              <span className="flex items-center gap-1 px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 text-xs font-medium rounded-full">
                                 <EyeOff className="w-3 h-3" />
                                 Draft
                               </span>
@@ -585,7 +585,7 @@ export default function StaffPicksPage(): React.ReactElement {
                               Published
                             </span>
                           ) : (
-                            <span className="flex items-center gap-1 px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 text-xs font-medium rounded-full">
+                            <span className="flex items-center gap-1 px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 text-xs font-medium rounded-full">
                               <EyeOff className="w-3 h-3" />
                               Draft
                             </span>
@@ -704,7 +704,7 @@ export default function StaffPicksPage(): React.ReactElement {
                             key={item.id}
                             className="p-4 flex items-start gap-4 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors"
                           >
-                            <div className="flex flex-col items-center gap-1 text-lsc-dark/40 dark:text-lsc-cream/40">
+                            <div className="flex flex-col items-center gap-1 text-lsc-dark/40 dark:text-lsc-cream/70">
                               <button
                                 onClick={() => handleMoveItem(item, "up")}
                                 disabled={index === 0}

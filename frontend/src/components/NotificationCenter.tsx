@@ -57,7 +57,7 @@ function getChannelInfo(channel: string) {
   return (
     channelConfig[channel] || {
       icon: Bell,
-      colorClass: 'text-earth-600 dark:text-earth-400',
+      colorClass: 'text-earth-600 dark:text-earth-300',
       bgClass: 'bg-earth-100 dark:bg-earth-900/30',
     }
   )
@@ -99,13 +99,13 @@ function ToastItem({
         <p className="text-sm font-medium text-earth-900 dark:text-earth-100">
           {toast.title}
         </p>
-        <p className="mt-0.5 text-sm text-earth-600 dark:text-earth-400 line-clamp-2">
+        <p className="mt-0.5 text-sm text-earth-600 dark:text-earth-300 line-clamp-2">
           {toast.message}
         </p>
       </div>
       <button
         onClick={() => onDismiss(toast.id)}
-        className="mt-0.5 rounded p-1 text-earth-600 hover:bg-earth-100 dark:bg-earth-700 hover:text-earth-600 dark:text-earth-400 dark:hover:bg-earth-700 dark:hover:text-earth-300"
+        className="mt-0.5 rounded p-1 text-earth-600 hover:bg-earth-100 dark:bg-earth-700 hover:text-earth-600 dark:text-earth-300 dark:hover:bg-earth-700 dark:hover:text-earth-300"
         aria-label="Dismiss notification"
       >
         <X aria-hidden="true" className="h-4 w-4" />
@@ -148,18 +148,18 @@ function NotificationItem({
           >
             {notification.title}
           </p>
-          <span className="flex-shrink-0 text-xs text-earth-600 dark:text-earth-400">
+          <span className="flex-shrink-0 text-xs text-earth-600 dark:text-earth-300">
             {formatTimeAgo(notification.timestamp)}
           </span>
         </div>
-        <p className="mt-0.5 text-sm text-earth-600 dark:text-earth-400 line-clamp-2">
+        <p className="mt-0.5 text-sm text-earth-600 dark:text-earth-300 line-clamp-2">
           {notification.message}
         </p>
       </div>
       {!notification.read && (
         <button
           onClick={() => onMarkRead(notification.id)}
-          className="mt-1 flex-shrink-0 rounded p-1 text-earth-600 hover:bg-earth-100 dark:bg-earth-700 hover:text-blue-600 dark:text-earth-400 dark:hover:bg-earth-700"
+          className="mt-1 flex-shrink-0 rounded p-1 text-earth-600 hover:bg-earth-100 dark:bg-earth-700 hover:text-blue-600 dark:text-earth-300 dark:hover:bg-earth-700"
           aria-label="Mark as read"
           title="Mark as read"
         >
@@ -281,7 +281,7 @@ export default function NotificationCenter({
                   className={`flex items-center gap-1 text-xs ${
                     isConnected
                       ? 'text-green-600 dark:text-green-400'
-                      : 'text-earth-500 dark:text-earth-400'
+                      : 'text-earth-500 dark:text-earth-300'
                   }`}
                   title={`WebSocket: ${connectionState}`}
                 >
@@ -290,7 +290,7 @@ export default function NotificationCenter({
                   ) : (
                     <button
                       onClick={reconnect}
-                      className="flex items-center gap-1 hover:text-earth-600 dark:text-earth-400 dark:hover:text-earth-300"
+                      className="flex items-center gap-1 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
                       aria-label="Reconnect to notifications"
                     >
                       <WifiOff aria-hidden="true" className="h-3 w-3" />
@@ -321,8 +321,8 @@ export default function NotificationCenter({
             {/* Notification list */}
             <div className="max-h-96 overflow-y-auto">
               {notifications.length === 0 ? (
-                <div className="px-4 py-8 text-center text-sm text-earth-600 dark:text-earth-400">
-                  <Bell className="mx-auto mb-2 h-8 w-8 text-earth-500 dark:text-earth-400" aria-hidden="true" />
+                <div className="px-4 py-8 text-center text-sm text-earth-600 dark:text-earth-300">
+                  <Bell className="mx-auto mb-2 h-8 w-8 text-earth-500 dark:text-earth-300" aria-hidden="true" />
                   <p>No notifications yet</p>
                   <p className="mt-1 text-xs">
                     You'll see updates about holds, checkouts, and more here.

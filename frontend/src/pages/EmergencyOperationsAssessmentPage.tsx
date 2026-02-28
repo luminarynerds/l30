@@ -108,7 +108,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
             </button>
             <div>
               <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Post-Disaster Assessment</h1>
-              <p className="text-earth-600 dark:text-earth-400 mt-1">Comprehensive damage documentation and recovery planning</p>
+              <p className="text-earth-600 dark:text-earth-300 mt-1">Comprehensive damage documentation and recovery planning</p>
             </div>
           </div>
           <button
@@ -169,7 +169,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
         <div className="bg-cyan-50 dark:bg-cyan-900/20 border-2 border-cyan-200 dark:border-cyan-800 rounded-lg p-8 text-center">
           <AlertTriangle className="w-12 h-12 text-cyan-600 mx-auto mb-3" />
           <p className="text-earth-700 dark:text-earth-200 font-semibold">No assessments created yet</p>
-          <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
+          <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">
             Create a new assessment to begin documenting post-disaster damage and recovery efforts
           </p>
         </div>
@@ -196,7 +196,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
                   <select
                     value={form.disaster_type}
                     onChange={(e) => setForm({ ...form, disaster_type: e.target.value })}
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-cyan-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-cyan-500 outline-none"
                   >
                     <option value="">Select...</option>
                     <option value="fire">Fire</option>
@@ -214,7 +214,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
                     type="date"
                     value={form.disaster_date}
                     onChange={(e) => setForm({ ...form, disaster_date: e.target.value })}
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-cyan-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-cyan-500 outline-none"
                   />
                 </div>
               </div>
@@ -224,7 +224,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
                 <select
                   value={form.phase}
                   onChange={(e) => setForm({ ...form, phase: e.target.value })}
-                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-cyan-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-cyan-500 outline-none"
                 >
                   <option value="initial">Initial (First 24hrs)</option>
                   <option value="detailed">Detailed (24-72hrs)</option>
@@ -272,7 +272,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
                     max="100"
                     value={form.building_exterior_damage}
                     onChange={(e) => setForm({ ...form, building_exterior_damage: parseInt(e.target.value) || 0 })}
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-cyan-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-cyan-500 outline-none"
                   />
                 </div>
 
@@ -284,7 +284,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
                     max="100"
                     value={form.building_interior_damage}
                     onChange={(e) => setForm({ ...form, building_interior_damage: parseInt(e.target.value) || 0 })}
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-cyan-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-cyan-500 outline-none"
                   />
                 </div>
               </div>
@@ -294,7 +294,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
                 <select
                   value={form.structural_integrity}
                   onChange={(e) => setForm({ ...form, structural_integrity: e.target.value })}
-                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-cyan-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-cyan-500 outline-none"
                 >
                   <option value="">Select...</option>
                   <option value="safe">Safe</option>
@@ -354,7 +354,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
                         estimated_property_damage: e.target.value ? parseInt(e.target.value) : undefined,
                       })
                     }
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-cyan-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-cyan-500 outline-none"
                   />
                 </div>
 
@@ -370,7 +370,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
                         estimated_content_loss: e.target.value ? parseInt(e.target.value) : undefined,
                       })
                     }
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-cyan-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-cyan-500 outline-none"
                   />
                 </div>
 
@@ -386,7 +386,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
                         estimated_recovery_cost: e.target.value ? parseInt(e.target.value) : undefined,
                       })
                     }
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-cyan-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-cyan-500 outline-none"
                   />
                 </div>
               </div>
@@ -404,7 +404,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
                       collection_damage_estimate_percent: e.target.value ? parseInt(e.target.value) : undefined,
                     })
                   }
-                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-cyan-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-cyan-500 outline-none"
                 />
               </div>
 
@@ -424,7 +424,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
                 <button
                   onClick={() => setShowCreateModal(false)}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 font-semibold disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 font-semibold disabled:opacity-50"
                 >
                   Cancel
                 </button>

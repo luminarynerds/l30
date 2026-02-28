@@ -24,7 +24,7 @@ export default function RelatedCollections({
           <button
             key={collection.id}
             onClick={() => onCollectionClick?.(collection)}
-            className="w-full text-left p-3 bg-lsc-cream/50 dark:bg-earth-700/30 hover:bg-lsc-cream dark:hover:bg-earth-700/50 rounded-lg border border-lsc-border dark:border-earth-600 transition-colors"
+            className="w-full text-left p-3 bg-lsc-cream/50 dark:bg-earth-700/30 hover:bg-lsc-cream dark:hover:bg-earth-700/50 rounded-lg border border-lsc-border dark:border-earth-500 transition-colors"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex-1 min-w-0">

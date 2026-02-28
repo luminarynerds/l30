@@ -45,7 +45,7 @@ export default function WalkInRoomManagementPage() {
       {/* Header */}
       <div className="space-y-2">
         <h1 className="text-3xl font-bold">Walk-In Room Booking</h1>
-        <p className="text-earth-600 dark:text-earth-400">
+        <p className="text-earth-600 dark:text-earth-300">
           Book a study room instantly. No advance planning needed.
         </p>
       </div>
@@ -57,7 +57,7 @@ export default function WalkInRoomManagementPage() {
           className={`px-4 py-2 font-medium border-b-2 transition ${
             !showBookingFlow
               ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-earth-600 dark:text-earth-400'
+              : 'border-transparent text-earth-600 dark:text-earth-300'
           }`}
         >
           Available Rooms
@@ -67,7 +67,7 @@ export default function WalkInRoomManagementPage() {
           className={`px-4 py-2 font-medium border-b-2 transition ${
             showBookingFlow
               ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-earth-600 dark:text-earth-400'
+              : 'border-transparent text-earth-600 dark:text-earth-300'
           }`}
         >
           My Booking
@@ -91,10 +91,10 @@ export default function WalkInRoomManagementPage() {
 
             {isLoading ? (
               <div className="p-8 flex items-center justify-center">
-                <div className="animate-pulse text-earth-600 dark:text-earth-400">Loading available rooms...</div>
+                <div className="animate-pulse text-earth-600 dark:text-earth-300">Loading available rooms...</div>
               </div>
             ) : availableRooms.length === 0 ? (
-              <div className="p-8 text-center text-earth-600 dark:text-earth-400">
+              <div className="p-8 text-center text-earth-600 dark:text-earth-300">
                 <Clock className="w-12 h-12 mx-auto mb-2 opacity-50" />
                 <p>All rooms currently booked.</p>
                 <p className="text-sm mt-1">Join a queue to be notified when one opens.</p>
@@ -118,7 +118,7 @@ export default function WalkInRoomManagementPage() {
                     </div>
 
                     {room.description && (
-                      <p className="text-sm text-earth-600 dark:text-earth-400 mb-3">{room.description}</p>
+                      <p className="text-sm text-earth-600 dark:text-earth-300 mb-3">{room.description}</p>
                     )}
 
                     <div className="space-y-2 text-sm">
@@ -162,7 +162,7 @@ export default function WalkInRoomManagementPage() {
           {selectedRoom ? (
             <WalkInBookingFlow room={selectedRoom} onBack={() => setShowBookingFlow(false)} />
           ) : (
-            <div className="text-center py-12 text-earth-600 dark:text-earth-400">
+            <div className="text-center py-12 text-earth-600 dark:text-earth-300">
               <p>Select a room to book</p>
             </div>
           )}

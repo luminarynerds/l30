@@ -23,7 +23,7 @@ const RED    = "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
 const ORANGE = "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400"
 const PURPLE = "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400"
 const TEAL   = "bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400"
-const EARTH  = "bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400"
+const EARTH  = "bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300"
 
 const EARTH_FALLBACK = "bg-earth-100 text-earth-800"
 

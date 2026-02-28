@@ -90,7 +90,7 @@ export function SearchLoadingState({
           )}
           {status === 'cancelled' && (
             <>
-              <Clock className="w-4 h-4 text-earth-600 dark:text-earth-400" aria-hidden="true" />
+              <Clock className="w-4 h-4 text-earth-600 dark:text-earth-300" aria-hidden="true" />
               <span>Search cancelled</span>
             </>
           )}
@@ -98,7 +98,7 @@ export function SearchLoadingState({
 
         {/* Time Elapsed */}
         {elapsedTimeMs > 0 && (
-          <span className="text-xs text-earth-600 dark:text-earth-400" aria-label={`Search time: ${formatTime(elapsedTimeMs)}`}>
+          <span className="text-xs text-earth-600 dark:text-earth-300" aria-label={`Search time: ${formatTime(elapsedTimeMs)}`}>
             {formatTime(elapsedTimeMs)}
           </span>
         )}
@@ -122,7 +122,7 @@ export function SearchLoadingState({
       )}
 
       {/* Summary Stats */}
-      <div className="text-xs text-earth-600 dark:text-earth-400 space-y-1">
+      <div className="text-xs text-earth-600 dark:text-earth-300 space-y-1">
         <div className="flex justify-between">
           <span>Sources:</span>
           <span>
@@ -148,7 +148,7 @@ export function SearchLoadingState({
 
       {/* Additional Messages */}
       {status === 'searching' && (
-        <p className="text-xs text-earth-600 dark:text-earth-400 italic">
+        <p className="text-xs text-earth-600 dark:text-earth-300 italic">
           Searching across multiple sources. Results will appear as they arrive.
         </p>
       )}
@@ -210,7 +210,7 @@ function SourceStatusItem({ source }: { source: SourceSearchStatus }): React.Rea
           {source.status === 'cancelled' && 'Cancelled'}
         </div>
         {source.timeMs && (
-          <div className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">
+          <div className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">
             {(source.timeMs / 1000).toFixed(1)}s
           </div>
         )}
@@ -260,9 +260,9 @@ function getStatusColor(status: SourceSearchStatus['status']): {
     case 'error':
       return { icon: 'text-red-600', text: 'text-red-600 dark:text-red-400' }
     case 'cancelled':
-      return { icon: 'text-earth-600', text: 'text-earth-600 dark:text-earth-400' }
+      return { icon: 'text-earth-600', text: 'text-earth-600 dark:text-earth-300' }
     default:
-      return { icon: 'text-earth-600', text: 'text-earth-600 dark:text-earth-400' }
+      return { icon: 'text-earth-600', text: 'text-earth-600 dark:text-earth-300' }
   }
 }
 

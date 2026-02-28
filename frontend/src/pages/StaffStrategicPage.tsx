@@ -29,7 +29,7 @@ interface StaffGoalsData {
 }
 
 const statusColors: Record<string, string> = {
-  not_started: "bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-400",
+  not_started: "bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300",
   on_track: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
   at_risk: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300",
   delayed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300",

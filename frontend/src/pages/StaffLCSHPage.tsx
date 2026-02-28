@@ -134,7 +134,7 @@ export default function StaffLCSHPage(): React.ReactElement {
           {/* Search */}
           <form onSubmit={handleSearch} className="flex gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" />
               <input
                 type="text"
                 value={searchQuery}
@@ -185,12 +185,12 @@ export default function StaffLCSHPage(): React.ReactElement {
                           {subject.label}
                         </p>
                         {subject.authority_id && (
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
                             {subject.authority_id}
                           </p>
                         )}
                       </div>
-                      <ChevronRight className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50 flex-shrink-0" />
+                      <ChevronRight className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70 flex-shrink-0" />
                     </button>
                   ))}
                 </div>
@@ -225,7 +225,7 @@ export default function StaffLCSHPage(): React.ReactElement {
                       </h4>
                       <button
                         onClick={() => handleCopyLabel(selectedSubject.label)}
-                        className="p-1.5 text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded"
+                        className="p-1.5 text-lsc-dark/50 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded"
                         title="Copy label"
                       >
                         <Copy className="w-4 h-4" />
@@ -240,7 +240,7 @@ export default function StaffLCSHPage(): React.ReactElement {
 
                   {/* URI */}
                   <div className="flex items-center gap-2 p-2 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
-                    <Link2 className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50 flex-shrink-0" />
+                    <Link2 className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70 flex-shrink-0" />
                     <a
                       href={selectedSubject.uri}
                       target="_blank"
@@ -251,7 +251,7 @@ export default function StaffLCSHPage(): React.ReactElement {
                     </a>
                     <button
                       onClick={() => handleCopyUri(selectedSubject.uri)}
-                      className="p-1 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                      className="p-1 text-lsc-dark/50 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                     >
                       <Copy className="w-4 h-4" />
                     </button>
@@ -259,7 +259,7 @@ export default function StaffLCSHPage(): React.ReactElement {
                       href={selectedSubject.uri}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-1 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                      className="p-1 text-lsc-dark/50 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                     >
                       <ExternalLink className="w-4 h-4" />
                     </a>

@@ -293,7 +293,7 @@ export default function BoardMotionsPage() {
             </div>
             <div className="bg-earth-50 dark:bg-earth-800 rounded-xl p-4 shadow">
               <div className="text-2xl font-bold text-earth-700 dark:text-earth-300">{statusCounts.tabled || 0}</div>
-              <div className="text-sm text-earth-600 dark:text-earth-400">Tabled</div>
+              <div className="text-sm text-earth-600 dark:text-earth-300">Tabled</div>
             </div>
             <div className="bg-indigo-50 dark:bg-indigo-900/20 rounded-xl p-4 shadow">
               <div className="text-2xl font-bold text-indigo-700 dark:text-indigo-400">{statusCounts.referred || 0}</div>
@@ -421,7 +421,7 @@ export default function BoardMotionsPage() {
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2 mb-3">
                           {motion.motion_text}
                         </p>
-                        <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 flex-wrap">
+                        <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 flex-wrap">
                           <span>Meeting: {getMeetingTitle(motion.meeting_id)}</span>
                           {motion.moved_by_name && <span>Moved by: {motion.moved_by_name}</span>}
                           {motion.seconded_by_name && <span>Seconded by: {motion.seconded_by_name}</span>}

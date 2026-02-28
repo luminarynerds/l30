@@ -38,7 +38,7 @@ export default function MagicLinkVerifyPage(): React.ReactElement {
         <div className="max-w-md w-full bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8 text-center">
           <div className="w-16 h-16 border-4 border-earth-200 dark:border-earth-700 border-t-amber-600 rounded-full motion-safe:animate-spin mx-auto mb-4"></div>
           <h2 className="text-2xl font-bold text-earth-800 dark:text-earth-100 mb-2">Signing you in...</h2>
-          <p className="text-earth-600 dark:text-earth-400">
+          <p className="text-earth-600 dark:text-earth-300">
             Please wait while we verify your magic link.
           </p>
         </div>
@@ -55,7 +55,7 @@ export default function MagicLinkVerifyPage(): React.ReactElement {
           </svg>
         </div>
         <h2 className="text-2xl font-bold text-earth-800 dark:text-earth-100 mb-2">Magic Link Failed</h2>
-        <p className="text-earth-600 dark:text-earth-400 mb-6">
+        <p className="text-earth-600 dark:text-earth-300 mb-6">
           {error || "This magic link may have expired or already been used."}
         </p>
         <div className="space-y-3">
@@ -65,7 +65,7 @@ export default function MagicLinkVerifyPage(): React.ReactElement {
           >
             Return to Login
           </Link>
-          <p className="text-sm text-earth-600 dark:text-earth-400">
+          <p className="text-sm text-earth-600 dark:text-earth-300">
             You can request a new magic link from the login page.
           </p>
         </div>

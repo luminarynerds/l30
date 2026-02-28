@@ -147,7 +147,7 @@ export default function QuickCheckoutModal({
                   Scan or enter item barcode
                 </label>
                 <div className="relative">
-                  <Barcode className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+                  <Barcode className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
                   <input
                     ref={inputRef}
                     id="checkout-barcode"

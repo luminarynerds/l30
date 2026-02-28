@@ -393,7 +393,7 @@ accessibility settings without leaving the current page.
 export const QuickWidget: StoryObj<typeof QuickAccessibilityWidget> = {
   render: () => (
     <div className="min-h-screen bg-earth-100 dark:bg-earth-900 p-8">
-      <p className="text-earth-600 dark:text-earth-400 mb-4">
+      <p className="text-earth-600 dark:text-earth-300 mb-4">
         Click the accessibility button in the bottom corner to open the widget.
       </p>
       <QuickAccessibilityWidget />

@@ -43,7 +43,7 @@ function StatCard({ title, value, icon: Icon, color }: { title: string; value: n
         </div>
         <div>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{title}</p>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{title}</p>
         </div>
       </div>
     </div>
@@ -166,7 +166,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Card Applications
             </h1>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
               Review and process library card applications
             </p>
           </div>
@@ -195,7 +195,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
         <div className="flex flex-col md:flex-row gap-4">
           <form onSubmit={handleSearch} className="flex-1 flex gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
               <input
                 type="text"
                 value={searchQuery}
@@ -213,7 +213,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
             </button>
           </form>
           <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
+            <Filter className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/70" />
             <select
               value={statusFilter}
               onChange={(e) => {
@@ -245,12 +245,12 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
         {isLoading ? (
           <div className="p-8 text-center">
             <div className="w-8 h-8 border-2 border-lsc-orange border-t-transparent rounded-full motion-safe:animate-spin mx-auto mb-4" />
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Loading applications...</p>
+            <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Loading applications...</p>
           </div>
         ) : applications.length === 0 ? (
           <div className="p-8 text-center">
             <FileText className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/20 mx-auto mb-4" />
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No applications found</p>
+            <p className="text-lsc-dark/60 dark:text-lsc-cream/70">No applications found</p>
           </div>
         ) : (
           <>
@@ -280,12 +280,12 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                     <tr key={app.id} className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/50">
                       <td className="px-4 py-4 whitespace-nowrap">
                         <div className="font-medium text-lsc-dark dark:text-lsc-cream">{app.full_name}</div>
-                        <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{app.city}, {app.state}</div>
+                        <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{app.city}, {app.state}</div>
                       </td>
                       <td className="px-4 py-4 whitespace-nowrap text-sm text-lsc-dark dark:text-lsc-cream">
                         {app.email}
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <td className="px-4 py-4 whitespace-nowrap text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                         {new Date(app.submitted_at).toLocaleDateString()}
                       </td>
                       <td className="px-4 py-4 whitespace-nowrap">
@@ -309,7 +309,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
             {/* Pagination */}
             {total > limit && (
               <div className="px-4 py-3 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                   Showing {offset + 1} to {Math.min(offset + limit, total)} of {total} applications
                 </p>
                 <div className="flex gap-2">
@@ -356,19 +356,19 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
               {/* Applicant Info */}
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Full Name</h3>
+                  <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Full Name</h3>
                   <p className="text-lsc-dark dark:text-lsc-cream font-medium">{selectedApplication.full_name}</p>
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Email</h3>
+                  <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Email</h3>
                   <p className="text-lsc-dark dark:text-lsc-cream">{selectedApplication.email}</p>
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Phone</h3>
+                  <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Phone</h3>
                   <p className="text-lsc-dark dark:text-lsc-cream">{selectedApplication.phone || 'Not provided'}</p>
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Date of Birth</h3>
+                  <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Date of Birth</h3>
                   <p className="text-lsc-dark dark:text-lsc-cream">
                     {selectedApplication.date_of_birth
                       ? new Date(selectedApplication.date_of_birth).toLocaleDateString()
@@ -379,7 +379,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
 
               {/* Address */}
               <div>
-                <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Address</h3>
+                <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Address</h3>
                 <p className="text-lsc-dark dark:text-lsc-cream">
                   {selectedApplication.address_line1}
                   {selectedApplication.address_line2 && <>, {selectedApplication.address_line2}</>}
@@ -392,11 +392,11 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
               {selectedApplication.id_type && (
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">ID Type</h3>
+                    <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">ID Type</h3>
                     <p className="text-lsc-dark dark:text-lsc-cream capitalize">{selectedApplication.id_type.replace('_', ' ')}</p>
                   </div>
                   <div>
-                    <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">ID Last 4</h3>
+                    <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">ID Last 4</h3>
                     <p className="text-lsc-dark dark:text-lsc-cream font-mono">****{selectedApplication.id_number_last4}</p>
                   </div>
                 </div>
@@ -406,11 +406,11 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
               <div className="p-4 bg-lsc-cream dark:bg-lsc-brown rounded-lg">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Current Status</h3>
+                    <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Current Status</h3>
                     <StatusBadge status={selectedApplication.status} />
                   </div>
                   <div className="text-right">
-                    <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Submitted</h3>
+                    <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Submitted</h3>
                     <p className="text-sm text-lsc-dark dark:text-lsc-cream">
                       {new Date(selectedApplication.submitted_at).toLocaleString()}
                     </p>
@@ -491,7 +491,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                 </div>
               ) : (
                 <div className="text-center py-4">
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
                     This application has already been {selectedApplication.status}.
                   </p>
                 </div>

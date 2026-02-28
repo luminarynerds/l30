@@ -255,7 +255,7 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
                       </div>
 
                       {item.description && (
-                        <p className="text-sm text-earth-600 dark:text-earth-400 mb-3">{item.description}</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300 mb-3">{item.description}</p>
                       )}
 
                       <div className="flex flex-wrap gap-4 text-sm">
@@ -287,7 +287,7 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
                 </div>
               ))
           ) : (
-            <p className="text-earth-600 dark:text-earth-400 text-center py-8">No activities scheduled yet</p>
+            <p className="text-earth-600 dark:text-earth-300 text-center py-8">No activities scheduled yet</p>
           )}
         </div>
       </CardContent>

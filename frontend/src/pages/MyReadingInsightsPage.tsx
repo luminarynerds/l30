@@ -88,7 +88,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Books This Year</span>
               </div>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">0</p>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-1">
+              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
                 {selectedYear}
               </p>
             </div>
@@ -101,7 +101,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Avg / Month</span>
               </div>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">0</p>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-1">
+              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
                 books per month
               </p>
             </div>
@@ -114,7 +114,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Current Streak</span>
               </div>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">0</p>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-1">
+              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
                 days
               </p>
             </div>
@@ -127,7 +127,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Unique Authors</span>
               </div>
               <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">0</p>
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-1">
+              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
                 authors explored
               </p>
             </div>
@@ -231,7 +231,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
                 Start Reading
               </Link>
               <button
-                className="inline-flex items-center gap-2 px-6 py-3 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium border border-lsc-border dark:border-earth-600 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium border border-lsc-border dark:border-earth-500 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
                 disabled
               >
                 <Share2 className="w-5 h-5" />

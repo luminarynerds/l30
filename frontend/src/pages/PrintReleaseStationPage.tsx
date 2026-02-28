@@ -141,15 +141,15 @@ export default function PrintReleaseStationPage() {
                   maxLength={6}
                   autoFocus
                   disabled={!!selectedJob}
-                  className="w-full px-4 py-4 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:border-blue-500 text-center text-3xl font-mono font-bold tracking-widest disabled:bg-earth-100 dark:bg-earth-700"
+                  className="w-full px-4 py-4 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:border-blue-500 text-center text-3xl font-mono font-bold tracking-widest disabled:bg-earth-100 dark:bg-earth-700"
                 />
               </div>
 
               {/* Divider */}
               <div className="flex items-center gap-3">
-                <div className="flex-1 border-t border-earth-300 dark:border-earth-600"></div>
-                <p className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase">OR</p>
-                <div className="flex-1 border-t border-earth-300 dark:border-earth-600"></div>
+                <div className="flex-1 border-t border-earth-300 dark:border-earth-500"></div>
+                <p className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase">OR</p>
+                <div className="flex-1 border-t border-earth-300 dark:border-earth-500"></div>
               </div>
 
               {/* Card Scan Input */}
@@ -163,7 +163,7 @@ export default function PrintReleaseStationPage() {
                   onChange={(e) => setCardNumber(e.target.value)}
                   placeholder="Scan your library card..."
                   disabled={!!selectedJob}
-                  className="w-full px-4 py-4 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:border-blue-500 text-lg disabled:bg-earth-100 dark:bg-earth-700"
+                  className="w-full px-4 py-4 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:border-blue-500 text-lg disabled:bg-earth-100 dark:bg-earth-700"
                 />
               </div>
 
@@ -223,9 +223,9 @@ export default function PrintReleaseStationPage() {
           </div>
 
           {/* Queue Footer */}
-          <div className="bg-earth-50 dark:bg-earth-900 border-t border-earth-200 dark:border-earth-700 p-3 text-xs text-earth-600 dark:text-earth-400 text-center">
+          <div className="bg-earth-50 dark:bg-earth-900 border-t border-earth-200 dark:border-earth-700 p-3 text-xs text-earth-600 dark:text-earth-300 text-center">
             <p className="mb-1">Auto-refreshing every 5 seconds</p>
-            <p className="text-xs text-earth-600 dark:text-earth-400">Last updated: {new Date().toLocaleTimeString()}</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300">Last updated: {new Date().toLocaleTimeString()}</p>
           </div>
         </div>
       </div>

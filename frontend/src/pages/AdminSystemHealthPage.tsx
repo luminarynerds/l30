@@ -86,7 +86,7 @@ function statusIcon(s: string) {
     case 'error':
       return <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />;
     default:
-      return <AlertCircle className="w-5 h-5 text-earth-500 dark:text-earth-400" />;
+      return <AlertCircle className="w-5 h-5 text-earth-500 dark:text-earth-300" />;
   }
 }
 
@@ -118,7 +118,7 @@ function formatUptime(seconds: number): string {
 }
 
 function latencyColor(ms: number | undefined): string {
-  if (ms === undefined) return 'text-earth-500 dark:text-earth-400';
+  if (ms === undefined) return 'text-earth-500 dark:text-earth-300';
   if (ms < 50) return 'text-green-600 dark:text-green-400';
   if (ms < 200) return 'text-yellow-600 dark:text-yellow-400';
   return 'text-red-600 dark:text-red-400';
@@ -132,7 +132,7 @@ function MetricRow({ label, value, sub }: { label: string; value: React.ReactNod
       <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</span>
       <div className="text-right">
         <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{value}</span>
-        {sub && <span className="block text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{sub}</span>}
+        {sub && <span className="block text-xs text-lsc-dark/50 dark:text-lsc-cream/70">{sub}</span>}
       </div>
     </div>
   );
@@ -269,7 +269,7 @@ export default function AdminSystemHealthPage() {
           {data && (
             <>
               {/* Overall Status Banner */}
-              <div className="flex items-center gap-3 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <div className="flex items-center gap-3 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                 {statusIcon(data.status)}
                 <span>
                   Overall: <strong className="text-lsc-dark dark:text-lsc-cream">{data.status}</strong>
@@ -343,7 +343,7 @@ export default function AdminSystemHealthPage() {
                 <DependencyCard title="WebSocket Managers" icon={Radio} check={data.checks.websockets}>
                   {(data.checks.websockets as WebSocketsCheck).patron && (
                     <div className="mt-2">
-                      <p className="text-xs font-semibold text-lsc-dark/50 dark:text-lsc-cream/50 uppercase tracking-wider mb-1">Patron WS</p>
+                      <p className="text-xs font-semibold text-lsc-dark/50 dark:text-lsc-cream/70 uppercase tracking-wider mb-1">Patron WS</p>
                       <MetricRow
                         label="Active connections"
                         value={String((data.checks.websockets as WebSocketsCheck).patron!.active_connections ?? 0)}
@@ -360,7 +360,7 @@ export default function AdminSystemHealthPage() {
                   )}
                   {(data.checks.websockets as WebSocketsCheck).rfid && (
                     <div className="mt-3">
-                      <p className="text-xs font-semibold text-lsc-dark/50 dark:text-lsc-cream/50 uppercase tracking-wider mb-1">RFID WS</p>
+                      <p className="text-xs font-semibold text-lsc-dark/50 dark:text-lsc-cream/70 uppercase tracking-wider mb-1">RFID WS</p>
                       <MetricRow
                         label="Active connections"
                         value={String((data.checks.websockets as WebSocketsCheck).rfid!.active_connections ?? 0)}
@@ -443,7 +443,7 @@ export default function AdminSystemHealthPage() {
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
                     {Object.entries((data.checks.websockets as WebSocketsCheck).patron!.channel_subscriptions!).map(([ch, count]) => (
                       <div key={ch} className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-3 text-center">
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wider">{ch}</p>
+                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider">{ch}</p>
                         <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{count}</p>
                       </div>
                     ))}

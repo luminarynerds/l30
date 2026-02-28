@@ -145,7 +145,7 @@ function DeadlineCalculator() {
               <div className="bg-lsc-cream dark:bg-earth-900/50 rounded-xl p-4 text-sm">
                 <p className="font-medium text-lsc-dark dark:text-earth-50 mb-2">{selectedRule.name}</p>
                 {selectedRule.description && <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">{selectedRule.description}</p>}
-                <div className="grid grid-cols-2 gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                <div className="grid grid-cols-2 gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                   <span>Days: {selectedRule.days}</span>
                   <span>Type: {selectedRule.use_business_days ? 'Business days' : 'Calendar days'}</span>
                   {selectedRule.exclude_holidays && <span>Excludes holidays</span>}
@@ -241,7 +241,7 @@ function DeadlineCalculator() {
               <p className={`text-2xl font-bold ${getDaysClass(result.days_until_deadline)}`}>
                 {result.days_until_deadline < 0 ? 'PASSED' : result.days_until_deadline}
               </p>
-              {result.days_until_deadline >= 0 && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">days remaining</p>}
+              {result.days_until_deadline >= 0 && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">days remaining</p>}
             </div>
           </div>
 
@@ -372,7 +372,7 @@ function FeeWaiverCalculator() {
               max={20}
               className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
             />
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">Include yourself and dependents</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">Include yourself and dependents</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
@@ -388,7 +388,7 @@ function FeeWaiverCalculator() {
                 className="w-full pl-7 pr-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
               />
             </div>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">Gross income before taxes</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">Gross income before taxes</p>
           </div>
         </div>
 
@@ -626,7 +626,7 @@ function ExpungementCalculator() {
               onChange={e => setForm(f => ({ ...f, sentence_completed_date: e.target.value }))}
               className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
             />
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">Include probation completion</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">Include probation completion</p>
           </div>
         </div>
 
@@ -701,13 +701,13 @@ function ExpungementCalculator() {
             <div className="grid sm:grid-cols-2 gap-4 mb-4 pt-4 border-t border-lsc-border dark:border-earth-700">
               {result.estimated_timeline && (
                 <div>
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Estimated Timeline</p>
+                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Estimated Timeline</p>
                   <p className="text-sm font-medium text-lsc-dark dark:text-earth-50">{result.estimated_timeline}</p>
                 </div>
               )}
               {result.estimated_cost !== null && result.estimated_cost !== undefined && (
                 <div>
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Estimated Cost</p>
+                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Estimated Cost</p>
                   <p className="text-sm font-medium text-lsc-dark dark:text-earth-50">${result.estimated_cost}</p>
                 </div>
               )}
@@ -811,7 +811,7 @@ export default function LegalCalculatorsPage(): React.ReactElement {
               <p className={`font-semibold text-sm mb-1 ${activeTab === tab.id ? 'text-lsc-orange' : 'text-lsc-dark dark:text-earth-50'}`}>
                 {tab.label}
               </p>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{tab.description}</p>
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{tab.description}</p>
             </button>
           ))}
         </div>

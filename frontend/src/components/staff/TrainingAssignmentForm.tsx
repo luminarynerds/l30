@@ -169,7 +169,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
                   required
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-900 dark:text-earth-50"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-900 dark:text-earth-50"
                 />
               </div>
             </div>
@@ -219,7 +219,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                           {assignment.status}
                         </Badge>
                       </div>
-                      <p className="text-sm text-earth-600 dark:text-earth-400">
+                      <p className="text-sm text-earth-600 dark:text-earth-300">
                         Duration: {assignment.training_module?.duration_minutes} minutes
                       </p>
                     </div>
@@ -245,7 +245,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                     )}
 
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-earth-600 dark:text-earth-400">
+                      <span className="text-earth-600 dark:text-earth-300">
                         Due: {new Date(assignment.due_date).toLocaleDateString()}
                       </span>
                       {!assignment.completed_at && (
@@ -255,7 +255,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                               ? 'text-red-600'
                               : daysLeft <= 7
                                 ? 'text-orange-600'
-                                : 'text-earth-600 dark:text-earth-400'
+                                : 'text-earth-600 dark:text-earth-300'
                           }`}
                         >
                           {isOverdue
@@ -269,7 +269,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
               );
             })
           ) : (
-            <p className="text-earth-600 dark:text-earth-400 text-center py-8">No training modules assigned yet</p>
+            <p className="text-earth-600 dark:text-earth-300 text-center py-8">No training modules assigned yet</p>
           )}
         </div>
       </CardContent>

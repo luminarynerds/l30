@@ -102,7 +102,7 @@ const DashboardMetrics: React.FC<Props> = ({ metrics, health, holds }) => {
           </div>
 
           {/* Title */}
-          <h3 className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase tracking-wider">
+          <h3 className="text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase tracking-wider">
             {card.title}
           </h3>
 
@@ -113,7 +113,7 @@ const DashboardMetrics: React.FC<Props> = ({ metrics, health, holds }) => {
 
           {/* Subtitle */}
           {card.subtitle && (
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
               {card.subtitle}
             </p>
           )}

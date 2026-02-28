@@ -302,7 +302,7 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
               <div className="py-8 text-center">
                 <Bell className="w-10 h-10 text-lsc-dark/20 dark:text-lsc-cream/20 mx-auto mb-2" />
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No notifications yet</p>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                   Strategic planning updates will appear here
                 </p>
               </div>
@@ -351,7 +351,7 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
                             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 mt-0.5">
                               {notification.message}
                             </p>
-                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                               {formatTimeAgo(notification.created_at)}
                             </p>
                           </div>

@@ -165,7 +165,7 @@ const RoleBadge: React.FC<{ role: string }> = ({ role }) => {
     bg: 'bg-earth-100 dark:bg-earth-700',
     text: 'text-earth-700 dark:text-earth-200',
     darkBg: 'dark:bg-earth-900/30',
-    darkText: 'dark:text-earth-400',
+    darkText: 'dark:text-earth-300',
   }
 
   return (
@@ -780,9 +780,9 @@ export default function AdminUsersPage(): React.ReactElement {
             <div className="relative inline-block mb-6">
               <div className="w-24 h-24 bg-lsc-cream dark:bg-earth-700 rounded-full flex items-center justify-center">
                 {searchQuery ? (
-                  <UserX className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                  <UserX className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/70" />
                 ) : (
-                  <Users className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                  <Users className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/70" />
                 )}
               </div>
               {searchQuery && (
@@ -944,7 +944,7 @@ export default function AdminUsersPage(): React.ReactElement {
                               disabled={user.is_locked}
                               className={`p-2 rounded-lg transition-colors ${
                                 user.is_locked
-                                  ? 'opacity-50 cursor-not-allowed text-lsc-dark/40 dark:text-lsc-cream/40'
+                                  ? 'opacity-50 cursor-not-allowed text-lsc-dark/40 dark:text-lsc-cream/70'
                                   : 'hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400'
                               }`}
                               aria-label={
@@ -1070,7 +1070,7 @@ export default function AdminUsersPage(): React.ReactElement {
                         disabled={user.is_locked}
                         className={`flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 ${
                           user.is_locked
-                            ? 'opacity-50 cursor-not-allowed text-lsc-dark/40 dark:text-lsc-cream/40'
+                            ? 'opacity-50 cursor-not-allowed text-lsc-dark/40 dark:text-lsc-cream/70'
                             : 'hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400'
                         }`}
                         title={
@@ -1166,7 +1166,7 @@ export default function AdminUsersPage(): React.ReactElement {
               </div>
             ) : roles.length === 0 ? (
               <div className="text-center py-20 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-                <Shield className="w-16 h-16 text-lsc-dark/40 dark:text-lsc-cream/40 mx-auto mb-4" />
+                <Shield className="w-16 h-16 text-lsc-dark/40 dark:text-lsc-cream/70 mx-auto mb-4" />
                 <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No roles available</h3>
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   Contact your system administrator to create roles.
@@ -1218,7 +1218,7 @@ export default function AdminUsersPage(): React.ReactElement {
                           </button>
                           <button
                             onClick={() => setEditingRole(role)}
-                            className="px-3 py-4 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors opacity-0 group-hover:opacity-100"
+                            className="px-3 py-4 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors opacity-0 group-hover:opacity-100"
                             title={`Edit ${role.name}`}
                             aria-label={`Edit ${role.name}`}
                           >
@@ -1304,7 +1304,7 @@ export default function AdminUsersPage(): React.ReactElement {
                         <div className="divide-y divide-earth-200 dark:divide-earth-700">
                           {permissionsByCategory.length === 0 ? (
                             <div className="p-8 text-center">
-                              <Key className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/40 mx-auto mb-4" />
+                              <Key className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/70 mx-auto mb-4" />
                               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                                 No permissions available
                               </p>

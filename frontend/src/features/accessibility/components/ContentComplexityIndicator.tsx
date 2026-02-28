@@ -140,7 +140,7 @@ export function ContentComplexityIndicator({
 
         {/* Reading time */}
         {calculatedMetrics.readingTime > 0 && (
-          <span className="inline-flex items-center gap-1 text-xs text-earth-600 dark:text-earth-400">
+          <span className="inline-flex items-center gap-1 text-xs text-earth-600 dark:text-earth-300">
             <Clock className="w-3 h-3" aria-hidden="true" />
             {calculatedMetrics.readingTime} min
           </span>
@@ -162,7 +162,7 @@ export function ContentComplexityIndicator({
   // Inline variant - text-based
   if (variant === 'inline') {
     return (
-      <span className={`text-sm text-earth-600 dark:text-earth-400 ${className}`}>
+      <span className={`text-sm text-earth-600 dark:text-earth-300 ${className}`}>
         {complexityStyles.label} read
         {calculatedMetrics.readingTime > 0 && ` · ${calculatedMetrics.readingTime} min`}
         {hasSensoryContent && ' · Contains media'}
@@ -188,7 +188,7 @@ export function ContentComplexityIndicator({
           </span>
         </div>
         {calculatedMetrics.readingTime > 0 && (
-          <div className="flex items-center gap-1 text-sm text-earth-600 dark:text-earth-400">
+          <div className="flex items-center gap-1 text-sm text-earth-600 dark:text-earth-300">
             <Clock className="w-4 h-4" aria-hidden="true" />
             <span>{calculatedMetrics.readingTime} min read</span>
           </div>
@@ -199,7 +199,7 @@ export function ContentComplexityIndicator({
         <>
           {/* Word count */}
           {calculatedMetrics.words > 0 && (
-            <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">
+            <p className="text-sm text-earth-600 dark:text-earth-300 mb-2">
               {calculatedMetrics.words.toLocaleString()} words
             </p>
           )}

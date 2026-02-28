@@ -190,10 +190,10 @@ export default function InterestsTab({ token }: { token: string }): React.ReactE
                     {interest.icon && <span className="text-lg">{interest.icon}</span>}
                     <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">{interest.name}</h4>
                   </div>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-2">
                     {interest.description || 'No description'}
                   </p>
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                     Slug: {interest.slug}
                   </p>
                 </div>

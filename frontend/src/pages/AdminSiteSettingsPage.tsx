@@ -165,7 +165,7 @@ export default function AdminSiteSettingsPage() {
           <select
             value={selectedSystemId || ''}
             onChange={(e) => setSelectedSystemId(parseInt(e.target.value))}
-            className="px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+            className="px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
           >
             {systems.map((system) => (
               <option key={system.id} value={system.id}>
@@ -203,7 +203,7 @@ export default function AdminSiteSettingsPage() {
               max="365"
               value={settings.default_loan_period_days}
               onChange={(e) => handleNumberChange('default_loan_period_days', e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
@@ -217,7 +217,7 @@ export default function AdminSiteSettingsPage() {
               max="10"
               value={settings.default_renewal_limit}
               onChange={(e) => handleNumberChange('default_renewal_limit', e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
@@ -231,7 +231,7 @@ export default function AdminSiteSettingsPage() {
               max="100"
               value={settings.default_hold_limit}
               onChange={(e) => handleNumberChange('default_hold_limit', e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
@@ -245,7 +245,7 @@ export default function AdminSiteSettingsPage() {
               max="200"
               value={settings.default_checkout_limit}
               onChange={(e) => handleNumberChange('default_checkout_limit', e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
         </div>
@@ -272,7 +272,7 @@ export default function AdminSiteSettingsPage() {
               step="0.01"
               value={settings.default_overdue_fine_per_day}
               onChange={(e) => handleDecimalChange('default_overdue_fine_per_day', e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
@@ -287,7 +287,7 @@ export default function AdminSiteSettingsPage() {
               step="0.01"
               value={settings.default_max_fine}
               onChange={(e) => handleDecimalChange('default_max_fine', e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
@@ -301,7 +301,7 @@ export default function AdminSiteSettingsPage() {
               max="30"
               value={settings.grace_period_days}
               onChange={(e) => handleNumberChange('grace_period_days', e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
@@ -346,9 +346,9 @@ export default function AdminSiteSettingsPage() {
               max="365"
               value={settings.lost_item_threshold_days}
               onChange={(e) => handleNumberChange('lost_item_threshold_days', e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">Days overdue before marked lost</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Days overdue before marked lost</p>
           </div>
 
           <div>
@@ -361,7 +361,7 @@ export default function AdminSiteSettingsPage() {
               step="0.01"
               value={settings.default_replacement_cost}
               onChange={(e) => handleDecimalChange('default_replacement_cost', e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
@@ -375,7 +375,7 @@ export default function AdminSiteSettingsPage() {
               step="0.01"
               value={settings.processing_fee}
               onChange={(e) => handleDecimalChange('processing_fee', e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
         </div>
@@ -401,9 +401,9 @@ export default function AdminSiteSettingsPage() {
               max="30"
               value={settings.hold_pickup_days}
               onChange={(e) => handleNumberChange('hold_pickup_days', e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">Days hold is available for pickup</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Days hold is available for pickup</p>
           </div>
 
           <div>
@@ -416,7 +416,7 @@ export default function AdminSiteSettingsPage() {
               max="14"
               value={settings.transit_time_estimate_days}
               onChange={(e) => handleNumberChange('transit_time_estimate_days', e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
@@ -480,7 +480,7 @@ export default function AdminSiteSettingsPage() {
               max="10"
               value={settings.card_expiry_years}
               onChange={(e) => handleNumberChange('card_expiry_years', e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
@@ -494,9 +494,9 @@ export default function AdminSiteSettingsPage() {
               max="21"
               value={settings.age_transition_threshold}
               onChange={(e) => handleNumberChange('age_transition_threshold', e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">Age when child accounts become adult</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Age when child accounts become adult</p>
           </div>
 
           <div className="flex items-center pt-6">
@@ -599,7 +599,7 @@ export default function AdminSiteSettingsPage() {
               max="14"
               value={settings.courtesy_notice_days}
               onChange={(e) => handleNumberChange('courtesy_notice_days', e.target.value)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
 
@@ -612,9 +612,9 @@ export default function AdminSiteSettingsPage() {
               value={overdueNoticeDaysInput}
               onChange={(e) => setOverdueNoticeDaysInput(e.target.value)}
               placeholder="1, 7, 14, 21"
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
-            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">Days after due date to send notices</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Days after due date to send notices</p>
           </div>
         </div>
       </div>
@@ -629,7 +629,7 @@ export default function AdminSiteSettingsPage() {
           <div className="flex items-center justify-between py-3 border-b border-earth-200 dark:border-earth-700 md:border-b-0">
             <div>
               <h3 className="font-medium text-earth-900 dark:text-white">Self-Checkout</h3>
-              <p className="text-sm text-earth-600 dark:text-earth-400">Allow patrons to self-checkout</p>
+              <p className="text-sm text-earth-600 dark:text-earth-300">Allow patrons to self-checkout</p>
             </div>
             <button
               type="button"
@@ -651,7 +651,7 @@ export default function AdminSiteSettingsPage() {
           <div className="flex items-center justify-between py-3 border-b border-earth-200 dark:border-earth-700 md:border-b-0">
             <div>
               <h3 className="font-medium text-earth-900 dark:text-white">Floating Collections</h3>
-              <p className="text-sm text-earth-600 dark:text-earth-400">Items stay at return branch</p>
+              <p className="text-sm text-earth-600 dark:text-earth-300">Items stay at return branch</p>
             </div>
             <button
               type="button"
@@ -673,7 +673,7 @@ export default function AdminSiteSettingsPage() {
           <div className="flex items-center justify-between py-3">
             <div>
               <h3 className="font-medium text-earth-900 dark:text-white">Reciprocal Borrowing</h3>
-              <p className="text-sm text-earth-600 dark:text-earth-400">Allow consortium borrowing</p>
+              <p className="text-sm text-earth-600 dark:text-earth-300">Allow consortium borrowing</p>
             </div>
             <button
               type="button"

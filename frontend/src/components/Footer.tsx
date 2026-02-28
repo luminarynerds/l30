@@ -199,7 +199,7 @@ export default function Footer() {
           </nav>
 
           {/* Row 3: Copyright */}
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center">
+          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center">
             {t('footer.copyright')}
           </p>
         </div>

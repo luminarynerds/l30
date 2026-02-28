@@ -129,7 +129,7 @@ export default function EditRoleModal({
                   className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 ${
                     form.errors.name
                       ? 'border-red-500 dark:border-red-500'
-                      : 'border-earth-300 dark:border-earth-600'
+                      : 'border-earth-300 dark:border-earth-500'
                   }`}
                   disabled={form.loading || deleting}
                   maxLength={100}
@@ -155,12 +155,12 @@ export default function EditRoleModal({
                   className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 resize-none ${
                     form.errors.description
                       ? 'border-red-500 dark:border-red-500'
-                      : 'border-earth-300 dark:border-earth-600'
+                      : 'border-earth-300 dark:border-earth-500'
                   }`}
                   disabled={form.loading || deleting}
                   maxLength={500}
                 />
-                <p id="edit-role-desc-count" className="mt-1 text-xs text-earth-600 dark:text-earth-400">
+                <p id="edit-role-desc-count" className="mt-1 text-xs text-earth-600 dark:text-earth-300">
                   {form.formData.description.length}/500
                 </p>
                 {form.errors.description && (

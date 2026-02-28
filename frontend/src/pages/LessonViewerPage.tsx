@@ -227,7 +227,7 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
         <div className="space-y-4">
           <div className="bg-earth-900 rounded-xl overflow-hidden">
             <div className="flex items-center justify-between px-4 py-2 bg-earth-800 border-b border-earth-700">
-              <span className="text-sm text-earth-500 dark:text-earth-400">Code Editor</span>
+              <span className="text-sm text-earth-500 dark:text-earth-300">Code Editor</span>
             </div>
             <textarea
               value={userInput || content.initial_code || ''}
@@ -240,7 +240,7 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
 
           {output !== null && (
             <div className="bg-earth-800 rounded-xl p-4">
-              <span className="text-xs text-earth-500 dark:text-earth-400 block mb-2">Output:</span>
+              <span className="text-xs text-earth-500 dark:text-earth-300 block mb-2">Output:</span>
               <pre className="text-sm text-lsc-cream font-mono">{output}</pre>
             </div>
           )}
@@ -686,7 +686,7 @@ export default function LessonViewerPage() {
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Previous lesson</span>
                 <div className="flex gap-1">
                   <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">←</kbd>
-                  <span className="text-lsc-dark/60 dark:text-lsc-cream/60">or</span>
+                  <span className="text-lsc-dark/60 dark:text-lsc-cream/70">or</span>
                   <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">J</kbd>
                 </div>
               </div>
@@ -694,7 +694,7 @@ export default function LessonViewerPage() {
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Next lesson</span>
                 <div className="flex gap-1">
                   <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">→</kbd>
-                  <span className="text-lsc-dark/60 dark:text-lsc-cream/60">or</span>
+                  <span className="text-lsc-dark/60 dark:text-lsc-cream/70">or</span>
                   <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">K</kbd>
                 </div>
               </div>

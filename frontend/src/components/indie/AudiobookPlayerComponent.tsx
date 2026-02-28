@@ -216,7 +216,7 @@ export function AudiobookPlayerComponent({
           <select
             value={playbackRate}
             onChange={(e) => handlePlaybackRateChange(parseFloat(e.target.value))}
-            className="text-sm px-2 py-1 rounded bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream"
+            className="text-sm px-2 py-1 rounded bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream"
           >
             <option value="0.5">0.5x</option>
             <option value="0.75">0.75x</option>
@@ -257,7 +257,7 @@ export function AudiobookPlayerComponent({
                 setCurrentTime(time)
               }
             }}
-            className="text-sm px-2 py-1 rounded bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream"
+            className="text-sm px-2 py-1 rounded bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">Chapters</option>
             {chapters.map((ch, i) => (

@@ -130,17 +130,17 @@ export default function NotificationPreferencesPage(): React.ReactElement {
                 <div className="border-t border-lsc-border dark:border-earth-700">
                   {/* Column headers */}
                   <div className="hidden sm:grid grid-cols-[1fr_auto_auto_auto] gap-4 px-6 py-2 bg-lsc-cream/30 dark:bg-earth-900/30">
-                    <span className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 uppercase tracking-wider">Type</span>
-                    <span className="w-16 text-center text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 uppercase tracking-wider">Email</span>
-                    <span className="w-16 text-center text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 uppercase tracking-wider">In-App</span>
-                    <span className="w-16 text-center text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 uppercase tracking-wider">SMS</span>
+                    <span className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/70 uppercase tracking-wider">Type</span>
+                    <span className="w-16 text-center text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/70 uppercase tracking-wider">Email</span>
+                    <span className="w-16 text-center text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/70 uppercase tracking-wider">In-App</span>
+                    <span className="w-16 text-center text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/70 uppercase tracking-wider">SMS</span>
                   </div>
 
                   {categoryPrefs.map(pref => (
                     <div key={pref.id} className="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto_auto] gap-4 px-6 py-4 border-t border-lsc-border/50 dark:border-earth-700/50 items-center">
                       <div>
                         <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{pref.label}</p>
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{pref.description}</p>
+                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{pref.description}</p>
                       </div>
                       <label className="w-16 flex items-center justify-center cursor-pointer">
                         <input
@@ -196,7 +196,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
           />
           <div>
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Enable digest mode</span>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Batch notifications into a daily or weekly email summary</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Batch notifications into a daily or weekly email summary</p>
           </div>
         </label>
 
@@ -244,7 +244,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
           />
           <div>
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Enable quiet hours</span>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Notifications will be held until quiet hours end</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Notifications will be held until quiet hours end</p>
           </div>
         </label>
 

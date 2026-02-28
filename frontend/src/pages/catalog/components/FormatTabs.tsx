@@ -112,7 +112,7 @@ export function FormatTabs({
                 'px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-colors -mb-px',
                 activeTab === idx
                   ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
-                  : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border dark:hover:border-earth-600'
+                  : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border dark:hover:border-earth-600'
               )}
             >
               {format.label}
@@ -183,7 +183,7 @@ export function FormatTabs({
         )}
 
         {!isLoggedIn && isCurrentItem && (
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
             Sign in to place a hold or join the waitlist.
           </p>
         )}

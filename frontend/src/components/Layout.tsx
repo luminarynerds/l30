@@ -538,7 +538,7 @@ export default function Layout(): React.ReactElement {
                             </button>
                             <button
                               onClick={handleOpenRegister}
-                              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-cream/80 dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl text-sm font-medium transition-colors border border-lsc-border dark:border-earth-600"
+                              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-cream/80 dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl text-sm font-medium transition-colors border border-lsc-border dark:border-earth-500"
                             >
                               <CreditCard aria-hidden="true" className="w-4 h-4" />
                               {t('navigation.register')}

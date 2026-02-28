@@ -52,7 +52,7 @@ function StatCard({
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{label}</p>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{value}</p>
           {sublabel && (
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-0.5">{sublabel}</p>
+            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-0.5">{sublabel}</p>
           )}
         </div>
         <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
@@ -468,7 +468,7 @@ function AgentsTab({
   return (
     <div className="space-y-3">
       {agents.length === 0 && (
-        <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/50">
+        <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/70">
           <Bot className="w-12 h-12 mx-auto mb-3 opacity-40" aria-hidden="true" />
           <p>No agents found. Create one to get started.</p>
         </div>
@@ -492,7 +492,7 @@ function AgentsTab({
                 {agent.name}
               </h3>
               {agent.nickname && (
-                <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 italic">
+                <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 italic">
                   "{agent.nickname}"
                 </span>
               )}
@@ -500,7 +500,7 @@ function AgentsTab({
                 'text-xs px-2 py-0.5 rounded-full font-medium',
                 agent.is_active
                   ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
-                  : 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-400'
+                  : 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-300'
               )}>
                 {agent.is_active ? 'Active' : 'Disabled'}
               </span>
@@ -515,7 +515,7 @@ function AgentsTab({
                 {agent.department}
               </span>
               {agent.specialties.slice(0, 2).map(s => (
-                <span key={s} className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/60">
+                <span key={s} className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70">
                   {s}
                 </span>
               ))}
@@ -538,7 +538,7 @@ function AgentsTab({
                 'p-2 rounded-lg transition-colors',
                 agent.is_active
                   ? 'text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20'
-                  : 'text-lsc-dark/40 dark:text-lsc-cream/40 hover:bg-lsc-cream dark:hover:bg-earth-700'
+                  : 'text-lsc-dark/40 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700'
               )}
               aria-label={agent.is_active ? `Disable ${agent.name}` : `Enable ${agent.name}`}
               title={agent.is_active ? 'Disable' : 'Enable'}
@@ -613,7 +613,7 @@ function ConversationsTab({
       </div>
 
       {conversations.length === 0 && (
-        <div className="text-center py-10 text-lsc-dark/50 dark:text-lsc-cream/50">
+        <div className="text-center py-10 text-lsc-dark/50 dark:text-lsc-cream/70">
           <MessageCircle className="w-12 h-12 mx-auto mb-3 opacity-40" aria-hidden="true" />
           <p>No conversations found.</p>
         </div>
@@ -634,11 +634,11 @@ function ConversationsTab({
                 <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">
                   Agent #{conv.agent_id}
                 </span>
-                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/50">
+                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/70">
                   {new Date(conv.created_at).toLocaleDateString()} {new Date(conv.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
                 {conv.response_time_ms && (
-                  <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/50 flex items-center gap-1">
+                  <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/70 flex items-center gap-1">
                     <Clock className="w-3 h-3" aria-hidden="true" />
                     {conv.response_time_ms}ms
                   </span>
@@ -668,28 +668,28 @@ function ConversationsTab({
               </p>
             </div>
             {expandedId === conv.id ? (
-              <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/50 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 flex-shrink-0 mt-0.5" aria-hidden="true" />
             ) : (
-              <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/50 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 flex-shrink-0 mt-0.5" aria-hidden="true" />
             )}
           </button>
           {expandedId === conv.id && (
             <div className="px-4 pb-4 border-t border-lsc-border dark:border-earth-700 pt-3 space-y-3">
               <div>
-                <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/60 mb-1 uppercase tracking-wide">User asked:</p>
+                <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/70 mb-1 uppercase tracking-wide">User asked:</p>
                 <p className="text-sm text-lsc-dark dark:text-lsc-cream bg-lsc-cream/50 dark:bg-earth-900/50 rounded-lg px-3 py-2">
                   {conv.user_message}
                 </p>
               </div>
               <div>
-                <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/60 mb-1 uppercase tracking-wide">Agent responded:</p>
+                <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/70 mb-1 uppercase tracking-wide">Agent responded:</p>
                 <p className="text-sm text-lsc-dark dark:text-lsc-cream bg-lsc-orange/5 dark:bg-lsc-orange/10 rounded-lg px-3 py-2">
                   {conv.agent_response}
                 </p>
               </div>
               {conv.feedback_note && (
                 <div>
-                  <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/60 mb-1 uppercase tracking-wide">Feedback note:</p>
+                  <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/70 mb-1 uppercase tracking-wide">Feedback note:</p>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 italic">{conv.feedback_note}</p>
                 </div>
               )}
@@ -789,13 +789,13 @@ function KnowledgeTab({
       )}
 
       {hasSearched && results.length === 0 && !isSearching && !error && (
-        <div className="text-center py-10 text-lsc-dark/50 dark:text-lsc-cream/50 text-sm">
+        <div className="text-center py-10 text-lsc-dark/50 dark:text-lsc-cream/70 text-sm">
           No entries found for "{query}".
         </div>
       )}
 
       {!hasSearched && (
-        <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50 text-sm">
+        <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/70 text-sm">
           <BookOpen className="w-10 h-10 mx-auto mb-2 opacity-40" aria-hidden="true" />
           Search the knowledge base above, or add a new entry.
         </div>
@@ -828,7 +828,7 @@ function KnowledgeTab({
                 {entry.tags.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-2">
                     {entry.tags.map(t => (
-                      <span key={t} className="text-xs px-1.5 py-0.5 rounded bg-lsc-cream dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/60 flex items-center gap-1">
+                      <span key={t} className="text-xs px-1.5 py-0.5 rounded bg-lsc-cream dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70 flex items-center gap-1">
                         <Tag className="w-2.5 h-2.5" aria-hidden="true" /> {t}
                       </span>
                     ))}
@@ -862,7 +862,7 @@ function AnalyticsTab({ stats, isLoading }: { stats: AgentStats | null; isLoadin
 
   if (!stats) {
     return (
-      <div className="text-center py-10 text-lsc-dark/50 dark:text-lsc-cream/50 text-sm">
+      <div className="text-center py-10 text-lsc-dark/50 dark:text-lsc-cream/70 text-sm">
         <BarChart2 className="w-12 h-12 mx-auto mb-3 opacity-40" aria-hidden="true" />
         Unable to load analytics.
       </div>
@@ -911,7 +911,7 @@ function AnalyticsTab({ stats, isLoading }: { stats: AgentStats | null; isLoadin
               {helpRate.toFixed(0)}%
             </span>
           </div>
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-2">
+          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-2">
             {stats.total_feedback} total ratings across all conversations
           </p>
         </div>

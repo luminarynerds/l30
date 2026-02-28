@@ -184,7 +184,7 @@ const STATUS_COLORS: Record<string, string> = {
 const CONNECTION_STATUS_CONFIG: Record<ConnectionState, { color: string; bgColor: string; icon: typeof Wifi; label: string }> = {
   connecting: { color: "text-yellow-600", bgColor: "bg-yellow-100 dark:bg-yellow-900/30", icon: PlugZap, label: "Connecting..." },
   connected: { color: "text-green-600", bgColor: "bg-green-100 dark:bg-green-900/30", icon: Wifi, label: "Connected" },
-  disconnected: { color: "text-earth-600 dark:text-earth-400", bgColor: "bg-earth-100 dark:bg-earth-700", icon: WifiOff, label: "Disconnected" },
+  disconnected: { color: "text-earth-600 dark:text-earth-300", bgColor: "bg-earth-100 dark:bg-earth-700", icon: WifiOff, label: "Disconnected" },
   reconnecting: { color: "text-orange-600", bgColor: "bg-orange-100 dark:bg-orange-900/30", icon: RefreshCcw, label: "Reconnecting" },
 }
 
@@ -592,7 +592,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                     </div>
                     <div className="mt-2 flex gap-2 text-xs">
                       <span className="text-green-600">{dashboardStats.readers_online} online</span>
-                      <span className="text-earth-600 dark:text-earth-400">{dashboardStats.readers_offline} offline</span>
+                      <span className="text-earth-600 dark:text-earth-300">{dashboardStats.readers_offline} offline</span>
                       {dashboardStats.readers_error > 0 && <span className="text-red-600">{dashboardStats.readers_error} error</span>}
                     </div>
                   </div>
@@ -888,7 +888,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                       <div key={reader.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
                         <div className="flex items-start justify-between">
                           <div className="flex items-start gap-3">
-                            {reader.status === "online" ? <Wifi className="w-5 h-5 text-green-500" /> : <WifiOff className="w-5 h-5 text-earth-500 dark:text-earth-400" />}
+                            {reader.status === "online" ? <Wifi className="w-5 h-5 text-green-500" /> : <WifiOff className="w-5 h-5 text-earth-500 dark:text-earth-300" />}
                             <div>
                               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{reader.name}</h3>
                               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{reader.location || "No location set"}</p>

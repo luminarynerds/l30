@@ -181,7 +181,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
         ? "text-red-600 dark:text-red-400"
         : data.patron_status === "suspended"
           ? "text-yellow-600 dark:text-yellow-400"
-          : "text-earth-600 dark:text-earth-400"
+          : "text-earth-600 dark:text-earth-300"
 
   const frequencyEmoji =
     data.checkout_frequency === "very_active"
@@ -216,7 +216,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
                   {displayName}
                 </h2>
                 {data.pronouns && (
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                     {data.pronouns}
                   </p>
                 )}
@@ -233,24 +233,24 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
             {/* Quick Stats */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
               <div>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Member Since</p>
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Member Since</p>
                 <p className="text-sm font-medium">
                   {new Date(data.created_at).toLocaleDateString()}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Activity</p>
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Activity</p>
                 <p className="text-sm font-medium">
                   {frequencyEmoji} {data.checkout_frequency}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Lifetime Checkouts</p>
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Lifetime Checkouts</p>
                 <p className="text-sm font-medium">{data.total_checkouts_lifetime}</p>
               </div>
               {data.library_card && (
                 <div>
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Card #</p>
+                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Card #</p>
                   <p className="text-sm font-mono font-medium">{data.library_card}</p>
                 </div>
               )}
@@ -401,16 +401,16 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
         </div>
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Level</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Level</p>
             <p className="text-lg font-bold text-lsc-orange">{data.loyalty_status.current_level}</p>
           </div>
           <div>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">XP</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">XP</p>
             <p className="text-lg font-bold">{data.loyalty_status.total_xp}</p>
           </div>
           {data.loyalty_status.achievements_earned > 0 && (
             <div>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Achievements</p>
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Achievements</p>
               <p className="text-lg font-bold">{data.loyalty_status.achievements_earned}</p>
             </div>
           )}
@@ -423,7 +423,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
               {data.loyalty_status.achievements_list.slice(0, 3).map((ach, idx) => (
                 <div key={idx} className="text-xs">
                   <p className="font-medium">{ach.name}</p>
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
                     {new Date(ach.earned_at).toLocaleDateString()}
                   </p>
                 </div>
@@ -494,7 +494,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
 
       {/* Last Visit */}
       {data.last_login && (
-        <div className="text-center text-sm text-lsc-dark/60 dark:text-lsc-cream/60 pt-2 border-t border-lsc-border dark:border-earth-700">
+        <div className="text-center text-sm text-lsc-dark/60 dark:text-lsc-cream/70 pt-2 border-t border-lsc-border dark:border-earth-700">
           <Clock className="w-4 h-4 inline mr-1" />
           Last login: {new Date(data.last_login).toLocaleDateString()} at{" "}
           {new Date(data.last_login).toLocaleTimeString()}

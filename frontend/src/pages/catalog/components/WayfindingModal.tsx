@@ -127,7 +127,7 @@ export function WayfindingModal({ isOpen, onClose, item, reduceMotion }: Wayfind
                             'bg-lsc-orange/20 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light font-bold ring-2 ring-lsc-orange/40',
                             !reduceMotion && 'animate-pulse',
                           ]
-                        : 'bg-lsc-cream/60 dark:bg-earth-700/60 text-lsc-dark/60 dark:text-lsc-cream/60 border-lsc-border/30 dark:border-earth-600/30'
+                        : 'bg-lsc-cream/60 dark:bg-earth-700/60 text-lsc-dark/60 dark:text-lsc-cream/70 border-lsc-border/30 dark:border-earth-500/30'
                   )}
                   style={{ gridRow: area.row, gridColumn: area.code === 'ENTRANCE' ? '2 / span 2' : area.col }}
                   aria-label={`${area.label}${isTarget ? ' (your item is here)' : ''}`}
@@ -155,7 +155,7 @@ export function WayfindingModal({ isOpen, onClose, item, reduceMotion }: Wayfind
 
           {item.call_number && (
             <div className="mt-4 p-3 bg-lsc-cream/50 dark:bg-lsc-dark/50 rounded-lg">
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Call Number</p>
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Call Number</p>
               <p className="text-lg font-mono font-bold text-lsc-dark dark:text-lsc-cream">{item.call_number}</p>
             </div>
           )}

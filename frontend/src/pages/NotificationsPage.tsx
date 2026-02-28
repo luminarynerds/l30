@@ -528,7 +528,7 @@ export default function NotificationsPage(): React.ReactElement {
 
           {/* Undo Delete Bar */}
           {deletedNotification && (
-            <div className="mt-4 p-3 bg-earth-100 dark:bg-earth-700 border border-earth-200 dark:border-earth-600 rounded-xl flex items-center justify-between gap-4">
+            <div className="mt-4 p-3 bg-earth-100 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-xl flex items-center justify-between gap-4">
               <div className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
                 <Trash2 className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 <span>Notification deleted</span>
@@ -676,7 +676,7 @@ export default function NotificationsPage(): React.ReactElement {
                         className={clsx(
                           'p-6 rounded-xl border-2 transition-colors',
                           notification.is_read
-                            ? 'border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-800'
+                            ? 'border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-800'
                             : 'border-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10'
                         )}
                       >
@@ -762,14 +762,14 @@ export default function NotificationsPage(): React.ReactElement {
                     >
                       <ChevronLeft className="w-4 h-4" />
                       Previous
-                      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">(↑/k)</span>
+                      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">(↑/k)</span>
                     </Button>
                     <Button variant="secondary"
                       onClick={() => handleFocusNavigation('next')}
                       disabled={focusIndex === notifications.length - 1}
                     >
                       Next
-                      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">(↓/j)</span>
+                      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">(↓/j)</span>
                       <ChevronRight className="w-4 h-4" />
                     </Button>
                   </div>
@@ -864,7 +864,7 @@ export default function NotificationsPage(): React.ReactElement {
                                     >
                                       {label}
                                     </span>
-                                    <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                                    <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                                       {formatDateTime(notification.created_at)}
                                     </span>
                                   </div>
@@ -988,7 +988,7 @@ export default function NotificationsPage(): React.ReactElement {
         </details>
 
         {/* Accessibility note */}
-        <p className="mt-4 text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/60">
+        <p className="mt-4 text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/70">
           Use Focus mode for a calmer, one-at-a-time view. Your preferences are saved automatically.
         </p>
       </div>

@@ -128,7 +128,7 @@ export function EmptyState({
 
   // Variant styles
   const iconColor = variant === 'subtle'
-    ? 'text-earth-300 dark:text-earth-400'
+    ? 'text-earth-300 dark:text-earth-300'
     : 'text-lsc-orange/30 dark:text-lsc-orange/20'
 
   return (

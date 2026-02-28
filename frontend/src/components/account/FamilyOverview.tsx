@@ -71,7 +71,7 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12 gap-2 text-earth-600 dark:text-earth-400">
+      <div className="flex items-center justify-center py-12 gap-2 text-earth-600 dark:text-earth-300">
         <Loader className="w-5 h-5 animate-spin" />
         <span>Loading family information...</span>
       </div>
@@ -91,7 +91,7 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
 
   if (!householdData) {
     return (
-      <div className="text-center text-earth-600 dark:text-earth-400 py-8">
+      <div className="text-center text-earth-600 dark:text-earth-300 py-8">
         <p>Unable to load household information</p>
       </div>
     );
@@ -109,7 +109,7 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
             <Users className="w-6 h-6" />
             Family Account
           </h2>
-          <p className="text-earth-600 dark:text-earth-400 mt-1">
+          <p className="text-earth-600 dark:text-earth-300 mt-1">
             {isParent ? 'Manage your family accounts' : 'View linked family account'}
           </p>
         </div>
@@ -138,7 +138,7 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
                   <p className="font-medium text-earth-900 dark:text-earth-50">
                     {member.first_name} {member.last_name}
                   </p>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">{member.email}</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">{member.email}</p>
                 </div>
                 <span className="text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 px-2.5 py-1 rounded">
                   {member.relationship === 'parent' ? 'Parent' : 'Child'}
@@ -184,7 +184,7 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
               onCancel={() => setShowLinkForm(false)}
             />
           ) : (
-            <p className="text-earth-600 dark:text-earth-400">
+            <p className="text-earth-600 dark:text-earth-300">
               Request to link your account to your parent's account to access shared family
               features.
             </p>
@@ -197,12 +197,12 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Holds Summary */}
           <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
-            <p className="text-sm text-earth-600 dark:text-earth-400">Total Holds</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">Total Holds</p>
             <p className="text-3xl font-bold text-earth-900 dark:text-earth-50 mt-2">
               {householdData.total_holds}
             </p>
             {householdData.holds.length > 0 && (
-              <p className="text-xs text-earth-600 dark:text-earth-400 mt-2">
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
                 {householdData.holds.length} items on hold across family
               </p>
             )}
@@ -210,12 +210,12 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
 
           {/* Checkouts Summary */}
           <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
-            <p className="text-sm text-earth-600 dark:text-earth-400">Total Checkouts</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">Total Checkouts</p>
             <p className="text-3xl font-bold text-earth-900 dark:text-earth-50 mt-2">
               {householdData.total_checkouts}
             </p>
             {householdData.checkouts.length > 0 && (
-              <p className="text-xs text-earth-600 dark:text-earth-400 mt-2">
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
                 {householdData.checkouts.length} items checked out
               </p>
             )}
@@ -223,7 +223,7 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
 
           {/* Fines Summary */}
           <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
-            <p className="text-sm text-earth-600 dark:text-earth-400">Total Fines</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">Total Fines</p>
             <p className="text-3xl font-bold text-earth-900 dark:text-earth-50 mt-2">
               ${householdData.total_fines_amount.toFixed(2)}
             </p>
@@ -268,7 +268,7 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
         <div className="flex justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-earth-700 dark:text-earth-200 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-600 rounded hover:bg-earth-50 dark:hover:bg-earth-800"
+            className="px-4 py-2 text-earth-700 dark:text-earth-200 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-500 rounded hover:bg-earth-50 dark:hover:bg-earth-800"
           >
             Close
           </button>

@@ -76,12 +76,12 @@ function CourseCard({
             <span className={clsx('text-xs font-medium px-2.5 py-1 rounded-full', difficultyColors[course.difficulty_level])}>
               {difficultyLabel[course.difficulty_level]}
             </span>
-            <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
               <Clock className="w-4 h-4" aria-hidden="true" />
               <span>{course.duration_minutes} minutes</span>
             </div>
             {course.next_session_day && (
-              <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+              <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                 <Users className="w-4 h-4" aria-hidden="true" />
                 <span>{course.next_session_day} {course.next_session_time ? `@ ${course.next_session_time}` : ''}</span>
               </div>

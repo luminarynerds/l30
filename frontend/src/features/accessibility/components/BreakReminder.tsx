@@ -195,7 +195,7 @@ export function BreakReminder({
       {/* Status indicator (optional, shows next break time) */}
       {nextBreakTime && settings.showSessionTime && !isVisible && (
         <div
-          className="fixed bottom-4 right-4 z-40 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 bg-lsc-white/80 dark:bg-earth-800/80 backdrop-blur-sm px-3 py-1.5 rounded-full border border-lsc-border/50 dark:border-earth-700/50"
+          className="fixed bottom-4 right-4 z-40 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 bg-lsc-white/80 dark:bg-earth-800/80 backdrop-blur-sm px-3 py-1.5 rounded-full border border-lsc-border/50 dark:border-earth-700/50"
           role="status"
           aria-live="off"
         >
@@ -225,7 +225,7 @@ export function BreakReminder({
           {/* Close button */}
           <button
             onClick={handleDismiss}
-            className="absolute top-3 right-3 text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream transition-colors"
+            className="absolute top-3 right-3 text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors"
             aria-label="Dismiss break reminder"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -287,7 +287,7 @@ export function BreakReminder({
           </div>
 
           {/* Gentle reminder text */}
-          <p className="mt-3 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center">
+          <p className="mt-3 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center">
             Stand, stretch, look away from the screen, or grab some water
           </p>
         </div>

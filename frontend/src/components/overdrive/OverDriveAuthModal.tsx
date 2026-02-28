@@ -169,7 +169,7 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
                   Library Card Number <span className="text-red-600" aria-label="required">*</span>
                 </label>
                 <div className="relative">
-                  <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+                  <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
                   <input
                     ref={libraryCardInputRef}
                     id="library-card"

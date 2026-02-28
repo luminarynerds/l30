@@ -82,7 +82,7 @@ function getStatusColor(status: ServiceStatus): string {
     case 'maintenance':
       return 'text-blue-600 dark:text-blue-400'
     default:
-      return 'text-earth-600 dark:text-earth-400'
+      return 'text-earth-600 dark:text-earth-300'
   }
 }
 
@@ -318,7 +318,7 @@ export default function StatusPage(): React.ReactElement {
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-white dark:bg-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream text-sm font-medium rounded-xl border border-lsc-border dark:border-earth-600 transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-white dark:bg-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream text-sm font-medium rounded-xl border border-lsc-border dark:border-earth-500 transition-colors disabled:opacity-50"
             aria-label="Refresh status"
           >
             <RefreshCw
@@ -562,7 +562,7 @@ export default function StatusPage(): React.ReactElement {
           </Link>
           <a
             href="tel:5551234567"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-600 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-500 transition-colors"
           >
             Call (555) 123-4567
           </a>

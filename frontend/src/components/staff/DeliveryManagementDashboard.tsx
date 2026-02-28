@@ -35,7 +35,7 @@ const STATUS_COLORS = {
   declined: 'bg-rose/10 text-rose border-rose/30',
   in_delivery: 'bg-blue/10 text-blue border-blue/30',
   completed: 'bg-green/10 text-green border-green/30',
-  cancelled: 'bg-lsc-dark/10 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-dark/20 dark:border-earth-600',
+  cancelled: 'bg-lsc-dark/10 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-dark/20 dark:border-earth-500',
 }
 
 export const DeliveryManagementDashboard: React.FC<

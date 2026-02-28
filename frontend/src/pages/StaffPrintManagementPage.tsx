@@ -86,8 +86,8 @@ export default function StaffPrintManagementPage() {
               <div key={alert.id} className="flex items-start justify-between bg-white dark:bg-earth-800 p-3 rounded">
                 <div className="flex-1">
                   <p className="font-medium text-earth-800 dark:text-earth-100">{alert.printer_name}</p>
-                  <p className="text-sm text-earth-600 dark:text-earth-400">{alert.message}</p>
-                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">{alert.printer_location}</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">{alert.message}</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{alert.printer_location}</p>
                 </div>
                 <button
                   onClick={() => handleResolveAlert(alert.id)}
@@ -106,7 +106,7 @@ export default function StaffPrintManagementPage() {
         <button
           onClick={() => setActiveTab('printers')}
           className={`px-4 py-2 font-semibold border-b-2 ${
-            activeTab === 'printers' ? 'border-blue-600 text-blue-600' : 'border-transparent text-earth-600 dark:text-earth-400'
+            activeTab === 'printers' ? 'border-blue-600 text-blue-600' : 'border-transparent text-earth-600 dark:text-earth-300'
           }`}
         >
           Printers ({printers.length})
@@ -114,7 +114,7 @@ export default function StaffPrintManagementPage() {
         <button
           onClick={() => setActiveTab('queue')}
           className={`px-4 py-2 font-semibold border-b-2 ${
-            activeTab === 'queue' ? 'border-blue-600 text-blue-600' : 'border-transparent text-earth-600 dark:text-earth-400'
+            activeTab === 'queue' ? 'border-blue-600 text-blue-600' : 'border-transparent text-earth-600 dark:text-earth-300'
           }`}
         >
           Print Queue ({queue.length})
@@ -133,7 +133,7 @@ export default function StaffPrintManagementPage() {
                   <div className="flex justify-between items-start mb-4">
                     <div>
                       <h3 className="text-lg font-semibold text-earth-800 dark:text-earth-100">{printer.name}</h3>
-                      <p className="text-sm text-earth-600 dark:text-earth-400">{printer.location}</p>
+                      <p className="text-sm text-earth-600 dark:text-earth-300">{printer.location}</p>
                     </div>
                     <span
                       className={`px-3 py-1 rounded text-xs font-semibold ${
@@ -207,7 +207,7 @@ export default function StaffPrintManagementPage() {
                 <tbody>
                   {queue.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="px-6 py-8 text-center text-earth-600 dark:text-earth-400">
+                      <td colSpan={4} className="px-6 py-8 text-center text-earth-600 dark:text-earth-300">
                         No jobs in queue
                       </td>
                     </tr>
@@ -221,7 +221,7 @@ export default function StaffPrintManagementPage() {
                             {job.status}
                           </span>
                         </td>
-                        <td className="px-6 py-3 text-sm text-earth-600 dark:text-earth-400">
+                        <td className="px-6 py-3 text-sm text-earth-600 dark:text-earth-300">
                           {new Date(job.submitted_at).toLocaleTimeString()}
                         </td>
                       </tr>

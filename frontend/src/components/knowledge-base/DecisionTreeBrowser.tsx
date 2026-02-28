@@ -153,7 +153,7 @@ export default function DecisionTreeBrowser() {
 
       {!isLoading && (!trees || trees.length === 0) && (
         <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
-          <p className="text-earth-600 dark:text-earth-400">No decision trees available yet.</p>
+          <p className="text-earth-600 dark:text-earth-300">No decision trees available yet.</p>
         </div>
       )}
 
@@ -171,11 +171,11 @@ export default function DecisionTreeBrowser() {
               {tree.title}
             </h3>
             {tree.description && (
-              <p className="text-earth-600 dark:text-earth-400 text-sm mb-4 line-clamp-2">
+              <p className="text-earth-600 dark:text-earth-300 text-sm mb-4 line-clamp-2">
                 {tree.description}
               </p>
             )}
-            <div className="flex items-center justify-between text-sm text-earth-600 dark:text-earth-400">
+            <div className="flex items-center justify-between text-sm text-earth-600 dark:text-earth-300">
               <span>{tree.category}</span>
               <ChevronRight className="w-4 h-4" />
             </div>

@@ -222,11 +222,11 @@ export function SearchFilters({
                         : current.filter(t => t !== type.value)
                       updateFilter('itemTypes', updated.length > 0 ? updated : undefined)
                     }}
-                    className="rounded border-earth-300 dark:border-earth-600 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500"
+                    className="rounded border-earth-300 dark:border-earth-500 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500"
                     aria-label={`Filter by ${type.label}`}
                   />
                   <span className="text-sm text-earth-700 dark:text-earth-300">{type.label}</span>
-                  <span className="text-xs text-earth-600 dark:text-earth-400 ml-auto">({type.count})</span>
+                  <span className="text-xs text-earth-600 dark:text-earth-300 ml-auto">({type.count})</span>
                 </label>
               ))}
             </div>
@@ -253,11 +253,11 @@ export function SearchFilters({
                         : current.filter(l => l !== lang.value)
                       updateFilter('languages', updated.length > 0 ? updated : undefined)
                     }}
-                    className="rounded border-earth-300 dark:border-earth-600 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500"
+                    className="rounded border-earth-300 dark:border-earth-500 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500"
                     aria-label={`Filter by ${lang.label}`}
                   />
                   <span className="text-sm text-earth-700 dark:text-earth-300">{lang.label}</span>
-                  <span className="text-xs text-earth-600 dark:text-earth-400 ml-auto">({lang.count})</span>
+                  <span className="text-xs text-earth-600 dark:text-earth-300 ml-auto">({lang.count})</span>
                 </label>
               ))}
             </div>
@@ -283,7 +283,7 @@ export function SearchFilters({
                   value={option.value}
                   checked={filters.availability === option.value}
                   onChange={(e) => updateFilter('availability', e.target.value as unknown)}
-                  className="border-earth-300 dark:border-earth-600 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500"
+                  className="border-earth-300 dark:border-earth-500 text-blue-600 dark:text-blue-400 focus:ring-2 focus:ring-blue-500"
                   aria-label={`Filter to ${option.label}`}
                 />
                 <span className="text-sm text-earth-700 dark:text-earth-300">{option.label}</span>
@@ -349,7 +349,7 @@ function FilterSection({ title, expanded, onToggle, children }: FilterSectionPro
       >
         <span className="text-sm font-medium text-earth-900 dark:text-white">{title}</span>
         <ChevronDown
-          className={clsx('w-4 h-4 text-earth-600 dark:text-earth-400 transition-transform', expanded && 'rotate-180')}
+          className={clsx('w-4 h-4 text-earth-600 dark:text-earth-300 transition-transform', expanded && 'rotate-180')}
           aria-hidden="true"
         />
       </summary>

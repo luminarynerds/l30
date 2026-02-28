@@ -40,7 +40,7 @@ export function StatCard({
     >
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm text-earth-600 dark:text-earth-400">{title}</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300">{title}</p>
           <p className="text-2xl font-bold text-earth-900 dark:text-earth-100 mt-1">{value}</p>
           {trend && (
             <p className={`text-xs mt-1 ${trend.value >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>

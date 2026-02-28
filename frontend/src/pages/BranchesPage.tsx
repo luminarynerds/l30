@@ -35,7 +35,7 @@ export function BranchesPage() {
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors min-h-[44px] ${
               selectedFilter === 'all'
                 ? 'bg-blue-600 text-white'
-                : 'bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-earth-300 dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800'
+                : 'bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-earth-300 dark:border-earth-500 hover:bg-earth-50 dark:hover:bg-earth-800'
             }`}
           >
             All Locations
@@ -45,7 +45,7 @@ export function BranchesPage() {
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors min-h-[44px] ${
               selectedFilter === 'bookmobile'
                 ? 'bg-purple-600 text-white'
-                : 'bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-earth-300 dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800'
+                : 'bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-earth-300 dark:border-earth-500 hover:bg-earth-50 dark:hover:bg-earth-800'
             }`}
           >
             Bookmobiles Only
@@ -75,19 +75,19 @@ export function BranchesPage() {
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div className="bg-white dark:bg-earth-800 rounded-lg p-4">
                 <h3 className="font-medium text-purple-900 dark:text-purple-200">Checkout & Returns</h3>
-                <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                   Borrow and return items at any bookmobile stop. Works even when offline!
                 </p>
               </div>
               <div className="bg-white dark:bg-earth-800 rounded-lg p-4">
                 <h3 className="font-medium text-purple-900 dark:text-purple-200">Library Cards</h3>
-                <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                   Sign up for a new library card or renew your existing card on the bookmobile.
                 </p>
               </div>
               <div className="bg-white dark:bg-earth-800 rounded-lg p-4">
                 <h3 className="font-medium text-purple-900 dark:text-purple-200">Special Programs</h3>
-                <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                   Bookmobiles host story times, summer reading programs, and community events.
                 </p>
               </div>

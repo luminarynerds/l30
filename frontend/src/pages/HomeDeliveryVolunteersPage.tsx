@@ -56,7 +56,7 @@ const RECOGNITION_COLORS: Record<string, string> = {
 
 const STATUS_COLORS: Record<string, string> = {
   active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-  inactive: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-400',
+  inactive: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
   on_leave: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
   pending_approval: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
   terminated: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
@@ -399,7 +399,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                       <div className="flex items-start justify-between mb-3">
                         <div>
                           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{volunteer.user_name}</h3>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{volunteer.user_email}</p>
+                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{volunteer.user_email}</p>
                         </div>
                         <VolunteerStatusBadge status={volunteer.status} />
                       </div>
@@ -543,7 +543,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                               <div>
                                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">{volunteer.user_name}</p>
                                 {volunteer.assigned_patrons_count !== undefined && (
-                                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                                     {volunteer.assigned_patrons_count} patron{volunteer.assigned_patrons_count !== 1 ? 's' : ''}
                                   </p>
                                 )}
@@ -591,7 +591,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                     <select
                       value={hoursVolunteerId ?? ''}
                       onChange={(e) => setHoursVolunteerId(Number(e.target.value) || null)}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                     >
                       <option value="">Select volunteer...</option>
                       {volunteers.filter((v) => v.status === 'active').map((v) => (
@@ -605,7 +605,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                       type="date"
                       value={hoursDate}
                       onChange={(e) => setHoursDate(e.target.value)}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                     />
                   </div>
                   <div>
@@ -618,7 +618,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                       value={hoursCount}
                       onChange={(e) => setHoursCount(e.target.value)}
                       placeholder="e.g. 2.5"
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                     />
                   </div>
                   <div>
@@ -626,7 +626,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                     <select
                       value={hoursActivityType}
                       onChange={(e) => setHoursActivityType(e.target.value)}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                     >
                       <option value="delivery">Delivery</option>
                       <option value="packing">Packing</option>
@@ -644,7 +644,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                     value={hoursNotes}
                     onChange={(e) => setHoursNotes(e.target.value)}
                     placeholder="Optional notes..."
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   />
                 </div>
                 <div className="mt-3 flex justify-end">
@@ -705,14 +705,14 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                               <td className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
                                 {log.activity_type.replace(/_/g, ' ')}
                               </td>
-                              <td className="px-4 py-2 text-lsc-dark/60 dark:text-lsc-cream/60">{log.notes ?? '—'}</td>
+                              <td className="px-4 py-2 text-lsc-dark/60 dark:text-lsc-cream/70">{log.notes ?? '—'}</td>
                               <td className="px-4 py-2">
                                 {log.verified ? (
                                   <span className="inline-flex items-center gap-1 text-green-600 dark:text-green-400 text-xs">
                                     <CheckCircle className="w-3.5 h-3.5" /> Verified
                                   </span>
                                 ) : (
-                                  <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Unverified</span>
+                                  <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">Unverified</span>
                                 )}
                               </td>
                               <td className="px-4 py-2">
@@ -802,7 +802,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Volunteer Profile</h2>
-                <button onClick={() => setShowVolunteerDetail(false)} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream">
+                <button onClick={() => setShowVolunteerDetail(false)} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -818,19 +818,19 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
 
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div className="p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Phone</p>
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Phone</p>
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream">{selectedVolunteer.phone}</p>
                   </div>
                   <div className="p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Total Hours</p>
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Total Hours</p>
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream">{selectedVolunteer.total_volunteer_hours}h</p>
                   </div>
                   <div className="p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Total Deliveries</p>
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Total Deliveries</p>
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream">{selectedVolunteer.total_deliveries}</p>
                   </div>
                   <div className="p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Max Deliveries/Week</p>
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Max Deliveries/Week</p>
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream">{selectedVolunteer.max_deliveries_per_week}</p>
                   </div>
                 </div>
@@ -880,7 +880,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                           className={`px-2 py-1 rounded text-xs font-medium ${
                             selectedVolunteer.available_days.includes(day)
                               ? 'bg-lsc-orange text-white'
-                              : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/40 dark:text-lsc-cream/40'
+                              : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/40 dark:text-lsc-cream/70'
                           }`}
                         >
                           {day.slice(0, 3)}
@@ -935,7 +935,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Update Volunteer Status</h2>
-                <button onClick={() => setShowStatusModal(false)} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream">
+                <button onClick={() => setShowStatusModal(false)} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -946,7 +946,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                   <select
                     value={newStatus}
                     onChange={(e) => setNewStatus(e.target.value as VolunteerStatus)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
@@ -1041,7 +1041,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Manage Schedule</h2>
-                <button onClick={() => setShowScheduleModal(false)} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream">
+                <button onClick={() => setShowScheduleModal(false)} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -1175,7 +1175,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
                   Hours for {volunteers.find((v) => v.id === hoursVolunteerId)?.user_name}
                 </h2>
-                <button onClick={() => setShowHoursModal(false)} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream">
+                <button onClick={() => setShowHoursModal(false)} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -1196,7 +1196,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                         <div key={log.id} className="flex items-center justify-between p-2 bg-lsc-cream dark:bg-earth-700/50 rounded-lg text-sm">
                           <div>
                             <span className="font-medium text-lsc-dark dark:text-lsc-cream">{formatDate(log.date)}</span>
-                            <span className="ml-2 text-lsc-dark/60 dark:text-lsc-cream/60 capitalize">{log.activity_type.replace(/_/g, ' ')}</span>
+                            <span className="ml-2 text-lsc-dark/60 dark:text-lsc-cream/70 capitalize">{log.activity_type.replace(/_/g, ' ')}</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <span className="font-medium text-lsc-dark dark:text-lsc-cream">{log.hours}h</span>

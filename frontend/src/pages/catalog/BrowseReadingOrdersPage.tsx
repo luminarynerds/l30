@@ -205,7 +205,7 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
                 <div className="grid gap-4 md:grid-cols-2 mb-4">
                   {/* Primary Series */}
                   <div>
-                    <h4 className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wide mb-2">
+                    <h4 className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide mb-2">
                       Primary Series
                     </h4>
                     <div className="flex flex-wrap gap-1">
@@ -223,7 +223,7 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
 
                   {/* Crossover Series */}
                   <div>
-                    <h4 className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wide mb-2">
+                    <h4 className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide mb-2">
                       Crossover Series ({order.crossoverSeries.length})
                     </h4>
                     <div className="flex flex-wrap gap-1">
