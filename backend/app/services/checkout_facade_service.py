@@ -86,7 +86,7 @@ class CheckoutFacadeService:
             ResourceNotFoundError: If patron or item not found
             ForbiddenError: If patron account is blocked
         """
-        with tracer.start_as_current_span("checkout.staff_checkout") as span:
+        with tracer.start_as_current_span("checkout.staff_checkout"):
             add_span_attributes(
                 **{"checkout.patron_id": patron_id, "checkout.barcode": barcode,
                    "checkout.staff_id": staff_user.id}
@@ -170,7 +170,7 @@ class CheckoutFacadeService:
             ResourceNotFoundError: If checkout not found
             BusinessLogicError: If checkout is not active
         """
-        with tracer.start_as_current_span("checkout.staff_checkin") as span:
+        with tracer.start_as_current_span("checkout.staff_checkin"):
             add_span_attributes(
                 **{"checkin.checkout_id": checkout_id, "checkin.staff_id": staff_user.id}
             )

@@ -389,7 +389,7 @@ class LinkHealthService:
             source=summary.source,
             alert_type="recovered",
             severity="info",
-            message=f"Link has recovered and is now accessible.",
+            message="Link has recovered and is now accessible.",
             status="resolved",
             resolved_at=datetime.now(timezone.utc),
         )

@@ -113,7 +113,7 @@ async def track_notification(
             await db.commit()
 
         logger.warning(
-            f"Notification delivery failed, queued for retry",
+            "Notification delivery failed, queued for retry",
             extra={
                 "channel": channel,
                 "template": template_name,

@@ -16,7 +16,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from enum import Enum
-from datetime import datetime
+from datetime import datetime, timezone
 from ..core.database import Base
 from .mixins import TimestampMixin
 

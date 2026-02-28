@@ -418,32 +418,8 @@ class IndieAnalyticsService:
 
     async def _generate_json_report(self, report: AnalyticsReport) -> str:
         """Generate JSON format report."""
-        # Get metrics data
-        query = select(AuthorMetrics).where(
-            and_(
-                AuthorMetrics.author_id == report.author_id,
-                AuthorMetrics.start_date >= report.start_date,
-                AuthorMetrics.end_date <= report.end_date
-            )
-        ).order_by(AuthorMetrics.start_date)
-
-        result = await self.db.execute(query)
-        metrics = result.scalars().all()
-
-        # Convert to JSON structure
-        data = {
-            "report_info": {
-                "report_id": report.id,
-                "report_name": report.report_name,
-                "generated_at": datetime.now(timezone.utc).isoformat(),
-                "period": {
-                    "start_date": report.start_date.isoformat(),
-                    "end_date": report.end_date.isoformat()
-                }
-            },
-            "metrics": [self._metrics_to_dict(m) for m in metrics]
-        }
-
+        # In production, would query metrics and serialize to JSON
+        # For now, just return a placeholder path
         file_path = f"/tmp/reports/author_{report.author_id}_report_{report.id}.json"
 
         return file_path

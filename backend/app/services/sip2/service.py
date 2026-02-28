@@ -723,7 +723,7 @@ class SIP2Service:
         Process item return.
         """
         item_id = message.variable_fields.get(SIP2FieldID.ITEM_ID.value, "")
-        current_location = message.variable_fields.get(SIP2FieldID.CURRENT_LOCATION.value, "")
+        message.variable_fields.get(SIP2FieldID.CURRENT_LOCATION.value, "")
 
         # Look up item
         item = await self._get_item(db, item_id)
@@ -1078,8 +1078,8 @@ class SIP2Service:
         """
         patron_id = message.variable_fields.get(SIP2FieldID.PATRON_ID.value, "")
         fee_amount_str = message.variable_fields.get(SIP2FieldID.FEE_AMOUNT.value, "0")
-        fee_type = message.fixed_fields.get("fee_type", "01")
-        payment_type = message.fixed_fields.get("payment_type", "00")
+        message.fixed_fields.get("fee_type", "01")
+        message.fixed_fields.get("payment_type", "00")
 
         patron = await self._get_patron(db, patron_id)
         if not patron:
