@@ -12,6 +12,7 @@ from sqlalchemy.orm import joinedload
 from ...core.config import get_settings
 from ...core.database import AsyncSessionLocal, engine
 from ...core.email import send_email, COLORS
+from ...core.frontend_routes import routes
 from ...core.logging import get_logger
 from ...models.audit_log import AuditAction, AuditLog
 from ...models.catalog import CatalogItem
@@ -156,7 +157,7 @@ async def _send_overdue_notification_email(
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{settings.frontend_url}/account/checkouts"
+            <a href="{routes.url(settings.frontend_url, routes.account_checkouts_alt)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 View My Account

@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
 from ..core.config import get_settings
+from ..core.frontend_routes import routes
 from ..core.database import AsyncSessionLocal
 from ..core.email import send_email, COLORS
 from ..core.logging import get_logger
@@ -450,7 +451,7 @@ async def _send_hold_expired_notification(
         <p>The item is now available to other patrons. If you would like to request this item again,
            you can place a new hold from your account.</p>
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{settings.frontend_url}/account/holds"
+            <a href="{routes.url(settings.frontend_url, routes.account_holds_alt)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 Place a New Hold
@@ -563,7 +564,7 @@ async def _send_hold_ready_notification(
         <p>Please pick up your item within <strong>{settings.hold_expiry_days} days</strong>
            or your hold will expire and the item will be made available to other patrons.</p>
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{settings.frontend_url}/account/holds"
+            <a href="{routes.url(settings.frontend_url, routes.account_holds_alt)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 View My Holds
@@ -795,7 +796,7 @@ async def _send_hold_expiration_reminder_notification(
         <p>Please visit the library to pick up your item before it expires.
            If you're unable to pick it up, you may cancel your hold from your account.</p>
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{settings.frontend_url}/account/holds"
+            <a href="{routes.url(settings.frontend_url, routes.account_holds_alt)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 View My Holds
@@ -932,7 +933,7 @@ async def _send_overdue_notification_email(
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{settings.frontend_url}/account/checkouts"
+            <a href="{routes.url(settings.frontend_url, routes.account_checkouts_alt)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 View My Account
@@ -1637,7 +1638,7 @@ async def _send_account_transition_notification(
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
-            <a href="{settings.frontend_url}/account"
+            <a href="{routes.url(settings.frontend_url, routes.account)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 View My Account
