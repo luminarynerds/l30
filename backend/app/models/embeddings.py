@@ -45,6 +45,7 @@ class EntityType(str, Enum):
     CATALOG_ITEM_SUBJECT = "catalog_item_subject"
     GUTENBERG_COMBINED = "gutenberg_combined"
     OVERDRIVE_COMBINED = "overdrive_combined"
+    LIBRARY_DOCUMENT = "library_document"
     AUTHOR_PROFILE = "author_profile"
     REVIEW_TEXT = "review_text"
     ANNOTATION = "annotation"

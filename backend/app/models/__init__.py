@@ -622,6 +622,7 @@ from .embeddings import (
     TextEmbedding, AuthorEmbedding, HiddenGemScore, EmbeddingMetadata, SemanticSearchCache,
     EntityType, SearchType, EmbeddingStatus,
 )
+from .library_document import LibraryDocument, LibraryDocumentChunk, LibraryDocumentType
 from .print_notice import (
     PrintNotice, PrintNoticeBatch, PrintNoticeCostConfig, PrintNoticeHistory,
     PrintNoticeType, PrintNoticeStatus, PrintNoticeBatchStatus,

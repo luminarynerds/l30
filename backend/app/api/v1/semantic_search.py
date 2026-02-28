@@ -470,6 +470,7 @@ async def generate_embeddings(
     - `catalog_item_combined` - Title + author + description + subjects
     - `catalog_item_title` - Title only
     - `gutenberg_combined` - Gutenberg book metadata
+    - `library_document` - Newsletter/report document chunks
 
     **Cost:** ~$0.02 per 1M tokens with text-embedding-3-small
     """
