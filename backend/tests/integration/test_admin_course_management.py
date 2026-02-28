@@ -7,7 +7,7 @@ Tests cover:
 - Lesson management (create, update, delete within modules)
 - Content reordering (modules and lessons via sort_order)
 - Publishing workflows (publish/unpublish courses)
-- Permission validation (admin-only access)
+- Permission validation (staff/admin access)
 - Prerequisite course management and validation
 """
 
@@ -164,6 +164,16 @@ def get_admin_token(client, admin_email="courseadmin@example.com"):
     return response.json()["access_token"]
 
 
+def get_staff_token(client):
+    """Helper to get staff authentication token."""
+    login_data = {
+        "username": "staffuser@example.com",
+        "password": "StaffPassword123!",
+    }
+    response = client.post("/api/v1/auth/login", data=login_data)
+    return response.json()["access_token"]
+
+
 def get_user_token(client, email, password):
     """Helper to get user authentication token."""
     login_data = {
@@ -216,21 +226,26 @@ class TestCourseCreate:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 403
-        assert "admin" in response.json()["detail"].lower()
+        assert "staff" in response.json()["detail"].lower() or "admin" in response.json()["detail"].lower()
 
-    async def test_create_course_as_staff_forbidden(self, client, test_staff_user):
-        """Test that staff cannot create courses."""
+    async def test_create_course_as_staff(self, client, test_staff_user):
+        """Test that staff can create courses."""
         token = get_user_token(client, "staffuser@example.com", "StaffPassword123!")
         course_data = {
             "title": "Staff Course",
-            "description": "Should fail",
+            "description": "Created by staff",
+            "access_level": "patron",
+            "difficulty": "beginner",
         }
         response = client.post(
             "/api/v1/learning/courses",
             json=course_data,
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 403
+        assert response.status_code == 201
+        data = response.json()
+        assert data["title"] == "Staff Course"
+        assert data["description"] == "Created by staff"
 
     async def test_create_course_requires_auth(self, client):
         """Test that course creation requires authentication."""
@@ -2876,3 +2891,222 @@ class TestEnrollmentPrerequisiteEnforcement:
             headers={"Authorization": f"Bearer {user_token}"},
         )
         assert response.status_code == 400
+
+
+# ============ STAFF COURSE MANAGEMENT TESTS ============
+
+
+@pytest.mark.integration
+class TestStaffCourseManagement:
+    """Tests verifying staff users can perform full CRUD on courses, modules, and lessons."""
+
+    async def test_staff_can_list_all_courses(
+        self, client, test_staff_user, test_course, test_published_course
+    ):
+        """Test staff can see all courses including unpublished via admin endpoint."""
+        token = get_staff_token(client)
+        response = client.get(
+            "/api/v1/learning/admin/courses",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 200
+        courses = response.json()
+        titles = [c["title"] for c in courses]
+        assert "Test Course" in titles
+        assert "Published Course" in titles
+
+    async def test_staff_can_create_course(self, client, test_staff_user):
+        """Test staff can create a course."""
+        token = get_staff_token(client)
+        course_data = {
+            "title": "Staff Created Course",
+            "description": "Created by a staff member",
+            "access_level": "patron",
+            "difficulty": "intermediate",
+            "estimated_minutes": 45,
+        }
+        response = client.post(
+            "/api/v1/learning/courses",
+            json=course_data,
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 201
+        data = response.json()
+        assert data["title"] == "Staff Created Course"
+        assert data["description"] == "Created by a staff member"
+        assert data["is_published"] is False
+
+    async def test_staff_can_update_course(
+        self, client, test_staff_user, test_course
+    ):
+        """Test staff can update a course."""
+        token = get_staff_token(client)
+        response = client.put(
+            f"/api/v1/learning/courses/{test_course.id}",
+            json={
+                "title": "Staff Updated Title",
+                "description": "Updated by staff",
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["title"] == "Staff Updated Title"
+        assert data["description"] == "Updated by staff"
+
+    async def test_staff_can_publish_course(
+        self, client, test_staff_user, test_course
+    ):
+        """Test staff can publish a course."""
+        token = get_staff_token(client)
+        response = client.put(
+            f"/api/v1/learning/courses/{test_course.id}",
+            json={"is_published": True},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 200
+        assert response.json()["is_published"] is True
+
+    async def test_staff_can_delete_course(
+        self, client, test_db, test_staff_user
+    ):
+        """Test staff can delete a course."""
+        from app.models.learning import Course
+
+        course = Course(
+            title="Staff Delete Target",
+            description="Will be deleted by staff",
+            is_published=False,
+        )
+        test_db.add(course)
+        await test_db.commit()
+        await test_db.refresh(course)
+
+        token = get_staff_token(client)
+        response = client.delete(
+            f"/api/v1/learning/courses/{course.id}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 204
+
+    async def test_staff_can_create_module(
+        self, client, test_staff_user, test_course
+    ):
+        """Test staff can create a module in a course."""
+        token = get_staff_token(client)
+        response = client.post(
+            f"/api/v1/learning/courses/{test_course.id}/modules",
+            json={
+                "title": "Staff Module",
+                "description": "Created by staff",
+                "sort_order": 0,
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 201
+        assert response.json()["title"] == "Staff Module"
+
+    async def test_staff_can_update_module(
+        self, client, test_staff_user, test_module
+    ):
+        """Test staff can update a module."""
+        token = get_staff_token(client)
+        response = client.put(
+            f"/api/v1/learning/modules/{test_module.id}",
+            json={"title": "Staff Updated Module"},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 200
+        assert response.json()["title"] == "Staff Updated Module"
+
+    async def test_staff_can_delete_module(
+        self, client, test_db, test_staff_user, test_course
+    ):
+        """Test staff can delete a module."""
+        from app.models.learning import Module
+
+        module = Module(
+            course_id=test_course.id,
+            title="Staff Delete Module",
+            sort_order=0,
+        )
+        test_db.add(module)
+        await test_db.commit()
+        await test_db.refresh(module)
+
+        token = get_staff_token(client)
+        response = client.delete(
+            f"/api/v1/learning/modules/{module.id}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 204
+
+    async def test_staff_can_create_lesson(
+        self, client, test_staff_user, test_module
+    ):
+        """Test staff can create a lesson in a module."""
+        token = get_staff_token(client)
+        response = client.post(
+            f"/api/v1/learning/modules/{test_module.id}/lessons",
+            json={
+                "title": "Staff Lesson",
+                "lesson_type": "article",
+                "content": {"text": "Created by staff"},
+                "sort_order": 0,
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 201
+        assert response.json()["title"] == "Staff Lesson"
+
+    async def test_staff_can_update_lesson(
+        self, client, test_staff_user, test_lesson
+    ):
+        """Test staff can update a lesson."""
+        token = get_staff_token(client)
+        response = client.put(
+            f"/api/v1/learning/lessons/{test_lesson.id}",
+            json={
+                "title": "Staff Updated Lesson",
+                "content": {"text": "Updated by staff"},
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 200
+        assert response.json()["title"] == "Staff Updated Lesson"
+
+    async def test_staff_can_delete_lesson(
+        self, client, test_db, test_staff_user, test_module
+    ):
+        """Test staff can delete a lesson."""
+        from app.models.learning import Lesson
+
+        lesson = Lesson(
+            module_id=test_module.id,
+            title="Staff Delete Lesson",
+            lesson_type="article",
+            content={"text": "Will be deleted"},
+            sort_order=0,
+        )
+        test_db.add(lesson)
+        await test_db.commit()
+        await test_db.refresh(lesson)
+
+        token = get_staff_token(client)
+        response = client.delete(
+            f"/api/v1/learning/lessons/{lesson.id}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 204
+
+    async def test_staff_can_view_unpublished_course(
+        self, client, test_staff_user, test_course
+    ):
+        """Test staff can access unpublished course details."""
+        token = get_staff_token(client)
+        response = client.get(
+            f"/api/v1/learning/courses/{test_course.id}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 200
+        assert response.json()["title"] == "Test Course"
