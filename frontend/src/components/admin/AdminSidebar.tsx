@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Settings, Users, ToggleRight, Zap, BookOpen, Database, BarChart3, Shield, Building2, Wallet, FileText, ShoppingCart, Palette, Target, Mail, Home, ChevronDown, ChevronRight, Activity, Server } from 'lucide-react';
+import { Settings, Users, ToggleRight, Zap, BookOpen, Database, BarChart3, Shield, Building2, Wallet, FileText, ShoppingCart, Palette, Target, Mail, Home, ChevronDown, ChevronRight, Activity, Server, MessageSquare } from 'lucide-react';
 import { clsx } from '../../utils/helpers';
 
 interface AdminMenuItem {
@@ -57,6 +57,7 @@ const adminMenuGroups: AdminMenuGroup[] = [
       { to: '/admin/ai', label: 'AI Settings', icon: Zap },
       { to: '/admin/learning-paths', label: 'Learning Paths', icon: BookOpen },
       { to: '/admin/courses', label: 'Courses', icon: BookOpen },
+      { to: '/admin/courses/feedback', label: 'Course Feedback', icon: MessageSquare },
       { to: '/admin/databases', label: 'Databases', icon: Database },
       { to: '/admin/events', label: 'Events', icon: Settings },
       { to: '/admin/acquisition', label: 'Acquisition', icon: ShoppingCart },

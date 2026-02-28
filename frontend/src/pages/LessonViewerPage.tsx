@@ -525,11 +525,21 @@ export default function LessonViewerPage() {
     toast.success(added ? 'Lesson bookmarked!' : 'Bookmark removed');
   };
 
-  const handleFeedback = async (type: 'helpful' | 'not_helpful' | 'report') => {
-    // In a real app, this would send to the backend
-    setFeedbackSubmitted(true);
-    setShowFeedback(false);
-    toast.success(type === 'report' ? 'Issue reported. Thank you!' : 'Thanks for your feedback!');
+  const handleFeedback = async (type: 'helpful' | 'not_helpful' | 'content_error' | 'broken_link' | 'accessibility' | 'other') => {
+    if (!courseId) return;
+    try {
+      await api.post('/api/v1/learning/feedback', {
+        course_id: Number(courseId),
+        lesson_id: lessonId ? Number(lessonId) : undefined,
+        feedback_type: type,
+      });
+      setFeedbackSubmitted(true);
+      setShowFeedback(false);
+      const isReport = !['helpful', 'not_helpful'].includes(type);
+      toast.success(isReport ? 'Issue reported. Thank you!' : 'Thanks for your feedback!');
+    } catch {
+      toast.error('Unable to submit feedback. Please try again.');
+    }
   };
 
   const handleQuizAnswer = (questionId: number, optionIndex: number) => {
@@ -957,16 +967,16 @@ export default function LessonViewerPage() {
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <button onClick={() => handleFeedback('report')} className="px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream/80">
+                  <button onClick={() => handleFeedback('content_error')} className="px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream/80">
                     Content error
                   </button>
-                  <button onClick={() => handleFeedback('report')} className="px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream/80">
+                  <button onClick={() => handleFeedback('broken_link')} className="px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream/80">
                     Broken link/media
                   </button>
-                  <button onClick={() => handleFeedback('report')} className="px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream/80">
+                  <button onClick={() => handleFeedback('accessibility')} className="px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream/80">
                     Accessibility issue
                   </button>
-                  <button onClick={() => handleFeedback('report')} className="px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream/80">
+                  <button onClick={() => handleFeedback('other')} className="px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream/80">
                     Other
                   </button>
                 </div>

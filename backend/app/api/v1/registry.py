@@ -112,6 +112,7 @@ def register_learning_routers(app: FastAPI) -> None:
     learning_gamification = _lazy_import('app.api.v1.learning_gamification')
     learning_quizzes = _lazy_import('app.api.v1.learning_quizzes')
     learning_platform = _lazy_import('app.api.v1.learning_platform')
+    learning_feedback = _lazy_import('app.api.v1.learning_feedback')
     reading_programs = _lazy_import('app.api.v1.reading_programs')
     reading_lists_public = _lazy_import('app.api.v1.reading_lists_public')
     app.include_router(learning.router, prefix="/api/v1")
@@ -121,6 +122,7 @@ def register_learning_routers(app: FastAPI) -> None:
     app.include_router(learning_gamification.router, prefix="/api/v1")
     app.include_router(learning_quizzes.router, prefix="/api/v1")
     app.include_router(learning_platform.router, prefix="/api/v1")
+    app.include_router(learning_feedback.router, prefix="/api/v1")
     app.include_router(reading_programs.router, prefix="/api/v1")
     app.include_router(reading_lists_public.router, prefix="/api/v1")
 
