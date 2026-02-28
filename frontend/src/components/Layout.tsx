@@ -484,9 +484,6 @@ export default function Layout(): React.ReactElement {
                               <Sparkles aria-hidden="true" className="w-4 h-4" />
                               {isEssentialsMode ? (t('header.switchToFullMode') || 'Full mode') : (t('header.switchToEssentialsMode') || 'Calm mode')}
                             </button>
-                            <div className="px-4 py-2">
-                              <LanguageSwitcher inline />
-                            </div>
                           </div>
 
                           {/* Sign out */}
@@ -555,9 +552,6 @@ export default function Layout(): React.ReactElement {
                               <Sparkles aria-hidden="true" className="w-4 h-4" />
                               {isEssentialsMode ? (t('header.switchToFullMode') || 'Full mode') : (t('header.switchToEssentialsMode') || 'Calm mode')}
                             </button>
-                            <div className="px-4 py-2">
-                              <LanguageSwitcher inline />
-                            </div>
                           </div>
                         </>
                       )}
