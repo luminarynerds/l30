@@ -6,7 +6,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.models.equipment import (
     AgreementStatus,
@@ -580,3 +580,73 @@ class PatronEquipmentHistory(BaseModel):
     has_valid_agreement: bool
     agreement_signed_at: Optional[datetime] = None
     checkouts: list[EquipmentCheckoutResponse]
+
+
+# ============================================================================
+# Patron-Facing Schemas
+# ============================================================================
+
+
+class EquipmentItemResponse(BaseModel):
+    """Patron-facing equipment item response with essential fields."""
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    description: Optional[str] = None
+    equipment_type: EquipmentType
+    status: EquipmentStatus
+    condition: EquipmentCondition
+    barcode: str
+    location: Optional[str] = None
+    image_url: Optional[str] = None
+    max_checkout_days: int
+    requires_agreement: bool
+
+
+class PatronEquipmentListResponse(BaseModel):
+    """Patron-facing list of equipment items."""
+    model_config = ConfigDict(from_attributes=True)
+
+    items: list[EquipmentItemResponse]
+    total: int
+
+
+class PatronCheckoutRequest(BaseModel):
+    """Patron request to check out equipment."""
+    model_config = ConfigDict(from_attributes=True)
+
+    equipment_id: int
+
+
+class PatronCheckoutResponse(BaseModel):
+    """Response after a patron checks out equipment."""
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    equipment_id: int
+    equipment_name: Optional[str] = None
+    checked_out_at: datetime
+    due_date: datetime
+    status: str
+
+
+class PatronLoanResponse(BaseModel):
+    """Patron-facing loan/checkout record with overdue indicator."""
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    equipment_id: int
+    equipment_name: Optional[str] = None
+    checked_out_at: datetime
+    due_date: datetime
+    returned_at: Optional[datetime] = None
+    status: str
+    is_overdue: bool = False
+
+
+class PatronLoanListResponse(BaseModel):
+    """Patron-facing list of loan records."""
+    model_config = ConfigDict(from_attributes=True)
+
+    items: list[PatronLoanResponse]

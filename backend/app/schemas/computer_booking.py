@@ -1,0 +1,113 @@
+"""Computer booking schemas for enhanced API validation."""
+
+from datetime import datetime
+from typing import Optional, List
+
+from pydantic import BaseModel, Field
+
+
+class StationResponse(BaseModel):
+    """Computer station with real-time status."""
+    id: int
+    name: str
+    computer_number: str
+    location: Optional[str] = None
+    computer_type: str
+    status: str
+    is_active: bool
+    max_session_minutes: int
+    is_extendable: bool
+    has_internet: bool
+    installed_software: Optional[List[str]] = []
+    accessibility_features: Optional[List[str]] = []
+
+    class Config:
+        from_attributes = True
+
+
+class StationListResponse(BaseModel):
+    items: List[StationResponse]
+    total: int
+
+
+class AvailabilitySlot(BaseModel):
+    start_time: datetime
+    end_time: datetime
+    is_available: bool
+
+
+class AvailabilityResponse(BaseModel):
+    computer_id: int
+    date: str
+    slots: List[AvailabilitySlot]
+
+
+class ReservationCreateRequest(BaseModel):
+    computer_id: int
+    start_time: datetime
+    duration_minutes: int = Field(60, gt=0, le=480)
+
+
+class ReservationResponse(BaseModel):
+    id: int
+    computer_id: int
+    patron_id: Optional[int] = None
+    reserved_start_time: datetime
+    reserved_end_time: datetime
+    status: str
+    session_duration_minutes: int
+    checked_in_at: Optional[datetime] = None
+    actual_start_time: Optional[datetime] = None
+    actual_end_time: Optional[datetime] = None
+    extensions_used: int = 0
+    extended_until: Optional[datetime] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ReservationListResponse(BaseModel):
+    items: List[ReservationResponse]
+    total: int
+
+
+class SessionStartRequest(BaseModel):
+    computer_id: int
+    duration_minutes: int = Field(60, gt=0, le=480)
+
+
+class SessionExtendRequest(BaseModel):
+    extra_minutes: int = Field(30, gt=0, le=120)
+
+
+class SessionResponse(BaseModel):
+    id: int
+    computer_id: int
+    reserved_start_time: datetime
+    reserved_end_time: datetime
+    status: str
+    actual_start_time: Optional[datetime] = None
+    extensions_used: int = 0
+    extended_until: Optional[datetime] = None
+    minutes_remaining: Optional[int] = None
+
+    class Config:
+        from_attributes = True
+
+
+class WaitlistJoinRequest(BaseModel):
+    computer_id: int
+    desired_duration_minutes: int = Field(60, gt=0, le=480)
+
+
+class WaitlistPositionResponse(BaseModel):
+    id: int
+    computer_id: int
+    queue_position: int
+    status: str
+    created_at: datetime
+    expires_at: datetime
+
+    class Config:
+        from_attributes = True

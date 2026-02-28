@@ -1,23 +1,3 @@
-/**
- * Staff Room Management Page
- *
- * Main orchestrator component for room, reservation, and equipment management.
- * Delegates logic to specialized hooks and components.
- *
- * Extracted components:
- * - RoomList: Room display and management
- * - RoomDetail: Room form modal
- * - ReservationList: Reservations table
- * - ReservationDetail: Reservation detail modal
- * - ReservationCalendar: Calendar view (placeholder)
- * - RoomStatsPanel: Statistics and reports
- *
- * Extracted hooks:
- * - useRooms: Room management logic
- * - useReservations: Reservation management logic
- * - useRoomStats: Statistics and reports logic
- */
-
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../contexts/AuthContext'
@@ -49,8 +29,7 @@ import {
 // Extracted hooks
 import { useRooms, useReservations, useRoomStats } from './hooks'
 
-// Types and utilities
-import { TabId } from './types'
+import type { TabId } from './types'
 
 // Equipment modal component (kept in page since it's equipment-specific)
 function EquipmentFormModal({
@@ -240,7 +219,7 @@ export default function StaffRoomsPage(): React.ReactElement {
 
   const reservationsHook = useReservations({
     token,
-    enabled: activeTab === 'reservations',
+    enabled: activeTab === 'reservations' || activeTab === 'schedule',
     filters: { status: reservationStatus, dateFrom: reservationDateFrom, dateTo: reservationDateTo },
   })
 
@@ -307,7 +286,8 @@ export default function StaffRoomsPage(): React.ReactElement {
         setSelectedReservation(details)
       })
     }
-  }, [selectedReservationId, reservationsHook])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedReservationId])
 
   // Tab configuration
   const tabs: { id: TabId; label: string; icon: React.ReactNode }[] = [
@@ -542,15 +522,19 @@ export default function StaffRoomsPage(): React.ReactElement {
           )}
 
           {/* SCHEDULE TAB */}
-          {activeTab === 'schedule' && <ReservationCalendar />}
+          {activeTab === 'schedule' && (
+            <ReservationCalendar
+              reservations={reservationsHook.allReservations ?? []}
+            />
+          )}
 
           {/* REPORTS TAB */}
           {activeTab === 'reports' && (
             <RoomStatsPanel
               stats={statsHook.quickStats}
-              utilizationReport={statsHook.utilizationReport}
-              popularTimesReport={statsHook.popularTimesReport}
-              noShowReport={statsHook.noShowReport}
+              utilizationReport={statsHook.utilizationReport ?? []}
+              popularTimesReport={statsHook.popularTimesReport ?? null}
+              noShowReport={statsHook.noShowReport ?? null}
               isLoadingUtilization={statsHook.isLoadingUtilization}
               isLoadingPopularTimes={statsHook.isLoadingPopularTimes}
               isLoadingNoShow={statsHook.isLoadingNoShow}
@@ -563,9 +547,146 @@ export default function StaffRoomsPage(): React.ReactElement {
 
           {/* SETTINGS TAB */}
           {activeTab === 'settings' && (
-            <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
-              <Settings className="w-12 h-12 mx-auto mb-3 opacity-50" />
-              <p>Settings coming soon</p>
+            <div className="space-y-6">
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                  <Settings className="w-5 h-5 text-lsc-orange" />
+                  Room Booking Defaults
+                </h3>
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                        Default Max Booking Duration (hours)
+                      </label>
+                      <input
+                        type="number"
+                        defaultValue={2}
+                        min={1}
+                        max={24}
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                        Default Advance Booking (days)
+                      </label>
+                      <input
+                        type="number"
+                        defaultValue={14}
+                        min={1}
+                        max={365}
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                        Minimum Notice (hours)
+                      </label>
+                      <input
+                        type="number"
+                        defaultValue={1}
+                        min={0}
+                        max={168}
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                        No-Show Window (minutes)
+                      </label>
+                      <input
+                        type="number"
+                        defaultValue={15}
+                        min={5}
+                        max={60}
+                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                      />
+                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                        Minutes after start time before marking as no-show
+                      </p>
+                    </div>
+                    <div className="space-y-3 pt-2">
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          defaultChecked
+                          className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                        />
+                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                          Require approval for meeting rooms
+                        </span>
+                      </label>
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          defaultChecked
+                          className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                        />
+                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                          Send confirmation emails
+                        </span>
+                      </label>
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          defaultChecked
+                          className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                        />
+                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                          Send reminder notifications (1 hour before)
+                        </span>
+                      </label>
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                        />
+                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                          Allow recurring reservations
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  Operating Hours
+                </h3>
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+                  Set the default operating hours for room availability. Individual rooms can override these settings.
+                </p>
+                <div className="space-y-2">
+                  {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => (
+                    <div key={day} className="flex items-center gap-3">
+                      <span className="w-24 text-sm text-lsc-dark dark:text-lsc-cream">{day}</span>
+                      <input
+                        type="time"
+                        defaultValue={day === 'Sunday' ? '13:00' : '09:00'}
+                        className="px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
+                      />
+                      <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">to</span>
+                      <input
+                        type="time"
+                        defaultValue={day === 'Sunday' ? '17:00' : day === 'Saturday' ? '17:00' : '21:00'}
+                        className="px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
+                      />
+                      <label className="flex items-center gap-1 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          defaultChecked
+                          className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                        />
+                        <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Open</span>
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
         </section>

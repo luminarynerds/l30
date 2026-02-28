@@ -112,6 +112,7 @@ def register_learning_routers(app: FastAPI) -> None:
     learning_gamification = _lazy_import('app.api.v1.learning_gamification')
     learning_quizzes = _lazy_import('app.api.v1.learning_quizzes')
     learning_platform = _lazy_import('app.api.v1.learning_platform')
+    learning_feedback = _lazy_import('app.api.v1.learning_feedback')
     reading_programs = _lazy_import('app.api.v1.reading_programs')
     reading_lists_public = _lazy_import('app.api.v1.reading_lists_public')
     app.include_router(learning.router, prefix="/api/v1")
@@ -121,6 +122,7 @@ def register_learning_routers(app: FastAPI) -> None:
     app.include_router(learning_gamification.router, prefix="/api/v1")
     app.include_router(learning_quizzes.router, prefix="/api/v1")
     app.include_router(learning_platform.router, prefix="/api/v1")
+    app.include_router(learning_feedback.router, prefix="/api/v1")
     app.include_router(reading_programs.router, prefix="/api/v1")
     app.include_router(reading_lists_public.router, prefix="/api/v1")
 
@@ -307,6 +309,16 @@ def register_patron_services_routers(app: FastAPI) -> None:
     app.include_router(notification_preferences.router, prefix="/api/v1")
     patron_reading_insights = _lazy_import('app.api.v1.patron_reading_insights')
     app.include_router(patron_reading_insights.router, prefix="/api/v1")
+    meeting_rooms = _lazy_import('app.api.v1.meeting_rooms')
+    app.include_router(meeting_rooms.router, prefix="/api/v1")
+    app.include_router(meeting_rooms.staff_router, prefix="/api/v1")
+
+
+def register_patron_account_routers(app: FastAPI) -> None:
+    """Register patron account and billing routers."""
+    patron_account = _lazy_import('app.api.v1.patron_account')
+    app.include_router(patron_account.router, prefix="/api/v1")
+    app.include_router(patron_account.staff_router, prefix="/api/v1")
 
 
 def register_additional_staff_routers(app: FastAPI) -> None:
@@ -525,6 +537,8 @@ def register_all_routers(app: FastAPI) -> None:
     register_indie_platform_routers(app)
     # Batch 1A - Ready routers
     register_patron_services_routers(app)
+    # Patron Account & Billing
+    register_patron_account_routers(app)
     register_additional_staff_routers(app)
     register_reading_extended_routers(app)
     register_integration_extended_routers(app)

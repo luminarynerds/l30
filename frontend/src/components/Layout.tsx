@@ -41,7 +41,7 @@ const NavLink = memo(function NavLink({
     <Link
       to={to}
       className={clsx(
-        'flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium motion-safe:transition-all',
+        'flex items-center shrink-0 gap-1.5 px-2 xl:px-2.5 py-2 rounded-xl text-sm font-medium motion-safe:transition-all whitespace-nowrap',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
         isActive
           ? 'bg-white/20 dark:bg-earth-800/20 text-lsc-cream border-b-2 border-lsc-orange'
@@ -49,7 +49,7 @@ const NavLink = memo(function NavLink({
       )}
       aria-current={isActive ? 'page' : undefined}
     >
-      <Icon aria-hidden="true" className="w-5 h-5" />
+      <Icon aria-hidden="true" className="w-5 h-5 hidden 2xl:block" />
       {children}
     </Link>
   )
@@ -132,17 +132,15 @@ export default function Layout(): React.ReactElement {
     [t, isFeatureEnabled]
   )
 
-  // Mobile bottom nav - role-aware: staff sees Staff tab, patrons see Account tab
+  // Mobile bottom nav - Account always visible; Staff accessible via More menu
   const bottomNavItems = useMemo(
     () => [
       { to: '/', label: t('navigation.home'), icon: Home, exact: true },
       { to: '/catalog', label: t('navigation.catalog'), icon: BookOpen },
       { to: '/events', label: t('navigation.events'), icon: Calendar },
-      isStaffUser
-        ? { to: '/staff', label: t('navigation.staff'), icon: Briefcase }
-        : { to: '/account', label: t('navigation.account'), icon: User },
+      { to: '/account', label: t('navigation.account'), icon: User },
     ],
-    [t, isStaffUser]
+    [t]
   )
 
   // Apply content density to document root
@@ -234,8 +232,8 @@ export default function Layout(): React.ReactElement {
           {/* Navigation progress indicator */}
           <NavigationProgress />
 
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2">
-            <div className="flex items-center justify-between gap-4">
+          <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-2">
+            <div className="flex items-center justify-between gap-2 xl:gap-4">
               {/* Logo and branding */}
               <Link
                 to="/"
@@ -248,7 +246,7 @@ export default function Layout(): React.ReactElement {
                   className="w-8 h-8 rounded-lg flex-shrink-0 object-contain"
                   aria-hidden="true"
                 />
-                <div className="hidden sm:block">
+                <div className="hidden sm:block lg:hidden">
                   <span className="text-lg font-serif font-bold leading-tight block">
                     {t('header.libraryName')}
                   </span>
@@ -262,7 +260,7 @@ export default function Layout(): React.ReactElement {
               {/* Alternative B: 4 items (3 dropdowns + 1 direct link) for reduced cognitive load */}
               <nav
                 id="main-navigation"
-                className="hidden lg:flex items-center gap-1.5 justify-center flex-1"
+                className="hidden lg:flex items-center gap-1 xl:gap-1.5 flex-1 min-w-0 pl-4 overflow-hidden"
                 aria-label={t('navigation.mainNavigation')}
               >
                 {/* Catalog - primary action, always prominent */}
@@ -293,32 +291,38 @@ export default function Layout(): React.ReactElement {
                   align="center"
                 />
 
-                {/* Get Help - direct link for maximum accessibility (no dropdown!) */}
-                <NavLink
-                  to="/ask-librarian"
-                  isActive={isActive('/ask-librarian')}
-                  icon={MessageCircle}
-                >
-                  {t('navigation.getHelp')}
-                </NavLink>
-
-                {/* Staff - conditional direct link for staff users */}
-                {isStaffUser && (
-                  <NavLink to="/staff" isActive={isActive('/staff')} icon={Briefcase}>
-                    {t('navigation.staff')}
+                {/* Get Help - direct link, 2xl+ only (accessible via More menu otherwise) */}
+                <div className="hidden 2xl:block">
+                  <NavLink
+                    to="/ask-librarian"
+                    isActive={isActive('/ask-librarian')}
+                    icon={MessageCircle}
+                  >
+                    {t('navigation.getHelp')}
                   </NavLink>
+                </div>
+
+                {/* Staff - conditional direct link, xl+ only (accessible via Account dropdown at lg) */}
+                {isStaffUser && (
+                  <div className="hidden 2xl:block">
+                    <NavLink to="/staff" isActive={isActive('/staff')} icon={Briefcase}>
+                      {t('navigation.staff')}
+                    </NavLink>
+                  </div>
                 )}
               </nav>
 
-              {/* Right side actions */}
-              <div className="hidden xl:flex items-center gap-1 xl:gap-2 shrink-0">
-                {/* Search */}
-                <HeaderSearch />
+              {/* Right side actions - notifications + account at lg; full tray at xl */}
+              <div className="hidden lg:flex items-center gap-1 lg:gap-2 shrink">
+                {/* Search - shown at 2xl+ to avoid crowding nav */}
+                <div className="hidden 2xl:block">
+                  <HeaderSearch />
+                </div>
 
                 {/* Dark mode quick toggle */}
                 <button
                   onClick={toggleTheme}
-                  className="hidden xl:flex items-center justify-center w-10 h-10 rounded-full text-lsc-cream hover:bg-white/15 dark:hover:bg-earth-800/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  className="hidden 2xl:flex items-center justify-center w-10 h-10 rounded-full text-lsc-cream hover:bg-white/15 dark:hover:bg-earth-800/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   aria-label={isDark ? t('header.switchToLightMode') : t('header.switchToDarkMode')}
                 >
                   {isDark ? (
@@ -332,11 +336,12 @@ export default function Layout(): React.ReactElement {
                 <button
                   onClick={toggleMode}
                   disabled={isLoading}
-                  className="hidden xl:inline-flex px-4 py-2 text-sm font-medium text-lsc-cream hover:bg-white/15 dark:hover:bg-earth-800/20 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  className="hidden 2xl:inline-flex items-center gap-1 px-2.5 py-2 text-sm font-medium text-lsc-cream hover:bg-white/15 dark:hover:bg-earth-800/20 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   aria-label={isEssentialsMode ? t('header.switchToFullMode') || 'Switch to full mode' : t('header.switchToEssentialsMode') || 'Switch to essentials mode'}
                   aria-pressed={isEssentialsMode}
+                  title={isEssentialsMode ? 'Switch to full mode' : 'Switch to essentials mode'}
                 >
-                  <span aria-hidden="true">{isEssentialsMode ? '≡' : '✓'}</span> {isEssentialsMode ? (t('header.fullMode') || 'Enhanced') : (t('header.essentialsMode') || 'Calm')}
+                  <span aria-hidden="true">{isEssentialsMode ? '≡' : '✓'}</span><span className="hidden min-[1700px]:inline">{isEssentialsMode ? (t('header.fullMode') || 'Enhanced') : (t('header.essentialsMode') || 'Calm')}</span>
                 </button>
 
                 {/* Quick Action CTA - Get a Library Card (for non-authenticated users) */}
@@ -608,7 +613,7 @@ export default function Layout(): React.ReactElement {
         className={clsx(
           "flex-1",
           isAdminRoute
-            ? "overflow-hidden min-h-0"
+            ? "overflow-auto min-h-0"
             : isEssentialsHomeRoute
               ? "w-full pb-24 lg:pb-8"
               : "max-w-7xl mx-auto px-4 py-8 w-full pb-24 lg:pb-8"

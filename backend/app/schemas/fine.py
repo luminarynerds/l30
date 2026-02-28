@@ -6,10 +6,10 @@ from pydantic import BaseModel, Field
 from ..models.fine import (
     FineStatus,
     FineType,
+    PaymentMethod,
     PaymentPlanFrequency,
     PaymentPlanStatus,
 )
-from ..domain.finance.value_objects import PaymentMethod
 
 
 class FineBase(BaseModel):
@@ -83,7 +83,7 @@ class FineSummary(BaseModel):
 class PaymentHistoryCreate(BaseModel):
     """Schema for recording a payment."""
     amount: Decimal = Field(..., gt=0, description="Payment amount")
-    payment_method: PaymentMethod = PaymentMethod.CASH
+    payment_method: PaymentMethod = PaymentMethod.cash
     notes: str | None = Field(None, max_length=1000)
 
 
@@ -117,7 +117,7 @@ class PaymentHistoryListResponse(BaseModel):
 class PartialPaymentRequest(BaseModel):
     """Request schema for making a partial payment on a fine."""
     amount: Decimal = Field(..., gt=0, description="Payment amount")
-    payment_method: PaymentMethod = PaymentMethod.CASH
+    payment_method: PaymentMethod = PaymentMethod.cash
     notes: str | None = Field(None, max_length=1000)
 
 
