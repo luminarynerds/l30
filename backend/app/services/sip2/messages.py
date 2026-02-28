@@ -96,9 +96,10 @@ class SIP2FieldID(str, Enum):
     EXPIRATION_DATE = "BW"
     PICKUP_LOCATION = "BS"
 
-    # Security
-    SECURITY_INHIBIT = "CI"
-    DESENSITIZE = "CG"
+    # Payment
+    PAYMENT_TYPE = "CC"
+    TRANSACTION_ID = "BK"
+    FEE_IDENTIFIER = "CG"
 
     # Status flags
     VALID_PATRON = "BL"
@@ -461,6 +462,151 @@ class SIP2Parser:
         Parse Item Information Request (17).
 
         Format: 17<transaction date>AO<institution>|AB<item>|AC<terminal pwd>|
+        """
+        fixed_fields = {
+            "transaction_date": message[2:20] if len(message) > 19 else "",
+        }
+
+        variable_fields = SIP2Parser._extract_variable_fields(message, 20)
+
+        return SIP2Message(
+            command=command,
+            fixed_fields=fixed_fields,
+            variable_fields=variable_fields,
+            raw_message=message,
+        )
+
+    @staticmethod
+    def _parse_fee_paid(message: str, command: SIP2Command) -> SIP2Message:
+        """
+        Parse Fee Paid Request (37).
+
+        Format: 37<transaction date><fee type><payment type><currency type>
+        """
+        fixed_fields = {
+            "transaction_date": message[2:20] if len(message) > 19 else "",
+            "fee_type": message[20:22] if len(message) > 21 else "01",
+            "payment_type": message[22:24] if len(message) > 23 else "00",
+            "currency_type": message[24:27] if len(message) > 26 else "USD",
+        }
+
+        variable_fields = SIP2Parser._extract_variable_fields(message, 27)
+
+        return SIP2Message(
+            command=command,
+            fixed_fields=fixed_fields,
+            variable_fields=variable_fields,
+            raw_message=message,
+        )
+
+    @staticmethod
+    def _parse_end_patron_session(message: str, command: SIP2Command) -> SIP2Message:
+        """
+        Parse End Patron Session Request (35).
+
+        Format: 35<transaction date>AO<institution>|AA<patron>|
+        """
+        fixed_fields = {
+            "transaction_date": message[2:20] if len(message) > 19 else "",
+        }
+
+        variable_fields = SIP2Parser._extract_variable_fields(message, 20)
+
+        return SIP2Message(
+            command=command,
+            fixed_fields=fixed_fields,
+            variable_fields=variable_fields,
+            raw_message=message,
+        )
+
+    @staticmethod
+    def _parse_hold_request(message: str, command: SIP2Command) -> SIP2Message:
+        """
+        Parse Hold Request (15).
+
+        Format: 15<hold mode><transaction date>BW<expiration>|BS<pickup location>|...
+        """
+        fixed_fields = {
+            "hold_mode": message[2:3] if len(message) > 2 else "+",
+            "transaction_date": message[3:21] if len(message) > 20 else "",
+        }
+
+        variable_fields = SIP2Parser._extract_variable_fields(message, 21)
+
+        return SIP2Message(
+            command=command,
+            fixed_fields=fixed_fields,
+            variable_fields=variable_fields,
+            raw_message=message,
+        )
+
+    @staticmethod
+    def _parse_renew_all_request(message: str, command: SIP2Command) -> SIP2Message:
+        """
+        Parse Renew All Request (65).
+
+        Format: 65<transaction date>AO<institution>|AA<patron>|AD<patron pwd>|
+        """
+        fixed_fields = {
+            "transaction_date": message[2:20] if len(message) > 19 else "",
+        }
+
+        variable_fields = SIP2Parser._extract_variable_fields(message, 20)
+
+        return SIP2Message(
+            command=command,
+            fixed_fields=fixed_fields,
+            variable_fields=variable_fields,
+            raw_message=message,
+        )
+
+    @staticmethod
+    def _parse_block_patron_request(message: str, command: SIP2Command) -> SIP2Message:
+        """
+        Parse Block Patron Request (01).
+
+        Format: 01<card retained><transaction date>AO<institution>|AL<blocked msg>|AA<patron>|AC<terminal pwd>|
+        """
+        fixed_fields = {
+            "card_retained": message[2:3] if len(message) > 2 else "N",
+            "transaction_date": message[3:21] if len(message) > 20 else "",
+        }
+
+        variable_fields = SIP2Parser._extract_variable_fields(message, 21)
+
+        return SIP2Message(
+            command=command,
+            fixed_fields=fixed_fields,
+            variable_fields=variable_fields,
+            raw_message=message,
+        )
+
+    @staticmethod
+    def _parse_patron_enable(message: str, command: SIP2Command) -> SIP2Message:
+        """
+        Parse Patron Enable Request (25).
+
+        Format: 25<transaction date>AO<institution>|AA<patron>|
+        """
+        fixed_fields = {
+            "transaction_date": message[2:20] if len(message) > 19 else "",
+        }
+
+        variable_fields = SIP2Parser._extract_variable_fields(message, 20)
+
+        return SIP2Message(
+            command=command,
+            fixed_fields=fixed_fields,
+            variable_fields=variable_fields,
+            raw_message=message,
+        )
+
+    @staticmethod
+    def _parse_item_status_update(message: str, command: SIP2Command) -> SIP2Message:
+        """
+        Parse Item Status Update Request (19).
+
+        Format: 19<transaction date>AO<institution>|AB<item>|CH<item properties>|
         """
         fixed_fields = {
             "transaction_date": message[2:20] if len(message) > 19 else "",
@@ -884,6 +1030,335 @@ class SIP2ResponseBuilder:
 
         return SIP2Message(
             command=SIP2Command.RENEW_RESPONSE,
+            fixed_fields=fixed_fields,
+            variable_fields=variable_fields,
+        )
+
+    @staticmethod
+    def end_session_response(
+        end_session: bool = True,
+        transaction_date: datetime | None = None,
+        institution_id: str = "",
+        patron_id: str = "",
+        screen_message: str = "",
+    ) -> SIP2Message:
+        """
+        Build End Session Response (36).
+
+        Format: 36<end session><transaction date>AO<institution>|AA<patron>|AF<screen message>|
+        """
+        fixed_fields = {
+            "01_end_session": "Y" if end_session else "N",
+            "02_transaction_date": format_sip2_date(transaction_date),
+        }
+
+        variable_fields = {
+            SIP2FieldID.INSTITUTION_ID.value: institution_id,
+            SIP2FieldID.PATRON_ID.value: patron_id,
+        }
+
+        if screen_message:
+            variable_fields[SIP2FieldID.SCREEN_MESSAGE.value] = screen_message
+
+        return SIP2Message(
+            command=SIP2Command.END_SESSION_RESPONSE,
+            fixed_fields=fixed_fields,
+            variable_fields=variable_fields,
+        )
+
+    @staticmethod
+    def fee_paid_response(
+        payment_accepted: bool = True,
+        transaction_date: datetime | None = None,
+        institution_id: str = "",
+        patron_id: str = "",
+        transaction_id: str = "",
+        screen_message: str = "",
+    ) -> SIP2Message:
+        """
+        Build Fee Paid Response (38).
+
+        Format: 38<payment accepted><transaction date>AO<institution>|AA<patron>|
+        """
+        fixed_fields = {
+            "01_payment_accepted": "Y" if payment_accepted else "N",
+            "02_transaction_date": format_sip2_date(transaction_date),
+        }
+
+        variable_fields = {
+            SIP2FieldID.INSTITUTION_ID.value: institution_id,
+            SIP2FieldID.PATRON_ID.value: patron_id,
+        }
+
+        if transaction_id:
+            variable_fields[SIP2FieldID.TRANSACTION_ID.value] = transaction_id
+
+        if screen_message:
+            variable_fields[SIP2FieldID.SCREEN_MESSAGE.value] = screen_message
+
+        return SIP2Message(
+            command=SIP2Command.FEE_PAID_RESPONSE,
+            fixed_fields=fixed_fields,
+            variable_fields=variable_fields,
+        )
+
+    @staticmethod
+    def hold_response(
+        ok: bool = True,
+        available: bool = False,
+        transaction_date: datetime | None = None,
+        expiration_date: datetime | None = None,
+        queue_position: int = 0,
+        pickup_location: str = "",
+        institution_id: str = "",
+        patron_id: str = "",
+        item_id: str = "",
+        title: str = "",
+        screen_message: str = "",
+    ) -> SIP2Message:
+        """
+        Build Hold Response (16).
+
+        Format: 16<ok><available><transaction date><expiration date>
+        """
+        fixed_fields = {
+            "01_ok": "1" if ok else "0",
+            "02_available": "Y" if available else "N",
+            "03_transaction_date": format_sip2_date(transaction_date),
+        }
+
+        variable_fields = {
+            SIP2FieldID.INSTITUTION_ID.value: institution_id,
+            SIP2FieldID.PATRON_ID.value: patron_id,
+            SIP2FieldID.ITEM_ID.value: item_id,
+            SIP2FieldID.TITLE_ID.value: title,
+        }
+
+        if expiration_date:
+            variable_fields[SIP2FieldID.EXPIRATION_DATE.value] = format_sip2_date(expiration_date)
+
+        if queue_position > 0:
+            variable_fields[SIP2FieldID.HOLD_QUEUE_LENGTH.value] = str(queue_position)
+
+        if pickup_location:
+            variable_fields[SIP2FieldID.PICKUP_LOCATION.value] = pickup_location
+
+        if screen_message:
+            variable_fields[SIP2FieldID.SCREEN_MESSAGE.value] = screen_message
+
+        return SIP2Message(
+            command=SIP2Command.HOLD_RESPONSE,
+            fixed_fields=fixed_fields,
+            variable_fields=variable_fields,
+        )
+
+    @staticmethod
+    def patron_enable_response(
+        patron_status: str = "              ",
+        language: str = "001",
+        transaction_date: datetime | None = None,
+        institution_id: str = "",
+        patron_id: str = "",
+        patron_name: str = "",
+        valid_patron: bool = True,
+        valid_patron_pwd: bool = True,
+        screen_message: str = "",
+    ) -> SIP2Message:
+        """
+        Build Patron Enable Response (26).
+
+        Format: 26<patron status><language><transaction date>AO<institution>|AA<patron>|
+        """
+        fixed_fields = {
+            "01_patron_status": patron_status,
+            "02_language": language,
+            "03_transaction_date": format_sip2_date(transaction_date),
+        }
+
+        variable_fields = {
+            SIP2FieldID.INSTITUTION_ID.value: institution_id,
+            SIP2FieldID.PATRON_ID.value: patron_id,
+            SIP2FieldID.PATRON_NAME.value: patron_name,
+            SIP2FieldID.VALID_PATRON.value: "Y" if valid_patron else "N",
+            SIP2FieldID.VALID_PATRON_PWD.value: "Y" if valid_patron_pwd else "N",
+        }
+
+        if screen_message:
+            variable_fields[SIP2FieldID.SCREEN_MESSAGE.value] = screen_message
+
+        return SIP2Message(
+            command=SIP2Command.PATRON_ENABLE_RESPONSE,
+            fixed_fields=fixed_fields,
+            variable_fields=variable_fields,
+        )
+
+    @staticmethod
+    def item_status_update_response(
+        item_properties_ok: bool = True,
+        transaction_date: datetime | None = None,
+        item_id: str = "",
+        title: str = "",
+        item_properties: str = "",
+        screen_message: str = "",
+    ) -> SIP2Message:
+        """
+        Build Item Status Update Response (20).
+
+        Format: 20<item properties ok><transaction date>AB<item>|
+        """
+        fixed_fields = {
+            "01_item_properties_ok": "1" if item_properties_ok else "0",
+            "02_transaction_date": format_sip2_date(transaction_date),
+        }
+
+        variable_fields = {
+            SIP2FieldID.ITEM_ID.value: item_id,
+            SIP2FieldID.TITLE_ID.value: title,
+        }
+
+        if item_properties:
+            variable_fields[SIP2FieldID.ITEM_PROPERTIES.value] = item_properties
+
+        if screen_message:
+            variable_fields[SIP2FieldID.SCREEN_MESSAGE.value] = screen_message
+
+        return SIP2Message(
+            command=SIP2Command.ITEM_STATUS_UPDATE_RESPONSE,
+            fixed_fields=fixed_fields,
+            variable_fields=variable_fields,
+        )
+
+    @staticmethod
+    def renew_all_response(
+        ok: bool = True,
+        renewed_count: int = 0,
+        unrenewed_count: int = 0,
+        transaction_date: datetime | None = None,
+        institution_id: str = "",
+        renewed_items: list[str] | None = None,
+        unrenewed_items: list[str] | None = None,
+        screen_message: str = "",
+    ) -> SIP2Message:
+        """
+        Build Renew All Response (66).
+
+        Format: 66<ok><renewed count><unrenewed count><transaction date>
+        """
+        fixed_fields = {
+            "01_ok": "1" if ok else "0",
+            "02_renewed_count": f"{renewed_count:04d}",
+            "03_unrenewed_count": f"{unrenewed_count:04d}",
+            "04_transaction_date": format_sip2_date(transaction_date),
+        }
+
+        variable_fields = {
+            SIP2FieldID.INSTITUTION_ID.value: institution_id,
+        }
+
+        # Add renewed item list
+        if renewed_items:
+            for item_id in renewed_items:
+                # BM = renewed items (each as separate field)
+                variable_fields[f"BM{item_id}"] = ""
+
+        # Add unrenewed item list
+        if unrenewed_items:
+            for item_id in unrenewed_items:
+                # BN = unrenewed items
+                variable_fields[f"BN{item_id}"] = ""
+
+        if screen_message:
+            variable_fields[SIP2FieldID.SCREEN_MESSAGE.value] = screen_message
+
+        return SIP2Message(
+            command=SIP2Command.RENEW_ALL_RESPONSE,
+            fixed_fields=fixed_fields,
+            variable_fields=variable_fields,
+        )
+
+    @staticmethod
+    def patron_info_response(
+        patron_status: str = "              ",
+        language: str = "001",
+        transaction_date: datetime | None = None,
+        hold_items_count: int = 0,
+        overdue_items_count: int = 0,
+        charged_items_count: int = 0,
+        fine_items_count: int = 0,
+        recall_items_count: int = 0,
+        unavailable_holds_count: int = 0,
+        institution_id: str = "",
+        patron_id: str = "",
+        patron_name: str = "",
+        hold_items: list[str] | None = None,
+        overdue_items: list[str] | None = None,
+        charged_items: list[str] | None = None,
+        fine_items: list[str] | None = None,
+        home_address: str = "",
+        email: str = "",
+        home_phone: str = "",
+        fee_amount: str = "",
+        valid_patron: bool = True,
+        valid_patron_pwd: bool = True,
+        currency_type: str = "USD",
+        screen_message: str = "",
+    ) -> SIP2Message:
+        """
+        Build Patron Information Response (64).
+
+        Format: 64<patron status><language><transaction date><hold count><overdue count>
+                <charged count><fine count><recall count><unavail holds count>
+        """
+        fixed_fields = {
+            "01_patron_status": patron_status,
+            "02_language": language,
+            "03_transaction_date": format_sip2_date(transaction_date),
+            "04_hold_items_count": f"{hold_items_count:04d}",
+            "05_overdue_items_count": f"{overdue_items_count:04d}",
+            "06_charged_items_count": f"{charged_items_count:04d}",
+            "07_fine_items_count": f"{fine_items_count:04d}",
+            "08_recall_items_count": f"{recall_items_count:04d}",
+            "09_unavailable_holds_count": f"{unavailable_holds_count:04d}",
+        }
+
+        variable_fields = {
+            SIP2FieldID.INSTITUTION_ID.value: institution_id,
+            SIP2FieldID.PATRON_ID.value: patron_id,
+            SIP2FieldID.PATRON_NAME.value: patron_name,
+            SIP2FieldID.VALID_PATRON.value: "Y" if valid_patron else "N",
+            SIP2FieldID.VALID_PATRON_PWD.value: "Y" if valid_patron_pwd else "N",
+        }
+
+        if home_address:
+            variable_fields[SIP2FieldID.HOME_ADDRESS.value] = home_address
+        if email:
+            variable_fields[SIP2FieldID.EMAIL.value] = email
+        if home_phone:
+            variable_fields[SIP2FieldID.HOME_PHONE.value] = home_phone
+
+        if fee_amount:
+            variable_fields[SIP2FieldID.FEE_AMOUNT.value] = fee_amount
+            variable_fields[SIP2FieldID.CURRENCY_TYPE.value] = currency_type
+
+        # Item lists (each item as separate field with same code)
+        if hold_items:
+            for item in hold_items:
+                variable_fields[f"AS{item}"] = ""
+        if overdue_items:
+            for item in overdue_items:
+                variable_fields[f"AT{item}"] = ""
+        if charged_items:
+            for item in charged_items:
+                variable_fields[f"AU{item}"] = ""
+        if fine_items:
+            for item in fine_items:
+                variable_fields[f"AV{item}"] = ""
+
+        if screen_message:
+            variable_fields[SIP2FieldID.SCREEN_MESSAGE.value] = screen_message
+
+        return SIP2Message(
+            command=SIP2Command.PATRON_INFO_RESPONSE,
             fixed_fields=fixed_fields,
             variable_fields=variable_fields,
         )
