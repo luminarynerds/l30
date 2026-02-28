@@ -61,23 +61,23 @@ export default function CatalogGridCard({ item }: CatalogGridCardProps) {
         <span
           className={clsx(
             'absolute bottom-2 left-2 flex items-center gap-1 px-2 py-[3px]',
-            'rounded-md text-[11px] font-bold text-white backdrop-blur-sm',
+            'rounded-md text-xs font-bold text-white backdrop-blur-sm',
             color === 'green' && 'bg-green-800/85',
             color === 'yellow' && 'bg-amber-700/85',
             color === 'red' && 'bg-red-800/85',
           )}
         >
-          <span className="w-[7px] h-[7px] rounded-full bg-white flex-shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-white flex-shrink-0" />
           {badgeLabel}
         </span>
       </div>
 
       {/* Title & author */}
-      <h3 className="text-[13px] font-bold text-lsc-dark dark:text-lsc-cream leading-tight mb-[1px] line-clamp-2">
+      <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug mb-[1px] line-clamp-2">
         {item.title}
       </h3>
       {item.author && (
-        <p className="text-[11px] text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
           {item.author}
         </p>
       )}
