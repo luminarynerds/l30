@@ -14,6 +14,8 @@ import {
   Users,
   Scale,
   AlertTriangle,
+  Globe,
+  Code,
 } from 'lucide-react';
 import StandardPageLayout from '@/components/StandardPageLayout'
 
@@ -184,7 +186,7 @@ export default function AboutPage(): React.ReactElement {
   return (
     <StandardPageLayout
       title="About the Library"
-      subtitle="A small-town library figuring it out—honestly."
+      subtitle="A small-town library that puts community first—not just the collection."
       icon={BookOpen}
     >
 
@@ -205,7 +207,7 @@ export default function AboutPage(): React.ReactElement {
                 In 1952, a group of book lovers pooled their personal collections, convinced a storefront owner to let them use his empty shop rent-free, and opened their doors with 500 books and boundless optimism. Seventy-plus years later, we've grown into a multi-branch system serving thousands of patrons—but we've never lost the scrappy, figure-it-out spirit of that first lending library.
               </p>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
-                We're still a place where everyone belongs and questions are welcome. We're also a place that's honest about what we're getting right and what we're still figuring out.
+                We're still a place where everyone belongs and questions are welcome—a living room for democracy, a launchpad for immigrants building new lives, a quiet refuge for neurodivergent minds, and a maker space where teenagers discover what they're capable of. We're also honest about what we're getting right and what we're still figuring out.
               </p>
             </div>
             <div className="space-y-4">
@@ -376,7 +378,7 @@ export default function AboutPage(): React.ReactElement {
                   <Lock className="w-4 h-4 text-lsc-orange" />
                   Privacy First
                 </h4>
-                <p className="text-sm text-earth-600 dark:text-earth-300">Sessions are wiped when you close the tab. No search logging. No reading profiles. Your data never leaves our network.</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Sessions are wiped when you close the tab. No search logging. No reading profiles. Your data stays on a server in our building—never in the cloud, never for sale.</p>
               </div>
               <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
                 <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
@@ -428,6 +430,60 @@ export default function AboutPage(): React.ReactElement {
               <div className="bg-lsc-cream/50 dark:bg-lsc-dark/30 rounded-lg p-5 border-l-4 border-lsc-orange">
                 <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Marcus Williams, Parent</p>
                 <p className="text-earth-700 dark:text-earth-300 text-sm italic">"My son asked for books with Black astronauts. The old system gave us nothing. The new recommendation tool gave us six titles, including one by a local author. We've read them all twice."</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Built for Everyone */}
+      <section className="py-16 bg-white dark:bg-earth-800">
+        <div className="container mx-auto px-4 max-w-5xl">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="flex-shrink-0 w-10 h-10 bg-sage-100 dark:bg-sage-800 rounded-full flex items-center justify-center">
+              <Globe className="w-5 h-5 text-sage-600 dark:text-sage-400" />
+            </div>
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              Built for Everyone
+            </h2>
+          </div>
+          <p className="text-earth-600 dark:text-earth-300 mb-8 ml-[52px]">
+            Equity built into the architecture, not bolted on as an afterthought
+          </p>
+
+          <div className="grid md:grid-cols-2 gap-6 mb-6">
+            <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Accessibility presets</h3>
+              <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
+                When a patron is struggling with the interface, staff can help them fix it in seconds. Eight one-click presets designed for the way different minds work:
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {['ADHD Focus', 'Dyslexia Support', 'Calm Mode', 'Sensory Friendly', 'Screen Reader', 'Motor Accessibility', 'Low Vision', 'Light Sensitive'].map((preset) => (
+                  <span key={preset} className="inline-block text-xs px-3 py-1.5 bg-white dark:bg-earth-600 rounded-full text-earth-700 dark:text-earth-200 border border-earth-200 dark:border-earth-500">
+                    {preset}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Language &amp; literacy</h3>
+              <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
+                Seven languages with full right-to-left support for Arabic. Plain language transformation at a 6th-grade reading level. Device lending programs that bridge the digital divide. Immigrant services from day one.
+              </p>
+              <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">
+                The interface adapts to the patron—not the other way around.
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-sage-50 dark:bg-sage-900/30 rounded-xl p-6 border border-sage-200 dark:border-sage-800">
+            <div className="flex items-start gap-3">
+              <Code className="w-5 h-5 text-sage-600 dark:text-sage-400 mt-0.5 flex-shrink-0" />
+              <div>
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Powered by open source</h3>
+                <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">
+                  Our library system is MIT-licensed and free forever. Your library's data and your library's future belong to you—permanently. We believe every library deserves software as committed to its community as its librarians are, and we built this to be given away.
+                </p>
               </div>
             </div>
           </div>
