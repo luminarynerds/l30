@@ -750,7 +750,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
               required
               value={templateName}
               onChange={e => setTemplateName(e.target.value)}
-              placeholder="e.g., Summer Reading 2025 Template"
+              placeholder="e.g., Summer Reading 2026 Template"
               className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             />
           </div>

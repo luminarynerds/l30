@@ -22,7 +22,7 @@ export function RoomApprovalQueue() {
   const fetchPending = async () => {
     setLoading(true)
     try {
-      const data = await api.get('/api/v1/rooms/bookings?status_filter=pending')
+      const data = await api.get('/api/v1/staff/rooms/bookings/pending')
       setBookings(data.items || [])
     } catch { /* ignore */ } finally { setLoading(false) }
   }
@@ -41,28 +41,28 @@ export function RoomApprovalQueue() {
     await fetchPending()
   }
 
-  if (loading) return <div className="animate-pulse h-32 bg-gray-100 rounded-lg" />
+  if (loading) return <div className="animate-pulse h-32 bg-earth-100 dark:bg-earth-800 rounded-lg" />
 
   return (
     <Card className="w-full">
       <CardHeader><CardTitle>Pending Room Approvals ({bookings.length})</CardTitle></CardHeader>
       <CardContent>
         {bookings.length === 0 ? (
-          <p className="text-gray-500 text-center py-4">No pending approvals</p>
+          <p className="text-earth-600 dark:text-earth-300 text-center py-4">No pending approvals</p>
         ) : (
           <div className="space-y-3">
             {bookings.map((b) => (
-              <div key={b.id} className="p-3 border rounded-lg">
+              <div key={b.id} className="p-3 border border-earth-200 dark:border-earth-700 rounded-lg">
                 <div className="flex justify-between">
                   <div>
-                    <div className="font-medium">Room #{b.room_id} | {b.attendee_count} attendees</div>
-                    <div className="text-sm text-gray-500">{new Date(b.start_time).toLocaleString()} - {new Date(b.end_time).toLocaleTimeString()}</div>
+                    <div className="font-medium text-earth-900 dark:text-earth-50">Room #{b.room_id} | {b.attendee_count} attendees</div>
+                    <div className="text-sm text-earth-600 dark:text-earth-300">{new Date(b.start_time).toLocaleString()} - {new Date(b.end_time).toLocaleTimeString()}</div>
                     {b.purpose && <div className="text-sm">{b.purpose}</div>}
-                    {b.contact_name && <div className="text-xs text-gray-400">{b.contact_name} ({b.contact_email})</div>}
+                    {b.contact_name && <div className="text-xs text-earth-500 dark:text-earth-400">{b.contact_name} ({b.contact_email})</div>}
                   </div>
                   <div className="flex gap-2">
                     <button onClick={() => handleApprove(b.id)} className="px-3 py-1 bg-green-600 text-white text-sm rounded">Approve</button>
-                    <button onClick={() => handleDeny(b.id)} className="px-3 py-1 border text-red-600 text-sm rounded">Deny</button>
+                    <button onClick={() => handleDeny(b.id)} className="px-3 py-1 border border-earth-200 dark:border-earth-700 text-red-600 dark:text-red-400 text-sm rounded">Deny</button>
                   </div>
                 </div>
               </div>
