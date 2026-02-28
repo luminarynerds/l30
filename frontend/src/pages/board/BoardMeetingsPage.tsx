@@ -209,12 +209,12 @@ export default function BoardMeetingsPage() {
         </span>
       </div>
       <div className="space-y-2 text-sm mt-4">
-        <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/90">
           <Calendar className="h-4 w-4" />
           <span>{formatDate(meeting.scheduled_date)}</span>
         </div>
         {meeting.start_time && (
-          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/90">
             <Clock className="h-4 w-4" />
             <span>
               {formatTime(meeting.start_time)}
@@ -223,13 +223,13 @@ export default function BoardMeetingsPage() {
           </div>
         )}
         {meeting.location && (
-          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/90">
             <MapPin className="h-4 w-4" />
             <span>{meeting.location}</span>
           </div>
         )}
         {meeting.is_virtual && meeting.virtual_meeting_url && (
-          <div className="flex items-center gap-2 text-blue-600">
+          <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
             <Video className="h-4 w-4" />
             <a
               href={meeting.virtual_meeting_url}
@@ -242,7 +242,7 @@ export default function BoardMeetingsPage() {
           </div>
         )}
         {meeting.description && (
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{meeting.description}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mt-2">{meeting.description}</p>
         )}
         <a href={"/board/meetings/" + meeting.id} className="inline-block mt-2 px-4 py-2 border border-lsc-border rounded text-sm hover:bg-lsc-cream dark:hover:bg-lsc-brown">View Details</a>
       </div>
@@ -268,7 +268,7 @@ export default function BoardMeetingsPage() {
     <div className="container mx-auto py-8 px-4">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board Meetings</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mt-2">
           All board meetings are open to the public. Community members are
           welcome to attend and participate during the public comment period.
         </p>
@@ -378,7 +378,7 @@ export default function BoardMeetingsPage() {
 
       {error ? (
         <div className="text-center py-12">
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{error}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/90">{error}</p>
         </div>
       ) : isSearchActive ? (
         /* Search results view */
@@ -425,7 +425,7 @@ export default function BoardMeetingsPage() {
           <section className="mb-12">
             <h2 className="text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Upcoming Meetings</h2>
             {upcomingMeetings.length === 0 ? (
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/90">
                 No upcoming meetings scheduled. Check back soon.
               </p>
             ) : (
@@ -452,11 +452,11 @@ export default function BoardMeetingsPage() {
 
       <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
         <h2 className="text-xl font-semibold mb-4 text-earth-900 dark:text-lsc-cream">Meeting Information</h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mb-2">
           Regular board meetings are held on the second Tuesday of each month at
           6:00 PM at the Little Schitt Creek Library, 123 Main Street.
         </p>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/90">
           Meeting agendas are posted 72 hours before each meeting. Meeting
           minutes are available after approval by the board.
         </p>

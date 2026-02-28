@@ -185,7 +185,7 @@ export default function MeetingDetailPage() {
               )}
             </div>
 
-            <div className="space-y-3 text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="space-y-3 text-lsc-dark/70 dark:text-lsc-cream/90">
               <div className="flex items-center gap-3">
                 <Calendar className="h-5 w-5" />
                 <span>{formatDate(meeting.scheduled_date)}</span>
@@ -206,7 +206,7 @@ export default function MeetingDetailPage() {
                 </div>
               )}
               {meeting.is_virtual && meeting.virtual_meeting_url && (
-                <div className="flex items-center gap-3 text-blue-600">
+                <div className="flex items-center gap-3 text-blue-600 dark:text-blue-400">
                   <Video className="h-5 w-5" />
                   <a href={meeting.virtual_meeting_url} target="_blank" rel="noopener noreferrer" className="hover:underline">
                     Join Virtual Meeting
@@ -218,7 +218,7 @@ export default function MeetingDetailPage() {
             {meeting.description && (
               <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
                 <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Description</h2>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{meeting.description}</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/90">{meeting.description}</p>
               </div>
             )}
           </div>
@@ -239,7 +239,7 @@ export default function MeetingDetailPage() {
               {!brief ? (
                 <div className="text-center py-8">
                   <FileText className="h-12 w-12 text-lsc-border mx-auto mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mb-4">
                     No AI brief generated yet. Generate one to get AI-powered insights for this meeting.
                   </p>
                   <button
@@ -264,7 +264,7 @@ export default function MeetingDetailPage() {
               ) : brief.status === "generating" ? (
                 <div className="text-center py-8">
                   <Loader2 className="h-12 w-12 text-lsc-orange motion-safe:animate-spin mx-auto mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Generating AI brief...</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/90">Generating AI brief...</p>
                 </div>
               ) : brief.status === "failed" ? (
                 <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
@@ -285,14 +285,14 @@ export default function MeetingDetailPage() {
                   {brief.brief_content && (
                     <div>
                       <h3 className="font-medium text-lsc-dark dark:text-lsc-border mb-2">Summary</h3>
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 whitespace-pre-wrap">{brief.brief_content}</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/90 whitespace-pre-wrap">{brief.brief_content}</p>
                     </div>
                   )}
 
                   {brief.key_discussion_points && brief.key_discussion_points.length > 0 && (
                     <div>
                       <h3 className="font-medium text-lsc-dark dark:text-lsc-border mb-2">Key Discussion Points</h3>
-                      <ul className="list-disc list-inside space-y-1 text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <ul className="list-disc list-inside space-y-1 text-lsc-dark/70 dark:text-lsc-cream/90">
                         {brief.key_discussion_points.map((point, i) => (
                           <li key={i}>{point}</li>
                         ))}
@@ -303,7 +303,7 @@ export default function MeetingDetailPage() {
                   {brief.recommended_questions && brief.recommended_questions.length > 0 && (
                     <div>
                       <h3 className="font-medium text-lsc-dark dark:text-lsc-border mb-2">Questions to Consider</h3>
-                      <ul className="list-disc list-inside space-y-1 text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <ul className="list-disc list-inside space-y-1 text-lsc-dark/70 dark:text-lsc-cream/90">
                         {brief.recommended_questions.map((q, i) => (
                           <li key={i}>{q}</li>
                         ))}
@@ -314,7 +314,7 @@ export default function MeetingDetailPage() {
                   {brief.background_context && (
                     <div>
                       <h3 className="font-medium text-lsc-dark dark:text-lsc-border mb-2">Background Context</h3>
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 whitespace-pre-wrap">{brief.background_context}</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/90 whitespace-pre-wrap">{brief.background_context}</p>
                     </div>
                   )}
 
@@ -341,7 +341,7 @@ export default function MeetingDetailPage() {
                     ) : (
                       <div className={"h-5 w-5 rounded-full border-2 shrink-0 mt-0.5 " + (item.priority === "high" ? "border-red-400" : "border-lsc-border")}></div>
                     )}
-                    <span className={"text-sm " + (item.completed ? "text-lsc-dark/70 line-through" : "text-lsc-dark/70 dark:text-lsc-cream/80")}>
+                    <span className={"text-sm " + (item.completed ? "text-lsc-dark/70 line-through" : "text-lsc-dark/70 dark:text-lsc-cream/90")}>
                       {item.item}
                     </span>
                   </li>
@@ -354,13 +354,13 @@ export default function MeetingDetailPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Resources</h2>
             <div className="space-y-2">
-              <Link to="/board/documents" className="block text-sm text-blue-600 hover:underline">
+              <Link to="/board/documents" className="block text-sm text-blue-600 dark:text-blue-400 hover:underline">
                 View Meeting Documents
               </Link>
-              <Link to="/board/minutes" className="block text-sm text-blue-600 hover:underline">
+              <Link to="/board/minutes" className="block text-sm text-blue-600 dark:text-blue-400 hover:underline">
                 Past Meeting Minutes
               </Link>
-              <Link to="/board/members" className="block text-sm text-blue-600 hover:underline">
+              <Link to="/board/members" className="block text-sm text-blue-600 dark:text-blue-400 hover:underline">
                 Board Members
               </Link>
             </div>
