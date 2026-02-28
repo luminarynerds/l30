@@ -201,8 +201,8 @@ export function AccountTabsOverflow({
   }
 
   // Mobile layout: dropdown selector
-  const allTabs = isMobile ? primaryTabs : visibleTabs
-  const activeTabObj = allTabs.find(t => t.id === activeTab)
+  const allMobileTabs = [...primaryTabs, ...secondaryTabs]
+  const activeTabObj = allMobileTabs.find(t => t.id === activeTab)
 
   return (
     <div className="mb-4">
@@ -244,7 +244,7 @@ export function AccountTabsOverflow({
               aria-label="Account sections"
               aria-orientation="vertical"
             >
-              {(isMobile ? allTabs : [...primaryTabs, ...secondaryTabs]).map((tab, index) => {
+              {allMobileTabs.map((tab, index) => {
                 const Icon = tab.icon
                 const isActive = activeTab === tab.id
 
