@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.patron_account import (
     PatronAccount, PatronTransaction,
-    TransactionType, TransactionStatus, AccountAccountPaymentMethod
+    TransactionType, TransactionStatus, AccountPaymentMethod
 )
 from app.models.user import User
 
