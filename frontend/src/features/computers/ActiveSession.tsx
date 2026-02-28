@@ -25,7 +25,7 @@ export function ActiveSession() {
     return () => clearInterval(timer)
   }, [currentSession])
 
-  if (loading) return <div className="animate-pulse h-24 bg-gray-100 rounded-lg" />
+  if (loading) return <div className="animate-pulse h-24 bg-earth-100 dark:bg-earth-800 rounded-lg" />
   if (!currentSession) return null
 
   const isLowTime = (() => {
@@ -39,13 +39,13 @@ export function ActiveSession() {
         <CardTitle>Active Session</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className={`text-3xl font-mono font-bold mb-3 ${isLowTime ? 'text-amber-600' : ''}`}>
+        <div className={`text-3xl font-mono font-bold mb-3 ${isLowTime ? 'text-amber-600 dark:text-amber-400' : 'text-earth-900 dark:text-earth-50'}`}>
           {timeLeft}
         </div>
         {isLowTime && (
-          <div className="text-sm text-amber-600 mb-3">Session ending soon!</div>
+          <div className="text-sm text-amber-600 dark:text-amber-400 mb-3">Session ending soon!</div>
         )}
-        <div className="text-sm text-gray-500 mb-4">
+        <div className="text-sm text-earth-600 dark:text-earth-300 mb-4">
           Extensions used: {currentSession.extensions_used}
         </div>
         <div className="flex gap-2">
@@ -57,7 +57,7 @@ export function ActiveSession() {
           </button>
           <button
             onClick={endSession}
-            className="px-4 py-2 border border-red-300 text-red-600 rounded hover:bg-red-50"
+            className="px-4 py-2 border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 rounded hover:bg-red-50 dark:hover:bg-red-900/20"
           >
             End Session
           </button>
