@@ -152,6 +152,11 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="account/settings" element={withAuth(<Navigate to="/account?tab=settings" replace />)} />
       <Route path="account/settings/accessibility" element={withAuth(<Navigate to="/account?tab=accessibility" replace />)} />
       <Route path="account/notifications" element={withAuth(<Navigate to="/account?tab=notifications" replace />)} />
+      <Route path="my-account" element={<Navigate to="/account" replace />} />
+      <Route path="my-account/checkouts" element={<Navigate to="/account?tab=checkouts" replace />} />
+      <Route path="my-account/holds" element={<Navigate to="/account?tab=holds" replace />} />
+      <Route path="my-account/fines" element={<Navigate to="/account?tab=overview" replace />} />
+      <Route path="my-account/settings" element={<Navigate to="/account?tab=settings" replace />} />
       <Route path="suggest-purchase" element={withAuth(<PurchaseRequestPage />)} />
       <Route path="notifications" element={withAuth(<NotificationsPage />)} />
       <Route path="my-reading-insights" element={withAuth(<MyReadingInsightsPage />)} />
