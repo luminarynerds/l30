@@ -14,20 +14,28 @@ export type EquipmentType =
   | 'e_reader'
   | 'camera'
   | 'audio_recorder'
+  | 'calculator'
+  | 'charger'
+  | 'headphones'
+  | 'keyboard'
+  | 'mouse'
+  | 'webcam'
+  | 'microphone'
+  | 'tripod'
+  | 'light_kit'
   | 'gaming_console'
   | 'vr_headset'
   | 'telescope'
-  | 'microscope'
-  | 'tools'
   | 'other'
 
 export type EquipmentStatus =
   | 'available'
   | 'checked_out'
   | 'reserved'
-  | 'maintenance'
-  | 'retired'
+  | 'in_maintenance'
+  | 'damaged'
   | 'lost'
+  | 'retired'
 
 export type EquipmentCondition =
   | 'excellent'
@@ -38,12 +46,17 @@ export type EquipmentCondition =
   | 'non_functional'
 
 export type MaintenanceType =
-  | 'routine'
-  | 'repair'
+  | 'routine_check'
   | 'cleaning'
-  | 'inspection'
-  | 'upgrade'
-  | 'emergency'
+  | 'software_update'
+  | 'hardware_repair'
+  | 'battery_replacement'
+  | 'screen_repair'
+  | 'accessory_replacement'
+  | 'calibration'
+  | 'deep_clean'
+  | 'diagnostic'
+  | 'other'
 
 export type MaintenanceStatus =
   | 'scheduled'
@@ -1022,11 +1035,18 @@ export function formatEquipmentType(type: EquipmentType | null): string {
     e_reader: 'E-Reader',
     camera: 'Camera',
     audio_recorder: 'Audio Recorder',
+    calculator: 'Calculator',
+    charger: 'Charger',
+    headphones: 'Headphones',
+    keyboard: 'Keyboard',
+    mouse: 'Mouse',
+    webcam: 'Webcam',
+    microphone: 'Microphone',
+    tripod: 'Tripod',
+    light_kit: 'Light Kit',
     gaming_console: 'Gaming Console',
     vr_headset: 'VR Headset',
     telescope: 'Telescope',
-    microscope: 'Microscope',
-    tools: 'Tools',
     other: 'Other Equipment',
   }
 
@@ -1061,9 +1081,10 @@ export function formatStatus(status: EquipmentStatus | null): string {
     available: 'Available',
     checked_out: 'Checked Out',
     reserved: 'Reserved',
-    maintenance: 'In Maintenance',
-    retired: 'Retired',
+    in_maintenance: 'In Maintenance',
+    damaged: 'Damaged',
     lost: 'Lost',
+    retired: 'Retired',
   }
 
   return statusLabels[status] || status
@@ -1079,7 +1100,8 @@ export function getStatusColor(status: EquipmentStatus | CheckoutStatus | null):
     available: 'bg-green-100 text-green-700',
     checked_out: 'bg-blue-100 text-blue-700',
     reserved: 'bg-purple-100 text-purple-700',
-    maintenance: 'bg-yellow-100 text-yellow-700',
+    in_maintenance: 'bg-yellow-100 text-yellow-700',
+    damaged: 'bg-orange-100 text-orange-700',
     retired: 'bg-earth-100 text-earth-700',
     lost: 'bg-red-100 text-red-700',
     active: 'bg-blue-100 text-blue-700',
