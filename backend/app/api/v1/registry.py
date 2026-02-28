@@ -493,26 +493,106 @@ def register_event_marketing_routers(app: FastAPI) -> None:
     app.include_router(event_marketing.router, prefix="/api/v1")
 
 
+def register_circulation_operations_routers(app: FastAPI) -> None:
+    """Register circulation operations routers (book drops, card apps, claims, EOD/EOS, print notices)."""
+    book_drop = _lazy_import('app.api.v1.book_drop')
+    card_applications = _lazy_import('app.api.v1.card_applications')
+    patron_claims_returned = _lazy_import('app.api.v1.patron_claims_returned')
+    end_of_day = _lazy_import('app.api.v1.end_of_day')
+    end_of_shift = _lazy_import('app.api.v1.end_of_shift')
+    print_notices = _lazy_import('app.api.v1.print_notices')
+    app.include_router(book_drop.router, prefix="/api/v1")
+    app.include_router(card_applications.router, prefix="/api/v1")
+    app.include_router(patron_claims_returned.router, prefix="/api/v1")
+    app.include_router(end_of_day.router, prefix="/api/v1")
+    app.include_router(end_of_shift.router, prefix="/api/v1")
+    app.include_router(print_notices.router, prefix="/api/v1")
+
+
+def register_patron_extended_routers(app: FastAPI) -> None:
+    """Register extended patron services routers (SMS, segmentation, engagement)."""
+    sms = _lazy_import('app.api.v1.sms')
+    patron_segmentation = _lazy_import('app.api.v1.patron_segmentation')
+    patron_engagement = _lazy_import('app.api.v1.patron_engagement')
+    app.include_router(sms.router, prefix="/api/v1")
+    app.include_router(patron_segmentation.router, prefix="/api/v1")
+    app.include_router(patron_engagement.router, prefix="/api/v1")
+
+
+def register_cataloging_metadata_routers(app: FastAPI) -> None:
+    """Register cataloging and metadata routers (linked data, SPARQL, Gutenberg, LCSH, manga)."""
+    linked_data = _lazy_import('app.api.v1.linked_data')
+    sparql = _lazy_import('app.api.v1.sparql')
+    gutenberg = _lazy_import('app.api.v1.gutenberg')
+    lcsh = _lazy_import('app.api.v1.lcsh')
+    manga_cataloging = _lazy_import('app.api.v1.manga_cataloging')
+    app.include_router(linked_data.router, prefix="/api/v1")
+    app.include_router(sparql.router, prefix="/api/v1")
+    app.include_router(gutenberg.router, prefix="/api/v1")
+    app.include_router(lcsh.router, prefix="/api/v1")
+    app.include_router(manga_cataloging.router, prefix="/api/v1")
+
+
+def register_compliance_security_routers(app: FastAPI) -> None:
+    """Register compliance and security routers (compliance, law enforcement, monitoring, threats)."""
+    compliance = _lazy_import('app.api.v1.compliance')
+    law_enforcement = _lazy_import('app.api.v1.law_enforcement')
+    monitoring = _lazy_import('app.api.v1.monitoring')
+    threat_response = _lazy_import('app.api.v1.threat_response')
+    app.include_router(compliance.router, prefix="/api/v1")
+    app.include_router(law_enforcement.router, prefix="/api/v1")
+    app.include_router(monitoring.router, prefix="/api/v1")
+    app.include_router(threat_response.router, prefix="/api/v1")
+
+
+def register_operations_tools_routers(app: FastAPI) -> None:
+    """Register operational tools routers (workflows, knowledge base, support, lifecycle, training, costs, rubrics)."""
+    workflows = _lazy_import('app.api.v1.workflows')
+    knowledge_base = _lazy_import('app.api.v1.knowledge_base')
+    support = _lazy_import('app.api.v1.support')
+    lifecycle = _lazy_import('app.api.v1.lifecycle')
+    training = _lazy_import('app.api.v1.training')
+    material_cost = _lazy_import('app.api.v1.material_cost')
+    rubrics = _lazy_import('app.api.v1.rubrics')
+    app.include_router(workflows.router, prefix="/api/v1")
+    app.include_router(knowledge_base.router, prefix="/api/v1")
+    app.include_router(support.router, prefix="/api/v1")
+    app.include_router(lifecycle.router, prefix="/api/v1")
+    app.include_router(training.router, prefix="/api/v1")
+    app.include_router(material_cost.router, prefix="/api/v1")
+    app.include_router(rubrics.router, prefix="/api/v1")
+
+
+def register_community_outreach_routers(app: FastAPI) -> None:
+    """Register community outreach and analytics routers."""
+    community = _lazy_import('app.api.v1.community')
+    consortiums = _lazy_import('app.api.v1.consortiums')
+    edi = _lazy_import('app.api.v1.edi')
+    marketing = _lazy_import('app.api.v1.marketing')
+    signage = _lazy_import('app.api.v1.signage')
+    unified_reports = _lazy_import('app.api.v1.unified_reports')
+    journey_analytics = _lazy_import('app.api.v1.journey_analytics')
+    fair_scheduling = _lazy_import('app.api.v1.fair_scheduling')
+    app.include_router(community.router, prefix="/api/v1")
+    app.include_router(consortiums.router, prefix="/api/v1")
+    app.include_router(edi.router, prefix="/api/v1")
+    app.include_router(marketing.router, prefix="/api/v1")
+    app.include_router(signage.router, prefix="/api/v1")
+    app.include_router(unified_reports.router, prefix="/api/v1")
+    app.include_router(journey_analytics.router, prefix="/api/v1")
+    app.include_router(fair_scheduling.router, prefix="/api/v1")
+
+
+def register_staff_extended_routers(app: FastAPI) -> None:
+    """Register staff sub-routers not covered by staff/main.py aggregator."""
+    staff_collection_alerts = _lazy_import('app.api.v1.staff.collection_alerts')
+    staff_medical_emergency = _lazy_import('app.api.v1.staff.medical_emergency_alerts')
+    app.include_router(staff_collection_alerts.router, prefix="/api/v1")
+    app.include_router(staff_medical_emergency.router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
-    """Register all API routers for minimal core backend.
-
-    This function registers only essential routers for library operations:
-    - Authentication (auth)
-    - Catalog search and browsing (catalog)
-    - Circulation (checkouts, holds) (circulation)
-    - Equipment (circulation)
-    - User and account management (users)
-    - Staff administration (admin, roles, permissions)
-    - Basic reporting (reports)
-    - System status (health, api_status)
-    - Events and outreach
-    - Learning and educational content (fixed models)
-    - Reading programs (NEW - fixes /programs page)
-    - Reading lists (NEW - fixes reading-lists 404s)
-
-    All other modules are disabled but UI code remains (to enable later).
-
-    Total: 37 routers active (16% of codebase)
+    """Register all API routers.
 
     OPTIMIZATION: All routers are imported lazily when register_all_routers()
     is called, not when this module is imported. This reduces import time
@@ -583,3 +663,17 @@ def register_all_routers(app: FastAPI) -> None:
     # Public positivity submissions (patron-facing, no auth)
     public_positivity = _lazy_import('app.api.v1.public_positivity')
     app.include_router(public_positivity.router, prefix="/api/v1")
+    # Circulation operations - book drops, card apps, claims, EOD/EOS, print notices
+    register_circulation_operations_routers(app)
+    # Extended patron services - SMS, segmentation, engagement
+    register_patron_extended_routers(app)
+    # Cataloging & metadata - linked data, SPARQL, Gutenberg, LCSH, manga
+    register_cataloging_metadata_routers(app)
+    # Compliance & security - compliance, law enforcement, monitoring, threats
+    register_compliance_security_routers(app)
+    # Operational tools - workflows, knowledge base, support, lifecycle, training, costs, rubrics
+    register_operations_tools_routers(app)
+    # Community outreach & analytics - community, consortiums, EDI, marketing, signage, reports, scheduling
+    register_community_outreach_routers(app)
+    # Staff sub-routers - collection alerts, medical emergency alerts
+    register_staff_extended_routers(app)
