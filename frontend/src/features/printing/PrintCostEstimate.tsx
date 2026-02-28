@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { logger } from '@/utils/logger'
 import { usePrintJobs } from './usePrintJobs'
 
 interface PrintCostEstimateProps {
@@ -19,7 +20,9 @@ export function PrintCostEstimate({ pages, copies, colorMode, doubleSided }: Pri
         copies,
         color_mode: colorMode,
         double_sided: doubleSided,
-      }).then(setEstimate).catch(() => {})
+      }).then(setEstimate).catch((error) => {
+        logger.error('Failed to fetch print cost estimate:', error)
+      })
     }
   }, [pages, copies, colorMode, doubleSided, getCostEstimate])
 
