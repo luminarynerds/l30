@@ -84,7 +84,7 @@ class TestMangaToAnimeAdaptation:
         db.add(anime)
         await db.flush()
 
-        relationship = await WorkRelationshipService.create_relationship(
+        _ = await WorkRelationshipService.create_relationship(
             db,
             source_work_id=manga.id,
             target_work_id=anime.id,
@@ -465,7 +465,7 @@ class TestCrossFormatDiscoveryCache:
         )
         await db.flush()
 
-        cache = await WorkRelationshipService.update_cross_format_discovery_cache(
+        _ = await WorkRelationshipService.update_cross_format_discovery_cache(
             db, primary.id
         )
         await db.flush()

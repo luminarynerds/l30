@@ -81,7 +81,7 @@ def test_checkout_idempotence(item_id):
 def test_return_completion(fine_cents):
     """Returned items have zero outstanding balance."""
     fine = Decimal(fine_cents) / 100
-    outstanding_before_return = fine
+    _ = fine
     outstanding_after_return = Decimal(0)
     assert outstanding_after_return == 0
 

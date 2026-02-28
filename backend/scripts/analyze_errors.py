@@ -118,7 +118,7 @@ class ErrorAnalyzer:
         print(f"📊 Scanning last {self.tail_lines} log lines from all containers\n")
 
         # Get logs from different sources
-        all_logs = self.get_docker_logs()
+        _ = self.get_docker_logs()
         nginx_logs = self.get_docker_logs('nginx')
         backend_logs = self.get_docker_logs('backend')
 
@@ -166,7 +166,7 @@ class ErrorAnalyzer:
             # Count by endpoint
             endpoint_counter = Counter(err['path'] for err in self.errors['404'])
 
-            print(f"\nMost Common 404 Endpoints (Top 20):")
+            print("\nMost Common 404 Endpoints (Top 20):")
             print("-" * 40)
             for endpoint, count in endpoint_counter.most_common(20):
                 print(f"  {count:3d}x  {endpoint}")
@@ -189,7 +189,7 @@ class ErrorAnalyzer:
             # Count by endpoint
             endpoint_counter = Counter(err['path'] for err in fivehundred_errors)
 
-            print(f"\nMost Common 5xx Endpoints:")
+            print("\nMost Common 5xx Endpoints:")
             print("-" * 40)
             for endpoint, count in endpoint_counter.most_common(20):
                 status_codes = [err['status'] for err in fivehundred_errors if err['path'] == endpoint]
@@ -197,7 +197,7 @@ class ErrorAnalyzer:
                 print(f"  {count:3d}x  {endpoint} (Status: {status_str})")
 
             # Group by status code
-            print(f"\n📋 Endpoints by Error Type:")
+            print("\n📋 Endpoints by Error Type:")
             print("-" * 40)
             for code in ['500', '501', '502', '503', '504', '505']:
                 if self.errors[code]:

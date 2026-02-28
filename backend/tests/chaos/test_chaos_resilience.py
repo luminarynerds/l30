@@ -183,7 +183,7 @@ class TestDatabaseTimeoutHandling:
         success = False
         for i in range(max_attempts + 1):
             try:
-                result = await retry_query()
+                _ = await retry_query()
                 success = True
                 break
             except SQLAlchemyTimeout:
@@ -305,7 +305,7 @@ class TestRateLimitingResilience:
         from slowapi import Limiter
         from slowapi.util import get_remote_address
 
-        limiter = Limiter(key_func=get_remote_address)
+        _ = Limiter(key_func=get_remote_address)
         request_count = 0
 
         for i in range(10):
@@ -329,7 +329,7 @@ class TestRateLimitingResilience:
     async def test_rate_limit_recovery_after_reset(self):
         """Test rate limit counter resets properly."""
         request_times = []
-        time_window = 60
+        _ = 60
         max_requests = 5
 
         current_time = time.time()
@@ -392,7 +392,7 @@ class TestCascadingFailures:
                         self.state = "closed"
                         self.failure_count = 0
                     return result
-                except Exception as e:
+                except Exception:
                     self.failure_count += 1
                     self.last_failure_time = time.time()
                     if self.failure_count >= self.failure_threshold:
@@ -621,7 +621,7 @@ class TestLoadHandling:
 
             async def process_all(self):
                 while not self.queue.empty():
-                    task = await self.queue.get()
+                    _ = await self.queue.get()
                     self.processed += 1
 
         queue = TaskQueue()

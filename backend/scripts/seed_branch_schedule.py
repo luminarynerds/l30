@@ -308,7 +308,7 @@ async def seed_branch_schedules():
                     session.add(summer_hours_record)
 
             await session.flush()
-            print(f"  ✓ Summer schedule created (June 1 - Aug 31, 2026)")
+            print("  ✓ Summer schedule created (June 1 - Aug 31, 2026)")
 
             # ================================================================
             # 6. SEED UPCOMING HOLIDAY CLOSURE (2026)

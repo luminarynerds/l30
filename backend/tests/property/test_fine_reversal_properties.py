@@ -51,7 +51,7 @@ def test_amount_accuracy(amount_cents):
 @settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
 def test_state_machine_validity(amount_cents):
     """Only certain state transitions allowed."""
-    states = ["unpaid", "partial", "reversed"]
+    _ = ["unpaid", "partial", "reversed"]
     valid_transition = "unpaid" != "reversed" or "partial" != "reversed"
     assert valid_transition or "unpaid" == "reversed"
 
@@ -70,7 +70,7 @@ def test_waiver_conservation(amount_cents, waiver_pct):
 def test_balance_restoration(amount_cents, payment_cents):
     """Reversing a fine restores patron balance exactly."""
     original = Decimal(amount_cents) / 100
-    payment = Decimal(min(payment_cents, amount_cents)) / 100
+    _ = Decimal(min(payment_cents, amount_cents)) / 100
     outstanding_before = original
     outstanding_after_reversal = outstanding_before
     assert outstanding_after_reversal == original

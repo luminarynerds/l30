@@ -63,7 +63,7 @@ async def seed_item_copies(session: AsyncSession, catalog_items: list) -> list[I
         return []
 
     created_copies = []
-    conditions = list(ItemCondition)
+    _ = list(ItemCondition)
     locations = [
         "Adult Fiction A-B",
         "Adult Fiction C-D",
@@ -423,11 +423,11 @@ async def main():
             print("\n" + "=" * 70)
             print("✅ INVENTORY OPERATIONS SEED COMPLETED SUCCESSFULLY")
             print("=" * 70)
-            print(f"\n📊 Summary:")
+            print("\n📊 Summary:")
             print(f"  ✓ Item copies created: {len(item_copies)}")
             print(f"  ✓ Inventory audits created: {len(audits)}")
-            print(f"  ✓ Condition changes recorded: Multiple")
-            print(f"  ✓ Audit scans recorded: Multiple")
+            print("  ✓ Condition changes recorded: Multiple")
+            print("  ✓ Audit scans recorded: Multiple")
             print()
 
             return 0

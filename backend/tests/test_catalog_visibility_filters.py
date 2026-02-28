@@ -315,7 +315,7 @@ class TestCatalogVisibilityFilters:
         await test_db.commit()
 
         # Public user shouldn't be able to lookup by barcode
-        response = client.get(f"/api/v1/catalog/barcode/TEST-SENSITIVE-001")
+        response = client.get("/api/v1/catalog/barcode/TEST-SENSITIVE-001")
         assert response.status_code == 404
 
     async def test_cache_respects_user_role(
@@ -377,7 +377,7 @@ class TestVisibilityEdgeCases:
         test_db.add(item)
         await test_db.commit()
 
-        auth_header = {"Authorization": f"Bearer {patron_user.id}"}
+        _ = {"Authorization": f"Bearer {patron_user.id}"}
         response = client.get("/api/v1/catalog/items")
 
         # IN_PROGRESS should not be visible

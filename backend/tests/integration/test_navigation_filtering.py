@@ -93,7 +93,7 @@ class TestNavigationEndpoint:
         assert "staff_main" in section_ids or "staff_tools" in section_ids
 
         # Should NOT have admin sections
-        admin_section_ids = [s["id"] for s in data["sections"] if "admin" in s["id"]]
+        _ = [s["id"] for s in data["sections"] if "admin" in s["id"]]
         assert "admin_settings" not in section_ids
         assert "super_admin_system" not in section_ids
 

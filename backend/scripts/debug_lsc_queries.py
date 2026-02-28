@@ -180,7 +180,7 @@ async def test_fines_query(db: AsyncSession, user_id: int):
     print(f"Rows WITHOUT any filters: {len(rows_no_filters)}")
     print(f"Rows WITH user_id filter only: {len(rows_with_filters)}")  # Note: will also have status
     print(f"Rows WITH user_id + status filters: {len(rows_with_filters)}")
-    print(f"\nBreakdown:")
+    print("\nBreakdown:")
     print(f"  user_id filter removes: {len(rows_no_filters) - len(rows_no_status)} rows")
     print(f"  status filter removes: {len(rows_no_status) - len(rows_with_filters)} rows")
 
@@ -205,7 +205,7 @@ async def test_reading_history_flag(db: AsyncSession):
 
     if untracked_users:
         test_user = untracked_users[0]
-        print(f"\n--- Testing with user who has tracking DISABLED ---")
+        print("\n--- Testing with user who has tracking DISABLED ---")
         print(f"User ID: {test_user.id}")
         print(f"Username: {test_user.username}")
         print(f"track_reading_history: {test_user.track_reading_history}")
@@ -232,14 +232,14 @@ async def test_reading_history_flag(db: AsyncSession):
             print("\nSQL that would execute:")
             print(debugger.captured_queries[-1]["compiled_sql"])
 
-        print(f"\nBUT in the actual code (circulation.py:398-399):")
+        print("\nBUT in the actual code (circulation.py:398-399):")
         print("  if not current_user.track_reading_history:")
         print("      return []  # RETURNS EMPTY IMMEDIATELY")
-        print(f"\nSo user sees: 0 rows (silent filtering)")
+        print("\nSo user sees: 0 rows (silent filtering)")
 
     if tracked_users:
         test_user = tracked_users[0]
-        print(f"\n--- Testing with user who has tracking ENABLED ---")
+        print("\n--- Testing with user who has tracking ENABLED ---")
         print(f"User ID: {test_user.id}")
         print(f"Username: {test_user.username}")
         print(f"track_reading_history: {test_user.track_reading_history}")
@@ -313,7 +313,7 @@ async def test_join_exclusions(db: AsyncSession):
     print(f"OUTER JOIN result: {len(outer_rows)} rows")
 
     if total and len(inner_rows) < total:
-        print(f"\n--- IMPACT ANALYSIS ---")
+        print("\n--- IMPACT ANALYSIS ---")
         print(f"Total records: {total}")
         print(f"INNER JOIN returns: {len(inner_rows)} rows")
         print(f"Excluded by INNER JOIN: {total - len(inner_rows)} rows")
@@ -359,7 +359,7 @@ async def main():
 
     # Export all queries to file
     debugger.export_queries_sql("/tmp/lsc_queries_debug.sql")
-    print(f"\nAll queries exported to: /tmp/lsc_queries_debug.sql")
+    print("\nAll queries exported to: /tmp/lsc_queries_debug.sql")
 
     print("\n" + "=" * 100)
     print(f"Completed: {datetime.now().isoformat()}")

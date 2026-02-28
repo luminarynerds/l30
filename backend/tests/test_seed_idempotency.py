@@ -81,7 +81,7 @@ class TestSeedIdempotency:
     @pytest.mark.asyncio
     async def test_events_idempotent(self, test_db: AsyncSession):
         """Test seed_events.py is idempotent."""
-        initial_count = await get_table_count(test_db, Event)
+        _ = await get_table_count(test_db, Event)
 
         for run_number in range(2):
             result = subprocess.run(
@@ -107,7 +107,7 @@ class TestSeedIdempotency:
     @pytest.mark.asyncio
     async def test_reading_programs_idempotent(self, test_db: AsyncSession):
         """Test seed_reading_programs.py is idempotent."""
-        initial_count = await get_table_count(test_db, ReadingProgram)
+        _ = await get_table_count(test_db, ReadingProgram)
 
         for run_number in range(2):
             result = subprocess.run(
@@ -133,7 +133,7 @@ class TestSeedIdempotency:
     @pytest.mark.asyncio
     async def test_board_members_idempotent(self, test_db: AsyncSession):
         """Test seed_board_members.py is idempotent."""
-        initial_count = await get_table_count(test_db, BoardMember)
+        _ = await get_table_count(test_db, BoardMember)
 
         for run_number in range(2):
             result = subprocess.run(
@@ -159,7 +159,7 @@ class TestSeedIdempotency:
     @pytest.mark.asyncio
     async def test_test_accounts_idempotent(self, test_db: AsyncSession):
         """Test seed_test_accounts.py is idempotent."""
-        initial_count = await get_table_count(test_db, User)
+        _ = await get_table_count(test_db, User)
 
         for run_number in range(2):
             result = subprocess.run(
@@ -214,7 +214,7 @@ class TestSeedIdempotency:
     @pytest.mark.asyncio
     async def test_database_subscriptions_idempotent(self, test_db: AsyncSession):
         """Test seed_databases_new.py is idempotent."""
-        initial_count = await get_table_count(test_db, DatabaseSubscription)
+        _ = await get_table_count(test_db, DatabaseSubscription)
 
         for run_number in range(2):
             result = subprocess.run(

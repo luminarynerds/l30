@@ -154,7 +154,7 @@ async def seed_extended_i18n():
                     print(f"   Special chars: {chars}")
 
                 if "🎨" in item_data["title"] or "🎯" in item_data["description"]:
-                    print(f"   Contains emoji: ✓")
+                    print("   Contains emoji: ✓")
 
                 print()
 
