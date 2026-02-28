@@ -101,37 +101,6 @@ async def get_available_computers(
     }
 
 
-@router.get("/{computer_id}", response_model=ComputerResponse)
-async def get_computer(
-    computer_id: int,
-    db: AsyncSession = Depends(get_db),
-) -> Computer:
-    """Get details for a specific computer."""
-    computer = await db.get(Computer, computer_id)
-    if not computer:
-        raise HTTPException(status_code=404, detail="Computer not found")
-    return computer
-
-
-@router.get("/{computer_id}/availability")
-async def check_computer_availability(
-    computer_id: int,
-    start_time: datetime = Query(...),
-    duration_minutes: int = Query(..., gt=0),
-    db: AsyncSession = Depends(get_db),
-) -> dict:
-    """Check if a computer is available for a given time slot."""
-    computer = await db.get(Computer, computer_id)
-    if not computer:
-        raise HTTPException(status_code=404, detail="Computer not found")
-
-    is_available = await computer_service.check_computer_availability(
-        db, computer_id, start_time, duration_minutes
-    )
-
-    return {"computer_id": computer_id, "is_available": is_available}
-
-
 # Reservation Endpoints
 
 @router.post("/reservations", response_model=ReservationResponse, status_code=201)
@@ -171,6 +140,65 @@ async def create_reservation(
 
     await db.commit()
     return ReservationResponse.model_validate(reservation)
+
+
+@router.post("/reservations/book", response_model=BookingReservationResponse, status_code=201)
+async def book_reservation(
+    request: BookingReservationCreateRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> BookingReservationResponse:
+    """Book a computer reservation ahead of time."""
+    reservation = await computer_service.create_reservation(
+        db,
+        computer_id=request.computer_id,
+        patron_id=current_user.id,
+        start_time=request.start_time,
+        duration_minutes=request.duration_minutes,
+    )
+
+    if not reservation:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Computer not available for requested time"
+        )
+
+    await db.commit()
+    return BookingReservationResponse.model_validate(reservation)
+
+
+@router.get("/reservations/mine", response_model=ReservationListResponse)
+async def list_my_reservations(
+    status_filter: Optional[str] = Query(None, alias="status"),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> ReservationListResponse:
+    """Get the current patron's computer reservations."""
+    from sqlalchemy import select, func as sqlfunc
+
+    query = select(ComputerReservation).where(
+        ComputerReservation.patron_id == current_user.id
+    )
+
+    if status_filter:
+        query = query.where(ComputerReservation.status == status_filter)
+
+    count_query = select(sqlfunc.count()).select_from(query.subquery())
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    query = query.order_by(ComputerReservation.reserved_start_time.desc())
+    query = query.offset(skip).limit(limit)
+
+    result = await db.execute(query)
+    reservations = list(result.scalars())
+
+    return ReservationListResponse(
+        items=[BookingReservationResponse.model_validate(r) for r in reservations],
+        total=total,
+    )
 
 
 @router.get("/reservations/{reservation_id}", response_model=ReservationResponse)
@@ -241,7 +269,81 @@ async def cancel_reservation(
     return {"message": "Reservation cancelled successfully"}
 
 
-# Session Endpoints
+# Session Endpoints (literal routes before parameterized)
+
+@router.post("/sessions/start", response_model=BookingSessionResponse, status_code=201)
+async def start_walk_in_session(
+    request: SessionStartRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> BookingSessionResponse:
+    """Start a walk-in computer session (no prior reservation needed)."""
+    reservation = await session_manager.start_session(
+        db,
+        patron_id=current_user.id,
+        computer_id=request.computer_id,
+        duration_minutes=request.duration_minutes,
+    )
+
+    now = datetime.now(timezone.utc)
+    remaining = int((reservation.reserved_end_time - now).total_seconds() / 60)
+
+    resp = BookingSessionResponse.model_validate(reservation)
+    resp.minutes_remaining = max(remaining, 0)
+    return resp
+
+
+@router.get("/sessions/current", response_model=BookingSessionResponse)
+async def get_current_session(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> BookingSessionResponse:
+    """Get the current patron's active computer session."""
+    reservation = await session_manager.get_current_session(db, current_user.id)
+    if not reservation:
+        raise HTTPException(status_code=404, detail="No active session found")
+
+    now = datetime.now(timezone.utc)
+    remaining = int((reservation.reserved_end_time - now).total_seconds() / 60)
+
+    resp = BookingSessionResponse.model_validate(reservation)
+    resp.minutes_remaining = max(remaining, 0)
+    return resp
+
+
+@router.post("/sessions/extend", response_model=BookingSessionResponse)
+async def extend_current_session(
+    request: SessionExtendRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> BookingSessionResponse:
+    """Extend the current patron's active session."""
+    reservation = await session_manager.extend_session(
+        db,
+        patron_id=current_user.id,
+        extra_minutes=request.extra_minutes,
+    )
+
+    now = datetime.now(timezone.utc)
+    remaining = int((reservation.reserved_end_time - now).total_seconds() / 60)
+
+    resp = BookingSessionResponse.model_validate(reservation)
+    resp.minutes_remaining = max(remaining, 0)
+    return resp
+
+
+@router.post("/sessions/end", response_model=BookingSessionResponse)
+async def end_current_session(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> BookingSessionResponse:
+    """End the current patron's active session (logout)."""
+    reservation = await session_manager.end_session(db, current_user.id)
+
+    resp = BookingSessionResponse.model_validate(reservation)
+    resp.minutes_remaining = 0
+    return resp
+
 
 @router.get("/sessions/{session_id}", response_model=SessionResponse)
 async def get_session(
@@ -611,69 +713,6 @@ async def get_availability_slots(
     )
 
 
-@router.post("/reservations/book", response_model=BookingReservationResponse, status_code=201)
-async def book_reservation(
-    request: BookingReservationCreateRequest,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-) -> BookingReservationResponse:
-    """Book a computer reservation ahead of time."""
-    reservation = await computer_service.create_reservation(
-        db,
-        computer_id=request.computer_id,
-        patron_id=current_user.id,
-        start_time=request.start_time,
-        duration_minutes=request.duration_minutes,
-    )
-
-    if not reservation:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Computer not available for requested time"
-        )
-
-    await db.commit()
-    return BookingReservationResponse.model_validate(reservation)
-
-
-@router.get("/reservations/mine", response_model=ReservationListResponse)
-async def list_my_reservations(
-    status_filter: Optional[str] = Query(None, alias="status"),
-    skip: int = Query(0, ge=0),
-    limit: int = Query(50, ge=1, le=100),
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-) -> ReservationListResponse:
-    """Get the current patron's computer reservations."""
-    from sqlalchemy import select, func as sqlfunc
-
-    query = select(ComputerReservation).where(
-        ComputerReservation.patron_id == current_user.id
-    )
-
-    if status_filter:
-        query = query.where(ComputerReservation.status == status_filter)
-
-    # Get total count
-    count_query = select(sqlfunc.count()).select_from(
-        query.subquery()
-    )
-    total_result = await db.execute(count_query)
-    total = total_result.scalar() or 0
-
-    # Get paginated results
-    query = query.order_by(ComputerReservation.reserved_start_time.desc())
-    query = query.offset(skip).limit(limit)
-
-    result = await db.execute(query)
-    reservations = list(result.scalars())
-
-    return ReservationListResponse(
-        items=[BookingReservationResponse.model_validate(r) for r in reservations],
-        total=total,
-    )
-
-
 @router.delete("/reservations/{reservation_id}", status_code=200)
 async def delete_reservation(
     reservation_id: int,
@@ -742,83 +781,6 @@ async def check_in_reservation(
     return BookingReservationResponse.model_validate(reservation)
 
 
-# Enhanced Session Endpoints (using session_manager)
-
-@router.post("/sessions/start", response_model=BookingSessionResponse, status_code=201)
-async def start_walk_in_session(
-    request: SessionStartRequest,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-) -> BookingSessionResponse:
-    """Start a walk-in computer session (no prior reservation needed)."""
-    reservation = await session_manager.start_session(
-        db,
-        patron_id=current_user.id,
-        computer_id=request.computer_id,
-        duration_minutes=request.duration_minutes,
-    )
-
-    # Calculate minutes remaining
-    now = datetime.now(timezone.utc)
-    remaining = int((reservation.reserved_end_time - now).total_seconds() / 60)
-
-    resp = BookingSessionResponse.model_validate(reservation)
-    resp.minutes_remaining = max(remaining, 0)
-    return resp
-
-
-@router.get("/sessions/current", response_model=BookingSessionResponse)
-async def get_current_session(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-) -> BookingSessionResponse:
-    """Get the current patron's active computer session."""
-    reservation = await session_manager.get_current_session(db, current_user.id)
-    if not reservation:
-        raise HTTPException(status_code=404, detail="No active session found")
-
-    now = datetime.now(timezone.utc)
-    remaining = int((reservation.reserved_end_time - now).total_seconds() / 60)
-
-    resp = BookingSessionResponse.model_validate(reservation)
-    resp.minutes_remaining = max(remaining, 0)
-    return resp
-
-
-@router.post("/sessions/extend", response_model=BookingSessionResponse)
-async def extend_current_session(
-    request: SessionExtendRequest,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-) -> BookingSessionResponse:
-    """Extend the current patron's active session."""
-    reservation = await session_manager.extend_session(
-        db,
-        patron_id=current_user.id,
-        extra_minutes=request.extra_minutes,
-    )
-
-    now = datetime.now(timezone.utc)
-    remaining = int((reservation.reserved_end_time - now).total_seconds() / 60)
-
-    resp = BookingSessionResponse.model_validate(reservation)
-    resp.minutes_remaining = max(remaining, 0)
-    return resp
-
-
-@router.post("/sessions/end", response_model=BookingSessionResponse)
-async def end_current_session(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-) -> BookingSessionResponse:
-    """End the current patron's active session (logout)."""
-    reservation = await session_manager.end_session(db, current_user.id)
-
-    resp = BookingSessionResponse.model_validate(reservation)
-    resp.minutes_remaining = 0
-    return resp
-
-
 # Enhanced Waitlist Endpoints (using waitlist_service)
 
 @router.post("/waitlist/join", response_model=WaitlistPositionResponse, status_code=201)
@@ -852,3 +814,36 @@ async def get_waitlist_position(
     if not entry:
         raise HTTPException(status_code=404, detail="Not on any waitlist")
     return WaitlistPositionResponse.model_validate(entry)
+
+
+# ── Single-computer lookup (must be after all /specific routes) ──────
+
+@router.get("/{computer_id}", response_model=ComputerResponse)
+async def get_computer(
+    computer_id: int,
+    db: AsyncSession = Depends(get_db),
+) -> Computer:
+    """Get details for a specific computer."""
+    computer = await db.get(Computer, computer_id)
+    if not computer:
+        raise HTTPException(status_code=404, detail="Computer not found")
+    return computer
+
+
+@router.get("/{computer_id}/availability")
+async def check_computer_availability(
+    computer_id: int,
+    start_time: datetime = Query(...),
+    duration_minutes: int = Query(..., gt=0),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Check if a computer is available for a given time slot."""
+    computer = await db.get(Computer, computer_id)
+    if not computer:
+        raise HTTPException(status_code=404, detail="Computer not found")
+
+    is_available = await computer_service.check_computer_availability(
+        db, computer_id, start_time, duration_minutes
+    )
+
+    return {"computer_id": computer_id, "is_available": is_available}
