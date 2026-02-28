@@ -356,7 +356,7 @@ async def main():
             print("\n" + "=" * 60)
             print("✅ PROGRAM SEEDING COMPLETE!")
             print("=" * 60)
-            print(f"\nSummary:")
+            print("\nSummary:")
             print(f"  - Programs created: {len(programs)}")
             print(f"  - Date range: {min(p.program_date for p in programs)} to {max(p.program_date for p in programs)}")
             print(f"  - Program types: {len(set(p.program_type for p in programs))}")
@@ -367,7 +367,7 @@ async def main():
             scheduled = sum(1 for p in programs if p.status == ProgramStatus.SCHEDULED)
             in_progress = sum(1 for p in programs if p.status == ProgramStatus.IN_PROGRESS)
 
-            print(f"\n  Status breakdown:")
+            print("\n  Status breakdown:")
             print(f"    - Completed: {completed}")
             print(f"    - Scheduled: {scheduled}")
             print(f"    - In Progress: {in_progress}")

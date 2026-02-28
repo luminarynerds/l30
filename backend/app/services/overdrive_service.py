@@ -460,7 +460,7 @@ class OverDriveService:
         try:
             result = await self._request(
                 "GET",
-                f"/v1/patrons/me/checkouts",
+                "/v1/patrons/me/checkouts",
                 token=patron_token,
                 use_library_token=False,
             )

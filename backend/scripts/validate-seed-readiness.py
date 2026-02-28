@@ -41,9 +41,9 @@ async def validate():
                     print(f"✅ {script}: ready")
 
             if all_ready:
-                print(f"\n✅ SUCCESS: All seed scripts are ready to run")
+                print("\n✅ SUCCESS: All seed scripts are ready to run")
             else:
-                print(f"\n❌ FAILURE: Some seed scripts cannot run due to missing tables")
+                print("\n❌ FAILURE: Some seed scripts cannot run due to missing tables")
 
             return all_ready
     except Exception as e:

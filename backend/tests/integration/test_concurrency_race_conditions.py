@@ -34,7 +34,7 @@ class TestConcurrentCheckout:
         from app.schemas.circulation import CheckoutCreate
 
         # Simulate two concurrent checkout attempts
-        checkout_data = CheckoutCreate(item_id=test_catalog_item.id)
+        _ = CheckoutCreate(item_id=test_catalog_item.id)
 
         # First checkout should succeed
         checkout1 = Checkout(
@@ -238,8 +238,8 @@ class TestConcurrentFineCalculation:
         await test_db.refresh(checkout)
 
         # Simulate concurrent fine creation
-        fine1 = await check_and_create_overdue_fine(checkout, test_db, test_patron)
-        fine2 = await check_and_create_overdue_fine(checkout, test_db, test_patron)
+        _ = await check_and_create_overdue_fine(checkout, test_db, test_patron)
+        _ = await check_and_create_overdue_fine(checkout, test_db, test_patron)
 
         # Only one fine should be created (idempotency)
         result = await test_db.execute(
@@ -292,7 +292,7 @@ class TestInventoryConsistency:
 
         # Get initial status
         await test_db.refresh(test_catalog_item)
-        initial_status = test_catalog_item.status
+        _ = test_catalog_item.status
 
         # Simulate checkout
         test_catalog_item.status = ItemStatus.checked_out

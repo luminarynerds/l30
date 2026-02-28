@@ -92,7 +92,7 @@ In case of emergency, your backup contact will be reached first.
         if not staff_member:
             return
 
-        subject = f"⚠ Focus Time Request Declined"
+        subject = "⚠ Focus Time Request Declined"
         body = f"""
 Your focus time request has been declined by {manager.display_name or manager.email}.
 
@@ -164,7 +164,7 @@ Please review and approve or reject this request to help your team protect their
         if not staff_member:
             return
 
-        subject = f"⏰ Focus Time Starting Soon"
+        subject = "⏰ Focus Time Starting Soon"
         body = f"""
 Your focus time starts in {minutes_before} minutes.
 
@@ -201,7 +201,7 @@ Get ready to focus! Your status will be marked as unavailable. Non-urgent reques
 
         override_person = await self.db.get(User, override.overridden_by_id)
 
-        subject = f"🚨 Focus Time Interrupted - Emergency"
+        subject = "🚨 Focus Time Interrupted - Emergency"
         body = f"""
 Your focus time has been interrupted due to an emergency.
 
@@ -328,7 +328,7 @@ Please handle this request or note that you can follow up after their focus time
         # For now, this is a placeholder for the batching mechanism
 
         subject = "📬 Notification Summary - End of Focus Time"
-        body = f"""
+        body = """
 Your focus time has ended. Here's a summary of what happened while you were focused:
 
 **During Your Focus Time:**

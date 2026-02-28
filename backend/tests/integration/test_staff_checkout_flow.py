@@ -934,7 +934,7 @@ class TestStaffCheckoutWithHolds:
         """Test that checkin promotes the next pending hold to ready."""
         item = test_item_with_pending_hold["item"]
         hold = test_item_with_pending_hold["hold"]
-        hold_patron = test_item_with_pending_hold["hold_patron"]
+        _ = test_item_with_pending_hold["hold_patron"]
 
         # Create a checkout for test_patron
         checkout = Checkout(

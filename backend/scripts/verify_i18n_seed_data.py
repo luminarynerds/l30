@@ -71,7 +71,7 @@ async def verify_manga_multilingual():
             else:
                 print("   ⚠️  WARNING: Spanish edition not found")
 
-            print(f"\n   ✓ Multi-language support verified")
+            print("\n   ✓ Multi-language support verified")
         else:
             print("\n   ✗ NOT FOUND: Attack on Titan work not seeded")
             return False
@@ -198,7 +198,7 @@ async def verify_rtl_support():
 
         if amir:
             print(f"\n✅ Found RTL-origin patron: {amir.full_name}")
-            print(f"   Last name 'Hassan' suggests Arabic origin")
+            print("   Last name 'Hassan' suggests Arabic origin")
 
         # Check for seed data with Arabic/Hebrew
         result = await db.execute(

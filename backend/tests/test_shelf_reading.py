@@ -320,7 +320,7 @@ class TestShelfReadingScanning:
         """Scanning items in correct call number order."""
         # Scan first three items which are in correct order for the same location
         for i in range(3):
-            scan = await ShelfReadingService.scan_item(
+            _ = await ShelfReadingService.scan_item(
                 db=test_db,
                 session=shelf_session,
                 item_copy=item_copies[i],

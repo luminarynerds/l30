@@ -19,7 +19,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Optional
 
-from sqlalchemy import and_, func, select
+from sqlalchemy import and_, func, select, Integer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.attendance import (

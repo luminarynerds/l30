@@ -417,7 +417,7 @@ async def test_find_matches(async_db, test_users):
     shift_date = date.today() + timedelta(days=5)
 
     # Create compatible listings
-    giver = await service.create_listing(
+    _ = await service.create_listing(
         user_id=user1.id,
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
@@ -427,7 +427,7 @@ async def test_find_matches(async_db, test_users):
         shift_type="opening"
     )
 
-    taker = await service.create_listing(
+    _ = await service.create_listing(
         user_id=user2.id,
         branch_id=1,
         listing_type=ShiftSwapListingType.looking_for,

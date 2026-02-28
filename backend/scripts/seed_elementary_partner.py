@@ -82,7 +82,7 @@ async def seed_elementary_partner():
             await session.flush()
             partner_id = partner.id
 
-            logger.info(f"✓ Partner created successfully!")
+            logger.info("✓ Partner created successfully!")
             logger.info(f"  - ID: {partner_id}")
             logger.info(f"  - Name: {partner.name}")
             logger.info(f"  - Type: {partner.partner_type}")
@@ -111,7 +111,7 @@ async def seed_elementary_partner():
             session.add(contact2)
             await session.flush()
 
-            logger.info(f"✓ Secondary contact added successfully!")
+            logger.info("✓ Secondary contact added successfully!")
             logger.info(f"  - Name: {contact2.name}")
             logger.info(f"  - Title: {contact2.title}")
             logger.info(f"  - Email: {contact2.email}")
@@ -127,7 +127,7 @@ async def seed_elementary_partner():
             old_status = partner.status
             partner.status = PartnerStatus.ACTIVE.value
 
-            logger.info(f"✓ Partner status updated!")
+            logger.info("✓ Partner status updated!")
             logger.info(f"  - Previous Status: {old_status}")
             logger.info(f"  - New Status: {partner.status}")
 
@@ -140,10 +140,10 @@ async def seed_elementary_partner():
             old_tier = partner.partnership_tier
             partner.partnership_tier = PartnershipTier.PLATINUM.value
 
-            logger.info(f"✓ Partnership tier updated (staff liaison assigned)!")
+            logger.info("✓ Partnership tier updated (staff liaison assigned)!")
             logger.info(f"  - Previous Tier: {old_tier}")
             logger.info(f"  - New Tier: {partner.partnership_tier}")
-            logger.info(f"  - Tier Description: VIP - all services + dedicated staff liaison")
+            logger.info("  - Tier Description: VIP - all services + dedicated staff liaison")
 
             # ===================================================================
             # STEP 5: Commit Changes
@@ -152,7 +152,7 @@ async def seed_elementary_partner():
             logger.info("-" * 80)
 
             await session.commit()
-            logger.info(f"✓ All changes committed successfully!")
+            logger.info("✓ All changes committed successfully!")
 
             # ===================================================================
             # STEP 6: Verify All Data

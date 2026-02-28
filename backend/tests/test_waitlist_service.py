@@ -73,7 +73,7 @@ class TestJoinWaitlist:
 
         db.execute.side_effect = [existing_result, max_result]
 
-        entry = await waitlist_service.join_waitlist(
+        _ = await waitlist_service.join_waitlist(
             db, patron_id=1, computer_id=5, desired_duration_minutes=60
         )
 
@@ -103,7 +103,7 @@ class TestJoinWaitlist:
 
         db.execute.side_effect = [existing_result, max_result]
 
-        entry = await waitlist_service.join_waitlist(
+        _ = await waitlist_service.join_waitlist(
             db, patron_id=1, computer_id=5
         )
 

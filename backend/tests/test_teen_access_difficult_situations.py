@@ -183,7 +183,7 @@ class TestTeenCardWithoutParentSignature:
         The application goes through staff review, giving staff discretion
         to approve cards for teens in difficult situations.
         """
-        app = LibraryCardApplication.__new__(LibraryCardApplication)
+        _ = LibraryCardApplication.__new__(LibraryCardApplication)
         column_names = [c.name for c in LibraryCardApplication.__table__.columns]
 
         # Verify there's no required guardian/parent signature column

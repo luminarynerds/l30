@@ -1290,7 +1290,7 @@ async def renew_all_eligible_for_patron(
     MAX_RENEWALS = 3
     RENEWAL_PERIOD_DAYS = 14
 
-    patron = await get_or_404(db, User, patron_id, "Patron not found")
+    await get_or_404(db, User, patron_id, "Patron not found")
 
     checkouts_result = await db.execute(
         select(Checkout, CatalogItem)

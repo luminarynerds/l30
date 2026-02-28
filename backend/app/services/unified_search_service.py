@@ -197,7 +197,7 @@ class UnifiedSearchService:
         Returns:
             UnifiedSearchResponse with merged results
         """
-        with tracer.start_as_current_span("unified_search.search") as span:
+        with tracer.start_as_current_span("unified_search.search"):
             add_span_attributes(
                 **{"search.query": query, "search.limit": limit, "search.offset": offset,
                    "search.available_only": available_only, "search.deduplicate": deduplicate}

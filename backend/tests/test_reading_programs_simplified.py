@@ -520,7 +520,7 @@ class TestEndpointIntegration:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert join_response.status_code == 201
-        registration_id = join_response.json()["id"]
+        _ = join_response.json()["id"]
 
         # Log multiple reading sessions
         for i in range(3):

@@ -448,7 +448,7 @@ class AudiobookFileService:
         }
 
         logger.info(
-            f"Audiobook file saved successfully",
+            "Audiobook file saved successfully",
             extra={"file_path": file_path, "duration": duration_seconds, "audiobook_id": audiobook_id}
         )
 
@@ -474,7 +474,7 @@ class AudiobookFileService:
             # For S3: copy to trash prefix, then delete original
 
             logger.info(
-                f"Audiobook files moved to trash",
+                "Audiobook files moved to trash",
                 extra={"audiobook_id": audiobook_id, "trash_path": trash_path}
             )
             return True
@@ -590,7 +590,7 @@ class AudiobookLendingService:
             # Don't fail the borrow if royalty creation fails
 
         logger.info(
-            f"Audiobook borrowed",
+            "Audiobook borrowed",
             extra={"audiobook_id": audiobook.id, "user_id": user_id, "due_at": borrow.due_at}
         )
 
@@ -641,7 +641,7 @@ class AudiobookLendingService:
             await db.refresh(borrow)
 
         logger.info(
-            f"Audiobook returned",
+            "Audiobook returned",
             extra={"borrow_id": borrow.id, "rating": rating, "completion": borrow.completion_percentage}
         )
 
@@ -742,7 +742,7 @@ class AudiobookLendingService:
         await db.refresh(entry)
 
         logger.info(
-            f"User added to waitlist",
+            "User added to waitlist",
             extra={"audiobook_id": audiobook_id, "user_id": user_id, "position": entry.position}
         )
 

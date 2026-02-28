@@ -6,7 +6,7 @@
  */
 
 import { unifiedSearch, getRecentSearches } from '../api/staff-search-api';
-import type { StaffSearchResponse, StaffSearchResult } from '../api/staff-search-api';
+import type { StaffSearchResponse } from '../api/staff-search-api';
 
 const RECENT_SEARCHES_KEY = 'lsc:recent_staff_searches';
 const SEARCH_CACHE_KEY = 'lsc:search_cache';
@@ -58,7 +58,7 @@ export class StaffSearchService {
       const response = await unifiedSearch(query, {
         page: options?.page || 1,
         per_page: options?.per_page || 20,
-        types: options?.types,
+        ...(options?.types !== undefined ? { types: options.types } : {}),
         signal: this.abortController.signal,
       });
 

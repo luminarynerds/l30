@@ -190,7 +190,7 @@ async def approve_minutes(
         await db.commit()
         await db.refresh(db_minutes)
         return db_minutes
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to approve minutes")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)

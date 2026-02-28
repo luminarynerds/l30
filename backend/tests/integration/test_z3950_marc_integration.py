@@ -231,7 +231,7 @@ class TestZ3950ServiceUnit:
         """Test ISBN cleaning removes dashes and spaces."""
         from app.services.z3950_service import Z3950Service
 
-        service = Z3950Service()
+        _ = Z3950Service()
 
         # Test ISBN with various formats
         test_cases = [

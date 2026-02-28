@@ -22,7 +22,7 @@ settings = get_settings()
 
 def render_checkout_receipt_html() -> str:
     """Render checkout receipt HTML template (template-variable version)."""
-    return f"""
+    return """
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {{COLORS['heading']}};">Item Checked Out</h2>
         <p>Hi {{user_name}},</p>
@@ -48,7 +48,7 @@ def render_checkout_receipt_html() -> str:
 
 def render_due_date_reminder_html() -> str:
     """Render due date reminder HTML template (template-variable version)."""
-    return f"""
+    return """
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {{COLORS['heading']}};">Due Date Reminder</h2>
         <p>Hi {{user_name}},</p>
@@ -64,7 +64,7 @@ def render_due_date_reminder_html() -> str:
 
 def render_overdue_notice_html() -> str:
     """Render overdue notice HTML template (template-variable version)."""
-    return f"""
+    return """
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #C0392B;">Overdue Notice</h2>
         <p>Hi {{user_name}},</p>
@@ -80,7 +80,7 @@ def render_overdue_notice_html() -> str:
 
 def render_hold_ready_html() -> str:
     """Render hold ready HTML template (template-variable version)."""
-    return f"""
+    return """
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {{COLORS['heading']}};">Your Hold is Ready!</h2>
         <p>Hi {{user_name}},</p>
@@ -96,7 +96,7 @@ def render_hold_ready_html() -> str:
 
 def render_hold_expiring_html() -> str:
     """Render hold expiring HTML template (template-variable version)."""
-    return f"""
+    return """
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #E89B44;">Hold Expiring Soon</h2>
         <p>Hi {{user_name}},</p>
@@ -111,7 +111,7 @@ def render_hold_expiring_html() -> str:
 
 def render_panic_alert_html() -> str:
     """Render urgent panic alert email with high priority styling."""
-    return f"""
+    return """
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #FFF5F5;">
         <div style="background-color: #C0392B; color: white; padding: 20px; text-align: center;">
             <h1 style="margin: 0; font-size: 28px;">🚨 URGENT PANIC ALERT 🚨</h1>
@@ -176,7 +176,7 @@ def render_panic_alert_html() -> str:
 
 def render_claims_returned_html() -> str:
     """Render claims returned staff notification email."""
-    return f"""
+    return """
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <div style="background-color: #E89B44; color: white; padding: 15px; text-align: center; border-radius: 8px 8px 0 0;">
             <h2 style="margin: 0;">Claims Returned Dispute Filed</h2>

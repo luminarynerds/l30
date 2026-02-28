@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react'
 import api from '../../api/client'
+import { logger } from '@/utils/logger'
 
 interface EquipmentItem {
   id: number
@@ -58,14 +59,24 @@ export function useEquipmentLoans() {
   }, [])
 
   const checkoutEquipment = useCallback(async (equipmentId: number) => {
-    const result = await api.post('/api/v1/equipment/checkouts', { equipment_id: equipmentId })
-    await fetchLoans()
-    return result
+    try {
+      const result = await api.post('/api/v1/equipment/checkouts', { equipment_id: equipmentId })
+      await fetchLoans()
+      return result
+    } catch (error) {
+      logger.error('Failed to checkout equipment:', error)
+      throw error
+    }
   }, [fetchLoans])
 
   const returnEquipment = useCallback(async (loanId: number) => {
-    await api.post(`/api/v1/equipment/checkouts/${loanId}/return`, {})
-    await fetchLoans()
+    try {
+      await api.post(`/api/v1/equipment/checkouts/${loanId}/return`, {})
+      await fetchLoans()
+    } catch (error) {
+      logger.error('Failed to return equipment:', error)
+      throw error
+    }
   }, [fetchLoans])
 
   return { equipment, loans, loading, error, fetchEquipment, fetchLoans, checkoutEquipment, returnEquipment }

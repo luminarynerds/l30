@@ -108,7 +108,7 @@ async def expire_old_holds() -> None:
                             notifications_sent += 1
                         else:
                             logger.warning(
-                                f"Failed to send hold expiration notification",
+                                "Failed to send hold expiration notification",
                                 extra={
                                     "user_id": hold.user_id,
                                     "hold_id": hold.id,
@@ -150,7 +150,7 @@ async def expire_old_holds() -> None:
                                 notifications_sent += 1
                             else:
                                 logger.warning(
-                                    f"Failed to send hold ready notification",
+                                    "Failed to send hold ready notification",
                                     extra={
                                         "user_id": next_hold.user_id,
                                         "hold_id": next_hold.id,
@@ -245,7 +245,7 @@ async def _send_hold_expired_notification(
         email_sent = await send_email(user.email, subject, html_content)
     except Exception as e:
         logger.error(
-            f"Failed to send hold expired notification email",
+            "Failed to send hold expired notification email",
             extra={
                 "user_id": user.id,
                 "item_id": item.id,
@@ -502,7 +502,7 @@ async def send_hold_expiration_reminders() -> None:
                         )
                     else:
                         logger.warning(
-                            f"Failed to send hold expiration reminder",
+                            "Failed to send hold expiration reminder",
                             extra={
                                 "hold_id": hold.id,
                                 "user_id": hold.user_id,
@@ -590,7 +590,7 @@ async def _send_hold_expiration_reminder_notification(
         return await send_email(user.email, subject, html_content)
     except Exception as e:
         logger.error(
-            f"Failed to send hold expiration reminder email",
+            "Failed to send hold expiration reminder email",
             extra={
                 "user_id": user.id,
                 "item_id": item.id,

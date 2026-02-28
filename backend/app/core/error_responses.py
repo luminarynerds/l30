@@ -347,7 +347,7 @@ def batch_error(
     return HTTPException(
         status_code=207,  # Multi-Status
         detail={
-            "message": f"Batch operation completed with errors",
+            "message": "Batch operation completed with errors",
             "total": total,
             "successful": successful,
             "failed": failed,

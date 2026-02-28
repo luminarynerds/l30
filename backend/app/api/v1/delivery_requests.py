@@ -59,7 +59,7 @@ async def create_delivery_request(
     - Recurring delivery (weekly/biweekly/monthly)
     """
     # Verify item exists
-    item = await get_or_404(db, CatalogItem, req.item_id, "Item not found")
+    await get_or_404(db, CatalogItem, req.item_id, "Item not found")
 
     # Check if patron already has an active request for this item
     stmt = select(DeliveryRequest).where(

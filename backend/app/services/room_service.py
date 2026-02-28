@@ -954,13 +954,13 @@ async def send_reservation_confirmation(
 
     status_message = ""
     if reservation.status == ReservationStatus.pending:
-        status_message = f"""
+        status_message = """
         <p style="background-color: #FFF3CD; padding: 15px; border-radius: 5px; color: #856404;">
             <strong>Note:</strong> Your reservation is pending approval. You will receive another
             email once it has been reviewed by staff.
         </p>"""
     else:
-        status_message = f"""
+        status_message = """
         <p style="background-color: #D4EDDA; padding: 15px; border-radius: 5px; color: #155724;">
             <strong>Confirmed!</strong> Your reservation has been automatically approved.
             Please remember to check in when you arrive.
@@ -1086,7 +1086,7 @@ async def send_approval_notification(
     start_formatted = reservation.start_time.strftime("%A, %B %d, %Y at %I:%M %p")
 
     if approved:
-        status_section = f"""
+        status_section = """
         <div style="background-color: #D4EDDA; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="color: #155724; margin-top: 0;">✓ Reservation Approved!</h3>
             <p style="color: #155724; margin-bottom: 0;">

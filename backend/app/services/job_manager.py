@@ -6,13 +6,17 @@ This module handles the core scheduler lifecycle:
 - Configuration management
 """
 
+from datetime import date, datetime, timezone
 from typing import Optional
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
+from sqlalchemy import and_, select
+from sqlalchemy.orm import joinedload
 
 from ..core.config import get_settings
-from ..core.database import engine
+from ..core.database import AsyncSessionLocal, engine
+from ..core.email import send_email, COLORS
 from ..core.logging import get_logger
 from .job_executor import (
     calculate_daily_overdue_fines,
@@ -641,7 +645,7 @@ async def _send_database_renewal_email(
         return await send_email(recipient_email, subject, html_content)
     except Exception as e:
         logger.error(
-            f"Failed to send renewal reminder email",
+            "Failed to send renewal reminder email",
             extra={
                 "subscription_id": subscription.id,
                 "recipient": recipient_email,

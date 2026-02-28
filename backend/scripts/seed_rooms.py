@@ -461,7 +461,7 @@ async def seed_room_usage_stats(db):
             print(f"✓ CREATED: Usage stats for {room.name}\n")
             created_count += 1
 
-        except IntegrityError as e:
+        except IntegrityError:
             await db.rollback()
             print(f"⚠️  Stats already exist for {room.name}\n")
             continue

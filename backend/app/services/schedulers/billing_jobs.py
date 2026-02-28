@@ -21,7 +21,7 @@ from ...models.event_registration import EventRegistration, RegistrationStatus
 from ...models.event_review import EventReview
 from ...models.fine import Fine, FineStatus, FineType
 from ...models.job_failure import JobSeverity
-from ...models.multi_branch import BranchClosure, SystemSettings
+from ...models.multi_branch import BranchClosure, Consortium, ConsortiumBilling, SystemSettings
 from ...models.notification import NotificationPreferences, NotificationType
 from ...models.permission import RoleSettings
 from ...models.reading import ReadingAchievement

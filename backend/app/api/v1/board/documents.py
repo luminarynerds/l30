@@ -152,7 +152,7 @@ async def publish_document(
         await db.commit()
         await db.refresh(doc)
         return doc
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to publish document")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
@@ -214,7 +214,7 @@ async def archive_document(
         await db.commit()
         await db.refresh(doc)
         return doc
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to archive document")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)

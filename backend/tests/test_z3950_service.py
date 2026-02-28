@@ -82,7 +82,7 @@ def _create_sample_marc_record(
 
 def _build_sru_xml_response(marc_records):
     """Build a fake SRU XML response containing MARCXML records."""
-    marc_ns = "http://www.loc.gov/MARC21/slim"
+    _ = "http://www.loc.gov/MARC21/slim"
     sru_ns = "http://www.loc.gov/zing/srw/"
 
     records_xml = ""

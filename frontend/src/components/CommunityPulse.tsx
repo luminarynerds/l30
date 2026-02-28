@@ -18,6 +18,7 @@ import {
   Clock,
 } from 'lucide-react'
 import api from '@/api/client'
+import { logger } from '@/utils/logger'
 import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
 
@@ -385,7 +386,10 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
 
   const { data: pulseData, isLoading } = useQuery<CommunityPulseData | null>({
     queryKey: ['community-pulse'],
-    queryFn: () => api.get('/api/v1/stats/community-pulse').catch(() => null) as Promise<CommunityPulseData | null>,
+    queryFn: () => api.get('/api/v1/stats/community-pulse').catch((error) => {
+      logger.error('Failed to fetch community pulse data:', error)
+      return null
+    }) as Promise<CommunityPulseData | null>,
     refetchInterval: 60000,
   })
 

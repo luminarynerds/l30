@@ -87,7 +87,7 @@ async def journey_events(db: AsyncSession) -> list:
 @pytest.fixture
 async def dropoff_events(db: AsyncSession, journey_events: list):
     """Create sample drop-off events."""
-    now = datetime.now(timezone.utc)
+    _ = datetime.now(timezone.utc)
     dropoffs = []
 
     # Create drop-offs at various stages

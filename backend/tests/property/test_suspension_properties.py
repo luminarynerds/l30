@@ -310,7 +310,7 @@ def test_suspension_status_consistency(patron_id, status, hours_offset):
 
     # Determine consistent status
     is_expired = (now >= end_date)
-    consistent_status = SuspensionStatus.NONE if is_expired else SuspensionStatus.ACTIVE
+    _ = SuspensionStatus.NONE if is_expired else SuspensionStatus.ACTIVE
 
     # If status is ACTIVE, end_date must be in future
     if status == SuspensionStatus.ACTIVE:
