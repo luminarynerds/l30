@@ -1308,8 +1308,7 @@ textarea,
 
 [data-content-density="spacious"] .btn-primary,
 [data-content-density="spacious"] .btn-secondary,
-[data-content-density="spacious"] .btn-tertiary,
-[data-content-density="spacious"] button {
+[data-content-density="spacious"] .btn-tertiary {
   padding: 1rem 2rem;
 }
 
@@ -1338,8 +1337,7 @@ textarea,
 
 [data-content-density="comfortable"] .btn-primary,
 [data-content-density="comfortable"] .btn-secondary,
-[data-content-density="comfortable"] .btn-tertiary,
-[data-content-density="comfortable"] button {
+[data-content-density="comfortable"] .btn-tertiary {
   padding: 0.75rem 2rem;
 }
 
@@ -1352,8 +1350,7 @@ textarea,
 
 [data-content-density="compact"] .btn-primary,
 [data-content-density="compact"] .btn-secondary,
-[data-content-density="compact"] .btn-tertiary,
-[data-content-density="compact"] button {
+[data-content-density="compact"] .btn-tertiary {
   padding: 0.5rem 1.5rem;
 }
 
