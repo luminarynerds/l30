@@ -181,7 +181,7 @@ function ViewToggle({ viewMode, onChange }: ViewToggleProps): React.ReactElement
         aria-label={t('events.agendaView')}
       >
         <LayoutList className="w-4 h-4" aria-hidden="true" />
-        <span className="hidden sm:inline">{t('events.agenda')}</span>
+        <span className="hidden sm:inline">{t('events.agendaLabel')}</span>
       </button>
     </div>
   )

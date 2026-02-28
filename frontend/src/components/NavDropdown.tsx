@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
@@ -70,10 +71,13 @@ export default function NavDropdown({
     })
   }, [location.pathname])
 
-  // Close on click outside
+  // Close on click outside (check both the trigger wrapper and the portal menu)
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      const target = event.target as Node
+      const inTrigger = dropdownRef.current?.contains(target)
+      const inMenu = menuRef.current?.contains(target)
+      if (!inTrigger && !inMenu) {
         setIsOpen(false)
         setFocusedIndex(-1)
       }
@@ -156,23 +160,56 @@ export default function NavDropdown({
     }
   }, [focusedIndex, isOpen])
 
+  // Track dropdown position for portal rendering
+  const [menuPos, setMenuPos] = useState<{ top: number; left: number; width: number }>({ top: 0, left: 0, width: 0 })
+
+  const updateMenuPos = useCallback(() => {
+    if (buttonRef.current) {
+      const rect = buttonRef.current.getBoundingClientRect()
+      setMenuPos({ top: rect.bottom + 8, left: rect.left, width: rect.width })
+    }
+  }, [])
+
   const toggleDropdown = () => {
+    if (!isOpen) {
+      updateMenuPos()
+    }
     setIsOpen(prev => !prev)
     if (!isOpen) {
       setFocusedIndex(-1)
     }
   }
 
+  // Reposition on scroll/resize while open
+  useEffect(() => {
+    if (!isOpen) return
+    const handleReposition = () => updateMenuPos()
+    window.addEventListener('scroll', handleReposition, true)
+    window.addEventListener('resize', handleReposition)
+    return () => {
+      window.removeEventListener('scroll', handleReposition, true)
+      window.removeEventListener('resize', handleReposition)
+    }
+  }, [isOpen, updateMenuPos])
+
   const handleItemClick = () => {
     setIsOpen(false)
     setFocusedIndex(-1)
   }
 
-  const alignmentClasses = {
-    left: 'left-0',
-    right: 'right-0',
-    center: 'left-1/2 -translate-x-1/2',
-  }
+  // Compute left position for the fixed portal based on alignment
+  const getMenuStyle = useCallback((): React.CSSProperties => {
+    const style: React.CSSProperties = { position: 'fixed', top: menuPos.top, zIndex: 9999 }
+    if (align === 'right') {
+      style.right = window.innerWidth - menuPos.left - menuPos.width
+    } else if (align === 'center') {
+      style.left = menuPos.left + menuPos.width / 2
+      style.transform = 'translateX(-50%)'
+    } else {
+      style.left = menuPos.left
+    }
+    return style
+  }, [menuPos, align])
 
   const hasSections = sections && sections.length > 0
   const isMegaMenu = hasSections
@@ -262,15 +299,15 @@ export default function NavDropdown({
         />
       </button>
 
-      {isOpen && (
+      {isOpen && createPortal(
         customContent ? (
           <div
             ref={menuRef}
+            style={getMenuStyle()}
             className={clsx(
-              'absolute top-full mt-2 bg-white/95 dark:bg-earth-900/95 backdrop-blur-[16px] rounded-2xl shadow-soft-xl border border-lsc-border dark:border-earth-700 z-[60] overflow-y-auto max-h-[calc(100vh-120px)]',
+              'bg-white/95 backdrop-blur-[16px] dark:bg-[#4a4845] dark:backdrop-blur-none rounded-2xl shadow-soft-xl dark:shadow-[0_8px_30px_rgba(0,0,0,0.6)] border border-lsc-border dark:border-earth-400/50 overflow-y-auto max-h-[calc(100vh-120px)]',
               'min-w-[200px] max-w-[calc(100vw-2rem)] sm:max-w-[360px]',
-              'motion-safe:animate-menu-enter',
-              alignmentClasses[align]
+              'motion-safe:animate-menu-enter'
             )}
             role="menu"
             aria-label={label}
@@ -282,13 +319,13 @@ export default function NavDropdown({
             ref={menuRef}
             role="menu"
             aria-label={label}
+            style={getMenuStyle()}
             className={clsx(
-              'absolute top-full mt-2 bg-white/95 dark:bg-earth-900/95 backdrop-blur-[16px] rounded-2xl shadow-soft-xl border border-lsc-border dark:border-earth-700 z-[60] overflow-y-auto max-h-[calc(100vh-120px)]',
+              'bg-white/95 backdrop-blur-[16px] dark:bg-[#4a4845] dark:backdrop-blur-none rounded-2xl shadow-soft-xl dark:shadow-[0_8px_30px_rgba(0,0,0,0.6)] border border-lsc-border dark:border-earth-400/50 overflow-y-auto max-h-[calc(100vh-120px)]',
               isMegaMenu
                 ? 'min-w-[280px] max-w-[calc(100vw-2rem)] sm:max-w-[420px] py-1'
                 : 'min-w-[200px] max-w-[calc(100vw-2rem)] sm:max-w-[320px] py-1',
-              'motion-safe:animate-menu-enter',
-              alignmentClasses[align]
+              'motion-safe:animate-menu-enter'
             )}
           >
             {hasSections ? (
@@ -299,7 +336,8 @@ export default function NavDropdown({
               </ul>
             )}
           </div>
-        )
+        ),
+        document.body
       )}
     </div>
   )
