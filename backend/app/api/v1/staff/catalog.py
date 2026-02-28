@@ -386,3 +386,204 @@ async def bulk_enhance_catalog_from_google_books(
         "errors": errors,
         "total": len(item_ids),
     }
+
+
+# ============================================================================
+# AI Catalog Enrichment (Ollama)
+# ============================================================================
+
+class AIEnrichmentResponse(BaseModel):
+    """Response from AI enrichment generation."""
+    success: bool
+    generated_text: Optional[str] = None
+    generated_subjects: Optional[list[str]] = None
+    enrichment_type: str
+    model_used: Optional[str] = None
+    generation_time_ms: Optional[int] = None
+    error: Optional[str] = None
+
+
+class AIApplyEnrichmentRequest(BaseModel):
+    """Request to apply AI-generated enrichment to a catalog item."""
+    field: str  # "description" or "subjects"
+    value: str
+    overwrite: bool = False
+
+
+class AIBulkEnrichRequest(BaseModel):
+    """Request for bulk AI enrichment."""
+    item_ids: list[int]
+    enrichment_type: str  # "description" or "subjects"
+
+
+@router.post("/catalog/{item_id}/ai-generate-description", response_model=AIEnrichmentResponse)
+async def ai_generate_description(
+    item_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Generate an AI catalog description for an item (preview only, does not save).
+
+    Uses local Ollama LLM to generate a library-quality description based on
+    the item's title, author, ISBN, type, and existing metadata.
+    """
+    from ....services.catalog_enrichment_service import generate_catalog_description
+    from ....services.ollama_service import OllamaError
+
+    try:
+        result = await generate_catalog_description(db, item_id)
+        return AIEnrichmentResponse(
+            success=True,
+            generated_text=result["generated_text"],
+            enrichment_type="description",
+            model_used=result["model"],
+            generation_time_ms=result["generation_time_ms"],
+        )
+    except OllamaError as e:
+        return AIEnrichmentResponse(
+            success=False,
+            enrichment_type="description",
+            error=str(e),
+        )
+
+
+@router.post("/catalog/{item_id}/ai-generate-subjects", response_model=AIEnrichmentResponse)
+async def ai_generate_subjects(
+    item_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Generate AI-suggested subject headings for an item (preview only, does not save).
+
+    Uses local Ollama LLM to suggest Library of Congress-style subject headings
+    based on the item's metadata.
+    """
+    from ....services.catalog_enrichment_service import generate_catalog_subjects
+    from ....services.ollama_service import OllamaError
+
+    try:
+        result = await generate_catalog_subjects(db, item_id)
+        return AIEnrichmentResponse(
+            success=True,
+            generated_text=result["generated_text"],
+            generated_subjects=result["generated_subjects"],
+            enrichment_type="subjects",
+            model_used=result["model"],
+            generation_time_ms=result["generation_time_ms"],
+        )
+    except OllamaError as e:
+        return AIEnrichmentResponse(
+            success=False,
+            enrichment_type="subjects",
+            error=str(e),
+        )
+
+
+@router.post("/catalog/{item_id}/ai-apply-enrichment")
+async def ai_apply_enrichment(
+    item_id: int,
+    request: AIApplyEnrichmentRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Apply AI-generated enrichment to a catalog item (saves to DB).
+
+    Body:
+    - field: "description" or "subjects"
+    - value: The generated text to save
+    - overwrite: If false (default), won't replace existing values
+    """
+    if request.field not in ("description", "subjects"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="field must be 'description' or 'subjects'",
+        )
+
+    item = await get_or_404(db, CatalogItem, item_id, "Item not found")
+
+    current_value = getattr(item, request.field)
+    if current_value and not request.overwrite:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Item already has a {request.field}. Set overwrite=true to replace it.",
+        )
+
+    setattr(item, request.field, request.value)
+    await db.commit()
+    await db.refresh(item)
+
+    return {
+        "success": True,
+        "item_id": item.id,
+        "field": request.field,
+        "value": request.value,
+        "overwritten": bool(current_value),
+    }
+
+
+@router.post("/catalog/bulk-ai-enrich")
+async def bulk_ai_enrich(
+    request: AIBulkEnrichRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Bulk generate AI enrichment for multiple catalog items.
+
+    Generates descriptions or subjects for items that are missing them.
+    Does NOT auto-save — returns generated content for review.
+    """
+    from ....services.catalog_enrichment_service import (
+        generate_catalog_description,
+        generate_catalog_subjects,
+    )
+    from ....services.ollama_service import OllamaError
+
+    if request.enrichment_type not in ("description", "subjects"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="enrichment_type must be 'description' or 'subjects'",
+        )
+
+    results = []
+    success_count = 0
+    error_count = 0
+
+    for item_id in request.item_ids:
+        try:
+            if request.enrichment_type == "description":
+                result = await generate_catalog_description(db, item_id)
+                results.append({
+                    "item_id": item_id,
+                    "success": True,
+                    "generated_text": result["generated_text"],
+                    "generation_time_ms": result["generation_time_ms"],
+                })
+            else:
+                result = await generate_catalog_subjects(db, item_id)
+                results.append({
+                    "item_id": item_id,
+                    "success": True,
+                    "generated_text": result["generated_text"],
+                    "generated_subjects": result["generated_subjects"],
+                    "generation_time_ms": result["generation_time_ms"],
+                })
+            success_count += 1
+        except (OllamaError, Exception) as e:
+            error_count += 1
+            results.append({
+                "item_id": item_id,
+                "success": False,
+                "error": str(e),
+            })
+
+    return {
+        "enrichment_type": request.enrichment_type,
+        "total": len(request.item_ids),
+        "success_count": success_count,
+        "error_count": error_count,
+        "results": results,
+    }
