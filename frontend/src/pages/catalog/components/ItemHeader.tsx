@@ -127,7 +127,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
 
         {/* Series badge */}
         {item.series_name && (
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
+          <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-2">
             <Link
               to={`/catalog?q=${encodeURIComponent(item.series_name)}`}
               className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-lsc-cream dark:bg-lsc-dark rounded-full text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
@@ -217,43 +217,43 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
           <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
             {item.isbn && (
               <div>
-                <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">ISBN</dt>
+                <dt className="text-lsc-dark/80 dark:text-lsc-cream/80">ISBN</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream font-mono text-xs">{item.isbn}</dd>
               </div>
             )}
             {item.publisher && (
               <div>
-                <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Publisher</dt>
+                <dt className="text-lsc-dark/80 dark:text-lsc-cream/80">Publisher</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.publisher}</dd>
               </div>
             )}
             {item.page_count && (
               <div>
-                <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Pages</dt>
+                <dt className="text-lsc-dark/80 dark:text-lsc-cream/80">Pages</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.page_count}</dd>
               </div>
             )}
             {item.publication_year && (
               <div>
-                <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Year</dt>
+                <dt className="text-lsc-dark/80 dark:text-lsc-cream/80">Year</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.publication_year}</dd>
               </div>
             )}
             {item.call_number && (
               <div>
-                <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Call Number</dt>
+                <dt className="text-lsc-dark/80 dark:text-lsc-cream/80">Call Number</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream font-mono text-xs">{item.call_number}</dd>
               </div>
             )}
             {item.location && (
               <div>
-                <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Location</dt>
+                <dt className="text-lsc-dark/80 dark:text-lsc-cream/80">Location</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.location}</dd>
               </div>
             )}
             {item.barcode && (
               <div>
-                <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Barcode</dt>
+                <dt className="text-lsc-dark/80 dark:text-lsc-cream/80">Barcode</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream font-mono text-xs">{item.barcode}</dd>
               </div>
             )}

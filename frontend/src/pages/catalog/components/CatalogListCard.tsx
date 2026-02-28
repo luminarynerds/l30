@@ -132,7 +132,7 @@ export default function CatalogListCard({
 
           {/* Traffic-light format + status row */}
           <div className="flex flex-wrap gap-x-4 gap-y-[6px] pt-[10px] border-t border-lsc-border dark:border-earth-700">
-            <div className="flex items-center gap-[6px] text-xs text-lsc-dark/75 dark:text-lsc-cream/70 font-semibold">
+            <div className="flex items-center gap-[6px] text-sm text-lsc-dark/80 dark:text-lsc-cream/80 font-semibold">
               {FORMAT_ICONS[item.item_type] || FORMAT_ICONS.other}
               <span>
                 {formatLabel}
@@ -146,7 +146,7 @@ export default function CatalogListCard({
                 aria-label={statusText}
               />
               {!quietMode && (
-                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
+                <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 font-medium">
                   {statusText}
                 </span>
               )}
