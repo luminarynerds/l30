@@ -72,3 +72,38 @@ export async function getFreeEbooksOverview(
 ): Promise<FreeEbooksOverview> {
   return fetchApi<FreeEbooksOverview>('/free-ebooks/overview', token ? { token } : {})
 }
+
+// ==================== Catalog Ingestion ====================
+
+export interface IngestionResult {
+  ok: boolean
+  message: string
+  results: Record<string, { ingested: number; status: string; error?: string }>
+}
+
+export interface IngestionStatus {
+  sources: Record<
+    string,
+    { total_cached: number; ingested_to_catalog: number; pending: number }
+  >
+  total_cached: number
+  total_ingested_to_catalog: number
+  total_pending: number
+}
+
+export async function ingestFreeEbooksToCatalog(
+  token: string,
+  options?: { sources?: string; limit_per_source?: number }
+): Promise<IngestionResult> {
+  return fetchApi<IngestionResult>('/free-ebooks/ingest', {
+    method: 'POST',
+    token,
+    body: options || {},
+  })
+}
+
+export async function getFreeEbooksIngestionStatus(
+  token: string
+): Promise<IngestionStatus> {
+  return fetchApi<IngestionStatus>('/free-ebooks/ingestion-status', { token })
+}

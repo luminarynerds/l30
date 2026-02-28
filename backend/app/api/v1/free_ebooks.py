@@ -18,8 +18,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...models.user import User
-from .auth import get_current_user_optional
-from .dependencies import require_staff
+from .auth import get_current_user, get_current_user_optional
+from .dependencies import require_admin, require_staff
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +64,19 @@ class FreeEbooksOverview(BaseModel):
     sources: list[dict]
     total_cached_books: int
     total_cached_audiobooks: int
+
+
+class IngestionRequest(BaseModel):
+    """Request to ingest free ebook records into the general catalog."""
+    sources: str = "all"  # Comma-separated source names or "all"
+    limit_per_source: int | None = None  # Max records to ingest per source
+
+
+class IngestionResponse(BaseModel):
+    """Response from catalog ingestion."""
+    ok: bool
+    message: str
+    results: dict
 
 
 @router.get("/search", response_model=UnifiedSearchResponse)
@@ -329,3 +342,90 @@ async def get_overview(
         total_cached_books=ebook_count,
         total_cached_audiobooks=audiobook_count,
     )
+
+
+# =========================================================================
+# Catalog Ingestion - push free ebook records into the general catalog
+# =========================================================================
+
+
+@router.post("/ingest", response_model=IngestionResponse)
+async def ingest_to_catalog(
+    request: IngestionRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Ingest cached free ebook records into the general catalog.
+
+    This creates CatalogItem records for each free ebook source so that
+    the books appear in the main catalog search alongside physical holdings.
+
+    Records that have already been ingested are skipped (idempotent).
+    Admin only.
+    """
+    await require_admin(current_user)
+
+    from ...services.free_ebook_ingestion_service import (
+        FreeEbookIngestionService,
+        FreeEbookIngestionError,
+    )
+
+    service = FreeEbookIngestionService(db)
+
+    try:
+        if request.sources == "all":
+            results = await service.ingest_all(limit_per_source=request.limit_per_source)
+        else:
+            results = {}
+            for source_name in request.sources.split(","):
+                source_name = source_name.strip()
+                if source_name:
+                    try:
+                        result = await service.ingest_source(
+                            source_name, limit=request.limit_per_source
+                        )
+                        results[source_name] = {"ingested": result["ingested"], "status": "ok"}
+                    except FreeEbookIngestionError as e:
+                        results[source_name] = {"ingested": 0, "status": "error", "error": str(e)}
+
+        total_ingested = sum(r.get("ingested", 0) for r in results.values())
+
+        return IngestionResponse(
+            ok=True,
+            message=f"Ingested {total_ingested} records into the general catalog",
+            results=results,
+        )
+    except Exception as e:
+        logger.error(f"Catalog ingestion failed: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Ingestion failed: {e}",
+        )
+
+
+@router.get("/ingestion-status")
+async def get_ingestion_status(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get the ingestion status showing how many records from each source
+    have been added to the general catalog vs how many are still pending.
+    Staff and above.
+    """
+    await require_staff(current_user)
+
+    from ...services.free_ebook_ingestion_service import FreeEbookIngestionService
+
+    service = FreeEbookIngestionService(db)
+    summary = await service.get_ingestion_summary()
+
+    total_cached = sum(s["total_cached"] for s in summary.values())
+    total_ingested = sum(s["ingested_to_catalog"] for s in summary.values())
+    total_pending = sum(s["pending"] for s in summary.values())
+
+    return {
+        "sources": summary,
+        "total_cached": total_cached,
+        "total_ingested_to_catalog": total_ingested,
+        "total_pending": total_pending,
+    }
