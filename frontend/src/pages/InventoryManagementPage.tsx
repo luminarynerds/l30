@@ -702,7 +702,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                     type="text"
                     value={newAuditName}
                     onChange={(e) => setNewAuditName(e.target.value)}
-                    placeholder="e.g., January 2025 Fiction Audit"
+                    placeholder="e.g., January 2026 Fiction Audit"
                     className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
