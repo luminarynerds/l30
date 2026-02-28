@@ -25,6 +25,15 @@ from ...models.print import (
 )
 from ...services.print_service import PrintService
 from ...services.printer_management_service import PrinterManagementService
+from ...services.print_cost_service import calculate_cost
+from ...services import print_release_service
+from ...schemas.printing import (
+    PrintJobCreateRequest, PrintJobUpdateRequest,
+    PrintJobResponse as NewPrintJobResponse, PrintJobListResponse,
+    PrintCostEstimate, PrintReleaseRequest as NewPrintReleaseRequest,
+    PrinterResponse as NewPrinterResponse, PrinterListResponse,
+    PrintPreviewResponse,
+)
 from pydantic import BaseModel
 from datetime import datetime
 
@@ -520,3 +529,187 @@ async def resolve_printer_alert(
         }
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
+
+
+# ============================================================================
+# Enhanced Endpoints (using proper schemas and services)
+# ============================================================================
+
+@router.get("/jobs", response_model=PrintJobListResponse)
+async def list_print_jobs(
+    status: Optional[str] = Query(None),
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List patron's print jobs with pagination"""
+    service = PrintService(db)
+
+    job_status = PrintJobStatus(status) if status else None
+    offset = (page - 1) * per_page
+    jobs, total = await service.get_user_print_jobs(
+        user_id=current_user.id,
+        status=job_status,
+        limit=per_page,
+        offset=offset,
+    )
+
+    return PrintJobListResponse(
+        items=[NewPrintJobResponse.model_validate(job) for job in jobs],
+        total=total,
+        page=page,
+        per_page=per_page,
+    )
+
+
+@router.delete("/jobs/{job_id}")
+async def cancel_print_job(
+    job_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Cancel a print job"""
+    service = PrintService(db)
+    job = await service.get_print_job(job_id)
+
+    if not job:
+        raise HTTPException(status_code=404, detail="Print job not found")
+
+    # Verify ownership
+    if job.user_id != current_user.id and current_user.role != "staff":
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    try:
+        job = await service.cancel_job(job_id)
+        return {
+            "success": True,
+            "message": "Print job cancelled",
+            "job_id": job.id,
+        }
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.patch("/jobs/{job_id}", response_model=NewPrintJobResponse)
+async def update_print_job(
+    job_id: int,
+    request: PrintJobUpdateRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update print job settings before release"""
+    service = PrintService(db)
+    job = await service.get_print_job(job_id)
+
+    if not job:
+        raise HTTPException(status_code=404, detail="Print job not found")
+
+    # Verify ownership
+    if job.user_id != current_user.id and current_user.role != "staff":
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    # Only allow updates on jobs that haven't started printing
+    if job.status not in (PrintJobStatus.submitted, PrintJobStatus.held, PrintJobStatus.queued):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot update job with status '{job.status.value}'"
+        )
+
+    # Apply updates
+    update_data = request.model_dump(exclude_unset=True)
+    if "copies" in update_data:
+        job.copies = update_data["copies"]
+    if "color_mode" in update_data:
+        job.color_mode = ColorMode(update_data["color_mode"])
+    if "paper_size" in update_data:
+        from ...models.print import PaperSize
+        job.paper_size = PaperSize(update_data["paper_size"])
+    if "double_sided" in update_data:
+        job.double_sided = update_data["double_sided"]
+
+    # Recalculate cost with updated settings
+    cost_result = await calculate_cost(
+        db,
+        pages=job.pages,
+        copies=job.copies,
+        color_mode=job.color_mode.value if hasattr(job.color_mode, 'value') else job.color_mode,
+        double_sided=job.double_sided,
+        device_type=job.device_type,
+    )
+    job.cost = cost_result["total"]
+    job.cost_breakdown = cost_result
+
+    await db.commit()
+    await db.refresh(job)
+
+    return NewPrintJobResponse.model_validate(job)
+
+
+@router.get("/jobs/{job_id}/preview", response_model=PrintPreviewResponse)
+async def get_print_job_preview(
+    job_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get preview for a print job"""
+    service = PrintService(db)
+    job = await service.get_print_job(job_id)
+
+    if not job:
+        raise HTTPException(status_code=404, detail="Print job not found")
+
+    # Verify ownership
+    if job.user_id and job.user_id != current_user.id and current_user.role != "staff":
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    return PrintPreviewResponse(
+        job_id=job.id,
+        preview_url=job.preview_image_path,
+        page_count=job.pages,
+        file_type=job.file_mime_type,
+    )
+
+
+@router.post("/release/{job_id}", response_model=NewPrintJobResponse)
+async def release_job_to_printer(
+    job_id: int,
+    request: NewPrintReleaseRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Release a print job to the printer after payment"""
+    try:
+        job = await print_release_service.release_job(
+            db=db,
+            job_id=job_id,
+            patron_id=current_user.id,
+            payment_method=request.payment_method,
+        )
+        return NewPrintJobResponse.model_validate(job)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception("Error releasing print job")
+        raise InternalServerError(code=ErrorCode.INTERNAL_ERROR)
+
+
+@router.post("/cost-estimate", response_model=PrintCostEstimate)
+async def estimate_print_cost(
+    pages: int = Query(..., gt=0),
+    copies: int = Query(1, ge=1, le=100),
+    color_mode: str = Query("blackwhite", pattern="^(blackwhite|color)$"),
+    double_sided: bool = Query(True),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Calculate cost estimate for a print job"""
+    result = await calculate_cost(
+        db=db,
+        pages=pages,
+        copies=copies,
+        color_mode=color_mode,
+        double_sided=double_sided,
+    )
+
+    return PrintCostEstimate(**result)
