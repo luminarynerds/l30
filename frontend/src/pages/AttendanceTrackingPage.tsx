@@ -436,7 +436,7 @@ function SessionsTab({
         </>
       ) : (
         <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-          <CalendarCheck size={40} className="mx-auto text-gray-400 mb-3" />
+          <CalendarCheck size={40} className="mx-auto text-earth-400 dark:text-earth-500 mb-3" />
           <p className="text-gray-500 dark:text-gray-400">No attendance sessions yet.</p>
           <button
             onClick={onCreateSession}
@@ -541,7 +541,7 @@ function CheckInTab({
   if (!selectedSessionId) {
     return (
       <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-        <UserCheck size={40} className="mx-auto text-gray-400 mb-3" />
+        <UserCheck size={40} className="mx-auto text-earth-400 dark:text-earth-500 mb-3" />
         <p className="text-earth-600 dark:text-earth-300">Select a session from the Sessions tab to start checking in attendees.</p>
       </div>
     )
@@ -767,7 +767,7 @@ function CheckInTab({
         </h3>
         {checkInsLoading ? (
           <div className="flex justify-center py-4">
-            <Loader2 className="animate-spin text-gray-400" size={20} />
+            <Loader2 className="animate-spin text-earth-400 dark:text-earth-500" size={20} />
           </div>
         ) : checkIns && checkIns.length > 0 ? (
           <div className="overflow-x-auto">
@@ -803,7 +803,7 @@ function CheckInTab({
                           {ci.previous_visit_count} visits
                         </span>
                       ) : (
-                        <span className="text-xs text-gray-400">New</span>
+                        <span className="text-xs text-earth-500 dark:text-earth-400">New</span>
                       )}
                     </td>
                   </tr>
@@ -875,7 +875,7 @@ function TrendsTab() {
 
       {!roi && (
         <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-          <TrendingUp size={40} className="mx-auto text-gray-400 mb-3" />
+          <TrendingUp size={40} className="mx-auto text-earth-400 dark:text-earth-500 mb-3" />
           <p className="text-earth-600 dark:text-earth-300">No trend data available yet. Start tracking attendance to see analytics.</p>
         </div>
       )}
@@ -918,7 +918,7 @@ function CreateSessionModal({
       >
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">New Attendance Session</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+          <button onClick={onClose} className="text-earth-400 dark:text-earth-500 hover:text-earth-600 dark:hover:text-earth-300">
             <X size={20} />
           </button>
         </div>
