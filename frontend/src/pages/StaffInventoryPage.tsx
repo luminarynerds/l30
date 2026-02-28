@@ -6,6 +6,7 @@ import { Loader2, Package, Clipboard, Search, Plus, Trash2, X, Check, QrCode, Cl
 import toast from "react-hot-toast"
 import { getItemCopyLifecycle, LifecycleTimeline as LifecycleTimelineType } from "../api/api"
 import { LifecycleTimeline } from "../components/LifecycleTimeline"
+import WorkflowNextStep from "../components/WorkflowNextStep"
 
 const API_BASE = "/api/v1/inventory"
 
@@ -188,6 +189,15 @@ export default function StaffInventoryPage(): React.ReactElement {
         <section className="flex-1 min-w-0 space-y-6">
           <div className="flex items-center justify-between flex-wrap gap-4"><div><h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Inventory</h1><p className="text-lsc-dark/70 dark:text-lsc-cream/70">Manage physical copies and run audits</p></div><button onClick={() => navigate("/staff/inventory/scan")} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium text-sm"><QrCode aria-hidden="true" className="w-4 h-4" />Mobile Scan</button></div>
           
+          <WorkflowNextStep
+            currentStage="Inventory"
+            nextStage="Smart Weeding"
+            hint="Items to review? Run a weeding analysis."
+            nextPath="/staff/weeding"
+            prevStage="Cataloging"
+            prevPath="/staff/cataloging"
+          />
+
           <div className="flex gap-2 border-b border-lsc-border dark:border-earth-700">
             {TABS.map((tab) => (<button key={tab.id} onClick={() => setActiveTab(tab.id)} className={"flex items-center gap-2 px-4 py-2 font-medium border-b-2 transition-colors " + (activeTab === tab.id ? "border-earth-600 text-lsc-orange" : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70")}><tab.icon className="w-4 h-4" />{tab.label}</button>))}
           </div>

@@ -9,6 +9,7 @@ import BulkOperationsPanel, { BulkAction, useBulkSelection } from "../components
 import { PrintableBarcode } from "../components/print"
 import { Search, Plus, Edit, Trash2, X, Loader2, Book, Disc, Headphones, Newspaper, Film, Gamepad2, Package, Check, AlertTriangle, ChevronLeft, ChevronRight, Library, AlertCircle, ExternalLink, Image, RefreshCw, MapPin, Tag } from "lucide-react"
 import toast from "react-hot-toast"
+import WorkflowNextStep from "../components/WorkflowNextStep"
 
 const CATALOGING_DRAFT_KEY = 'lsc_cataloging_draft'
 
@@ -519,6 +520,15 @@ export default function StaffCatalogingPage(): React.ReactElement {
               <Plus aria-hidden="true" className="w-4 h-4" />Add Item
             </button>
           </div>
+
+          <WorkflowNextStep
+            currentStage="Cataloging"
+            nextStage="Circulation"
+            hint="Cataloged items are ready for the shelves."
+            nextPath="/staff/circulation"
+            prevStage="Acquisitions"
+            prevPath="/staff/acquisition"
+          />
 
           {/* Search */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
