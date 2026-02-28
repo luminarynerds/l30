@@ -69,7 +69,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onFocus={handleMouseEnter}
-      onBlur={handleMouseLeave}
+      onBlur={(e) => { if (!cardRef.current?.contains(e.relatedTarget as Node)) handleMouseLeave() }}
       tabIndex={0}
       role="article"
       aria-label={t('events.eventLabel', { title: event.title })}
@@ -102,7 +102,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
           {event.image_url && !imageError ? (
             <img
               src={event.image_url}
-              alt={`Image for ${event.title}`}
+              alt={event.title}
               className="w-full h-full object-cover"
               onError={() => setImageError(true)}
               loading="lazy"
