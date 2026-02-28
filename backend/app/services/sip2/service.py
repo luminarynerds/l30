@@ -20,7 +20,7 @@ from ...models.catalog import CatalogItem, ItemStatus
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.fine import Fine, FineStatus
 from ...models.sip2 import SIP2CommandType, SIP2Transaction
-from ...models.user import User
+from ...models.user import PatronStatus, User
 from ..checkout_service import create_checkout, renew_checkout, return_checkout
 from ..fine_service import get_user_fines_summary
 from .messages import (
@@ -32,6 +32,17 @@ from .messages import (
     format_sip2_date,
     verify_checksum,
 )
+
+# Lazy import to avoid circular dependency
+_place_hold = None
+
+
+def _get_place_hold():
+    global _place_hold
+    if _place_hold is None:
+        from ..unified_circulation_service import place_hold
+        _place_hold = place_hold
+    return _place_hold
 
 logger = get_logger(__name__)
 settings = get_settings()
@@ -266,6 +277,13 @@ class SIP2Service:
             SIP2Command.CHECKIN_REQUEST: self._handle_checkin,
             SIP2Command.ITEM_INFO_REQUEST: self._handle_item_info,
             SIP2Command.RENEW_REQUEST: self._handle_renew,
+            SIP2Command.END_PATRON_SESSION: self._handle_end_session,
+            SIP2Command.FEE_PAID: self._handle_fee_paid,
+            SIP2Command.HOLD_REQUEST: self._handle_hold,
+            SIP2Command.BLOCK_PATRON_REQUEST: self._handle_block_patron,
+            SIP2Command.PATRON_ENABLE: self._handle_patron_enable,
+            SIP2Command.ITEM_STATUS_UPDATE: self._handle_item_status_update,
+            SIP2Command.RENEW_ALL_REQUEST: self._handle_renew_all,
         }
         return handlers.get(command)
 
@@ -486,11 +504,105 @@ class SIP2Service:
         Handle Patron Information Request (63).
 
         Returns detailed patron information including item lists.
-        This is similar to patron status but with more detail.
+        The 10-char summary field indicates which list(s) the SC wants:
+        Position 0: hold items, 1: overdue items, 2: charged items,
+        3: fine items, 4: recall items, 5: unavailable hold items
         """
-        # For now, delegate to patron status
-        # A full implementation would include item lists based on summary field
-        return await self._handle_patron_status(message, session, db, request_id)
+        patron_id = message.variable_fields.get(SIP2FieldID.PATRON_ID.value, "")
+        patron_pwd = message.variable_fields.get(SIP2FieldID.PATRON_PWD.value, "")
+        summary = message.fixed_fields.get("summary", "          ")
+
+        patron = await self._get_patron(db, patron_id)
+
+        if not patron:
+            return SIP2ResponseBuilder.patron_info_response(
+                patron_status="Y             ",
+                institution_id=self._institution_id,
+                patron_id=patron_id,
+                patron_name="",
+                valid_patron=False,
+                valid_patron_pwd=False,
+                screen_message="Patron not found",
+            )
+
+        valid_pwd = True
+        if patron_pwd:
+            valid_pwd = await self._validate_patron_password(patron, patron_pwd, db)
+
+        status = self._build_patron_status(patron)
+        patron_name = self.field_mapping.PATRON_NAME_FORMAT.format(
+            first_name=patron.first_name,
+            last_name=patron.last_name,
+        )
+
+        # Get counts
+        hold_result = await db.execute(
+            select(Hold).where(
+                Hold.user_id == patron.id,
+                Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+            )
+        )
+        holds = hold_result.scalars().all()
+
+        overdue_result = await db.execute(
+            select(Checkout).where(
+                Checkout.user_id == patron.id,
+                Checkout.status == CheckoutStatus.overdue,
+            )
+        )
+        overdue_checkouts = overdue_result.scalars().all()
+
+        charged_result = await db.execute(
+            select(Checkout).where(
+                Checkout.user_id == patron.id,
+                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+            )
+        )
+        charged_checkouts = charged_result.scalars().all()
+
+        # Get fine info
+        fee_amount = ""
+        fine_items_count = 0
+        try:
+            fines_summary = await get_user_fines_summary(patron.id, db)
+            balance = fines_summary.get("total_balance", 0)
+            fine_items_count = fines_summary.get("unpaid_count", 0)
+            if balance > 0:
+                fee_amount = f"{balance:.2f}"
+        except Exception as e:
+            logger.warning("Failed to get fines for SIP2 patron info: %s", e)
+
+        # Build item lists based on summary field request
+        hold_items = None
+        overdue_items = None
+        charged_items = None
+
+        if len(summary) > 0 and summary[0] == "Y":
+            hold_items = [str(h.item_id) for h in holds if h.item_id]
+        if len(summary) > 1 and summary[1] == "Y":
+            overdue_items = [str(c.item_id or c.item_copy_id or "") for c in overdue_checkouts]
+        if len(summary) > 2 and summary[2] == "Y":
+            charged_items = [str(c.item_id or c.item_copy_id or "") for c in charged_checkouts]
+
+        return SIP2ResponseBuilder.patron_info_response(
+            patron_status=status,
+            institution_id=self._institution_id,
+            patron_id=patron_id,
+            patron_name=patron_name,
+            hold_items_count=len(holds),
+            overdue_items_count=len(overdue_checkouts),
+            charged_items_count=len(charged_checkouts),
+            fine_items_count=fine_items_count,
+            hold_items=hold_items,
+            overdue_items=overdue_items,
+            charged_items=charged_items,
+            fee_amount=fee_amount,
+            home_address=patron.address or "" if hasattr(patron, "address") else "",
+            email=patron.email or "",
+            home_phone=patron.phone or "" if hasattr(patron, "phone") else "",
+            valid_patron=True,
+            valid_patron_pwd=valid_pwd,
+        )
 
     async def _handle_checkout(
         self,
@@ -922,6 +1034,518 @@ class SIP2Service:
                 screen_message=error_message[:255],
             )
 
+    async def _handle_end_session(
+        self,
+        message: SIP2Message,
+        session: SIP2Session,
+        db: AsyncSession,
+        request_id: str,
+    ) -> SIP2Message:
+        """
+        Handle End Patron Session Request (35).
+
+        Ends the patron's session on the self-check terminal.
+        """
+        patron_id = message.variable_fields.get(SIP2FieldID.PATRON_ID.value, "")
+
+        self.logger.info(
+            "SIP2 end patron session",
+            extra={
+                "request_id": request_id,
+                "session_id": session.session_id,
+                "patron_id": patron_id,
+            },
+        )
+
+        return SIP2ResponseBuilder.end_session_response(
+            end_session=True,
+            institution_id=self._institution_id,
+            patron_id=patron_id,
+            screen_message="Session ended",
+        )
+
+    async def _handle_fee_paid(
+        self,
+        message: SIP2Message,
+        session: SIP2Session,
+        db: AsyncSession,
+        request_id: str,
+    ) -> SIP2Message:
+        """
+        Handle Fee Paid Request (37).
+
+        Records a fee payment made at the self-check terminal.
+        """
+        patron_id = message.variable_fields.get(SIP2FieldID.PATRON_ID.value, "")
+        fee_amount_str = message.variable_fields.get(SIP2FieldID.FEE_AMOUNT.value, "0")
+        fee_type = message.fixed_fields.get("fee_type", "01")
+        payment_type = message.fixed_fields.get("payment_type", "00")
+
+        patron = await self._get_patron(db, patron_id)
+        if not patron:
+            return SIP2ResponseBuilder.fee_paid_response(
+                payment_accepted=False,
+                institution_id=self._institution_id,
+                patron_id=patron_id,
+                screen_message="Patron not found",
+            )
+
+        try:
+            fee_amount = Decimal(fee_amount_str)
+        except Exception:
+            return SIP2ResponseBuilder.fee_paid_response(
+                payment_accepted=False,
+                institution_id=self._institution_id,
+                patron_id=patron_id,
+                screen_message="Invalid fee amount",
+            )
+
+        # Find unpaid fines for this patron
+        result = await db.execute(
+            select(Fine).where(
+                Fine.user_id == patron.id,
+                Fine.status.in_([FineStatus.unpaid, FineStatus.partial]),
+            ).order_by(Fine.created_at)
+        )
+        unpaid_fines = result.scalars().all()
+
+        if not unpaid_fines:
+            return SIP2ResponseBuilder.fee_paid_response(
+                payment_accepted=False,
+                institution_id=self._institution_id,
+                patron_id=patron_id,
+                screen_message="No outstanding fines",
+            )
+
+        # Apply payment across fines (oldest first)
+        remaining = fee_amount
+        for fine in unpaid_fines:
+            if remaining <= 0:
+                break
+            balance = fine.amount - (fine.amount_paid or Decimal("0"))
+            if balance <= 0:
+                continue
+            payment = min(remaining, balance)
+            fine.amount_paid = (fine.amount_paid or Decimal("0")) + payment
+            if fine.amount_paid >= fine.amount:
+                fine.status = FineStatus.paid
+            else:
+                fine.status = FineStatus.partial
+            remaining -= payment
+
+        try:
+            await db.commit()
+
+            self.logger.info(
+                "SIP2 fee payment processed",
+                extra={
+                    "request_id": request_id,
+                    "patron_id": patron_id,
+                    "amount": str(fee_amount),
+                    "remaining": str(remaining),
+                },
+            )
+
+            transaction_id = secrets.token_hex(8)
+            return SIP2ResponseBuilder.fee_paid_response(
+                payment_accepted=True,
+                institution_id=self._institution_id,
+                patron_id=patron_id,
+                transaction_id=transaction_id,
+            )
+
+        except Exception as e:
+            await db.rollback()
+            self.logger.error(
+                "SIP2 fee payment failed",
+                extra={
+                    "request_id": request_id,
+                    "patron_id": patron_id,
+                    "error": str(e),
+                },
+            )
+            return SIP2ResponseBuilder.fee_paid_response(
+                payment_accepted=False,
+                institution_id=self._institution_id,
+                patron_id=patron_id,
+                screen_message="Payment processing failed",
+            )
+
+    async def _handle_hold(
+        self,
+        message: SIP2Message,
+        session: SIP2Session,
+        db: AsyncSession,
+        request_id: str,
+    ) -> SIP2Message:
+        """
+        Handle Hold Request (15).
+
+        Place (+), cancel (-), or modify (*) a hold.
+        """
+        hold_mode = message.fixed_fields.get("hold_mode", "+")
+        patron_id = message.variable_fields.get(SIP2FieldID.PATRON_ID.value, "")
+        item_id = message.variable_fields.get(SIP2FieldID.ITEM_ID.value, "")
+        pickup_location = message.variable_fields.get(SIP2FieldID.PICKUP_LOCATION.value, "")
+
+        patron = await self._get_patron(db, patron_id)
+        if not patron:
+            return SIP2ResponseBuilder.hold_response(
+                ok=False,
+                institution_id=self._institution_id,
+                patron_id=patron_id,
+                item_id=item_id,
+                screen_message="Patron not found",
+            )
+
+        item = await self._get_item(db, item_id)
+        if not item:
+            return SIP2ResponseBuilder.hold_response(
+                ok=False,
+                institution_id=self._institution_id,
+                patron_id=patron_id,
+                item_id=item_id,
+                screen_message="Item not found",
+            )
+
+        if hold_mode == "+":
+            # Place hold
+            try:
+                place_hold_fn = _get_place_hold()
+                hold = await place_hold_fn(patron, item.id, db)
+                await db.commit()
+
+                # Get queue position
+                result = await db.execute(
+                    select(Hold).where(
+                        Hold.item_id == item.id,
+                        Hold.status == HoldStatus.pending,
+                    )
+                )
+                queue = result.scalars().all()
+                position = len(queue)
+
+                self.logger.info(
+                    "SIP2 hold placed",
+                    extra={
+                        "request_id": request_id,
+                        "patron_id": patron_id,
+                        "item_id": item_id,
+                        "position": position,
+                    },
+                )
+
+                return SIP2ResponseBuilder.hold_response(
+                    ok=True,
+                    institution_id=self._institution_id,
+                    patron_id=patron_id,
+                    item_id=item_id,
+                    title=item.title or "",
+                    queue_position=position,
+                    pickup_location=pickup_location,
+                )
+
+            except Exception as e:
+                await db.rollback()
+                error_msg = e.detail if hasattr(e, "detail") else str(e)
+                return SIP2ResponseBuilder.hold_response(
+                    ok=False,
+                    institution_id=self._institution_id,
+                    patron_id=patron_id,
+                    item_id=item_id,
+                    title=item.title or "",
+                    screen_message=error_msg[:255],
+                )
+
+        elif hold_mode == "-":
+            # Cancel hold
+            result = await db.execute(
+                select(Hold).where(
+                    Hold.user_id == patron.id,
+                    Hold.item_id == item.id,
+                    Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+                )
+            )
+            hold = result.scalar_one_or_none()
+
+            if not hold:
+                return SIP2ResponseBuilder.hold_response(
+                    ok=False,
+                    institution_id=self._institution_id,
+                    patron_id=patron_id,
+                    item_id=item_id,
+                    screen_message="No active hold found",
+                )
+
+            hold.status = HoldStatus.cancelled
+            await db.commit()
+
+            self.logger.info(
+                "SIP2 hold cancelled",
+                extra={
+                    "request_id": request_id,
+                    "patron_id": patron_id,
+                    "item_id": item_id,
+                },
+            )
+
+            return SIP2ResponseBuilder.hold_response(
+                ok=True,
+                institution_id=self._institution_id,
+                patron_id=patron_id,
+                item_id=item_id,
+                title=item.title or "",
+            )
+
+        else:
+            # Modify (*) - not commonly supported, return success with current info
+            return SIP2ResponseBuilder.hold_response(
+                ok=False,
+                institution_id=self._institution_id,
+                patron_id=patron_id,
+                item_id=item_id,
+                screen_message="Hold modification not supported",
+            )
+
+    async def _handle_block_patron(
+        self,
+        message: SIP2Message,
+        session: SIP2Session,
+        db: AsyncSession,
+        request_id: str,
+    ) -> SIP2Message:
+        """
+        Handle Block Patron Request (01).
+
+        Sent when a self-check machine confiscates a card or detects misuse.
+        Block the patron account and log the event.
+        No SIP2 response is defined for this message (one-way).
+        We return an ACS status as acknowledgment.
+        """
+        patron_id = message.variable_fields.get(SIP2FieldID.PATRON_ID.value, "")
+        blocked_msg = message.variable_fields.get(SIP2FieldID.BLOCKED_CARD_MSG.value, "")
+        card_retained = message.fixed_fields.get("card_retained", "N")
+
+        patron = await self._get_patron(db, patron_id)
+
+        if patron:
+            # Block the patron's account
+            patron.patron_status = PatronStatus.BLOCKED
+            await db.commit()
+
+            self.logger.warning(
+                "SIP2 patron blocked",
+                extra={
+                    "request_id": request_id,
+                    "patron_id": patron_id,
+                    "card_retained": card_retained,
+                    "message": blocked_msg,
+                },
+            )
+        else:
+            self.logger.warning(
+                "SIP2 block patron - patron not found",
+                extra={
+                    "request_id": request_id,
+                    "patron_id": patron_id,
+                },
+            )
+
+        # SIP2 spec says no response for Block Patron, but we need to return
+        # something for the protocol handler. Return patron status.
+        return SIP2ResponseBuilder.patron_status_response(
+            patron_valid=patron is not None,
+            patron_status="Y             " if patron else "              ",
+            institution_id=self._institution_id,
+            patron_id=patron_id,
+            patron_name="",
+            valid_patron=patron is not None,
+            valid_patron_pwd=False,
+            screen_message=f"Patron blocked: {blocked_msg}" if patron else "Patron not found",
+        )
+
+    async def _handle_patron_enable(
+        self,
+        message: SIP2Message,
+        session: SIP2Session,
+        db: AsyncSession,
+        request_id: str,
+    ) -> SIP2Message:
+        """
+        Handle Patron Enable Request (25).
+
+        Re-enables a patron account that was previously blocked.
+        """
+        patron_id = message.variable_fields.get(SIP2FieldID.PATRON_ID.value, "")
+
+        patron = await self._get_patron(db, patron_id)
+
+        if not patron:
+            return SIP2ResponseBuilder.patron_enable_response(
+                patron_status="Y             ",
+                institution_id=self._institution_id,
+                patron_id=patron_id,
+                patron_name="",
+                valid_patron=False,
+                screen_message="Patron not found",
+            )
+
+        patron_name = self.field_mapping.PATRON_NAME_FORMAT.format(
+            first_name=patron.first_name,
+            last_name=patron.last_name,
+        )
+
+        # Note: We don't auto-enable blocked patrons via SIP2 for security.
+        # Staff should use the web interface for that.
+        # We just report current status.
+        status = self._build_patron_status(patron)
+
+        self.logger.info(
+            "SIP2 patron enable request",
+            extra={
+                "request_id": request_id,
+                "patron_id": patron_id,
+                "current_status": patron.patron_status if hasattr(patron, "patron_status") else "unknown",
+            },
+        )
+
+        return SIP2ResponseBuilder.patron_enable_response(
+            patron_status=status,
+            institution_id=self._institution_id,
+            patron_id=patron_id,
+            patron_name=patron_name,
+            valid_patron=True,
+            screen_message="Contact staff to re-enable account" if not patron.is_active else "Account active",
+        )
+
+    async def _handle_item_status_update(
+        self,
+        message: SIP2Message,
+        session: SIP2Session,
+        db: AsyncSession,
+        request_id: str,
+    ) -> SIP2Message:
+        """
+        Handle Item Status Update Request (19).
+
+        Allows SC to update item properties (e.g., security marker).
+        """
+        item_id = message.variable_fields.get(SIP2FieldID.ITEM_ID.value, "")
+        item_properties = message.variable_fields.get(SIP2FieldID.ITEM_PROPERTIES.value, "")
+
+        item = await self._get_item(db, item_id)
+
+        if not item:
+            return SIP2ResponseBuilder.item_status_update_response(
+                item_properties_ok=False,
+                item_id=item_id,
+                screen_message="Item not found",
+            )
+
+        self.logger.info(
+            "SIP2 item status update",
+            extra={
+                "request_id": request_id,
+                "item_id": item_id,
+                "properties": item_properties,
+            },
+        )
+
+        # Acknowledge the update but don't modify item — security
+        # marker updates should come through proper staff workflows.
+        return SIP2ResponseBuilder.item_status_update_response(
+            item_properties_ok=True,
+            item_id=item_id,
+            title=item.title or "",
+        )
+
+    async def _handle_renew_all(
+        self,
+        message: SIP2Message,
+        session: SIP2Session,
+        db: AsyncSession,
+        request_id: str,
+    ) -> SIP2Message:
+        """
+        Handle Renew All Request (65).
+
+        Renews all items currently checked out to the patron.
+        """
+        patron_id = message.variable_fields.get(SIP2FieldID.PATRON_ID.value, "")
+
+        patron = await self._get_patron(db, patron_id)
+        if not patron:
+            return SIP2ResponseBuilder.renew_all_response(
+                ok=False,
+                institution_id=self._institution_id,
+                screen_message="Patron not found",
+            )
+
+        # Get all active checkouts
+        result = await db.execute(
+            select(Checkout).where(
+                Checkout.user_id == patron.id,
+                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+            )
+        )
+        checkouts = result.scalars().all()
+
+        if not checkouts:
+            return SIP2ResponseBuilder.renew_all_response(
+                ok=True,
+                renewed_count=0,
+                unrenewed_count=0,
+                institution_id=self._institution_id,
+                screen_message="No items to renew",
+            )
+
+        renewed = []
+        unrenewed = []
+
+        for checkout in checkouts:
+            try:
+                await renew_checkout(checkout, patron, db)
+                renewed.append(str(checkout.item_id or checkout.item_copy_id or checkout.id))
+            except Exception as e:
+                unrenewed.append(str(checkout.item_id or checkout.item_copy_id or checkout.id))
+                self.logger.debug(
+                    "SIP2 renew all - item failed",
+                    extra={
+                        "request_id": request_id,
+                        "checkout_id": checkout.id,
+                        "error": str(e),
+                    },
+                )
+
+        try:
+            await db.commit()
+        except Exception:
+            await db.rollback()
+            return SIP2ResponseBuilder.renew_all_response(
+                ok=False,
+                institution_id=self._institution_id,
+                screen_message="Renewal processing failed",
+            )
+
+        self.logger.info(
+            "SIP2 renew all completed",
+            extra={
+                "request_id": request_id,
+                "patron_id": patron_id,
+                "renewed": len(renewed),
+                "unrenewed": len(unrenewed),
+            },
+        )
+
+        return SIP2ResponseBuilder.renew_all_response(
+            ok=len(renewed) > 0,
+            renewed_count=len(renewed),
+            unrenewed_count=len(unrenewed),
+            institution_id=self._institution_id,
+            renewed_items=renewed,
+            unrenewed_items=unrenewed,
+        )
+
     # Helper methods
 
     async def _get_patron(self, db: AsyncSession, patron_id: str) -> User | None:
@@ -955,16 +1579,27 @@ class SIP2Service:
 
     async def _get_item(self, db: AsyncSession, item_id: str) -> CatalogItem | None:
         """
-        Look up an item by ID or barcode.
+        Look up an item by barcode, ID, or ISBN.
+
+        Self-check kiosks typically send item barcodes, so we check
+        barcode first, then fall back to numeric ID and ISBN.
 
         Args:
             db: Database session
-            item_id: Item identifier (ID or barcode)
+            item_id: Item identifier (barcode, ID, or ISBN)
 
         Returns:
             CatalogItem object or None
         """
-        # Try by ID if numeric
+        # Try by barcode first (most common from kiosks)
+        result = await db.execute(
+            select(CatalogItem).where(CatalogItem.barcode == item_id)
+        )
+        item = result.scalar_one_or_none()
+        if item:
+            return item
+
+        # Try by numeric ID
         if item_id.isdigit():
             result = await db.execute(
                 select(CatalogItem).where(CatalogItem.id == int(item_id))
@@ -973,7 +1608,7 @@ class SIP2Service:
             if item:
                 return item
 
-        # Try by ISBN/barcode
+        # Try by ISBN as last resort
         result = await db.execute(
             select(CatalogItem).where(CatalogItem.isbn == item_id)
         )
@@ -1004,6 +1639,22 @@ class SIP2Service:
 
         Each position indicates a specific problem:
         Y = problem exists, space = no problem
+
+        Positions:
+         0: charge privileges denied
+         1: renewal privileges denied
+         2: recall privileges denied
+         3: hold privileges denied
+         4: card reported lost
+         5: too many items charged
+         6: too many items overdue
+         7: too many renewals
+         8: too many claims of items returned
+         9: too many items lost
+        10: excessive outstanding fines
+        11: excessive outstanding fees
+        12: recall overdue
+        13: too many items billed
         """
         status = list("              ")  # 14 spaces (no problems)
 
@@ -1011,15 +1662,15 @@ class SIP2Service:
         if not patron.is_active:
             status[0] = "Y"
 
-        # Position 4: card reported lost
-        # (Would need a field to track this)
+        # Position 1: renewal privileges denied
+        if hasattr(patron, "patron_status") and patron.patron_status == PatronStatus.BLOCKED:
+            status[0] = "Y"
+            status[1] = "Y"
+            status[3] = "Y"  # Also deny holds
 
-        # Other positions could be set based on:
-        # - Too many items checked out (position 5)
-        # - Too many items overdue (position 6)
-        # - Too many renewals (position 7)
-        # - Excessive fines (position 10)
-        # etc.
+        # Position 4: card reported lost
+        if hasattr(patron, "is_card_expired") and patron.is_card_expired():
+            status[4] = "Y"
 
         return "".join(status)
 
