@@ -816,6 +816,7 @@
     "month": "Month",
     "week": "Week",
     "agenda": "Agenda",
+    "agendaLabel": "Agenda",
     "monthView": "Month View",
     "weekView": "Week View",
     "calendarViewOptions": "Calendar view options",
