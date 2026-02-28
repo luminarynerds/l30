@@ -1,0 +1,133 @@
+import { Zap, Calendar } from 'lucide-react'
+import { useTranslation } from '@/i18n/I18nContext'
+import { isToday, isThisWeek } from '@/pages/events/utils/eventsPageUtils'
+import { formatTime } from '@/pages/events/utils/formatters'
+import type { Event } from '@/api/api'
+
+export default function HappeningNowSection({
+  events,
+  onEventClick,
+  onRegister,
+}: {
+  events: Event[]
+  onEventClick: (event: Event) => void
+  onRegister: (event: Event) => void
+}): React.ReactElement | null {
+  const { t } = useTranslation()
+  const todayEvents = events.filter((e) => isToday(e.start_time))
+  const thisWeekEvents = events.filter((e) => isThisWeek(e.start_time) && !isToday(e.start_time))
+
+  if (todayEvents.length === 0 && thisWeekEvents.length === 0) return null
+
+  return (
+    <section className="mb-8 space-y-4" aria-label={t('events.upcomingEvents')}>
+      {/* Today's Events */}
+      {todayEvents.length > 0 && (
+        <div className="bg-gradient-to-r from-red-50 via-orange-50 to-amber-50 dark:from-red-900/20 dark:via-orange-900/20 dark:to-amber-900/20 rounded-xl p-4 border border-red-200 dark:border-red-800/50">
+          <div className="flex items-center gap-2 mb-3">
+            <Zap className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
+            <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              {t('events.happeningToday')}
+            </h2>
+            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-red-500 text-white">
+              {t('events.eventCount', { count: todayEvents.length })}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            {todayEvents.map((event) => (
+              <div
+                key={event.id}
+                className="flex-1 min-w-[250px] max-w-md bg-lsc-white dark:bg-earth-800 rounded-xl p-3 shadow-sm hover:shadow-md transition-all cursor-pointer"
+                onClick={() => onEventClick(event)}
+                tabIndex={0}
+                onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(event); } }}
+                role="article"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="w-12 h-12 flex-shrink-0 bg-red-100 dark:bg-red-900/40 rounded-lg flex items-center justify-center">
+                    <span className="text-lg font-bold text-red-600 dark:text-red-400">
+                      {formatTime(event.start_time).split(':')[0]}
+                    </span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-1">
+                      {event.title}
+                    </h3>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                      {formatTime(event.start_time)} {event.location && `at ${event.location}`}
+                    </p>
+                    {event.registration_required && event.spots_remaining !== null && (
+                      <span className={`text-xs ${event.spots_remaining === 0 ? 'text-red-500' : 'text-green-600 dark:text-green-400'}`}>
+                        {event.spots_remaining === 0 ? t('events.waitlistAvailable') : t('events.spotsLeft', { count: event.spots_remaining })}
+                      </span>
+                    )}
+                  </div>
+                  {event.registration_required && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onRegister(event)
+                      }}
+                      className="flex-shrink-0 px-2 py-1 rounded-lg text-xs font-medium bg-lsc-orange text-white hover:bg-lsc-orange/90"
+                    >
+                      {t('events.register')}
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* This Week Events */}
+      {thisWeekEvents.length > 0 && (
+        <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 dark:from-blue-900/20 dark:via-indigo-900/20 dark:to-purple-900/20 rounded-xl p-4 border border-blue-200 dark:border-blue-800/50">
+          <div className="flex items-center gap-2 mb-3">
+            <Calendar className="w-5 h-5 text-blue-500 dark:text-blue-400" aria-hidden="true" />
+            <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              {t('events.thisWeek')}
+            </h2>
+            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-500 text-white">
+              {t('events.eventCount', { count: thisWeekEvents.length })}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {thisWeekEvents.slice(0, 6).map((event) => (
+              <div
+                key={event.id}
+                className="flex items-center gap-2 bg-lsc-white dark:bg-earth-800 rounded-lg px-3 py-2 shadow-sm hover:shadow-md transition-all cursor-pointer"
+                onClick={() => onEventClick(event)}
+                tabIndex={0}
+                onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(event); } }}
+                role="article"
+              >
+                <div className="text-center">
+                  <div className="text-xs text-blue-600 dark:text-blue-400 font-medium">
+                    {new Date(event.start_time).toLocaleDateString('en-US', { weekday: 'short' })}
+                  </div>
+                  <div className="text-sm font-bold text-lsc-dark dark:text-lsc-cream">
+                    {new Date(event.start_time).getDate()}
+                  </div>
+                </div>
+                <div className="border-l border-lsc-border dark:border-earth-500 pl-2">
+                  <h3 className="font-medium text-xs text-lsc-dark dark:text-lsc-cream line-clamp-1 max-w-[150px]">
+                    {event.title}
+                  </h3>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                    {formatTime(event.start_time)}
+                  </p>
+                </div>
+              </div>
+            ))}
+            {thisWeekEvents.length > 6 && (
+              <div className="flex items-center px-3 py-2 text-sm text-blue-600 dark:text-blue-400 font-medium">
+                {t('events.more', { count: thisWeekEvents.length - 6 })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
