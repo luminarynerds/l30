@@ -3,7 +3,7 @@ Learning - Course & Enrollment API Endpoints
 
 Provides endpoints for:
 - Course listing and details
-- Course CRUD (admin)
+- Course CRUD (staff/admin)
 - User enrollment
 """
 from typing import List, Optional
@@ -243,7 +243,7 @@ async def get_course(
     if not course:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
-    if not course.is_published and not (current_user and is_admin(current_user)):
+    if not course.is_published and not (current_user and is_staff_or_admin(current_user)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     if current_user and not can_access_course(current_user, course):
@@ -279,8 +279,8 @@ async def get_course_prerequisites(
     """
     course = await get_or_404(db, Course, course_id, "Course not found")
 
-    # Check if course is published or user is admin
-    if not course.is_published and not (current_user and is_admin(current_user)):
+    # Check if course is published or user is staff/admin
+    if not course.is_published and not (current_user and is_staff_or_admin(current_user)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     # Check access permissions
@@ -323,9 +323,9 @@ async def create_course(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Create a new course (admin only)."""
-    if not is_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can create courses")
+    """Create a new course (staff/admin only)."""
+    if not is_staff_or_admin(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can create courses")
 
     # Validate prerequisite course IDs exist if provided
     prereq_ids = course_in.prerequisite_course_ids or []
@@ -356,9 +356,9 @@ async def update_course(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Update a course (admin only)."""
-    if not is_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can update courses")
+    """Update a course (staff/admin only)."""
+    if not is_staff_or_admin(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can update courses")
 
     course = await get_or_404(db, Course, course_id, "Course not found")
 
@@ -404,9 +404,9 @@ async def delete_course(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Delete a course (admin only)."""
-    if not is_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete courses")
+    """Delete a course (staff/admin only)."""
+    if not is_staff_or_admin(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can delete courses")
 
     course = await get_or_404(db, Course, course_id, "Course not found")
 
@@ -420,9 +420,9 @@ async def list_all_courses_admin(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """List all courses including unpublished (admin only)."""
-    if not is_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can access this endpoint")
+    """List all courses including unpublished (staff/admin only)."""
+    if not is_staff_or_admin(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can access this endpoint")
 
     # Subquery for module counts per course
     module_counts = (
@@ -479,9 +479,9 @@ async def create_module(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Create a new module in a course (admin only)."""
-    if not is_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can create modules")
+    """Create a new module in a course (staff/admin only)."""
+    if not is_staff_or_admin(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can create modules")
 
     course_result = await db.execute(select(Course).where(Course.id == course_id))
     if not course_result.scalar_one_or_none():
@@ -503,9 +503,9 @@ async def update_module(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Update a module (admin only)."""
-    if not is_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can update modules")
+    """Update a module (staff/admin only)."""
+    if not is_staff_or_admin(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can update modules")
 
     result = await db.execute(
         select(Module).options(selectinload(Module.lessons)).where(Module.id == module_id)
@@ -531,9 +531,9 @@ async def delete_module(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Delete a module and all its lessons (admin only)."""
-    if not is_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete modules")
+    """Delete a module and all its lessons (staff/admin only)."""
+    if not is_staff_or_admin(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can delete modules")
 
     module = await get_or_404(db, Module, module_id, "Module not found")
 
@@ -553,9 +553,9 @@ async def create_lesson(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Create a new lesson in a module (admin only)."""
-    if not is_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can create lessons")
+    """Create a new lesson in a module (staff/admin only)."""
+    if not is_staff_or_admin(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can create lessons")
 
     module_result = await db.execute(select(Module).where(Module.id == module_id))
     if not module_result.scalar_one_or_none():
@@ -577,9 +577,9 @@ async def update_lesson(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Update a lesson (admin only)."""
-    if not is_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can update lessons")
+    """Update a lesson (staff/admin only)."""
+    if not is_staff_or_admin(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can update lessons")
 
     result = await db.execute(
         select(Lesson).options(selectinload(Lesson.variants)).where(Lesson.id == lesson_id)
@@ -604,9 +604,9 @@ async def delete_lesson(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Delete a lesson (admin only)."""
-    if not is_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete lessons")
+    """Delete a lesson (staff/admin only)."""
+    if not is_staff_or_admin(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can delete lessons")
 
     lesson = await get_or_404(db, Lesson, lesson_id, "Lesson not found")
 
@@ -862,9 +862,9 @@ async def create_external_resource(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Create a new external resource (admin only)."""
-    if current_user.role != UserRole.ADMIN:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can create resources")
+    """Create a new external resource (staff/admin only)."""
+    if not is_staff_or_admin(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can create resources")
 
     # Check if URL already exists
     existing = await db.execute(
@@ -887,9 +887,9 @@ async def update_external_resource(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Update an external resource (admin only)."""
-    if current_user.role != UserRole.ADMIN:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can update resources")
+    """Update an external resource (staff/admin only)."""
+    if not is_staff_or_admin(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can update resources")
 
     resource = await get_or_404(db, ExternalResource, resource_id, "Resource not found")
 
@@ -909,9 +909,9 @@ async def delete_external_resource(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Delete an external resource (admin only)."""
-    if current_user.role != UserRole.ADMIN:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete resources")
+    """Delete an external resource (staff/admin only)."""
+    if not is_staff_or_admin(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can delete resources")
 
     resource = await get_or_404(db, ExternalResource, resource_id, "Resource not found")
 
@@ -1099,7 +1099,7 @@ async def get_courses__course_id__modules(
     if not course:
         raise HTTPException(status_code=404, detail="Course not found")
 
-    if not course.is_published and not is_admin(current_user):
+    if not course.is_published and not is_staff_or_admin(current_user):
         raise HTTPException(status_code=404, detail="Course not found")
 
     modules_result = await db.execute(
