@@ -1,0 +1,75 @@
+import React, { useEffect, useState } from 'react'
+import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card'
+import api from '../../api/client'
+
+interface PendingBooking {
+  id: number
+  room_id: number
+  patron_id: number
+  start_time: string
+  end_time: string
+  purpose: string | null
+  attendee_count: number
+  contact_name: string | null
+  contact_email: string | null
+  created_at: string
+}
+
+export function RoomApprovalQueue() {
+  const [bookings, setBookings] = useState<PendingBooking[]>([])
+  const [loading, setLoading] = useState(true)
+
+  const fetchPending = async () => {
+    setLoading(true)
+    try {
+      const data = await api.get('/api/v1/rooms/bookings?status_filter=pending')
+      setBookings(data.items || [])
+    } catch { /* ignore */ } finally { setLoading(false) }
+  }
+
+  useEffect(() => { fetchPending() }, [])
+
+  const handleApprove = async (id: number) => {
+    await api.post(`/api/v1/staff/rooms/bookings/${id}/approve`, {})
+    await fetchPending()
+  }
+
+  const handleDeny = async (id: number) => {
+    const reason = prompt('Denial reason:')
+    if (!reason) return
+    await api.post(`/api/v1/staff/rooms/bookings/${id}/deny`, { reason })
+    await fetchPending()
+  }
+
+  if (loading) return <div className="animate-pulse h-32 bg-gray-100 rounded-lg" />
+
+  return (
+    <Card className="w-full">
+      <CardHeader><CardTitle>Pending Room Approvals ({bookings.length})</CardTitle></CardHeader>
+      <CardContent>
+        {bookings.length === 0 ? (
+          <p className="text-gray-500 text-center py-4">No pending approvals</p>
+        ) : (
+          <div className="space-y-3">
+            {bookings.map((b) => (
+              <div key={b.id} className="p-3 border rounded-lg">
+                <div className="flex justify-between">
+                  <div>
+                    <div className="font-medium">Room #{b.room_id} | {b.attendee_count} attendees</div>
+                    <div className="text-sm text-gray-500">{new Date(b.start_time).toLocaleString()} - {new Date(b.end_time).toLocaleTimeString()}</div>
+                    {b.purpose && <div className="text-sm">{b.purpose}</div>}
+                    {b.contact_name && <div className="text-xs text-gray-400">{b.contact_name} ({b.contact_email})</div>}
+                  </div>
+                  <div className="flex gap-2">
+                    <button onClick={() => handleApprove(b.id)} className="px-3 py-1 bg-green-600 text-white text-sm rounded">Approve</button>
+                    <button onClick={() => handleDeny(b.id)} className="px-3 py-1 border text-red-600 text-sm rounded">Deny</button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}

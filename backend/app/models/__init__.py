@@ -34,6 +34,10 @@ from .equipment import (
     MaintenanceStatus, EquipmentReservation, ReservationStatus, EquipmentConditionLog,
     EquipmentAlert
 )
+from .patron_account import (
+    PatronAccount, PatronTransaction,
+    TransactionType, TransactionStatus, AccountPaymentMethod
+)
 from .permission import Permission, RolePermission, RoleSettings
 from .emergency_operations import OfflineMode, OfflineModeStatus, PaperBackupForm
 from .weeding import WeedingCandidate, WeedingRule
@@ -324,10 +328,10 @@ from .learning import (
     Course, Module, Lesson, LessonResource, LessonVariant, QuizQuestion,
     Enrollment, LessonProgress, UserPreferences, Certificate, QuizAttempt,
     Skill, UserSkill, RoleRequiredSkill, SkillAssessmentQuestion,
-    ExternalResource, ExternalResourceEnrollment,
+    ExternalResource, ExternalResourceEnrollment, CourseFeedback,
     # Enums
     AccessLevel, LessonType, ProgressStatus, FocusMode, Difficulty, ResourceType,
-    SkillCategory
+    SkillCategory, FeedbackType, FeedbackStatus
 )
 from .learning_path import (
     LearningPath, PathCourse, PathEnrollment,
@@ -965,6 +969,9 @@ __all__ = [
     'EquipmentMaintenance', 'MaintenanceType', 'MaintenanceStatus',
     'EquipmentReservation', 'ReservationStatus', 'EquipmentConditionLog',
     'EquipmentAlert',
+    # Patron Account & Billing
+    'PatronAccount', 'PatronTransaction',
+    'TransactionType', 'TransactionStatus', 'AccountPaymentMethod',
     # Permissions
     'Permission', 'RolePermission', 'RoleSettings',
     # Emergency Operations

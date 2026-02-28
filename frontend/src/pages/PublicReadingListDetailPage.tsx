@@ -210,13 +210,14 @@ export default function PublicReadingListDetailPage() {
               ) : (
                 <div className="space-y-3">
                   {list.items.map((item) => (
-                    <div
+                    <Link
                       key={item.id}
+                      to={`/catalog/${item.catalog_item_id}`}
                       className={clsx(
-                        'rounded-lg border-2 p-4 flex gap-4 transition-all hover:shadow-md',
+                        'rounded-lg border-2 p-4 flex gap-4 transition-all hover:shadow-md group',
                         isDark
-                          ? 'bg-earth-800 border-earth-600 hover:border-earth-500'
-                          : 'bg-white border-earth-200 hover:border-earth-300'
+                          ? 'bg-earth-800 border-earth-600 hover:border-lsc-orange/50'
+                          : 'bg-white border-earth-200 hover:border-lsc-orange/50'
                       )}
                     >
                       {/* Cover Image */}
@@ -238,7 +239,7 @@ export default function PublicReadingListDetailPage() {
                       {/* Item Info */}
                       <div className="flex-1 min-w-0">
                         <h3 className={clsx(
-                          'font-bold truncate',
+                          'font-bold truncate group-hover:text-lsc-orange transition-colors',
                           isDark ? 'text-lsc-cream' : 'text-lsc-brown'
                         )}>
                           {item.title}
@@ -268,7 +269,7 @@ export default function PublicReadingListDetailPage() {
                           </p>
                         )}
                       </div>
-                    </div>
+                    </Link>
                   ))}
                 </div>
               )}

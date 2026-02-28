@@ -31,7 +31,7 @@ import { useCatalogViewMode } from '@/pages/catalog/hooks/useCatalogViewMode'
 // ---------------------------------------------------------------------------
 
 const SORT_OPTIONS: { value: string; label: string; sortBy: CatalogSortBy; sortDirection: CatalogSortDirection }[] = [
-  { value: 'relevance', label: 'Best Match', sortBy: 'relevance', sortDirection: 'desc' },
+  { value: 'relevance', label: 'Relevance', sortBy: 'relevance', sortDirection: 'desc' },
   { value: 'title-asc', label: 'Title (A-Z)', sortBy: 'title', sortDirection: 'asc' },
   { value: 'title-desc', label: 'Title (Z-A)', sortBy: 'title', sortDirection: 'desc' },
   { value: 'author-asc', label: 'Author (A-Z)', sortBy: 'author', sortDirection: 'asc' },
@@ -648,10 +648,10 @@ export default function CatalogPage(): React.ReactElement {
       <h1 className="sr-only">{t('catalog.title', 'Browse the Catalog')}</h1>
 
       {/* Sticky search bar */}
-      <div className="sticky top-0 z-[100] bg-lsc-cream dark:bg-lsc-dark px-6 py-4 border-b border-lsc-border dark:border-earth-700 shadow-sm">
+      <div className="sticky top-0 z-40 bg-lsc-cream dark:bg-lsc-dark px-6 py-4 border-b border-lsc-border dark:border-earth-700 shadow-sm">
         <form onSubmit={handleSearch} className="max-w-[720px] mx-auto flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" aria-hidden="true" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/80 dark:text-lsc-cream/90" aria-hidden="true" />
             <input
               ref={searchInputRef}
               type="text"
@@ -660,7 +660,7 @@ export default function CatalogPage(): React.ReactElement {
               maxLength={1000}
               placeholder="Search by title, author, or topic..."
               aria-label="Search for books, audiobooks, and more"
-              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-600 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
             {searchQuery && (
               <button
@@ -684,13 +684,13 @@ export default function CatalogPage(): React.ReactElement {
             {isLoading ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-label={t('common.loading')} /> : t('common.search')}
           </button>
         </form>
-        <div className="max-w-[720px] mx-auto text-center pt-[6px] text-[11px] text-lsc-dark/50 dark:text-lsc-cream/70">
+        <div className="max-w-[720px] mx-auto text-center pt-[6px] text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
           Tip: press{' '}
-          <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded text-[11px]">/</kbd>{' '}
+          <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">/</kbd>{' '}
           to search,{' '}
-          <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded text-[11px]">f</kbd>{' '}
+          <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">f</kbd>{' '}
           for filters,{' '}
-          <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded text-[11px]">q</kbd>{' '}
+          <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">q</kbd>{' '}
           for quiet mode
         </div>
       </div>
@@ -739,7 +739,7 @@ export default function CatalogPage(): React.ReactElement {
 
           {/* Results bar: count + sort + view toggle */}
           <div className="flex justify-between items-center mb-4 gap-3 flex-wrap">
-            <span className="text-sm font-bold text-lsc-dark/60 dark:text-lsc-cream/70">
+            <span className="text-sm font-bold text-lsc-dark/80 dark:text-lsc-cream/80">
               {data ? formatResultsCount(data.total) : ''}
             </span>
             <div className="flex items-center gap-[10px]">
@@ -813,7 +813,7 @@ export default function CatalogPage(): React.ReactElement {
 
               {/* Pagination + back to top */}
               <div className="mt-8 text-center space-y-5">
-                <p className="text-[13px] text-lsc-dark/50 dark:text-lsc-cream/70">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
                   Showing {items.length} of {data.total}
                 </p>
 

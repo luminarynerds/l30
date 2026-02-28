@@ -11,7 +11,7 @@ export default function CatalogViewToggle({ viewMode, onViewChange, disabled }: 
   return (
     <div
       className={clsx(
-        'flex bg-lsc-cream/80 dark:bg-earth-800 rounded-lg p-[2px]',
+        'flex bg-lsc-cream/80 dark:bg-earth-800 rounded-lg p-[2px] border border-lsc-border dark:border-earth-600',
         disabled && 'opacity-40 pointer-events-none'
       )}
       role="tablist"
@@ -19,32 +19,32 @@ export default function CatalogViewToggle({ viewMode, onViewChange, disabled }: 
     >
       <button
         className={clsx(
-          'flex items-center justify-center gap-1 px-3 py-[5px] min-h-[32px] rounded-md text-[12px] font-bold transition-all',
+          'flex items-center justify-center gap-1 px-3 py-[5px] min-h-[36px] rounded-md text-[12px] font-bold transition-all',
           viewMode === 'list'
             ? 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
-            : 'text-lsc-dark/50 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+            : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
         )}
         role="tab"
         aria-selected={viewMode === 'list'}
         aria-label="List view"
         onClick={() => onViewChange('list')}
       >
-        <List className="w-[14px] h-[14px]" aria-hidden="true" />
+        <List className="w-4 h-4" aria-hidden="true" />
         List
       </button>
       <button
         className={clsx(
-          'flex items-center justify-center gap-1 px-3 py-[5px] min-h-[32px] rounded-md text-[12px] font-bold transition-all',
+          'flex items-center justify-center gap-1 px-3 py-[5px] min-h-[36px] rounded-md text-[12px] font-bold transition-all',
           viewMode === 'grid'
             ? 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
-            : 'text-lsc-dark/50 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+            : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
         )}
         role="tab"
         aria-selected={viewMode === 'grid'}
         aria-label="Grid view"
         onClick={() => onViewChange('grid')}
       >
-        <LayoutGrid className="w-[14px] h-[14px]" aria-hidden="true" />
+        <LayoutGrid className="w-4 h-4" aria-hidden="true" />
         Grid
       </button>
     </div>

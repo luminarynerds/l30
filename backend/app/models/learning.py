@@ -1,8 +1,8 @@
 from enum import Enum
 
 from app.models.mixins import TimestampMixin
-from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
-                        Text, UniqueConstraint)
+from sqlalchemy import (Boolean, Column, DateTime, Float, ForeignKey, Integer,
+                        Index, String, Text, UniqueConstraint)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -481,3 +481,61 @@ class ExternalResourceEnrollment(Base):
 
     # Relationships
     resource = relationship("ExternalResource", back_populates="enrollments")
+
+
+class FeedbackType(str, Enum):
+    HELPFUL = "helpful"
+    NOT_HELPFUL = "not_helpful"
+    CONTENT_ERROR = "content_error"
+    BROKEN_LINK = "broken_link"
+    ACCESSIBILITY = "accessibility"
+    OTHER = "other"
+
+
+class FeedbackStatus(str, Enum):
+    PENDING = "pending"
+    REVIEWED = "reviewed"
+    RESOLVED = "resolved"
+    DISMISSED = "dismissed"
+
+
+class CourseFeedback(Base, TimestampMixin):
+    """Feedback submitted by patrons on courses and lessons"""
+    __tablename__ = "course_feedback"
+    __table_args__ = (
+        Index("idx_course_feedback_course", "course_id"),
+        Index("idx_course_feedback_lesson", "lesson_id"),
+        Index("idx_course_feedback_user", "user_id"),
+        Index("idx_course_feedback_status", "status"),
+        Index("idx_course_feedback_type", "feedback_type"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    course_id = Column(
+        Integer, ForeignKey("courses.id", ondelete="CASCADE"), nullable=False
+    )
+    lesson_id = Column(
+        Integer, ForeignKey("lessons.id", ondelete="SET NULL"), nullable=True
+    )
+
+    # Feedback details
+    feedback_type = Column(String(30), nullable=False)
+    rating = Column(Float)  # optional numeric rating
+    comment = Column(Text)
+
+    # Admin moderation
+    status = Column(String(20), default="pending", nullable=False)
+    admin_notes = Column(Text)
+    reviewed_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    reviewed_at = Column(DateTime(timezone=True))
+
+    # Relationships
+    user = relationship("User", foreign_keys=[user_id])
+    reviewer = relationship("User", foreign_keys=[reviewed_by_id])
+    course = relationship("Course")
+    lesson = relationship("Lesson")
