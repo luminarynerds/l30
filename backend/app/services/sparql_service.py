@@ -381,20 +381,17 @@ class SparqlService:
 
         # Determine the primary model from type patterns
         primary_model = None
-        primary_var = None
 
         for pattern in parsed.patterns:
             if pattern.predicate in ("rdf:type", "a"):
                 model = self.TYPE_TO_MODEL.get(pattern.object)
                 if model:
                     primary_model = model
-                    primary_var = pattern.subject.lstrip("?")
                     break
 
         if not primary_model:
             # Default to Work
             primary_model = BibframeWork
-            primary_var = "work"
 
         # Build base query
         query = select(primary_model)

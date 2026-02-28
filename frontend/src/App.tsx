@@ -15,7 +15,7 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 1000 * 60 * 5, // 5 minutes default
       gcTime: 1000 * 60 * 30, // 30 minutes - extended cache for offline-first support
-      retry: (failureCount, error) => {
+      retry: (failureCount: number, error: Error) => {
         // Don't retry auth errors or 404s
         if (error && typeof error === 'object' && 'status' in error) {
           const status = (error as { status: number }).status

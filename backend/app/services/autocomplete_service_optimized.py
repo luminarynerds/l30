@@ -94,7 +94,6 @@ class OptimizedAutocompleteService:
         """
         suggestions = []
         prefix_pattern = f"{query}%"
-        ilike_pattern = f"%{query}%"
 
         # =====================================================================
         # CATALOG QUERIES - Consolidated into single execution

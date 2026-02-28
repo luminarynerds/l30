@@ -1,6 +1,49 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../../../utils/tokenStore'
 
+import type {
+  BoardMember,
+  BoardMemberCreate,
+  BoardMemberUpdate,
+  BoardMeeting,
+  BoardMeetingCreate,
+  BoardMeetingUpdate,
+  AgendaItem,
+  AgendaItemCreate,
+  BoardMinutes,
+  BoardMinutesCreate,
+  BoardVote,
+  BoardVoteCreate,
+  VoteChoice,
+  VoteCastCreate,
+  VoteCastResponse,
+  VoteCloseResult,
+  BoardDocument,
+  BoardDocumentCreate,
+  DocumentVersion,
+  DocumentVersionCreate,
+  MeetingBrief,
+  AttendanceStatus,
+  RsvpStatus,
+  Attendance,
+  AttendanceCreate,
+  AttendanceCheckIn,
+  ActionItemStatus,
+  ActionItemPriority,
+  ActionItem,
+  ActionItemCreate,
+  ActionItemUpdate,
+  ActionItemStatusUpdate,
+  NoticePostingLocation,
+  NoticeGenerateRequest,
+  NoticeResponse,
+  NoticePostRequest,
+  NoticePostResult,
+  NoticePublishResult,
+  MeetingSearchParams,
+  MeetingSearchResponse,
+} from './board-types'
+
 // Re-export all types for backward compatibility
 export type {
   BoardMember,
@@ -43,7 +86,7 @@ export type {
   NoticePublishResult,
   MeetingSearchParams,
   MeetingSearchResponse,
-} from './board-types'
+}
 
 // ==================== Board Member Functions ====================
 

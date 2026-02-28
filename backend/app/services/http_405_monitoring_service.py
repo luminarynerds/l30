@@ -292,7 +292,7 @@ def _generate_remediation_suggestions(method: str, path: str) -> List[str]:
         )
 
     suggestions.append(
-        f"Review route analysis tool output for route conflicts or missing handlers."
+        "Review route analysis tool output for route conflicts or missing handlers."
     )
     suggestions.append(
         f"Check if path parameters are correctly defined: {path}"

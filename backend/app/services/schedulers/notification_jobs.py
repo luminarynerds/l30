@@ -92,7 +92,7 @@ async def _send_hold_expired_notification(
         email_sent = await send_email(user.email, subject, html_content)
     except Exception as e:
         logger.error(
-            f"Failed to send hold expired notification email",
+            "Failed to send hold expired notification email",
             extra={
                 "user_id": user.id,
                 "item_id": item.id,
@@ -352,7 +352,7 @@ async def send_hold_expiration_reminders() -> None:
                         )
                     else:
                         logger.warning(
-                            f"Failed to send hold expiration reminder",
+                            "Failed to send hold expiration reminder",
                             extra={
                                 "hold_id": hold.id,
                                 "user_id": hold.user_id,
@@ -766,7 +766,7 @@ async def _send_hold_expiration_reminder_notification(
         return await send_email(user.email, subject, html_content)
     except Exception as e:
         logger.error(
-            f"Failed to send hold expiration reminder email",
+            "Failed to send hold expiration reminder email",
             extra={
                 "user_id": user.id,
                 "item_id": item.id,

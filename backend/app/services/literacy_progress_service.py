@@ -238,7 +238,7 @@ class ProgressTrackingService:
             recommendations.append({
                 "type": "resource_list",
                 "title": f"Resources for {current_level.value.replace('_', ' ').title()} Level",
-                "description": f"Curated materials for your current level",
+                "description": "Curated materials for your current level",
                 "action": "browse_resources"
             })
 
@@ -255,7 +255,7 @@ class ProgressTrackingService:
         for goal in list(goals)[:2]:
             recommendations.append({
                 "type": "goal_support",
-                "title": f"Materials to Support Your Goal",
+                "title": "Materials to Support Your Goal",
                 "description": goal.goal_statement,
                 "goal_id": goal.id,
                 "action": "view_goal"

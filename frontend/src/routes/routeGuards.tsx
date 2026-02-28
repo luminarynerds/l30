@@ -4,7 +4,7 @@ import RequireFeature from '../components/RequireFeature'
 import RequireStreamingFeature from '../components/RequireStreamingFeature'
 
 export function withAuth(element: ReactElement, requiredRoles?: string[]): ReactElement {
-  return <RequireAuth requiredRoles={requiredRoles}>{element}</RequireAuth>
+  return <RequireAuth {...(requiredRoles !== undefined ? { requiredRoles } : {})}>{element}</RequireAuth>
 }
 
 export function withFeature(feature: string, element: ReactNode): ReactElement {

@@ -49,7 +49,6 @@ async def process_child_to_adult_transitions() -> None:
     try:
         async with AsyncSessionLocal() as db:
             today = date.today()
-            now = datetime.now(timezone.utc)
 
             # Get system settings for transition age threshold
             # Default to 18 if no settings configured
@@ -103,7 +102,7 @@ async def process_child_to_adult_transitions() -> None:
             patron_settings_result = await db.execute(
                 select(RoleSettings).where(RoleSettings.role == UserRole.PATRON)
             )
-            patron_role_settings = patron_settings_result.scalar_one_or_none()
+            patron_settings_result.scalar_one_or_none()
 
             for user in users_to_transition:
                 try:
@@ -301,7 +300,7 @@ async def _send_account_transition_notification(
         return await send_email(user.email, subject, html_content)
     except Exception as e:
         logger.error(
-            f"Failed to send account transition notification email",
+            "Failed to send account transition notification email",
             extra={
                 "user_id": user.id,
                 "error": str(e),
@@ -368,7 +367,7 @@ async def _send_parent_transition_notification(
         return await send_email(parent_email, subject, html_content)
     except Exception as e:
         logger.error(
-            f"Failed to send parent transition notification email",
+            "Failed to send parent transition notification email",
             extra={
                 "parent_email": parent_email,
                 "child_name": child_name,

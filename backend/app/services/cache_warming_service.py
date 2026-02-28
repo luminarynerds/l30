@@ -523,7 +523,7 @@ async def _warm_branding_config() -> CacheWarmingResult:
         from ..core.branding import get_branding
 
         # This triggers the lru_cache if not already cached
-        branding = get_branding()
+        get_branding()
 
         duration = (time.perf_counter() - start) * 1000
         logger.info(f"Branding config warmed in {duration:.2f}ms")

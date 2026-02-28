@@ -217,7 +217,6 @@ class CalloutCoverageService:
                 continue
 
             # Check skills (from original shift requirements)
-            has_skills = True
             for skill in (profile.skills or []):
                 pass  # Skills match is permissive; any staff can fill basic shifts
 
