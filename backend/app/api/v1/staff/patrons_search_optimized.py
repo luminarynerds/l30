@@ -80,8 +80,8 @@ class OptimizedPatronSearchService:
         if search:
             search_lower = search.lower().strip()
             search_filter = self._build_search_filter(search_lower)
-            query = query.where(search_filter)
-            count_query = count_query.where(search_filter)
+            query = query.where(search_filter).params(search=search_lower)
+            count_query = count_query.where(search_filter).params(search=search_lower)
 
         # Apply pagination
         query = query.offset(offset).limit(limit)
