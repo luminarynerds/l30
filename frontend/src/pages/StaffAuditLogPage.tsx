@@ -322,8 +322,8 @@ export default function StaffAuditLogPage(): React.ReactElement {
                       return (
                         <div
                           key={log.id}
-                          role="row"
-                          onClick={() => handleSelectLog(log)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => handleSelectLog(log))(); } }}
+                          role="button"
+                          onClick={() => handleSelectLog(log)} tabIndex={0} onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => handleSelectLog(log))(); } }}
                           style={{
                             position: 'absolute',
                             top: 0,

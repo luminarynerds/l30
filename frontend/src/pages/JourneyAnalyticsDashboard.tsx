@@ -56,7 +56,7 @@ import {
 } from 'recharts'
 
 import { fetchApi } from '@/lib/api-client'
-import { cn } from '@/lib/utils'
+import { clsx as cn } from '@/utils/helpers'
 
 // Journey types
 const JOURNEYS = {

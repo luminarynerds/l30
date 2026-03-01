@@ -24,12 +24,8 @@ export function PatronPagination({
   onPageChange,
   onPerPageChange,
 }: PatronPaginationProps): ReactElement {
-  if (totalItems === 0) return <></>
-
-  const startItem = (currentPage - 1) * perPage + 1
-  const endItem = Math.min(currentPage * perPage, totalItems)
-
   // Generate page numbers to show (max 5 visible + ellipsis)
+  // Must be called before any early returns (Rules of Hooks)
   const pageNumbers = useMemo(() => {
     const pages: (number | "ellipsis-start" | "ellipsis-end")[] = []
     const maxVisible = 5
@@ -58,6 +54,11 @@ export function PatronPagination({
 
     return pages
   }, [currentPage, totalPages])
+
+  if (totalItems === 0) return <></>
+
+  const startItem = (currentPage - 1) * perPage + 1
+  const endItem = Math.min(currentPage * perPage, totalItems)
 
   return (
     <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex flex-col sm:flex-row items-center justify-between gap-3">
