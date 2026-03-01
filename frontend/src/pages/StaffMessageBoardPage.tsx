@@ -63,7 +63,6 @@ export default function StaffMessageBoardPage(): React.ReactElement {
 
   // Detail state
   const [selectedPost, setSelectedPost] = useState<BoardPostDetail | null>(null)
-  const [detailLoading, setDetailLoading] = useState(false)
 
   // Create/edit state
   const [showCreateForm, setShowCreateForm] = useState(false)
@@ -103,13 +102,10 @@ export default function StaffMessageBoardPage(): React.ReactElement {
 
   const openPost = async (postId: number) => {
     try {
-      setDetailLoading(true)
       const data = await getPost(postId)
       setSelectedPost(data)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load post')
-    } finally {
-      setDetailLoading(false)
     }
   }
 
