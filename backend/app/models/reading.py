@@ -311,6 +311,10 @@ class SharedReadingList(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
     # Audit
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
@@ -351,6 +355,9 @@ class SharedReadingListItem(Base):
     teacher_notes = Column(Text, nullable=True)  # Notes from teacher
     suggested_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
     # Relationships
     reading_list = relationship("SharedReadingList", back_populates="items")
     suggested_by = relationship("User", foreign_keys=[suggested_by_id])
@@ -377,6 +384,9 @@ class SchoolBadge(Base):
 
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     partner = relationship("OutreachPartner", backref="school_badges")
@@ -440,6 +450,9 @@ class FamilyReadingChallenge(Base):
 
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     program = relationship("ReadingProgram")
@@ -510,6 +523,9 @@ class TakeHomeReadingBundle(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
     # Relationships
     partner = relationship("OutreachPartner", backref="take_home_bundles")
     distributions = relationship(
@@ -571,6 +587,9 @@ class TeacherTrainingModule(Base):
 
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     partner = relationship("OutreachPartner", backref="training_modules")
@@ -635,6 +654,9 @@ class ReadingAmbassadorCertification(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
     # Relationships
     user = relationship("User", backref="ambassador_certification")
     partner = relationship("OutreachPartner", backref="ambassador_certifications")
@@ -671,6 +693,9 @@ class LibrarianConsultationSlot(Base):
     # Status
     is_booked = Column(Boolean, default=False, nullable=False)
     is_completed = Column(Boolean, default=False, nullable=False)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     partner = relationship("OutreachPartner", backref="consultation_slots")
