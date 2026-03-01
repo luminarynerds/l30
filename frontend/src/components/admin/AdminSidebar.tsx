@@ -54,7 +54,7 @@ const adminMenuGroups: AdminMenuGroup[] = [
     label: 'Content & Collections',
     icon: BookOpen,
     items: [
-      { to: '/admin/ai', label: 'AI Settings', icon: Zap },
+      { to: '/admin/ai', label: 'Ollama AI Controls', icon: Zap },
       { to: '/admin/learning-paths', label: 'Learning Paths', icon: BookOpen },
       { to: '/admin/courses', label: 'Courses', icon: BookOpen },
       { to: '/admin/courses/feedback', label: 'Course Feedback', icon: MessageSquare },
