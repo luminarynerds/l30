@@ -655,6 +655,13 @@ def register_print_management_routers(app: FastAPI) -> None:
     app.include_router(printing.router, prefix="/api/v1")
 
 
+def register_ban_tracker_routers(app: FastAPI) -> None:
+    """Register Book Ban Tracker & Advocacy Hub routers."""
+    ban_tracker = _lazy_import('app.api.v1.ban_tracker')
+    app.include_router(ban_tracker.router, prefix="/api/v1")
+    app.include_router(ban_tracker.advocacy_router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers.
 
@@ -747,3 +754,5 @@ def register_all_routers(app: FastAPI) -> None:
     register_staff_extended_routers(app)
     # Print management - print jobs, printers, release stations, quotas
     register_print_management_routers(app)
+    # Ban Tracker & Advocacy Hub
+    register_ban_tracker_routers(app)

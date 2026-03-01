@@ -198,6 +198,7 @@ from . import (
     # work_relationships,  # DISABLED: optional
     z3950_cataloging,  # ENABLED: required for copy cataloging
     program_planning,  # Program planning tools
+    ban_tracker,  # Ban Tracker & Advocacy Hub
 )
 
 __all__ = [
@@ -379,4 +380,5 @@ __all__ = [
     "work_relationships",
     "z3950_cataloging",
     "program_planning",
+    "ban_tracker",
 ]

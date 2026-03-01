@@ -81,6 +81,10 @@ from .patron_lifecycle_jobs import (
     send_home_delivery_reminders,
     send_home_delivery_feedback_requests,
 )
+from .ban_tracker_jobs import (
+    pen_america_sync_job,
+    ban_tracker_digest_job,
+)
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -553,6 +557,28 @@ def init_scheduler() -> None:
         name="Failed Notification Retry Processing",
         replace_existing=True,
         misfire_grace_time=300,
+    )
+
+    # === BAN TRACKER JOBS ===
+
+    # PEN America data sync nightly at 3 AM UTC
+    scheduler.add_job(
+        pen_america_sync_job,
+        CronTrigger(hour=3, minute=0),
+        id="pen_america_sync",
+        name="PEN America Book Ban Data Sync",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Weekly ban tracker digest email on Monday at 8 AM UTC
+    scheduler.add_job(
+        ban_tracker_digest_job,
+        CronTrigger(day_of_week=0, hour=8, minute=0),
+        id="ban_tracker_weekly_digest",
+        name="Ban Tracker Weekly Digest Email",
+        replace_existing=True,
+        misfire_grace_time=3600,
     )
 
     # Initialize tech booking scheduled jobs

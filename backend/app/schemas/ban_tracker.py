@@ -1,0 +1,208 @@
+"""Pydantic schemas for the Book Ban Tracker & Advocacy Hub feature."""
+
+from datetime import date, datetime
+
+from pydantic import BaseModel, Field, field_validator
+
+
+# ============================================================================
+# BanReport Schemas
+# ============================================================================
+
+class BanReportBase(BaseModel):
+    """Base schema for book ban reports."""
+    title: str
+    author: str
+    isbn: str | None = None
+    state: str = Field(..., min_length=2, max_length=2)
+    county: str | None = None
+    district: str | None = None
+    institution: str | None = None
+    ban_type: str = "CHALLENGED"
+    reason: str | None = None
+    reason_category: str | None = None
+    source: str
+    source_url: str | None = None
+    date_reported: date | None = None
+    date_enacted: date | None = None
+    notes: str | None = None
+
+    @field_validator("state")
+    @classmethod
+    def validate_state(cls, v: str) -> str:
+        return v.upper()
+
+    @field_validator("ban_type")
+    @classmethod
+    def validate_ban_type(cls, v: str) -> str:
+        valid = {"CHALLENGED", "BANNED", "RESTRICTED", "PENDING"}
+        if v not in valid:
+            raise ValueError(f"Invalid ban_type. Must be one of: {', '.join(sorted(valid))}")
+        return v
+
+
+class BanReportCreate(BanReportBase):
+    """Schema for staff manual entry of a ban report."""
+    pass
+
+
+class BanReportUpdate(BaseModel):
+    """Schema for updating a ban report — all fields optional."""
+    title: str | None = None
+    author: str | None = None
+    isbn: str | None = None
+    state: str | None = None
+    county: str | None = None
+    district: str | None = None
+    institution: str | None = None
+    ban_type: str | None = None
+    reason: str | None = None
+    reason_category: str | None = None
+    source: str | None = None
+    source_url: str | None = None
+    date_reported: date | None = None
+    date_enacted: date | None = None
+    notes: str | None = None
+    catalog_match_id: int | None = None
+
+
+class BanReportResponse(BanReportBase):
+    """Schema for ban report responses — includes server-generated fields."""
+    id: int
+    catalog_match_id: int | None = None
+    matched_at: datetime | None = None
+    created_by_id: int | None = None
+    created_at: datetime
+    updated_at: datetime | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class BanReportPublicResponse(BaseModel):
+    """Sanitized public-facing ban report response."""
+    id: int
+    title: str
+    author: str
+    state: str
+    district: str | None = None
+    ban_type: str
+    reason_category: str | None = None
+    source: str
+    date_reported: date | None = None
+    date_enacted: date | None = None
+    has_in_catalog: bool
+
+    class Config:
+        from_attributes = True
+
+
+class BanReportStats(BaseModel):
+    """Aggregate statistics for ban reports."""
+    total_reports: int
+    total_states: int
+    total_catalog_matches: int
+    by_state: dict[str, int]
+    by_type: dict[str, int]
+    by_reason: dict[str, int]
+
+
+class PaginatedBanReports(BaseModel):
+    """Paginated list of ban reports."""
+    items: list[BanReportResponse]
+    total: int
+    page: int
+    per_page: int
+    pages: int
+
+
+class PaginatedPublicBanReports(BaseModel):
+    """Paginated list of public ban reports."""
+    items: list[BanReportPublicResponse]
+    total: int
+    page: int
+    per_page: int
+    pages: int
+
+
+# ============================================================================
+# BanAlertNotification Schemas
+# ============================================================================
+
+class BanAlertResponse(BaseModel):
+    """Schema for ban alert notifications."""
+    id: int
+    ban_report_id: int
+    seen_at: datetime | None = None
+    created_at: datetime
+    ban_report: BanReportResponse | None = None
+
+    class Config:
+        from_attributes = True
+
+
+# ============================================================================
+# AdvocacyLetterTemplate Schemas
+# ============================================================================
+
+class LetterTemplateBase(BaseModel):
+    """Base schema for advocacy letter templates."""
+    title: str
+    subject_line: str
+    body_template: str
+    target_level: str = "any"
+    is_active: bool = True
+
+    @field_validator("target_level")
+    @classmethod
+    def validate_target_level(cls, v: str) -> str:
+        valid = {"any", "federal", "state", "local"}
+        if v not in valid:
+            raise ValueError(f"Invalid target_level. Must be one of: {', '.join(sorted(valid))}")
+        return v
+
+
+class LetterTemplateCreate(LetterTemplateBase):
+    """Schema for creating a letter template."""
+    pass
+
+
+class LetterTemplateUpdate(BaseModel):
+    """Schema for updating a letter template — all fields optional."""
+    title: str | None = None
+    subject_line: str | None = None
+    body_template: str | None = None
+    target_level: str | None = None
+    is_active: bool | None = None
+
+
+class LetterTemplateResponse(LetterTemplateBase):
+    """Schema for letter template responses."""
+    id: int
+    created_at: datetime
+    updated_at: datetime | None = None
+
+    class Config:
+        from_attributes = True
+
+
+# ============================================================================
+# Civic API Schemas
+# ============================================================================
+
+class RepresentativeInfo(BaseModel):
+    """Schema for a single elected representative."""
+    name: str
+    office: str
+    level: str | None = None
+    party: str | None = None
+    phone: str | None = None
+    email: str | None = None
+    website: str | None = None
+    photo_url: str | None = None
+
+
+class CivicLookupResponse(BaseModel):
+    """Schema for civic API address lookup results."""
+    address: str
+    officials: list[RepresentativeInfo]
