@@ -77,6 +77,7 @@ const StaffPurchaseRequestsPage = lazy(() => import('../pages/StaffPurchaseReque
 const SelectorDashboardPage = lazy(() => import('../pages/SelectorDashboardPage'))
 const StaffWeedingPage = lazy(() => import('../pages/StaffWeedingPage'))
 const MobileInventoryScanPage = lazy(() => import('../pages/MobileInventoryScanPage'))
+const StaffMessageBoardPage = lazy(() => import('../pages/StaffMessageBoardPage'))
 
 const Auth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={['STAFF', 'ADMIN']}>{children}</RequireAuth>
@@ -158,6 +159,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="selectors" element={<Auth><SelectorDashboardPage /></Auth>} />
       <Route path="weeding" element={<Auth><StaffWeedingPage /></Auth>} />
       <Route path="inventory/scan" element={<Auth><MobileInventoryScanPage /></Auth>} />
+      <Route path="message-board" element={<Auth><StaffMessageBoardPage /></Auth>} />
     </Routes>
   )
 }
