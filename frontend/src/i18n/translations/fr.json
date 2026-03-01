@@ -164,7 +164,17 @@
     "openNow": "Nous sommes ouverts !",
     "closedNow": "Actuellement fermé",
     "libraryOpen": "Bibliothèque ouverte",
-    "libraryClosed": "Bibliothèque fermée"
+    "libraryClosed": "Bibliothèque fermée",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "emailUs": "Envoyez-nous un courriel",
+    "openUntil": "Ouvert jusqu'à {time}",
+    "opensAt": "Ouvre à {time}",
+    "opensTomorrow": "Ouvre demain à {time}",
+    "opensOnDay": "Ouvre {day} à {time}",
+    "donate": "Faire un don",
+    "boardMeetings": "Réunions du conseil",
+    "footerNavigation": "Navigation du pied de page"
   },
   "catalog": {
     "title": "Catalogue",
@@ -492,6 +502,10 @@
       "activeBrowsers": "Visiteurs actifs",
       "peopleBrowsing": "personnes en consultation",
       "approximateCount": "nombre approximatif"
+    },
+    "quickLinks": {
+      "title": "Destinations populaires",
+      "subtitle": "Vos ressources les plus consultées, toutes au même endroit."
     }
   }
 }

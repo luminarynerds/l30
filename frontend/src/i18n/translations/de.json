@@ -108,7 +108,21 @@
     "services": "Dienste",
     "servicesAndHelp": "Dienste und Hilfe",
     "askAGenealogist": "Fragen Sie einen Genealogen",
-    "backToTop": "Nach oben"
+    "backToTop": "Nach oben",
+    "openNow": "Wir haben geöffnet!",
+    "closedNow": "Derzeit geschlossen",
+    "libraryOpen": "Bibliothek geöffnet",
+    "libraryClosed": "Bibliothek geschlossen",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "emailUs": "E-Mail senden",
+    "openUntil": "Geöffnet bis {time}",
+    "opensAt": "Öffnet um {time}",
+    "opensTomorrow": "Öffnet morgen um {time}",
+    "opensOnDay": "Öffnet {day} um {time}",
+    "donate": "Spenden",
+    "boardMeetings": "Vorstandssitzungen",
+    "footerNavigation": "Fußzeilennavigation"
   },
   "home": {
     "communityPulse": {
@@ -125,6 +139,10 @@
       "activeBrowsers": "Aktive Besucher",
       "peopleBrowsing": "Personen stöbern gerade",
       "approximateCount": "ungefähre Anzahl"
+    },
+    "quickLinks": {
+      "title": "Beliebte Anlaufstellen",
+      "subtitle": "Ihre meistgenutzten Bibliotheksressourcen auf einen Blick."
     }
   }
 }

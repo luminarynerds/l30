@@ -187,7 +187,9 @@
     "askAGenealogist": "Pregunte a un genealogista",
     "backToTop": "Volver arriba",
     "skipToFooter": "Saltar al pie de página",
-    "footerNavigation": "Navegación del pie de página"
+    "footerNavigation": "Navegación del pie de página",
+    "donate": "Donar",
+    "boardMeetings": "Reuniones de la junta"
   },
   "catalog": {
     "title": "Catálogo",
@@ -515,6 +517,10 @@
       "activeBrowsers": "Visitantes activos",
       "peopleBrowsing": "personas consultando",
       "approximateCount": "cifra aproximada"
+    },
+    "quickLinks": {
+      "title": "Destinos populares",
+      "subtitle": "Tus recursos bibliotecarios más visitados, todos en un solo lugar."
     }
   }
 }
