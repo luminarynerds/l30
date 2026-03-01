@@ -1,0 +1,739 @@
+import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import toast from 'react-hot-toast'
+import {
+  Megaphone,
+  MapPin,
+  Phone,
+  Mail,
+  Globe,
+  Copy,
+  ExternalLink,
+  Send,
+  FileText,
+  Users,
+  BookOpen,
+  ChevronRight,
+  Loader2,
+  Search,
+} from 'lucide-react'
+import StandardPageLayout from '@/components/StandardPageLayout'
+import api from '@/api/client'
+
+// ==================== TypeScript Interfaces ====================
+
+interface RepresentativeInfo {
+  name: string
+  office: string
+  party: string
+  level: 'federal' | 'state' | 'local'
+  phones?: string[]
+  emails?: string[]
+  urls?: string[]
+  photoUrl?: string
+  channels?: { type: string; id: string }[]
+}
+
+interface CivicLookupResponse {
+  officials: RepresentativeInfo[]
+  error?: string
+  not_configured?: boolean
+}
+
+interface LetterTemplate {
+  id: number
+  title: string
+  subject_line: string
+  body_template: string
+  target_level: 'federal' | 'state' | 'local' | 'any'
+}
+
+// ==================== Static Data ====================
+
+interface ResourceItem {
+  name: string
+  description: string
+  url: string
+}
+
+const RESOURCES: ResourceItem[] = [
+  {
+    name: 'American Library Association (ALA)',
+    description: 'Office for Intellectual Freedom',
+    url: 'https://www.ala.org/advocacy/intfreedom',
+  },
+  {
+    name: 'PEN America',
+    description: 'Tracking book bans across the country',
+    url: 'https://pen.org/issue/book-bans/',
+  },
+  {
+    name: 'EveryLibrary',
+    description: 'Political action committee for libraries',
+    url: 'https://www.everylibrary.org/',
+  },
+  {
+    name: 'ACLU',
+    description: 'Free speech and censorship resources',
+    url: 'https://www.aclu.org/issues/free-speech',
+  },
+  {
+    name: 'Freedom to Read Foundation',
+    description: 'Defending the First Amendment in libraries',
+    url: 'https://www.ftrf.org/',
+  },
+  {
+    name: 'National Coalition Against Censorship',
+    description: 'Promoting freedom of thought',
+    url: 'https://ncac.org/',
+  },
+]
+
+// ==================== Helper Functions ====================
+
+function getPartyColor(party: string): string {
+  const p = party?.toLowerCase() ?? ''
+  if (p.startsWith('d') || p.includes('democrat')) return 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
+  if (p.startsWith('r') || p.includes('republican')) return 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
+  return 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+}
+
+function getPartyAbbrev(party: string): string {
+  const p = party?.toLowerCase() ?? ''
+  if (p.startsWith('d') || p.includes('democrat')) return 'D'
+  if (p.startsWith('r') || p.includes('republican')) return 'R'
+  if (p.includes('independent')) return 'I'
+  return party?.charAt(0)?.toUpperCase() ?? '?'
+}
+
+function getLevelLabel(level: string): string {
+  if (level === 'federal') return 'Federal Representatives'
+  if (level === 'state') return 'State Representatives'
+  return 'Local Officials'
+}
+
+function getTargetLevelBadge(level: string): string {
+  if (level === 'federal') return 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
+  if (level === 'state') return 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300'
+  if (level === 'local') return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+  return 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+}
+
+function getInitials(name: string): string {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
+}
+
+// ==================== Sub-components ====================
+
+function RepCard({
+  rep,
+  isSelected,
+  onSelect,
+}: {
+  rep: RepresentativeInfo
+  isSelected: boolean
+  onSelect: (rep: RepresentativeInfo) => void
+}): React.ReactElement {
+  const phone = rep.phones?.[0]
+  const email = rep.emails?.[0]
+  const website = rep.urls?.[0]
+
+  return (
+    <div
+      className={`bg-white dark:bg-earth-800 rounded-xl border p-5 cursor-pointer transition-shadow hover:shadow-md ${
+        isSelected
+          ? 'border-lsc-orange dark:border-lsc-orange ring-2 ring-lsc-orange/30'
+          : 'border-earth-200 dark:border-earth-700'
+      }`}
+      onClick={() => onSelect(rep)}
+      role="button"
+      tabIndex={0}
+      aria-pressed={isSelected}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') onSelect(rep)
+      }}
+    >
+      <div className="flex items-start gap-4">
+        {/* Avatar */}
+        <div className="flex-shrink-0">
+          {rep.photoUrl ? (
+            <img
+              src={rep.photoUrl}
+              alt={rep.name}
+              className="w-12 h-12 rounded-full object-cover"
+              onError={(e) => {
+                const target = e.currentTarget
+                target.style.display = 'none'
+                const sibling = target.nextElementSibling as HTMLElement | null
+                if (sibling) sibling.style.display = 'flex'
+              }}
+            />
+          ) : null}
+          <div
+            className={`w-12 h-12 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 items-center justify-center text-lsc-orange dark:text-lsc-orange-light font-bold text-sm ${
+              rep.photoUrl ? 'hidden' : 'flex'
+            }`}
+            aria-hidden="true"
+          >
+            {getInitials(rep.name)}
+          </div>
+        </div>
+
+        {/* Info */}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start justify-between gap-2 flex-wrap">
+            <h3 className="font-bold text-lsc-dark dark:text-lsc-cream text-base leading-tight">
+              {rep.name}
+            </h3>
+            {rep.party && (
+              <span className={`px-2 py-0.5 text-xs font-semibold rounded-full flex-shrink-0 ${getPartyColor(rep.party)}`}>
+                {getPartyAbbrev(rep.party)}
+              </span>
+            )}
+          </div>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">{rep.office}</p>
+
+          {/* Contact grid */}
+          <div className="mt-3 flex flex-col gap-1.5">
+            {phone && (
+              <a
+                href={`tel:${phone}`}
+                className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                onClick={(e) => e.stopPropagation()}
+                aria-label={`Call ${rep.name} at ${phone}`}
+              >
+                <Phone className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                <span>{phone}</span>
+              </a>
+            )}
+            {email && (
+              <a
+                href={`mailto:${email}`}
+                className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                onClick={(e) => e.stopPropagation()}
+                aria-label={`Email ${rep.name}`}
+              >
+                <Mail className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                <span className="truncate">{email}</span>
+              </a>
+            )}
+            {website && (
+              <a
+                href={website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                onClick={(e) => e.stopPropagation()}
+                aria-label={`Visit ${rep.name}'s website`}
+              >
+                <Globe className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                <span className="truncate">Official website</span>
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {isSelected && (
+        <p className="mt-3 text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
+          Selected for letter composition
+        </p>
+      )}
+    </div>
+  )
+}
+
+function RepLevelSection({
+  level,
+  reps,
+  selectedRep,
+  onSelectRep,
+}: {
+  level: 'federal' | 'state' | 'local'
+  reps: RepresentativeInfo[]
+  selectedRep: RepresentativeInfo | null
+  onSelectRep: (rep: RepresentativeInfo) => void
+}): React.ReactElement {
+  if (reps.length === 0) return <></>
+  return (
+    <div className="mb-8">
+      <div className="flex items-center gap-2 mb-4">
+        <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+          {getLevelLabel(level)}
+        </h3>
+        <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">({reps.length})</span>
+      </div>
+      <div className="grid sm:grid-cols-2 gap-4">
+        {reps.map((rep) => (
+          <RepCard
+            key={`${rep.name}-${rep.office}`}
+            rep={rep}
+            isSelected={selectedRep?.name === rep.name && selectedRep?.office === rep.office}
+            onSelect={onSelectRep}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// ==================== Main Page Component ====================
+
+export default function AdvocacyPage(): React.ReactElement {
+  // Section 1: Rep lookup state
+  const [address, setAddress] = useState('')
+  const [isLookingUp, setIsLookingUp] = useState(false)
+  const [repResults, setRepResults] = useState<CivicLookupResponse | null>(null)
+  const [selectedRep, setSelectedRep] = useState<RepresentativeInfo | null>(null)
+
+  // Section 2: Letter composer state
+  const [templates, setTemplates] = useState<LetterTemplate[]>([])
+  const [templatesLoading, setTemplatesLoading] = useState(true)
+  const [selectedTemplate, setSelectedTemplate] = useState<LetterTemplate | null>(null)
+  const [letterBody, setLetterBody] = useState('')
+
+  // Load letter templates on mount
+  useEffect(() => {
+    const loadTemplates = async () => {
+      try {
+        const data = await api.get('/api/v1/advocacy/letter-templates')
+        setTemplates(Array.isArray(data) ? data : data.templates ?? [])
+      } catch {
+        // Templates not available; silently fail — composer degrades gracefully
+        setTemplates([])
+      } finally {
+        setTemplatesLoading(false)
+      }
+    }
+    loadTemplates()
+  }, [])
+
+  // Sync letter body when template changes
+  useEffect(() => {
+    if (selectedTemplate) {
+      setLetterBody(selectedTemplate.body_template)
+    }
+  }, [selectedTemplate])
+
+  const handleLookup = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault()
+    const trimmed = address.trim()
+    if (!trimmed) return
+
+    setIsLookingUp(true)
+    setRepResults(null)
+    setSelectedRep(null)
+
+    try {
+      const data: CivicLookupResponse = await api.get(
+        `/api/v1/advocacy/reps?address=${encodeURIComponent(trimmed)}`
+      )
+      setRepResults(data)
+    } catch (err: unknown) {
+      const e = err as { status?: number; message?: string }
+      if (e?.status === 503 || e?.message?.includes('not configured')) {
+        setRepResults({ officials: [], not_configured: true })
+      } else {
+        setRepResults({ officials: [], error: 'Failed to look up representatives. Please try again.' })
+      }
+    } finally {
+      setIsLookingUp(false)
+    }
+  }
+
+  const handleCopyLetter = async (): Promise<void> => {
+    if (!selectedTemplate) return
+    const text = `Subject: ${selectedTemplate.subject_line}\n\n${letterBody}`
+    try {
+      await navigator.clipboard.writeText(text)
+      toast.success('Letter copied to clipboard!')
+    } catch {
+      toast.error('Could not copy to clipboard. Please select and copy manually.')
+    }
+  }
+
+  const handleEmailLetter = (): void => {
+    if (!selectedTemplate) return
+    const subject = encodeURIComponent(selectedTemplate.subject_line)
+    const body = encodeURIComponent(letterBody)
+    const to = selectedRep?.emails?.[0] ? encodeURIComponent(selectedRep.emails[0]) : ''
+    window.open(`mailto:${to}?subject=${subject}&body=${body}`, '_blank')
+  }
+
+  // Group reps by level
+  const groupedReps: Record<'federal' | 'state' | 'local', RepresentativeInfo[]> = {
+    federal: [],
+    state: [],
+    local: [],
+  }
+  if (repResults?.officials) {
+    for (const rep of repResults.officials) {
+      const lvl = rep.level ?? 'local'
+      if (lvl in groupedReps) {
+        groupedReps[lvl as 'federal' | 'state' | 'local'].push(rep)
+      }
+    }
+  }
+
+  const hasResults =
+    repResults !== null &&
+    !repResults.not_configured &&
+    !repResults.error &&
+    repResults.officials.length > 0
+
+  const hasNoResults =
+    repResults !== null &&
+    !repResults.not_configured &&
+    !repResults.error &&
+    repResults.officials.length === 0
+
+  return (
+    <StandardPageLayout
+      title="Advocacy Hub"
+      subtitle="Find your representatives and make your voice heard on intellectual freedom"
+      icon={Megaphone}
+    >
+      {/* Hero gradient banner */}
+      <div className="bg-gradient-to-r from-lsc-orange to-lsc-brown rounded-xl p-8 text-white mb-8 -mt-4">
+        <div className="flex items-start gap-4">
+          <Megaphone className="w-10 h-10 flex-shrink-0 mt-0.5 opacity-90" aria-hidden="true" />
+          <div>
+            <h2 className="text-2xl font-bold mb-1">Your Voice Matters</h2>
+            <p className="text-white/85 text-base leading-relaxed max-w-2xl">
+              Libraries are under pressure. Use the tools below to contact your elected officials, write
+              personalized letters, and defend the freedom to read.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Cross-link to ban tracker */}
+      <div className="flex items-center gap-2 -mt-4 mb-2">
+        <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        <Link
+          to="/banned-books"
+          className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium flex items-center gap-1"
+        >
+          See what books are being banned
+          <ChevronRight className="w-4 h-4" aria-hidden="true" />
+          Book Ban Tracker
+        </Link>
+      </div>
+
+      {/* ============================================================
+          Section 1: Find Your Representatives
+      ============================================================ */}
+      <section aria-labelledby="reps-heading">
+        <div className="flex items-center gap-2 mb-4">
+          <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <h2
+            id="reps-heading"
+            className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+          >
+            Find Your Representatives
+          </h2>
+        </div>
+
+        {/* Address form */}
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 mb-6">
+          <form onSubmit={handleLookup} className="flex gap-3 flex-col sm:flex-row">
+            <div className="flex-1 relative">
+              <MapPin
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="Enter your full street address (e.g., 123 Main St, City, State ZIP)"
+                className="w-full pl-10 pr-4 py-3 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                aria-label="Street address for representative lookup"
+                disabled={isLookingUp}
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={isLookingUp || !address.trim()}
+              className="px-6 py-3 bg-lsc-orange text-white font-semibold rounded-xl hover:bg-lsc-orange/90 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800 disabled:opacity-50 flex items-center gap-2 justify-center whitespace-nowrap"
+            >
+              {isLookingUp ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                  Looking up...
+                </>
+              ) : (
+                <>
+                  <Search className="w-5 h-5" aria-hidden="true" />
+                  Find Representatives
+                </>
+              )}
+            </button>
+          </form>
+        </div>
+
+        {/* Results area */}
+        {!repResults && !isLookingUp && (
+          <div className="text-center py-10 text-lsc-dark/60 dark:text-lsc-cream/60">
+            <MapPin className="w-12 h-12 mx-auto mb-3 opacity-30" aria-hidden="true" />
+            <p>Enter your address above to find your elected representatives.</p>
+          </div>
+        )}
+
+        {repResults?.not_configured && (
+          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl p-6 text-center">
+            <p className="text-amber-800 dark:text-amber-200 mb-3">
+              Representative lookup is being configured. In the meantime, visit these resources:
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <a
+                href="https://www.congress.gov/members/find-your-member"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 border border-amber-400 dark:border-amber-600 rounded-lg text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/30 transition-colors text-sm font-medium"
+              >
+                <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                congress.gov
+              </a>
+              <a
+                href="https://openstates.org"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 border border-amber-400 dark:border-amber-600 rounded-lg text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/30 transition-colors text-sm font-medium"
+              >
+                <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                openstates.org
+              </a>
+            </div>
+          </div>
+        )}
+
+        {repResults?.error && (
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl p-4 text-red-700 dark:text-red-300 text-sm">
+            {repResults.error}
+          </div>
+        )}
+
+        {hasNoResults && (
+          <div className="text-center py-10 text-lsc-dark/60 dark:text-lsc-cream/60">
+            <MapPin className="w-12 h-12 mx-auto mb-3 opacity-30" aria-hidden="true" />
+            <p>We couldn't find representatives for that address.</p>
+            <p className="text-sm mt-1">Please try a more complete address.</p>
+          </div>
+        )}
+
+        {hasResults && (
+          <div>
+            {selectedRep && (
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 flex items-center gap-1.5">
+                <Users className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                Click a representative to select them for the letter composer below.
+              </p>
+            )}
+            {!selectedRep && (
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 flex items-center gap-1.5">
+                <Users className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                Click a representative card to select them for the letter composer.
+              </p>
+            )}
+            {(['federal', 'state', 'local'] as const).map((level) => (
+              <RepLevelSection
+                key={level}
+                level={level}
+                reps={groupedReps[level]}
+                selectedRep={selectedRep}
+                onSelectRep={setSelectedRep}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* ============================================================
+          Section 2: Write a Letter
+      ============================================================ */}
+      <section aria-labelledby="letter-heading">
+        <div className="flex items-center gap-2 mb-4">
+          <FileText className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <h2
+            id="letter-heading"
+            className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+          >
+            Write a Letter
+          </h2>
+        </div>
+
+        {/* Template picker */}
+        {templatesLoading ? (
+          <div className="flex items-center gap-2 py-6 text-lsc-dark/60 dark:text-lsc-cream/60">
+            <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+            <span className="text-sm">Loading templates...</span>
+          </div>
+        ) : templates.length > 0 ? (
+          <div className="mb-6">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+              Choose a template to get started:
+            </p>
+            <div className="flex flex-wrap gap-3">
+              {templates.map((tpl) => (
+                <button
+                  key={tpl.id}
+                  onClick={() => setSelectedTemplate(tpl)}
+                  className={`px-4 py-3 rounded-xl border text-left transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+                    selectedTemplate?.id === tpl.id
+                      ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
+                      : 'border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                  }`}
+                >
+                  <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">{tpl.title}</p>
+                  <span
+                    className={`mt-1 inline-block px-2 py-0.5 text-xs font-medium rounded-full ${getTargetLevelBadge(tpl.target_level)}`}
+                  >
+                    {tpl.target_level}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="mb-6 p-4 bg-earth-50 dark:bg-earth-800/50 rounded-xl border border-earth-200 dark:border-earth-700">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              No letter templates are available yet. You can still compose your own letter using the form below.
+            </p>
+          </div>
+        )}
+
+        {/* Composer — shown if a template is selected OR no templates available */}
+        {(selectedTemplate !== null || templates.length === 0) && (
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
+            {/* Recipient line */}
+            {selectedRep && (
+              <div className="flex items-center gap-2 mb-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <Send className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                <span>
+                  To: {selectedRep.name}, {selectedRep.office}
+                </span>
+              </div>
+            )}
+
+            {/* Subject line */}
+            {selectedTemplate && (
+              <div className="mb-4">
+                <label className="block text-xs font-semibold uppercase tracking-wide text-lsc-dark/50 dark:text-lsc-cream/50 mb-1">
+                  Subject
+                </label>
+                <div className="px-4 py-2 bg-earth-50 dark:bg-earth-900/50 border border-earth-200 dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream">
+                  {selectedTemplate.subject_line}
+                </div>
+              </div>
+            )}
+
+            {/* Placeholder hint */}
+            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mb-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg px-3 py-2">
+              Placeholder fields like{' '}
+              <code className="font-mono text-amber-700 dark:text-amber-300">{'{your_name}'}</code>,{' '}
+              <code className="font-mono text-amber-700 dark:text-amber-300">{'{your_address}'}</code>,{' '}
+              <code className="font-mono text-amber-700 dark:text-amber-300">{'{rep_name}'}</code>, and{' '}
+              <code className="font-mono text-amber-700 dark:text-amber-300">{'{library_name}'}</code>{' '}
+              should be replaced with your personal details before sending.
+            </p>
+
+            {/* Body textarea */}
+            <div className="mb-4">
+              <label htmlFor="letter-body" className="block text-xs font-semibold uppercase tracking-wide text-lsc-dark/50 dark:text-lsc-cream/50 mb-1">
+                Letter Body
+              </label>
+              <textarea
+                id="letter-body"
+                value={letterBody}
+                onChange={(e) => setLetterBody(e.target.value)}
+                rows={12}
+                className="w-full px-4 py-3 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-y text-sm leading-relaxed"
+                placeholder={
+                  selectedTemplate
+                    ? ''
+                    : 'Write your letter here. Personalized letters are more effective than form letters — share your own connection to your library and why intellectual freedom matters to you.'
+                }
+              />
+            </div>
+
+            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mb-4 italic">
+              Customize the letter below to add your personal perspective — personalized letters are more impactful.
+            </p>
+
+            {/* Action buttons */}
+            <div className="flex flex-wrap gap-3">
+              <button
+                onClick={handleCopyLetter}
+                disabled={!letterBody.trim()}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white font-semibold rounded-xl hover:bg-lsc-orange/90 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800 disabled:opacity-50 text-sm"
+              >
+                <Copy className="w-4 h-4" aria-hidden="true" />
+                Copy to Clipboard
+              </button>
+
+              <button
+                onClick={handleEmailLetter}
+                disabled={!letterBody.trim()}
+                className="inline-flex items-center gap-2 px-5 py-2.5 border border-earth-300 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream font-semibold rounded-xl hover:border-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800 disabled:opacity-50 text-sm"
+              >
+                <Send className="w-4 h-4" aria-hidden="true" />
+                Open in Email
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* ============================================================
+          Section 3: Resources
+      ============================================================ */}
+      <section aria-labelledby="resources-heading">
+        <div className="flex items-center gap-2 mb-4">
+          <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <h2
+            id="resources-heading"
+            className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+          >
+            Advocacy Resources
+          </h2>
+        </div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {RESOURCES.map((resource) => (
+            <a
+              key={resource.name}
+              href={resource.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 hover:shadow-md hover:border-lsc-orange/50 dark:hover:border-lsc-orange/50 transition-all flex flex-col gap-2"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <ExternalLink
+                  className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors ml-auto">
+                  Visit →
+                </span>
+              </div>
+              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream text-sm leading-snug">
+                {resource.name}
+              </h3>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                {resource.description}
+              </p>
+            </a>
+          ))}
+        </div>
+      </section>
+    </StandardPageLayout>
+  )
+}

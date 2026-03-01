@@ -939,6 +939,8 @@ from .literacy_confidentiality import (
     ConsentStatus as LiteracyConsentStatus,
 )
 
+from .ban_tracker import BanReport, BanAlertNotification, AdvocacyLetterTemplate, BanType, BanSource
+
 # Group C — Cross-file dependencies (sip2 already registered above)
 from .book_drop import (
     BookDrop, SIP2Device, CheckInSession, CheckInResult,
@@ -1399,4 +1401,6 @@ __all__ = [
     'ProgramEvaluation', 'TemplateCategory', 'BudgetItemCategory',
     'SupplyItemStatus', 'BookingStatus', 'MarketingMilestoneType',
     'VolunteerAssignmentStatus', 'EvaluationRating',
+    # Ban Tracker & Advocacy Hub
+    'BanReport', 'BanAlertNotification', 'AdvocacyLetterTemplate', 'BanType', 'BanSource',
 ]
