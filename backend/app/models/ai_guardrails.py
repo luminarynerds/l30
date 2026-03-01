@@ -30,10 +30,10 @@ class AIGuardrail(Base):
     # For required_disclaimer: {"text": "This is AI-generated content...", "position": "prepend"|"append"}
     # For content_filter: {"max_length": 2000, "block_urls": true, "block_code": false}
     # For response_prefix: {"text": "As a library AI assistant, "}
-    rule_config = Column(JSONB, nullable=False, default={})
+    rule_config = Column(JSONB, nullable=False, default=dict)
 
     # Which tools this applies to (empty = all tools)
-    applies_to_tools = Column(JSONB, default=[])
+    applies_to_tools = Column(JSONB, default=list)
 
     # Priority for ordering (lower = applied first)
     priority = Column(Integer, default=0, nullable=False)
@@ -98,7 +98,7 @@ class AIUsageLog(Base):
     completion_tokens = Column(Integer, default=0)
 
     # Guardrail outcomes
-    guardrails_triggered = Column(JSONB, default=[])  # List of guardrail IDs that fired
+    guardrails_triggered = Column(JSONB, default=list)  # List of guardrail IDs that fired
     was_blocked = Column(Boolean, default=False, nullable=False)
     block_reason = Column(Text, nullable=True)
 

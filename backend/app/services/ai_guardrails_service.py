@@ -263,5 +263,5 @@ async def log_ai_usage(
         error_message=error_message,
     )
     db.add(log)
-    await db.commit()
+    await db.flush()
     return log

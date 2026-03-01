@@ -270,7 +270,7 @@ async def chat_with_ai_tool(
     - All usage is logged for audit
     """
     from ...services.ai_guardrails_service import (
-        check_prompt_guardrails, check_usage_limits, check_model_allowed,
+        GuardrailResult, check_prompt_guardrails, check_usage_limits, check_model_allowed,
         apply_response_guardrails, build_guarded_system_prompt, log_ai_usage,
     )
 
@@ -295,14 +295,24 @@ async def chat_with_ai_tool(
     if current_user:
         allowed, reason = await check_usage_limits(db, current_user.id, current_user.role.value if hasattr(current_user.role, 'value') else str(current_user.role))
         if not allowed:
-            guardrail_result_blocked = type('GR', (), {'blocked': True, 'block_reason': reason, 'triggered_ids': []})()
+            guardrail_result_blocked = GuardrailResult()
+            guardrail_result_blocked.blocked = True
+            guardrail_result_blocked.block_reason = reason
             await log_ai_usage(db, current_user.id, tool_id, tool.model, request.message, None, None,
                                guardrail_result=guardrail_result_blocked, success=False, error_message=reason)
+            await db.commit()
             return ChatResponse(success=False, tool_id=tool_id, error=reason)
 
     # --- Guardrails: Model allowlist ---
     model_ok, model_reason = await check_model_allowed(db, tool.model)
     if not model_ok:
+        guardrail_result_blocked = GuardrailResult()
+        guardrail_result_blocked.blocked = True
+        guardrail_result_blocked.block_reason = model_reason
+        await log_ai_usage(db, current_user.id if current_user else None, tool_id, tool.model,
+                           request.message, None, None, guardrail_result=guardrail_result_blocked,
+                           success=False, error_message=model_reason)
+        await db.commit()
         return ChatResponse(success=False, tool_id=tool_id, error=model_reason)
 
     # --- Guardrails: Content guardrails (blocked topics, filters, etc.) ---
@@ -312,6 +322,7 @@ async def chat_with_ai_tool(
         await log_ai_usage(db, current_user.id if current_user else None, tool_id, tool.model,
                            request.message, None, None, guardrail_result=guardrail_result,
                            success=False, error_message=guardrail_result.block_reason)
+        await db.commit()
         return ChatResponse(
             success=False,
             tool_id=tool_id,
@@ -391,6 +402,7 @@ async def chat_with_ai_tool(
                     request.message, None, None, success=False,
                     error_message=f"HTTP {response.status_code}",
                 )
+                await db.commit()
                 return ChatResponse(
                     success=False,
                     tool_id=tool_id,
@@ -402,6 +414,7 @@ async def chat_with_ai_tool(
             db, current_user.id if current_user else None, tool_id, tool.model,
             request.message, None, None, success=False, error_message="Connection refused",
         )
+        await db.commit()
         return ChatResponse(
             success=False,
             tool_id=tool_id,
@@ -412,6 +425,7 @@ async def chat_with_ai_tool(
             db, current_user.id if current_user else None, tool_id, tool.model,
             request.message, None, None, success=False, error_message=str(e),
         )
+        await db.commit()
         return ChatResponse(success=False, tool_id=tool_id, error=f"Error: {str(e)}")
 
 
