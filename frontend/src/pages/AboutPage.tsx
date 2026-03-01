@@ -97,7 +97,7 @@ const staffMembers: StaffMember[] = [
     name: 'Patricia Williams',
     nickname: 'Pat',
     role: 'Reference Librarian',
-    bio: 'Local history and genealogy expert with 20+ years of experience.',
+    bio: 'Local history and genealogy expert with 30+ years of experience.',
     email: 'patricia@littleschitt.com',
     initials: 'PW',
     color: 'bg-amber-600',

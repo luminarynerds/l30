@@ -194,7 +194,7 @@ export default function AIToolsPage(): React.ReactElement {
       return "*judges silently but approves* 😹\n\n\"Remarkably Bright\" or \"Daisy Jones & The Six\" by Taylor Jenkins Reid will have you laughing. For something drier, try Christopher Moore's novels.\n\nWe've got a whole humor section. I may judge your taste, but I respect it."
     }
     if (lower.includes('library hours') || lower.includes('hour')) {
-      return "*stretches* ⏰\n\nWe're open:\nMonday-Thursday: 9 AM - 8 PM\nFriday-Saturday: 10 AM - 6 PM\nSunday: 1 PM - 5 PM\n\nWe're here to help!"
+      return "*stretches* ⏰\n\nWe're open:\nMonday-Thursday: 9 AM - 8 PM\nFriday: 9 AM - 6 PM\nSaturday: 10 AM - 5 PM\nSunday: 1 PM - 5 PM\n\nWe're here to help!"
     }
     if (lower.includes('wifi') || lower.includes('password')) {
       return "*tail swish* 🔐\n\nThe WiFi password is: SCLibrary2019!\n\nI could tell you I judge people who ask me this, but honestly... I do."
@@ -309,13 +309,13 @@ export default function AIToolsPage(): React.ReactElement {
             Harold (board member, retired accountant, skeptical of everything) asked the obvious question: "How much does it cost?" Stevie had an answer: we could run open-source models on a refurbished server for less than what we spend on printer toner.
           </p>
           <p>
-            Patricia (31 years at the reference desk, seen every trend come and go) asked the better question: "What problem does it solve?" The answer: patrons need help with writing, research, and recommendations at 2 AM when we're closed. They need answers without judgment. They need tools that don't spy on them.
+            Patricia (30 years at the reference desk, seen every trend come and go) asked the better question: "What problem does it solve?" The answer: patrons need help with writing, research, and recommendations at 2 AM when we're closed. They need answers without judgment. They need tools that don't spy on them.
           </p>
           <p>
             Marlene approved the pilot. Within months, we had a writing assistant running on a computer in our server room. Then we expanded. Now we have a whole suite of tools, and the results speak for themselves. Nothing leaves the building. Nothing gets sold. Nothing gets used to train corporate models.
           </p>
           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-            We're not trying to replace librarians. We're trying to extend their reach. Patty's 40 years of reader's advisory expertise now helps people at 2 AM. Ernie's judgment is now available 24/7. And Stevie gets to stop answering the wifi password question.
+            We're not trying to replace librarians. We're trying to extend their reach. Patty's 30 years of reader's advisory expertise now helps people at 2 AM. Ernie's judgment is now available 24/7. And Stevie gets to stop answering the wifi password question.
           </p>
           <p className="italic">
             Big tech wants AI to extract value from communities. We want AI to give value back. That's the difference.
@@ -414,7 +414,7 @@ export default function AIToolsPage(): React.ReactElement {
           <div className="space-y-6">
             <div className="border-l-4 border-lsc-orange pl-6">
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 italic mb-3">
-                "I used to be afraid of the computers. Now I come in three times a week to chat with Penny. She helped me find books about my mother's village in Taiwan—books I didn't even know existed. And she never makes me feel slow."
+                "I used to be afraid of the computers. Now I come in three times a week to chat with Ernie. She helped me find books about my mother's village in Taiwan—books I didn't even know existed. And she never makes me feel slow."
               </p>
               <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 — Eleanor Chen, 74, retired teacher
@@ -742,9 +742,9 @@ export default function AIToolsPage(): React.ReactElement {
             <div>
               <p className="font-semibold text-lsc-orange">KNOWLEDGE:</p>
               <ul className="list-disc list-inside text-xs space-y-1 mt-1">
-                <li>Library hours: Mon-Thu 9-8, Fri-Sat 10-6, Sun 1-5</li>
+                <li>Library hours: Mon-Thu 9-8, Fri 9-6, Sat 10-5, Sun 1-5</li>
                 <li>WiFi password: SCLibrary2019!</li>
-                <li>Staff names: Marlene (director), Stevie (assistant director), Patty (reference), Thel (circulation), Jasmine (youth services), Donna Fay Paquette (Elmdale branch), Twyla Sands (storytime & sensory programming)</li>
+                <li>Staff names: Marlene (director), Stevie (assistant director), Patty (reference), Thel (circulation), Twyla Sands (youth services & sensory programming), Sophie (children's, bilingual), Donna Fay Paquette (Elmdale branch)</li>
                 <li>You live at the Main Branch on the circulation desk</li>
               </ul>
             </div>
@@ -760,7 +760,7 @@ export default function AIToolsPage(): React.ReactElement {
             </div>
           </div>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
-            <span className="font-semibold">Fun fact:</span> This prompt took 14 drafts. Jasmine insisted on the cat mannerisms. She was right.
+            <span className="font-semibold">Fun fact:</span> This prompt took 14 drafts. Twyla insisted on the cat mannerisms. She was right.
           </p>
         </div>
 
@@ -775,7 +775,7 @@ export default function AIToolsPage(): React.ReactElement {
           <div className="space-y-4">
             <div className="border-l-4 border-lsc-orange pl-4">
               <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">Patty's Read-Alike Database</h4>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">40 years of "if you liked X, try Y" recommendations, manually documented over 6 months</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">30 years of "if you liked X, try Y" recommendations, manually documented over 6 months</p>
               <p className="text-xs text-lsc-orange font-medium mt-1">2,847 book connections</p>
             </div>
             <div className="border-l-4 border-lsc-orange pl-4">
@@ -1039,7 +1039,7 @@ export default function AIToolsPage(): React.ReactElement {
               Is this going to replace the librarians?
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              No. These tools handle simple questions at 2 AM so staff can focus on complex help during the day. Patricia has 31 years of experience. No AI can replace that. This just lets her expertise reach more people.
+              No. These tools handle simple questions at 2 AM so staff can focus on complex help during the day. Patricia has 30 years of experience. No AI can replace that. This just lets her expertise reach more people.
             </p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
