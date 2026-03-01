@@ -85,6 +85,12 @@ export function useBreadcrumbs(): Breadcrumb[] {
         case 'banned-books':
           label = 'Banned Books'
           break
+        case 'ban-tracker':
+          label = 'Ban Tracker'
+          break
+        case 'advocacy':
+          label = 'Advocacy Hub'
+          break
         case 'about-us':
           label = 'About Us'
           break
