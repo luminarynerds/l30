@@ -693,11 +693,22 @@ class SignageAnalyticsService:
                 "period_days": days,
             }
 
+        total_views = sum(e.view_count for e in events)
+        total_interactions = sum(e.interaction_count for e in events)
+        total_display_time = sum(e.total_display_time_seconds for e in events)
+        avg_display_time = total_display_time / len(events) if events else 0
+
+        # Engagement score (0-100): interaction rate (0-50) + display time (0-50)
+        interaction_score = min((total_interactions / total_views * 100), 50) if total_views > 0 else 0
+        time_score = min(avg_display_time / 60 * 50, 50)  # 60s+ = full marks
+        engagement_score = round(interaction_score + time_score, 1)
+
         return {
             "display_id": display_id,
-            "total_views": len(events),
-            "total_display_time": sum(e.total_display_time_seconds for e in events),
-            "total_interactions": sum(e.interaction_count for e in events),
+            "total_views": total_views,
+            "total_display_time": total_display_time,
+            "total_interactions": total_interactions,
+            "engagement_score": engagement_score,
             "period_days": days,
         }
 
@@ -728,15 +739,23 @@ class SignageAnalyticsService:
                 "period_days": days,
             }
 
+        total_impressions = sum(e.view_count for e in events)
         interactions = sum(e.interaction_count for e in events)
-        impressions = len(events)
-        engagement_rate = (interactions / impressions * 100) if impressions > 0 else 0
+        total_display_time = sum(e.total_display_time_seconds for e in events)
+        avg_display_time = total_display_time / len(events) if events else 0
+        engagement_rate = (interactions / total_impressions * 100) if total_impressions > 0 else 0
+
+        # Engagement score (0-100): interaction rate (0-50) + display time (0-50)
+        interaction_score = min(engagement_rate, 50)
+        time_score = min(avg_display_time / 60 * 50, 50)
+        engagement_score = round(interaction_score + time_score, 1)
 
         return {
             "content_id": content_id,
-            "total_impressions": impressions,
-            "total_display_time": sum(e.total_display_time_seconds for e in events),
-            "engagement_rate": engagement_rate,
+            "total_impressions": total_impressions,
+            "total_display_time": total_display_time,
+            "engagement_rate": round(engagement_rate, 2),
+            "engagement_score": engagement_score,
             "period_days": days,
         }
 
