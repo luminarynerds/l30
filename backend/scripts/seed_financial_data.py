@@ -218,7 +218,7 @@ async def seed_fines(db, patrons, staff, checkouts):
         result = await db.execute(select(Fine))
         return list(result.scalars().all())
 
-    staff_user = staff[0]
+    _ = staff[0]
     checkout_ids = [c.id for c in checkouts] if checkouts else [None]
     created_fines = []
 

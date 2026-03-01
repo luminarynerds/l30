@@ -159,7 +159,6 @@ async def extend_reservation(
     Extend a walk-in reservation if the room after is empty.
     Returns updated reservation or raises exception if cannot extend.
     """
-    now = datetime.now(timezone.utc)
     room = await db.get(Room, reservation.room_id)
 
     new_end_time = reservation.end_time + timedelta(minutes=additional_minutes)

@@ -114,8 +114,6 @@ class PrinterManagementService:
         if not printer:
             raise ValueError(f"Printer {printer_id} not found")
 
-        old_black_toner = printer.black_toner_level
-        old_paper = printer.paper_level
 
         if black_toner_level is not None:
             printer.black_toner_level = black_toner_level

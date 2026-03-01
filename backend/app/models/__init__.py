@@ -439,6 +439,7 @@ from .immigrant_services import (
 )
 from .household import HouseholdLink, HouseholdLinkStatus
 from .positivity import PositivityEntry, PositivityEntryType, PositivitySource, ModerationStatus
+from .staff_message_board import BoardPost, BoardReply, MessageBoardCategory
 from .notification_failure import (
     FailedNotificationRecord,
     NotificationMetrics,
@@ -622,6 +623,7 @@ from .embeddings import (
     TextEmbedding, AuthorEmbedding, HiddenGemScore, EmbeddingMetadata, SemanticSearchCache,
     EntityType, SearchType, EmbeddingStatus,
 )
+from .library_document import LibraryDocument, LibraryDocumentChunk, LibraryDocumentType
 from .print_notice import (
     PrintNotice, PrintNoticeBatch, PrintNoticeCostConfig, PrintNoticeHistory,
     PrintNoticeType, PrintNoticeStatus, PrintNoticeBatchStatus,
@@ -647,6 +649,21 @@ from .signage_advanced import (
 from .gutenberg import (
     GutenbergBook, GutenbergDownload, GutenbergFavorite, GutenbergSyncStatus,
     GutenbergFormat, GutenbergBookshelf,
+)
+from .open_library import (
+    OpenLibraryBook, OpenLibraryDownload, OpenLibraryFavorite, OpenLibrarySyncStatus,
+)
+from .standard_ebooks import (
+    StandardEbook, StandardEbookDownload, StandardEbookFavorite, StandardEbookSyncStatus,
+)
+from .librivox import (
+    LibriVoxBookType, LibriVoxAudiobook, LibriVoxListen, LibriVoxFavorite, LibriVoxSyncStatus,
+)
+from .feedbooks import (
+    FeedbooksBook, FeedbooksDownload, FeedbooksFavorite, FeedbooksSyncStatus,
+)
+from .manybooks import (
+    ManyBooksBook, ManyBooksDownload, ManyBooksFavorite, ManyBooksSyncStatus,
 )
 from .patron_activity import PatronActivity, PatronActivityType
 from .patron_onboarding import (
@@ -681,6 +698,7 @@ from .ai_agents import (
     AgentDepartment, AgentPersonality,
 )
 from .ai_tools import AITool
+from .ai_guardrails import AIGuardrail, AIModelAllowlist, AIUsageLimit, AIUsageLog
 from .annual_report import (
     AnnualReport, AnnualReportValidationRule, AnnualReportHistory,
     ReportStatus as AnnualReportStatus,
@@ -1330,6 +1348,8 @@ __all__ = [
     'ResourceCategory', 'ESLLevel', 'ClassScheduleStatus', 'CircleType',
     'ProgramType', 'TranslationServiceType', 'TranslationStatus', 'ContactRole',
     'PacketType', 'ImpactStoryStatus', 'PartnerStatus',
+    # Staff Message Board
+    'BoardPost', 'BoardReply', 'MessageBoardCategory',
     # Staff Positivity
     'PositivityEntry', 'PositivityEntryType', 'PositivitySource', 'ModerationStatus',
     # Notification Failure Tracking
@@ -1341,6 +1361,12 @@ __all__ = [
     # Book Challenges & Intellectual Freedom
     'BookChallenge', 'BookChallengeNote', 'IntellectualFreedomResource',
     'ChallengeStatus', 'ChallengeOutcome', 'ChallengeReason',
+    # Free Ebook Sources
+    'OpenLibraryBook', 'OpenLibraryDownload', 'OpenLibraryFavorite', 'OpenLibrarySyncStatus',
+    'StandardEbook', 'StandardEbookDownload', 'StandardEbookFavorite', 'StandardEbookSyncStatus',
+    'LibriVoxBookType', 'LibriVoxAudiobook', 'LibriVoxListen', 'LibriVoxFavorite', 'LibriVoxSyncStatus',
+    'FeedbooksBook', 'FeedbooksDownload', 'FeedbooksFavorite', 'FeedbooksSyncStatus',
+    'ManyBooksBook', 'ManyBooksDownload', 'ManyBooksFavorite', 'ManyBooksSyncStatus',
     # Panic Alerts
     'PanicAlert', 'PanicAlertHistory', 'PanicAlertNotificationPreferences',
     'PanicAlertStatus', 'PanicAlertSource',

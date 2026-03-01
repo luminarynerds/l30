@@ -396,7 +396,7 @@ async def seed_indie_content():
                     reading_list = IndieReadingList(
                         user_id=patron.id,
                         title=list_title,
-                        description=f"A collection of independent authors and ebooks I love.",
+                        description="A collection of independent authors and ebooks I love.",
                         is_public=random.choice([True, False]),  # Some public, some private
                     )
                     db.add(reading_list)

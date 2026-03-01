@@ -230,7 +230,7 @@ class ShiftSwapService:
         await self._create_notification(
             listing.user_id,
             NotificationType.swap_claimed,
-            title=f"Your shift swap was claimed",
+            title="Your shift swap was claimed",
             message=f"Someone has claimed your {listing.shift_date} shift",
             listing_id=listing_id,
             claim_id=claim.id,

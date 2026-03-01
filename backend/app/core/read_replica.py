@@ -24,6 +24,7 @@ Usage:
 import logging
 from typing import AsyncGenerator, Optional
 
+from sqlalchemy import exc as sa_exc, text
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
     async_sessionmaker,
@@ -324,7 +325,6 @@ async def check_replica_lag() -> dict:
 
 async def dispose_replica_engine():
     """Dispose of the replica connection pool. Call on application shutdown."""
-    global _replica_engine
     if _replica_engine is not None:
         from .database import engine as primary_engine
         # Only dispose if it's a separate engine

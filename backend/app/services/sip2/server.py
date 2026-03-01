@@ -8,7 +8,10 @@ Supports multiple concurrent connections with session management.
 import asyncio
 import ssl
 from datetime import datetime, timezone
-from typing import Callable
+from typing import Callable, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .service import SIP2Session
 
 # Lazy imports to avoid circular dependencies and settings initialization issues
 # These are imported inside functions where they're actually used

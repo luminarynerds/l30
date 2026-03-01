@@ -91,18 +91,18 @@ export default function Layout(): React.ReactElement {
         heading: t('navigation.happeningNow'),
         items: [
           ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') }] : []),
-          { to: '/learn', label: t('navigation.learn'), icon: BookOpenCheck, description: t('navigation.learnDesc') },
+          ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learn'), icon: BookOpenCheck, description: t('navigation.learnDesc') }] : []),
         ],
       },
       {
         heading: t('navigation.learningOpportunities'),
         items: [
-          { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles, description: t('navigation.aiToolsDesc') },
-          { to: '/genealogy/training', label: t('navigation.genealogyResearch'), icon: GitBranch, description: t('navigation.genealogyResearchDesc') },
+          ...(isFeatureEnabled('ai_tools_enabled') ? [{ to: '/ai', label: t('navigation.aiTools'), icon: Sparkles, description: t('navigation.aiToolsDesc') }] : []),
+          ...(isFeatureEnabled('genealogy_enabled') ? [{ to: '/genealogy/training', label: t('navigation.genealogyResearch'), icon: GitBranch, description: t('navigation.genealogyResearchDesc') }] : []),
         ],
       },
     ],
-    [t]
+    [t, isFeatureEnabled]
   )
 
   // 2. "Resources" mega-menu - Curated collections and community (Digital promoted to top-level)
@@ -115,7 +115,7 @@ export default function Layout(): React.ReactElement {
           { to: '/catalog/search', label: t('navigation.discoverBooks'), icon: Search, description: t('navigation.discoverBooksDesc') },
           { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: BookMarked, description: t('navigation.publicReadingListsDesc') },
           { to: '/banned-books', label: t('navigation.bannedBooks'), icon: Scale, description: t('navigation.bannedBooksDesc') },
-          { to: '/indie', label: t('navigation.localAuthors'), icon: Feather, description: t('navigation.localAuthorsDesc') },
+          ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather, description: t('navigation.localAuthorsDesc') }] : []),
         ],
       },
       {
@@ -123,7 +123,7 @@ export default function Layout(): React.ReactElement {
         items: [
           { to: '/databases', label: t('navigation.databases'), icon: Database, description: t('navigation.databasesDesc') },
           ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: 'Board Meetings', icon: Gavel, description: 'View upcoming and past trustee meetings, agendas, and details.' }] : []),
-          { to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library, description: t('navigation.freeEbooksDesc') },
+          ...(isFeatureEnabled('free_ebooks_enabled') ? [{ to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library, description: t('navigation.freeEbooksDesc') }] : []),
           ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/community', label: t('navigation.communityResources'), icon: Users, description: t('navigation.communityResourcesDesc') }] : []),
           ...(isFeatureEnabled('seed_library_enabled') ? [{ to: '/seed-library', label: t('navigation.seedLibrary'), icon: Leaf, description: t('navigation.seedLibraryDesc') }] : []),
         ],
@@ -484,9 +484,6 @@ export default function Layout(): React.ReactElement {
                               <Sparkles aria-hidden="true" className="w-4 h-4" />
                               {isEssentialsMode ? (t('header.switchToFullMode') || 'Full mode') : (t('header.switchToEssentialsMode') || 'Calm mode')}
                             </button>
-                            <div className="px-4 py-2">
-                              <LanguageSwitcher inline />
-                            </div>
                           </div>
 
                           {/* Sign out */}
@@ -555,9 +552,6 @@ export default function Layout(): React.ReactElement {
                               <Sparkles aria-hidden="true" className="w-4 h-4" />
                               {isEssentialsMode ? (t('header.switchToFullMode') || 'Full mode') : (t('header.switchToEssentialsMode') || 'Calm mode')}
                             </button>
-                            <div className="px-4 py-2">
-                              <LanguageSwitcher inline />
-                            </div>
                           </div>
                         </>
                       )}

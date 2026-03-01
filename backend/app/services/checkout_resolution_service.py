@@ -252,7 +252,7 @@ class CheckoutResolutionService:
         if not fines:
             raise ConflictError(
                 code=ErrorCode.FINE_NOT_FOUND,
-                message=f"No unpaid fines found for patron"
+                message="No unpaid fines found for patron"
             )
 
         remaining_payment = amount_paid

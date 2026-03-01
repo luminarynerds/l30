@@ -263,7 +263,7 @@ class TestCreateBooking:
             return_value=True,
         ):
             # We need db.commit and db.refresh to work for the new reservation
-            response = await create_booking(
+            _ = await create_booking(
                 request=request, current_user=user, db=db
             )
 
@@ -304,7 +304,7 @@ class TestCreateBooking:
             new_callable=AsyncMock,
             return_value=True,
         ):
-            response = await create_booking(
+            _ = await create_booking(
                 request=request, current_user=user, db=db
             )
 
@@ -525,7 +525,7 @@ class TestStaffApproveBooking:
 
         request = BookingApprovalRequest(notes="Approved for community use")
 
-        response = await approve_booking(
+        _ = await approve_booking(
             booking_id=10, request=request, current_user=staff, db=db
         )
 
@@ -597,7 +597,7 @@ class TestStaffDenyBooking:
 
         request = BookingDenyRequest(reason="Room under renovation")
 
-        response = await deny_booking(
+        _ = await deny_booking(
             booking_id=10, request=request, current_user=staff, db=db
         )
 

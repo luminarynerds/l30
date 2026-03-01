@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react'
 import api from '../../api/client'
+import { getAccessToken } from '../../utils/tokenStore'
 
 interface PrintJob {
   id: number
@@ -18,6 +19,7 @@ interface PrintJob {
   submitted_at: string
   completed_at: string | null
   file_size_bytes: number | null
+  file_mime_type: string | null
 }
 
 interface PrintJobListResponse {
@@ -63,15 +65,51 @@ export function usePrintJobs() {
   }, [])
 
   const submitJob = useCallback(async (jobData: {
+    file?: File
     job_name: string
-    pages: number
+    pages?: number
     copies?: number
     color_mode?: string
     double_sided?: boolean
+    paper_size?: string
   }) => {
-    const result = await api.post('/api/v1/print/jobs', jobData)
-    await fetchJobs()
-    return result
+    if (jobData.file) {
+      // File upload via FormData
+      const formData = new FormData()
+      formData.append('file', jobData.file)
+      formData.append('job_name', jobData.job_name)
+      if (jobData.copies !== undefined) formData.append('copies', String(jobData.copies))
+      if (jobData.color_mode) formData.append('color_mode', jobData.color_mode)
+      if (jobData.paper_size) formData.append('paper_size', jobData.paper_size)
+      if (jobData.double_sided !== undefined) formData.append('double_sided', String(jobData.double_sided))
+
+      const token = getAccessToken()
+      const res = await fetch('/api/v1/print/jobs', {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: formData,
+      })
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: 'Upload failed' }))
+        throw { status: res.status, message: err.detail || 'Upload failed' }
+      }
+
+      const result = await res.json()
+      await fetchJobs()
+      return result
+    } else {
+      // Legacy metadata-only path via /print/submit
+      const result = await api.post('/api/v1/print/submit', {
+        job_name: jobData.job_name,
+        pages: jobData.pages || 1,
+        copies: jobData.copies,
+        color_mode: jobData.color_mode,
+        double_sided: jobData.double_sided,
+      })
+      await fetchJobs()
+      return result
+    }
   }, [fetchJobs])
 
   const cancelJob = useCallback(async (jobId: number) => {

@@ -62,7 +62,7 @@ def _load_z3950_sources() -> Dict:
         "name": "Library of Congress",
         "host": os.getenv("Z3950_LOC_HOST", "lx2.loc.gov"),
         "port": int(os.getenv("Z3950_LOC_PORT", "210")),
-        "database": os.getenv("Z3950_LOC_DATABASE", "VOYAGER"),
+        "database": os.getenv("Z3950_LOC_DATABASE", "LCDB"),
         "syntax": "USMARC",
         "encoding": "UTF-8",
         "sru_url": os.getenv(
@@ -269,7 +269,10 @@ class Z3950Service:
 
         config = Z3950_SOURCES[source]
         if config.get("requires_auth"):
-            return None
+            raise Z3950Error(
+                f"{config['name']} requires an authentication subscription. "
+                f"Contact your administrator to configure OCLC credentials."
+            )
 
         if self._use_z3950:
             query = f'@attr 1=12 "{control_number}"'
@@ -302,8 +305,10 @@ class Z3950Service:
         config = Z3950_SOURCES[source]
 
         if config.get("requires_auth"):
-            logger.warning(f"{config['name']} requires authentication - skipping")
-            return []
+            raise Z3950Error(
+                f"{config['name']} requires an authentication subscription. "
+                f"Contact your administrator to configure OCLC credentials."
+            )
 
         if self._use_z3950:
             query = _build_pqf_query(isbn=isbn, title=title, author=author)
@@ -512,6 +517,7 @@ class Z3950Service:
             "subjects": [],
             "lc_call_number": None,
             "dewey_decimal": None,
+            "edition": None,
             "page_count": None,
             "control_number": None,
         }
@@ -565,6 +571,11 @@ class Z3950Service:
                 if title_b:
                     title_parts.append(title_b.rstrip(" /:"))
                 result["title"] = " ".join(title_parts) if title_parts else None
+
+            # Edition statement (250$a)
+            field_250 = _get_field("250")
+            if field_250:
+                result["edition"] = _get_subfield(field_250, "a")
 
             # Publisher and publication year (260 or 264)
             pub_field = _get_field("264") or _get_field("260")

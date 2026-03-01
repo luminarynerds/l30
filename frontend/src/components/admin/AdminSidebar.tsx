@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Settings, Users, ToggleRight, Zap, BookOpen, Database, BarChart3, Shield, Building2, Wallet, FileText, ShoppingCart, Palette, Target, Mail, Home, ChevronDown, ChevronRight, Activity, Server, MessageSquare } from 'lucide-react';
+import { Settings, Users, ToggleRight, Zap, BookOpen, Database, BarChart3, Shield, Building2, Wallet, FileText, ShoppingCart, Palette, Target, Mail, Home, ChevronDown, ChevronRight, Activity, Server, MessageSquare, Share2, Route } from 'lucide-react';
 import { clsx } from '../../utils/helpers';
 
 interface AdminMenuItem {
@@ -54,7 +54,7 @@ const adminMenuGroups: AdminMenuGroup[] = [
     label: 'Content & Collections',
     icon: BookOpen,
     items: [
-      { to: '/admin/ai', label: 'AI Settings', icon: Zap },
+      { to: '/admin/ai', label: 'Ollama AI Controls', icon: Zap },
       { to: '/admin/learning-paths', label: 'Learning Paths', icon: BookOpen },
       { to: '/admin/courses', label: 'Courses', icon: BookOpen },
       { to: '/admin/courses/feedback', label: 'Course Feedback', icon: MessageSquare },
@@ -72,6 +72,8 @@ const adminMenuGroups: AdminMenuGroup[] = [
       { to: '/admin/financial', label: 'Financial Reports', icon: Wallet },
       { to: '/admin/annual-reports', label: 'Annual Reports', icon: FileText },
       { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
+      { to: '/admin/analytics/sharing', label: 'Sharing Analytics', icon: Share2 },
+      { to: '/admin/analytics/journeys', label: 'Journey Analytics', icon: Route },
       { to: '/admin/strategic', label: 'Strategic Planning', icon: ToggleRight },
     ],
   },
@@ -97,7 +99,15 @@ interface AdminSidebarProps {
 export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen = true, onClose, isMobile = false }) => {
   const location = useLocation();
 
-  const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + '/');
+  const allPaths = useMemo(() => adminMenuGroups.flatMap(g => g.items.map(i => i.to)), []);
+
+  const isActive = (path: string) => {
+    if (location.pathname === path) return true;
+    if (!location.pathname.startsWith(path + '/')) return false;
+    // Don't use prefix matching if a more specific menu item matches
+    return !allPaths.some(p => p !== path && p.length > path.length &&
+      (location.pathname === p || location.pathname.startsWith(p + '/')));
+  };
 
   // Auto-expand the group that contains the active item
   const activeGroupId = useMemo(() => {

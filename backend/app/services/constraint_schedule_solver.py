@@ -394,7 +394,6 @@ class ConstraintScheduleSolver:
         staff_weekend_count: Dict[int, int] = {s.staff_id: 0 for s in staff}
         staff_closing_week: Dict[int, int] = {s.staff_id: 0 for s in staff}
         staff_desirable_count: Dict[int, int] = {s.staff_id: 0 for s in staff}
-        staff_map = {s.staff_id: s for s in staff}
 
         pref_weight = config.get("preference_weight", 0.25)
         fair_weight = config.get("fairness_weight", 0.35)
@@ -776,7 +775,7 @@ class ConstraintScheduleSolver:
                 if a.preference == PreferenceType.PREFERRED:
                     return f"Matches preferred {slot.shift_type.value if hasattr(slot.shift_type, 'value') else slot.shift_type} shift"
                 elif a.preference == PreferenceType.ACCEPTABLE:
-                    return f"Acceptable shift per preferences"
+                    return "Acceptable shift per preferences"
         return "No specific preference"
 
     def _fairness_detail(

@@ -46,15 +46,15 @@ export function RelatedItems({ items }: RelatedItemsProps): React.ReactElement {
                   {formatItemType(candidate.item_type)}
                 </span>
               </div>
-              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream line-clamp-2 mb-1">
+              <p className="text-base font-medium text-lsc-dark dark:text-lsc-cream line-clamp-2 mb-1">
                 {candidate.title}
               </p>
               {candidate.author && (
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate mb-2">
+                <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 truncate mb-2">
                   {candidate.author}
                 </p>
               )}
-              <p className="text-xs font-medium text-green-700 dark:text-green-300 flex items-center gap-1">
+              <p className="text-sm font-medium text-green-700 dark:text-green-300 flex items-center gap-1">
                 <Check className="w-3 h-3" aria-hidden="true" />
                 Available now
               </p>

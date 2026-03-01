@@ -233,7 +233,7 @@ class SeedDataVerifier:
                             print(f"     ✗ Missing fields: {', '.join(missing_fields)}")
                             all_good = False
                         else:
-                            print(f"     ✓ All required fields present")
+                            print("     ✓ All required fields present")
 
                         if self.verbose and items:
                             print(f"     Sample item: {json.dumps(first_item, indent=8, default=str)}")
@@ -285,7 +285,7 @@ class SeedDataVerifier:
                     print(f"\n  ✗ Found {dup_count} duplicate ISBNs")
                     all_good = False
                 else:
-                    print(f"\n  ✓ No duplicate ISBNs")
+                    print("\n  ✓ No duplicate ISBNs")
             except Exception as e:
                 print(f"\n  ⚠ Could not check duplicates: {e}")
 
@@ -301,7 +301,7 @@ class SeedDataVerifier:
                     print(f"  ✗ Found {invalid_count} items with invalid status")
                     all_good = False
                 else:
-                    print(f"  ✓ All catalog items have valid status")
+                    print("  ✓ All catalog items have valid status")
             except Exception as e:
                 print(f"  ⚠ Could not validate statuses: {e}")
 
@@ -315,7 +315,7 @@ class SeedDataVerifier:
                     print(f"  ✗ Found {count} rooms without capacity configured")
                     all_good = False
                 else:
-                    print(f"  ✓ All rooms have capacity configured")
+                    print("  ✓ All rooms have capacity configured")
             except Exception as e:
                 print(f"  ⚠ Could not check rooms: {e}")
 

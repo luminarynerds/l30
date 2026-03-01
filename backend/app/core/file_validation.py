@@ -6,6 +6,7 @@ types across the application.
 """
 import logging
 import os
+from io import BytesIO
 from typing import Optional
 
 logger = logging.getLogger(__name__)
@@ -27,6 +28,7 @@ MAX_FILE_SIZES = {
     'manuscript': 50 * 1024 * 1024,    # 50MB for PDFs/EPUBs
     'image': 10 * 1024 * 1024,          # 10MB for images
     'document': 25 * 1024 * 1024,        # 25MB for general documents
+    'print': 25 * 1024 * 1024,           # 25MB for print job uploads
     'default': 10 * 1024 * 1024,         # 10MB default
 }
 
@@ -80,7 +82,7 @@ def validate_file_size(size: int, category: str = 'default') -> bool:
 
     Args:
         size: File size in bytes
-        category: Size category ('manuscript', 'image', 'document', 'default')
+        category: Size category ('manuscript', 'image', 'document', 'print', 'default')
 
     Returns:
         True if file size is within limits
@@ -92,3 +94,39 @@ def validate_file_size(size: int, category: str = 'default') -> bool:
         )
         return False
     return True
+
+
+def extract_pdf_page_count(file_bytes: bytes) -> Optional[int]:
+    """Extract page count from a PDF file.
+
+    Args:
+        file_bytes: Raw PDF file content
+
+    Returns:
+        Number of pages, or None if extraction fails
+    """
+    try:
+        from pypdf import PdfReader
+        reader = PdfReader(BytesIO(file_bytes))
+        count = len(reader.pages)
+        return count if count > 0 else None
+    except Exception as e:
+        logger.warning(f"Failed to extract PDF page count: {e}")
+        return None
+
+
+def extract_page_count(file_bytes: bytes, mime_type: str) -> Optional[int]:
+    """Extract page count based on file type.
+
+    Args:
+        file_bytes: Raw file content
+        mime_type: Detected MIME type
+
+    Returns:
+        Number of pages, or None if extraction not supported
+    """
+    if mime_type == 'application/pdf':
+        return extract_pdf_page_count(file_bytes)
+    if mime_type.startswith('image/'):
+        return 1
+    return None

@@ -120,7 +120,7 @@ async def send_home_delivery_reminders() -> None:
                 else:
                     errors += 1
                     logger.warning(
-                        f"Failed to send delivery reminder",
+                        "Failed to send delivery reminder",
                         extra={
                             "recipient_id": result.recipient_id,
                             "channel": result.channel.value,
@@ -184,7 +184,7 @@ async def send_home_delivery_feedback_requests() -> None:
                 else:
                     errors += 1
                     logger.warning(
-                        f"Failed to send feedback request",
+                        "Failed to send feedback request",
                         extra={
                             "recipient_id": result.recipient_id,
                             "channel": result.channel.value,
@@ -231,7 +231,6 @@ async def process_child_to_adult_transitions() -> None:
             from datetime import date
 
             today = date.today()
-            now = datetime.now(timezone.utc)
 
             # Get system settings for transition age threshold
             # Default to 18 if no settings configured
@@ -285,7 +284,7 @@ async def process_child_to_adult_transitions() -> None:
             patron_settings_result = await db.execute(
                 select(RoleSettings).where(RoleSettings.role == UserRole.PATRON)
             )
-            patron_role_settings = patron_settings_result.scalar_one_or_none()
+            patron_settings_result.scalar_one_or_none()
 
             for user in users_to_transition:
                 try:
@@ -489,7 +488,7 @@ async def _send_account_transition_notification(
         return await send_email(user.email, subject, html_content)
     except Exception as e:
         logger.error(
-            f"Failed to send account transition notification email",
+            "Failed to send account transition notification email",
             extra={
                 "user_id": user.id,
                 "error": str(e),
@@ -556,7 +555,7 @@ async def _send_parent_transition_notification(
         return await send_email(parent_email, subject, html_content)
     except Exception as e:
         logger.error(
-            f"Failed to send parent transition notification email",
+            "Failed to send parent transition notification email",
             extra={
                 "parent_email": parent_email,
                 "child_name": child_name,
@@ -758,7 +757,7 @@ async def _send_institutional_card_expired_notification(
         return await send_email(partner.primary_contact_email, subject, html_content)
     except Exception as e:
         logger.error(
-            f"Failed to send institutional card expiration notification",
+            "Failed to send institutional card expiration notification",
             extra={
                 "card_id": card.id,
                 "partner_id": partner.id,
@@ -1046,7 +1045,7 @@ async def _send_database_renewal_email(
         return await send_email(recipient_email, subject, html_content)
     except Exception as e:
         logger.error(
-            f"Failed to send database renewal notification email",
+            "Failed to send database renewal notification email",
             extra={
                 "subscription_id": subscription.id,
                 "recipient_email": recipient_email,

@@ -192,12 +192,12 @@ def log_test_environment(endpoint_report_data):
     total_issues = endpoint_report_data.get("total_issues", 0)
     method_stats = endpoint_report_data.get("method_stats", {})
 
-    print(f"\nEndpoint Analysis:")
+    print("\nEndpoint Analysis:")
     print(f"  Total Endpoints: {total_endpoints}")
     print(f"  Total Issues: {total_issues}")
     print(f"  Coverage: {100 * (1 - total_issues/total_endpoints if total_endpoints > 0 else 0):.1f}%")
 
-    print(f"\nHTTP Method Distribution:")
+    print("\nHTTP Method Distribution:")
     for method in ["GET", "POST", "PUT", "PATCH", "DELETE"]:
         count = method_stats.get(method, 0)
         if count > 0:
@@ -222,11 +222,11 @@ def generate_session_report(endpoint_report_data, request):
     total_issues = endpoint_report_data.get("total_issues", 0)
 
     report_lines.extend([
-        f"\nSession Information:",
-        f"  Test Framework: pytest",
+        "\nSession Information:",
+        "  Test Framework: pytest",
         f"  Python Version: {__import__('sys').version.split()[0]}",
         f"  FastAPI Version: {__import__('fastapi').__version__}",
-        f"\nEndpoint Statistics:",
+        "\nEndpoint Statistics:",
         f"  Total Endpoints Analyzed: {total_endpoints}",
         f"  Issues Identified: {total_issues}",
     ])

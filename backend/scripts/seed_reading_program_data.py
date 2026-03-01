@@ -595,7 +595,7 @@ async def seed_reading_program_data():
             await session.commit()
 
             print(f"\n{'=' * 80}")
-            print(f"✅ Seeding Complete!")
+            print("✅ Seeding Complete!")
             print(f"{'=' * 80}")
             print(f"""
 Summary:

@@ -236,5 +236,8 @@ export function updateToast(
     warning: (msg) => toast(msg, { id: toastId, icon: '⚠️' }),
   }
 
-  toastFunctions[type](message)
+  const fn = toastFunctions[type]
+  if (fn) {
+    fn(message)
+  }
 }

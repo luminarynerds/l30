@@ -229,7 +229,7 @@ class CertificateService:
             output.seek(0)
             return output
 
-        except Exception as e:
+        except Exception:
             # Fallback to text-based PDF
             return BytesIO(f"Certificate of Completion\n{user_name}\n{course_title}\n{certificate_number}".encode())
 
@@ -322,7 +322,7 @@ class CertificateService:
             output.seek(0)
             return output
 
-        except Exception as e:
+        except Exception:
             # If reportlab fails, return simple text
             output = BytesIO()
             output.write(

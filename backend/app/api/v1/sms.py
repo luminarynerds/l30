@@ -129,7 +129,7 @@ async def initiate_phone_verification(
     The user must verify their phone before SMS notifications can be enabled.
     """
     try:
-        verification = await sms_service.initiate_phone_verification(
+        await sms_service.initiate_phone_verification(
             user_id=current_user.id,
             phone_number=request.phone_number,
             db=db,
@@ -144,7 +144,7 @@ async def initiate_phone_verification(
 
     except SMSValidationError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
+    except Exception:
         logger.exception("Phone verification error")
         raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 
@@ -645,7 +645,7 @@ async def staff_send_sms(
             "status": sms.status.value,
         }
 
-    except Exception as e:
+    except Exception:
         logger.exception("Staff SMS send error")
         raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 

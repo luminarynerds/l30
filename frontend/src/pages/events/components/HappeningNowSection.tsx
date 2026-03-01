@@ -42,6 +42,7 @@ export default function HappeningNowSection({
                 tabIndex={0}
                 onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(event); } }}
                 role="article"
+                aria-label={t('events.eventLabel', { title: event.title })}
               >
                 <div className="flex items-start gap-3">
                   <div className="w-12 h-12 flex-shrink-0 bg-red-100 dark:bg-red-900/40 rounded-lg flex items-center justify-center">
@@ -101,6 +102,7 @@ export default function HappeningNowSection({
                 tabIndex={0}
                 onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(event); } }}
                 role="article"
+                aria-label={t('events.eventLabel', { title: event.title })}
               >
                 <div className="text-center">
                   <div className="text-xs text-blue-600 dark:text-blue-400 font-medium">

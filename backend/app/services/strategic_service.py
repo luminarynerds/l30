@@ -947,7 +947,7 @@ async def create_comment(
     Validates the goal exists and that the parent comment (if any) belongs to
     the same goal.
     """
-    goal = await get_goal_by_id(db, goal_id)
+    await get_goal_by_id(db, goal_id)
 
     if parent_id:
         parent_result = await db.execute(

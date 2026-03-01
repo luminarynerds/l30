@@ -135,14 +135,14 @@ async def verify_branch_contact_info(db, branches):
 
     for code, branch in branches.items():
         print(f"✓ {branch.name}:")
-        print(f"  Address: {branch.full_address}" if branch.address_line1 else f"  Address: ✗ MISSING")
+        print(f"  Address: {branch.full_address}" if branch.address_line1 else "  Address: ✗ MISSING")
         print(f"  Phone: {branch.phone if branch.phone else '✗ MISSING'}")
         print(f"  Email: {branch.email if branch.email else '✗ MISSING'}")
         print(f"  Website: {branch.website if branch.website else '(Optional)'}")
         if branch.latitude and branch.longitude:
             print(f"  Coordinates: {branch.latitude}, {branch.longitude}")
         else:
-            print(f"  Coordinates: ✗ MISSING")
+            print("  Coordinates: ✗ MISSING")
         print()
 
 

@@ -568,7 +568,7 @@ async def reconcile_patron_holds(user_id: int, db: AsyncSession) -> dict[str, in
         od_hold_map = {
             (h.get("reserveId") or h.get("id")): h for h in od_holds
         }
-        od_hold_ids = set(od_hold_map.keys())
+        set(od_hold_map.keys())
 
         # Check local holds
         local_result = await db.execute(

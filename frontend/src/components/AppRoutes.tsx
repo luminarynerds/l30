@@ -53,8 +53,8 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="staff/*" element={<StaffRoutes />} />
               <Route path="admin/*" element={<AdminRoutes />} />
               <Route path="board/*" element={<RequireFeature feature="board_features_enabled"><BoardRoutes /></RequireFeature>} />
-              <Route path="indie/*" element={<IndieRoutes />} />
-              <Route path="learn/*" element={<LearnRoutes />} />
+              <Route path="indie/*" element={<RequireFeature feature="indie_platform_enabled"><IndieRoutes /></RequireFeature>} />
+              <Route path="learn/*" element={<RequireFeature feature="learning_platform_enabled"><LearnRoutes /></RequireFeature>} />
 
               {catalogRoutes}
               {renderGenealogyRoutesFragment()}

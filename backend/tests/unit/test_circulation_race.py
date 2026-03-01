@@ -228,7 +228,7 @@ class TestReadingMinutesAtomicUpdate:
         await test_db.refresh(test_patron)
 
         # Verify reading minutes were added (2 days * 15 minutes = 30 minutes)
-        expected_minutes = min(initial_minutes + 30, 120)  # Capped at max
+        _ = min(initial_minutes + 30, 120)  # Capped at max
         assert test_patron.reading_minutes_owed >= initial_minutes
 
     @pytest.mark.asyncio
@@ -385,7 +385,7 @@ class TestExpiredHoldProcessing:
         await test_db.commit()
 
         # Process expired holds
-        processed_count = await process_expired_holds(test_db, item_id=test_catalog_item.id)
+        _ = await process_expired_holds(test_db, item_id=test_catalog_item.id)
         await test_db.commit()
 
         # Verify hold was expired

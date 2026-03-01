@@ -544,7 +544,7 @@ class TestOAuthExpiredTokensAsValid:
         service = OverDriveTokenService(db)
 
         with patch.object(service, "get_token_record", new_callable=AsyncMock, return_value=None):
-            token = await service.store_token(
+            _ = await service.store_token(
                 user_id=1,
                 access_token="actually_revoked_token",
                 expires_in_seconds=3600,

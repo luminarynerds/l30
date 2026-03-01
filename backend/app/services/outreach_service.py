@@ -358,7 +358,7 @@ async def send_bulk_checkout_overdue_notifications(db: AsyncSession) -> int:
     await db.commit()
 
     logger.info(
-        f"Processed overdue bulk checkouts",
+        "Processed overdue bulk checkouts",
         extra={
             "overdue_count": len(overdue_checkouts),
             "notifications_sent": notifications_sent,
@@ -460,7 +460,7 @@ async def send_visit_reminders(db: AsyncSession) -> int:
             continue
 
     logger.info(
-        f"Sent visit reminders",
+        "Sent visit reminders",
         extra={
             "visits_count": len(upcoming_visits),
             "reminders_sent": reminders_sent,
@@ -547,7 +547,7 @@ async def send_deposit_expiry_warnings(db: AsyncSession) -> int:
             continue
 
     logger.info(
-        f"Sent deposit expiry warnings",
+        "Sent deposit expiry warnings",
         extra={
             "deposits_count": len(expiring_deposits),
             "warnings_sent": warnings_sent,
@@ -560,7 +560,7 @@ async def send_deposit_expiry_warnings(db: AsyncSession) -> int:
 async def _send_deposit_expiry_warning_email(deposit: OutreachDeposit) -> bool:
     """Send deposit expiry warning email."""
     partner = deposit.partner
-    subject = f"Library Deposit Expiring Soon - Action Required"
+    subject = "Library Deposit Expiring Soon - Action Required"
 
     remaining = deposit.amount - deposit.amount_applied - deposit.amount_refunded
 

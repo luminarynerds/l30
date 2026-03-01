@@ -49,7 +49,7 @@ class TestCloseTodayEndpoint:
 
     def test_close_today_success(self, client, auth_headers):
         """Test successful close today request."""
-        payload = {
+        _ = {
             "reason": "Emergency Closure",
             "closure_documentation": "HVAC failure",
             "send_notifications": True,
@@ -67,7 +67,7 @@ class TestCloseTodayEndpoint:
 
     def test_close_today_requires_reason(self, client, auth_headers):
         """Test that reason is required."""
-        payload = {
+        _ = {
             "closure_documentation": "Some doc",
             "send_notifications": True,
         }
@@ -81,7 +81,7 @@ class TestCloseTodayEndpoint:
 
     def test_close_today_requires_admin(self, client):
         """Test that close today requires admin role."""
-        payload = {"reason": "Emergency"}
+        _ = {"reason": "Emergency"}
 
         # response = client.post(
         #     "/branches/1/closures/close-today",
@@ -91,7 +91,7 @@ class TestCloseTodayEndpoint:
 
     def test_close_today_with_notifications(self, client, auth_headers):
         """Test close today with notifications enabled."""
-        payload = {
+        _ = {
             "reason": "Emergency",
             "send_notifications": True,
             "cancel_events": False,
@@ -108,7 +108,7 @@ class TestCloseTodayEndpoint:
 
     def test_close_today_with_event_cancellation(self, client, auth_headers):
         """Test close today with event cancellation enabled."""
-        payload = {
+        _ = {
             "reason": "Maintenance",
             "send_notifications": False,
             "cancel_events": True,
@@ -270,7 +270,7 @@ class TestExternalServicesEndpoint:
 
     def test_update_external_services(self, client, auth_headers):
         """Test updating external services status."""
-        payload = {
+        _ = {
             "website": True,
             "phone_message": True,
             "social_media": True,
@@ -287,7 +287,7 @@ class TestExternalServicesEndpoint:
 
     def test_update_partial_services(self, client, auth_headers):
         """Test updating only some services."""
-        payload = {
+        _ = {
             "website": True,
             "phone_message": False,
             "social_media": True,
@@ -302,7 +302,7 @@ class TestExternalServicesEndpoint:
 
     def test_update_maps_only(self, client, auth_headers):
         """Test updating only maps services."""
-        payload = {
+        _ = {
             "google_maps": True,
             "apple_maps": True,
         }
@@ -320,7 +320,7 @@ class TestPartnerNotificationsEndpoint:
 
     def test_notify_specific_partners(self, client, auth_headers):
         """Test notifying specific partners."""
-        payload = {"partner_list": ["Partner A", "Partner B"]}
+        _ = {"partner_list": ["Partner A", "Partner B"]}
 
         # response = client.post(
         #     "/branches/1/closures/1/notify-partners",
@@ -331,7 +331,7 @@ class TestPartnerNotificationsEndpoint:
 
     def test_notify_all_partners(self, client, auth_headers):
         """Test notifying all configured partners."""
-        payload = {"partner_list": None}
+        _ = {"partner_list": None}
 
         # response = client.post(
         #     "/branches/1/closures/1/notify-partners",
@@ -346,7 +346,7 @@ class TestReopeningEndpoint:
 
     def test_schedule_reopening(self, client, auth_headers):
         """Test scheduling reopening announcement."""
-        payload = {
+        _ = {
             "reopening_announcement": "We are happy to reopen!"
         }
 
@@ -359,7 +359,7 @@ class TestReopeningEndpoint:
 
     def test_schedule_reopening_requires_message(self, client, auth_headers):
         """Test that reopening announcement is required."""
-        payload = {}
+        _ = {}
 
         # response = client.post(
         #     "/branches/1/closures/1/schedule-reopening",

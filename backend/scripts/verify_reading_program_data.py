@@ -104,10 +104,10 @@ async def verify_reading_programs():
 
         if row:
             results["passed"] += 1
-            print(f"  ✅ Completed Summer Reading Challenge 2025")
+            print("  ✅ Completed Summer Reading Challenge 2025")
             print(f"     Status: Completed | Active: {row[1]}")
         else:
-            print(f"  ❌ Completed Summer Reading Challenge 2025: NOT FOUND")
+            print("  ❌ Completed Summer Reading Challenge 2025: NOT FOUND")
             results["errors"].append("Completed past program missing")
 
         # ========== 3. VERIFY FUTURE UPCOMING PROGRAM ==========
@@ -123,10 +123,10 @@ async def verify_reading_programs():
 
         if row:
             results["passed"] += 1
-            print(f"  ✅ Upcoming Fall Reading Challenge 2026")
+            print("  ✅ Upcoming Fall Reading Challenge 2026")
             print(f"     Start date: {row[1]}")
         else:
-            print(f"  ❌ Upcoming Fall Reading Challenge 2026: NOT FOUND")
+            print("  ❌ Upcoming Fall Reading Challenge 2026: NOT FOUND")
             results["errors"].append("Future program missing")
 
         # ========== 4. VERIFY AGE-RESTRICTED PROGRAMS ==========
@@ -168,9 +168,9 @@ async def verify_reading_programs():
 
         if row:
             results["passed"] += 1
-            print(f"  ✅ Family Reading Hour - All Ages Welcome!")
+            print("  ✅ Family Reading Hour - All Ages Welcome!")
         else:
-            print(f"  ❌ Family Reading Hour - All Ages Welcome!: NOT FOUND")
+            print("  ❌ Family Reading Hour - All Ages Welcome!: NOT FOUND")
             results["errors"].append("All-ages program missing")
 
         # ========== 6. VERIFY REGISTRATIONS ==========
@@ -185,7 +185,7 @@ async def verify_reading_programs():
 
         if reg_count > 0:
             results["passed"] += 1
-            print(f"  ✅ Reading registrations exist")
+            print("  ✅ Reading registrations exist")
             print(f"     Total registrations: {reg_count}")
 
             # Check different progress levels
@@ -208,7 +208,7 @@ async def verify_reading_programs():
                 if len(entries) > 5:
                     print(f"       ... and {len(entries) - 5} more")
         else:
-            print(f"  ❌ No reading registrations found")
+            print("  ❌ No reading registrations found")
             results["errors"].append("No registrations exist")
 
         # ========== 7. VERIFY READING LOG ENTRIES ==========
@@ -223,7 +223,7 @@ async def verify_reading_programs():
 
         if log_count > 0:
             results["passed"] += 1
-            print(f"  ✅ Reading log entries exist")
+            print("  ✅ Reading log entries exist")
             print(f"     Total log entries: {log_count}")
 
             # Get summary stats
@@ -241,7 +241,7 @@ async def verify_reading_programs():
                 print(f"     Total books logged: {stats[1] or 0}")
                 print(f"     Total minutes logged: {stats[2] or 0}")
         else:
-            print(f"  ❌ No reading log entries found")
+            print("  ❌ No reading log entries found")
             results["errors"].append("No log entries exist")
 
         # ========== 8. VERIFY ACHIEVEMENTS/BADGES ==========
@@ -256,7 +256,7 @@ async def verify_reading_programs():
 
         if ach_count > 0:
             results["passed"] += 1
-            print(f"  ✅ Reading achievements exist")
+            print("  ✅ Reading achievements exist")
             print(f"     Total achievements unlocked: {ach_count}")
 
             # Show badge breakdown
@@ -274,14 +274,14 @@ async def verify_reading_programs():
             if len(badges) > 5:
                 print(f"       ... and {len(badges) - 5} more badge types")
         else:
-            print(f"  ❌ No achievements found")
+            print("  ❌ No achievements found")
             results["warnings"].append("No achievements have been unlocked")
 
         # ========== 9. VERIFY PROGRESS LEVELS ==========
         print("\n📊 PROGRESS LEVELS")
         print("-" * 80)
 
-        progress_patterns = {
+        _ = {
             "just_started": ["just-started"],
             "halfway": ["halfway"],
             "completed": ["completed"],
@@ -315,12 +315,12 @@ async def verify_reading_programs():
         results["total"] += 1
         if just_started_count > 0 and halfway_count > 0 and completed_count > 0:
             results["passed"] += 1
-            print(f"  ✅ Different progress levels exist")
+            print("  ✅ Different progress levels exist")
             print(f"     Just started: {just_started_count}")
             print(f"     Halfway: {halfway_count}")
             print(f"     Completed: {completed_count}")
         else:
-            print(f"  ⚠️  Progress level coverage incomplete")
+            print("  ⚠️  Progress level coverage incomplete")
             print(f"     Just started: {just_started_count}")
             print(f"     Halfway: {halfway_count}")
             print(f"     Completed: {completed_count}")
@@ -351,14 +351,14 @@ async def verify_reading_programs():
 
         if leaderboard:
             results["passed"] += 1
-            print(f"  ✅ Leaderboard data exists")
-            print(f"     Top readers (by books):")
+            print("  ✅ Leaderboard data exists")
+            print("     Top readers (by books):")
             for i, (email, prog_id, books, minutes, entries) in enumerate(leaderboard[:5], 1):
                 print(f"       {i}. {email}: {books} books, {minutes} min ({entries} entries)")
             if len(leaderboard) > 5:
                 print(f"       ... and {len(leaderboard) - 5} more")
         else:
-            print(f"  ❌ No leaderboard data available")
+            print("  ❌ No leaderboard data available")
             results["warnings"].append("Leaderboard data empty")
 
         # ========== SUMMARY ==========

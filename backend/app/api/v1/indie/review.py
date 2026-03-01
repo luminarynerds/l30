@@ -184,7 +184,7 @@ async def submit_staff_review(
     try:
         await db.commit()
         await db.refresh(ebook)
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception(f"Failed to save staff review for ebook {ebook_id}")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)

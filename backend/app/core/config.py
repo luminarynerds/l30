@@ -295,7 +295,9 @@ class Settings(BaseSettings):
     elasticsearch_enabled: bool = Field(default=False, alias="ELASTICSEARCH_ENABLED")
 
     # AI / Embedding Services (Semantic Search)
+    # Supports OpenAI or any OpenAI-compatible API (e.g. Ollama at http://localhost:11434/v1/embeddings)
     openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
+    embedding_api_url: str = Field(default="https://api.openai.com/v1/embeddings", alias="EMBEDDING_API_URL")
     embedding_model: str = Field(default="text-embedding-3-small", alias="EMBEDDING_MODEL")
     embedding_dimension: int = Field(default=1536, alias="EMBEDDING_DIMENSION")
 

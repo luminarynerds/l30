@@ -2,13 +2,15 @@ import { useState, useEffect, useCallback, useRef } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
-import { searchCatalog, CatalogItem, CatalogSearchResult, checkDuplicates, DuplicateCandidate, bulkUpdateCatalogItems, fetchCoverForItem } from "../api/catalog-api"
+import { searchCatalog, CatalogItem, CatalogSearchResult, checkDuplicates, DuplicateCandidate, bulkUpdateCatalogItems, fetchCoverForItem, listCatalogImages, CatalogImage as CatalogImageType } from "../api/catalog-api"
 import { searchZ3950, Z3950SearchResult } from "../api/cataloging-api"
 import { CatalogItemCreate, createCatalogItem, updateCatalogItem, deleteCatalogItem } from "../api/staff-api/catalog"
 import BulkOperationsPanel, { BulkAction, useBulkSelection } from "../components/staff/BulkOperationsPanel"
+import CatalogImageUpload from "../components/catalog/CatalogImageUpload"
 import { PrintableBarcode } from "../components/print"
 import { Search, Plus, Edit, Trash2, X, Loader2, Book, Disc, Headphones, Newspaper, Film, Gamepad2, Package, Check, AlertTriangle, ChevronLeft, ChevronRight, Library, AlertCircle, ExternalLink, Image, RefreshCw, MapPin, Tag } from "lucide-react"
 import toast from "react-hot-toast"
+import WorkflowNextStep from "../components/WorkflowNextStep"
 
 const CATALOGING_DRAFT_KEY = 'lsc_cataloging_draft'
 
@@ -102,6 +104,9 @@ export default function StaffCatalogingPage(): React.ReactElement {
 
   // Cover fetch state
   const [isFetchingCover, setIsFetchingCover] = useState(false)
+
+  // Catalog images state
+  const [catalogImages, setCatalogImages] = useState<CatalogImageType[]>([])
 
   // Bulk action modal state (replaces window.prompt)
   const [bulkModal, setBulkModal] = useState<{
@@ -232,7 +237,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
       })
       setZ3950Results(result.results)
       if (result.results.length === 0) {
-        toast("No records found in Library of Congress")
+        toast(result.hint || "No records found in Library of Congress")
       }
     } catch {
       toast.error("Z39.50 search failed")
@@ -276,6 +281,24 @@ export default function StaffCatalogingPage(): React.ReactElement {
       setIsFetchingCover(false)
     }
   }
+
+  // Load images for the editing item
+  const loadCatalogImages = useCallback(async (itemId: number) => {
+    try {
+      const result = await listCatalogImages(itemId)
+      setCatalogImages(result.images)
+    } catch {
+      setCatalogImages([])
+    }
+  }, [])
+
+  const handleImagesChanged = useCallback(() => {
+    if (editingItem?.id) {
+      loadCatalogImages(editingItem.id)
+      // Also refresh the search results to pick up any image changes
+      handleSearch(currentPage)
+    }
+  }, [editingItem?.id, loadCatalogImages, handleSearch, currentPage])
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -322,6 +345,8 @@ export default function StaffCatalogingPage(): React.ReactElement {
       material: item.material || "", kit_contents: item.kit_contents || "",
     })
     setEditingItem(item)
+    setCatalogImages(item.images || [])
+    loadCatalogImages(item.id)
     setDuplicates([])
     setShowDuplicateWarning(false)
     setShowAddForm(true)
@@ -331,6 +356,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
     setShowAddForm(false)
     setEditingItem(null)
     setFormData(emptyForm)
+    setCatalogImages([])
     setDuplicates([])
     setShowDuplicateWarning(false)
     setShowZ3950Search(false)
@@ -520,6 +546,15 @@ export default function StaffCatalogingPage(): React.ReactElement {
             </button>
           </div>
 
+          <WorkflowNextStep
+            currentStage="Cataloging"
+            nextStage="Circulation"
+            hint="Cataloged items are ready for the shelves."
+            nextPath="/staff/circulation"
+            prevStage="Acquisitions"
+            prevPath="/staff/acquisition"
+          />
+
           {/* Search */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
             <form onSubmit={handleSearchSubmit} className="flex gap-2">
@@ -694,8 +729,12 @@ export default function StaffCatalogingPage(): React.ReactElement {
                       <div key={idx} className="p-3 bg-white dark:bg-earth-800 rounded-lg flex items-start justify-between gap-3 border border-blue-200 dark:border-blue-800">
                         <div className="min-w-0 flex-1">
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{record.title}</p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{record.author} {record.publication_year && `(${record.publication_year})`}</p>
-                          {record.isbn && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 font-mono">ISBN: {record.isbn}</p>}
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                            {record.author} {record.publication_year && `(${record.publication_year})`}{record.edition && ` — ${record.edition}`}
+                          </p>
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                            {[record.publisher, record.isbn && `ISBN: ${record.isbn}`, record.lc_call_number].filter(Boolean).join(' · ')}
+                          </p>
                         </div>
                         <button onClick={() => importZ3950Record(record)}
                           className="px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg flex items-center gap-1 flex-shrink-0 transition-colors">
@@ -811,6 +850,18 @@ export default function StaffCatalogingPage(): React.ReactElement {
                       </button>
                     )}
                   </div>
+                </div>
+              )}
+
+              {/* Image Upload */}
+              {editingItem && token && (
+                <div className="p-4 bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl">
+                  <CatalogImageUpload
+                    itemId={editingItem.id}
+                    images={catalogImages}
+                    token={token}
+                    onImagesChanged={handleImagesChanged}
+                  />
                 </div>
               )}
 

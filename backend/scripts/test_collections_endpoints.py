@@ -108,7 +108,7 @@ async def check_models(db: AsyncSession) -> bool:
             item = result.scalar_one_or_none()
 
             if item:
-                print_success(f"CollectionItem model works")
+                print_success("CollectionItem model works")
                 print_info(f"  - Collection has items (tested item ID: {item.id})")
             else:
                 print_info("  - Collection has no items yet")
@@ -144,7 +144,7 @@ async def check_data_integrity(db: AsyncSession) -> bool:
             print_info(f"  - {collection_name}: {item_count} items")
 
             if item_count == 0:
-                print_info(f"    Warning: Collection has no items")
+                print_info("    Warning: Collection has no items")
 
         # Check orphaned items (items without valid ebook)
         result = await db.execute(
@@ -258,7 +258,7 @@ async def check_approved_ebooks(db: AsyncSession) -> bool:
             )
             ebooks = result.all()
 
-            print_info(f"  Sample approved ebooks:")
+            print_info("  Sample approved ebooks:")
             for ebook_id, title, rating, borrows in ebooks:
                 rating_str = f"{rating:.1f}" if rating else "N/A"
                 print_info(f"    - ID {ebook_id}: {title[:50]} (Rating: {rating_str}, Borrows: {borrows})")
@@ -295,7 +295,7 @@ async def check_staff_users(db: AsyncSession) -> bool:
             )
             users = result.all()
 
-            print_info(f"  Sample staff users:")
+            print_info("  Sample staff users:")
             for user_id, name, email, role in users:
                 print_info(f"    - {name} ({email}) - {role.value}")
         else:
@@ -349,7 +349,7 @@ async def simulate_api_operations(db: AsyncSession) -> bool:
 async def run_all_tests():
     """Run all tests."""
     print_header("COLLECTIONS SYSTEM TEST SUITE")
-    print(f"Testing collections implementation...")
+    print("Testing collections implementation...")
     print(f"Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
 
     results = {

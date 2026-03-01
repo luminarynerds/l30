@@ -32,7 +32,7 @@ pytestmark = pytest.mark.property
 def test_invoice_total_conservation(total_cents, num_patrons):
     """Invoice total equals sum of patron splits."""
     total = Decimal(total_cents) / 100
-    split = total / num_patrons
+    _ = total / num_patrons
     # Allow for decimal rounding tolerance
     base_split = total // num_patrons
     remainder = total % num_patrons

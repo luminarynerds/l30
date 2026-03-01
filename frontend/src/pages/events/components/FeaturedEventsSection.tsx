@@ -65,7 +65,7 @@ export default function FeaturedEventsSection({
                     </span>
                   </div>
                   {event.description && (
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
                       {event.description}
                     </p>
                   )}
@@ -80,7 +80,7 @@ export default function FeaturedEventsSection({
                   className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold bg-lsc-orange hover:bg-lsc-orange/90 text-white transition-colors"
                 >
                   <UserPlus aria-hidden="true" className="w-4 h-4" />
-                  {event.spots_remaining === 0 ? t('events.waitlist') : t('events.registerNow')}
+                  {event.spots_remaining === 0 ? t('events.waitlist') : t('events.register')}
                 </button>
               )}
             </div>

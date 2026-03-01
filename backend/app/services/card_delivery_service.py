@@ -137,7 +137,7 @@ async def process_card_delivery(
     try:
         if delivery_method == CardDeliveryMethod.PRINT:
             # Generate printable PDF
-            pdf_data = await generate_library_card_pdf(
+            await generate_library_card_pdf(
                 library_card_number,
                 first_name,
                 last_name,
