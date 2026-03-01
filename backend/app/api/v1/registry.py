@@ -539,6 +539,22 @@ def register_cataloging_metadata_routers(app: FastAPI) -> None:
     app.include_router(manga_cataloging.router, prefix="/api/v1")
 
 
+def register_free_ebooks_routers(app: FastAPI) -> None:
+    """Register free ebooks catalog routers (Open Library, Standard Ebooks, LibriVox, Feedbooks, ManyBooks)."""
+    open_library = _lazy_import('app.api.v1.open_library')
+    standard_ebooks = _lazy_import('app.api.v1.standard_ebooks')
+    librivox = _lazy_import('app.api.v1.librivox')
+    feedbooks = _lazy_import('app.api.v1.feedbooks')
+    manybooks = _lazy_import('app.api.v1.manybooks')
+    free_ebooks = _lazy_import('app.api.v1.free_ebooks')
+    app.include_router(open_library.router, prefix="/api/v1")
+    app.include_router(standard_ebooks.router, prefix="/api/v1")
+    app.include_router(librivox.router, prefix="/api/v1")
+    app.include_router(feedbooks.router, prefix="/api/v1")
+    app.include_router(manybooks.router, prefix="/api/v1")
+    app.include_router(free_ebooks.router, prefix="/api/v1")
+
+
 def register_compliance_security_routers(app: FastAPI) -> None:
     """Register compliance and security routers (compliance, law enforcement, monitoring, threats)."""
     compliance = _lazy_import('app.api.v1.compliance')
@@ -684,6 +700,8 @@ def register_all_routers(app: FastAPI) -> None:
     register_patron_extended_routers(app)
     # Cataloging & metadata - linked data, SPARQL, Gutenberg, LCSH, manga
     register_cataloging_metadata_routers(app)
+    # Free ebooks catalog - Open Library, Standard Ebooks, LibriVox, Feedbooks, ManyBooks
+    register_free_ebooks_routers(app)
     # Compliance & security - compliance, law enforcement, monitoring, threats
     register_compliance_security_routers(app)
     # Operational tools - workflows, knowledge base, support, lifecycle, training, costs, rubrics
