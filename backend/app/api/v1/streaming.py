@@ -890,12 +890,5 @@ async def job_reset_monthly_limits(
 
 
 
-@router.get("/jobs/expire-checkouts")
-async def check_jobs_expire_checkouts(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check status for /jobs/expire-checkouts."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 

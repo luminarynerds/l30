@@ -1027,22 +1027,4 @@ async def websocket_stats(
     return rfid_ws_manager.get_subscription_stats()
 
 
-@router.get("/inventory/scan/{session_id}")
-async def get_inventory_scan__session_id_(
-    session_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /inventory/scan/{session_id} information."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
-
-
-
-@router.get("/inventory/start")
-async def get_inventory_start(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /inventory/start information."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 

@@ -1056,16 +1056,6 @@ async def get_statistics(
     )
 
 
-@router.get("/invoices/auto-approve")
-async def get_invoices_auto_approve(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /invoices/auto-approve information."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
-
-
-
 @router.get("/invoices/batch-reconcile")
 async def get_invoices_batch_reconcile_status(
     db: AsyncSession = Depends(get_db),
@@ -1076,34 +1066,4 @@ async def get_invoices_batch_reconcile_status(
 
 
 
-@router.get("/invoices/{invoice_id}/approve")
-async def get_invoices__invoice_id__approve(
-    invoice_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /invoices/{invoice_id}/approve information."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
-
-
-
-@router.get("/invoices/{invoice_id}/dispute")
-async def get_invoices__invoice_id__dispute(
-    invoice_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /invoices/{invoice_id}/dispute information."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
-
-
-
-@router.get("/invoices/{invoice_id}/reconcile")
-async def get_invoices__invoice_id__reconcile(
-    invoice_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /invoices/{invoice_id}/reconcile information."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
