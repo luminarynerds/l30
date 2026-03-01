@@ -81,11 +81,12 @@ function unwrap<T>(
 // Checkout operations
 // ---------------------------------------------------------------------------
 
-export async function getMyCheckouts(): Promise<PaginatedResponse<Checkout>> {
-  return unwrap(
+export async function getMyCheckouts(): Promise<Checkout[]> {
+  const response = unwrap<PaginatedResponse<Checkout>>(
     await api.GET('/api/v1/circulation/checkouts'),
     'Failed to fetch checkouts',
   )
+  return response.data
 }
 
 export async function renewCheckout(checkoutId: number): Promise<Checkout> {
@@ -106,23 +107,25 @@ export async function selfCheckoutItem(itemId: number): Promise<Checkout> {
   )
 }
 
-export async function getMyHistory(): Promise<PaginatedResponse<Checkout>> {
-  return unwrap(
+export async function getMyHistory(): Promise<Checkout[]> {
+  const response = unwrap<PaginatedResponse<Checkout>>(
     await api.GET('/api/v1/circulation/history'),
     'Failed to fetch history',
   )
+  return response.data
 }
 
 // ---------------------------------------------------------------------------
 // Hold operations
 // ---------------------------------------------------------------------------
 
-export async function getMyHolds(): Promise<PaginatedResponse<Hold>> {
-  return unwrap(
+export async function getMyHolds(): Promise<Hold[]> {
+  const response = unwrap<PaginatedResponse<Hold>>(
     await api.GET('/api/v1/circulation/holds'),
     'Failed to fetch your holds',
     { 401: 'You must be signed in to view your holds.' },
   )
+  return response.data
 }
 
 export async function placeHold(itemId: number): Promise<Hold> {
@@ -154,11 +157,12 @@ export async function processExpiredHolds(): Promise<JobResponse> {
 // Fine operations
 // ---------------------------------------------------------------------------
 
-export async function getMyFines(): Promise<PaginatedResponse<Fine>> {
-  return unwrap(
+export async function getMyFines(): Promise<Fine[]> {
+  const response = unwrap<PaginatedResponse<Fine>>(
     await api.GET('/api/v1/circulation/fines'),
     'Failed to fetch fines',
   )
+  return response.data
 }
 
 export async function getMyFinesSummary(): Promise<FinesSummary> {
