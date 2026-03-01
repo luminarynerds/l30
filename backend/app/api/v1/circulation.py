@@ -1321,23 +1321,6 @@ async def resolve_checkout_problem(
     )
 
 
-@router.get("/checkin")
-async def check_checkin(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check status for /checkin."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
-
-
-@router.get("/checkout")
-async def check_checkout(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check status for /checkout."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
-
 
 # =============================================================================
 # Smart Hold Shelf Management Endpoints

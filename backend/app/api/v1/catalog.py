@@ -1772,14 +1772,6 @@ async def get_bulk_update_status(
 
 
 
-@router.get("/check-duplicates")
-async def check_check_duplicates(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check status for /check-duplicates."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
-
 
 # ============================================================================
 # Catalog Image Endpoints
