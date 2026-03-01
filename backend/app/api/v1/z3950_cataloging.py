@@ -81,12 +81,20 @@ async def search_z3950(
         for result in results:
             result.pop("raw_marc", None)
 
+        hint = None
+        if len(results) == 0:
+            if isbn and not title:
+                hint = "No results for this ISBN. Try searching by title instead."
+            elif title and not isbn:
+                hint = "No results for this title. Try searching by ISBN if available."
+
         return {
             "ok": True,
             "source": source,
             "query": {"isbn": isbn, "title": title, "author": author},
             "count": len(results),
             "results": results,
+            **({"hint": hint} if hint else {}),
         }
 
     except Exception as e:
