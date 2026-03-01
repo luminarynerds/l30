@@ -257,11 +257,4 @@ NEXT STEPS FOR ACTUAL MIGRATION:
 """
 
 
-@router.get("/checkout")
-async def check_checkout(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check status for /checkout."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
