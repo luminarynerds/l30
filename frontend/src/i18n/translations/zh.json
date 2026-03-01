@@ -55,7 +55,8 @@
     "allAdminTools": "所有管理工具",
     "askALibrarian": "咨询图书馆员",
     "legalHelp": "法律帮助",
-    "techSupport": "技术支持"
+    "techSupport": "技术支持",
+    "skipToNavigation": "跳转到导航"
   },
   "header": {
     "libraryName": "Little Schitt Creek",
@@ -107,7 +108,21 @@
     "services": "服务",
     "servicesAndHelp": "服务与帮助",
     "askAGenealogist": "咨询家谱学家",
-    "backToTop": "返回顶部"
+    "backToTop": "返回顶部",
+    "openNow": "我们正在营业！",
+    "closedNow": "目前已关闭",
+    "libraryOpen": "图书馆开放",
+    "libraryClosed": "图书馆已关闭",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "emailUs": "发送邮件",
+    "openUntil": "开放至 {time}",
+    "opensAt": "{time} 开放",
+    "opensTomorrow": "明天 {time} 开放",
+    "opensOnDay": "{day} {time} 开放",
+    "donate": "捐赠",
+    "boardMeetings": "董事会会议",
+    "footerNavigation": "页脚导航"
   },
   "home": {
     "communityPulse": {
@@ -124,6 +139,10 @@
       "activeBrowsers": "当前访客",
       "peopleBrowsing": "人正在浏览",
       "approximateCount": "大约数量"
+    },
+    "quickLinks": {
+      "title": "热门入口",
+      "subtitle": "您最常访问的图书馆资源，尽在一处。"
     }
   }
 }
