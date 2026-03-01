@@ -211,7 +211,7 @@ PROCESS:
 3. Collect required information
 4. Verify address (ID or recent utility bill/bank statement)
 5. Enter information into the system: Staff > Patron > New Registration
-6. Select card type: Adult, Youth (0-12), Teen (13-17), Homebound, Bookmobile
+6. Select card type: Adult, Youth (0-12), Teen (13-17), Home Delivery, Bookmobile
 7. Print card and test scan
 8. Give patron the Welcome Packet (includes hours, services overview, WiFi info)
 9. Offer a brief tour if they're interested
