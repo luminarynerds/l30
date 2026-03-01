@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Search, X, Filter, History, Tag, ChevronDown, Users, Layers } from 'lucide-react'
+import { useTranslation } from '@/i18n/I18nContext'
 import type { EventFilters } from '@/api/api'
 
 interface EventFiltersProps {
@@ -89,6 +90,7 @@ export default function EventFilters({
   availableCategories = [],
   availableAudiences = [],
 }: EventFiltersProps): React.ReactElement {
+  const { t } = useTranslation()
   // Track which sections are expanded
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     category: true,
@@ -164,7 +166,7 @@ export default function EventFilters({
         <div className="flex items-center gap-2">
           <Filter className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">
-            Filters
+            {t('events.filters.title')}
           </h2>
           {activeFilterCount > 0 && (
             <span className="px-2 py-0.5 text-xs bg-lsc-orange text-white rounded-full">
@@ -178,7 +180,7 @@ export default function EventFilters({
             className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 font-medium flex items-center gap-1"
           >
             <X className="w-4 h-4" />
-            Clear All
+            {t('events.filters.clearAll')}
           </button>
         )}
       </div>
@@ -246,8 +248,8 @@ export default function EventFilters({
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
         <input
           type="text"
-          placeholder="Search events..."
-          aria-label="Search events"
+          placeholder={t('events.filters.searchPlaceholder')}
+          aria-label={t('events.filters.searchPlaceholder')}
           value={filters.search || ''}
           onChange={(e) => handleSearchChange(e.target.value)}
           className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
@@ -267,7 +269,7 @@ export default function EventFilters({
       <div className="space-y-1">
         {/* Category Section */}
         <FilterSection
-          title="Category"
+          title={t('events.filters.filterByCategory')}
           icon={<Layers className="w-4 h-4" />}
           isExpanded={expandedSections.category}
           onToggle={() => toggleSection('category')}
@@ -287,7 +289,7 @@ export default function EventFilters({
 
         {/* Audience & Skill Level Section */}
         <FilterSection
-          title="Audience / Skill Level"
+          title={t('events.filters.filterByAudience')}
           icon={<Users className="w-4 h-4" />}
           isExpanded={expandedSections.audience}
           onToggle={() => toggleSection('audience')}
@@ -308,7 +310,7 @@ export default function EventFilters({
         {/* Tags Section */}
         {availableTags.length > 0 && (
           <FilterSection
-            title="Tags"
+            title={t('events.filters.filterByTag')}
             icon={<Tag className="w-4 h-4" />}
             isExpanded={expandedSections.tags}
             onToggle={() => toggleSection('tags')}
@@ -340,14 +342,14 @@ export default function EventFilters({
             }`}
             role="switch"
             aria-checked={showPastEvents}
-            aria-label={showPastEvents ? 'Showing past events' : 'Show past events'}
+            aria-label={showPastEvents ? t('events.filters.showingPastEvents') : t('events.filters.showPastEvents')}
           >
             <History className="w-4 h-4" aria-hidden="true" />
-            <span>{showPastEvents ? 'Showing Past Events' : 'Show Past Events'}</span>
+            <span>{showPastEvents ? t('events.filters.showingPastEvents') : t('events.filters.showPastEvents')}</span>
           </button>
           {showPastEvents && (
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-4">
-              Browsing historical events from the archive
+              {t('events.filters.browsingArchive')}
             </p>
           )}
         </div>
