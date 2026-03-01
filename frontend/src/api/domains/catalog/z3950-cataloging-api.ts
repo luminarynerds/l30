@@ -37,6 +37,7 @@ export interface Z3950SearchResult {
   subjects: string[]
   lc_call_number: string | null
   dewey_decimal: string | null
+  edition: string | null
   page_count: number | null
   control_number: string | null
   source: string
@@ -66,6 +67,7 @@ export interface Z3950SearchResponse {
   }
   count: number
   results: Z3950SearchResult[]
+  hint?: string
 }
 
 /**
