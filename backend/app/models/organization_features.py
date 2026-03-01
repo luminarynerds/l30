@@ -34,6 +34,20 @@ class OrganizationFeatures(Base, TimestampMixin):
     self_checkout_enabled = Column(Boolean, nullable=False, default=True)
     seed_library_enabled = Column(Boolean, nullable=False, default=False)
 
+    # New feature toggles for previously ungated modules
+    acquisition_enabled = Column(Boolean, nullable=False, default=True)
+    indie_platform_enabled = Column(Boolean, nullable=False, default=True)
+    learning_platform_enabled = Column(Boolean, nullable=False, default=True)
+    home_delivery_enabled = Column(Boolean, nullable=False, default=True)
+    ai_tools_enabled = Column(Boolean, nullable=False, default=True)
+    makerspace_enabled = Column(Boolean, nullable=False, default=True)
+    meeting_rooms_enabled = Column(Boolean, nullable=False, default=True)
+    events_enabled = Column(Boolean, nullable=False, default=True)
+    ill_enabled = Column(Boolean, nullable=False, default=True)
+    genealogy_enabled = Column(Boolean, nullable=False, default=True)
+    free_ebooks_enabled = Column(Boolean, nullable=False, default=True)
+    outreach_enabled = Column(Boolean, nullable=False, default=True)
+
     # Array Configurations (stored as JSONB arrays)
     enabled_focus_modes = Column(JSONB, nullable=False, default=list)
     enabled_themes = Column(JSONB, nullable=False, default=list)
