@@ -11,7 +11,8 @@ from app.core.datetime_utils import utc_now
 logger = logging.getLogger(__name__)
 
 from ...core.pagination_config import PaginationDefaults
-from ...core.pagination import PaginationParams
+from ...core.pagination import PaginationParams, calculate_total_pages
+from ...schemas.common import PaginatedResponse, PaginationInfo
 from ...core.service_error_handler import handle_service_errors
 from ...core.authorization import check_fine_block, get_user_role_settings
 from ...core.cache import invalidate_catalog_cache
@@ -319,7 +320,7 @@ async def return_item(
     )
 
 
-@router.get("/checkouts/active", response_model=List[CheckoutResponse])
+@router.get("/checkouts/active", response_model=PaginatedResponse[CheckoutResponse])
 @handle_service_errors("Failed to retrieve active checkouts")
 async def get_active_checkouts(
     pagination: PaginationParams = Depends(),
@@ -329,16 +330,23 @@ async def get_active_checkouts(
     """Get current user's active checkouts with pagination.
 
     This endpoint returns only active and overdue items.
-    PERFORMANCE OPTIMIZATION: Added pagination to prevent unbounded result sets
-    for patrons with large checkout histories.
     """
+    base_filters = [
+        Checkout.user_id == current_user.id,
+        Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+    ]
+
+    # Count query
+    count_result = await db.execute(
+        select(func.count(Checkout.id)).where(*base_filters)
+    )
+    total = count_result.scalar() or 0
+
+    # Data query
     result = await db.execute(
         select(Checkout, CatalogItem)
         .join(CatalogItem, Checkout.item_id == CatalogItem.id)
-        .where(
-            Checkout.user_id == current_user.id,
-            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
-        )
+        .where(*base_filters)
         .order_by(Checkout.due_date)
         .offset(pagination.offset)
         .limit(pagination.limit)
@@ -350,7 +358,7 @@ async def get_active_checkouts(
 
     await db.commit()
 
-    return [
+    items = [
         CheckoutResponse(
             id=checkout.id,
             user_id=checkout.user_id,
@@ -366,26 +374,44 @@ async def get_active_checkouts(
         for checkout, item in rows
     ]
 
+    total_pages = calculate_total_pages(total, pagination.page_size)
+    return PaginatedResponse(
+        data=items,
+        pagination=PaginationInfo(
+            page=pagination.page,
+            per_page=pagination.page_size,
+            total=total,
+            total_pages=total_pages,
+            has_next=pagination.page < total_pages,
+            has_previous=pagination.page > 1,
+        ),
+    )
 
-@router.get("/checkouts", response_model=List[CheckoutResponse])
+
+@router.get("/checkouts", response_model=PaginatedResponse[CheckoutResponse])
 @handle_service_errors("Failed to retrieve checkouts")
 async def get_user_checkouts(
     pagination: PaginationParams = Depends(),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
-    """Get current user's active checkouts with pagination.
+    """Get current user's active checkouts with pagination."""
+    base_filters = [
+        Checkout.user_id == current_user.id,
+        Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+    ]
 
-    PERFORMANCE OPTIMIZATION: Added pagination to prevent unbounded result sets
-    for patrons with large checkout histories.
-    """
+    # Count query
+    count_result = await db.execute(
+        select(func.count(Checkout.id)).where(*base_filters)
+    )
+    total = count_result.scalar() or 0
+
+    # Data query
     result = await db.execute(
         select(Checkout, CatalogItem)
         .join(CatalogItem, Checkout.item_id == CatalogItem.id)
-        .where(
-            Checkout.user_id == current_user.id,
-            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
-        )
+        .where(*base_filters)
         .order_by(Checkout.due_date)
         .offset(pagination.offset)
         .limit(pagination.limit)
@@ -397,7 +423,7 @@ async def get_user_checkouts(
 
     await db.commit()
 
-    return [
+    items = [
         CheckoutResponse(
             id=checkout.id,
             user_id=checkout.user_id,
@@ -413,30 +439,59 @@ async def get_user_checkouts(
         for checkout, item in rows
     ]
 
+    total_pages = calculate_total_pages(total, pagination.page_size)
+    return PaginatedResponse(
+        data=items,
+        pagination=PaginationInfo(
+            page=pagination.page,
+            per_page=pagination.page_size,
+            total=total,
+            total_pages=total_pages,
+            has_next=pagination.page < total_pages,
+            has_previous=pagination.page > 1,
+        ),
+    )
 
-@router.get("/history", response_model=List[CheckoutResponse])
+
+@router.get("/history", response_model=PaginatedResponse[CheckoutResponse])
 async def get_checkout_history(
-    limit: int = 50,
-    offset: int = 0,
+    pagination: PaginationParams = Depends(),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get current user's checkout history (all past checkouts). Returns empty list if user has disabled history tracking."""
-    # If user has disabled history tracking, return empty list
+    """Get current user's checkout history (all past checkouts). Returns empty result if user has disabled history tracking."""
+    # If user has disabled history tracking, return empty paginated response
     if not current_user.track_reading_history:
-        return []
+        return PaginatedResponse(
+            data=[],
+            pagination=PaginationInfo(
+                page=pagination.page,
+                per_page=pagination.page_size,
+                total=0,
+                total_pages=0,
+                has_next=False,
+                has_previous=False,
+            ),
+        )
 
+    # Count query
+    count_result = await db.execute(
+        select(func.count(Checkout.id)).where(Checkout.user_id == current_user.id)
+    )
+    total = count_result.scalar() or 0
+
+    # Data query
     result = await db.execute(
         select(Checkout, CatalogItem)
         .join(CatalogItem, Checkout.item_id == CatalogItem.id)
         .where(Checkout.user_id == current_user.id)
         .order_by(Checkout.checked_out_at.desc())
-        .limit(limit)
-        .offset(offset)
+        .offset(pagination.offset)
+        .limit(pagination.limit)
     )
     rows = result.all()
 
-    return [
+    items = [
         CheckoutResponse(
             id=checkout.id,
             user_id=checkout.user_id,
@@ -452,8 +507,21 @@ async def get_checkout_history(
         for checkout, item in rows
     ]
 
+    total_pages = calculate_total_pages(total, pagination.page_size)
+    return PaginatedResponse(
+        data=items,
+        pagination=PaginationInfo(
+            page=pagination.page,
+            per_page=pagination.page_size,
+            total=total,
+            total_pages=total_pages,
+            has_next=pagination.page < total_pages,
+            has_previous=pagination.page > 1,
+        ),
+    )
 
-@router.get("/fines", response_model=List[FineResponse])
+
+@router.get("/fines", response_model=PaginatedResponse[FineResponse])
 @handle_service_errors("Failed to retrieve fines")
 async def get_user_fines(
     include_paid: bool = True,
@@ -461,11 +529,7 @@ async def get_user_fines(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get current user's fines (unpaid and optionally paid) with pagination.
-
-    PERFORMANCE OPTIMIZATION: Added pagination to prevent unbounded result sets
-    for patrons with extensive fine histories.
-    """
+    """Get current user's fines (unpaid and optionally paid) with pagination."""
     # First check active checkouts for overdue fines
     active_checkouts = await db.execute(
         select(Checkout).where(
@@ -478,7 +542,15 @@ async def get_user_fines(
 
     await db.commit()
 
-    # Build query for fines
+    # Build count query
+    count_query = select(func.count(Fine.id)).where(Fine.user_id == current_user.id)
+    if not include_paid:
+        count_query = count_query.where(Fine.status == FineStatus.unpaid)
+
+    count_result = await db.execute(count_query)
+    total = count_result.scalar() or 0
+
+    # Build data query
     query = (
         select(Fine, Checkout, CatalogItem)
         .outerjoin(Checkout, Fine.checkout_id == Checkout.id)
@@ -494,7 +566,7 @@ async def get_user_fines(
     result = await db.execute(query)
     rows = result.all()
 
-    return [
+    items = [
         FineResponse(
             id=fine.id,
             user_id=fine.user_id,
@@ -517,6 +589,19 @@ async def get_user_fines(
         for fine, checkout, item in rows
     ]
 
+    total_pages = calculate_total_pages(total, pagination.page_size)
+    return PaginatedResponse(
+        data=items,
+        pagination=PaginationInfo(
+            page=pagination.page,
+            per_page=pagination.page_size,
+            total=total,
+            total_pages=total_pages,
+            has_next=pagination.page < total_pages,
+            has_previous=pagination.page > 1,
+        ),
+    )
+
 
 @router.get("/fines/summary", response_model=FineSummary)
 async def get_fines_summary(
@@ -534,32 +619,28 @@ async def get_fines_summary(
     )
 
 
-@router.get("/holds/active", response_model=List[HoldResponse])
+@router.get("/holds/active", response_model=PaginatedResponse[HoldResponse])
 async def get_active_holds(
-    page: int = Query(1, ge=1, description="Page number"),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE_LARGE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE, description="Items per page"),
+    pagination: PaginationParams = Depends(),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
     """Get current user's active holds with pagination.
 
     Returns only pending and ready holds (actively waiting or ready for pickup).
-
-    PERFORMANCE OPTIMIZATION: Added pagination to prevent unbounded result sets
-    for patrons with large hold histories.
     """
-    offset = (page - 1) * per_page
+    base_filters = [
+        Hold.user_id == current_user.id,
+        Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+    ]
 
     result = await db.execute(
         select(Hold, CatalogItem)
         .join(CatalogItem, Hold.item_id == CatalogItem.id)
-        .where(
-            Hold.user_id == current_user.id,
-            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
-        )
+        .where(*base_filters)
         .order_by(Hold.created_at)
-        .offset(offset)
-        .limit(per_page)
+        .offset(pagination.offset)
+        .limit(pagination.limit)
     )
     rows = result.all()
 
@@ -575,17 +656,20 @@ async def get_active_holds(
         result = await db.execute(
             select(Hold, CatalogItem)
             .join(CatalogItem, Hold.item_id == CatalogItem.id)
-            .where(
-                Hold.user_id == current_user.id,
-                Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
-            )
+            .where(*base_filters)
             .order_by(Hold.created_at)
-            .offset(offset)
-            .limit(per_page)
+            .offset(pagination.offset)
+            .limit(pagination.limit)
         )
         rows = result.all()
 
-    return [
+    # Count query (after expiration processing for accurate count)
+    count_result = await db.execute(
+        select(func.count(Hold.id)).where(*base_filters)
+    )
+    total = count_result.scalar() or 0
+
+    items = [
         HoldResponse(
             id=hold.id,
             user_id=hold.user_id,
@@ -600,6 +684,19 @@ async def get_active_holds(
         )
         for hold, item in rows
     ]
+
+    total_pages = calculate_total_pages(total, pagination.page_size)
+    return PaginatedResponse(
+        data=items,
+        pagination=PaginationInfo(
+            page=pagination.page,
+            per_page=pagination.page_size,
+            total=total,
+            total_pages=total_pages,
+            has_next=pagination.page < total_pages,
+            has_previous=pagination.page > 1,
+        ),
+    )
 
 
 @router.post("/holds", response_model=HoldResponse, status_code=status.HTTP_201_CREATED)
@@ -723,25 +820,23 @@ async def place_hold(
     )
 
 
-@router.get("/holds", response_model=List[HoldResponse])
+@router.get("/holds", response_model=PaginatedResponse[HoldResponse])
 @handle_service_errors("Failed to retrieve holds")
 async def get_user_holds(
     pagination: PaginationParams = Depends(),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
-    """Get current user's active holds with pagination.
+    """Get current user's active holds with pagination."""
+    base_filters = [
+        Hold.user_id == current_user.id,
+        Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+    ]
 
-    PERFORMANCE OPTIMIZATION: Added pagination to prevent unbounded result sets
-    for patrons with large hold histories.
-    """
     result = await db.execute(
         select(Hold, CatalogItem)
         .join(CatalogItem, Hold.item_id == CatalogItem.id)
-        .where(
-            Hold.user_id == current_user.id,
-            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
-        )
+        .where(*base_filters)
         .order_by(Hold.created_at)
         .offset(pagination.offset)
         .limit(pagination.limit)
@@ -760,17 +855,20 @@ async def get_user_holds(
         result = await db.execute(
             select(Hold, CatalogItem)
             .join(CatalogItem, Hold.item_id == CatalogItem.id)
-            .where(
-                Hold.user_id == current_user.id,
-                Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
-            )
+            .where(*base_filters)
             .order_by(Hold.created_at)
             .offset(pagination.offset)
             .limit(pagination.limit)
         )
         rows = result.all()
 
-    return [
+    # Count query (after expiration processing for accurate count)
+    count_result = await db.execute(
+        select(func.count(Hold.id)).where(*base_filters)
+    )
+    total = count_result.scalar() or 0
+
+    items = [
         HoldResponse(
             id=hold.id,
             user_id=hold.user_id,
@@ -785,6 +883,19 @@ async def get_user_holds(
         )
         for hold, item in rows
     ]
+
+    total_pages = calculate_total_pages(total, pagination.page_size)
+    return PaginatedResponse(
+        data=items,
+        pagination=PaginationInfo(
+            page=pagination.page,
+            per_page=pagination.page_size,
+            total=total,
+            total_pages=total_pages,
+            has_next=pagination.page < total_pages,
+            has_previous=pagination.page > 1,
+        ),
+    )
 
 
 @router.get("/holds/aging-report", response_model=HoldAgingReport)
@@ -1319,24 +1430,6 @@ async def resolve_checkout_problem(
         problem_type=request.problem_type,
         additional_data=additional_data,
     )
-
-
-@router.get("/checkin")
-async def check_checkin(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check status for /checkin."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
-
-
-@router.get("/checkout")
-async def check_checkout(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check status for /checkout."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 # =============================================================================

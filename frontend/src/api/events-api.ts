@@ -340,7 +340,8 @@ export async function submitEventReview(eventId: number, data: EventReviewCreate
 
 export async function getEventReviews(eventId: number, page = 1, perPage = 20): Promise<EventReview[]> {
   try {
-    return await fetchApi<EventReview[]>(`/events/${eventId}/reviews?page=${page}&per_page=${perPage}`)
+    const response = await fetchApi<{ data: EventReview[]; pagination: unknown }>(`/events/${eventId}/reviews?page=${page}&page_size=${perPage}`)
+    return response.data
   } catch {
     throw new Error('Failed to fetch reviews')
   }
