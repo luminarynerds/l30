@@ -15,6 +15,18 @@ export interface OrganizationFeatures {
   patron_portal_enabled: boolean;
   self_checkout_enabled: boolean;
   seed_library_enabled: boolean;
+  acquisition_enabled: boolean;
+  indie_platform_enabled: boolean;
+  learning_platform_enabled: boolean;
+  home_delivery_enabled: boolean;
+  ai_tools_enabled: boolean;
+  makerspace_enabled: boolean;
+  meeting_rooms_enabled: boolean;
+  events_enabled: boolean;
+  ill_enabled: boolean;
+  genealogy_enabled: boolean;
+  free_ebooks_enabled: boolean;
+  outreach_enabled: boolean;
   enabled_focus_modes: string[];
   enabled_themes: string[];
   enabled_fonts: string[];
@@ -48,6 +60,18 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   patron_portal_enabled: true,
   self_checkout_enabled: true,
   seed_library_enabled: false,
+  acquisition_enabled: true,
+  indie_platform_enabled: true,
+  learning_platform_enabled: true,
+  home_delivery_enabled: true,
+  ai_tools_enabled: true,
+  makerspace_enabled: true,
+  meeting_rooms_enabled: true,
+  events_enabled: true,
+  ill_enabled: true,
+  genealogy_enabled: true,
+  free_ebooks_enabled: true,
+  outreach_enabled: true,
   enabled_focus_modes: [],
   enabled_themes: [],
   enabled_fonts: [],
