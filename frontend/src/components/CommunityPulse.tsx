@@ -395,6 +395,8 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
 
   const stats: CommunityPulseData = useMemo(() => pulseData ?? FALLBACK_DATA, [pulseData])
   const nextEvent = externalEvent !== undefined ? externalEvent : stats.next_event
+  const hasEvent = !!nextEvent
+  const gridClassName = hasEvent ? 'community-pulse-grid' : 'community-pulse-grid community-pulse-grid--no-event'
 
   if (isLoading) {
     return (
@@ -420,9 +422,9 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
         {t('home.communityPulse.title') ?? 'Community Pulse'}
       </h2>
 
-      <div className="community-pulse-grid">
+      <div className={gridClassName}>
         <CheckoutTile count={stats.checkouts_today} prefersReduced={prefersReduced} />
-        <EventTile event={nextEvent} />
+        {hasEvent && <EventTile event={nextEvent} />}
         <PopularTile item={stats.popular_item} />
         <ReadingChallengeTile challenge={stats.reading_challenge} />
         <BrowsersTile count={stats.active_browsers} prefersReduced={prefersReduced} />
@@ -442,12 +444,26 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
             "weather"
             "status";
         }
+        .community-pulse-grid--no-event {
+          grid-template-areas:
+            "checkout"
+            "popular"
+            "reading"
+            "weather"
+            "status";
+        }
         @media (min-width: 640px) {
           .community-pulse-grid {
             grid-template-columns: 1fr 1fr;
             grid-template-areas:
               "checkout checkout"
               "event    event"
+              "popular  reading"
+              "weather  status";
+          }
+          .community-pulse-grid--no-event {
+            grid-template-areas:
+              "checkout checkout"
               "popular  reading"
               "weather  status";
           }
@@ -458,6 +474,11 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
             grid-template-areas:
               "checkout checkout event   event"
               "popular  reading  weather status";
+          }
+          .community-pulse-grid--no-event {
+            grid-template-areas:
+              "checkout checkout popular popular"
+              "reading  reading  weather status";
           }
         }
         @media (prefers-reduced-motion: no-preference) {

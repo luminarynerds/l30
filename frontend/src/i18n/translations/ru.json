@@ -55,7 +55,8 @@
     "allAdminTools": "Все инструменты администратора",
     "askALibrarian": "Спросите библиотекаря",
     "legalHelp": "Юридическая помощь",
-    "techSupport": "Техническая поддержка"
+    "techSupport": "Техническая поддержка",
+    "skipToNavigation": "Перейти к навигации"
   },
   "header": {
     "libraryName": "Little Schitt Creek",
