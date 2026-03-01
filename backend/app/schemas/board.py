@@ -540,6 +540,23 @@ class BriefResponse(BaseModel):
     class Config:
         from_attributes = True
 
+    @classmethod
+    def from_orm_brief(cls, brief):
+        """Map BoardMeetingBrief ORM model to BriefResponse."""
+        return cls(
+            id=brief.id,
+            meeting_id=brief.meeting_id,
+            status=brief.status,
+            brief_content=brief.executive_summary,
+            key_discussion_points=brief.agenda_highlights,
+            recommended_questions=brief.recommended_prep,
+            background_context=brief.background_context,
+            model_used=brief.ai_model_used,
+            generation_time_ms=brief.generation_time_ms,
+            error_message=brief.error_message,
+            created_at=brief.created_at,
+        )
+
 
 # ============ Committee Schemas ============
 
