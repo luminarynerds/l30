@@ -1348,6 +1348,8 @@ __all__ = [
     'ResourceCategory', 'ESLLevel', 'ClassScheduleStatus', 'CircleType',
     'ProgramType', 'TranslationServiceType', 'TranslationStatus', 'ContactRole',
     'PacketType', 'ImpactStoryStatus', 'PartnerStatus',
+    # Staff Message Board
+    'BoardPost', 'BoardReply', 'MessageBoardCategory',
     # Staff Positivity
     'PositivityEntry', 'PositivityEntryType', 'PositivitySource', 'ModerationStatus',
     # Notification Failure Tracking

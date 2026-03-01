@@ -3,6 +3,8 @@
  * Internal forum / virtual break room for library staff
  */
 
+import { api } from './client'
+
 export interface Author {
   id: number
   full_name?: string
@@ -49,9 +51,7 @@ export interface CategoryOption {
 const API_BASE = '/api/v1/staff/message-board'
 
 export async function getCategories(): Promise<CategoryOption[]> {
-  const response = await fetch(`${API_BASE}/categories`)
-  if (!response.ok) throw new Error(`Failed to fetch categories: ${response.statusText}`)
-  return response.json()
+  return api.get(`${API_BASE}/categories`)
 }
 
 export async function listPosts(
@@ -71,15 +71,11 @@ export async function listPosts(
   if (includeArchived) params.append('include_archived', 'true')
   if (search) params.append('search', search)
 
-  const response = await fetch(`${API_BASE}?${params}`)
-  if (!response.ok) throw new Error(`Failed to fetch posts: ${response.statusText}`)
-  return response.json()
+  return api.get(`${API_BASE}?${params}`)
 }
 
 export async function getPost(postId: number): Promise<BoardPostDetail> {
-  const response = await fetch(`${API_BASE}/${postId}`)
-  if (!response.ok) throw new Error(`Failed to fetch post: ${response.statusText}`)
-  return response.json()
+  return api.get(`${API_BASE}/${postId}`)
 }
 
 export async function createPost(data: {
@@ -88,13 +84,7 @@ export async function createPost(data: {
   category: string
   pinned?: boolean
 }): Promise<BoardPostDetail> {
-  const response = await fetch(API_BASE, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  })
-  if (!response.ok) throw new Error(`Failed to create post: ${response.statusText}`)
-  return response.json()
+  return api.post(`${API_BASE}`, data)
 }
 
 export async function updatePost(
@@ -107,31 +97,18 @@ export async function updatePost(
     archived?: boolean
   },
 ): Promise<BoardPostDetail> {
-  const response = await fetch(`${API_BASE}/${postId}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  })
-  if (!response.ok) throw new Error(`Failed to update post: ${response.statusText}`)
-  return response.json()
+  return api.put(`${API_BASE}/${postId}`, data)
 }
 
 export async function deletePost(postId: number): Promise<void> {
-  const response = await fetch(`${API_BASE}/${postId}`, { method: 'DELETE' })
-  if (!response.ok) throw new Error(`Failed to delete post: ${response.statusText}`)
+  await api.delete(`${API_BASE}/${postId}`)
 }
 
 export async function createReply(
   postId: number,
   content: string,
 ): Promise<BoardReply> {
-  const response = await fetch(`${API_BASE}/${postId}/replies`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ content }),
-  })
-  if (!response.ok) throw new Error(`Failed to create reply: ${response.statusText}`)
-  return response.json()
+  return api.post(`${API_BASE}/${postId}/replies`, { content })
 }
 
 export async function updateReply(
@@ -139,16 +116,9 @@ export async function updateReply(
   replyId: number,
   content: string,
 ): Promise<BoardReply> {
-  const response = await fetch(`${API_BASE}/${postId}/replies/${replyId}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ content }),
-  })
-  if (!response.ok) throw new Error(`Failed to update reply: ${response.statusText}`)
-  return response.json()
+  return api.put(`${API_BASE}/${postId}/replies/${replyId}`, { content })
 }
 
 export async function deleteReply(postId: number, replyId: number): Promise<void> {
-  const response = await fetch(`${API_BASE}/${postId}/replies/${replyId}`, { method: 'DELETE' })
-  if (!response.ok) throw new Error(`Failed to delete reply: ${response.statusText}`)
+  await api.delete(`${API_BASE}/${postId}/replies/${replyId}`)
 }
