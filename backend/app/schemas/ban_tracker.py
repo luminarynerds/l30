@@ -196,13 +196,15 @@ class RepresentativeInfo(BaseModel):
     office: str
     level: str | None = None
     party: str | None = None
-    phone: str | None = None
-    email: str | None = None
-    website: str | None = None
-    photo_url: str | None = None
+    phones: list[str] = []
+    emails: list[str] = []
+    urls: list[str] = []
+    photoUrl: str | None = None
+    channels: list[dict] = []
 
 
 class CivicLookupResponse(BaseModel):
     """Schema for civic API address lookup results."""
     address: str
     officials: list[RepresentativeInfo]
+    not_configured: bool = False
