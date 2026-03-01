@@ -84,7 +84,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
           { id: "training", label: "Training", icon: <GraduationCap aria-hidden="true" className="w-5 h-5" />, path: "/staff/training" },
           { id: "strategic", label: "My Goals", icon: <Target aria-hidden="true" className="w-5 h-5" />, path: "/staff/strategic" },
           { id: "positivity", label: "Positivity Hub", icon: <Heart aria-hidden="true" className="w-5 h-5" />, path: "/staff/positivity" },
-          { id: "message-board" as StaffTab, label: "Message Board", icon: <ScrollText aria-hidden="true" className="w-5 h-5" />, path: "/staff/message-board" },
+          { id: "message-board", label: "Message Board", icon: <ScrollText aria-hidden="true" className="w-5 h-5" />, path: "/staff/message-board" },
         ]
       },
       {
@@ -159,7 +159,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         { id: "training", label: "Training", icon: <GraduationCap aria-hidden="true" className="w-5 h-5" />, path: "/staff/training" },
         { id: "strategic", label: "My Goals", icon: <Target aria-hidden="true" className="w-5 h-5" />, path: "/staff/strategic" },
         { id: "positivity", label: "Positivity Hub", icon: <Heart aria-hidden="true" className="w-5 h-5" />, path: "/staff/positivity" },
-        { id: "message-board" as StaffTab, label: "Message Board", icon: <ScrollText aria-hidden="true" className="w-5 h-5" />, path: "/staff/message-board" },
+        { id: "message-board", label: "Message Board", icon: <ScrollText aria-hidden="true" className="w-5 h-5" />, path: "/staff/message-board" },
       ]
     },
     {
