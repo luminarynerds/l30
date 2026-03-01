@@ -155,7 +155,7 @@ export function WayfindingModal({ isOpen, onClose, item, reduceMotion }: Wayfind
 
           {item.call_number && (
             <div className="mt-4 p-3 bg-lsc-cream/50 dark:bg-lsc-dark/50 rounded-lg">
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Call Number</p>
+              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">Call Number</p>
               <p className="text-lg font-mono font-bold text-lsc-dark dark:text-lsc-cream">{item.call_number}</p>
             </div>
           )}
