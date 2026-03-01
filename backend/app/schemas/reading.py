@@ -10,7 +10,7 @@
 from datetime import date, datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from ..models.reading import ReadingLogStatus, ReadingProgramType
 
@@ -119,6 +119,14 @@ class ReadingProgramResponse(BaseModel):
     registration_count: Optional[int] = 0
     total_minutes_read: Optional[int] = 0
     total_books_read: Optional[int] = 0
+
+
+    @field_validator("grade_levels", "reading_levels", mode="before")
+    @classmethod
+    def coerce_dict_to_list(cls, v):
+        if isinstance(v, dict):
+            return list(v.values()) if v else []
+        return v if v is not None else []
 
     class Config:
         from_attributes = True
@@ -357,6 +365,14 @@ class SharedReadingListResponse(BaseModel):
     created_by_id: Optional[int]
     items: List[SharedReadingListItemResponse] = []
 
+
+    @field_validator("grade_levels", "reading_levels", mode="before")
+    @classmethod
+    def coerce_dict_to_list(cls, v):
+        if isinstance(v, dict):
+            return list(v.values()) if v else []
+        return v if v is not None else []
+
     class Config:
         from_attributes = True
 
@@ -496,6 +512,14 @@ class TakeHomeReadingBundleResponse(BaseModel):
     copies_distributed: int
     is_active: bool
     created_at: datetime
+
+
+    @field_validator("grade_levels", "reading_levels", mode="before")
+    @classmethod
+    def coerce_dict_to_list(cls, v):
+        if isinstance(v, dict):
+            return list(v.values()) if v else []
+        return v if v is not None else []
 
     class Config:
         from_attributes = True
