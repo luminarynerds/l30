@@ -77,19 +77,22 @@ async def validate_and_normalize_address(
     state: Optional[str] = None,
     zip_code: Optional[str] = None,
 ) -> dict:
-    """Validate and normalize patron address.
+    """Validate and normalize patron address using local format checks.
 
-    Uses USPS validation or similar service to verify address format.
+    Performs basic local validation (field presence, length, character checks)
+    and normalization (title-case, uppercase state codes). Does NOT call any
+    external service such as USPS CASS or a geocoding API.
 
     Args:
         address_line1: Street address
         address_line2: Apt, Suite, Unit, etc.
         city: City name
-        state: State code
-        zip_code: ZIP code
+        state: State code (2-letter abbreviation)
+        zip_code: ZIP or ZIP+4 code
 
     Returns:
-        Dictionary with normalized address components or error info
+        Dictionary with normalized address components and a list of
+        validation warnings, or error info if validation fails.
     """
     result = {
         "valid": True,
@@ -137,20 +140,23 @@ async def validate_and_normalize_address(
     except Exception as e:
         logger.error(f"Address validation error: {e}")
         result["valid"] = False
-        result["warnings"].append("Address validation service unavailable")
+        result["warnings"].append("Address validation failed due to an unexpected error")
         return result
 
 
 async def get_address_suggestions(partial_address: str) -> list[dict]:
     """Get address suggestions based on partial input.
 
-    Uses address database or API to suggest addresses as user types.
+    Returns hardcoded placeholder suggestions for demonstration purposes.
+    A production implementation would integrate with an address autocomplete
+    API (e.g., SmartyStreets, Google Places, or USPS Web Tools) to provide
+    real suggestions.
 
     Args:
-        partial_address: Partial address string from user input
+        partial_address: Partial address string from user input (min 3 chars)
 
     Returns:
-        List of address suggestions
+        List of matching address suggestion dictionaries (max 5).
     """
     if not partial_address or len(partial_address.strip()) < 3:
         return []
