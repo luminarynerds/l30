@@ -13,6 +13,8 @@ interface Room {
   amenities: string[]
   requires_approval: boolean
   max_duration_minutes: number
+  min_duration_minutes: number
+  advance_booking_days: number
   image_url: string | null
   is_active: boolean
 }
