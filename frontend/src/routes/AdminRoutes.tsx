@@ -82,34 +82,34 @@ export default function AdminRoutes(): React.ReactElement {
     <Routes>
       <Route index element={<AdminAuth><AdminDashboardPage /></AdminAuth>} />
       <Route path="dashboard" element={<AdminAuth><AdminDashboardPage /></AdminAuth>} />
-      <Route path="ai" element={<StaffAuth><AdminAISettingsPage /></StaffAuth>} />
-      <Route path="ai/agents" element={<StaffAuth><AdminLibraryAgentsPage /></StaffAuth>} />
+      <Route path="ai" element={<RequireFeature feature="ai_tools_enabled"><StaffAuth><AdminAISettingsPage /></StaffAuth></RequireFeature>} />
+      <Route path="ai/agents" element={<RequireFeature feature="ai_tools_enabled"><StaffAuth><AdminLibraryAgentsPage /></StaffAuth></RequireFeature>} />
       <Route path="about" element={<StaffAuth><AdminAboutUsPage /></StaffAuth>} />
       <Route path="features" element={<AdminAuth><AdminOrganizationFeaturesPage /></AdminAuth>} />
       <Route path="personalization" element={<AdminAuth><AdminPersonalizationConfigPage /></AdminAuth>} />
       <Route path="email-notifications" element={<RequireFeature feature="email_notifications_enabled"><AdminAuth><AdminEmailNotificationConfigPage /></AdminAuth></RequireFeature>} />
       <Route path="financial-config" element={<AdminAuth><AdminFinancialConfigPage /></AdminAuth>} />
       <Route path="site-settings" element={<AdminAuth><AdminSiteSettingsPage /></AdminAuth>} />
-      <Route path="learning-paths" element={<StaffAuth><AdminLearningPathsPage /></StaffAuth>} />
-      <Route path="learning-paths/new" element={<StaffAuth><AdminLearningPathFormPage /></StaffAuth>} />
-      <Route path="learning-paths/:id/edit" element={<StaffAuth><AdminLearningPathFormPage /></StaffAuth>} />
-      <Route path="courses" element={<StaffAuth><AdminCoursesPage /></StaffAuth>} />
-      <Route path="courses/new" element={<StaffAuth><AdminCourseFormPage /></StaffAuth>} />
-      <Route path="courses/:id/edit" element={<StaffAuth><AdminCourseFormPage /></StaffAuth>} />
-      <Route path="courses/:courseId/lessons/:lessonId" element={<StaffAuth><AdminLessonEditorPage /></StaffAuth>} />
-      <Route path="courses/templates" element={<StaffAuth><AdminCourseTemplatesPage /></StaffAuth>} />
-      <Route path="courses/import" element={<StaffAuth><AdminCourseBulkImportPage /></StaffAuth>} />
-      <Route path="courses/feedback" element={<StaffAuth><AdminCourseFeedbackPage /></StaffAuth>} />
-      <Route path="strategic" element={<AdminAuth><StrategicAdminPage /></AdminAuth>} />
+      <Route path="learning-paths" element={<RequireFeature feature="learning_platform_enabled"><StaffAuth><AdminLearningPathsPage /></StaffAuth></RequireFeature>} />
+      <Route path="learning-paths/new" element={<RequireFeature feature="learning_platform_enabled"><StaffAuth><AdminLearningPathFormPage /></StaffAuth></RequireFeature>} />
+      <Route path="learning-paths/:id/edit" element={<RequireFeature feature="learning_platform_enabled"><StaffAuth><AdminLearningPathFormPage /></StaffAuth></RequireFeature>} />
+      <Route path="courses" element={<RequireFeature feature="learning_platform_enabled"><StaffAuth><AdminCoursesPage /></StaffAuth></RequireFeature>} />
+      <Route path="courses/new" element={<RequireFeature feature="learning_platform_enabled"><StaffAuth><AdminCourseFormPage /></StaffAuth></RequireFeature>} />
+      <Route path="courses/:id/edit" element={<RequireFeature feature="learning_platform_enabled"><StaffAuth><AdminCourseFormPage /></StaffAuth></RequireFeature>} />
+      <Route path="courses/:courseId/lessons/:lessonId" element={<RequireFeature feature="learning_platform_enabled"><StaffAuth><AdminLessonEditorPage /></StaffAuth></RequireFeature>} />
+      <Route path="courses/templates" element={<RequireFeature feature="learning_platform_enabled"><StaffAuth><AdminCourseTemplatesPage /></StaffAuth></RequireFeature>} />
+      <Route path="courses/import" element={<RequireFeature feature="learning_platform_enabled"><StaffAuth><AdminCourseBulkImportPage /></StaffAuth></RequireFeature>} />
+      <Route path="courses/feedback" element={<RequireFeature feature="learning_platform_enabled"><StaffAuth><AdminCourseFeedbackPage /></StaffAuth></RequireFeature>} />
+      <Route path="strategic" element={<RequireFeature feature="board_features_enabled"><AdminAuth><StrategicAdminPage /></AdminAuth></RequireFeature>} />
       <Route path="users" element={<AdminAuth><AdminUsersPage /></AdminAuth>} />
-      <Route path="events" element={<StaffAuth><EventManagementPage /></StaffAuth>} />
-      <Route path="event-marketing" element={<StaffAuth><EventMarketingDashboard /></StaffAuth>} />
+      <Route path="events" element={<RequireFeature feature="events_enabled"><StaffAuth><EventManagementPage /></StaffAuth></RequireFeature>} />
+      <Route path="event-marketing" element={<RequireFeature feature="events_enabled"><StaffAuth><EventMarketingDashboard /></StaffAuth></RequireFeature>} />
       <Route path="board" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardManagementPage /></AdminAuth></RequireFeature>} />
       <Route path="board/public-comments" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardPublicCommentsAdminPage /></AdminAuth></RequireFeature>} />
       <Route path="staff" element={<AdminAuth><StaffManagementPage /></AdminAuth>} />
-      <Route path="financial" element={<AdminAuth><FinancialReportsPage /></AdminAuth>} />
-      <Route path="annual-reports" element={<RequireAuth requiredRoles={['ADMIN', 'DIRECTOR', 'STAFF']}><AnnualReportsPage /></RequireAuth>} />
-      <Route path="acquisition" element={<StaffAuth><AcquisitionManagementPage /></StaffAuth>} />
+      <Route path="financial" element={<RequireFeature feature="board_features_enabled"><AdminAuth><FinancialReportsPage /></AdminAuth></RequireFeature>} />
+      <Route path="annual-reports" element={<RequireFeature feature="board_features_enabled"><RequireAuth requiredRoles={['ADMIN', 'DIRECTOR', 'STAFF']}><AnnualReportsPage /></RequireAuth></RequireFeature>} />
+      <Route path="acquisition" element={<RequireFeature feature="acquisition_enabled"><StaffAuth><AcquisitionManagementPage /></StaffAuth></RequireFeature>} />
       <Route path="databases" element={<StaffAuth><AdminDatabasesPage /></StaffAuth>} />
       <Route path="reading-programs" element={<RequireFeature feature="reading_programs_enabled"><StaffAuth><AdminReadingProgramsPage /></StaffAuth></RequireFeature>} />
       <Route path="school-impact" element={<AdminAuth><SchoolImpactReportingPage /></AdminAuth>} />
@@ -118,7 +118,7 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="reading-bundles" element={<AdminAuth><ReadingBundleDistributionPage /></AdminAuth>} />
       <Route path="analytics" element={<StaffAuth><AnalyticsDashboardPage /></StaffAuth>} />
       <Route path="analytics/sharing" element={<StaffAuth><AdminSharingAnalyticsPage /></StaffAuth>} />
-      <Route path="analytics/journeys" element={<StaffAuth><JourneyAnalyticsDashboard /></StaffAuth>} />
+      <Route path="analytics/journeys" element={<RequireFeature feature="outreach_enabled"><StaffAuth><JourneyAnalyticsDashboard /></StaffAuth></RequireFeature>} />
       <Route path="legal" element={<StaffAuth><AdminLegalPage /></StaffAuth>} />
       <Route path="unified-compliance" element={<AdminAuth><UnifiedComplianceAuditPage /></AdminAuth>} />
       <Route path="cipa" element={<AdminAuth><AdminCIPACompliancePage /></AdminAuth>} />
@@ -141,13 +141,13 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="link-health" element={<AdminAuth><AdminLinkHealthPage /></AdminAuth>} />
       <Route path="seed-library" element={<RequireFeature feature="seed_library_enabled"><AdminAuth><AdminSeedLibraryPage /></AdminAuth></RequireFeature>} />
       <Route path="cannabis" element={<StaffAuth><AdminCannabisPage /></StaffAuth>} />
-      <Route path="consortium" element={<AdminAuth><ConsortiumManagementPage /></AdminAuth>} />
+      <Route path="consortium" element={<RequireFeature feature="outreach_enabled"><AdminAuth><ConsortiumManagementPage /></AdminAuth></RequireFeature>} />
       <Route path="treasurer" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><TreasurerDashboardPage /></RequireAuth>} />
       <Route path="board-treasurer" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardTreasurerDashboardPage /></AdminAuth></RequireFeature>} />
-      <Route path="strategic/analytics" element={<AdminAuth><StrategicAnalyticsPage /></AdminAuth>} />
+      <Route path="strategic/analytics" element={<RequireFeature feature="board_features_enabled"><AdminAuth><StrategicAnalyticsPage /></AdminAuth></RequireFeature>} />
       <Route path="audiobooks" element={<AdminAuth><AdminAudiobooksPage /></AdminAuth>} />
-      <Route path="releases" element={<StaffAuth><ReleasesManagementPage /></StaffAuth>} />
-      <Route path="attendance" element={<StaffAuth><AttendanceTrackingPage /></StaffAuth>} />
+      <Route path="releases" element={<RequireFeature feature="acquisition_enabled"><StaffAuth><ReleasesManagementPage /></StaffAuth></RequireFeature>} />
+      <Route path="attendance" element={<RequireFeature feature="events_enabled"><StaffAuth><AttendanceTrackingPage /></StaffAuth></RequireFeature>} />
     </Routes>
   )
 }
