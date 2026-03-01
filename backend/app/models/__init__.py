@@ -439,6 +439,7 @@ from .immigrant_services import (
 )
 from .household import HouseholdLink, HouseholdLinkStatus
 from .positivity import PositivityEntry, PositivityEntryType, PositivitySource, ModerationStatus
+from .staff_message_board import BoardPost, BoardReply, MessageBoardCategory
 from .notification_failure import (
     FailedNotificationRecord,
     NotificationMetrics,
