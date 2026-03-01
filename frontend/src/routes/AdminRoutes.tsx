@@ -68,6 +68,7 @@ const AdminAudiobooksPage = lazy(() => import('../pages/AdminAudiobooksPage'))
 const ReleasesManagementPage = lazy(() => import('../pages/ReleasesManagementPage'))
 const JourneyAnalyticsDashboard = lazy(() => import('../pages/JourneyAnalyticsDashboard'))
 const AttendanceTrackingPage = lazy(() => import('../pages/AttendanceTrackingPage'))
+const AdminBanTrackerPage = lazy(() => import('../pages/AdminBanTrackerPage'))
 
 const AdminAuth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={['ADMIN']}>{children}</RequireAuth>
@@ -124,6 +125,7 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="cipa" element={<AdminAuth><AdminCIPACompliancePage /></AdminAuth>} />
       <Route path="state-compliance" element={<AdminAuth><AdminStateCompliancePage /></AdminAuth>} />
       <Route path="law-enforcement" element={<AdminAuth><AdminLawEnforcementPage /></AdminAuth>} />
+      <Route path="ban-tracker" element={<AdminAuth><AdminBanTrackerPage /></AdminAuth>} />
       <Route path="public-records" element={<AdminAuth><AdminPublicRecordsPage /></AdminAuth>} />
       <Route path="sms" element={<AdminAuth><AdminSMSSettingsPage /></AdminAuth>} />
       <Route path="meta-tags" element={<AdminAuth><AdminMetaTagsPage /></AdminAuth>} />

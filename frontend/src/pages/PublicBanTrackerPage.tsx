@@ -1,0 +1,953 @@
+import { useState, useEffect, useCallback, useMemo } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  ShieldAlert,
+  BookOpen,
+  MapPin,
+  Search,
+  Filter,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  AlertTriangle,
+  Ban,
+  Lock,
+  Clock,
+  Library,
+  TrendingUp,
+  Megaphone,
+  X,
+} from 'lucide-react'
+import StandardPageLayout from '@/components/StandardPageLayout'
+import api from '@/api/client'
+
+// ==================== TypeScript Interfaces ====================
+
+interface BanReport {
+  id: number
+  title: string
+  author: string
+  state: string
+  ban_type: 'CHALLENGED' | 'RESTRICTED' | 'BANNED' | 'PENDING'
+  reason_category: string
+  district?: string
+  date_reported?: string
+  catalog_match?: boolean
+  catalog_item_id?: number
+}
+
+interface BanReportsResponse {
+  reports: BanReport[]
+  total: number
+  page: number
+  per_page: number
+  total_pages: number
+}
+
+interface StateCount {
+  state: string
+  count: number
+}
+
+interface TypeCount {
+  ban_type: string
+  count: number
+}
+
+interface ReasonCount {
+  reason_category: string
+  count: number
+}
+
+interface BanStats {
+  total_reports: number
+  total_states: number
+  total_catalog_matches: number
+  by_state: StateCount[]
+  by_type: TypeCount[]
+  by_reason: ReasonCount[]
+}
+
+// ==================== Constants ====================
+
+const PER_PAGE = 20
+
+const US_STATES: Record<string, string> = {
+  AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California',
+  CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', FL: 'Florida', GA: 'Georgia',
+  HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa',
+  KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland',
+  MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri',
+  MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey',
+  NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio',
+  OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina',
+  SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont',
+  VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming',
+  DC: 'District of Columbia',
+}
+
+// ==================== Helper Functions ====================
+
+function getBanTypeBadge(banType: string): { label: string; className: string } {
+  switch (banType) {
+    case 'BANNED':
+      return {
+        label: 'Banned',
+        className: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
+      }
+    case 'RESTRICTED':
+      return {
+        label: 'Restricted',
+        className: 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300',
+      }
+    case 'CHALLENGED':
+      return {
+        label: 'Challenged',
+        className: 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300',
+      }
+    case 'PENDING':
+      return {
+        label: 'Pending',
+        className: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300',
+      }
+    default:
+      return {
+        label: banType,
+        className: 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300',
+      }
+  }
+}
+
+function getBanTypeIcon(banType: string): React.ReactElement {
+  switch (banType) {
+    case 'BANNED':
+      return <Ban className="w-4 h-4" aria-hidden="true" />
+    case 'RESTRICTED':
+      return <Lock className="w-4 h-4" aria-hidden="true" />
+    case 'CHALLENGED':
+      return <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+    case 'PENDING':
+      return <Clock className="w-4 h-4" aria-hidden="true" />
+    default:
+      return <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+  }
+}
+
+function getStateHeatColor(count: number, maxCount: number): string {
+  if (maxCount === 0 || count === 0) return 'bg-earth-100 dark:bg-earth-800 text-earth-400 dark:text-earth-500'
+  const ratio = count / maxCount
+  if (ratio > 0.75) return 'bg-red-200 dark:bg-red-900/50 text-red-800 dark:text-red-200'
+  if (ratio > 0.5) return 'bg-orange-200 dark:bg-orange-900/40 text-orange-800 dark:text-orange-200'
+  if (ratio > 0.25) return 'bg-amber-200 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200'
+  return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200'
+}
+
+function formatNumber(n: number): string {
+  return n.toLocaleString()
+}
+
+// ==================== Sub-components ====================
+
+function StatCard({
+  value,
+  label,
+  icon: Icon,
+  colorClass,
+}: {
+  value: number
+  label: string
+  icon: React.ElementType
+  colorClass: string
+}): React.ReactElement {
+  return (
+    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 text-center">
+      <div className="flex justify-center mb-3">
+        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${colorClass}`}>
+          <Icon className="w-5 h-5" aria-hidden="true" />
+        </div>
+      </div>
+      <div className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+        {formatNumber(value)}
+      </div>
+      <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{label}</div>
+    </div>
+  )
+}
+
+function StateGrid({
+  stateData,
+}: {
+  stateData: StateCount[]
+}): React.ReactElement {
+  const stateMap = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const item of stateData) {
+      map.set(item.state, item.count)
+    }
+    return map
+  }, [stateData])
+
+  const maxCount = useMemo(() => {
+    let max = 0
+    for (const item of stateData) {
+      if (item.count > max) max = item.count
+    }
+    return max
+  }, [stateData])
+
+  const sortedAbbrevs = Object.keys(US_STATES).sort()
+
+  return (
+    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
+      <div className="flex items-center gap-2 mb-4">
+        <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+          Bans by State
+        </h3>
+      </div>
+
+      {/* Color legend */}
+      <div className="flex items-center gap-3 mb-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+        <span>Fewer</span>
+        <div className="flex gap-0.5">
+          <div className="w-6 h-3 rounded-sm bg-yellow-100 dark:bg-yellow-900/30" />
+          <div className="w-6 h-3 rounded-sm bg-amber-200 dark:bg-amber-900/40" />
+          <div className="w-6 h-3 rounded-sm bg-orange-200 dark:bg-orange-900/40" />
+          <div className="w-6 h-3 rounded-sm bg-red-200 dark:bg-red-900/50" />
+        </div>
+        <span>More</span>
+      </div>
+
+      <div className="grid grid-cols-6 sm:grid-cols-9 md:grid-cols-12 lg:grid-cols-17 gap-1.5">
+        {sortedAbbrevs.map((abbrev) => {
+          const count = stateMap.get(abbrev) ?? 0
+          const heatColor = getStateHeatColor(count, maxCount)
+          return (
+            <div
+              key={abbrev}
+              className={`rounded-lg p-1.5 text-center cursor-default transition-transform hover:scale-110 ${heatColor}`}
+              title={`${US_STATES[abbrev]}: ${count} ban${count !== 1 ? 's' : ''}`}
+              role="img"
+              aria-label={`${US_STATES[abbrev]}: ${count} ban reports`}
+            >
+              <div className="text-xs font-bold leading-none">{abbrev}</div>
+              <div className="text-[10px] leading-none mt-0.5 opacity-75">{count}</div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function FilterBar({
+  states,
+  banTypes,
+  reasonCategories,
+  selectedState,
+  selectedBanType,
+  selectedReason,
+  searchQuery,
+  onStateChange,
+  onBanTypeChange,
+  onReasonChange,
+  onSearchChange,
+  onClearFilters,
+  hasActiveFilters,
+}: {
+  states: StateCount[]
+  banTypes: TypeCount[]
+  reasonCategories: ReasonCount[]
+  selectedState: string
+  selectedBanType: string
+  selectedReason: string
+  searchQuery: string
+  onStateChange: (val: string) => void
+  onBanTypeChange: (val: string) => void
+  onReasonChange: (val: string) => void
+  onSearchChange: (val: string) => void
+  onClearFilters: () => void
+  hasActiveFilters: boolean
+}): React.ReactElement {
+  return (
+    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4 mb-6">
+      <div className="flex items-center gap-2 mb-3">
+        <Filter className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Filters</span>
+        {hasActiveFilters && (
+          <button
+            onClick={onClearFilters}
+            className="ml-auto inline-flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+            aria-label="Clear all filters"
+          >
+            <X className="w-3 h-3" aria-hidden="true" />
+            Clear all
+          </button>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {/* Search */}
+        <div className="relative">
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40"
+            aria-hidden="true"
+          />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Search title or author..."
+            className="w-full pl-9 pr-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            aria-label="Search by title or author"
+          />
+        </div>
+
+        {/* State filter */}
+        <select
+          value={selectedState}
+          onChange={(e) => onStateChange(e.target.value)}
+          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          aria-label="Filter by state"
+        >
+          <option value="">All States</option>
+          {states
+            .sort((a, b) => a.state.localeCompare(b.state))
+            .map((s) => (
+              <option key={s.state} value={s.state}>
+                {US_STATES[s.state] ?? s.state} ({s.count})
+              </option>
+            ))}
+        </select>
+
+        {/* Ban type filter */}
+        <select
+          value={selectedBanType}
+          onChange={(e) => onBanTypeChange(e.target.value)}
+          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          aria-label="Filter by ban type"
+        >
+          <option value="">All Types</option>
+          {banTypes.map((t) => (
+            <option key={t.ban_type} value={t.ban_type}>
+              {t.ban_type.charAt(0) + t.ban_type.slice(1).toLowerCase()} ({t.count})
+            </option>
+          ))}
+        </select>
+
+        {/* Reason filter */}
+        <select
+          value={selectedReason}
+          onChange={(e) => onReasonChange(e.target.value)}
+          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          aria-label="Filter by reason category"
+        >
+          <option value="">All Reasons</option>
+          {reasonCategories
+            .sort((a, b) => a.reason_category.localeCompare(b.reason_category))
+            .map((r) => (
+              <option key={r.reason_category} value={r.reason_category}>
+                {r.reason_category} ({r.count})
+              </option>
+            ))}
+        </select>
+      </div>
+    </div>
+  )
+}
+
+function ReportCard({ report }: { report: BanReport }): React.ReactElement {
+  const badge = getBanTypeBadge(report.ban_type)
+  const icon = getBanTypeIcon(report.ban_type)
+
+  return (
+    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 hover:shadow-md transition-shadow">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex-1 min-w-0">
+          <h4 className="font-bold text-lsc-dark dark:text-lsc-cream text-base leading-tight truncate">
+            {report.title}
+          </h4>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+            by {report.author}
+          </p>
+        </div>
+        {report.catalog_match && (
+          <span
+            className="flex-shrink-0 inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
+            title="Available in our catalog"
+          >
+            <Library className="w-3 h-3" aria-hidden="true" />
+            In Our Catalog
+          </span>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 mt-3">
+        {/* Ban type badge */}
+        <span className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-full ${badge.className}`}>
+          {icon}
+          {badge.label}
+        </span>
+
+        {/* State */}
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300">
+          <MapPin className="w-3 h-3" aria-hidden="true" />
+          {US_STATES[report.state] ?? report.state}
+        </span>
+
+        {/* Reason category */}
+        <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">
+          {report.reason_category}
+        </span>
+      </div>
+
+      {report.district && (
+        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+          District: {report.district}
+        </p>
+      )}
+      {report.date_reported && (
+        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+          Reported: {new Date(report.date_reported).toLocaleDateString()}
+        </p>
+      )}
+    </div>
+  )
+}
+
+function Pagination({
+  page,
+  totalPages,
+  total,
+  onPageChange,
+}: {
+  page: number
+  totalPages: number
+  total: number
+  onPageChange: (p: number) => void
+}): React.ReactElement | null {
+  if (totalPages <= 1) return null
+
+  const getVisiblePages = (): (number | 'ellipsis')[] => {
+    const pages: (number | 'ellipsis')[] = []
+    const delta = 2
+
+    pages.push(1)
+
+    const rangeStart = Math.max(2, page - delta)
+    const rangeEnd = Math.min(totalPages - 1, page + delta)
+
+    if (rangeStart > 2) pages.push('ellipsis')
+
+    for (let i = rangeStart; i <= rangeEnd; i++) {
+      pages.push(i)
+    }
+
+    if (rangeEnd < totalPages - 1) pages.push('ellipsis')
+
+    if (totalPages > 1) pages.push(totalPages)
+
+    return pages
+  }
+
+  return (
+    <nav
+      className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6"
+      aria-label="Pagination"
+    >
+      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+        Showing page {page} of {totalPages} ({formatNumber(total)} total reports)
+      </p>
+
+      <div className="flex items-center gap-1">
+        <button
+          onClick={() => onPageChange(page - 1)}
+          disabled={page <= 1}
+          className="p-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          aria-label="Previous page"
+        >
+          <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+        </button>
+
+        {getVisiblePages().map((p, idx) =>
+          p === 'ellipsis' ? (
+            <span
+              key={`ellipsis-${idx}`}
+              className="px-2 text-lsc-dark/40 dark:text-lsc-cream/40"
+              aria-hidden="true"
+            >
+              ...
+            </span>
+          ) : (
+            <button
+              key={p}
+              onClick={() => onPageChange(p)}
+              className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
+                p === page
+                  ? 'bg-lsc-orange text-white'
+                  : 'border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700'
+              }`}
+              aria-label={`Page ${p}`}
+              aria-current={p === page ? 'page' : undefined}
+            >
+              {p}
+            </button>
+          )
+        )}
+
+        <button
+          onClick={() => onPageChange(page + 1)}
+          disabled={page >= totalPages}
+          className="p-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          aria-label="Next page"
+        >
+          <ChevronRight className="w-4 h-4" aria-hidden="true" />
+        </button>
+      </div>
+    </nav>
+  )
+}
+
+function CatalogMatchesSection({
+  reports,
+}: {
+  reports: BanReport[]
+}): React.ReactElement | null {
+  const matched = reports.filter((r) => r.catalog_match)
+  if (matched.length === 0) return null
+
+  return (
+    <section aria-labelledby="catalog-matches-heading">
+      <div className="flex items-center gap-2 mb-4">
+        <Library className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
+        <h2
+          id="catalog-matches-heading"
+          className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+        >
+          In Our Collection
+        </h2>
+        <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+          ({matched.length} book{matched.length !== 1 ? 's' : ''})
+        </span>
+      </div>
+
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+        These books have been banned or challenged elsewhere but remain freely available in our
+        catalog. We believe in the freedom to read.
+      </p>
+
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {matched.map((report) => {
+          const badge = getBanTypeBadge(report.ban_type)
+          return (
+            <div
+              key={report.id}
+              className="bg-green-50 dark:bg-green-900/10 rounded-xl border border-green-200 dark:border-green-800/30 p-4 hover:shadow-md transition-shadow"
+            >
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center flex-shrink-0">
+                  <BookOpen className="w-4 h-4 text-green-600 dark:text-green-400" aria-hidden="true" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-bold text-sm text-lsc-dark dark:text-lsc-cream leading-tight truncate">
+                    {report.title}
+                  </h4>
+                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
+                    {report.author}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    <span className={`px-2 py-0.5 text-[10px] font-semibold rounded-full ${badge.className}`}>
+                      {badge.label} in {US_STATES[report.state] ?? report.state}
+                    </span>
+                  </div>
+                  {report.catalog_item_id && (
+                    <Link
+                      to={`/catalog/${report.catalog_item_id}`}
+                      className="inline-flex items-center gap-1 text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline mt-2 font-medium"
+                    >
+                      View in catalog
+                      <ChevronRight className="w-3 h-3" aria-hidden="true" />
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
+// ==================== Main Page Component ====================
+
+export default function PublicBanTrackerPage(): React.ReactElement {
+  // Stats
+  const [stats, setStats] = useState<BanStats | null>(null)
+  const [statsLoading, setStatsLoading] = useState(true)
+  const [statsError, setStatsError] = useState<string | null>(null)
+
+  // Reports
+  const [reports, setReports] = useState<BanReport[]>([])
+  const [reportsLoading, setReportsLoading] = useState(true)
+  const [reportsError, setReportsError] = useState<string | null>(null)
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [totalReports, setTotalReports] = useState(0)
+
+  // Filters
+  const [searchQuery, setSearchQuery] = useState('')
+  const [selectedState, setSelectedState] = useState('')
+  const [selectedBanType, setSelectedBanType] = useState('')
+  const [selectedReason, setSelectedReason] = useState('')
+  const [searchDebounced, setSearchDebounced] = useState('')
+
+  // Debounce search input
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearchDebounced(searchQuery)
+    }, 350)
+    return () => clearTimeout(timer)
+  }, [searchQuery])
+
+  // Reset page on filter changes
+  useEffect(() => {
+    setPage(1)
+  }, [searchDebounced, selectedState, selectedBanType, selectedReason])
+
+  // Load stats
+  useEffect(() => {
+    let cancelled = false
+    const loadStats = async () => {
+      setStatsLoading(true)
+      setStatsError(null)
+      try {
+        const data: BanStats = await api.get('/api/v1/ban-tracker/public/stats')
+        if (!cancelled) setStats(data)
+      } catch (err: unknown) {
+        if (!cancelled) {
+          const e = err as { message?: string }
+          setStatsError(e?.message ?? 'Failed to load statistics')
+        }
+      } finally {
+        if (!cancelled) setStatsLoading(false)
+      }
+    }
+    loadStats()
+    return () => { cancelled = true }
+  }, [])
+
+  // Load reports
+  const loadReports = useCallback(async () => {
+    setReportsLoading(true)
+    setReportsError(null)
+    try {
+      const params = new URLSearchParams()
+      params.set('page', String(page))
+      params.set('per_page', String(PER_PAGE))
+      if (selectedState) params.set('state', selectedState)
+      if (selectedBanType) params.set('ban_type', selectedBanType)
+      if (selectedReason) params.set('reason_category', selectedReason)
+      if (searchDebounced.trim()) params.set('search', searchDebounced.trim())
+
+      const data: BanReportsResponse = await api.get(
+        `/api/v1/ban-tracker/public/reports?${params.toString()}`
+      )
+      setReports(data.reports)
+      setTotalPages(data.total_pages)
+      setTotalReports(data.total)
+    } catch (err: unknown) {
+      const e = err as { message?: string }
+      setReportsError(e?.message ?? 'Failed to load reports')
+    } finally {
+      setReportsLoading(false)
+    }
+  }, [page, selectedState, selectedBanType, selectedReason, searchDebounced])
+
+  useEffect(() => {
+    loadReports()
+  }, [loadReports])
+
+  const hasActiveFilters = !!(selectedState || selectedBanType || selectedReason || searchQuery)
+
+  const clearFilters = () => {
+    setSearchQuery('')
+    setSelectedState('')
+    setSelectedBanType('')
+    setSelectedReason('')
+  }
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage)
+    // Scroll to the book list section
+    document.getElementById('book-list-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  // Collect all catalog-matched reports across all pages from the current result set
+  const catalogMatchedReports = useMemo(
+    () => reports.filter((r) => r.catalog_match),
+    [reports]
+  )
+
+  return (
+    <StandardPageLayout
+      title="Book Ban Tracker"
+      subtitle="Tracking book bans, challenges, and restrictions across the United States"
+      icon={ShieldAlert}
+      isLoading={statsLoading && reportsLoading}
+    >
+      {/* ============================================================
+          Hero Section
+      ============================================================ */}
+      <div className="bg-gradient-to-r from-red-700 to-lsc-brown rounded-xl p-8 text-white mb-0 -mt-4">
+        <div className="flex items-start gap-4">
+          <ShieldAlert className="w-10 h-10 flex-shrink-0 mt-0.5 opacity-90" aria-hidden="true" />
+          <div>
+            <h2 className="text-2xl font-bold mb-2">The Freedom to Read Is Under Threat</h2>
+            <p className="text-white/85 text-base leading-relaxed max-w-2xl mb-4">
+              Book bans are accelerating across the country. School boards, legislatures, and
+              library committees are removing or restricting access to books at unprecedented
+              rates. This tracker aggregates publicly reported bans, challenges, and restrictions
+              so communities can stay informed and take action.
+            </p>
+            <Link
+              to="/advocacy"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/20 hover:bg-white/30 rounded-xl text-white font-semibold text-sm transition-colors"
+            >
+              <Megaphone className="w-4 h-4" aria-hidden="true" />
+              Take Action
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* ============================================================
+          Stats Bar
+      ============================================================ */}
+      {statsError && (
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl p-4 text-red-700 dark:text-red-300 text-sm">
+          {statsError}
+        </div>
+      )}
+
+      {stats && !statsError && (
+        <section aria-labelledby="stats-heading">
+          <h2 id="stats-heading" className="sr-only">Ban Statistics</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <StatCard
+              value={stats.total_reports}
+              label="Total Ban Reports"
+              icon={Ban}
+              colorClass="bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400"
+            />
+            <StatCard
+              value={stats.total_states}
+              label="States Affected"
+              icon={MapPin}
+              colorClass="bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400"
+            />
+            <StatCard
+              value={stats.total_catalog_matches}
+              label="Banned Books in Our Catalog"
+              icon={Library}
+              colorClass="bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400"
+            />
+          </div>
+        </section>
+      )}
+
+      {/* ============================================================
+          State Breakdown Grid
+      ============================================================ */}
+      {stats && stats.by_state.length > 0 && (
+        <section aria-labelledby="state-breakdown-heading">
+          <h2 id="state-breakdown-heading" className="sr-only">State Breakdown</h2>
+          <StateGrid stateData={stats.by_state} />
+        </section>
+      )}
+
+      {/* ============================================================
+          In Our Collection Highlight
+      ============================================================ */}
+      {!reportsLoading && catalogMatchedReports.length > 0 && (
+        <CatalogMatchesSection reports={catalogMatchedReports} />
+      )}
+
+      {/* ============================================================
+          Filterable Book List
+      ============================================================ */}
+      <section aria-labelledby="book-list-heading">
+        <div className="flex items-center gap-2 mb-4">
+          <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <h2
+            id="book-list-heading"
+            className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+          >
+            Ban Reports
+          </h2>
+          {!reportsLoading && (
+            <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+              ({formatNumber(totalReports)} total)
+            </span>
+          )}
+        </div>
+
+        {/* Filter bar */}
+        {stats && (
+          <FilterBar
+            states={stats.by_state}
+            banTypes={stats.by_type}
+            reasonCategories={stats.by_reason}
+            selectedState={selectedState}
+            selectedBanType={selectedBanType}
+            selectedReason={selectedReason}
+            searchQuery={searchQuery}
+            onStateChange={setSelectedState}
+            onBanTypeChange={setSelectedBanType}
+            onReasonChange={setSelectedReason}
+            onSearchChange={setSearchQuery}
+            onClearFilters={clearFilters}
+            hasActiveFilters={hasActiveFilters}
+          />
+        )}
+
+        {/* Loading state */}
+        {reportsLoading && (
+          <div className="flex items-center justify-center py-16">
+            <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" aria-hidden="true" />
+            <span className="ml-3 text-lsc-dark/60 dark:text-lsc-cream/60">Loading reports...</span>
+          </div>
+        )}
+
+        {/* Error state */}
+        {reportsError && !reportsLoading && (
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl p-6 text-center">
+            <AlertTriangle className="w-8 h-8 text-red-400 mx-auto mb-2" aria-hidden="true" />
+            <p className="text-red-700 dark:text-red-300 text-sm">{reportsError}</p>
+            <button
+              onClick={loadReports}
+              className="mt-3 px-4 py-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg text-sm font-medium hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors"
+            >
+              Try again
+            </button>
+          </div>
+        )}
+
+        {/* Empty state */}
+        {!reportsLoading && !reportsError && reports.length === 0 && (
+          <div className="text-center py-16 text-lsc-dark/60 dark:text-lsc-cream/60">
+            <BookOpen className="w-12 h-12 mx-auto mb-3 opacity-30" aria-hidden="true" />
+            {hasActiveFilters ? (
+              <>
+                <p>No reports match your current filters.</p>
+                <button
+                  onClick={clearFilters}
+                  className="mt-3 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+                >
+                  Clear filters
+                </button>
+              </>
+            ) : (
+              <p>No ban reports available yet. Check back later.</p>
+            )}
+          </div>
+        )}
+
+        {/* Report cards */}
+        {!reportsLoading && !reportsError && reports.length > 0 && (
+          <>
+            <div className="grid sm:grid-cols-2 gap-4">
+              {reports.map((report) => (
+                <ReportCard key={report.id} report={report} />
+              ))}
+            </div>
+
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              total={totalReports}
+              onPageChange={handlePageChange}
+            />
+          </>
+        )}
+      </section>
+
+      {/* ============================================================
+          Type Breakdown (compact)
+      ============================================================ */}
+      {stats && stats.by_type.length > 0 && (
+        <section aria-labelledby="type-breakdown-heading">
+          <div className="flex items-center gap-2 mb-4">
+            <TrendingUp className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <h2
+              id="type-breakdown-heading"
+              className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+            >
+              By Action Type
+            </h2>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {stats.by_type.map((item) => {
+              const badge = getBanTypeBadge(item.ban_type)
+              const icon = getBanTypeIcon(item.ban_type)
+              return (
+                <button
+                  key={item.ban_type}
+                  onClick={() => {
+                    setSelectedBanType(item.ban_type === selectedBanType ? '' : item.ban_type)
+                    document.getElementById('book-list-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }}
+                  className={`rounded-xl border p-4 text-left transition-all hover:shadow-md ${
+                    selectedBanType === item.ban_type
+                      ? 'border-lsc-orange ring-2 ring-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10'
+                      : 'border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800'
+                  }`}
+                  aria-pressed={selectedBanType === item.ban_type}
+                  aria-label={`Filter by ${badge.label}: ${item.count} reports`}
+                >
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded-full ${badge.className}`}>
+                      {icon}
+                      {badge.label}
+                    </span>
+                  </div>
+                  <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    {formatNumber(item.count)}
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* ============================================================
+          Cross-link to Advocacy
+      ============================================================ */}
+      <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-brown/10 dark:from-lsc-orange/20 dark:to-lsc-brown/20 rounded-xl p-8 border border-lsc-orange/20">
+        <div className="flex items-start gap-4">
+          <Megaphone className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <div>
+            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+              Make Your Voice Heard
+            </h2>
+            <p className="text-lsc-dark/80 dark:text-lsc-cream/80 text-sm leading-relaxed mb-4 max-w-2xl">
+              The freedom to read depends on people willing to stand up. Find your elected
+              officials, write a letter, and join the fight against censorship. Our Advocacy Hub
+              gives you the tools to take action.
+            </p>
+            <Link
+              to="/advocacy"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white font-semibold rounded-xl hover:bg-lsc-orange/90 transition-colors text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800"
+            >
+              <Megaphone className="w-4 h-4" aria-hidden="true" />
+              Visit Advocacy Hub
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </StandardPageLayout>
+  )
+}
