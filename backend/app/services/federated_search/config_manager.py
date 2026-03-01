@@ -49,7 +49,7 @@ class ServerConfigManager:
             host="lx2.loc.gov",
             port=210,
             protocol=ProtocolType.Z3950,
-            database="VOYAGER",
+            database="LCDB",
             timeout_seconds=30,
             max_retries=3,
             description="LC's Z39.50 server for bibliographic record searching",

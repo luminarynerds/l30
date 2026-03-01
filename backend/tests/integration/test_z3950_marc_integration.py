@@ -219,7 +219,7 @@ class TestZ3950ServiceUnit:
         assert loc_config["name"] == "Library of Congress"
         assert loc_config["host"] == "lx2.loc.gov"
         assert loc_config["port"] == 210
-        assert loc_config["database"] == "VOYAGER"
+        assert loc_config["database"] == "LCDB"
 
         # Should have OCLC configured (may require auth)
         assert "oclc" in Z3950_SOURCES
