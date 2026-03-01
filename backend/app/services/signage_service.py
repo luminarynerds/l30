@@ -814,3 +814,242 @@ class SignageWayfinderService:
 
         result = await self.db.execute(stmt)
         return result.scalars().all()
+
+
+class SignageEventPromotionService:
+    """Manage event-driven promotional content for displays."""
+
+    def __init__(self, db: AsyncSession):
+        self.db = db
+
+    async def create_promotion(
+        self,
+        event_id: int,
+        content_id: int,
+        user_id: Optional[int] = None,
+        display_id: Optional[int] = None,
+        promotion_start: Optional[datetime] = None,
+        promotion_end: Optional[datetime] = None,
+        auto_schedule: bool = True,
+        priority: int = 50,
+        **kwargs,
+    ) -> SignageEventPromotion:
+        """Create a promotion linking an event to signage content."""
+        promotion = SignageEventPromotion(
+            event_id=event_id,
+            content_id=content_id,
+            created_by_user_id=user_id,
+            display_id=display_id,
+            promotion_start=promotion_start,
+            promotion_end=promotion_end,
+            auto_schedule=auto_schedule,
+            priority=priority,
+            **{k: v for k, v in kwargs.items() if hasattr(SignageEventPromotion, k)},
+        )
+        self.db.add(promotion)
+        await self.db.flush()
+        await self.db.refresh(promotion)
+        return promotion
+
+    async def get_promotion(self, promotion_id: int) -> Optional[SignageEventPromotion]:
+        """Get a promotion by ID."""
+        stmt = select(SignageEventPromotion).where(SignageEventPromotion.id == promotion_id)
+        result = await self.db.execute(stmt)
+        return result.scalars().first()
+
+    async def list_promotions(
+        self,
+        event_id: Optional[int] = None,
+        display_id: Optional[int] = None,
+        is_active: Optional[bool] = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> tuple[List[SignageEventPromotion], int]:
+        """List promotions with optional filtering."""
+        stmt = select(SignageEventPromotion)
+
+        if event_id:
+            stmt = stmt.where(SignageEventPromotion.event_id == event_id)
+        if display_id:
+            stmt = stmt.where(SignageEventPromotion.display_id == display_id)
+        if is_active is not None:
+            stmt = stmt.where(SignageEventPromotion.is_active == is_active)
+
+        count_stmt = select(func.count(SignageEventPromotion.id)).select_from(
+            select(SignageEventPromotion).where(
+                and_(
+                    SignageEventPromotion.event_id == event_id if event_id else True,
+                    SignageEventPromotion.display_id == display_id if display_id else True,
+                    SignageEventPromotion.is_active == is_active if is_active is not None else True,
+                )
+            )
+        )
+        count_result = await self.db.execute(count_stmt)
+        total = count_result.scalar() or 0
+
+        stmt = stmt.limit(limit).offset(offset).order_by(SignageEventPromotion.created_at.desc())
+        result = await self.db.execute(stmt)
+        return result.scalars().all(), total
+
+    async def get_promotions_for_event(self, event_id: int) -> List[SignageEventPromotion]:
+        """Get all promotions for a specific event."""
+        stmt = (
+            select(SignageEventPromotion)
+            .where(
+                and_(
+                    SignageEventPromotion.event_id == event_id,
+                    SignageEventPromotion.is_active == True,
+                )
+            )
+            .order_by(SignageEventPromotion.priority.asc())
+        )
+        result = await self.db.execute(stmt)
+        return result.scalars().all()
+
+    async def update_promotion(
+        self, promotion_id: int, **updates
+    ) -> Optional[SignageEventPromotion]:
+        """Update a promotion."""
+        promotion = await self.get_promotion(promotion_id)
+        if not promotion:
+            return None
+
+        for key, value in updates.items():
+            if hasattr(promotion, key):
+                setattr(promotion, key, value)
+
+        await self.db.flush()
+        await self.db.refresh(promotion)
+        return promotion
+
+    async def deactivate_promotion(self, promotion_id: int) -> Optional[SignageEventPromotion]:
+        """Deactivate a promotion."""
+        promotion = await self.get_promotion(promotion_id)
+        if not promotion:
+            return None
+
+        promotion.is_active = False
+        await self.db.flush()
+        await self.db.refresh(promotion)
+        return promotion
+
+    async def delete_promotion(self, promotion_id: int) -> bool:
+        """Delete a promotion."""
+        promotion = await self.get_promotion(promotion_id)
+        if not promotion:
+            return False
+
+        await self.db.delete(promotion)
+        return True
+
+
+class SignageBranchContentService:
+    """Manage branch-specific content overrides and localization."""
+
+    def __init__(self, db: AsyncSession):
+        self.db = db
+
+    async def create_branch_content(
+        self,
+        branch_id: int,
+        content_id: int,
+        user_id: Optional[int] = None,
+        override_content: Optional[str] = None,
+        is_localized: bool = False,
+        display_priority: int = 100,
+        **kwargs,
+    ) -> SignageBranchContent:
+        """Create branch-specific content override."""
+        branch_content = SignageBranchContent(
+            branch_id=branch_id,
+            content_id=content_id,
+            created_by_user_id=user_id,
+            override_content=override_content,
+            is_localized=is_localized,
+            display_priority=display_priority,
+            **{k: v for k, v in kwargs.items() if hasattr(SignageBranchContent, k)},
+        )
+        self.db.add(branch_content)
+        await self.db.flush()
+        await self.db.refresh(branch_content)
+        return branch_content
+
+    async def get_branch_content(self, branch_content_id: int) -> Optional[SignageBranchContent]:
+        """Get branch content by ID."""
+        stmt = select(SignageBranchContent).where(SignageBranchContent.id == branch_content_id)
+        result = await self.db.execute(stmt)
+        return result.scalars().first()
+
+    async def list_branch_content(
+        self,
+        branch_id: Optional[int] = None,
+        content_id: Optional[int] = None,
+        is_active: Optional[bool] = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> tuple[List[SignageBranchContent], int]:
+        """List branch content with optional filtering."""
+        stmt = select(SignageBranchContent)
+
+        if branch_id:
+            stmt = stmt.where(SignageBranchContent.branch_id == branch_id)
+        if content_id:
+            stmt = stmt.where(SignageBranchContent.content_id == content_id)
+        if is_active is not None:
+            stmt = stmt.where(SignageBranchContent.is_active == is_active)
+
+        count_stmt = select(func.count(SignageBranchContent.id)).select_from(
+            select(SignageBranchContent).where(
+                and_(
+                    SignageBranchContent.branch_id == branch_id if branch_id else True,
+                    SignageBranchContent.content_id == content_id if content_id else True,
+                    SignageBranchContent.is_active == is_active if is_active is not None else True,
+                )
+            )
+        )
+        count_result = await self.db.execute(count_stmt)
+        total = count_result.scalar() or 0
+
+        stmt = stmt.limit(limit).offset(offset).order_by(SignageBranchContent.created_at.desc())
+        result = await self.db.execute(stmt)
+        return result.scalars().all(), total
+
+    async def get_content_for_branch(self, branch_id: int) -> List[SignageBranchContent]:
+        """Get all active content overrides for a branch."""
+        stmt = (
+            select(SignageBranchContent)
+            .where(
+                and_(
+                    SignageBranchContent.branch_id == branch_id,
+                    SignageBranchContent.is_active == True,
+                )
+            )
+            .order_by(SignageBranchContent.display_priority.asc())
+        )
+        result = await self.db.execute(stmt)
+        return result.scalars().all()
+
+    async def update_branch_content(
+        self, branch_content_id: int, **updates
+    ) -> Optional[SignageBranchContent]:
+        """Update branch content."""
+        branch_content = await self.get_branch_content(branch_content_id)
+        if not branch_content:
+            return None
+
+        for key, value in updates.items():
+            if hasattr(branch_content, key):
+                setattr(branch_content, key, value)
+
+        await self.db.flush()
+        await self.db.refresh(branch_content)
+        return branch_content
+
+    async def delete_branch_content(self, branch_content_id: int) -> bool:
+        """Delete branch content override."""
+        branch_content = await self.get_branch_content(branch_content_id)
+        if not branch_content:
+            return False
+
+        await self.db.delete(branch_content)
+        return True
