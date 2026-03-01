@@ -2,11 +2,12 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
-import { Loader2, DollarSign, Users, ShoppingCart, Package, Plus, Edit, Trash2, X, Check, Search, Calendar, TrendingUp, RefreshCw, Edit2, FileDown, Mail, CheckCircle, XCircle, Send, Truck } from "lucide-react"
+import { Loader2, DollarSign, Users, ShoppingCart, Package, Plus, Edit, Trash2, X, Check, Search, Calendar, Edit2, FileDown, Mail, CheckCircle, XCircle, Send, Truck } from "lucide-react"
 import toast from "react-hot-toast"
 import EditPurchaseOrderModal from "../components/acquisition/EditPurchaseOrderModal"
 import RejectPOModal from "../components/acquisition/RejectPOModal"
 import ReceiveItemsModal from "../components/acquisition/ReceiveItemsModal"
+import AcquisitionReleasesTab from "../components/acquisition/AcquisitionReleasesTab"
 import WorkflowNextStep from "../components/WorkflowNextStep"
 
 const API_BASE = "/api/v1/acquisition"
@@ -19,8 +20,6 @@ interface PurchaseOrder { id: number; po_number: string; vendor_name: string | n
 interface PurchaseOrderItem { id: number; title: string; author: string | null; isbn: string | null; quantity: number; unit_price: number; notes: string | null }
 interface PurchaseOrderDetail { id: number; po_number: string; vendor_id: number | null; vendor_name: string | null; fund_id: number | null; fund_name: string | null; status: string; total_amount: number; total_items: number; notes: string | null; items: PurchaseOrderItem[]; created_by_id: number }
 interface ExternalSearchResult { source: string; source_id: string; title: string; author: string | null; isbn: string | null; cover_url: string | null }
-interface ReleaseBook { id: string; title: string; subtitle?: string; author_id: string; author_name: string; release_date: string | null; is_date_exact: boolean; isbn_13: string | null; age_rating: string; cover_url: string | null; list_price: number | null; status: string }
-interface LibrarianRelease { book: ReleaseBook; author_name: string; library_status: string; demand_score: number; catalog_item_id: number | null }
 
 const TABS = [
   { id: "funds", label: "Funds", icon: DollarSign },
@@ -44,21 +43,6 @@ async function apiFetch<T>(token: string, endpoint: string, options: RequestInit
 }
 
 const formatMoney = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n)
-const formatDate = (d: string | null, isExact: boolean) => {
-  if (!d) return "TBA"
-  const date = new Date(d)
-  if (!isExact) return date.getFullYear().toString()
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
-}
-
-const getStatusBadge = (status: string) => {
-  const styles: Record<string, string> = {
-    new: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-    owned: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
-    on_order: "bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light",
-  }
-  return styles[status] || "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200"
-}
 
 export default function StaffAcquisitionPage(): React.ReactElement {
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
@@ -79,11 +63,6 @@ export default function StaffAcquisitionPage(): React.ReactElement {
   const [isSearching, setIsSearching] = useState(false)
   const [selectedItems, setSelectedItems] = useState<number[]>([])
   const [orders, setOrders] = useState<PurchaseOrder[]>([])
-  // Release tracker state
-  const [releases, setReleases] = useState<LibrarianRelease[]>([])
-  const [selectedReleases, setSelectedReleases] = useState<string[]>([])
-  const [releaseFilter, setReleaseFilter] = useState<string>("")
-  const [isRefreshing, setIsRefreshing] = useState(false)
   const [selectedPO, setSelectedPO] = useState<PurchaseOrderDetail | null>(null)
   const [showEditModal, setShowEditModal] = useState(false)
   const [showRejectModal, setShowRejectModal] = useState(false)
@@ -92,7 +71,6 @@ export default function StaffAcquisitionPage(): React.ReactElement {
   const [showConvertModal, setShowConvertModal] = useState(false)
   const [convertVendorId, setConvertVendorId] = useState<number>(0)
   const [convertFundId, setConvertFundId] = useState<number>(0)
-  const [convertSource, setConvertSource] = useState<'selection' | 'releases'>('selection')
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "PATRON")) {
@@ -118,21 +96,24 @@ export default function StaffAcquisitionPage(): React.ReactElement {
         const data = await apiFetch<{ items: PurchaseOrder[] }>(token, "/purchase-orders")
         setOrders(data.items)
       } else if (activeTab === "releases") {
-        const params = new URLSearchParams()
-        if (releaseFilter) params.set("library_status", releaseFilter)
-        const data = await apiFetch<{ items: LibrarianRelease[] }>(token, RELEASES_API + "/librarian/releases?" + params.toString())
-        setReleases(data.items)
+        // Releases tab needs vendors & funds for PO creation
+        const [vendorsData, fundsData] = await Promise.all([
+          apiFetch<{ items: Vendor[] }>(token, "/vendors"),
+          apiFetch<{ items: Fund[] }>(token, "/funds"),
+        ])
+        setVendors(vendorsData.items)
+        setFunds(fundsData.items)
       }
     } catch (_err) {
       toast.error(_err instanceof Error ? _err.message : "Failed")
     } finally {
       setIsLoading(false)
     }
-  }, [token, activeTab, releaseFilter])
+  }, [token, activeTab])
 
   useEffect(() => {
     if (token && isAuthenticated && user?.role !== "PATRON") loadData()
-  }, [token, isAuthenticated, user, activeTab, releaseFilter, loadData])
+  }, [token, isAuthenticated, user, activeTab, loadData])
 
   const handleSaveFund = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -214,18 +195,6 @@ export default function StaffAcquisitionPage(): React.ReactElement {
     }
     setConvertVendorId(vendors[0]?.id || 0)
     setConvertFundId(funds[0]?.id || 0)
-    setConvertSource('selection')
-    setShowConvertModal(true)
-  }
-
-  const handleCreatePOFromReleases = () => {
-    if (!token || selectedReleases.length === 0 || vendors.length === 0 || funds.length === 0) {
-      toast.error("Select releases and ensure vendors/funds exist")
-      return
-    }
-    setConvertVendorId(vendors[0]?.id || 0)
-    setConvertFundId(funds[0]?.id || 0)
-    setConvertSource('releases')
     setShowConvertModal(true)
   }
 
@@ -235,19 +204,9 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       return
     }
     try {
-      if (convertSource === 'selection') {
-        await apiFetch(token, "/selection-list/convert-to-po", { method: "POST", body: JSON.stringify({ selection_item_ids: selectedItems, vendor_id: convertVendorId, fund_id: convertFundId }) })
-        toast.success("Purchase order created")
-        setSelectedItems([])
-      } else {
-        const data = await apiFetch<{ po_number: string; items_added: number }>(
-          token,
-          RELEASES_API + "/librarian/create-po",
-          { method: "POST", body: JSON.stringify({ tracker_book_ids: selectedReleases, vendor_id: convertVendorId, fund_id: convertFundId }) }
-        )
-        toast.success(`PO ${data.po_number} created with ${data.items_added} items`)
-        setSelectedReleases([])
-      }
+      await apiFetch(token, "/selection-list/convert-to-po", { method: "POST", body: JSON.stringify({ selection_item_ids: selectedItems, vendor_id: convertVendorId, fund_id: convertFundId }) })
+      toast.success("Purchase order created")
+      setSelectedItems([])
       setShowConvertModal(false)
       setActiveTab("orders")
       loadData()
@@ -256,21 +215,19 @@ export default function StaffAcquisitionPage(): React.ReactElement {
     }
   }
 
-  const handleRefreshAllReleases = async () => {
+  const handleCreatePOFromReleases = async (selectedIds: string[], vendorId: number, fundId: number) => {
     if (!token) return
-    setIsRefreshing(true)
     try {
-      const data = await apiFetch<{ books_added: number; books_updated: number }>(
+      const data = await apiFetch<{ po_number: string; items_added: number }>(
         token,
-        RELEASES_API + "/librarian/refresh-all",
-        { method: "POST", body: JSON.stringify({ force: false }) }
+        RELEASES_API + "/librarian/create-po",
+        { method: "POST", body: JSON.stringify({ tracker_book_ids: selectedIds, vendor_id: vendorId, fund_id: fundId }) }
       )
-      toast.success(`Refreshed: ${data.books_added} added, ${data.books_updated} updated`)
+      toast.success(`PO ${data.po_number} created with ${data.items_added} items`)
       loadData()
-    } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed")
-    } finally {
-      setIsRefreshing(false)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to create purchase order")
+      throw err
     }
   }
 
@@ -464,101 +421,14 @@ export default function StaffAcquisitionPage(): React.ReactElement {
                 {orders.length === 0 ? <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">No purchase orders yet</p> : <div className="overflow-x-auto"><table className="w-full"><thead className="bg-lsc-cream dark:bg-lsc-brown/50"><tr><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">PO #</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Vendor</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Fund</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Status</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Items</th><th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Total</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Actions</th></tr></thead><tbody className="divide-y divide-lsc-border dark:divide-earth-700">{orders.filter(o => statusFilter === "all" || o.status === statusFilter).map((order) => (<tr key={order.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown"><td className="px-4 py-3 font-mono text-sm text-lsc-dark dark:text-lsc-cream">{order.po_number}</td><td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{order.vendor_name}</td><td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{order.fund_name}</td><td className="px-4 py-3"><span className="px-2 py-0.5 text-xs font-medium rounded bg-earth-100 dark:bg-lsc-brown text-earth-700 dark:text-lsc-border">{order.status.replace(/_/g, " ")}</span></td><td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{order.total_items}</td><td className="px-4 py-3 text-right font-semibold text-lsc-dark dark:text-lsc-cream">{formatMoney(order.total_amount)}</td><td className="px-4 py-3"><div className="flex items-center gap-2">{order.status === "draft" && (<button onClick={() => handleEditPO(order)} className="p-1.5 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded" title="Edit" aria-label={`Edit order ${order.po_number}`}><Edit2 aria-hidden="true" className="w-4 h-4" /></button>)}{order.status === "draft" && order.total_items > 0 && (<button onClick={() => handleSubmitForApproval(order.id)} className="p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded" title="Submit for Approval" aria-label={`Submit order ${order.po_number} for approval`}><Send aria-hidden="true" className="w-4 h-4" /></button>)}<button onClick={() => handlePrintPO(order.id)} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded" title="Print PDF" aria-label={`Print PDF for order ${order.po_number}`}><FileDown aria-hidden="true" className="w-4 h-4" /></button>{order.status === "approved" && order.vendor_name && (<button onClick={() => handleEmailVendor(order.id)} className="p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded" title="Email to Vendor" aria-label={`Email order ${order.po_number} to vendor`}><Mail aria-hidden="true" className="w-4 h-4" /></button>)}{order.status === "approved" && order.total_items > 0 && (<button onClick={() => handleSubmitToVendor(order.id)} className="p-1.5 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded" title="Submit to Vendor" aria-label={`Submit order ${order.po_number} to vendor`}><Truck aria-hidden="true" className="w-4 h-4" /></button>)}{(order.status === "submitted" || order.status === "partially_received") && (<button onClick={() => handleOpenReceive(order)} className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded" title="Receive Items" aria-label={`Receive items for order ${order.po_number}`}><Package aria-hidden="true" className="w-4 h-4" /></button>)}{order.status === "pending_approval" && (user?.role === "ADMIN" || user?.role === "SUPER_ADMIN") && (<><button onClick={() => handleApprovePO(order.id)} className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded" title="Approve" aria-label={`Approve order ${order.po_number}`}><CheckCircle aria-hidden="true" className="w-4 h-4" /></button><button onClick={() => handleRejectPO(order)} className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded" title="Reject" aria-label={`Reject order ${order.po_number}`}><XCircle aria-hidden="true" className="w-4 h-4" /></button></>)}</div></td></tr>))}</tbody></table></div>}
               </div>
             ) : activeTab === "releases" ? (
-              <div className="space-y-4">
-                <div className="flex flex-wrap justify-between items-center gap-4">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Upcoming Releases</h2>
-                  <div className="flex gap-2">
-                    <select value={releaseFilter} onChange={(e) => setReleaseFilter(e.target.value)} aria-label="Filter by release status" className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm">
-                      <option value="">All Status</option>
-                      <option value="new">New (Not in Library)</option>
-                      <option value="owned">Already Owned</option>
-                      <option value="on_order">On Order</option>
-                    </select>
-                    <button onClick={handleRefreshAllReleases} disabled={isRefreshing} className="flex items-center gap-2 px-3 py-2 bg-lsc-cream hover:bg-lsc-cream dark:bg-lsc-brown dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-lsc-border rounded-xl text-sm font-medium">
-                      <RefreshCw aria-hidden="true" className={"w-4 h-4 " + (isRefreshing ? "motion-safe:animate-spin" : "")} />Refresh
-                    </button>
-                    {selectedReleases.length > 0 && (
-                      <button onClick={handleCreatePOFromReleases} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium">
-                        <ShoppingCart aria-hidden="true" className="w-4 h-4" />Create PO ({selectedReleases.length})
-                      </button>
-                    )}
-                  </div>
-                </div>
-                {releases.length === 0 ? (
-                  <div className="text-center py-12">
-                    <Calendar aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No upcoming releases found</p>
-                    <p className="text-sm text-lsc-dark/70 mt-1">Follow authors to track their upcoming books</p>
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full">
-                      <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
-                        <tr>
-                          <th className="w-10 px-4 py-3"></th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Release</th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Title / Author</th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">ISBN</th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Age</th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Status</th>
-                          <th className="px-4 py-3 text-center text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Demand</th>
-                          <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Price</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
-                        {releases.map((release) => (
-                          <tr key={release.book.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/30">
-                            <td className="px-4 py-3">
-                              <input
-                                type="checkbox"
-                                checked={selectedReleases.includes(release.book.id)}
-                                onChange={(e) => setSelectedReleases(e.target.checked ? [...selectedReleases, release.book.id] : selectedReleases.filter((id) => id !== release.book.id))}
-                                disabled={release.library_status !== "new"}
-                                className="w-4 h-4 rounded border-lsc-border text-lsc-orange disabled:opacity-50"
-                              />
-                            </td>
-                            <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 whitespace-nowrap">
-                              {formatDate(release.book.release_date, release.book.is_date_exact)}
-                            </td>
-                            <td className="px-4 py-3">
-                              <div className="flex items-center gap-3">
-                                {release.book.cover_url && <img src={release.book.cover_url} alt={`Cover of ${release.book.title}`} className="w-8 h-12 object-cover rounded shadow-sm" />}
-                                <div className="min-w-0">
-                                  <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs">{release.book.title}</p>
-                                  <p className="text-sm text-lsc-dark/70 truncate">{release.author_name}</p>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="px-4 py-3 font-mono text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{release.book.isbn_13 || "-"}</td>
-                            <td className="px-4 py-3">
-                              <span className={"px-2 py-0.5 text-xs font-medium rounded capitalize " + (release.book.age_rating === "child" ? "bg-green-100 text-green-700" : release.book.age_rating === "teen" ? "bg-blue-100 text-blue-700" : "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200")}>
-                                {release.book.age_rating}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3">
-                              <span className={"px-2 py-0.5 text-xs font-medium rounded " + getStatusBadge(release.library_status)}>
-                                {release.library_status.replace("_", " ")}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3 text-center">
-                              {release.demand_score > 0 ? (
-                                <span className="inline-flex items-center gap-1 text-sm font-medium text-lsc-orange">
-                                  <TrendingUp aria-hidden="true" className="w-3 h-3" />{release.demand_score}
-                                </span>
-                              ) : (
-                                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">-</span>
-                              )}
-                            </td>
-                            <td className="px-4 py-3 text-right text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                              {release.book.list_price ? formatMoney(release.book.list_price) : "-"}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
+              <AcquisitionReleasesTab
+                token={token || ""}
+                vendors={vendors.map(v => ({ id: v.id, name: v.name }))}
+                funds={funds.map(f => ({ id: f.id, name: f.name, available_amount: f.available_amount }))}
+                onCreatePO={handleCreatePOFromReleases}
+                onSwitchToOrders={() => { setActiveTab("orders"); loadData() }}
+                formatMoney={formatMoney}
+              />
             ) : null}
           </div>
         </section>
@@ -624,7 +494,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
             </div>
             <div className="p-6 space-y-4">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                Creating PO from {convertSource === 'selection' ? `${selectedItems.length} selection item(s)` : `${selectedReleases.length} release(s)`}
+                Creating PO from {selectedItems.length} selection item(s)
               </p>
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Vendor *</label>
