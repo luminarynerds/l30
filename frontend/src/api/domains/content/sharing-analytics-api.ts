@@ -62,14 +62,34 @@ export interface SharingDashboardResponse {
   metadata: StatsMetadata;
 }
 
+export type ResourceType = 'book' | 'event' | 'reading_list' | 'author_profile' | 'staff_pick';
+
+export const RESOURCE_TYPE_LABELS: Record<ResourceType, string> = {
+  book: 'Books',
+  event: 'Events',
+  reading_list: 'Reading Lists',
+  author_profile: 'Author Profiles',
+  staff_pick: 'Staff Picks',
+};
+
+export interface SharingDashboardParams {
+  days?: number;
+  resourceTypes?: ResourceType[];
+}
+
 /**
  * Fetch sharing analytics dashboard data
- * @param days - Number of days to analyze (7-365, default 30)
+ * @param params - Dashboard query parameters
  * @returns Promise with sharing dashboard data
  */
 export async function getSharingDashboard(
-  days: number = 30
+  params: SharingDashboardParams | number = 30
 ): Promise<SharingDashboardResponse> {
+  // Support legacy number-only call signature
+  const { days = 30, resourceTypes } = typeof params === 'number'
+    ? { days: params, resourceTypes: undefined }
+    : params;
+
   if (days < 7 || days > 365) {
     throw new Error('Days parameter must be between 7 and 365');
   }
@@ -82,8 +102,13 @@ export async function getSharingDashboard(
     headers['Authorization'] = `Bearer ${token}`;
   }
 
+  const searchParams = new URLSearchParams({ days: String(days) });
+  if (resourceTypes && resourceTypes.length > 0) {
+    searchParams.set('resource_type', resourceTypes.join(','));
+  }
+
   const response = await fetch(
-    `${API_BASE_URL}/admin/analytics/sharing-dashboard?days=${days}`,
+    `${API_BASE_URL}/admin/analytics/sharing-dashboard?${searchParams}`,
     {
       method: 'GET',
       credentials: 'include',

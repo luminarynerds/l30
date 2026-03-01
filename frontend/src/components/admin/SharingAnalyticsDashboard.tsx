@@ -3,11 +3,13 @@
  * Displays comprehensive sharing analytics with charts, metrics, and filters
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   LineChart,
   Line,
+  BarChart,
+  Bar,
   PieChart,
   Pie,
   Cell,
@@ -19,7 +21,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import clsx from 'clsx';
-import { AlertCircle, TrendingUp, TrendingDown, Users, Share2 } from 'lucide-react';
+import { AlertCircle, TrendingUp, TrendingDown, Users, Share2, Download, Filter } from 'lucide-react';
 
 import {
   getSharingDashboard,
@@ -27,6 +29,8 @@ import {
   getPlatformColor,
   getPlatformDisplayName,
   formatDate,
+  ResourceType,
+  RESOURCE_TYPE_LABELS,
 } from '../../api/sharing-analytics-api';
 import LoadingSpinner from '../LoadingSpinner';
 
@@ -44,15 +48,30 @@ const DATE_RANGES: DateRange[] = [
   { label: 'Last year', days: 365 },
 ];
 
+const ALL_RESOURCE_TYPES: ResourceType[] = ['book', 'event', 'reading_list', 'author_profile', 'staff_pick'];
+
+const RESOURCE_TYPE_COLORS: Record<string, string> = {
+  book: '#6366F1',
+  event: '#10B981',
+  reading_list: '#F59E0B',
+  author_profile: '#EC4899',
+  staff_pick: '#8B5CF6',
+};
+
+function getResourceTypeDisplayName(type: string): string {
+  return RESOURCE_TYPE_LABELS[type as ResourceType] || type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+}
+
 const SharingAnalyticsDashboard: React.FC = () => {
   const [selectedDays, setSelectedDays] = useState(30);
+  const [selectedResourceTypes, setSelectedResourceTypes] = useState<ResourceType[]>([]);
+  const [showResourceFilter, setShowResourceFilter] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
   );
 
   // Detect system dark mode preference
   useEffect(() => {
-    // Watch for dark mode class changes
     const htmlElement = document.documentElement;
     const observer = new MutationObserver(() => {
       setIsDarkMode(htmlElement.classList.contains('dark'));
@@ -64,11 +83,86 @@ const SharingAnalyticsDashboard: React.FC = () => {
 
   // Fetch dashboard data
   const { data, isLoading, error, refetch } = useQuery<SharingDashboardResponse>({
-    queryKey: ['sharing-analytics', selectedDays],
-    queryFn: () => getSharingDashboard(selectedDays),
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
+    queryKey: ['sharing-analytics', selectedDays, selectedResourceTypes],
+    queryFn: () => getSharingDashboard({
+      days: selectedDays,
+      resourceTypes: selectedResourceTypes.length > 0 ? selectedResourceTypes : undefined,
+    }),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
   });
+
+  const toggleResourceType = (type: ResourceType) => {
+    setSelectedResourceTypes(prev =>
+      prev.includes(type)
+        ? prev.filter(t => t !== type)
+        : [...prev, type]
+    );
+  };
+
+  const clearResourceFilter = () => {
+    setSelectedResourceTypes([]);
+  };
+
+  // CSV export
+  const exportCSV = useCallback(() => {
+    if (!data) return;
+
+    const rows: string[][] = [];
+
+    // Summary section
+    rows.push(['Sharing Analytics Summary']);
+    rows.push(['Metric', 'Value']);
+    rows.push(['Total Shares', String(data.total_shares)]);
+    rows.push(['Unique Sharers', String(data.unique_sharers)]);
+    rows.push(['Avg Shares/User', String(data.avg_shares_per_user)]);
+    rows.push(['Top Platform', getPlatformDisplayName(data.top_platform)]);
+    rows.push(['Top Platform %', `${data.top_platform_percentage.toFixed(1)}%`]);
+    rows.push([]);
+
+    // Platform breakdown
+    rows.push(['Platform Breakdown']);
+    rows.push(['Platform', 'Shares', 'Percentage']);
+    data.platform_breakdown.forEach(p => {
+      rows.push([getPlatformDisplayName(p.platform), String(p.share_count), `${p.percentage.toFixed(1)}%`]);
+    });
+    rows.push([]);
+
+    // Top shared resources
+    rows.push(['Top Shared Resources']);
+    rows.push(['Title', 'Type', 'Author', 'Shares']);
+    data.top_shared_resources.forEach(r => {
+      rows.push([r.title, r.resource_type, r.author || '', String(r.share_count)]);
+    });
+    rows.push([]);
+
+    // Top sharers
+    rows.push(['Top Active Sharers']);
+    rows.push(['Name', 'Email', 'Favorite Platform', 'Total Shares']);
+    data.top_sharers.forEach(s => {
+      rows.push([s.user_name, s.email, s.favorite_platform ? getPlatformDisplayName(s.favorite_platform) : '', String(s.total_shares)]);
+    });
+    rows.push([]);
+
+    // Trends
+    rows.push(['Share Trends']);
+    rows.push(['Date', 'Total Shares', 'Unique Sharers']);
+    data.share_trends.forEach(t => {
+      rows.push([t.date, String(t.total_shares), String(t.unique_sharers)]);
+    });
+
+    const csvContent = rows.map(row =>
+      row.map(cell => `"${cell.replace(/"/g, '""')}"`).join(',')
+    ).join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `sharing-analytics-${selectedDays}d-${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }, [data, selectedDays]);
 
   const textColor = isDarkMode ? '#FFF4E6' : '#1F2937';
   const gridColor = isDarkMode ? '#523F2F' : '#E5E7EB';
@@ -100,21 +194,93 @@ const SharingAnalyticsDashboard: React.FC = () => {
     return <LoadingSpinner />;
   }
 
+  // Build resource type breakdown from top_shared_resources
+  const resourceTypeBreakdown = data.top_shared_resources.reduce<Record<string, number>>((acc, r) => {
+    acc[r.resource_type] = (acc[r.resource_type] || 0) + r.share_count;
+    return acc;
+  }, {});
+  const resourceTypeChartData = Object.entries(resourceTypeBreakdown).map(([type, count]) => ({
+    type: getResourceTypeDisplayName(type),
+    rawType: type,
+    shares: count,
+  })).sort((a, b) => b.shares - a.shares);
+
   return (
     <div className="space-y-6">
       {/* Header with Title and Filters */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            Social Sharing Analytics
-          </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-            Track and analyze social media sharing metrics across the library
-          </p>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              Social Sharing Analytics
+            </h1>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              Track and analyze social media sharing metrics across the library
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* Resource Type Filter Toggle */}
+            <button
+              onClick={() => setShowResourceFilter(!showResourceFilter)}
+              className={clsx(
+                'flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg transition-colors border',
+                selectedResourceTypes.length > 0
+                  ? 'bg-lsc-orange/10 border-lsc-orange text-lsc-orange'
+                  : 'bg-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange'
+              )}
+            >
+              <Filter className="w-4 h-4" />
+              {selectedResourceTypes.length > 0
+                ? `${selectedResourceTypes.length} type${selectedResourceTypes.length > 1 ? 's' : ''}`
+                : 'Filter'}
+            </button>
+
+            {/* CSV Export */}
+            <button
+              onClick={exportCSV}
+              className="flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg transition-colors border bg-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange"
+              title="Export as CSV"
+            >
+              <Download className="w-4 h-4" />
+              Export
+            </button>
+          </div>
         </div>
 
+        {/* Resource Type Filter Panel */}
+        {showResourceFilter && (
+          <div className="flex flex-wrap items-center gap-2 p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg border border-lsc-border dark:border-earth-700">
+            <span className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider mr-1">
+              Content Type:
+            </span>
+            {ALL_RESOURCE_TYPES.map(type => (
+              <button
+                key={type}
+                onClick={() => toggleResourceType(type)}
+                className={clsx(
+                  'px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors',
+                  selectedResourceTypes.includes(type)
+                    ? 'bg-lsc-orange text-white'
+                    : 'bg-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-orange/10'
+                )}
+              >
+                {RESOURCE_TYPE_LABELS[type]}
+              </button>
+            ))}
+            {selectedResourceTypes.length > 0 && (
+              <button
+                onClick={clearResourceFilter}
+                className="px-3 py-1.5 text-xs font-semibold rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Date Range Selector */}
-        <div className="w-full sm:w-auto overflow-x-auto">
+        <div className="w-full overflow-x-auto">
           <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl min-w-max">
             {DATE_RANGES.map((range) => (
               <button
@@ -136,7 +302,6 @@ const SharingAnalyticsDashboard: React.FC = () => {
 
       {/* Key Metrics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Total Shares */}
         <MetricCard
           title="Total Shares"
           value={data.total_shares}
@@ -144,24 +309,18 @@ const SharingAnalyticsDashboard: React.FC = () => {
           trend={data.shares_trend}
           isDarkMode={isDarkMode}
         />
-
-        {/* Unique Sharers */}
         <MetricCard
           title="Unique Sharers"
           value={data.unique_sharers}
           icon={Users}
           isDarkMode={isDarkMode}
         />
-
-        {/* Avg Shares per User */}
         <MetricCard
           title="Avg Shares/User"
           value={data.avg_shares_per_user.toFixed(2)}
           icon={TrendingUp}
           isDarkMode={isDarkMode}
         />
-
-        {/* Top Platform */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
           <p className="text-xs font-semibold uppercase tracking-widest text-lsc-dark/60 dark:text-lsc-cream/70">
             Top Platform
@@ -268,59 +427,115 @@ const SharingAnalyticsDashboard: React.FC = () => {
         </div>
       </div>
 
+      {/* Resource Type Breakdown Bar Chart */}
+      {resourceTypeChartData.length > 1 && (
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+            Shares by Content Type
+          </h2>
+          <ResponsiveContainer width="100%" height={280}>
+            <BarChart data={resourceTypeChartData} layout="vertical">
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke={gridColor}
+                opacity={0.3}
+                horizontal={false}
+              />
+              <XAxis type="number" stroke={textColor} tick={{ fontSize: 12 }} />
+              <YAxis
+                dataKey="type"
+                type="category"
+                stroke={textColor}
+                tick={{ fontSize: 12 }}
+                width={120}
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: isDarkMode ? '#1F2937' : '#FFFFFF',
+                  border: `1px solid ${borderColor}`,
+                  borderRadius: '0.5rem',
+                  color: textColor,
+                }}
+                formatter={(value) => [value, 'Shares']}
+              />
+              <Bar dataKey="shares" radius={[0, 4, 4, 0]}>
+                {resourceTypeChartData.map((entry) => (
+                  <Cell
+                    key={entry.rawType}
+                    fill={RESOURCE_TYPE_COLORS[entry.rawType] || '#6B7280'}
+                  />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+
       {/* Top Shared Resources */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
         <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
           Top Shared Resources
         </h2>
-        <div className="overflow-x-auto rounded-lg border border-lsc-border dark:border-earth-700">
-          <table className="w-full text-sm">
-            <thead className="bg-lsc-cream dark:bg-earth-700">
-              <tr>
-                <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
-                  Title
-                </th>
-                <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
-                  Type
-                </th>
-                <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
-                  Author
-                </th>
-                <th className="text-right py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
-                  Shares
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.top_shared_resources.map((resource, index) => (
-                <tr
-                  key={`${resource.resource_type}-${resource.resource_id}`}
-                  className={clsx(
-                    'transition-colors duration-150 border-b border-lsc-border dark:border-earth-700',
-                    index % 2 === 0
-                      ? 'bg-lsc-white dark:bg-earth-800'
-                      : 'bg-lsc-cream/50 dark:bg-earth-700/50'
-                  )}
-                >
-                  <td className="py-3 px-4 font-medium text-lsc-dark dark:text-lsc-cream">
-                    {resource.title}
-                  </td>
-                  <td className="py-3 px-4">
-                    <span className="px-2 py-1 rounded-full text-xs font-semibold bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20">
-                      {resource.resource_type}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70">
-                    {resource.author || '—'}
-                  </td>
-                  <td className="py-3 px-4 text-right font-bold text-lsc-orange dark:text-lsc-orange-light">
-                    {resource.share_count}
-                  </td>
+        {data.top_shared_resources.length === 0 ? (
+          <p className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50">
+            No shared resources found for the selected period{selectedResourceTypes.length > 0 ? ' and filters' : ''}.
+          </p>
+        ) : (
+          <div className="overflow-x-auto rounded-lg border border-lsc-border dark:border-earth-700">
+            <table className="w-full text-sm">
+              <thead className="bg-lsc-cream dark:bg-earth-700">
+                <tr>
+                  <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
+                    Title
+                  </th>
+                  <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
+                    Type
+                  </th>
+                  <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
+                    Author
+                  </th>
+                  <th className="text-right py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
+                    Shares
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {data.top_shared_resources.map((resource, index) => (
+                  <tr
+                    key={`${resource.resource_type}-${resource.resource_id}`}
+                    className={clsx(
+                      'transition-colors duration-150 border-b border-lsc-border dark:border-earth-700',
+                      index % 2 === 0
+                        ? 'bg-lsc-white dark:bg-earth-800'
+                        : 'bg-lsc-cream/50 dark:bg-earth-700/50'
+                    )}
+                  >
+                    <td className="py-3 px-4 font-medium text-lsc-dark dark:text-lsc-cream">
+                      {resource.title}
+                    </td>
+                    <td className="py-3 px-4">
+                      <span
+                        className="px-2 py-1 rounded-full text-xs font-semibold"
+                        style={{
+                          backgroundColor: `${RESOURCE_TYPE_COLORS[resource.resource_type] || '#6B7280'}20`,
+                          color: RESOURCE_TYPE_COLORS[resource.resource_type] || '#6B7280',
+                        }}
+                      >
+                        {getResourceTypeDisplayName(resource.resource_type)}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70">
+                      {resource.author || '\u2014'}
+                    </td>
+                    <td className="py-3 px-4 text-right font-bold text-lsc-orange dark:text-lsc-orange-light">
+                      {resource.share_count}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* Top Sharers */}
@@ -328,64 +543,75 @@ const SharingAnalyticsDashboard: React.FC = () => {
         <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
           Top Active Sharers
         </h2>
-        <div className="overflow-x-auto rounded-lg border border-lsc-border dark:border-earth-700">
-          <table className="w-full text-sm">
-            <thead className="bg-lsc-cream dark:bg-earth-700">
-              <tr>
-                <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
-                  Name
-                </th>
-                <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
-                  Email
-                </th>
-                <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
-                  Favorite Platform
-                </th>
-                <th className="text-right py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
-                  Total Shares
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.top_sharers.map((sharer, index) => (
-                <tr
-                  key={sharer.user_id}
-                  className={clsx(
-                    'transition-colors duration-150 border-b border-lsc-border dark:border-earth-700',
-                    index % 2 === 0
-                      ? 'bg-lsc-white dark:bg-earth-800'
-                      : 'bg-lsc-cream/50 dark:bg-earth-700/50'
-                  )}
-                >
-                  <td className="py-3 px-4 font-medium text-lsc-dark dark:text-lsc-cream">
-                    {sharer.user_name}
-                  </td>
-                  <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70">
-                    {sharer.email}
-                  </td>
-                  <td className="py-3 px-4">
-                    {sharer.favorite_platform ? (
-                      <span className="px-2 py-1 rounded-full text-xs font-semibold bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20">
-                        {getPlatformDisplayName(sharer.favorite_platform)}
-                      </span>
-                    ) : (
-                      <span className="text-lsc-dark/50 dark:text-lsc-cream/70">—</span>
-                    )}
-                  </td>
-                  <td className="py-3 px-4 text-right font-bold text-lsc-orange dark:text-lsc-orange-light">
-                    {sharer.total_shares}
-                  </td>
+        {data.top_sharers.length === 0 ? (
+          <p className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50">
+            No active sharers found for the selected period.
+          </p>
+        ) : (
+          <div className="overflow-x-auto rounded-lg border border-lsc-border dark:border-earth-700">
+            <table className="w-full text-sm">
+              <thead className="bg-lsc-cream dark:bg-earth-700">
+                <tr>
+                  <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
+                    Name
+                  </th>
+                  <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
+                    Email
+                  </th>
+                  <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
+                    Favorite Platform
+                  </th>
+                  <th className="text-right py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
+                    Total Shares
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {data.top_sharers.map((sharer, index) => (
+                  <tr
+                    key={sharer.user_id}
+                    className={clsx(
+                      'transition-colors duration-150 border-b border-lsc-border dark:border-earth-700',
+                      index % 2 === 0
+                        ? 'bg-lsc-white dark:bg-earth-800'
+                        : 'bg-lsc-cream/50 dark:bg-earth-700/50'
+                    )}
+                  >
+                    <td className="py-3 px-4 font-medium text-lsc-dark dark:text-lsc-cream">
+                      {sharer.user_name}
+                    </td>
+                    <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70">
+                      {sharer.email}
+                    </td>
+                    <td className="py-3 px-4">
+                      {sharer.favorite_platform ? (
+                        <span className="px-2 py-1 rounded-full text-xs font-semibold bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20">
+                          {getPlatformDisplayName(sharer.favorite_platform)}
+                        </span>
+                      ) : (
+                        <span className="text-lsc-dark/50 dark:text-lsc-cream/70">{'\u2014'}</span>
+                      )}
+                    </td>
+                    <td className="py-3 px-4 text-right font-bold text-lsc-orange dark:text-lsc-orange-light">
+                      {sharer.total_shares}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* Metadata Footer */}
       <div className="bg-lsc-cream/50 dark:bg-earth-700/50 border border-lsc-border dark:border-earth-700 rounded-lg py-3 px-4 text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70">
         <span>Last updated: {new Date(data.metadata.generated_at).toLocaleString()} (UTC)</span>
-        {data.metadata.cached && <span className="ml-3 opacity-75">• Cached data</span>}
+        {data.metadata.cached && <span className="ml-3 opacity-75">&bull; Cached data</span>}
+        {selectedResourceTypes.length > 0 && (
+          <span className="ml-3 opacity-75">
+            &bull; Filtered: {selectedResourceTypes.map(t => RESOURCE_TYPE_LABELS[t]).join(', ')}
+          </span>
+        )}
       </div>
     </div>
   );
