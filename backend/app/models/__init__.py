@@ -439,6 +439,7 @@ from .immigrant_services import (
 )
 from .household import HouseholdLink, HouseholdLinkStatus
 from .positivity import PositivityEntry, PositivityEntryType, PositivitySource, ModerationStatus
+from .staff_message_board import BoardPost, BoardReply, MessageBoardCategory
 from .notification_failure import (
     FailedNotificationRecord,
     NotificationMetrics,
@@ -1347,6 +1348,8 @@ __all__ = [
     'ResourceCategory', 'ESLLevel', 'ClassScheduleStatus', 'CircleType',
     'ProgramType', 'TranslationServiceType', 'TranslationStatus', 'ContactRole',
     'PacketType', 'ImpactStoryStatus', 'PartnerStatus',
+    # Staff Message Board
+    'BoardPost', 'BoardReply', 'MessageBoardCategory',
     # Staff Positivity
     'PositivityEntry', 'PositivityEntryType', 'PositivitySource', 'ModerationStatus',
     # Notification Failure Tracking
