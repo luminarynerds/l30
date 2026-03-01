@@ -198,7 +198,7 @@ export default function AskLibrarianPage() {
                   onChange={(e) => setInputMessage(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && sendMessage()}
                   placeholder="Type your message..."
-                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-lsc-cream focus:outline-none focus:border-lsc-orange"
+                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus:outline-none focus:border-lsc-orange"
                   disabled={isTyping}
                 />
                 <button

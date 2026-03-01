@@ -74,6 +74,28 @@ body {
   --focus-ring-color: #BFA67D;     /* Match dark mode accent */
 }
 
+/* Global form field theming - ensures proper light/dark backgrounds site-wide */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="color"]),
+select,
+textarea {
+  background-color: #FFFFFF;
+  color: #2D2D2A;
+  border-color: #EDECEB;
+}
+
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="color"]),
+.dark select,
+.dark textarea {
+  background-color: #2F2E2C;       /* earth-800 / dark-card */
+  color: #F8F7F6;                  /* cream-100 */
+  border-color: #7B7874;           /* earth-500 / dark-border */
+}
+
+.dark select option {
+  background-color: #2F2E2C;
+  color: #F8F7F6;
+}
+
 /* Accessibility: Global focus-visible styles - Double ring pattern */
 *:focus-visible {
   outline: none;
