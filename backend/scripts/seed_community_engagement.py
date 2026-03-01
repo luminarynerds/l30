@@ -105,7 +105,7 @@ async def seed():
                             {"u": patron_id, "e": item_id, "r": rating, "t": review_text, "cd": review_date}
                         )
                         reviews_added += 1
-                    except:
+                    except Exception:
                         pass
 
             await session.commit()

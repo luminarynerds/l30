@@ -110,10 +110,10 @@ class TestStaleWhileRevalidate:
 
         with patch("app.core.cache._get_with_ttl", new_callable=AsyncMock) as mock_get_ttl, \
              patch("app.core.cache.get_redis", new_callable=AsyncMock) as mock_redis, \
-             patch("app.core.cache.set_cached", new_callable=AsyncMock) as mock_set, \
+             patch("app.core.cache.set_cached", new_callable=AsyncMock), \
              patch("app.core.cache._set_stale", new_callable=AsyncMock) as mock_set_stale, \
              patch("app.core.cache._acquire_lock", new_callable=AsyncMock) as mock_acquire, \
-             patch("app.core.cache._release_lock", new_callable=AsyncMock) as mock_release:
+             patch("app.core.cache._release_lock", new_callable=AsyncMock):
 
             mock_get_ttl.return_value = (None, None)  # Cache miss
             mock_acquire.return_value = "test-token"   # We win the lock
@@ -220,7 +220,7 @@ class TestEarlyRefresh:
         from app.core.cache import get_cached_with_lock
 
         with patch("app.core.cache._get_with_ttl", new_callable=AsyncMock) as mock_get_ttl, \
-             patch("app.core.cache._background_refresh", new_callable=AsyncMock) as mock_bg:
+             patch("app.core.cache._background_refresh", new_callable=AsyncMock):
 
             # 300s TTL, 20% threshold = 60s. Remaining TTL = 50s -> should trigger
             mock_get_ttl.return_value = ({"data": "cached"}, 50)

@@ -55,6 +55,9 @@ export default function ViewToggle({ viewMode, onChange }: ViewToggleProps): Rea
         setShowCalendarOptions(false)
         calendarTriggerRef.current?.focus()
         break
+      case 'Tab':
+        setShowCalendarOptions(false)
+        break
     }
   }
 
@@ -86,6 +89,7 @@ export default function ViewToggle({ viewMode, onChange }: ViewToggleProps): Rea
               setShowCalendarOptions(!showCalendarOptions)
             } else {
               onChange('calendar-month')
+              setShowCalendarOptions(false)
             }
           }}
           className={clsx(buttonBaseClass, isCalendarView ? activeClass : inactiveClass)}

@@ -87,5 +87,5 @@ def test_expiration_detection(exp_day, today):
     """Expired holds detected correctly."""
     assume(today >= 0)
     is_expired = today >= exp_day
-    can_fulfill = not is_expired
+    _ = not is_expired
     assert is_expired == (today >= exp_day)

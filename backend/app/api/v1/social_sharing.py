@@ -244,7 +244,7 @@ async def track_share(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to track share event")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)

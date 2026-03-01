@@ -605,7 +605,6 @@ async def get_section_pressure(
 ) -> list[dict]:
     """Analyze space pressure by section/location."""
     SECTION_CAPACITY = 150
-    current_date = date.today()
 
     query = (
         select(

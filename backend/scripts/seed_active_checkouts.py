@@ -95,7 +95,7 @@ async def seed_active_checkouts():
 
             print()
             print("=" * 70)
-            print(f"✅ SEEDING COMPLETE!")
+            print("✅ SEEDING COMPLETE!")
             print("=" * 70)
             print(f"✓ Created {checkouts_created} active checkouts")
             print(f"✓ Total checkouts in system: {total_checkouts}")

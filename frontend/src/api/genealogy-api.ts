@@ -70,8 +70,8 @@ export interface CourseEnrollment {
   course_id: number
   status: 'registered' | 'attended' | 'completed' | 'cancelled'
   enrolled_at: string
+  attended_at: string | null
   completed_at: string | null
-  certificate_issued: boolean
 }
 
 export interface CourseEnrollmentWithCourse extends CourseEnrollment {

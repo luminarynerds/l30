@@ -448,7 +448,7 @@ async def seed_circulation_scenarios():
                         )
                         db.add(checkout)
                         item_copy.status = "checked_out"
-                        print(f"  📚 Checkout: 1 RENEWAL used (2 remaining)")
+                        print("  📚 Checkout: 1 RENEWAL used (2 remaining)")
                         print(f"     Item: {catalog_item.title}")
                         print(f"     Barcode: {item_copy.barcode}\n")
 
@@ -469,7 +469,7 @@ async def seed_circulation_scenarios():
                         )
                         db.add(checkout)
                         item_copy.status = "checked_out"
-                        print(f"  📚 Checkout: 2 RENEWALS used (1 remaining)")
+                        print("  📚 Checkout: 2 RENEWALS used (1 remaining)")
                         print(f"     Item: {catalog_item.title}")
                         print(f"     Barcode: {item_copy.barcode}\n")
 
@@ -490,7 +490,7 @@ async def seed_circulation_scenarios():
                         )
                         db.add(checkout)
                         item_copy.status = "checked_out"
-                        print(f"  📚 Checkout: AT MAX RENEWALS (3/3 used)")
+                        print("  📚 Checkout: AT MAX RENEWALS (3/3 used)")
                         print(f"     Item: {catalog_item.title}")
                         print(f"     Barcode: {item_copy.barcode}\n")
 
@@ -528,7 +528,7 @@ async def seed_circulation_scenarios():
                 db.add(hold)
             print(f"✓ Hold Position 1: {patron.email}")
             print(f"  Item: {hold_items[0].title}")
-            print(f"  Position: 1 (first in queue)\n")
+            print("  Position: 1 (first in queue)\n")
 
             # Hold Position 2
             result = await db.execute(select(User).where(User.email == "patron.holds-queue-pos2@library.test"))
@@ -545,7 +545,7 @@ async def seed_circulation_scenarios():
                 db.add(hold)
             print(f"✓ Hold Position 2: {patron.email}")
             print(f"  Item: {hold_items[0].title}")
-            print(f"  Position: 2 (second in queue)\n")
+            print("  Position: 2 (second in queue)\n")
 
             # Hold Position 3+
             result = await db.execute(select(User).where(User.email == "patron.holds-queue-pos3@library.test"))
@@ -562,7 +562,7 @@ async def seed_circulation_scenarios():
                 db.add(hold)
             print(f"✓ Hold Position 3: {patron.email}")
             print(f"  Item: {hold_items[0].title}")
-            print(f"  Position: 3+ (third+ in queue)\n")
+            print("  Position: 3+ (third+ in queue)\n")
 
             # Hold Ready for Pickup
             result = await db.execute(select(User).where(User.email == "patron.hold-ready@library.test"))
@@ -580,7 +580,7 @@ async def seed_circulation_scenarios():
                 db.add(hold)
             print(f"✓ Hold Ready for Pickup: {patron.email}")
             print(f"  Item: {hold_items[1].title}")
-            print(f"  Status: READY FOR PICKUP\n")
+            print("  Status: READY FOR PICKUP\n")
 
             # Hold Expiring Today
             result = await db.execute(select(User).where(User.email == "patron.hold-expiring-today@library.test"))
@@ -618,7 +618,7 @@ async def seed_circulation_scenarios():
         )
         db.add(fine)
         print(f"✓ Paid Fine: {patron.email}")
-        print(f"  Amount: $25.00 | Status: PAID")
+        print("  Amount: $25.00 | Status: PAID")
         print(f"  Paid on: {(now - timedelta(days=5)).strftime('%Y-%m-%d')}\n")
 
         # Waived Fines
@@ -637,7 +637,7 @@ async def seed_circulation_scenarios():
         )
         db.add(fine)
         print(f"✓ Waived Fine: {patron.email}")
-        print(f"  Amount: $18.50 | Status: WAIVED")
+        print("  Amount: $18.50 | Status: WAIVED")
         print(f"  Waived on: {(now - timedelta(days=3)).strftime('%Y-%m-%d')}\n")
 
         # Partially Paid Fines
@@ -655,8 +655,8 @@ async def seed_circulation_scenarios():
         )
         db.add(fine)
         print(f"✓ Partially Paid Fine: {patron.email}")
-        print(f"  Amount: $30.00 | Paid: $15.00 | Balance: $15.00")
-        print(f"  Status: PARTIAL (payment plan)\n")
+        print("  Amount: $30.00 | Paid: $15.00 | Balance: $15.00")
+        print("  Status: PARTIAL (payment plan)\n")
 
         # === DISPUTE SCENARIOS ===
 
@@ -684,7 +684,7 @@ async def seed_circulation_scenarios():
             print(f"✓ Claims Returned Dispute: {patron.email}")
             print(f"  Item: {item.title}")
             print(f"  Barcode: {copies[0].barcode}")
-            print(f"  Status: CLAIMS_RETURNED\n")
+            print("  Status: CLAIMS_RETURNED\n")
             item_idx += 1
 
         # Lost Item
@@ -701,8 +701,8 @@ async def seed_circulation_scenarios():
         )
         db.add(fine)
         print(f"✓ Lost Item Charge: {patron.email}")
-        print(f"  Fine Type: LOST_ITEM")
-        print(f"  Amount: $45.00 (replacement cost)\n")
+        print("  Fine Type: LOST_ITEM")
+        print("  Amount: $45.00 (replacement cost)\n")
 
         # Damaged Item
         result = await db.execute(select(User).where(User.email == "patron.damaged-item@library.test"))
@@ -718,8 +718,8 @@ async def seed_circulation_scenarios():
         )
         db.add(fine)
         print(f"✓ Damaged Item Charge: {patron.email}")
-        print(f"  Fine Type: DAMAGED_ITEM")
-        print(f"  Amount: $12.50 (repair costs)\n")
+        print("  Fine Type: DAMAGED_ITEM")
+        print("  Amount: $12.50 (repair costs)\n")
 
         # Commit all changes
         try:

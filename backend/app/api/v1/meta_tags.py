@@ -103,7 +103,7 @@ async def get_meta_tags(
         )
 
         logger.info(
-            f"Generated meta tags",
+            "Generated meta tags",
             extra={
                 "resource_type": resource_type,
                 "resource_id": resource_id,
@@ -119,7 +119,7 @@ async def get_meta_tags(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=str(e),
         )
-    except Exception as e:
+    except Exception:
         logger.error(
             f"Error generating meta tags for {resource_type}:{resource_id}",
             exc_info=True,
@@ -234,9 +234,9 @@ async def get_meta_tags_preview(
             "meta_tags": tags_dict,
         }
 
-    except Exception as e:
+    except Exception:
         logger.error(
-            f"Error generating meta tags preview",
+            "Error generating meta tags preview",
             exc_info=True,
         )
         raise HTTPException(

@@ -74,8 +74,10 @@ const AttendanceTrackingPage = lazy(() => import('../pages/AttendanceTrackingPag
 const InterlibraryLoanPage = lazy(() => import('../pages/InterlibraryLoanPage'))
 const ProgramPlanningPage = lazy(() => import('../pages/ProgramPlanningPage'))
 const StaffPurchaseRequestsPage = lazy(() => import('../pages/StaffPurchaseRequestsPage'))
+const SelectorDashboardPage = lazy(() => import('../pages/SelectorDashboardPage'))
 const StaffWeedingPage = lazy(() => import('../pages/StaffWeedingPage'))
 const MobileInventoryScanPage = lazy(() => import('../pages/MobileInventoryScanPage'))
+const StaffMessageBoardPage = lazy(() => import('../pages/StaffMessageBoardPage'))
 
 const Auth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={['STAFF', 'ADMIN']}>{children}</RequireAuth>
@@ -91,15 +93,15 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="cataloging" element={<Auth><StaffCatalogingPage /></Auth>} />
       <Route path="manga-cataloging" element={<Auth><StaffMangaCatalogingPage /></Auth>} />
       <Route path="comic-cataloging" element={<Auth><StaffComicCatalogingPage /></Auth>} />
-      <Route path="acquisition" element={<Auth><StaffAcquisitionPage /></Auth>} />
+      <Route path="acquisition" element={<RequireFeature feature="acquisition_enabled"><Auth><StaffAcquisitionPage /></Auth></RequireFeature>} />
       <Route path="inventory" element={<Auth><StaffInventoryPage /></Auth>} />
       <Route path="reports" element={<Auth><CirculationReportsPage /></Auth>} />
       <Route path="analytics" element={<Auth><StaffAnalyticsPage /></Auth>} />
       <Route path="reading-review" element={<Auth><ReadingLogsReviewPage /></Auth>} />
       <Route path="patrons" element={<Auth><StaffPatronsPage /></Auth>} />
       <Route path="card-applications" element={<Auth><StaffCardApplicationsPage /></Auth>} />
-      <Route path="training" element={<Auth><StaffTrainingDashboard /></Auth>} />
-      <Route path="strategic" element={<Auth><StaffStrategicPage /></Auth>} />
+      <Route path="training" element={<RequireFeature feature="training_modules_enabled"><Auth><StaffTrainingDashboard /></Auth></RequireFeature>} />
+      <Route path="strategic" element={<RequireFeature feature="board_features_enabled"><Auth><StaffStrategicPage /></Auth></RequireFeature>} />
       <Route path="rfid" element={<Auth><StaffRFIDPage /></Auth>} />
       <Route path="rfid/simulator" element={<RequireAuth requiredRoles={['ADMIN']}><RFIDSimulatorPage /></RequireAuth>} />
       <Route path="feature-flags" element={<Auth><StaffFeatureFlagsPage /></Auth>} />
@@ -108,11 +110,11 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="panic-alerts" element={<Auth><StaffPanicAlertsPage /></Auth>} />
       <Route path="medical-emergency" element={<Auth><StaffMedicalEmergencyPage /></Auth>} />
       <Route path="knowledge-base" element={<Auth><StaffKnowledgeBase /></Auth>} />
-      <Route path="indie-review" element={<Auth><StaffIndieReviewPage /></Auth>} />
-      <Route path="makerspace" element={<Auth><StaffMakerspacePage /></Auth>} />
+      <Route path="indie-review" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffIndieReviewPage /></Auth></RequireFeature>} />
+      <Route path="makerspace" element={<RequireFeature feature="makerspace_enabled"><Auth><StaffMakerspacePage /></Auth></RequireFeature>} />
       <Route path="lost-damaged" element={<Auth><StaffLostDamagedPage /></Auth>} />
       <Route path="picks" element={<Auth><StaffPicksPage /></Auth>} />
-      <Route path="rooms" element={<Auth><StaffRoomsPage /></Auth>} />
+      <Route path="rooms" element={<RequireFeature feature="meeting_rooms_enabled"><Auth><StaffRoomsPage /></Auth></RequireFeature>} />
       <Route path="patron-segmentation" element={<Auth><StaffPatronSegmentationPage /></Auth>} />
       <Route path="audit-logs" element={<Auth><StaffAuditLogPage /></Auth>} />
       <Route path="sip2" element={<Auth><StaffSIP2Page /></Auth>} />
@@ -121,23 +123,23 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="book-drop" element={<Auth><BookDropManagementPage /></Auth>} />
       <Route path="book-drop/fast-process" element={<Auth><FastBookDropProcessPage /></Auth>} />
       <Route path="reports/lost-damaged" element={<Auth><LostDamagedReportsPage /></Auth>} />
-      <Route path="reports/makerspace" element={<Auth><MakerspaceReportsPage /></Auth>} />
-      <Route path="reports/rooms" element={<Auth><RoomReservationReportsPage /></Auth>} />
-      <Route path="marketing" element={<Auth><MarketingCampaignsPage /></Auth>} />
-      <Route path="marketing-hub" element={<Auth><MarketingHubPage /></Auth>} />
+      <Route path="reports/makerspace" element={<RequireFeature feature="makerspace_enabled"><Auth><MakerspaceReportsPage /></Auth></RequireFeature>} />
+      <Route path="reports/rooms" element={<RequireFeature feature="meeting_rooms_enabled"><Auth><RoomReservationReportsPage /></Auth></RequireFeature>} />
+      <Route path="marketing" element={<RequireFeature feature="outreach_enabled"><Auth><MarketingCampaignsPage /></Auth></RequireFeature>} />
+      <Route path="marketing-hub" element={<RequireFeature feature="ai_tools_enabled"><Auth><MarketingHubPage /></Auth></RequireFeature>} />
       <Route path="equipment" element={<Auth><StaffEquipmentPage /></Auth>} />
       <Route path="lifecycle" element={<Auth><StaffLifecycleManagementPage /></Auth>} />
-      <Route path="outreach" element={<Auth><StaffOutreachPage /></Auth>} />
+      <Route path="outreach" element={<RequireFeature feature="outreach_enabled"><Auth><StaffOutreachPage /></Auth></RequireFeature>} />
       <Route path="usage-statistics" element={<Auth><UsageStatisticsPage /></Auth>} />
       <Route path="inventory-management" element={<Auth><InventoryManagementPage /></Auth>} />
-      <Route path="funds" element={<Auth><AcquisitionFundsPage /></Auth>} />
-      <Route path="vendors" element={<Auth><AcquisitionVendorsPage /></Auth>} />
-      <Route path="selection-list" element={<Auth><SelectionListPage /></Auth>} />
+      <Route path="funds" element={<RequireFeature feature="acquisition_enabled"><Auth><AcquisitionFundsPage /></Auth></RequireFeature>} />
+      <Route path="vendors" element={<RequireFeature feature="acquisition_enabled"><Auth><AcquisitionVendorsPage /></Auth></RequireFeature>} />
+      <Route path="selection-list" element={<RequireFeature feature="acquisition_enabled"><Auth><SelectionListPage /></Auth></RequireFeature>} />
       <Route path="cohorts" element={<RequireFeature feature="training_modules_enabled"><Auth><TrainingCohortsPage /></Auth></RequireFeature>} />
-      <Route path="home-delivery" element={<Auth><HomeDeliveryManagementPage /></Auth>} />
-      <Route path="home-delivery/deliveries" element={<Auth><HomeDeliveryDeliveryPage /></Auth>} />
-      <Route path="home-delivery/volunteers" element={<Auth><HomeDeliveryVolunteersPage /></Auth>} />
-      <Route path="home-delivery/reports" element={<Auth><HomeDeliveryReportsPage /></Auth>} />
+      <Route path="home-delivery" element={<RequireFeature feature="home_delivery_enabled"><Auth><HomeDeliveryManagementPage /></Auth></RequireFeature>} />
+      <Route path="home-delivery/deliveries" element={<RequireFeature feature="home_delivery_enabled"><Auth><HomeDeliveryDeliveryPage /></Auth></RequireFeature>} />
+      <Route path="home-delivery/volunteers" element={<RequireFeature feature="home_delivery_enabled"><Auth><HomeDeliveryVolunteersPage /></Auth></RequireFeature>} />
+      <Route path="home-delivery/reports" element={<RequireFeature feature="home_delivery_enabled"><Auth><HomeDeliveryReportsPage /></Auth></RequireFeature>} />
       <Route path="linked-data" element={<Auth><StaffLinkedDataPage /></Auth>} />
       <Route path="sparql" element={<Auth><StaffSPARQLPage /></Auth>} />
       <Route path="lcsh" element={<Auth><StaffLCSHPage /></Auth>} />
@@ -150,12 +152,14 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="book-challenges" element={<RequireFeature feature="banned_books_tracking_enabled"><Auth><StaffBookChallengesPage /></Auth></RequireFeature>} />
       <Route path="end-of-shift" element={<Auth><EndOfShiftPage /></Auth>} />
       <Route path="positivity" element={<Auth><StaffPositivityHubPage /></Auth>} />
-      <Route path="attendance" element={<Auth><AttendanceTrackingPage /></Auth>} />
-      <Route path="interlibrary-loan" element={<Auth><InterlibraryLoanPage /></Auth>} />
-      <Route path="program-planning" element={<Auth><ProgramPlanningPage /></Auth>} />
-      <Route path="purchase-requests" element={<Auth><StaffPurchaseRequestsPage /></Auth>} />
+      <Route path="attendance" element={<RequireFeature feature="events_enabled"><Auth><AttendanceTrackingPage /></Auth></RequireFeature>} />
+      <Route path="interlibrary-loan" element={<RequireFeature feature="ill_enabled"><Auth><InterlibraryLoanPage /></Auth></RequireFeature>} />
+      <Route path="program-planning" element={<RequireFeature feature="events_enabled"><Auth><ProgramPlanningPage /></Auth></RequireFeature>} />
+      <Route path="purchase-requests" element={<RequireFeature feature="acquisition_enabled"><Auth><StaffPurchaseRequestsPage /></Auth></RequireFeature>} />
+      <Route path="selectors" element={<RequireFeature feature="acquisition_enabled"><Auth><SelectorDashboardPage /></Auth></RequireFeature>} />
       <Route path="weeding" element={<Auth><StaffWeedingPage /></Auth>} />
       <Route path="inventory/scan" element={<Auth><MobileInventoryScanPage /></Auth>} />
+      <Route path="message-board" element={<Auth><StaffMessageBoardPage /></Auth>} />
     </Routes>
   )
 }

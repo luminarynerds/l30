@@ -416,7 +416,7 @@ class TestCirculationWorkflowEnd2End:
 
         # Create 3 overdue checkouts
         token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        total_fine_amount = Decimal("0")
+        _ = Decimal("0")
 
         for i in range(3):
             item = CatalogItem(
@@ -490,7 +490,7 @@ class TestCirculationWorkflowEnd2End:
 
         # Try to checkout - may fail if suspended
         # This depends on whether suspension is enforced on checkout
-        response = client.get(
+        _ = client.get(
             "/api/v1/circulation/fines/summary",
         )
         # Summary endpoint should be accessible to understand fine state

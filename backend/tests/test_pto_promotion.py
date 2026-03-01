@@ -19,7 +19,7 @@ class TestPTOPromotionService:
     async def test_send_balance_reminder(self, db: AsyncSession, test_user: User):
         """Test sending a balance reminder"""
         # Initialize PTO balance
-        balance = await PTOService.initialize_pto_balance(
+        _ = await PTOService.initialize_pto_balance(
             db, test_user.id, PTOType.VACATION, annual_allotment=20.0
         )
 
@@ -36,7 +36,7 @@ class TestPTOPromotionService:
     async def test_send_balance_reminder_no_days(self, db: AsyncSession, test_user: User):
         """Test that no reminder is sent when no days available"""
         # Initialize with zero days
-        balance = await PTOService.initialize_pto_balance(
+        _ = await PTOService.initialize_pto_balance(
             db, test_user.id, PTOType.VACATION, annual_allotment=0.0
         )
 
@@ -49,7 +49,7 @@ class TestPTOPromotionService:
     async def test_send_planning_encouragement(self, db: AsyncSession, test_user: User):
         """Test sending planning encouragement"""
         # Initialize PTO balance
-        balance = await PTOService.initialize_pto_balance(
+        _ = await PTOService.initialize_pto_balance(
             db, test_user.id, PTOType.VACATION, annual_allotment=15.0
         )
 
@@ -63,7 +63,7 @@ class TestPTOPromotionService:
 
     async def test_send_coverage_manageable_message(self, db: AsyncSession, test_user: User):
         """Test sending coverage is manageable message"""
-        balance = await PTOService.initialize_pto_balance(
+        _ = await PTOService.initialize_pto_balance(
             db, test_user.id, PTOType.VACATION, annual_allotment=10.0
         )
 
@@ -77,7 +77,7 @@ class TestPTOPromotionService:
 
     async def test_send_no_guilt_message(self, db: AsyncSession, test_user: User):
         """Test sending no guilt message"""
-        balance = await PTOService.initialize_pto_balance(
+        _ = await PTOService.initialize_pto_balance(
             db, test_user.id, PTOType.VACATION, annual_allotment=10.0
         )
 
@@ -91,7 +91,7 @@ class TestPTOPromotionService:
 
     async def test_send_time_off_strength_message(self, db: AsyncSession, test_user: User):
         """Test sending time off is strength message"""
-        balance = await PTOService.initialize_pto_balance(
+        _ = await PTOService.initialize_pto_balance(
             db, test_user.id, PTOType.VACATION, annual_allotment=10.0
         )
 
@@ -218,7 +218,7 @@ class TestPTOPromotionService:
         )
 
         # Create an approved request
-        pto_request = await PTOService.create_pto_request(
+        _ = await PTOService.create_pto_request(
             db, test_user.id,
             start_date=date.today() + timedelta(days=30),
             end_date=date.today() + timedelta(days=37),

@@ -897,7 +897,7 @@ class TestConcurrentReportGeneration:
     ):
         """Concurrent read-only report queries should not corrupt any data."""
         patron = await _create_patron(test_db, "readonly_patron@test.com")
-        now = _utc_now()
+        _ = _utc_now()
 
         fine = Fine(
             user_id=patron.id,

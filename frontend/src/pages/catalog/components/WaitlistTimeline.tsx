@@ -83,7 +83,7 @@ export function WaitlistTimeline({
                 {node.label}
               </span>
               {node.sublabel && (
-                <span className="text-[10px] text-lsc-dark/50 dark:text-lsc-cream/70 text-center">
+                <span className="text-xs text-lsc-dark/80 dark:text-lsc-cream/80 text-center">
                   {node.sublabel}
                 </span>
               )}
@@ -121,7 +121,7 @@ export function WaitlistTimeline({
             <div className="min-w-0">
               <p className="text-xs font-medium text-lsc-dark dark:text-lsc-cream truncate">{node.label}</p>
               {node.sublabel && (
-                <p className="text-[10px] text-lsc-dark/50 dark:text-lsc-cream/70 truncate">{node.sublabel}</p>
+                <p className="text-xs text-lsc-dark/80 dark:text-lsc-cream/80 truncate">{node.sublabel}</p>
               )}
             </div>
           </div>

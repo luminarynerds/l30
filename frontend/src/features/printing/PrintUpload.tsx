@@ -1,48 +1,74 @@
-import React, { useState, useCallback } from 'react'
+import React, { useState, useCallback, useRef } from 'react'
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card'
 import { usePrintJobs } from './usePrintJobs'
 
-const ALLOWED_TYPES = ['.pdf', '.doc', '.docx', '.txt', '.png', '.jpg']
+const ALLOWED_EXTENSIONS = ['.pdf', '.png', '.jpg', '.jpeg', '.gif', '.webp']
+const MAX_FILE_SIZE = 25 * 1024 * 1024 // 25MB
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
 
 export function PrintUpload() {
   const { submitJob } = usePrintJobs()
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [dragOver, setDragOver] = useState(false)
-  const [fileName, setFileName] = useState('')
+  const [file, setFile] = useState<File | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState(false)
+  const [result, setResult] = useState<{ pages: number; cost: number; release_code: string | null } | null>(null)
 
-  const validateAndSetFile = (file: File) => {
-    const ext = '.' + file.name.split('.').pop()?.toLowerCase()
-    if (!ALLOWED_TYPES.includes(ext)) {
-      setError(`File type ${ext} not supported. Allowed: ${ALLOWED_TYPES.join(', ')}`)
+  const validateAndSetFile = useCallback((f: File) => {
+    setError(null)
+    setResult(null)
+
+    const ext = '.' + f.name.split('.').pop()?.toLowerCase()
+    if (!ALLOWED_EXTENSIONS.includes(ext)) {
+      setError(`File type ${ext} not supported. Allowed: ${ALLOWED_EXTENSIONS.join(', ')}`)
       return
     }
-    setFileName(file.name)
-    setError(null)
-  }
+    if (f.size > MAX_FILE_SIZE) {
+      setError(`File too large (${formatFileSize(f.size)}). Maximum: ${formatFileSize(MAX_FILE_SIZE)}`)
+      return
+    }
+    setFile(f)
+  }, [])
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
     setDragOver(false)
-    const file = e.dataTransfer.files[0]
-    if (file) validateAndSetFile(file)
-  }, [])
+    const f = e.dataTransfer.files[0]
+    if (f) validateAndSetFile(f)
+  }, [validateAndSetFile])
+
+  const handleFileInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]
+    if (f) validateAndSetFile(f)
+    // Reset input so same file can be re-selected
+    e.target.value = ''
+  }, [validateAndSetFile])
 
   const handleSubmit = async () => {
-    if (!fileName) return
+    if (!file) return
     setSubmitting(true)
     setError(null)
     try {
-      await submitJob({ job_name: fileName, pages: 1 })
-      setSuccess(true)
-      setFileName('')
-      setTimeout(() => setSuccess(false), 3000)
+      const res = await submitJob({ file, job_name: file.name })
+      setResult({ pages: res.pages, cost: res.cost, release_code: res.release_code })
+      setFile(null)
     } catch (err: any) {
       setError(err.message || 'Failed to submit print job')
     } finally {
       setSubmitting(false)
     }
+  }
+
+  const handleClear = () => {
+    setFile(null)
+    setError(null)
+    setResult(null)
   }
 
   return (
@@ -51,37 +77,68 @@ export function PrintUpload() {
         <CardTitle>Print a Document</CardTitle>
       </CardHeader>
       <CardContent>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept={ALLOWED_EXTENSIONS.join(',')}
+          onChange={handleFileInput}
+          className="hidden"
+        />
+
         <div
+          onClick={() => !file && fileInputRef.current?.click()}
           onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
           onDragLeave={() => setDragOver(false)}
           onDrop={handleDrop}
-          className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
-            dragOver ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-gray-400'
+          className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
+            file ? 'border-blue-400 bg-blue-50 dark:bg-blue-900/20' :
+            dragOver ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 cursor-pointer' :
+            'border-earth-300 dark:border-earth-600 hover:border-earth-400 dark:hover:border-earth-500 cursor-pointer'
           }`}
         >
-          <div className="text-gray-500">
-            {fileName ? (
-              <span className="text-blue-600 font-medium">{fileName}</span>
-            ) : (
-              <>
-                <p className="text-lg mb-1">Drag & drop your file here</p>
-                <p className="text-sm">or click to browse</p>
-                <p className="text-xs mt-2">Supported: {ALLOWED_TYPES.join(', ')}</p>
-              </>
-            )}
-          </div>
+          {file ? (
+            <div className="space-y-1">
+              <p className="text-blue-600 dark:text-blue-400 font-medium">{file.name}</p>
+              <p className="text-sm text-earth-500 dark:text-earth-400">
+                {formatFileSize(file.size)} &middot; {file.type || 'Unknown type'}
+              </p>
+              <button
+                onClick={(e) => { e.stopPropagation(); handleClear() }}
+                className="text-sm text-red-500 hover:text-red-700 mt-1"
+              >
+                Remove file
+              </button>
+            </div>
+          ) : (
+            <div className="text-earth-600 dark:text-earth-300">
+              <p className="text-lg mb-1">Drag & drop your file here</p>
+              <p className="text-sm">or click to browse</p>
+              <p className="text-xs mt-2">Supported: PDF, PNG, JPG, GIF, WebP (max 25MB)</p>
+            </div>
+          )}
         </div>
 
-        {error && <div className="text-red-600 text-sm mt-2">{error}</div>}
-        {success && <div className="text-green-600 text-sm mt-2">Print job submitted successfully!</div>}
+        {error && <div className="text-red-600 dark:text-red-400 text-sm mt-2">{error}</div>}
 
-        {fileName && (
+        {result && (
+          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4 mt-3">
+            <p className="text-green-700 dark:text-green-300 font-medium">Print job submitted!</p>
+            <div className="text-sm text-green-600 dark:text-green-400 mt-1 space-y-1">
+              <p>Pages: {result.pages} &middot; Cost: ${result.cost.toFixed(2)}</p>
+              {result.release_code && (
+                <p>Release Code: <span className="font-mono font-bold">{result.release_code}</span></p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {file && !result && (
           <button
             onClick={handleSubmit}
             disabled={submitting}
             className="mt-4 w-full px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
           >
-            {submitting ? 'Submitting...' : 'Submit Print Job'}
+            {submitting ? 'Uploading...' : 'Submit Print Job'}
           </button>
         )}
       </CardContent>

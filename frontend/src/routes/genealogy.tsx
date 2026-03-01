@@ -48,16 +48,16 @@ function GenealogyDNAPageWrapper(): React.ReactElement {
 export function renderGenealogyRoutesFragment(): React.ReactElement {
   return (
     <>
-      <Route path="genealogy" element={<GenealogyPage />} />
+      <Route path="genealogy" element={withFeature('genealogy_enabled', <GenealogyPage />)} />
       <Route path="genealogy/training" element={withFeature('training_modules_enabled', <GenealogyTrainingPage />)} />
-      <Route path="genealogy/inquiry" element={<GenealogyInquiryPage />} />
-      <Route path="genealogy/ask-genealogist" element={<AskGenealogyPage />} />
-      <Route path="genealogy/archives" element={<CommunityArchivesPage />} />
-      <Route path="genealogy/archives/submit" element={<ArchiveSubmissionFormPage />} />
-      <Route path="genealogy/research" element={withAuth(<GenealogyResearchPage />)} />
-      <Route path="genealogy/research/projects/:projectId/tree" element={withAuth(<FamilyTreePageWrapper />)} />
-      <Route path="genealogy/research/projects/:projectId/documents" element={withAuth(<GenealogyDocumentsPageWrapper />)} />
-      <Route path="genealogy/research/projects/:projectId/dna" element={withAuth(<GenealogyDNAPageWrapper />)} />
+      <Route path="genealogy/inquiry" element={withFeature('genealogy_enabled', <GenealogyInquiryPage />)} />
+      <Route path="genealogy/ask-genealogist" element={withFeature('genealogy_enabled', <AskGenealogyPage />)} />
+      <Route path="genealogy/archives" element={withFeature('genealogy_enabled', <CommunityArchivesPage />)} />
+      <Route path="genealogy/archives/submit" element={withFeature('genealogy_enabled', <ArchiveSubmissionFormPage />)} />
+      <Route path="genealogy/research" element={withFeature('genealogy_enabled', withAuth(<GenealogyResearchPage />))} />
+      <Route path="genealogy/research/projects/:projectId/tree" element={withFeature('genealogy_enabled', withAuth(<FamilyTreePageWrapper />))} />
+      <Route path="genealogy/research/projects/:projectId/documents" element={withFeature('genealogy_enabled', withAuth(<GenealogyDocumentsPageWrapper />))} />
+      <Route path="genealogy/research/projects/:projectId/dna" element={withFeature('genealogy_enabled', withAuth(<GenealogyDNAPageWrapper />))} />
     </>
   )
 }

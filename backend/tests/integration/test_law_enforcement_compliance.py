@@ -827,7 +827,7 @@ class TestLawEnforcementTransparencyReporting:
                 # Patron should be anonymized (no real names)
                 if "patron_name_on_request" in request_detail:
                     # Should be anonymized like "Patron #1" or similar
-                    patron_name = request_detail["patron_name_on_request"]
+                    _ = request_detail["patron_name_on_request"]
                     # Actual implementation may vary
 
 

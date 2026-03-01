@@ -131,7 +131,7 @@ async def trigger_panic_alert(
             timestamp=datetime.now(timezone.utc),
         )
 
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to trigger panic alert")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -332,7 +332,7 @@ async def assign_responder(
             detail="Alert not found"
         )
 
-    responder = await panic_service.assign_responder(
+    await panic_service.assign_responder(
         alert_id,
         responder_data.responder_id,
         responder_data.role,

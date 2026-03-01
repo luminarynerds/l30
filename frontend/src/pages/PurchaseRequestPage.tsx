@@ -332,13 +332,13 @@ export default function PurchaseRequestPage(): React.ReactElement {
       {activeTab === 'history' && (
         <div className="space-y-4">
           {isLoading ? (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-earth-600 dark:text-earth-300">
               <Loader2 className="w-8 h-8 mx-auto animate-spin mb-2" />
               Loading your requests...
             </div>
           ) : requests.length === 0 ? (
             <div className="text-center py-12">
-              <BookOpen className="w-12 h-12 mx-auto text-gray-400 mb-3" />
+              <BookOpen className="w-12 h-12 mx-auto text-earth-400 dark:text-earth-500 mb-3" />
               <p className="text-gray-500 dark:text-gray-400">You haven't submitted any purchase requests yet.</p>
               <button
                 onClick={() => setActiveTab('request')}

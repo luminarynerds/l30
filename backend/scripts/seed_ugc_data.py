@@ -480,9 +480,9 @@ async def seed_ugc_data():
             r = await session.execute(text("SELECT id FROM event_reviews ORDER BY id"))
             review_ids = [row[0] for row in r.fetchall()]
             print(f"  Added {reviews_added} event reviews")
-            print(f"    - Ratings: 1-star(1), 2-star(2), 3-star(2), 4-star(3), 5-star(3)")
-            print(f"    - APPROVED: 8, PENDING: 5, REJECTED: 1")
-            print(f"    - Flagged/removed: 1")
+            print("    - Ratings: 1-star(1), 2-star(2), 3-star(2), 4-star(3), 5-star(3)")
+            print("    - APPROVED: 8, PENDING: 5, REJECTED: 1")
+            print("    - Flagged/removed: 1")
 
         # =====================================================================
         # 2. Seed Content Flags
@@ -536,9 +536,9 @@ async def seed_ugc_data():
 
             await session.commit()
             print(f"  Added {flags_added} content flags")
-            print(f"    - PENDING: 3 (in moderation queue)")
-            print(f"    - RESOLVED: 2")
-            print(f"    - FALSE_POSITIVE (dismissed): 2")
+            print("    - PENDING: 3 (in moderation queue)")
+            print("    - RESOLVED: 2")
+            print("    - FALSE_POSITIVE (dismissed): 2")
 
         # =====================================================================
         # 3. Seed Review Responses from Staff
@@ -615,8 +615,8 @@ async def seed_ugc_data():
 
             await session.commit()
             print(f"  Added {responses_added} staff review responses")
-            print(f"    - APPROVED: 4")
-            print(f"    - PENDING: 1")
+            print("    - APPROVED: 4")
+            print("    - PENDING: 1")
 
         # =====================================================================
         # 4. Seed Reading Lists (public, private, shared)
@@ -700,9 +700,9 @@ async def seed_ugc_data():
 
             await session.commit()
             print(f"  Added {lists_added} reading lists total")
-            print(f"    - Public: 2")
-            print(f"    - Private: 2")
-            print(f"    - Shared (public with active sharing): 2")
+            print("    - Public: 2")
+            print("    - Private: 2")
+            print("    - Shared (public with active sharing): 2")
 
         # =====================================================================
         # Summary

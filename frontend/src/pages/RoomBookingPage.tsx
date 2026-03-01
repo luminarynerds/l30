@@ -1,108 +1,203 @@
-import { Calendar, Clock, Users, MapPin, Phone, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
-import { useState } from 'react'
+import { Calendar, Clock, Users, AlertCircle, CheckCircle2, Loader2, Info } from 'lucide-react'
+import { useState, useEffect } from 'react'
 import toast from 'react-hot-toast'
+import api from '../api/client'
+import { useRoomBookings } from '../features/rooms/useRoomBookings'
+import type { Room } from '../features/rooms/useRoomBookings'
+
+interface AvailabilitySlot {
+  start_time: string
+  end_time: string
+  duration_minutes: number
+}
+
+interface RoomAvailability {
+  room_id: number
+  room_name: string
+  date: string
+  available_slots: AvailabilitySlot[]
+  reservations: { id: number; start_time: string; end_time: string; status: string }[]
+}
+
+const ROOM_TYPE_LABELS: Record<string, string> = {
+  study_room: 'Study Room',
+  meeting_room: 'Meeting Room',
+  computer_lab: 'Computer Lab',
+  event_space: 'Event Space',
+}
+
+function formatSlotTime(isoString: string) {
+  return new Date(isoString).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+}
 
 export default function RoomBookingPage() {
-  const [selectedRoom, setSelectedRoom] = useState<string | null>(null)
+  const { rooms, loading: roomsLoading, error: roomsError, fetchRooms } = useRoomBookings()
+
+  const [selectedRoom, setSelectedRoom] = useState<number | null>(null)
   const [selectedDate, setSelectedDate] = useState('')
-  const [selectedTime, setSelectedTime] = useState('')
+  const [selectedSlot, setSelectedSlot] = useState<AvailabilitySlot | null>(null)
   const [guestCount, setGuestCount] = useState('2')
+  const [purpose, setPurpose] = useState('')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [submittedStatus, setSubmittedStatus] = useState('')
 
-  const rooms = [
-    {
-      id: 'study-1',
-      name: 'Study Room A',
-      capacity: 4,
-      description: 'Quiet study space with table and whiteboard',
-      features: ['Whiteboard', 'Large table', 'Power outlets'],
-    },
-    {
-      id: 'study-2',
-      name: 'Study Room B',
-      capacity: 4,
-      description: 'Quiet study space with table and whiteboard',
-      features: ['Whiteboard', 'Large table', 'Power outlets'],
-    },
-    {
-      id: 'meeting-1',
-      name: 'Meeting Room',
-      capacity: 8,
-      description: 'For group meetings and projects',
-      features: ['Whiteboard', 'Large conference table', 'WiFi', 'Power outlets'],
-    },
-    {
-      id: 'collaborative',
-      name: 'Collaborative Space',
-      capacity: 12,
-      description: 'Flexible space for group work and presentations',
-      features: ['Moveable furniture', 'Display screens', 'WiFi', 'Presentation tech'],
-    },
-  ]
+  const [availability, setAvailability] = useState<RoomAvailability | null>(null)
+  const [loadingAvailability, setLoadingAvailability] = useState(false)
 
-  const timeSlots = [
-    '9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
-    '12:00 PM', '12:30 PM', '1:00 PM', '1:30 PM', '2:00 PM', '2:30 PM',
-    '3:00 PM', '3:30 PM', '4:00 PM', '4:30 PM', '5:00 PM', '5:30 PM',
-  ]
+  // Load rooms on mount
+  useEffect(() => {
+    fetchRooms()
+  }, [fetchRooms])
+
+  // Fetch availability when room and date change
+  useEffect(() => {
+    if (!selectedRoom || !selectedDate) {
+      setAvailability(null)
+      setSelectedSlot(null)
+      return
+    }
+
+    let cancelled = false
+
+    const loadAvailability = async () => {
+      setLoadingAvailability(true)
+      setSelectedSlot(null)
+      try {
+        const data: RoomAvailability = await api.get(
+          `/api/v1/rooms/${selectedRoom}/availability?date=${selectedDate}`
+        )
+        if (!cancelled) setAvailability(data)
+      } catch (err: any) {
+        if (!cancelled) {
+          toast.error(err.message || 'Failed to load availability')
+          setAvailability(null)
+        }
+      } finally {
+        if (!cancelled) setLoadingAvailability(false)
+      }
+    }
+
+    loadAvailability()
+    return () => { cancelled = true }
+  }, [selectedRoom, selectedDate])
+
+  const selectedRoomData: Room | undefined = rooms.find(r => r.id === selectedRoom)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!selectedRoom || !selectedDate || !selectedTime || !name || !email) {
+    if (!selectedRoom || !selectedSlot || !name || !email) {
       toast.error('Please fill in all required fields')
       return
     }
 
-    setLoading(true)
+    if (selectedRoomData && parseInt(guestCount) > selectedRoomData.capacity) {
+      toast.error(`Guest count exceeds room capacity of ${selectedRoomData.capacity}`)
+      return
+    }
+
+    setSubmitting(true)
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500))
+      const result = await api.post<{ status: string }>(`/api/v1/rooms/${selectedRoom}/reservations`, {
+        room_id: selectedRoom,
+        start_time: selectedSlot.start_time,
+        end_time: selectedSlot.end_time,
+        purpose: purpose || undefined,
+        attendee_count: parseInt(guestCount) || 1,
+        contact_name: name,
+        contact_email: email,
+        contact_phone: phone || undefined,
+      })
 
+      setSubmittedStatus(result.status)
       setSubmitted(true)
-      toast.success('Room reservation submitted!')
 
-      // Reset form
-      setTimeout(() => {
-        setSelectedRoom(null)
-        setSelectedDate('')
-        setSelectedTime('')
-        setGuestCount('2')
-        setName('')
-        setEmail('')
-        setPhone('')
-        setSubmitted(false)
-      }, 3000)
-    } catch (error) {
-      toast.error('Failed to submit reservation')
+      if (result.status === 'confirmed') {
+        toast.success('Room reservation confirmed!')
+      } else {
+        toast.success('Room reservation submitted for approval!')
+      }
+    } catch (err: any) {
+      if (err.status === 409) {
+        toast.error('This time slot is no longer available. Please select another.')
+        // Refresh availability
+        try {
+          const data: RoomAvailability = await api.get(
+            `/api/v1/rooms/${selectedRoom}/availability?date=${selectedDate}`
+          )
+          setAvailability(data)
+          setSelectedSlot(null)
+        } catch { /* ignore */ }
+      } else if (err.status === 401) {
+        toast.error('Please log in to make a reservation')
+      } else {
+        toast.error(err.message || 'Failed to submit reservation')
+      }
     } finally {
-      setLoading(false)
+      setSubmitting(false)
     }
   }
 
-  const selectedRoomData = rooms.find(r => r.id === selectedRoom)
+  const resetForm = () => {
+    setSelectedRoom(null)
+    setSelectedDate('')
+    setSelectedSlot(null)
+    setGuestCount('2')
+    setPurpose('')
+    setName('')
+    setEmail('')
+    setPhone('')
+    setSubmitted(false)
+    setSubmittedStatus('')
+    setAvailability(null)
+  }
 
+  // ── Success screen ──────────────────────────────────────────────
   if (submitted) {
+    const isPending = submittedStatus === 'pending'
     return (
       <div className="max-w-2xl mx-auto px-4 py-12 text-center">
-        <div className="p-8 bg-green-50 dark:bg-green-950/20 rounded-xl border border-green-200 dark:border-green-900/30">
-          <CheckCircle2 className="w-16 h-16 text-green-600 mx-auto mb-4" />
-          <h2 className="text-3xl font-bold text-green-900 dark:text-green-100 mb-3">Reservation Confirmed!</h2>
-          <p className="text-green-700 dark:text-green-200 mb-4">
-            Your room reservation has been submitted. A confirmation email will be sent to <strong>{email}</strong> shortly.
+        <div className={`p-8 rounded-xl border ${
+          isPending
+            ? 'bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/30'
+            : 'bg-green-50 dark:bg-green-950/20 border-green-200 dark:border-green-900/30'
+        }`}>
+          <CheckCircle2 className={`w-16 h-16 mx-auto mb-4 ${isPending ? 'text-amber-600' : 'text-green-600'}`} />
+          <h2 className={`text-3xl font-bold mb-3 ${
+            isPending ? 'text-amber-900 dark:text-amber-100' : 'text-green-900 dark:text-green-100'
+          }`}>
+            {isPending ? 'Reservation Submitted for Approval' : 'Reservation Confirmed!'}
+          </h2>
+          <p className={`mb-4 ${isPending ? 'text-amber-700 dark:text-amber-200' : 'text-green-700 dark:text-green-200'}`}>
+            {isPending
+              ? <>Your reservation for <strong>{selectedRoomData?.name}</strong> requires staff approval. You'll receive an email at <strong>{email}</strong> once it's been reviewed.</>
+              : <>Your room reservation has been confirmed. A confirmation email will be sent to <strong>{email}</strong> shortly.</>
+            }
           </p>
-          <p className="text-sm text-green-600 dark:text-green-300">
-            You can manage your reservations from your account dashboard. If you need to cancel or modify, please visit the front desk or call us.
+          {isPending && (
+            <p className="text-sm text-amber-600 dark:text-amber-300 mb-4">
+              Meeting rooms and event spaces require approval. Most requests are reviewed within 24 hours.
+            </p>
+          )}
+          <p className={`text-sm ${isPending ? 'text-amber-600 dark:text-amber-300' : 'text-green-600 dark:text-green-300'}`}>
+            You can manage your reservations from your account dashboard.
           </p>
+          <button
+            onClick={resetForm}
+            className="mt-6 px-6 py-2 bg-lsc-orange text-white font-semibold rounded-lg hover:bg-lsc-orange/90 transition"
+          >
+            Book Another Room
+          </button>
         </div>
       </div>
     )
   }
 
+  // ── Main form ───────────────────────────────────────────────────
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
       {/* Header */}
@@ -111,65 +206,104 @@ export default function RoomBookingPage() {
           <div className="p-3 bg-lsc-orange/10 rounded-full">
             <Calendar className="w-8 h-8 text-lsc-orange" />
           </div>
-          <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream">Book a Study Room</h1>
+          <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream">Book a Room</h1>
         </div>
         <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
           Reserve a quiet space for studying, meetings, or group work. All rooms are free for library patrons.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-8">
-        {/* Room Selection */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Select a Room *</h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            {rooms.map(room => (
-              <label
-                key={room.id}
-                className={`p-4 rounded-lg border-2 cursor-pointer transition ${
-                  selectedRoom === room.id
-                    ? 'border-lsc-orange bg-lsc-orange/5'
-                    : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="room"
-                  value={room.id}
-                  checked={selectedRoom === room.id}
-                  onChange={e => setSelectedRoom(e.target.value)}
-                  className="mr-3"
-                />
-                <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{room.name}</span>
-                <div className="flex items-center gap-2 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  <Users className="w-4 h-4" />
-                  Up to {room.capacity} people
-                </div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{room.description}</p>
-              </label>
-            ))}
-          </div>
+      {/* Loading / Error states */}
+      {roomsLoading && (
+        <div className="text-center py-12">
+          <Loader2 className="w-8 h-8 animate-spin text-lsc-orange mx-auto mb-2" />
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading available rooms...</p>
         </div>
+      )}
 
-        {/* Room Details */}
-        {selectedRoomData && (
-          <div className="bg-lsc-cream/30 dark:bg-lsc-dark/30 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Room Features</h3>
-            <div className="flex flex-wrap gap-2">
-              {selectedRoomData.features.map(feature => (
-                <span
-                  key={feature}
-                  className="px-3 py-1 bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light rounded-full text-sm font-medium"
+      {roomsError && (
+        <div className="bg-red-50 dark:bg-red-950/20 rounded-xl p-4 border border-red-200 dark:border-red-900/30 mb-6">
+          <p className="text-red-700 dark:text-red-300">{roomsError}</p>
+        </div>
+      )}
+
+      {!roomsLoading && !roomsError && rooms.length === 0 && (
+        <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-8 text-center border border-blue-200 dark:border-blue-800">
+          <Calendar className="w-12 h-12 text-blue-500 mx-auto mb-4 opacity-50" />
+          <p className="text-lsc-dark dark:text-lsc-cream font-medium">No rooms available at this time</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">Please check back later or contact the front desk.</p>
+        </div>
+      )}
+
+      {!roomsLoading && rooms.length > 0 && (
+        <form onSubmit={handleSubmit} className="space-y-8">
+          {/* Room Selection */}
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+            <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Select a Room *</h2>
+            <div className="grid gap-4 md:grid-cols-2">
+              {rooms.map(room => (
+                <label
+                  key={room.id}
+                  className={`p-4 rounded-lg border-2 cursor-pointer transition ${
+                    selectedRoom === room.id
+                      ? 'border-lsc-orange bg-lsc-orange/5'
+                      : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50'
+                  }`}
                 >
-                  ✓ {feature}
-                </span>
+                  <div className="flex items-start gap-3">
+                    <input
+                      type="radio"
+                      name="room"
+                      value={room.id}
+                      checked={selectedRoom === room.id}
+                      onChange={() => setSelectedRoom(room.id)}
+                      className="mt-1"
+                    />
+                    <div className="flex-1">
+                      <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{room.name}</span>
+                      <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300">
+                        {ROOM_TYPE_LABELS[room.room_type] || room.room_type}
+                      </span>
+                      {room.requires_approval && (
+                        <span className="ml-1 text-xs px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">
+                          Requires approval
+                        </span>
+                      )}
+                      <div className="flex items-center gap-2 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <Users className="w-4 h-4" />
+                        Up to {room.capacity} people
+                      </div>
+                      {room.description && (
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{room.description}</p>
+                      )}
+                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                        Max {room.max_duration_minutes} min per booking
+                      </p>
+                    </div>
+                  </div>
+                </label>
               ))}
             </div>
           </div>
-        )}
 
-        {/* Date & Time */}
-        <div className="grid gap-6 md:grid-cols-2">
+          {/* Room Amenities */}
+          {selectedRoomData?.amenities && selectedRoomData.amenities.length > 0 && (
+            <div className="bg-lsc-cream/30 dark:bg-lsc-dark/30 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Room Amenities</h3>
+              <div className="flex flex-wrap gap-2">
+                {selectedRoomData.amenities.map(amenity => (
+                  <span
+                    key={amenity}
+                    className="px-3 py-1 bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light rounded-full text-sm font-medium"
+                  >
+                    ✓ {amenity}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Date Selection */}
           <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
             <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
               <Calendar className="w-4 h-4 inline mr-2" />
@@ -180,115 +314,171 @@ export default function RoomBookingPage() {
               value={selectedDate}
               onChange={e => setSelectedDate(e.target.value)}
               min={new Date().toISOString().split('T')[0]}
+              max={selectedRoomData
+                ? new Date(Date.now() + selectedRoomData.advance_booking_days * 86400000).toISOString().split('T')[0]
+                : undefined
+              }
               className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               required
+              disabled={!selectedRoom}
             />
+            {!selectedRoom && (
+              <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">Select a room first</p>
+            )}
           </div>
 
+          {/* Available Time Slots */}
+          {selectedRoom && selectedDate && (
+            <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+              <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+                <Clock className="w-4 h-4 inline mr-2" />
+                Available Time Slots *
+              </label>
+
+              {loadingAvailability && (
+                <div className="text-center py-6">
+                  <Loader2 className="w-6 h-6 animate-spin text-lsc-orange mx-auto mb-2" />
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Checking availability...</p>
+                </div>
+              )}
+
+              {!loadingAvailability && availability && availability.available_slots.length > 0 && (
+                <div className="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
+                  {availability.available_slots.map((slot, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setSelectedSlot(slot)}
+                      className={`p-3 rounded-lg border-2 text-center transition text-sm ${
+                        selectedSlot?.start_time === slot.start_time
+                          ? 'border-lsc-orange bg-lsc-orange/10 text-lsc-orange font-semibold'
+                          : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50 text-lsc-dark dark:text-lsc-cream'
+                      }`}
+                    >
+                      <div className="font-medium">{formatSlotTime(slot.start_time)}</div>
+                      <div className="text-xs opacity-70">{slot.duration_minutes} min</div>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {!loadingAvailability && availability && availability.available_slots.length === 0 && (
+                <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <AlertCircle className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                  <p>No available time slots for this date.</p>
+                  <p className="text-sm mt-1">Try selecting a different date or room.</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Guest Count */}
           <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
             <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
-              <Clock className="w-4 h-4 inline mr-2" />
-              Time *
+              <Users className="w-4 h-4 inline mr-2" />
+              Number of People
             </label>
-            <select
-              value={selectedTime}
-              onChange={e => setSelectedTime(e.target.value)}
+            <input
+              type="number"
+              min="1"
+              max={selectedRoomData?.capacity || 12}
+              value={guestCount}
+              onChange={e => setGuestCount(e.target.value)}
               className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
-              required
-            >
-              <option value="">Select a time</option>
-              {timeSlots.map(time => (
-                <option key={time} value={time}>{time} (2 hour slot)</option>
-              ))}
-            </select>
+            />
+            {selectedRoomData && parseInt(guestCount) > selectedRoomData.capacity && (
+              <p className="text-sm text-red-600 mt-2">Exceeds room capacity of {selectedRoomData.capacity}</p>
+            )}
           </div>
-        </div>
 
-        {/* Guest Count */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
-            <Users className="w-4 h-4 inline mr-2" />
-            Number of People
-          </label>
-          <input
-            type="number"
-            min="1"
-            max={selectedRoomData?.capacity || 12}
-            value={guestCount}
-            onChange={e => setGuestCount(e.target.value)}
-            className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
-          />
-          {selectedRoomData && parseInt(guestCount) > selectedRoomData.capacity && (
-            <p className="text-sm text-red-600 mt-2">Exceeds room capacity of {selectedRoomData.capacity}</p>
-          )}
-        </div>
-
-        {/* Contact Information */}
-        <div className="space-y-4">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">Your Information *</h2>
-
+          {/* Purpose */}
           <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Full Name</label>
+            <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Purpose (optional)</label>
             <input
               type="text"
-              value={name}
-              onChange={e => setName(e.target.value)}
-              placeholder="John Doe"
-              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
-              required
-            />
-          </div>
-
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              placeholder="john@example.com"
-              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
-              required
-            />
-          </div>
-
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Phone (optional)</label>
-            <input
-              type="tel"
-              value={phone}
-              onChange={e => setPhone(e.target.value)}
-              placeholder="(555) 123-4567"
+              value={purpose}
+              onChange={e => setPurpose(e.target.value)}
+              placeholder="e.g. Study group, Team meeting, Presentation practice"
+              maxLength={500}
               className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
-        </div>
 
-        {/* Info */}
-        <div className="bg-blue-50 dark:bg-blue-950/20 rounded-xl p-4 border border-blue-200 dark:border-blue-900/30 flex gap-3">
-          <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-          <div>
+          {/* Contact Information */}
+          <div className="space-y-4">
+            <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">Your Information *</h2>
+
+            <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+              <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Full Name</label>
+              <input
+                type="text"
+                value={name}
+                onChange={e => setName(e.target.value)}
+                placeholder="John Doe"
+                className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                required
+              />
+            </div>
+
+            <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+              <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Email</label>
+              <input
+                type="email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                placeholder="john@example.com"
+                className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                required
+              />
+            </div>
+
+            <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+              <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Phone (optional)</label>
+              <input
+                type="tel"
+                value={phone}
+                onChange={e => setPhone(e.target.value)}
+                placeholder="(555) 123-4567"
+                className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              />
+            </div>
+          </div>
+
+          {/* Approval notice */}
+          {selectedRoomData?.requires_approval && (
+            <div className="bg-amber-50 dark:bg-amber-950/20 rounded-xl p-4 border border-amber-200 dark:border-amber-900/30 flex gap-3">
+              <Info className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-amber-900 dark:text-amber-100">
+                <strong>Approval Required:</strong> This room type requires staff approval. You will be notified by email once your reservation is reviewed.
+              </p>
+            </div>
+          )}
+
+          {/* Reservation Policy */}
+          <div className="bg-blue-50 dark:bg-blue-950/20 rounded-xl p-4 border border-blue-200 dark:border-blue-900/30 flex gap-3">
+            <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
             <p className="text-sm text-blue-900 dark:text-blue-100">
-              <strong>Reservation Policy:</strong> Rooms are reserved for 2-hour slots. Please arrive 5 minutes early. Reservations cancelled within 24 hours may forfeit future bookings.
+              <strong>Reservation Policy:</strong> Please arrive on time. Check in within 15 minutes of your start time or the reservation may be marked as a no-show.
             </p>
           </div>
-        </div>
 
-        {/* Submit Button */}
-        <button
-          type="submit"
-          disabled={loading || !selectedRoom || !selectedDate || !selectedTime}
-          className="w-full py-3 px-6 bg-lsc-orange text-white font-semibold rounded-lg hover:bg-lsc-orange/90 disabled:bg-earth-400 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
-        >
-          {loading ? (
-            <>
-              <Loader2 className="w-5 h-5 animate-spin" />
-              Submitting...
-            </>
-          ) : (
-            'Reserve Room'
-          )}
-        </button>
-      </form>
+          {/* Submit Button */}
+          <button
+            type="submit"
+            disabled={submitting || !selectedRoom || !selectedSlot}
+            className="w-full py-3 px-6 bg-lsc-orange text-white font-semibold rounded-lg hover:bg-lsc-orange/90 disabled:bg-earth-400 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
+          >
+            {submitting ? (
+              <>
+                <Loader2 className="w-5 h-5 animate-spin" />
+                Submitting...
+              </>
+            ) : (
+              selectedRoomData?.requires_approval ? 'Submit for Approval' : 'Reserve Room'
+            )}
+          </button>
+        </form>
+      )}
 
       {/* Questions */}
       <div className="mt-12 p-6 bg-lsc-cream/30 dark:bg-lsc-dark/30 rounded-xl border border-lsc-border dark:border-earth-700">
@@ -300,7 +490,7 @@ export default function RoomBookingPage() {
           Contact the front desk at <strong>(555) 123-4567</strong> or visit us in person at <strong>123 Main Street</strong>.
         </p>
         <a href="/contact" className="text-lsc-orange hover:text-lsc-orange/80 font-semibold">
-          Contact us →
+          Contact us &rarr;
         </a>
       </div>
     </div>

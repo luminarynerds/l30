@@ -1,7 +1,8 @@
 import logging
+from io import BytesIO
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
 from fastapi.responses import Response
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,17 +17,22 @@ from ...core.cache import (
     set_cached,
 )
 from ...core.database import get_db
+from ...core.file_validation import validate_file_size, validate_file_type
 from ...core.pagination_config import PaginationDefaults
 from ...core.exceptions import InternalServerError
 from ...core.error_codes import ErrorCode
 from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
-from ...models.catalog import CatalogItem, ItemStatus, ItemType, CatalogingStatus, SensitivityLevel
+from ...models.catalog import CatalogImage, CatalogItem, ItemStatus, ItemType, CatalogingStatus, SensitivityLevel
 from ...models.user import User, UserRole
 from ...schemas.catalog import (
     BulkUpdateRequest,
     BulkUpdateResponse,
     CatalogAdvancedSearchResponse,
+    CatalogImageListResponse,
+    CatalogImageReorderRequest,
+    CatalogImageResponse,
+    CatalogImageUploadResponse,
     CatalogItemCreate,
     CatalogItemResponse,
     CatalogItemUpdate,
@@ -44,7 +50,8 @@ from ...schemas.catalog import (
 )
 from ...services.catalog_marc_service import catalog_marc_service
 from ...services.catalog_search_service import catalog_search_service
-from .auth import get_current_user
+from ...services.storage_service import get_storage
+from .auth import get_current_user, get_optional_user
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
 
@@ -114,7 +121,7 @@ async def _execute_catalog_search(
     # Use selectinload to eagerly load relationships and prevent N+1
     # queries when serialising CatalogItemResponse (checkouts, holds, etc.)
     # NOTE: checkouts and holds tables don't exist in current schema
-    query = select(CatalogItem)
+    query = select(CatalogItem).options(selectinload(CatalogItem.images))
     count_query = select(func.count(CatalogItem.id))
 
     # Full-text search across multiple fields
@@ -253,6 +260,19 @@ async def _execute_catalog_search(
 
     await set_cached(cache_key, response_data, ttl_seconds=300)
     return response_data
+
+
+async def _get_catalog_item_with_images(db: AsyncSession, item_id: int) -> CatalogItem:
+    """Fetch a catalog item by ID with images eagerly loaded, or raise 404."""
+    result = await db.execute(
+        select(CatalogItem)
+        .options(selectinload(CatalogItem.images))
+        .where(CatalogItem.id == item_id)
+    )
+    item = result.scalar_one_or_none()
+    if not item:
+        raise HTTPException(status_code=404, detail="Item not found")
+    return item
 
 
 async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
@@ -545,7 +565,7 @@ async def list_catalog_root(
     per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     include_facets: bool = Query(False, description="Include facet counts in response"),
     db: AsyncSession = Depends(get_db),
-    current_user: User | None = Depends(lambda: None),
+    current_user: User | None = Depends(get_optional_user),
 ):
     """List all catalog items with optional filtering. Root endpoint - delegates to shared search logic."""
     return await _execute_catalog_search(
@@ -584,7 +604,7 @@ async def list_catalog_items(
     per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     include_facets: bool = Query(False, description="Include facet counts in response"),
     db: AsyncSession = Depends(get_db),
-    current_user: User | None = Depends(lambda: None),
+    current_user: User | None = Depends(get_optional_user),
 ):
     """List all catalog items with optional filtering."""
     return await _execute_catalog_search(
@@ -872,7 +892,7 @@ async def search_catalog(
     per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     include_facets: bool = Query(False, description="Include facet counts in response"),
     db: AsyncSession = Depends(get_db),
-    current_user: User | None = Depends(lambda: None),
+    current_user: User | None = Depends(get_optional_user),
 ):
     """Search catalog items with filtering, caching, and role-based access control."""
     return await _execute_catalog_search(
@@ -913,7 +933,7 @@ async def get_catalog_item_by_barcode(
     request: Request,
     barcode: str,
     db: AsyncSession = Depends(get_db),
-    current_user: User | None = Depends(lambda: None),
+    current_user: User | None = Depends(get_optional_user),
 ):
     """Look up a catalog item by its barcode. Used for self-checkout."""
     cache_key = make_cache_key("catalog:item:barcode", barcode=barcode, user_role=current_user.role.value if current_user else "public")
@@ -953,7 +973,7 @@ async def get_catalog_item_by_id(
     request: Request,
     item_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User | None = Depends(lambda: None),
+    current_user: User | None = Depends(get_optional_user),
 ):
     """Get a specific catalog item by ID."""
     cache_key = f"catalog:item:id:{item_id}:user:{current_user.role.value if current_user else 'public'}"
@@ -961,7 +981,7 @@ async def get_catalog_item_by_id(
     if cached_result:
         return cached_result
 
-    item = await get_or_404(db, CatalogItem, item_id, "Item not found")
+    item = await _get_catalog_item_with_images(db, item_id)
 
     # Check visibility based on user role and item properties
     if item.cataloging_status == CatalogingStatus.UNCATALOGED and (
@@ -991,7 +1011,7 @@ async def get_catalog_item(
     request: Request,
     item_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User | None = Depends(lambda: None),
+    current_user: User | None = Depends(get_optional_user),
 ):
     """Get a specific catalog item by ID (backward compatibility endpoint)."""
     cache_key = f"catalog:item:id:{item_id}:user:{current_user.role.value if current_user else 'public'}"
@@ -999,7 +1019,7 @@ async def get_catalog_item(
     if cached_result:
         return cached_result
 
-    item = await get_or_404(db, CatalogItem, item_id, "Item not found")
+    item = await _get_catalog_item_with_images(db, item_id)
 
     # Check visibility based on user role and item properties
     if item.cataloging_status == CatalogingStatus.UNCATALOGED and (
@@ -1038,7 +1058,7 @@ async def create_catalog_item(
 
         # Invalidate catalog search cache since results may have changed
         await invalidate_catalog_cache()
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to create catalog item")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
@@ -1495,7 +1515,7 @@ async def export_item_marc(
                 status_code=400,
                 detail="Invalid format. Use 'binary', 'marcxml', or 'dc'",
             )
-    except Exception as e:
+    except Exception:
         logger.exception(f"Failed to export MARC for item {item_id}")
         raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 
@@ -1565,7 +1585,7 @@ async def export_catalog_marc_batch(
                 status_code=400,
                 detail="Invalid format. Use 'binary' or 'marcxml'",
             )
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to export batch MARC")
         raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 
@@ -1759,6 +1779,249 @@ async def check_check_duplicates(
 ):
     """Check status for /check-duplicates."""
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+
+
+# ============================================================================
+# Catalog Image Endpoints
+# ============================================================================
+
+
+@router.get("/{item_id}/images", response_model=CatalogImageListResponse)
+@limiter.limit("60/minute")
+async def list_catalog_images(
+    request: Request,
+    item_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """List all images for a catalog item, ordered by display_order."""
+    await get_or_404(db, CatalogItem, item_id, "Item not found")
+
+    result = await db.execute(
+        select(CatalogImage)
+        .where(CatalogImage.catalog_item_id == item_id)
+        .order_by(CatalogImage.display_order, CatalogImage.id)
+    )
+    images = result.scalars().all()
+
+    return {
+        "images": [CatalogImageResponse.model_validate(img) for img in images],
+        "total": len(images),
+    }
+
+
+@router.post(
+    "/{item_id}/images",
+    response_model=CatalogImageUploadResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+@limiter.limit("30/minute")
+async def upload_catalog_image(
+    request: Request,
+    item_id: int,
+    file: UploadFile = File(...),
+    is_primary: bool = Query(False, description="Set as primary image"),
+    caption: str | None = Query(None, max_length=255, description="Image caption"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """
+    Upload an image for a catalog item.
+
+    Accepts PNG, JPEG, GIF, and WebP images up to 10MB.
+    Staff-only endpoint.
+    """
+    await get_or_404(db, CatalogItem, item_id, "Item not found")
+
+    content = await file.read()
+
+    # Magic-byte validation
+    content_start = content[:16]
+    detected_mime = validate_file_type(content_start, file.filename or "image.jpg")
+    if detected_mime is None or not detected_mime.startswith("image/"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="File must be an image. Accepted types: PNG, JPEG, GIF, WebP",
+        )
+
+    # File size validation
+    if not validate_file_size(len(content), "image"):
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="File too large (max 10MB)",
+        )
+
+    from datetime import datetime, timezone
+
+    logger.info(
+        "Catalog image upload: user_id=%s filename=%s size=%s mime=%s item_id=%s timestamp=%s",
+        current_user.id,
+        file.filename,
+        len(content),
+        detected_mime,
+        item_id,
+        datetime.now(timezone.utc).isoformat(),
+    )
+
+    # Upload to storage
+    storage = get_storage()
+    storage_key = storage.generate_unique_key(
+        prefix=f"catalog-images/{item_id}",
+        filename=file.filename or "image.jpg",
+    )
+    storage_path, _file_hash, file_size = await storage.upload_file(
+        file_data=BytesIO(content),
+        key=storage_key,
+        content_type=detected_mime,
+    )
+
+    # If marking as primary, unmark any existing primary image
+    if is_primary:
+        result = await db.execute(
+            select(CatalogImage).where(
+                CatalogImage.catalog_item_id == item_id,
+                CatalogImage.is_primary == True,
+            )
+        )
+        existing_primary = result.scalar_one_or_none()
+        if existing_primary:
+            existing_primary.is_primary = False
+
+    # Get next display order
+    max_order_result = await db.execute(
+        select(func.coalesce(func.max(CatalogImage.display_order), -1)).where(
+            CatalogImage.catalog_item_id == item_id
+        )
+    )
+    next_order = (max_order_result.scalar() or 0) + 1
+
+    image = CatalogImage(
+        catalog_item_id=item_id,
+        image_url=storage_path,
+        image_key=storage_key,
+        is_primary=is_primary,
+        caption=caption,
+        display_order=next_order,
+        file_size=file_size,
+        content_type=detected_mime,
+        uploaded_by_id=current_user.id,
+    )
+    db.add(image)
+    await db.commit()
+    await db.refresh(image)
+    await invalidate_catalog_cache()
+
+    return {
+        "success": True,
+        "message": "Image uploaded successfully",
+        "image": CatalogImageResponse.model_validate(image),
+    }
+
+
+@router.patch("/{item_id}/images/{image_id}", response_model=CatalogImageResponse)
+@limiter.limit("30/minute")
+async def update_catalog_image(
+    request: Request,
+    item_id: int,
+    image_id: int,
+    is_primary: bool | None = Query(None, description="Set as primary image"),
+    caption: str | None = Query(None, max_length=255, description="Image caption"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Update image metadata (primary status, caption). Staff-only."""
+    result = await db.execute(
+        select(CatalogImage).where(
+            CatalogImage.id == image_id,
+            CatalogImage.catalog_item_id == item_id,
+        )
+    )
+    image = result.scalar_one_or_none()
+    if not image:
+        raise HTTPException(status_code=404, detail="Image not found")
+
+    if is_primary is not None and is_primary:
+        # Unmark existing primary
+        existing_result = await db.execute(
+            select(CatalogImage).where(
+                CatalogImage.catalog_item_id == item_id,
+                CatalogImage.is_primary == True,
+                CatalogImage.id != image_id,
+            )
+        )
+        existing_primary = existing_result.scalar_one_or_none()
+        if existing_primary:
+            existing_primary.is_primary = False
+        image.is_primary = True
+    elif is_primary is not None:
+        image.is_primary = False
+
+    if caption is not None:
+        image.caption = caption
+
+    await db.commit()
+    await db.refresh(image)
+    await invalidate_catalog_cache()
+
+    return image
+
+
+@router.put("/{item_id}/images/reorder")
+@limiter.limit("30/minute")
+async def reorder_catalog_images(
+    request: Request,
+    item_id: int,
+    reorder_request: CatalogImageReorderRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Reorder images for a catalog item. Staff-only."""
+    await get_or_404(db, CatalogItem, item_id, "Item not found")
+
+    result = await db.execute(
+        select(CatalogImage).where(CatalogImage.catalog_item_id == item_id)
+    )
+    images_by_id = {img.id: img for img in result.scalars().all()}
+
+    for order, image_id in enumerate(reorder_request.image_ids):
+        if image_id in images_by_id:
+            images_by_id[image_id].display_order = order
+
+    await db.commit()
+    await invalidate_catalog_cache()
+
+    return {"success": True, "message": "Images reordered successfully"}
+
+
+@router.delete("/{item_id}/images/{image_id}", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit("30/minute")
+async def delete_catalog_image(
+    request: Request,
+    item_id: int,
+    image_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Delete an image from a catalog item. Staff-only."""
+    result = await db.execute(
+        select(CatalogImage).where(
+            CatalogImage.id == image_id,
+            CatalogImage.catalog_item_id == item_id,
+        )
+    )
+    image = result.scalar_one_or_none()
+    if not image:
+        raise HTTPException(status_code=404, detail="Image not found")
+
+    # Delete from storage
+    storage = get_storage()
+    try:
+        await storage.delete_file(image.image_key)
+    except Exception as e:
+        logger.warning(f"Failed to delete image file {image.image_key}: {e}")
+
+    await db.delete(image)
+    await db.commit()
+    await invalidate_catalog_cache()
 
 
 

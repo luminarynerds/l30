@@ -363,7 +363,7 @@ class TestProcessRetryQueue:
         )
         test_db.add(failed_record)
         await test_db.commit()
-        record_id = failed_record.id
+        _ = failed_record.id
 
         # Process retry queue
         await process_retry_queue()

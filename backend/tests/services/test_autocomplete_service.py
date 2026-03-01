@@ -218,7 +218,7 @@ class TestCombinedAutocomplete:
             side_effect=[result_with_item, empty_result, empty_result]
         )
 
-        result = await service.autocomplete("test", include_authors=False)
+        _ = await service.autocomplete("test", include_authors=False)
 
         # Should have 3 execute calls (no author trigram)
         assert mock_db.execute.call_count == 3
@@ -233,7 +233,7 @@ class TestCombinedAutocomplete:
         # prefix, trigram title, trigram author (skip gutenberg)
         mock_db.execute = AsyncMock(return_value=empty_result)
 
-        result = await service.autocomplete("test", include_gutenberg=False)
+        _ = await service.autocomplete("test", include_gutenberg=False)
 
         # Should have 3 execute calls (no gutenberg)
         assert mock_db.execute.call_count == 3

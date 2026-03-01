@@ -22,6 +22,9 @@ import {
   ArrowRight,
   TrendingUp,
   Activity,
+  FileText,
+  Upload,
+  Trash2,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { PageShell } from '../components/shells'
@@ -75,6 +78,23 @@ const ENTITY_TYPES = [
     description: 'Embeddings for Project Gutenberg public domain books',
     recommended: true,
   },
+  {
+    id: 'library_document',
+    label: 'Library Documents',
+    description: 'Newsletters, reports, and other uploaded document chunks',
+    recommended: true,
+  },
+]
+
+const DOCUMENT_TYPES = [
+  { value: 'newsletter', label: 'Newsletter' },
+  { value: 'annual_report', label: 'Annual Report' },
+  { value: 'board_report', label: 'Board Report' },
+  { value: 'flyer', label: 'Flyer' },
+  { value: 'program_guide', label: 'Program Guide' },
+  { value: 'policy_document', label: 'Policy Document' },
+  { value: 'press_release', label: 'Press Release' },
+  { value: 'other', label: 'Other' },
 ]
 
 // ==================== API helpers ====================
@@ -106,6 +126,65 @@ async function triggerAuthorEmbeddingRebuild(params: { batch_size?: number }): P
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
+    timeoutMs: 60000,
+  })
+}
+
+// ==================== Library Document API helpers ====================
+
+interface LibraryDocumentSummary {
+  id: number
+  title: string
+  document_type: string
+  description: string | null
+  publish_date: string | null
+  tags: string[]
+  filename: string | null
+  file_size_bytes: number | null
+  page_count: number | null
+  chunk_count: number
+  created_at: string
+}
+
+interface DocumentListResponse {
+  documents: LibraryDocumentSummary[]
+  total: number
+  limit: number
+  offset: number
+}
+
+interface DocumentStatsResponse {
+  total_documents: number
+  total_chunks: number
+  by_type: Record<string, number>
+}
+
+async function getDocumentList(documentType?: string): Promise<DocumentListResponse> {
+  const params = new URLSearchParams({ limit: '100' })
+  if (documentType) params.set('document_type', documentType)
+  return fetchApi<DocumentListResponse>(`/library-documents?${params.toString()}`)
+}
+
+async function getDocumentStats(): Promise<DocumentStatsResponse> {
+  return fetchApi<DocumentStatsResponse>('/library-documents/stats')
+}
+
+async function deleteDocument(id: number): Promise<{ message: string }> {
+  return fetchApi<{ message: string }>(`/library-documents/${id}`, { method: 'DELETE' })
+}
+
+async function uploadPdfDocument(formData: FormData): Promise<LibraryDocumentSummary> {
+  return fetchApi<LibraryDocumentSummary>('/library-documents/upload/pdf', {
+    method: 'POST',
+    body: formData,
+    timeoutMs: 120000,
+  })
+}
+
+async function uploadTextDocument(formData: FormData): Promise<LibraryDocumentSummary> {
+  return fetchApi<LibraryDocumentSummary>('/library-documents/upload/text', {
+    method: 'POST',
+    body: formData,
     timeoutMs: 60000,
   })
 }
@@ -303,6 +382,15 @@ export default function AdminSemanticSearchPage() {
   const [gemSource, setGemSource] = useState('')
   const [authorBatchSize, setAuthorBatchSize] = useState(100)
 
+  // Document library state
+  const [docTitle, setDocTitle] = useState('')
+  const [docType, setDocType] = useState('newsletter')
+  const [docDescription, setDocDescription] = useState('')
+  const [docPublishDate, setDocPublishDate] = useState('')
+  const [docTags, setDocTags] = useState('')
+  const [docTextContent, setDocTextContent] = useState('')
+  const [uploadMode, setUploadMode] = useState<'pdf' | 'text'>('pdf')
+
   const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   useEffect(() => {
@@ -329,6 +417,93 @@ export default function AdminSemanticSearchPage() {
     queryFn: getEmbeddingStats,
     staleTime: 1000 * 30,
   })
+
+  // Document library queries
+  const { data: docList, refetch: refetchDocs } = useQuery({
+    queryKey: ['library-documents'],
+    queryFn: () => getDocumentList(),
+    staleTime: 1000 * 30,
+  })
+
+  const { data: docStats, refetch: refetchDocStats } = useQuery({
+    queryKey: ['library-document-stats'],
+    queryFn: getDocumentStats,
+    staleTime: 1000 * 30,
+  })
+
+  const uploadPdfMutation = useMutation({
+    mutationFn: uploadPdfDocument,
+    onSuccess: () => {
+      toast.success('PDF uploaded and chunked successfully')
+      refetchDocs()
+      refetchDocStats()
+      queryClient.invalidateQueries({ queryKey: ['embedding-stats'] })
+      setDocTitle('')
+      setDocDescription('')
+      setDocPublishDate('')
+      setDocTags('')
+    },
+    onError: (err: Error) => toast.error(err.message || 'Failed to upload PDF'),
+  })
+
+  const uploadTextMutation = useMutation({
+    mutationFn: uploadTextDocument,
+    onSuccess: () => {
+      toast.success('Text content ingested and chunked successfully')
+      refetchDocs()
+      refetchDocStats()
+      queryClient.invalidateQueries({ queryKey: ['embedding-stats'] })
+      setDocTitle('')
+      setDocDescription('')
+      setDocPublishDate('')
+      setDocTags('')
+      setDocTextContent('')
+    },
+    onError: (err: Error) => toast.error(err.message || 'Failed to ingest text'),
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteDocument,
+    onSuccess: () => {
+      toast.success('Document deleted')
+      refetchDocs()
+      refetchDocStats()
+      queryClient.invalidateQueries({ queryKey: ['embedding-stats'] })
+    },
+    onError: (err: Error) => toast.error(err.message || 'Failed to delete document'),
+  })
+
+  const handleDocUpload = () => {
+    if (!docTitle.trim()) {
+      toast.error('Title is required')
+      return
+    }
+
+    const formData = new FormData()
+    formData.append('title', docTitle)
+    formData.append('document_type', docType)
+    if (docDescription) formData.append('description', docDescription)
+    if (docPublishDate) formData.append('publish_date', docPublishDate)
+    if (docTags) formData.append('tags', docTags)
+    formData.append('auto_embed', 'true')
+
+    if (uploadMode === 'pdf') {
+      const input = document.getElementById('doc-pdf-input') as HTMLInputElement
+      if (!input?.files?.length) {
+        toast.error('Select a PDF file')
+        return
+      }
+      formData.append('file', input.files[0])
+      uploadPdfMutation.mutate(formData)
+    } else {
+      if (!docTextContent.trim()) {
+        toast.error('Paste some text content')
+        return
+      }
+      formData.append('text_content', docTextContent)
+      uploadTextMutation.mutate(formData)
+    }
+  }
 
   const generateMutation = useMutation({
     mutationFn: triggerEmbeddingGeneration,
@@ -705,6 +880,213 @@ export default function AdminSemanticSearchPage() {
             {ENTITY_TYPES.map((et) => (
               <EntityProgressCard key={et.id} entityType={et} />
             ))}
+          </div>
+        </AccordionSection>
+
+        {/* Document Library — Newsletters & Reports */}
+        <AccordionSection
+          id="documents"
+          title="Document Library"
+          icon={<FileText className="h-5 w-5 text-teal-500" />}
+          badge={
+            docStats ? (
+              <span className="px-2 py-0.5 bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 text-xs rounded-full">
+                {docStats.total_documents} documents &middot; {docStats.total_chunks} chunks
+              </span>
+            ) : undefined
+          }
+          expanded={expandedSections.includes('documents')}
+          onToggle={() => toggleSection('documents')}
+        >
+          <div className="space-y-6">
+            <p className="text-sm text-earth-600 dark:text-earth-300">
+              Upload newsletters, annual reports, and other library content for semantic search.
+              PDFs are automatically text-extracted and chunked. Embeddings are generated in the background.
+            </p>
+
+            {/* Document stats */}
+            {docStats && docStats.total_documents > 0 && (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <StatCard label="Documents" value={docStats.total_documents} />
+                <StatCard label="Chunks" value={docStats.total_chunks} />
+                {Object.entries(docStats.by_type).map(([type, count]) => (
+                  <StatCard key={type} label={type.replace(/_/g, ' ')} value={count} />
+                ))}
+              </div>
+            )}
+
+            {/* Upload form */}
+            <div className="border border-earth-200 dark:border-earth-700 rounded-xl p-4 space-y-4">
+              <div className="flex items-center gap-3 mb-2">
+                <Upload className="w-5 h-5 text-teal-500 flex-shrink-0" />
+                <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-100">
+                  Upload Document
+                </h4>
+              </div>
+
+              {/* Upload mode toggle */}
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setUploadMode('pdf')}
+                  className={`px-3 py-1.5 text-xs rounded-lg font-medium transition-colors ${
+                    uploadMode === 'pdf'
+                      ? 'bg-teal-600 text-white'
+                      : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600'
+                  }`}
+                >
+                  PDF Upload
+                </button>
+                <button
+                  onClick={() => setUploadMode('text')}
+                  className={`px-3 py-1.5 text-xs rounded-lg font-medium transition-colors ${
+                    uploadMode === 'text'
+                      ? 'bg-teal-600 text-white'
+                      : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600'
+                  }`}
+                >
+                  Paste Text
+                </button>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Title *</label>
+                  <input
+                    type="text"
+                    value={docTitle}
+                    onChange={(e) => setDocTitle(e.target.value)}
+                    placeholder="Fall 2024 Newsletter"
+                    className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Document Type</label>
+                  <select
+                    value={docType}
+                    onChange={(e) => setDocType(e.target.value)}
+                    className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                  >
+                    {DOCUMENT_TYPES.map((dt) => (
+                      <option key={dt.value} value={dt.value}>{dt.label}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Publish Date</label>
+                  <input
+                    type="date"
+                    value={docPublishDate}
+                    onChange={(e) => setDocPublishDate(e.target.value)}
+                    className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Tags (comma-separated)</label>
+                  <input
+                    type="text"
+                    value={docTags}
+                    onChange={(e) => setDocTags(e.target.value)}
+                    placeholder="summer reading, staff picks, events"
+                    className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Description (optional)</label>
+                <input
+                  type="text"
+                  value={docDescription}
+                  onChange={(e) => setDocDescription(e.target.value)}
+                  placeholder="Quarterly newsletter with staff picks and upcoming events"
+                  className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
+                />
+              </div>
+
+              {uploadMode === 'pdf' ? (
+                <div>
+                  <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">PDF File</label>
+                  <input
+                    id="doc-pdf-input"
+                    type="file"
+                    accept=".pdf"
+                    className="w-full text-sm text-earth-600 dark:text-earth-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-teal-50 dark:file:bg-teal-900/30 file:text-teal-700 dark:file:text-teal-300 hover:file:bg-teal-100"
+                  />
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Text Content</label>
+                  <textarea
+                    value={docTextContent}
+                    onChange={(e) => setDocTextContent(e.target.value)}
+                    rows={6}
+                    placeholder="Paste the newsletter or report text here..."
+                    className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm font-mono"
+                  />
+                </div>
+              )}
+
+              <button
+                onClick={handleDocUpload}
+                disabled={uploadPdfMutation.isPending || uploadTextMutation.isPending}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium rounded-xl disabled:opacity-50 transition-colors shadow-sm hover:shadow-md"
+              >
+                {(uploadPdfMutation.isPending || uploadTextMutation.isPending) ? (
+                  <><Loader2 className="w-4 h-4 animate-spin" /> Processing...</>
+                ) : (
+                  <><Upload className="w-4 h-4" /> Upload &amp; Index</>
+                )}
+              </button>
+            </div>
+
+            {/* Document list */}
+            {docList && docList.documents.length > 0 && (
+              <div className="border border-earth-200 dark:border-earth-700 rounded-xl overflow-hidden">
+                <div className="px-4 py-3 bg-earth-50 dark:bg-earth-700/50 border-b border-earth-200 dark:border-earth-700">
+                  <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-100">
+                    Uploaded Documents ({docList.total})
+                  </h4>
+                </div>
+                <div className="divide-y divide-earth-200 dark:divide-earth-700">
+                  {docList.documents.map((doc) => (
+                    <div key={doc.id} className="px-4 py-3 flex items-center justify-between">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <FileText className="w-4 h-4 text-teal-500 flex-shrink-0" />
+                          <span className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate">
+                            {doc.title}
+                          </span>
+                          <span className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 text-xs rounded">
+                            {doc.document_type.replace(/_/g, ' ')}
+                          </span>
+                        </div>
+                        <div className="text-xs text-earth-500 dark:text-earth-300 mt-0.5 flex items-center gap-3">
+                          <span>{doc.chunk_count} chunks</span>
+                          {doc.page_count && <span>{doc.page_count} pages</span>}
+                          {doc.publish_date && <span>{new Date(doc.publish_date).toLocaleDateString()}</span>}
+                          <span>Uploaded {new Date(doc.created_at).toLocaleDateString()}</span>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => {
+                          if (confirm(`Delete "${doc.title}" and its embeddings?`)) {
+                            deleteMutation.mutate(doc.id)
+                          }
+                        }}
+                        disabled={deleteMutation.isPending}
+                        className="ml-3 p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                        title="Delete document"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </AccordionSection>
 

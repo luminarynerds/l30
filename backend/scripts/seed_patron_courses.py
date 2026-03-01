@@ -560,8 +560,8 @@ Searching well takes practice. The more you do it, the better you will get at fi
         print(f"Created course 'Digital Literacy Basics' with id={course.id}")
         print(f"  - Module 1: '{module1.title}' (2 lessons)")
         print(f"  - Module 2: '{module2.title}' (2 lessons)")
-        print(f"  - Total: 4 lessons, ~60 minutes")
-        print(f"  - Access level: patron")
+        print("  - Total: 4 lessons, ~60 minutes")
+        print("  - Access level: patron")
 
         return course
 
@@ -1045,8 +1045,8 @@ Books are checked in usually within 24 hours of return.
         await db.commit()
         print(f"Created course 'Library Tour: Getting Started' with id={course.id}")
         print(f"  - Module 1: '{module1.title}' (3 lessons)")
-        print(f"  - Total: 3 lessons, ~30 minutes")
-        print(f"  - Access level: patron")
+        print("  - Total: 3 lessons, ~30 minutes")
+        print("  - Access level: patron")
 
         return course
 

@@ -18,7 +18,7 @@ import socket
 from datetime import datetime, timedelta
 from typing import Optional
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, func, Integer, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -479,7 +479,7 @@ async def create_session(
 ) -> RFIDSession:
     """Create a new RFID session."""
     # Verify reader exists
-    reader = await get_reader(db, reader_id)
+    await get_reader(db, reader_id)
 
     session = RFIDSession(
         session_type=session_type,

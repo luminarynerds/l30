@@ -133,9 +133,9 @@ export const publicAuthRoutes: React.ReactElement = (
 export const publicLayoutRoutes: React.ReactElement = (
   <>
       <Route index element={<HomePage />} />
-      <Route path="events" element={<EventsPage />} />
-      <Route path="events/:seriesSlug" element={<EventsPage />} />
-      <Route path="events/detail/:eventId" element={<EventDetailPage />} />
+      <Route path="events" element={withFeature('events_enabled', <EventsPage />)} />
+      <Route path="events/:seriesSlug" element={withFeature('events_enabled', <EventsPage />)} />
+      <Route path="events/detail/:eventId" element={withFeature('events_enabled', <EventDetailPage />)} />
       <Route path="programs" element={withFeature('reading_programs_enabled', <ReadingProgramsPage />)} />
       <Route path="reading-logs" element={<ReadingLogsPage />} />
       <Route path="reading-minutes" element={withAuth(<ReadingMinutesPage />)} />
@@ -143,15 +143,20 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="digital" element={<DigitalResourcesPage />} />
       <Route path="streaming" element={withStreamingFeature(<StreamingPage />)} />
       <Route path="databases" element={<DatabasesPage />} />
-      <Route path="gutenberg" element={<GutenbergPage />} />
-      <Route path="ai" element={<AIToolsPage />} />
-      <Route path="ai/agents" element={<LibraryAgentsPage />} />
+      <Route path="gutenberg" element={withFeature('free_ebooks_enabled', <GutenbergPage />)} />
+      <Route path="ai" element={withFeature('ai_tools_enabled', <AIToolsPage />)} />
+      <Route path="ai/agents" element={withFeature('ai_tools_enabled', <LibraryAgentsPage />)} />
       <Route path="accessibility" element={<AccessibilityPage />} />
       <Route path="account" element={withAuth(<AccountPage />)} />
       <Route path="account/preferences" element={withAuth(<Navigate to="/account?tab=settings" replace />)} />
       <Route path="account/settings" element={withAuth(<Navigate to="/account?tab=settings" replace />)} />
       <Route path="account/settings/accessibility" element={withAuth(<Navigate to="/account?tab=accessibility" replace />)} />
       <Route path="account/notifications" element={withAuth(<Navigate to="/account?tab=notifications" replace />)} />
+      <Route path="my-account" element={<Navigate to="/account" replace />} />
+      <Route path="my-account/checkouts" element={<Navigate to="/account?tab=checkouts" replace />} />
+      <Route path="my-account/holds" element={<Navigate to="/account?tab=holds" replace />} />
+      <Route path="my-account/fines" element={<Navigate to="/account?tab=overview" replace />} />
+      <Route path="my-account/settings" element={<Navigate to="/account?tab=settings" replace />} />
       <Route path="suggest-purchase" element={withAuth(<PurchaseRequestPage />)} />
       <Route path="notifications" element={withAuth(<NotificationsPage />)} />
       <Route path="my-reading-insights" element={withAuth(<MyReadingInsightsPage />)} />
@@ -166,9 +171,9 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="about/our-story" element={<OurStoryPage />} />
       <Route path="about/library" element={<AboutPage />} />
       <Route path="tech" element={<TechSupportPage />} />
-      <Route path="makerspace" element={<MakerspacePage />} />
+      <Route path="makerspace" element={withFeature('makerspace_enabled', <MakerspacePage />)} />
       <Route path="wifi" element={<WiFiPage />} />
-      <Route path="rooms" element={<RoomBookingPage />} />
+      <Route path="rooms" element={withFeature('meeting_rooms_enabled', <RoomBookingPage />)} />
       <Route path="branches" element={<BranchesPage />} />
       <Route path="locations" element={<BranchesPage />} />
       <Route path="contact" element={<ContactPage />} />
@@ -184,7 +189,10 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="ask-librarian" element={<AskLibrarianPage />} />
       <Route path="transparency/material-costs" element={<MaterialCostComparisonPage />} />
       <Route path="apply-for-card" element={<Navigate to="/card-application" replace />} />
+      <Route path="card" element={<Navigate to="/card-application" replace />} />
       <Route path="card-application" element={<CardApplicationPage />} />
+      <Route path="resources" element={<Navigate to="/digital" replace />} />
+      <Route path="resources/digital" element={<Navigate to="/digital" replace />} />
       <Route path="status" element={<StatusPage />} />
       <Route path="system-status" element={<SystemStatusPage />} />
       <Route path="emergency-operations" element={withAuth(<EmergencyOperationsDashboardPage />)} />
@@ -211,8 +219,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="teacher/library-consultations" element={withAuth(<LibrarianConsultationPage />)} />
       <Route path="teacher/family-challenges" element={withAuth(<FamilyReadingChallengesPage />)} />
       <Route path="teacher/library-visits" element={withAuth(<LibraryVisitSchedulingPage />)} />
-      <Route path="learning-paths" element={<LearningPathsPage />} />
-      <Route path="learning-paths/:id" element={<LearningPathDetailPage />} />
+      <Route path="learning-paths" element={withFeature('learning_platform_enabled', <LearningPathsPage />)} />
+      <Route path="learning-paths/:id" element={withFeature('learning_platform_enabled', <LearningPathDetailPage />)} />
       <Route path="rubrics" element={<RubricsPage />} />
       <Route path="rubrics/:rubricId" element={<RubricDetailPage />} />
       <Route path="rubrics/:rubricId/assess" element={<RubricAssessPage />} />
@@ -235,10 +243,10 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="guides/check-print-jobs" element={<CheckPrintJobsGuide />} />
       <Route path="seed-library" element={withFeature('seed_library_enabled', <SeedLibraryPage />)} />
       <Route path="cannabis" element={<CannabisPage />} />
-      <Route path="indie-authors/register" element={<IndieAuthorRegisterPage />} />
-      <Route path="indie-authors/books/new" element={withAuth(<IndieBookFormPage />)} />
-      <Route path="indie/author/:slug" element={<IndieAuthorProfilePage />} />
-      <Route path="interlibrary-loan" element={withAuth(<InterlibraryLoanPage />)} />
+      <Route path="indie-authors/register" element={withFeature('indie_platform_enabled', <IndieAuthorRegisterPage />)} />
+      <Route path="indie-authors/books/new" element={withFeature('indie_platform_enabled', withAuth(<IndieBookFormPage />))} />
+      <Route path="indie/author/:slug" element={withFeature('indie_platform_enabled', <IndieAuthorProfilePage />)} />
+      <Route path="interlibrary-loan" element={withFeature('ill_enabled', withAuth(<InterlibraryLoanPage />))} />
       <Route path="ill" element={<Navigate to="/interlibrary-loan" replace />} />
       <Route path="shift-swap" element={withAuth(<ShiftSwapBoard />, ['STAFF', 'ADMIN'])} />
       <Route path="share-experience" element={<PatronPositivityPage />} />

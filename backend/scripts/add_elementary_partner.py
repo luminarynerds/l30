@@ -68,7 +68,7 @@ async def main():
             await session.flush()  # Flush to get the partner ID
             partner_id = partner.id
 
-            print(f"✓ Partner created successfully!")
+            print("✓ Partner created successfully!")
             print(f"  - ID: {partner_id}")
             print(f"  - Name: {partner.name}")
             print(f"  - Type: {partner.partner_type}")
@@ -96,7 +96,7 @@ async def main():
             session.add(contact2)
             await session.flush()
 
-            print(f"✓ Secondary contact added successfully!")
+            print("✓ Secondary contact added successfully!")
             print(f"  - Name: {contact2.name}")
             print(f"  - Title: {contact2.title}")
             print(f"  - Email: {contact2.email}")
@@ -109,8 +109,8 @@ async def main():
             print("-" * 80)
 
             partner.status = PartnerStatus.ACTIVE.value
-            print(f"✓ Partner status updated!")
-            print(f"  - Previous Status: PROSPECT")
+            print("✓ Partner status updated!")
+            print("  - Previous Status: PROSPECT")
             print(f"  - New Status: {partner.status.upper()}")
 
             # ===================================================================
@@ -122,10 +122,10 @@ async def main():
             old_tier = partner.partnership_tier
             partner.partnership_tier = PartnershipTier.PLATINUM.value
 
-            print(f"✓ Partnership tier updated (staff liaison assigned)!")
+            print("✓ Partnership tier updated (staff liaison assigned)!")
             print(f"  - Previous Tier: {old_tier.upper()}")
             print(f"  - New Tier: {partner.partnership_tier.upper()}")
-            print(f"  - Tier Description: VIP - all services + dedicated staff liaison")
+            print("  - Tier Description: VIP - all services + dedicated staff liaison")
 
             # ===================================================================
             # STEP 5: Commit Changes
@@ -134,7 +134,7 @@ async def main():
             print("-" * 80)
 
             await session.commit()
-            print(f"✓ All changes committed successfully!")
+            print("✓ All changes committed successfully!")
 
             # ===================================================================
             # STEP 6: Verify All Data

@@ -116,14 +116,14 @@ class TestCatalogSearchPerformance:
             start = time.time()
             try:
                 query = random.choice(['fiction', 'history', 'python', 'mystery', 'science'])
-                results = await search_service.search(
+                _ = await search_service.search(
                     query=query,
                     limit=20,
                     offset=0
                 )
                 duration = (time.time() - start) * 1000
                 metrics.add_response_time(duration, True)
-            except Exception as e:
+            except Exception:
                 duration = (time.time() - start) * 1000
                 metrics.add_response_time(duration, False)
 
@@ -146,7 +146,7 @@ class TestCatalogSearchPerformance:
             try:
                 query = random.choice(['fiction', 'history', 'python', 'mystery', 'science'])
                 offset = random.randint(0, 1000) * 10
-                results = await search_service.search(
+                _ = await search_service.search(
                     query=query,
                     limit=20,
                     offset=offset
@@ -160,7 +160,7 @@ class TestCatalogSearchPerformance:
                     metrics.cache_hits += 1
                 else:
                     metrics.cache_misses += 1
-            except Exception as e:
+            except Exception:
                 duration = (time.time() - start) * 1000
                 metrics.add_response_time(duration, False)
 
@@ -214,7 +214,7 @@ class TestConcurrentUserSimulation:
 
                         duration = (time.time() - start) * 1000
                         metrics.add_response_time(duration, resp.status_code < 400)
-                    except Exception as e:
+                    except Exception:
                         duration = (time.time() - start) * 1000
                         metrics.add_response_time(duration, False)
 
@@ -258,7 +258,7 @@ class TestConcurrentUserSimulation:
                     )
                     duration = (time.time() - start) * 1000
                     metrics.add_response_time(duration, resp.status_code < 400)
-                except Exception as e:
+                except Exception:
                     duration = (time.time() - start) * 1000
                     metrics.add_response_time(duration, False)
 
@@ -295,11 +295,11 @@ class TestDatabaseQueryPerformance:
                 ).limit(50)
 
                 result = await async_db.execute(stmt)
-                items = result.scalars().all()
+                _ = result.scalars().all()
 
                 duration = (time.time() - start) * 1000
                 metrics.add_db_query_time(duration)
-            except Exception as e:
+            except Exception:
                 duration = (time.time() - start) * 1000
                 metrics.add_db_query_time(duration)
 
@@ -331,11 +331,11 @@ class TestDatabaseQueryPerformance:
                 ).order_by(Checkout.checkout_date.desc()).limit(100)
 
                 result = await async_db.execute(stmt)
-                checkouts = result.scalars().all()
+                _ = result.scalars().all()
 
                 duration = (time.time() - start) * 1000
                 metrics.add_db_query_time(duration)
-            except Exception as e:
+            except Exception:
                 duration = (time.time() - start) * 1000
                 metrics.add_db_query_time(duration)
 
@@ -360,11 +360,11 @@ class TestDatabaseQueryPerformance:
                 ).limit(500)
 
                 result = await async_db.execute(stmt)
-                overdue_checkouts = result.scalars().all()
+                _ = result.scalars().all()
 
                 duration = (time.time() - start) * 1000
                 metrics.add_db_query_time(duration)
-            except Exception as e:
+            except Exception:
                 duration = (time.time() - start) * 1000
                 metrics.add_db_query_time(duration)
 
@@ -447,7 +447,7 @@ class TestRedisCachePerformance:
 
                 duration = (time.time() - start) * 1000
                 metrics.add_response_time(duration, True)
-            except Exception as e:
+            except Exception:
                 duration = (time.time() - start) * 1000
                 metrics.add_response_time(duration, False)
 
@@ -482,7 +482,7 @@ class TestMemoryUsage:
                     resp = await client.get("/api/v1/health")
                     duration = (time.time() - start) * 1000
                     metrics.add_response_time(duration, resp.status_code < 400)
-            except Exception as e:
+            except Exception:
                 duration = (time.time() - start) * 1000
                 metrics.add_response_time(duration, False)
 

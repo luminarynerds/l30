@@ -229,7 +229,7 @@ async def request_wizard_help(
     Use this when you're not sure how to answer or your situation is complex.
     Transitions the session state to 'referred' and provides next steps.
     """
-    session = await legal_service.refer_to_help(db, session_token, reason)
+    await legal_service.refer_to_help(db, session_token, reason)
     return {
         "status": "referred",
         "message": "A staff member will contact you about your legal question.",

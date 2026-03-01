@@ -68,10 +68,16 @@ async def collection_intelligence_report(
     """Build collection development intelligence report for staff."""
     require_staff(current_user)
 
-    catalog_rows = await db.execute(select(CatalogItem))
-    catalog_items = catalog_rows.scalars().all()
-    catalog_by_isbn = {item.isbn for item in catalog_items if item.isbn}
-    catalog_title_keys = {_norm_key(item.title, item.author) for item in catalog_items}
+    # Load only the columns needed for lookup sets (avoid loading full ORM objects)
+    isbn_rows = await db.execute(
+        select(CatalogItem.isbn).where(CatalogItem.isbn.isnot(None))
+    )
+    catalog_by_isbn = {row[0] for row in isbn_rows.all()}
+
+    key_rows = await db.execute(
+        select(CatalogItem.title, CatalogItem.author)
+    )
+    catalog_title_keys = {_norm_key(row[0], row[1]) for row in key_rows.all()}
 
     # 1) Patrons searched for X but we don't have it (proxy: manual selection entries)
     manual_result = await db.execute(
@@ -151,12 +157,13 @@ async def collection_intelligence_report(
     popular_titles_not_owned = sorted(popular_titles_not_owned, key=lambda x: x.score, reverse=True)[:20]
     missing_award_winners = missing_award_winners[:20]
 
-    # 3) Series with missing volumes
+    # 3) Series with missing volumes (load only titles)
     volume_pattern = re.compile(r"^(.*?)\s+(?:book|vol(?:ume)?|#)\s*(\d+)\b", re.IGNORECASE)
     series_data: dict[str, set[int]] = defaultdict(set)
     series_titles: dict[str, str] = {}
-    for item in catalog_items:
-        m = volume_pattern.match(item.title or "")
+    title_rows = await db.execute(select(CatalogItem.title).where(CatalogItem.title.isnot(None)))
+    for (title,) in title_rows.all():
+        m = volume_pattern.match(title)
         if not m:
             continue
         base = m.group(1).strip()
@@ -198,35 +205,44 @@ async def collection_intelligence_report(
     copy_counts = {int(row[0]): int(row[1]) for row in copies_q.all() if row[0] is not None}
 
     high_hold_ratio_items: list[CollectionInsightItem] = []
-    for item in catalog_items:
-        holds = hold_counts.get(item.id, 0)
-        copies = copy_counts.get(item.id, 0)
-        if holds < 3 or copies == 0:
-            continue
-        ratio = holds / copies
-        if ratio < 1.5:
-            continue
-        high_hold_ratio_items.append(
-            CollectionInsightItem(
-                key=f"hold-ratio-{item.id}",
-                title=item.title,
-                author=item.author,
-                isbn=item.isbn,
-                reason=f"High holds-to-copy ratio ({ratio:.2f}); consider buying additional copies.",
-                score=min(100, ratio * 25),
-                source="circulation_holds",
-                metadata={"holds": holds, "copies": copies, "ratio": round(ratio, 2)},
-            )
+    # Only fetch catalog items that have 3+ holds (avoid full table scan)
+    high_hold_ids = [iid for iid, cnt in hold_counts.items() if cnt >= 3]
+    if high_hold_ids:
+        held_items_rows = await db.execute(
+            select(CatalogItem.id, CatalogItem.title, CatalogItem.author, CatalogItem.isbn)
+            .where(CatalogItem.id.in_(high_hold_ids))
         )
+        for item_id, title, author, isbn in held_items_rows.all():
+            holds = hold_counts.get(item_id, 0)
+            copies = copy_counts.get(item_id, 0)
+            if copies == 0:
+                continue
+            ratio = holds / copies
+            if ratio < 1.5:
+                continue
+            high_hold_ratio_items.append(
+                CollectionInsightItem(
+                    key=f"hold-ratio-{item_id}",
+                    title=title,
+                    author=author,
+                    isbn=isbn,
+                    reason=f"High holds-to-copy ratio ({ratio:.2f}); consider buying additional copies.",
+                    score=min(100, ratio * 25),
+                    source="circulation_holds",
+                    metadata={"holds": holds, "copies": copies, "ratio": round(ratio, 2)},
+                )
+            )
 
-    # 5) Outdated subjects (avg age > 10 years)
+    # 5) Outdated subjects (avg age > 10 years) - load only relevant columns
     current_year = datetime.now(timezone.utc).year
     subject_years: dict[str, list[int]] = defaultdict(list)
-    for item in catalog_items:
-        if not item.publication_year or not item.subjects:
-            continue
-        age = max(0, current_year - item.publication_year)
-        for subject in [s.strip() for s in item.subjects.split(",") if s.strip()]:
+    subject_rows = await db.execute(
+        select(CatalogItem.publication_year, CatalogItem.subjects)
+        .where(CatalogItem.publication_year.isnot(None), CatalogItem.subjects.isnot(None))
+    )
+    for pub_year, subjects in subject_rows.all():
+        age = max(0, current_year - pub_year)
+        for subject in [s.strip() for s in subjects.split(",") if s.strip()]:
             subject_years[subject].append(age)
 
     outdated_subjects: list[CollectionInsightItem] = []
@@ -274,9 +290,9 @@ async def collection_intelligence_report(
             )
         )
 
-    # 7) & 8) Trending topics without coverage
+    # 7) & 8) Trending topics without coverage (reuse subject data from section 5)
     trending_topics_without_coverage: list[CollectionInsightItem] = []
-    subject_text = " ".join([(item.subjects or "").lower() for item in catalog_items if item.subjects])
+    subject_text = " ".join(subject_years.keys()).lower()
     for topic, mentions in sorted(topic_buckets.items(), key=lambda x: x[1], reverse=True)[:30]:
         if mentions < 2:
             continue
@@ -490,7 +506,7 @@ async def convert_to_purchase_order(
         await db.refresh(po)
 
         return po
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to convert to purchase order")
         raise HTTPException(

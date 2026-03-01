@@ -355,7 +355,7 @@ class DebugSelectBuilder:
             full_rows = self.results["full_query"]["rows"]
             without_where_rows = self.results["without_where"]["rows"]
             filtered_out = without_where_rows - full_rows
-            print(f"\n--- FILTERING IMPACT ---")
+            print("\n--- FILTERING IMPACT ---")
             print(f"Without filters: {without_where_rows} rows")
             print(f"With filters: {full_rows} rows")
             print(f"Filtered out: {filtered_out} rows ({100 * filtered_out / max(without_where_rows, 1):.1f}%)")

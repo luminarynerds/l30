@@ -209,7 +209,7 @@ async def create_fairness_policies(db: AsyncSession, branch: Branch) -> dict:
 
 async def create_sample_shifts(db: AsyncSession, branch: Branch, staff_list: list) -> None:
     """Create sample shift assignments for a 4-week period"""
-    start_date = date(2024, 2, 1)
+    _ = date(2024, 2, 1)
     end_date = date(2024, 2, 28)
 
     # Staff assignment pattern for fairness
@@ -352,7 +352,7 @@ async def seed_fairness_data():
             print("\n✓ Staff schedule fairness seed data created successfully!")
             print(f"  - {len(policies)} policies")
             print(f"  - {len(staff_list)} staff members")
-            print(f"  - Sample schedules for February 2024")
+            print("  - Sample schedules for February 2024")
 
         except Exception as e:
             print(f"Error seeding fairness data: {e}")

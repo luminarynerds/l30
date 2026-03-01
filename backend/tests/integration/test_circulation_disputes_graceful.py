@@ -493,7 +493,7 @@ class TestItemFoundWorkflow:
             send_notification=False,
         )
 
-        resolve_result = await service.resolve_claim(
+        _ = await service.resolve_claim(
             dispute_id=file_result.dispute.id,
             resolved_by=test_staff_for_claim,
             approved=True,
@@ -537,7 +537,7 @@ class TestFairDisputeResolutionDocumentation:
         assert dispute.claimed_return_date == date.today() - timedelta(days=5)
 
         # Review
-        review_result = await service.start_review(
+        _ = await service.start_review(
             dispute_id=dispute.id,
             reviewed_by=test_staff_for_claim,
             initial_notes="Good standing patron, no priors",
@@ -548,7 +548,7 @@ class TestFairDisputeResolutionDocumentation:
         assert dispute.reviewed_by_id == test_staff_for_claim.id
 
         # Resolve
-        resolve_result = await service.resolve_claim(
+        _ = await service.resolve_claim(
             dispute_id=dispute.id,
             resolved_by=test_staff_for_claim,
             approved=True,

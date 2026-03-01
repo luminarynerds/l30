@@ -51,7 +51,6 @@ class SMSSenderService:
             item_title = item_title[:27] + "..."
 
         # Simple SMS template for hold ready notification
-        message = f"Hold Ready: {item_title} is available for pickup by {expires_date}."
 
         # SMS delivery is not yet configured - report honestly
         logger.warning(

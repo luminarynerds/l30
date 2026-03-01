@@ -244,7 +244,7 @@ async def join_committee(
     counts as work time.
     """
     # Verify committee exists
-    committee = await get_or_404(db, Committee, committee_id, "Committee not found")
+    await get_or_404(db, Committee, committee_id, "Committee not found")
 
     # Check if already a member
     existing = await db.execute(

@@ -161,7 +161,7 @@ async def follow_author(
 ):
     """Follow an author"""
     # Check if author exists
-    author = await get_or_404(db, TrackerAuthor, author_id, "Author not found")
+    await get_or_404(db, TrackerAuthor, author_id, "Author not found")
 
     # Check for existing follow
     existing = await db.execute(

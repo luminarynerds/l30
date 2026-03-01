@@ -601,7 +601,7 @@ async def test_cancel_redemption_reverses_delivered_count(prize_service, mock_se
     mock_session.refresh = AsyncMock()
 
     # Execute
-    updated = await prize_service.cancel_redemption(
+    _ = await prize_service.cancel_redemption(
         redemption_id=1,
         cancelled_by_id=2,
         cancellation_reason="Fraud"

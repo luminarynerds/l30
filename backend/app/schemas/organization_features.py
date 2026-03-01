@@ -23,6 +23,20 @@ class OrganizationFeaturesBase(BaseModel):
     self_checkout_enabled: bool = True
     seed_library_enabled: bool = False
 
+    # New feature toggles for previously ungated modules
+    acquisition_enabled: bool = True
+    indie_platform_enabled: bool = True
+    learning_platform_enabled: bool = True
+    home_delivery_enabled: bool = True
+    ai_tools_enabled: bool = True
+    makerspace_enabled: bool = True
+    meeting_rooms_enabled: bool = True
+    events_enabled: bool = True
+    ill_enabled: bool = True
+    genealogy_enabled: bool = True
+    free_ebooks_enabled: bool = True
+    outreach_enabled: bool = True
+
     # Array configurations
     enabled_focus_modes: List[str] = Field(default_factory=list)
     enabled_themes: List[str] = Field(default_factory=list)
@@ -65,6 +79,20 @@ class OrganizationFeaturesUpdate(BaseModel):
     patron_portal_enabled: Optional[bool] = None
     self_checkout_enabled: Optional[bool] = None
     seed_library_enabled: Optional[bool] = None
+
+    # New feature toggles for previously ungated modules
+    acquisition_enabled: Optional[bool] = None
+    indie_platform_enabled: Optional[bool] = None
+    learning_platform_enabled: Optional[bool] = None
+    home_delivery_enabled: Optional[bool] = None
+    ai_tools_enabled: Optional[bool] = None
+    makerspace_enabled: Optional[bool] = None
+    meeting_rooms_enabled: Optional[bool] = None
+    events_enabled: Optional[bool] = None
+    ill_enabled: Optional[bool] = None
+    genealogy_enabled: Optional[bool] = None
+    free_ebooks_enabled: Optional[bool] = None
+    outreach_enabled: Optional[bool] = None
 
     # Array configurations
     enabled_focus_modes: Optional[List[str]] = None

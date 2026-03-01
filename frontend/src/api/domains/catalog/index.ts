@@ -11,3 +11,11 @@ export * from './unified-search-api'
 export * from './gutenberg-api'
 export * from './semantic-search-api'
 export * from './bibframe-api'
+
+// Free ebook sources
+export * from './open-library-api'
+export * from './standard-ebooks-api'
+export * from './librivox-api'
+export * from './feedbooks-api'
+export * from './manybooks-api'
+export * from './free-ebooks-api'

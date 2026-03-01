@@ -51,22 +51,22 @@ async def seed():
             print("\n" + "=" * 70)
             print("📊 LIBRARY USAGE METRICS")
             print("=" * 70)
-            print(f"\n📚 Collection Statistics:")
+            print("\n📚 Collection Statistics:")
             print(f"   Total Items: {total_items}")
             for item_type, count in sorted(type_counts.items()):
                 pct = (count / total_items * 100) if total_items > 0 else 0
                 print(f"   - {item_type.title()}: {count} ({pct:.1f}%)")
 
-            print(f"\n📈 Circulation Metrics:")
+            print("\n📈 Circulation Metrics:")
             print(f"   Total Checkouts (6 months): {total_checkouts}")
             print(f"   Active Holds: {active_holds}")
             print(f"   Collection Turnover Rate: {turnover_rate:.2f}x")
 
-            print(f"\n👥 Patron Engagement:")
+            print("\n👥 Patron Engagement:")
             print(f"   Active Patrons: {active_patrons}")
             print(f"   Engagement Rate: {engagement_rate:.1f}%")
 
-            print(f"\n⭐ Collection Health:")
+            print("\n⭐ Collection Health:")
             print(f"   Health Score: {collection_health}/100")
             print(f"   Status: {'Excellent' if collection_health > 75 else 'Good' if collection_health > 50 else 'Needs Work'}")
 

@@ -227,7 +227,7 @@ async def seed_cannabis_strains():
             await session.commit()
 
             print(f"\n{'='*60}")
-            print(f"✅ Cannabis strain seeding complete!")
+            print("✅ Cannabis strain seeding complete!")
             print(f"   Created: {created_count} new strains")
             print(f"   Skipped: {skipped_count} existing strains")
             print(f"   Total in database: {created_count + skipped_count}")

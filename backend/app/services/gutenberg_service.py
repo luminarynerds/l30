@@ -766,10 +766,22 @@ class GutenbergService:
             status.updated_at = utc_now()
             await self.db.commit()
 
+            # Auto-ingest into general catalog
+            ingested = 0
+            try:
+                from .free_ebook_ingestion_service import FreeEbookIngestionService
+                ingestion = FreeEbookIngestionService(self.db)
+                ingested = await ingestion._ingest_gutenberg()
+                await self.db.commit()
+                logger.info(f"Auto-ingested {ingested} Gutenberg books into catalog")
+            except Exception as e:
+                logger.warning(f"Auto-ingestion failed (non-fatal): {e}")
+
             return {
                 "success": True,
                 "books_synced": synced_count,
                 "pages_synced": page - 1,
+                "catalog_ingested": ingested,
             }
 
         except Exception as e:

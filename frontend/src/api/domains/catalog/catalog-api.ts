@@ -48,6 +48,31 @@ export type ContentRating =
   | 'Unrated'
   | 'Not Rated'
 
+// Catalog image attached to an item
+export interface CatalogImage {
+  id: number
+  catalog_item_id: number
+  image_url: string
+  is_primary: boolean
+  caption: string | null
+  display_order: number
+  file_size: number | null
+  content_type: string | null
+  uploaded_at: string
+  uploaded_by_id: number | null
+}
+
+export interface CatalogImageListResponse {
+  images: CatalogImage[]
+  total: number
+}
+
+export interface CatalogImageUploadResponse {
+  success: boolean
+  message: string
+  image: CatalogImage
+}
+
 export interface CatalogItem {
   id: number
   title: string
@@ -65,6 +90,7 @@ export interface CatalogItem {
   barcode: string | null
   created_at: string
   is_large_print: boolean
+  images: CatalogImage[]
 
   // Catalog metadata
   series_name: string | null
@@ -565,5 +591,123 @@ export async function staffCreateCatalogItem(
       throw new Error(error.detail || 'Failed to create catalog item')
     }
     throw new Error('Failed to create catalog item')
+  }
+}
+
+// ==================== Catalog Image Functions ====================
+
+/**
+ * List all images for a catalog item.
+ */
+export async function listCatalogImages(
+  itemId: number
+): Promise<CatalogImageListResponse> {
+  try {
+    return await fetchApi<CatalogImageListResponse>(`/catalog/${itemId}/images`)
+  } catch {
+    throw new Error('Failed to list catalog images')
+  }
+}
+
+/**
+ * Upload an image for a catalog item.
+ * Accepts PNG, JPEG, GIF, WebP (max 10MB).
+ */
+export async function uploadCatalogImage(
+  token: string,
+  itemId: number,
+  file: File,
+  options?: { is_primary?: boolean; caption?: string }
+): Promise<CatalogImageUploadResponse> {
+  const params = new URLSearchParams()
+  if (options?.is_primary) params.set('is_primary', 'true')
+  if (options?.caption) params.set('caption', options.caption)
+  const qs = params.toString() ? `?${params.toString()}` : ''
+
+  const formData = new FormData()
+  formData.append('file', file)
+
+  const API_BASE = import.meta.env.VITE_API_URL || '/api/v1'
+  const response = await fetch(`${API_BASE}/catalog/${itemId}/images${qs}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: formData,
+  })
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'Failed to upload image')
+  }
+
+  return response.json()
+}
+
+/**
+ * Delete an image from a catalog item.
+ */
+export async function deleteCatalogImage(
+  token: string,
+  itemId: number,
+  imageId: number
+): Promise<void> {
+  try {
+    await fetchApi<void>(`/catalog/${itemId}/images/${imageId}`, {
+      method: 'DELETE',
+      token,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete image')
+    }
+    throw new Error('Failed to delete image')
+  }
+}
+
+/**
+ * Update image metadata (primary status, caption).
+ */
+export async function updateCatalogImage(
+  token: string,
+  itemId: number,
+  imageId: number,
+  options: { is_primary?: boolean; caption?: string }
+): Promise<CatalogImage> {
+  const params = new URLSearchParams()
+  if (options.is_primary !== undefined) params.set('is_primary', String(options.is_primary))
+  if (options.caption !== undefined) params.set('caption', options.caption)
+  const qs = params.toString() ? `?${params.toString()}` : ''
+
+  try {
+    return await fetchApi<CatalogImage>(`/catalog/${itemId}/images/${imageId}${qs}`, {
+      method: 'PATCH',
+      token,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update image')
+    }
+    throw new Error('Failed to update image')
+  }
+}
+
+/**
+ * Reorder images for a catalog item.
+ */
+export async function reorderCatalogImages(
+  token: string,
+  itemId: number,
+  imageIds: number[]
+): Promise<void> {
+  try {
+    await fetchApi<void>(`/catalog/${itemId}/images/reorder`, {
+      method: 'PUT',
+      token,
+      body: JSON.stringify({ image_ids: imageIds }),
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to reorder images')
+    }
+    throw new Error('Failed to reorder images')
   }
 }

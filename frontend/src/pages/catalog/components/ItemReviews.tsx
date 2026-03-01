@@ -78,10 +78,10 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
               >
                 <div className="font-medium">{strategy.label}</div>
                 <div className={clsx(
-                  'text-xs mt-1',
+                  'text-sm mt-1',
                   preferences.strategy === strategy.value
                     ? 'text-white/90'
-                    : 'text-lsc-dark/60 dark:text-lsc-cream/70'
+                    : 'text-lsc-dark/80 dark:text-lsc-cream/80'
                 )}>
                   {strategy.desc}
                 </div>
@@ -136,7 +136,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
           Found {similarItems.length} similar item{similarItems.length !== 1 ? 's' : ''}
         </p>
         <Button variant="secondary" size="sm"
@@ -172,16 +172,16 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">
+                <h3 className="font-medium text-base text-lsc-dark dark:text-lsc-cream truncate">
                   {similarItem.title}
                 </h3>
                 {similarItem.author && (
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                  <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 truncate">
                     {similarItem.author}
                   </p>
                 )}
                 <span className={clsx(
-                  'inline-block mt-1 text-xs px-2 py-0.5 rounded',
+                  'inline-block mt-1 text-sm px-2 py-0.5 rounded',
                   similarItem.status === 'available'
                     ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
                     : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown dark:text-lsc-orange-light'

@@ -987,7 +987,7 @@ async def rfid_websocket(
 
     except WebSocketDisconnect:
         await rfid_ws_manager.disconnect(websocket)
-    except Exception as e:
+    except Exception:
         await rfid_ws_manager.disconnect(websocket)
 
 

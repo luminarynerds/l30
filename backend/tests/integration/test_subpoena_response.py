@@ -1174,7 +1174,7 @@ class TestFullSubpoenaWorkflow:
         )
 
         # Step 5: Export only what's requested
-        export_result = await service.export_patron_data(
+        _ = await service.export_patron_data(
             export_request=PatronDataExportRequest(
                 request_id=rid,
                 include_profile=False,

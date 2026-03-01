@@ -20,7 +20,10 @@ interface CatalogGridCardProps {
 
 export default function CatalogGridCard({ item }: CatalogGridCardProps) {
   const [imageError, setImageError] = useState(false)
-  const hasCover = item.cover_url && !imageError
+  // Prefer primary uploaded image, then first uploaded image, then cover_url
+  const primaryImage = item.images?.find((img) => img.is_primary) ?? item.images?.[0]
+  const coverSrc = primaryImage?.image_url || item.cover_url
+  const hasCover = coverSrc && !imageError
   const color = statusColor(item.status)
   const badgeLabel = STATUS_BADGE_LABELS[color]
   // Placeholder icon — the cover image is the primary visual
@@ -40,7 +43,7 @@ export default function CatalogGridCard({ item }: CatalogGridCardProps) {
       <div className="relative w-full aspect-[2/3] rounded-2xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2">
         {hasCover ? (
           <img
-            src={item.cover_url!}
+            src={coverSrc!}
             alt=""
             className="w-full h-full object-cover"
             loading="lazy"
@@ -77,7 +80,7 @@ export default function CatalogGridCard({ item }: CatalogGridCardProps) {
         {item.title}
       </h3>
       {item.author && (
-        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 truncate">
           {item.author}
         </p>
       )}

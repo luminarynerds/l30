@@ -55,7 +55,7 @@ class TestDashboardMetricsLoading:
     async def test_dashboard_stats_calculates_checkouts_today(self, client, db_session, staff_user, token, patron, item):
         """Verify checkouts_today metric is calculated correctly"""
         # Create a checkout today
-        today_start = datetime.combine(date.today(), datetime.min.time())
+        _ = datetime.combine(date.today(), datetime.min.time())
         checkout = Checkout(
             user_id=patron.id,
             item_id=item.id,

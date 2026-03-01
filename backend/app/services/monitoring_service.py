@@ -169,7 +169,6 @@ class PrivacyMonitoringService:
         alerts = []
 
         # Get users who recently made many lists public
-        one_hour_ago = datetime.now(timezone.utc) - timedelta(hours=1)
 
         query = select(
             ReadingList.user_id,

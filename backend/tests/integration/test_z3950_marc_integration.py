@@ -219,7 +219,7 @@ class TestZ3950ServiceUnit:
         assert loc_config["name"] == "Library of Congress"
         assert loc_config["host"] == "lx2.loc.gov"
         assert loc_config["port"] == 210
-        assert loc_config["database"] == "VOYAGER"
+        assert loc_config["database"] == "LCDB"
 
         # Should have OCLC configured (may require auth)
         assert "oclc" in Z3950_SOURCES
@@ -231,7 +231,7 @@ class TestZ3950ServiceUnit:
         """Test ISBN cleaning removes dashes and spaces."""
         from app.services.z3950_service import Z3950Service
 
-        service = Z3950Service()
+        _ = Z3950Service()
 
         # Test ISBN with various formats
         test_cases = [

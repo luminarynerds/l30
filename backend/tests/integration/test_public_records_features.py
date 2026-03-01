@@ -804,7 +804,7 @@ class TestPublicRecordsAuditLogging:
         )
         result = await test_db.execute(stmt)
         initial_logs = result.scalars().all()
-        initial_count = len(initial_logs)
+        _ = len(initial_logs)
 
         # Try to update an audit log entry (should fail at database level)
         if initial_logs:

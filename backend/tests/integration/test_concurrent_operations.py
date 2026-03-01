@@ -96,7 +96,7 @@ async def test_simultaneous_checkouts_same_item(test_db, shared_item, patron_poo
     patrons = patron_pool[:2]
 
     # Both patrons try to checkout the same item
-    checkout_results = []
+    _ = []
 
     async def attempt_checkout(patron, item):
         try:
@@ -126,7 +126,7 @@ async def test_simultaneous_checkouts_same_item(test_db, shared_item, patron_poo
 
     # Verify only one succeeded (database constraint prevents duplicate active checkouts)
     successful = [r for r in results if r["success"]]
-    failed = [r for r in results if not r["success"]]
+    _ = [r for r in results if not r["success"]]
 
     assert len(successful) <= 1, "Only one checkout should succeed"
 
@@ -151,7 +151,7 @@ async def test_concurrent_hold_queue_positioning(test_db, shared_item, patron_po
 
     # Place holds concurrently
     hold_tasks = [place_hold(patron, shared_item, test_db) for patron in patrons]
-    holds = await asyncio.gather(*hold_tasks)
+    _ = await asyncio.gather(*hold_tasks)
 
     # Verify all holds exist
     result = await test_db.execute(
@@ -184,7 +184,7 @@ async def test_concurrent_fine_calculations(test_db, patron_pool):
 
     # Create multiple fines concurrently
     fine_tasks = [create_fine(Decimal("2.50")) for _ in range(3)]
-    fines = await asyncio.gather(*fine_tasks)
+    _ = await asyncio.gather(*fine_tasks)
 
     # Verify all fines created
     result = await test_db.execute(
@@ -294,7 +294,7 @@ async def test_concurrent_item_copy_receipt(test_db, patron_pool):
 
     # Receive 5 copies concurrently
     copy_tasks = [receive_copy(i) for i in range(1, 6)]
-    copies = await asyncio.gather(*copy_tasks)
+    _ = await asyncio.gather(*copy_tasks)
 
     # Verify all copies created
     result = await test_db.execute(
@@ -428,7 +428,7 @@ async def test_concurrent_fine_waiver(test_db, patron_pool, test_staff):
 
     # Try to waive concurrently (last write wins)
     waive_tasks = [waive_fine() for _ in range(2)]
-    results = await asyncio.gather(*waive_tasks)
+    _ = await asyncio.gather(*waive_tasks)
 
     # Verify fine is waived
     await test_db.refresh(fine)
@@ -461,7 +461,7 @@ async def test_concurrent_hold_expiration(test_db, patron_pool, shared_item):
         return hold
 
     expire_tasks = [expire_hold(hold) for hold in holds]
-    results = await asyncio.gather(*expire_tasks)
+    _ = await asyncio.gather(*expire_tasks)
 
     # Verify all expired
     result = await test_db.execute(
@@ -496,7 +496,7 @@ async def test_checkout_renewal_concurrent_updates(test_db, patron_pool, shared_
         return checkout
 
     renew_tasks = [renew() for _ in range(3)]
-    results = await asyncio.gather(*renew_tasks)
+    _ = await asyncio.gather(*renew_tasks)
 
     # Due to race condition without locking, count may be less than 3
     # In production, use SELECT FOR UPDATE
@@ -532,7 +532,7 @@ async def test_inventory_count_consistency_under_concurrent_updates(test_db, pat
         receive_items(5),
     ]
 
-    results = await asyncio.gather(*receipt_tasks)
+    _ = await asyncio.gather(*receipt_tasks)
 
     # Verify final count
     await test_db.refresh(po_item)

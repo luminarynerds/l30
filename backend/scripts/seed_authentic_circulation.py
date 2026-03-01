@@ -97,7 +97,7 @@ async def seed():
                 return
 
             now = datetime.now(timezone.utc)
-            six_months_ago = now - timedelta(days=180)
+            _ = now - timedelta(days=180)
 
             checkouts_added = 0
             holds_added = 0
@@ -115,7 +115,7 @@ async def seed():
                 )[0]
                 patron_archetypes[patron_id] = (archetype_name, PATRON_ARCHETYPES[archetype_name])
 
-            print(f"👥 Patron Distribution:")
+            print("👥 Patron Distribution:")
             for archetype_name, config in PATRON_ARCHETYPES.items():
                 count = sum(1 for a in patron_archetypes.values() if a[0] == archetype_name)
                 print(f"   {archetype_name}: {count} patrons")
@@ -164,7 +164,7 @@ async def seed():
                             }
                         )
                         checkouts_added += 1
-                    except:
+                    except Exception:
                         pass  # Handle duplicate active checkouts
 
                     # Create holds on popular items (15% probability)
@@ -184,7 +184,7 @@ async def seed():
                                 }
                             )
                             holds_added += 1
-                        except:
+                        except Exception:
                             pass
 
                     # Create fines for overdue items (20% of overdue)
@@ -208,7 +208,7 @@ async def seed():
                                 }
                             )
                             fines_added += 1
-                        except:
+                        except Exception:
                             pass
 
             await session.commit()
@@ -223,7 +223,7 @@ async def seed():
             print("\n" + "=" * 70)
             print("✅ CIRCULATION SEEDING COMPLETE")
             print("=" * 70)
-            print(f"📊 Statistics:")
+            print("📊 Statistics:")
             print(f"   Total Checkouts (6 months): {checkouts_count.scalar() or 0}")
             print(f"   Currently Active: {active_count.scalar() or 0}")
             print(f"   Overdue Items: {overdue_count.scalar() or 0}")

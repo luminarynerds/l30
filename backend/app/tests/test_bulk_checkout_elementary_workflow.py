@@ -74,7 +74,7 @@ class TestBulkCheckoutElementaryWorkflow:
                 title=title,
                 author=f"Author {i+1}",
                 isbn=f"978-0-{i+1:06d}-00-{i%10}",
-                description=f"A wonderful book for 3rd graders",
+                description="A wonderful book for 3rd graders",
                 status=ItemStatus.available,
                 call_number=f"JF {title[:3].upper()} {i+1:03d}",
                 publication_year=2020 + (i % 5),

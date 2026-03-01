@@ -2292,7 +2292,7 @@ async def staff_record_data_sharing(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
     # Validate patron exists
-    patron = await get_or_404(db, User, patron_id, "Patron not found")
+    await get_or_404(db, User, patron_id, "Patron not found")
 
     # Validate purpose
     try:

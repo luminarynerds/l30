@@ -158,7 +158,7 @@ async def seed():
             {"work_id": work_id}
         )
 
-        print(f"\n📝 Adding Contributors:")
+        print("\n📝 Adding Contributors:")
 
         for contrib in MANGA_WORK["contributors"]:
             # Insert contributor
@@ -202,7 +202,7 @@ async def seed():
             {"work_id": work_id}
         )
 
-        print(f"\n📖 Adding Instances (Language Editions):")
+        print("\n📖 Adding Instances (Language Editions):")
 
         for instance_data in MANGA_INSTANCES:
             result = await session.execute(
@@ -254,7 +254,7 @@ async def seed():
 
         await session.commit()
 
-        print(f"\n✅ Manga Multilingual Test Seeding Complete!")
+        print("\n✅ Manga Multilingual Test Seeding Complete!")
         print(f"  📚 Total Works: {added_works}")
         print(f"  📖 Total Instances: {added_instances}")
         print(f"  👥 Total Contributors: {added_contributors}")
@@ -286,7 +286,7 @@ async def seed():
             )
             contributor_count = result.scalar()
 
-            print(f"\n📊 Verification:")
+            print("\n📊 Verification:")
             print(f"  Work ID: {work_id}")
             print(f"  Title: {title}")
             print(f"  Language: {lang} | Original Language: {orig_lang}")
@@ -300,7 +300,7 @@ async def seed():
             )
             instances = result.fetchall()
 
-            print(f"\n  📋 Instances Details:")
+            print("\n  📋 Instances Details:")
             for inst_title, inst_edition, inst_year in instances:
                 print(f"     - {inst_title} ({inst_edition}, {inst_year})")
 

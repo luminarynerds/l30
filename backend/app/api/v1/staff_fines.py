@@ -291,7 +291,7 @@ async def create_fine(
     try:
         await db.commit()
         await db.refresh(fine)
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to create fine")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
@@ -1087,7 +1087,7 @@ async def create_payment_plan(
     SECURITY: Rate limited to 10 requests/minute to prevent abuse.
     """
     # Get patron
-    patron = await get_or_404(db, User, patron_id, "Patron not found")
+    await get_or_404(db, User, patron_id, "Patron not found")
 
     # Check for existing active payment plan
     existing_plan_result = await db.execute(
@@ -1130,7 +1130,7 @@ async def create_payment_plan(
     try:
         await db.commit()
         await db.refresh(payment_plan)
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to create payment plan")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
@@ -1168,7 +1168,7 @@ async def get_payment_plan(
 ):
     """Get the active payment plan for a patron."""
     # Get patron
-    patron = await get_or_404(db, User, patron_id, "Patron not found")
+    await get_or_404(db, User, patron_id, "Patron not found")
 
     # Get active payment plan
     plan_result = await db.execute(
@@ -1261,7 +1261,7 @@ async def update_payment_plan(
     try:
         await db.commit()
         await db.refresh(plan)
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to update payment plan")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
@@ -1350,7 +1350,7 @@ async def record_payment_plan_payment(
     try:
         await db.commit()
         await db.refresh(plan)
-    except Exception as e:
+    except Exception:
         await db.rollback()
         logger.exception("Failed to record payment")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
@@ -1614,7 +1614,7 @@ async def get_patron_payments(
 ):
     """Get all payment records for a patron."""
     # Get patron
-    patron = await get_or_404(db, User, patron_id, "Patron not found")
+    await get_or_404(db, User, patron_id, "Patron not found")
 
     # Get patron's fine IDs
     fine_ids_result = await db.execute(

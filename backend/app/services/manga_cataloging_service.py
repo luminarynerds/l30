@@ -93,7 +93,7 @@ class MangaCatalogingService:
         try:
             async with httpx.AsyncClient(timeout=5.0) as client:
                 response = await client.get(
-                    f"https://www.googleapis.com/books/v1/volumes",
+                    "https://www.googleapis.com/books/v1/volumes",
                     params={"q": f"isbn:{isbn}"},
                 )
                 if response.status_code == 200:
@@ -418,7 +418,7 @@ class MangaCatalogingService:
         )
         source_item = result_item.scalar_one_or_none()
         if not source_item:
-            raise ValueError(f"Source catalog item not found")
+            raise ValueError("Source catalog item not found")
 
         # Create new catalog item (copy)
         new_catalog_item = CatalogItem(

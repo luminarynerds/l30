@@ -125,7 +125,7 @@ class EndOfDayService:
 
         for config in task_configs:
             task_type = config.get("task_type")
-            required = config.get("required", True)
+            config.get("required", True)
 
             display_name = {
                 "close_registers": "Close Registers",
@@ -275,7 +275,6 @@ class EndOfDayService:
     async def _process_holds(db: AsyncSession, session_id: int) -> Dict[str, Any]:
         """Execute process holds task - prepare holds for pickup"""
         session = await db.get(EODSession, session_id)
-        today = date.today()
 
         # Get holds ready for pickup at this location
         result = await db.execute(
@@ -298,7 +297,7 @@ class EndOfDayService:
         db: AsyncSession, session_id: int
     ) -> Dict[str, Any]:
         """Execute send overdue notices task"""
-        session = await db.get(EODSession, session_id)
+        await db.get(EODSession, session_id)
 
         # Query overdue items
         result = await db.execute(
@@ -354,7 +353,7 @@ class EndOfDayService:
         completed_by_id: int,
     ) -> Dict[str, Any]:
         """Execute security check task with prompts"""
-        session = await db.get(EODSession, session_id)
+        await db.get(EODSession, session_id)
 
         checks = [
             SecurityCheckType.DOOR_LOCKS,
