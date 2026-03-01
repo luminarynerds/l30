@@ -81,25 +81,25 @@ class PostListResponse(BaseModel):
 
 class PostCreate(BaseModel):
     title: str = Field(..., min_length=1, max_length=300)
-    content: str = Field(..., min_length=1)
+    content: str = Field(..., min_length=1, max_length=50000)
     category: str = Field(default="general")
     pinned: bool = False
 
 
 class PostUpdate(BaseModel):
     title: Optional[str] = Field(default=None, min_length=1, max_length=300)
-    content: Optional[str] = Field(default=None, min_length=1)
+    content: Optional[str] = Field(default=None, min_length=1, max_length=50000)
     category: Optional[str] = None
     pinned: Optional[bool] = None
     archived: Optional[bool] = None
 
 
 class ReplyCreate(BaseModel):
-    content: str = Field(..., min_length=1)
+    content: str = Field(..., min_length=1, max_length=10000)
 
 
 class ReplyUpdate(BaseModel):
-    content: str = Field(..., min_length=1)
+    content: str = Field(..., min_length=1, max_length=10000)
 
 
 # ============================================================================
@@ -191,7 +191,8 @@ async def list_posts(
     if pinned_only:
         query = query.where(BoardPost.pinned == True)
     if search:
-        search_term = f"%{search}%"
+        escaped_search = search.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+        search_term = f"%{escaped_search}%"
         query = query.where(
             BoardPost.title.ilike(search_term) | BoardPost.content.ilike(search_term)
         )
