@@ -201,7 +201,6 @@ export default function BulkPatronOperations({
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to waive fines'
       toast.error(message)
-      throw error
     }
   }, [token, waiveFinesReason, onOperationComplete])
 
@@ -240,7 +239,6 @@ export default function BulkPatronOperations({
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to send notifications'
       toast.error(message)
-      throw error
     }
   }, [token, notificationData, onOperationComplete])
 
