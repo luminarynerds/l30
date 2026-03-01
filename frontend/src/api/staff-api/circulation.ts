@@ -44,15 +44,15 @@ export interface PlaceHoldForPatronResponse {
 
 export async function staffCheckoutItem(token: string, patronId: number, barcode: string): Promise<Checkout> {
   try {
-    return await fetchApi<Checkout>('/staff/checkout', {
+    const response = await fetchApi<QuickCheckoutResponse>(`/staff/patrons/${patronId}/quick-checkout`, {
       method: 'POST',
       token,
-      body: { patron_id: patronId, barcode },
+      body: { barcode },
     })
+    return response.checkout as unknown as Checkout
   } catch (error: unknown) {
     if (isApiError(error)) {
       const err = new Error(error.detail || 'Checkout failed') as any
-      // Preserve the full error response for problem details
       err.response = error
       throw err
     }
@@ -62,11 +62,11 @@ export async function staffCheckoutItem(token: string, patronId: number, barcode
 
 export async function staffCheckinItem(token: string, barcode: string): Promise<{ message: string; checkout: Checkout }> {
   try {
-    return await fetchApi<{ message: string; checkout: Checkout }>('/staff/checkin-barcode', {
+    const checkout = await fetchApi<Checkout>(`/staff/checkin-barcode?barcode=${encodeURIComponent(barcode)}`, {
       method: 'POST',
       token,
-      body: { barcode },
     })
+    return { message: 'Item checked in successfully', checkout }
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Check-in failed')
