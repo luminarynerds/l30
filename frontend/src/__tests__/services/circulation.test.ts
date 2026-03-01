@@ -50,7 +50,10 @@ describe('Circulation API', () => {
 
       mockFetch.mockResolvedValue({
         ok: true,
-        json: async () => mockCheckouts,
+        json: async () => ({
+          data: mockCheckouts,
+          pagination: { page: 1, per_page: 20, total: 1, total_pages: 1, has_next: false, has_previous: false },
+        }),
       })
 
       const result = await getMyCheckouts(TEST_TOKEN)
@@ -76,7 +79,10 @@ describe('Circulation API', () => {
     it('should return empty array when no checkouts', async () => {
       mockFetch.mockResolvedValue({
         ok: true,
-        json: async () => [],
+        json: async () => ({
+          data: [],
+          pagination: { page: 1, per_page: 20, total: 0, total_pages: 0, has_next: false, has_previous: false },
+        }),
       })
 
       const result = await getMyCheckouts(TEST_TOKEN)
@@ -104,7 +110,10 @@ describe('Circulation API', () => {
 
       mockFetch.mockResolvedValue({
         ok: true,
-        json: async () => mockHolds,
+        json: async () => ({
+          data: mockHolds,
+          pagination: { page: 1, per_page: 20, total: 1, total_pages: 1, has_next: false, has_previous: false },
+        }),
       })
 
       const result = await getMyHolds(TEST_TOKEN)
@@ -124,7 +133,7 @@ describe('Circulation API', () => {
         status: 500,
       })
 
-      await expect(getMyHolds(TEST_TOKEN)).rejects.toThrow('Failed to fetch holds')
+      await expect(getMyHolds(TEST_TOKEN)).rejects.toThrow('Failed to fetch your holds')
     })
 
     it('should show different hold statuses', async () => {
@@ -157,7 +166,10 @@ describe('Circulation API', () => {
 
       mockFetch.mockResolvedValue({
         ok: true,
-        json: async () => mockHolds,
+        json: async () => ({
+          data: mockHolds,
+          pagination: { page: 1, per_page: 20, total: 2, total_pages: 1, has_next: false, has_previous: false },
+        }),
       })
 
       const result = await getMyHolds(TEST_TOKEN)
@@ -257,7 +269,7 @@ describe('Circulation API', () => {
         json: async () => ({ detail: 'Hold not found' }),
       })
 
-      await expect(cancelHold(TEST_TOKEN, 999)).rejects.toThrow('Hold not found')
+      await expect(cancelHold(TEST_TOKEN, 999)).rejects.toThrow('This hold was not found. It may have already been cancelled.')
     })
 
     it('should handle cancel errors without detail message', async () => {
@@ -291,7 +303,10 @@ describe('Circulation API', () => {
 
       mockFetch.mockResolvedValue({
         ok: true,
-        json: async () => mockHistory,
+        json: async () => ({
+          data: mockHistory,
+          pagination: { page: 1, per_page: 20, total: 1, total_pages: 1, has_next: false, has_previous: false },
+        }),
       })
 
       const result = await getMyHistory(TEST_TOKEN)
@@ -317,7 +332,10 @@ describe('Circulation API', () => {
     it('should return empty array for new users', async () => {
       mockFetch.mockResolvedValue({
         ok: true,
-        json: async () => [],
+        json: async () => ({
+          data: [],
+          pagination: { page: 1, per_page: 20, total: 0, total_pages: 0, has_next: false, has_previous: false },
+        }),
       })
 
       const result = await getMyHistory(TEST_TOKEN)
@@ -341,7 +359,10 @@ describe('Circulation API', () => {
 
       mockFetch.mockResolvedValue({
         ok: true,
-        json: async () => mockFines,
+        json: async () => ({
+          data: mockFines,
+          pagination: { page: 1, per_page: 20, total: 1, total_pages: 1, has_next: false, has_previous: false },
+        }),
       })
 
       const result = await getMyFines(TEST_TOKEN)
@@ -383,7 +404,10 @@ describe('Circulation API', () => {
 
       mockFetch.mockResolvedValue({
         ok: true,
-        json: async () => mockFines,
+        json: async () => ({
+          data: mockFines,
+          pagination: { page: 1, per_page: 20, total: 2, total_pages: 1, has_next: false, has_previous: false },
+        }),
       })
 
       const result = await getMyFines(TEST_TOKEN)
@@ -406,7 +430,10 @@ describe('Circulation API', () => {
 
       mockFetch.mockResolvedValue({
         ok: true,
-        json: async () => mockFines,
+        json: async () => ({
+          data: mockFines,
+          pagination: { page: 1, per_page: 20, total: 1, total_pages: 1, has_next: false, has_previous: false },
+        }),
       })
 
       const result = await getMyFines(TEST_TOKEN)
@@ -417,6 +444,10 @@ describe('Circulation API', () => {
 
   describe('Authentication', () => {
     it('should require authentication token for all endpoints', async () => {
+      const paginatedEmpty = {
+        data: [],
+        pagination: { page: 1, per_page: 20, total: 0, total_pages: 0, has_next: false, has_previous: false },
+      }
       const endpoints = [
         () => getMyCheckouts(TEST_TOKEN),
         () => getMyHolds(TEST_TOKEN),
@@ -429,7 +460,7 @@ describe('Circulation API', () => {
       for (const endpoint of endpoints) {
         mockFetch.mockResolvedValue({
           ok: true,
-          json: async () => [],
+          json: async () => paginatedEmpty,
         })
 
         await endpoint()
@@ -488,7 +519,10 @@ describe('Circulation API', () => {
 
       mockFetch.mockResolvedValue({
         ok: true,
-        json: async () => mockCheckouts,
+        json: async () => ({
+          data: mockCheckouts,
+          pagination: { page: 1, per_page: 20, total: 3, total_pages: 1, has_next: false, has_previous: false },
+        }),
       })
 
       const result = await getMyCheckouts(TEST_TOKEN)
@@ -519,7 +553,10 @@ describe('Circulation API', () => {
 
       mockFetch.mockResolvedValue({
         ok: true,
-        json: async () => mockHolds,
+        json: async () => ({
+          data: mockHolds,
+          pagination: { page: 1, per_page: 20, total: 1, total_pages: 1, has_next: false, has_previous: false },
+        }),
       })
 
       const result = await getMyHolds(TEST_TOKEN)
@@ -545,7 +582,10 @@ describe('Circulation API', () => {
 
       mockFetch.mockResolvedValue({
         ok: true,
-        json: async () => mockHolds,
+        json: async () => ({
+          data: mockHolds,
+          pagination: { page: 1, per_page: 20, total: 1, total_pages: 1, has_next: false, has_previous: false },
+        }),
       })
 
       const result = await getMyHolds(TEST_TOKEN)
