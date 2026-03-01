@@ -1183,7 +1183,7 @@ async def distribute_take_home_bundle(
     )
 
     bundle.copies_distributed += 1
-    bundle.last_distributed_date = func.current_date()
+    bundle.last_distributed_date = datetime.now(timezone.utc).date()
 
     db.add(distribution)
     await db.commit()
