@@ -57,7 +57,7 @@ LSC is a **full-stack, production-grade Integrated Library System** built with F
 - **Project Gutenberg integration** — free digital content catalog
 - **Panic/emergency alerts** — staff safety, threat response, medical emergencies, emergency ops
 - **Literacy program** — tutor matching, learner tracking, outcomes, partnerships, resources
-- **Homebound delivery** — applications, volunteers, route optimization, reporting
+- **Home delivery** — applications, volunteers, route optimization, reporting
 - **Legal services module** — forms, clinics, providers, glossary, guides, wizards
 - **Genealogy research** — patron-facing genealogy tools
 - **School reading partnerships** — teacher dashboards, consultation booking

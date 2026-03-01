@@ -159,7 +159,7 @@ class HomeDeliveryApplication(Base):
     denial_reason = Column(Text, nullable=True)
 
     # Relationships
-    patron = relationship("User", foreign_keys=[patron_id], backref="homebound_applications")
+    patron = relationship("User", foreign_keys=[patron_id], backref="home_delivery_applications")
     reviewer = relationship("User", foreign_keys=[reviewed_by_id])
 
     __table_args__ = (
@@ -225,7 +225,7 @@ class HomeDeliveryEnrollment(Base):
     last_delivery_date = Column(Date, nullable=True)
 
     # Relationships
-    patron = relationship("User", foreign_keys=[patron_id], backref="homebound_enrollment")
+    patron = relationship("User", foreign_keys=[patron_id], backref="home_delivery_enrollment")
     application = relationship("HomeDeliveryApplication", backref="enrollment")
     enrolled_by = relationship("User", foreign_keys=[enrolled_by_id])
     assigned_volunteer = relationship("DeliveryVolunteer", backref="assigned_patrons")

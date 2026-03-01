@@ -9,7 +9,7 @@
  * - Bulk update item status
  */
 
-import { useState, useCallback, useMemo, useEffect } from 'react'
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import FocusTrap from 'focus-trap-react'
 import {
   AlertTriangle,
@@ -143,6 +143,10 @@ export default function BulkItemOperations({
 
   const [lastResult, setLastResult] = useState<BulkOperationResult | null>(null)
 
+  // Refs to store Promise resolvers for modal-based actions
+  const assignMendingResolverRef = useRef<((result: BulkOperationResult) => void) | null>(null)
+  const priorityResolverRef = useRef<((result: BulkOperationResult) => void) | null>(null)
+
   // Get page item IDs
   const pageItemIds = useMemo(() => items.map(item => item.id), [items])
 
@@ -250,10 +254,20 @@ export default function BulkItemOperations({
       setAssignToStaffId('')
       setMendingPriority(3)
       setLastResult(opResult)
+      assignMendingResolverRef.current?.(opResult)
+      assignMendingResolverRef.current = null
       return opResult
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to assign items'
       toast.error(message)
+      const errorResult: BulkOperationResult = {
+        success: false,
+        successCount: 0,
+        failureCount: ids.length,
+        message,
+      }
+      assignMendingResolverRef.current?.(errorResult)
+      assignMendingResolverRef.current = null
     }
   }, [token, assignToStaffId, mendingPriority, onOperationComplete])
 
@@ -277,10 +291,20 @@ export default function BulkItemOperations({
       setShowPriorityModal(false)
       setNewPriority(3)
       setLastResult(opResult)
+      priorityResolverRef.current?.(opResult)
+      priorityResolverRef.current = null
       return opResult
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to update priority'
       toast.error(message)
+      const errorResult: BulkOperationResult = {
+        success: false,
+        successCount: 0,
+        failureCount: ids.length,
+        message,
+      }
+      priorityResolverRef.current?.(errorResult)
+      priorityResolverRef.current = null
     }
   }, [token, newPriority, onOperationComplete])
 
@@ -309,20 +333,10 @@ export default function BulkItemOperations({
           label: 'Assign to Mending',
           icon: <Wrench className="w-4 h-4" />,
           description: 'Add items to the mending queue',
-          onExecute: async (ids) => {
+          onExecute: async () => {
             setShowAssignMendingModal(true)
-            return new Promise((resolve) => {
-              const checkModal = setInterval(() => {
-                if (!showAssignMendingModal) {
-                  clearInterval(checkModal)
-                  resolve({
-                    success: true,
-                    successCount: 0,
-                    failureCount: 0,
-                    message: 'Modal closed',
-                  })
-                }
-              }, 100)
+            return new Promise<BulkOperationResult>((resolve) => {
+              assignMendingResolverRef.current = resolve
             })
           },
           requiresInput: true,
@@ -337,20 +351,10 @@ export default function BulkItemOperations({
           label: 'Reassign Staff',
           icon: <Users className="w-4 h-4" />,
           description: 'Reassign items to a different staff member',
-          onExecute: async (ids) => {
+          onExecute: async () => {
             setShowAssignMendingModal(true)
-            return new Promise((resolve) => {
-              const checkModal = setInterval(() => {
-                if (!showAssignMendingModal) {
-                  clearInterval(checkModal)
-                  resolve({
-                    success: true,
-                    successCount: 0,
-                    failureCount: 0,
-                    message: 'Modal closed',
-                  })
-                }
-              }, 100)
+            return new Promise<BulkOperationResult>((resolve) => {
+              assignMendingResolverRef.current = resolve
             })
           },
           requiresInput: true,
@@ -360,20 +364,10 @@ export default function BulkItemOperations({
           label: 'Update Priority',
           icon: <ArrowUpDown className="w-4 h-4" />,
           description: 'Change the priority level for selected items',
-          onExecute: async (ids) => {
+          onExecute: async () => {
             setShowPriorityModal(true)
-            return new Promise((resolve) => {
-              const checkModal = setInterval(() => {
-                if (!showPriorityModal) {
-                  clearInterval(checkModal)
-                  resolve({
-                    success: true,
-                    successCount: 0,
-                    failureCount: 0,
-                    message: 'Modal closed',
-                  })
-                }
-              }, 100)
+            return new Promise<BulkOperationResult>((resolve) => {
+              priorityResolverRef.current = resolve
             })
           },
           requiresInput: true,
@@ -382,7 +376,7 @@ export default function BulkItemOperations({
     }
 
     return actions
-  }, [itemType, handleBulkWriteOff, showAssignMendingModal, showPriorityModal])
+  }, [itemType, handleBulkWriteOff])
 
   // Track if any modal is open
   const anyModalOpen = showMarkLostModal || showAssignMendingModal || showPriorityModal
@@ -397,6 +391,11 @@ export default function BulkItemOperations({
         setShowMarkLostModal(false)
         setShowAssignMendingModal(false)
         setShowPriorityModal(false)
+        const cancelResult: BulkOperationResult = { success: true, successCount: 0, failureCount: 0, message: 'Cancelled' }
+        assignMendingResolverRef.current?.(cancelResult)
+        assignMendingResolverRef.current = null
+        priorityResolverRef.current?.(cancelResult)
+        priorityResolverRef.current = null
       }
     }
 
@@ -580,7 +579,13 @@ export default function BulkItemOperations({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-sm"
-            onClick={() => setShowAssignMendingModal(false)}
+            onClick={() => {
+              setShowAssignMendingModal(false)
+              setAssignToStaffId('')
+              setMendingPriority(3)
+              assignMendingResolverRef.current?.({ success: true, successCount: 0, failureCount: 0, message: 'Cancelled' })
+              assignMendingResolverRef.current = null
+            }}
             aria-hidden="true"
           />
           <div
@@ -660,6 +665,8 @@ export default function BulkItemOperations({
                     setShowAssignMendingModal(false)
                     setAssignToStaffId('')
                     setMendingPriority(3)
+                    assignMendingResolverRef.current?.({ success: true, successCount: 0, failureCount: 0, message: 'Cancelled' })
+                    assignMendingResolverRef.current = null
                   }}
                   className="flex-1 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
                 >
@@ -685,7 +692,12 @@ export default function BulkItemOperations({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-sm"
-            onClick={() => setShowPriorityModal(false)}
+            onClick={() => {
+              setShowPriorityModal(false)
+              setNewPriority(3)
+              priorityResolverRef.current?.({ success: true, successCount: 0, failureCount: 0, message: 'Cancelled' })
+              priorityResolverRef.current = null
+            }}
             aria-hidden="true"
           />
           <div
@@ -755,6 +767,8 @@ export default function BulkItemOperations({
                   onClick={() => {
                     setShowPriorityModal(false)
                     setNewPriority(3)
+                    priorityResolverRef.current?.({ success: true, successCount: 0, failureCount: 0, message: 'Cancelled' })
+                    priorityResolverRef.current = null
                   }}
                   className="flex-1 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
                 >

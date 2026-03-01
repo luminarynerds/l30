@@ -23,7 +23,7 @@
 
 ## Permission Matrix
 
-| Endpoint | Auth | super_admin | admin | director | legal | staff | patron | child | bookmobile | homebound |
+| Endpoint | Auth | super_admin | admin | director | legal | staff | patron | child | bookmobile | home_delivery |
 |----------|------|-------------|-------|----------|-------|-------|--------|-------|------------|-----------|
 | `GET /acquisition/check-catalog/{isbn}` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |
 | `GET /acquisition/external-search` | get_current_user |      ✓      |   ✓   |    ✓     |   ✓   |   ✓   |   ✓    |   ✓   |     ✓      |     ✓     |

@@ -366,12 +366,17 @@ async def generate_meeting_brief(
     )
     existing = result.scalar_one_or_none()
     if existing and existing.status == "completed":
-        return existing
+        return BriefResponse.from_orm_brief(existing)
+
+    # Delete any failed briefs before regenerating
+    if existing and existing.status == "failed":
+        await db.delete(existing)
+        await db.commit()
 
     # Generate new brief
     service = get_meeting_prep_service(db)
     brief = await service.generate_brief(meeting_id, current_user.id)
-    return brief
+    return BriefResponse.from_orm_brief(brief)
 
 
 @router.get("/{meeting_id}/brief", response_model=Optional[BriefResponse])
@@ -394,7 +399,9 @@ async def get_meeting_brief(
 
     service = get_meeting_prep_service(db)
     brief = await service.get_brief(meeting_id)
-    return brief
+    if brief is None:
+        return None
+    return BriefResponse.from_orm_brief(brief)
 
 
 @router.get("/{meeting_id}/checklist")
