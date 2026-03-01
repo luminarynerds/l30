@@ -77,6 +77,7 @@
     "programsAndEvents": "Programmes et événements",
     "staff": "Personnel",
     "skipToMainContent": "Aller au contenu principal",
+    "skipToNavigation": "Aller à la navigation",
     "mainNavigation": "Navigation principale",
     "mobileNavigation": "Navigation mobile",
     "freeEbooks": "Livres Gratuits",
@@ -161,7 +162,9 @@
     "askAGenealogist": "Demandez à un généalogiste",
     "backToTop": "Retour en haut",
     "openNow": "Nous sommes ouverts !",
-    "closedNow": "Actuellement fermé"
+    "closedNow": "Actuellement fermé",
+    "libraryOpen": "Bibliothèque ouverte",
+    "libraryClosed": "Bibliothèque fermée"
   },
   "catalog": {
     "title": "Catalogue",
@@ -457,7 +460,7 @@
   },
   "home": {
     "hero": {
-      "title": "Les meilleures choses à<br/>The Creek sont gratuites",
+      "title": "Les meilleures choses à <br/>The Creek sont gratuites",
       "subtitle": "Sérieusement — livres, films, wifi, un makerspace, des coins lecture douillets et les bibliothécaires les plus sympathiques de ce côté du ruisseau. <br/>Tout est à vous avec une carte de bibliothèque.",
       "searchPlaceholder": "Cherchez un livre, un auteur, un film ou juste une envie...",
       "searchButton": "Rechercher",

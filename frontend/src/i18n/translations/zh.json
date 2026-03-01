@@ -55,7 +55,8 @@
     "allAdminTools": "所有管理工具",
     "askALibrarian": "咨询图书馆员",
     "legalHelp": "法律帮助",
-    "techSupport": "技术支持"
+    "techSupport": "技术支持",
+    "skipToNavigation": "跳转到导航"
   },
   "header": {
     "libraryName": "Little Schitt Creek",
