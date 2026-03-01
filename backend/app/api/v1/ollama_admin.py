@@ -12,7 +12,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -563,7 +563,7 @@ async def list_all_tools(
 @router.put("/tools/{tool_id}/prompt", response_model=AIToolAdminResponse)
 async def update_tool_prompt(
     tool_id: str,
-    system_prompt: str = Field(..., min_length=10),
+    system_prompt: str = Body(..., min_length=10, embed=True),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):

@@ -254,7 +254,6 @@ export default function BulkItemOperations({
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to assign items'
       toast.error(message)
-      throw error
     }
   }, [token, assignToStaffId, mendingPriority, onOperationComplete])
 
@@ -282,7 +281,6 @@ export default function BulkItemOperations({
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to update priority'
       toast.error(message)
-      throw error
     }
   }, [token, newPriority, onOperationComplete])
 
