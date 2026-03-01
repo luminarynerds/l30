@@ -95,6 +95,14 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       } else if (activeTab === "orders") {
         const data = await apiFetch<{ items: PurchaseOrder[] }>(token, "/purchase-orders")
         setOrders(data.items)
+      } else if (activeTab === "releases") {
+        // Releases tab needs vendors & funds for PO creation
+        const [vendorsData, fundsData] = await Promise.all([
+          apiFetch<{ items: Vendor[] }>(token, "/vendors"),
+          apiFetch<{ items: Fund[] }>(token, "/funds"),
+        ])
+        setVendors(vendorsData.items)
+        setFunds(fundsData.items)
       }
     } catch (_err) {
       toast.error(_err instanceof Error ? _err.message : "Failed")
