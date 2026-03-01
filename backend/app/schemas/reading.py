@@ -39,6 +39,7 @@ class ReadingLogResponse(BaseModel):
     created_at: Optional[datetime] = None
     reviewed_at: Optional[datetime]
     rejection_reason: Optional[str]
+    patron_name: Optional[str] = None
 
     class Config:
         from_attributes = True
