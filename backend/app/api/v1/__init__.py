@@ -175,7 +175,7 @@ from . import (
     roles,
     rooms,
     # rubrics,  # DISABLED: optional
-    # school_reading_partnerships,  # DISABLED: missing model dependencies
+    school_reading_partnerships,
     # series_management,  # DISABLED: optional
     # sip2,  # DISABLED: optional
     sms,
@@ -356,7 +356,7 @@ __all__ = [
     "roles",
     "rooms",
     "rubrics",
-    # "school_reading_partnerships",  # DISABLED
+    "school_reading_partnerships",
     "series_management",
     "sip2",
     "sms",
