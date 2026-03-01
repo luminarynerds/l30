@@ -80,7 +80,7 @@ export default function CatalogGridCard({ item }: CatalogGridCardProps) {
         {item.title}
       </h3>
       {item.author && (
-        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 truncate">
           {item.author}
         </p>
       )}
