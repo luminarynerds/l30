@@ -216,7 +216,6 @@ export default function BulkPatronOperations({
       }
       waiveFinesResolverRef.current?.(errorResult)
       waiveFinesResolverRef.current = null
-      throw error
     }
   }, [token, waiveFinesReason, onOperationComplete])
 
@@ -265,7 +264,6 @@ export default function BulkPatronOperations({
       }
       notificationResolverRef.current?.(errorResult)
       notificationResolverRef.current = null
-      throw error
     }
   }, [token, notificationData, onOperationComplete])
 
