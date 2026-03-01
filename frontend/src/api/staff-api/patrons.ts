@@ -1,4 +1,5 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
+import { API_BASE } from '@/api/types'
 import type { Checkout, Hold } from '../circulation-api'
 
 // ==================== Patron Types ====================
@@ -163,7 +164,7 @@ export interface BulkBlockResponse {
 
 export interface BulkWaiveFinesRequest {
   patron_ids: number[]
-  reason?: string
+  reason: string
 }
 
 export interface BulkWaiveFinesResponse {
@@ -859,7 +860,7 @@ export async function exportPatrons(
 
   // For CSV format, handle as blob
   if (options?.format === 'csv') {
-    const response = await fetch(`/staff/patrons/export${queryString}`, {
+    const response = await fetch(`${API_BASE}/staff/patrons/export${queryString}`, {
       headers: { Authorization: `Bearer ${token}` },
     })
     if (!response.ok) {

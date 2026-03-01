@@ -9,7 +9,7 @@
  * - Bulk export patrons
  */
 
-import { useState, useCallback, useMemo, useEffect } from 'react'
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import FocusTrap from 'focus-trap-react'
 import {
   Ban,
@@ -91,6 +91,11 @@ export default function BulkPatronOperations({
   })
   const [waiveFinesReason, setWaiveFinesReason] = useState('')
   const [lastResult, setLastResult] = useState<BulkOperationResult | null>(null)
+
+  // Refs to store Promise resolvers for modal-based actions so the
+  // BulkOperationsPanel can await the actual operation result.
+  const waiveFinesResolverRef = useRef<((result: BulkOperationResult) => void) | null>(null)
+  const notificationResolverRef = useRef<((result: BulkOperationResult) => void) | null>(null)
 
   // Get page patron IDs
   const pagePatronIds = useMemo(() => patrons.map(p => p.id), [patrons])
@@ -197,10 +202,20 @@ export default function BulkPatronOperations({
       setShowWaiveFinesModal(false)
       setWaiveFinesReason('')
       setLastResult(opResult)
+      waiveFinesResolverRef.current?.(opResult)
+      waiveFinesResolverRef.current = null
       return opResult
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to waive fines'
       toast.error(message)
+      const errorResult: BulkOperationResult = {
+        success: false,
+        successCount: 0,
+        failureCount: ids.length,
+        message,
+      }
+      waiveFinesResolverRef.current?.(errorResult)
+      waiveFinesResolverRef.current = null
       throw error
     }
   }, [token, waiveFinesReason, onOperationComplete])
@@ -236,10 +251,20 @@ export default function BulkPatronOperations({
       setShowNotificationModal(false)
       setNotificationData({ subject: '', message: '', notificationType: 'general' })
       setLastResult(opResult)
+      notificationResolverRef.current?.(opResult)
+      notificationResolverRef.current = null
       return opResult
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to send notifications'
       toast.error(message)
+      const errorResult: BulkOperationResult = {
+        success: false,
+        successCount: 0,
+        failureCount: ids.length,
+        message,
+      }
+      notificationResolverRef.current?.(errorResult)
+      notificationResolverRef.current = null
       throw error
     }
   }, [token, notificationData, onOperationComplete])
@@ -293,6 +318,11 @@ export default function BulkPatronOperations({
         e.preventDefault()
         setShowNotificationModal(false)
         setShowWaiveFinesModal(false)
+        const cancelResult: BulkOperationResult = { success: true, successCount: 0, failureCount: 0, message: 'Cancelled' }
+        waiveFinesResolverRef.current?.(cancelResult)
+        waiveFinesResolverRef.current = null
+        notificationResolverRef.current?.(cancelResult)
+        notificationResolverRef.current = null
       }
     }
 
@@ -341,23 +371,10 @@ export default function BulkPatronOperations({
       icon: <DollarSign className="w-4 h-4" />,
       description: 'Waive all outstanding fines for selected patrons',
       variant: 'warning',
-      onExecute: async (ids) => {
-        // Show modal to get reason
+      onExecute: async () => {
         setShowWaiveFinesModal(true)
-        // Return a pending result - actual execution happens from modal
-        return new Promise((resolve) => {
-          // Store resolve function to call from modal
-          const checkModal = setInterval(() => {
-            if (!showWaiveFinesModal) {
-              clearInterval(checkModal)
-              resolve({
-                success: true,
-                successCount: 0,
-                failureCount: 0,
-                message: 'Modal closed',
-              })
-            }
-          }, 100)
+        return new Promise<BulkOperationResult>((resolve) => {
+          waiveFinesResolverRef.current = resolve
         })
       },
       requiresInput: true,
@@ -367,21 +384,10 @@ export default function BulkPatronOperations({
       label: 'Send Notification',
       icon: <Bell className="w-4 h-4" />,
       description: 'Send a notification to selected patrons',
-      onExecute: async (ids) => {
-        // Show modal to compose message
+      onExecute: async () => {
         setShowNotificationModal(true)
-        return new Promise((resolve) => {
-          const checkModal = setInterval(() => {
-            if (!showNotificationModal) {
-              clearInterval(checkModal)
-              resolve({
-                success: true,
-                successCount: 0,
-                failureCount: 0,
-                message: 'Modal closed',
-              })
-            }
-          }, 100)
+        return new Promise<BulkOperationResult>((resolve) => {
+          notificationResolverRef.current = resolve
         })
       },
       requiresInput: true,
@@ -393,7 +399,7 @@ export default function BulkPatronOperations({
       description: 'Export selected patron data to CSV file',
       onExecute: handleBulkExport,
     },
-  ], [handleBulkBlock, handleBulkUnblock, handleBulkExport, activeCount, blockedCount, showWaiveFinesModal, showNotificationModal])
+  ], [handleBulkBlock, handleBulkUnblock, handleBulkExport, activeCount, blockedCount])
 
   return (
     <div className={className}>
@@ -432,7 +438,12 @@ export default function BulkPatronOperations({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-sm"
-            onClick={() => setShowWaiveFinesModal(false)}
+            onClick={() => {
+              setShowWaiveFinesModal(false)
+              setWaiveFinesReason('')
+              waiveFinesResolverRef.current?.({ success: true, successCount: 0, failureCount: 0, message: 'Cancelled' })
+              waiveFinesResolverRef.current = null
+            }}
             aria-hidden="true"
           />
           <div
@@ -490,6 +501,8 @@ export default function BulkPatronOperations({
                   onClick={() => {
                     setShowWaiveFinesModal(false)
                     setWaiveFinesReason('')
+                    waiveFinesResolverRef.current?.({ success: true, successCount: 0, failureCount: 0, message: 'Cancelled' })
+                    waiveFinesResolverRef.current = null
                   }}
                   className="flex-1 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
                 >
@@ -514,7 +527,12 @@ export default function BulkPatronOperations({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-sm"
-            onClick={() => setShowNotificationModal(false)}
+            onClick={() => {
+              setShowNotificationModal(false)
+              setNotificationData({ subject: '', message: '', notificationType: 'general' })
+              notificationResolverRef.current?.({ success: true, successCount: 0, failureCount: 0, message: 'Cancelled' })
+              notificationResolverRef.current = null
+            }}
             aria-hidden="true"
           />
           <div
@@ -605,6 +623,8 @@ export default function BulkPatronOperations({
                   onClick={() => {
                     setShowNotificationModal(false)
                     setNotificationData({ subject: '', message: '', notificationType: 'general' })
+                    notificationResolverRef.current?.({ success: true, successCount: 0, failureCount: 0, message: 'Cancelled' })
+                    notificationResolverRef.current = null
                   }}
                   className="flex-1 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
                 >
