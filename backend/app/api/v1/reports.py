@@ -21,19 +21,13 @@ from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.fine import Fine, FineStatus
 from ...models.inventory import ItemCopy
 from ...models.user import User
-from ...schemas.analytics import (AnalyticsDashboardResponse, CirculationStats,
-                                  CirculationTrendsResponse,
-                                  CollectionHealthStats, DriftingItem,
-                                  DriftingItemsResponse, FineStats,
-                                  PatronEngagementStats, PopularItem,
-                                  PopularItemsResponse, ReadingStats,
+from ...schemas.analytics import (CirculationTrendsResponse,
+                                  DriftingItem,
+                                  DriftingItemsResponse,
+                                  PopularItem,
+                                  PopularItemsResponse,
                                   TopReader, TopReadersResponse,
                                   TrendDataPoint)
-# from ...services.analytics_service import (CirculationAnalytics,
-#                                            CollectionHealthAnalytics,
-#                                            FineAnalytics,
-#                                            PatronEngagementAnalytics,
-#                                            ReadingAnalytics)
 from ...middleware.pii_filter import pii_filtered
 from ...utils.report_export import make_export_response
 from .auth import get_current_user
@@ -512,104 +506,6 @@ async def get_inventory_summary(
 # Analytics Dashboard Endpoints
 # ============================================================================
 
-
-@router.get("/analytics/dashboard", response_model=AnalyticsDashboardResponse)
-@limiter.limit("10/hour")
-async def get_analytics_dashboard(
-    request: Request,
-    days: int = Query(30, ge=1, le=365, description="Number of days for metrics"),
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """
-    Get unified analytics dashboard with all metrics.
-
-    Returns circulation, reading, patron engagement, collection health, and fine stats.
-    All metrics use 5-minute caching for performance.
-
-    Rate Limit: 10 requests per hour (expensive operation with multiple analytics calculations)
-    """
-    check_staff_access(current_user)
-
-    # Analytics service classes not yet implemented
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Analytics dashboard not yet implemented"
-    )
-
-
-@router.get("/analytics/circulation", response_model=CirculationStats)
-async def get_circulation_analytics(
-    days: int = Query(30, ge=1, le=365),
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get circulation statistics with trends."""
-    check_staff_access(current_user)
-
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Circulation analytics not yet implemented"
-    )
-
-
-@router.get("/analytics/reading", response_model=ReadingStats)
-async def get_reading_analytics(
-    days: int = Query(30, ge=0, le=365, description="Days to analyze (0 = all time)"),
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get reading activity statistics (minutes read, books completed)."""
-    check_staff_access(current_user)
-
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Reading analytics not yet implemented"
-    )
-
-
-@router.get("/analytics/patron-engagement", response_model=PatronEngagementStats)
-async def get_patron_engagement_analytics(
-    days: int = Query(30, ge=1, le=365),
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get patron engagement statistics (active users, retention)."""
-    check_staff_access(current_user)
-
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Patron engagement analytics not yet implemented"
-    )
-
-
-@router.get("/analytics/collection-health", response_model=CollectionHealthStats)
-async def get_collection_health_analytics(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get collection health statistics (dormancy breakdown, utilization)."""
-    check_staff_access(current_user)
-
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Collection health analytics not yet implemented"
-    )
-
-
-@router.get("/analytics/fines", response_model=FineStats)
-async def get_fine_analytics(
-    days: int = Query(30, ge=1, le=365),
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get fine/fee statistics."""
-    check_staff_access(current_user)
-
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Fine analytics not yet implemented"
-    )
 
 
 @router.get("/analytics/popular-items", response_model=PopularItemsResponse)

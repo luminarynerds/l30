@@ -1610,16 +1610,6 @@ async def get_equipment_dashboard(
     return await reports.get_dashboard_metrics(db)
 
 
-@router.get("/checkout")
-async def check_checkout(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check status for /checkout."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
-
-
-
 @router.get("/maintenance/{maintenance_id}/complete", response_model=MaintenanceResponse)
 async def get_maintenance__maintenance_id__complete(
     maintenance_id: int,
