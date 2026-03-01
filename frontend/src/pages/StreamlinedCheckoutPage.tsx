@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Volume2, RotateCcw, LogOut, Printer, Search, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
+import toast from 'react-hot-toast';
 import { useAuth } from '../contexts/AuthContext';
 import { searchPatrons, getPatronCheckouts } from '../api/staff-api/patrons';
 import { staffCheckoutItem, staffCheckinItem } from '../api/staff-api/circulation';
@@ -140,11 +141,11 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       playSound('success');
       setPatronInfo({
         id: patron.id,
-        name: `${patron.first_name} ${patron.last_name}`,
+        name: [patron.first_name, patron.last_name].filter(Boolean).join(' ') || 'Unknown Patron',
         email: patron.email,
         checkoutCount: checkouts.length,
         fineBalance: totalUnpaidFines,
-        cardExpiry: patron.created_at
+        cardExpiry: patron.card_expires_at || null
       });
       setPatronCard(barcode);
       setMode('items');
@@ -167,7 +168,11 @@ export const StreamlinedCheckoutPage: React.FC = () => {
 
   // Handle patron name search
   const handleNameSearch = async () => {
-    if (!nameQuery.trim() || !token) return;
+    if (!nameQuery.trim()) return;
+    if (!token) {
+      toast.error('Authentication required');
+      return;
+    }
     setIsSearchingByName(true);
     setNameResults([]);
     try {
@@ -193,7 +198,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       if (patron.patron_status === 'blocked' || patron.patron_status === 'suspended') {
         playSound('error');
         setErrors([...errors, {
-          barcode: `${patron.first_name} ${patron.last_name}`,
+          barcode: [patron.first_name, patron.last_name].filter(Boolean).join(' ') || 'Unknown Patron',
           message: `Patron account ${patron.patron_status}: ${patron.suspension_reason || patron.suspended_until || 'No reason specified'}`,
           type: 'patron_blocked',
           timestamp: Date.now()
@@ -210,11 +215,11 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       playSound('success');
       setPatronInfo({
         id: patron.id,
-        name: `${patron.first_name} ${patron.last_name}`,
+        name: [patron.first_name, patron.last_name].filter(Boolean).join(' ') || 'Unknown Patron',
         email: patron.email,
         checkoutCount: checkouts.length,
         fineBalance: totalUnpaidFines,
-        cardExpiry: patron.created_at
+        cardExpiry: patron.card_expires_at || null
       });
       setPatronCard('');
       setMode('items');
@@ -226,7 +231,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
     } catch {
       playSound('error');
       setErrors([...errors, {
-        barcode: `${patron.first_name} ${patron.last_name}`,
+        barcode: [patron.first_name, patron.last_name].filter(Boolean).join(' ') || 'Unknown Patron',
         message: 'Error loading patron details. Try again.',
         type: 'invalid',
         timestamp: Date.now()
@@ -269,6 +274,19 @@ export const StreamlinedCheckoutPage: React.FC = () => {
         patronInfo.id,
         barcode
       );
+
+      // Guard against 200 with success: false
+      if ('success' in response && response.success === false) {
+        playSound('error');
+        setErrors(prev => [...prev, {
+          barcode,
+          message: (response as any).message || 'Checkout failed',
+          type: 'invalid' as const,
+          timestamp: Date.now()
+        }]);
+        setCurrentBarcode('');
+        return;
+      }
 
       // Successful checkout
       playSound('success');
@@ -590,7 +608,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                         disabled={isProcessing}
                         className="w-full text-left p-4 bg-earth-50 dark:bg-earth-700 border-2 border-earth-200 dark:border-earth-500 rounded-lg hover:border-accent-orange transition-colors disabled:opacity-50"
                       >
-                        <p className="font-bold text-earth-800 dark:text-earth-100">{patron.first_name} {patron.last_name}</p>
+                        <p className="font-bold text-earth-800 dark:text-earth-100">{[patron.first_name, patron.last_name].filter(Boolean).join(' ') || 'Unknown Patron'}</p>
                         <p className="text-sm text-earth-600 dark:text-earth-300">{patron.email}</p>
                       </button>
                     ))}
