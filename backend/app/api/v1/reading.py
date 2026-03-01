@@ -667,7 +667,16 @@ async def get_pending_logs(
     )
 
     result = await db.execute(query)
-    return result.scalars().all()
+    logs = result.scalars().all()
+
+    responses = []
+    for log in logs:
+        response = ReadingLogResponse.model_validate(log)
+        if log.user:
+            response.patron_name = log.user.full_name
+        responses.append(response)
+
+    return responses
 
 
 @router.get("/{log_id}/review")
