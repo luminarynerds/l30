@@ -682,6 +682,7 @@ from .ai_agents import (
     AgentDepartment, AgentPersonality,
 )
 from .ai_tools import AITool
+from .ai_guardrails import AIGuardrail, AIModelAllowlist, AIUsageLimit, AIUsageLog
 from .annual_report import (
     AnnualReport, AnnualReportValidationRule, AnnualReportHistory,
     ReportStatus as AnnualReportStatus,
