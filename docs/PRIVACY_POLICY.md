@@ -1,10 +1,10 @@
-# LSC (Little Schitt's Library) Patron Privacy Policy
+# LSC (Little Schitt Creek Regional Library System) Patron Privacy Policy
 
 **Last Updated: February 2025**
 
 ## Introduction
 
-Little Schitt's Library (LSC) is committed to protecting patron privacy and maintaining the highest standards of data protection. This privacy policy explains how we collect, use, and protect your personal information.
+Little Schitt Creek Regional Library System (LSC) is committed to protecting patron privacy and maintaining the highest standards of data protection. This privacy policy explains how we collect, use, and protect your personal information.
 
 ## Privacy-First Principles
 
@@ -163,10 +163,10 @@ We may update this privacy policy from time to time. We will notify patrons of s
 ## Contact Us
 
 **Privacy & Compliance Team**
-Little Schitt's Library
-123 Library Lane
-Little Schitt, NS 12345
+Little Schitt Creek Regional Library System
+123 Oak Street
+Little Schitt Creek, SN 12345
 Phone: (555) 123-4567
-Email: privacy@littleschittcreek.gov
+Email: privacy@littleschitt.com
 
 **Your rights matter.** If you have questions about your privacy or believe your rights have been violated, please contact our Privacy team immediately.
