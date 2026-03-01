@@ -3,6 +3,9 @@ Notification template provider.
 
 Provides templates for all notification types across different domains.
 Contains all inline HTML email templates extracted from the unified service.
+
+Supports internationalization (i18n) for patron-facing email templates.
+Use the `lang` parameter on render functions to generate localized emails.
 """
 
 from typing import Dict
@@ -10,6 +13,7 @@ from typing import Dict
 from ...core.config import get_settings
 from ...core.email import COLORS
 from ...core.frontend_routes import routes
+from ...core.i18n import t, get_translator
 from .types import NotificationType, NotificationTemplate
 
 settings = get_settings()
@@ -20,90 +24,95 @@ settings = get_settings()
 # =============================================================================
 
 
-def render_checkout_receipt_html() -> str:
+def render_checkout_receipt_html(lang: str = "en") -> str:
     """Render checkout receipt HTML template (template-variable version)."""
-    return """
+    tr = get_translator(lang)
+    return f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: {{COLORS['heading']}};">Item Checked Out</h2>
-        <p>Hi {{user_name}},</p>
-        <p>You have successfully checked out the following item:</p>
+        <h2 style="color: {{{{COLORS['heading']}}}};">{tr("email.checkout_receipt.heading")}</h2>
+        <p>{tr("email.checkout_receipt.greeting")}</p>
+        <p>{tr("email.checkout_receipt.body")}</p>
         <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h3 style="color: {{COLORS['heading']}};">{{item_title}}</h3>
+            <h3 style="color: {{{{COLORS['heading']}}}};">{{{{item_title}}}}</h3>
             <table style="width: 100%; margin-top: 15px;">
                 <tr>
-                    <td style="padding: 10px 0; font-weight: bold;">Due Date:</td>
-                    <td style="padding: 10px 0; color: #C0392B; font-weight: bold;">{{due_date}}</td>
+                    <td style="padding: 10px 0; font-weight: bold;">{tr("email.checkout_receipt.due_date_label")}</td>
+                    <td style="padding: 10px 0; color: #C0392B; font-weight: bold;">{{{{due_date}}}}</td>
                 </tr>
             </table>
         </div>
-        <p>Please return this item by the due date so others can enjoy it too!</p>
-        <hr style="border: none; border-top: 1px solid {{COLORS['divider']}}; margin: 30px 0;">
-        <p style="color: {{COLORS['text_light']}}; font-size: 12px;">
-            {{app_name}}<br>
-            This is an automated notification. Please do not reply to this email.
+        <p>{tr("email.checkout_receipt.return_reminder")}</p>
+        <hr style="border: none; border-top: 1px solid {{{{COLORS['divider']}}}}; margin: 30px 0;">
+        <p style="color: {{{{COLORS['text_light']}}}}; font-size: 12px;">
+            {{{{app_name}}}}<br>
+            {tr("email.automated_notice")}
         </p>
     </div>
     """
 
 
-def render_due_date_reminder_html() -> str:
+def render_due_date_reminder_html(lang: str = "en") -> str:
     """Render due date reminder HTML template (template-variable version)."""
-    return """
+    tr = get_translator(lang)
+    return f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: {{COLORS['heading']}};">Due Date Reminder</h2>
-        <p>Hi {{user_name}},</p>
-        <p>This is a friendly reminder that the following item is due in {{days_until_due}} day(s):</p>
+        <h2 style="color: {{{{COLORS['heading']}}}};">{tr("email.due_date_reminder.heading")}</h2>
+        <p>{tr("email.due_date_reminder.greeting")}</p>
+        <p>{tr("email.due_date_reminder.body")}</p>
         <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h3>{{item_title}}</h3>
-            <p><strong>Due:</strong> {{due_date}}</p>
+            <h3>{{{{item_title}}}}</h3>
+            <p><strong>{tr("email.due_date_reminder.due_date_label")}</strong> {{{{due_date}}}}</p>
         </div>
-        <p>Please return or renew this item before the due date.</p>
+        <p>{tr("email.due_date_reminder.return_or_renew")}</p>
     </div>
     """
 
 
-def render_overdue_notice_html() -> str:
+def render_overdue_notice_html(lang: str = "en") -> str:
     """Render overdue notice HTML template (template-variable version)."""
-    return """
+    tr = get_translator(lang)
+    return f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #C0392B;">Overdue Notice</h2>
-        <p>Hi {{user_name}},</p>
-        <p>The following item is now <strong>{{days_overdue}} day(s) overdue</strong>.</p>
+        <h2 style="color: #C0392B;">{tr("email.overdue_notice.heading")}</h2>
+        <p>{tr("email.overdue_notice.greeting")}</p>
+        <p>{tr("email.overdue_notice.body")}</p>
         <div style="background-color: #FFE6E6; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #C0392B;">
-            <h3>{{item_title}}</h3>
-            <p><strong>Was Due:</strong> {{due_date}}</p>
+            <h3>{{{{item_title}}}}</h3>
+            <p><strong>{tr("email.overdue_notice.was_due_label")}</strong> {{{{due_date}}}}</p>
         </div>
-        <p>Please return this item when you can so others can enjoy it.</p>
+        <p>{tr("email.overdue_notice.return_message")}</p>
     </div>
     """
 
 
-def render_hold_ready_html() -> str:
+def render_hold_ready_html(lang: str = "en") -> str:
     """Render hold ready HTML template (template-variable version)."""
-    return """
+    tr = get_translator(lang)
+    return f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: {{COLORS['heading']}};">Your Hold is Ready!</h2>
-        <p>Hi {{user_name}},</p>
-        <p>Great news! The item you placed on hold is now available for pickup.</p>
+        <h2 style="color: {{{{COLORS['heading']}}}};">{tr("email.hold_ready.heading")}</h2>
+        <p>{tr("email.hold_ready.greeting")}</p>
+        <p>{tr("email.hold_ready.body")}</p>
         <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h3>{{item_title}}</h3>
-            <p><strong>Pickup By:</strong> {{expires_at}}</p>
+            <h3>{{{{item_title}}}}</h3>
+            <p><strong>{tr("email.hold_ready.pickup_by_label")}</strong> {{{{expires_at}}}}</p>
         </div>
-        <p>Please pick up your item by the date shown above.</p>
+        <p>{tr("email.hold_ready.pickup_reminder")}</p>
     </div>
     """
 
 
-def render_hold_expiring_html() -> str:
+def render_hold_expiring_html(lang: str = "en") -> str:
     """Render hold expiring HTML template (template-variable version)."""
-    return """
+    tr = get_translator(lang)
+    return f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #E89B44;">Hold Expiring Soon</h2>
-        <p>Hi {{user_name}},</p>
-        <p>Your hold will expire in {{days_until_expiry}} day(s). Please pick up your item soon!</p>
+        <h2 style="color: #E89B44;">{tr("email.hold_expiring.heading")}</h2>
+        <p>{tr("email.hold_expiring.greeting")}</p>
+        <p>{tr("email.hold_expiring.body")}</p>
         <div style="background-color: #FFF9F0; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h3>{{item_title}}</h3>
-            <p><strong>Expires:</strong> {{expires_at}}</p>
+            <h3>{{{{item_title}}}}</h3>
+            <p><strong>{tr("email.hold_expiring.expires_label")}</strong> {{{{expires_at}}}}</p>
         </div>
     </div>
     """
@@ -242,21 +251,23 @@ def render_claims_returned_html() -> str:
 # =============================================================================
 
 
-def render_checkout_receipt_email(user, item, checkout) -> tuple:
+def render_checkout_receipt_email(user, item, checkout, lang: str = "en") -> tuple:
     """Render checkout receipt email with actual object data."""
-    subject = f"Checkout Receipt: {item.title}"
+    tr = get_translator(lang)
+    subject = tr("email.checkout_receipt.subject", item_title=item.title)
     due_date_str = checkout.due_date.strftime("%B %d, %Y")
+    by_label = tr("common.by", author=item.author) if item.author else ""
     author_line = (
-        f'<p style="color: {COLORS["text_light"]}; margin: 5px 0;">by {item.author}</p>'
+        f'<p style="color: {COLORS["text_light"]}; margin: 5px 0;">{by_label}</p>'
         if item.author
         else ""
     )
 
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: {COLORS['heading']};">Item Checked Out</h2>
-        <p>Hi {user.first_name},</p>
-        <p>You have successfully checked out the following item:</p>
+        <h2 style="color: {COLORS['heading']};">{tr("email.checkout_receipt.heading")}</h2>
+        <p>{tr("email.checkout_receipt.greeting", user_name=user.first_name)}</p>
+        <p>{tr("email.checkout_receipt.body")}</p>
 
         <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="color: {COLORS['heading']}; margin-top: 0;">{item.title}</h3>
@@ -264,33 +275,32 @@ def render_checkout_receipt_email(user, item, checkout) -> tuple:
 
             <table style="width: 100%; margin-top: 15px;">
                 <tr>
-                    <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">Checked Out:</td>
+                    <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">{tr("email.checkout_receipt.checked_out_label")}</td>
                     <td style="padding: 10px 0; color: {COLORS['body']};">{checkout.checked_out_at.strftime("%B %d, %Y")}</td>
                 </tr>
                 <tr>
-                    <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">Due Date:</td>
+                    <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">{tr("email.checkout_receipt.due_date_label")}</td>
                     <td style="padding: 10px 0; color: #C0392B; font-weight: bold;">{due_date_str}</td>
                 </tr>
             </table>
         </div>
 
         <p style="color: {COLORS['body']};">
-            Please return this item by the due date so others can enjoy it too!
-            You can return items at any library branch or book drop.
+            {tr("email.checkout_receipt.return_reminder_extended")}
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
             <a href="{routes.url(settings.frontend_url, routes.account_checkouts)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
-                View My Checkouts
+                {tr("email.checkout_receipt.view_checkouts")}
             </a>
         </p>
 
         <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
         <p style="color: {COLORS['text_light']}; font-size: 12px;">
             {settings.app_name}<br>
-            This is an automated notification. Please do not reply to this email.
+            {tr("email.automated_notice")}
         </p>
     </div>
     """
@@ -298,21 +308,23 @@ def render_checkout_receipt_email(user, item, checkout) -> tuple:
     return subject, html
 
 
-def render_due_date_reminder_email(user, item, checkout, days_until_due: int) -> tuple:
+def render_due_date_reminder_email(user, item, checkout, days_until_due: int, lang: str = "en") -> tuple:
     """Render due date reminder email with actual object data."""
-    subject = f"Due Date Reminder: {item.title}"
+    tr = get_translator(lang)
+    subject = tr("email.due_date_reminder.subject", item_title=item.title)
     due_date_str = checkout.due_date.strftime("%B %d, %Y")
+    by_label = tr("common.by", author=item.author) if item.author else ""
     author_line = (
-        f'<p style="color: {COLORS["text_light"]}; margin: 5px 0;">by {item.author}</p>'
+        f'<p style="color: {COLORS["text_light"]}; margin: 5px 0;">{by_label}</p>'
         if item.author
         else ""
     )
 
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: {COLORS['heading']};">Due Date Reminder</h2>
-        <p>Hi {user.first_name},</p>
-        <p>This is a friendly reminder that the following item is due in {days_until_due} day(s):</p>
+        <h2 style="color: {COLORS['heading']};">{tr("email.due_date_reminder.heading")}</h2>
+        <p>{tr("email.due_date_reminder.greeting", user_name=user.first_name)}</p>
+        <p>{tr("email.due_date_reminder.body", days_until_due=days_until_due)}</p>
 
         <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="color: {COLORS['heading']}; margin-top: 0;">{item.title}</h3>
@@ -320,29 +332,28 @@ def render_due_date_reminder_email(user, item, checkout, days_until_due: int) ->
 
             <table style="width: 100%; margin-top: 15px;">
                 <tr>
-                    <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">Due Date:</td>
+                    <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">{tr("email.due_date_reminder.due_date_label")}</td>
                     <td style="padding: 10px 0; color: #C0392B; font-weight: bold;">{due_date_str}</td>
                 </tr>
             </table>
         </div>
 
         <p style="color: {COLORS['body']};">
-            Please return or renew this item before the due date.
-            Need more time? You can easily renew online or at the library!
+            {tr("email.due_date_reminder.return_or_renew_extended")}
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
             <a href="{routes.url(settings.frontend_url, routes.account_checkouts)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
-                Renew or View Checkouts
+                {tr("email.due_date_reminder.view_checkouts")}
             </a>
         </p>
 
         <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
         <p style="color: {COLORS['text_light']}; font-size: 12px;">
             {settings.app_name}<br>
-            This is an automated notification. Please do not reply to this email.
+            {tr("email.automated_notice")}
         </p>
     </div>
     """
@@ -351,13 +362,15 @@ def render_due_date_reminder_email(user, item, checkout, days_until_due: int) ->
 
 
 def render_overdue_notice_email(
-    user, item, checkout, days_overdue: int, fine_amount=None
+    user, item, checkout, days_overdue: int, fine_amount=None, lang: str = "en"
 ) -> tuple:
     """Render overdue notice email with actual object data."""
-    subject = f"Overdue Notice: {item.title}"
+    tr = get_translator(lang)
+    subject = tr("email.overdue_notice.subject", item_title=item.title)
     due_date_str = checkout.due_date.strftime("%B %d, %Y")
+    by_label = tr("common.by", author=item.author) if item.author else ""
     author_line = (
-        f'<p style="color: {COLORS["text_light"]}; margin: 5px 0;">by {item.author}</p>'
+        f'<p style="color: {COLORS["text_light"]}; margin: 5px 0;">{by_label}</p>'
         if item.author
         else ""
     )
@@ -365,9 +378,9 @@ def render_overdue_notice_email(
 
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #C0392B;">Overdue Notice</h2>
-        <p>Hi {user.first_name},</p>
-        <p>The following item is now <strong>{days_overdue} day(s) overdue</strong>. Please return it as soon as possible.</p>
+        <h2 style="color: #C0392B;">{tr("email.overdue_notice.heading")}</h2>
+        <p>{tr("email.overdue_notice.greeting", user_name=user.first_name)}</p>
+        <p>{tr("email.overdue_notice.body_extended", days_overdue=days_overdue)}</p>
 
         <div style="background-color: #FFE6E6; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #C0392B;">
             <h3 style="color: {COLORS['heading']}; margin-top: 0;">{item.title}</h3>
@@ -375,11 +388,11 @@ def render_overdue_notice_email(
 
             <table style="width: 100%; margin-top: 15px;">
                 <tr>
-                    <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">Was Due:</td>
+                    <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">{tr("email.overdue_notice.was_due_label")}</td>
                     <td style="padding: 10px 0; color: #C0392B; font-weight: bold;">{due_date_str}</td>
                 </tr>
                 <tr>
-                    <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">Days Overdue:</td>
+                    <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">{tr("email.overdue_notice.days_overdue_label")}</td>
                     <td style="padding: 10px 0; color: #C0392B; font-weight: bold;">{days_overdue}</td>
                 </tr>
                 {fine_section}
@@ -387,22 +400,21 @@ def render_overdue_notice_email(
         </div>
 
         <p style="color: {COLORS['body']};">
-            We know life gets busy! Please return this item when you can so others can enjoy it.
-            You can return items at any library branch or book drop. Need help? Just ask!
+            {tr("email.overdue_notice.return_message_extended")}
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
             <a href="{routes.url(settings.frontend_url, routes.account_checkouts)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
-                View My Checkouts
+                {tr("email.overdue_notice.view_checkouts")}
             </a>
         </p>
 
         <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
         <p style="color: {COLORS['text_light']}; font-size: 12px;">
             {settings.app_name}<br>
-            This is an automated notification. Please do not reply to this email.
+            {tr("email.automated_notice")}
         </p>
     </div>
     """
@@ -410,12 +422,14 @@ def render_overdue_notice_email(
     return subject, html
 
 
-def render_hold_ready_email(user, item, hold) -> tuple:
+def render_hold_ready_email(user, item, hold, lang: str = "en") -> tuple:
     """Render hold ready email with actual object data."""
-    subject = f"Your Hold is Ready: {item.title}"
-    expires_at_str = hold.expires_at.strftime("%B %d, %Y") if hold.expires_at else "Soon"
+    tr = get_translator(lang)
+    subject = tr("email.hold_ready.subject", item_title=item.title)
+    expires_at_str = hold.expires_at.strftime("%B %d, %Y") if hold.expires_at else tr("common.soon")
+    by_label = tr("common.by", author=item.author) if item.author else ""
     author_line = (
-        f'<p style="color: {COLORS["text_light"]}; margin: 5px 0;">by {item.author}</p>'
+        f'<p style="color: {COLORS["text_light"]}; margin: 5px 0;">{by_label}</p>'
         if item.author
         else ""
     )
@@ -424,16 +438,16 @@ def render_hold_ready_email(user, item, hold) -> tuple:
     if item.location:
         location_section = f"""
         <tr>
-            <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">Pickup Location:</td>
+            <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">{tr("email.hold_ready.pickup_location_label")}</td>
             <td style="padding: 10px 0; color: {COLORS['body']};">{item.location}</td>
         </tr>
         """
 
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: {COLORS['heading']};">Your Hold is Ready!</h2>
-        <p>Hi {user.first_name},</p>
-        <p>Great news! The item you placed on hold is now available for pickup.</p>
+        <h2 style="color: {COLORS['heading']};">{tr("email.hold_ready.heading")}</h2>
+        <p>{tr("email.hold_ready.greeting", user_name=user.first_name)}</p>
+        <p>{tr("email.hold_ready.body")}</p>
 
         <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="color: {COLORS['heading']}; margin-top: 0;">{item.title}</h3>
@@ -442,29 +456,28 @@ def render_hold_ready_email(user, item, hold) -> tuple:
             <table style="width: 100%; margin-top: 15px;">
                 {location_section}
                 <tr>
-                    <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">Pickup By:</td>
+                    <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">{tr("email.hold_ready.pickup_by_label")}</td>
                     <td style="padding: 10px 0; color: #C0392B; font-weight: bold;">{expires_at_str}</td>
                 </tr>
             </table>
         </div>
 
         <p style="color: {COLORS['body']};">
-            Please pick up your item by the date shown above. After this date,
-            the hold will expire and the item will be made available to the next patron in line.
+            {tr("email.hold_ready.pickup_reminder_extended")}
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
             <a href="{routes.url(settings.frontend_url, routes.account_holds)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
-                View My Holds
+                {tr("email.hold_ready.view_holds")}
             </a>
         </p>
 
         <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
         <p style="color: {COLORS['text_light']}; font-size: 12px;">
             {settings.app_name}<br>
-            This is an automated notification. Please do not reply to this email.
+            {tr("email.automated_notice")}
         </p>
     </div>
     """
@@ -472,21 +485,23 @@ def render_hold_ready_email(user, item, hold) -> tuple:
     return subject, html
 
 
-def render_hold_expiring_email(user, item, hold, days_until_expiry: int) -> tuple:
+def render_hold_expiring_email(user, item, hold, days_until_expiry: int, lang: str = "en") -> tuple:
     """Render hold expiring warning email with actual object data."""
-    subject = f"Hold Expiring Soon: {item.title}"
-    expires_at_str = hold.expires_at.strftime("%B %d, %Y") if hold.expires_at else "Soon"
+    tr = get_translator(lang)
+    subject = tr("email.hold_expiring.subject", item_title=item.title)
+    expires_at_str = hold.expires_at.strftime("%B %d, %Y") if hold.expires_at else tr("common.soon")
+    by_label = tr("common.by", author=item.author) if item.author else ""
     author_line = (
-        f'<p style="color: {COLORS["text_light"]}; margin: 5px 0;">by {item.author}</p>'
+        f'<p style="color: {COLORS["text_light"]}; margin: 5px 0;">{by_label}</p>'
         if item.author
         else ""
     )
 
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #E89B44;">Hold Expiring Soon</h2>
-        <p>Hi {user.first_name},</p>
-        <p>Your hold will expire in {days_until_expiry} day(s). Please pick up your item soon!</p>
+        <h2 style="color: #E89B44;">{tr("email.hold_expiring.heading")}</h2>
+        <p>{tr("email.hold_expiring.greeting", user_name=user.first_name)}</p>
+        <p>{tr("email.hold_expiring.body", days_until_expiry=days_until_expiry)}</p>
 
         <div style="background-color: #FFF9F0; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #E89B44;">
             <h3 style="color: {COLORS['heading']}; margin-top: 0;">{item.title}</h3>
@@ -494,28 +509,28 @@ def render_hold_expiring_email(user, item, hold, days_until_expiry: int) -> tupl
 
             <table style="width: 100%; margin-top: 15px;">
                 <tr>
-                    <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">Expires:</td>
+                    <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">{tr("email.hold_expiring.expires_label")}</td>
                     <td style="padding: 10px 0; color: #C0392B; font-weight: bold;">{expires_at_str}</td>
                 </tr>
             </table>
         </div>
 
         <p style="color: {COLORS['body']};">
-            If you don't pick up this item before it expires, it will be made available to the next patron in line.
+            {tr("email.hold_expiring.expiry_warning")}
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
             <a href="{routes.url(settings.frontend_url, routes.account_holds)}"
                style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
-                View My Holds
+                {tr("email.hold_expiring.view_holds")}
             </a>
         </p>
 
         <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
         <p style="color: {COLORS['text_light']}; font-size: 12px;">
             {settings.app_name}<br>
-            This is an automated notification. Please do not reply to this email.
+            {tr("email.automated_notice")}
         </p>
     </div>
     """
