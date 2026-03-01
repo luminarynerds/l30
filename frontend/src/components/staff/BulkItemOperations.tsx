@@ -268,7 +268,6 @@ export default function BulkItemOperations({
       }
       assignMendingResolverRef.current?.(errorResult)
       assignMendingResolverRef.current = null
-      throw error
     }
   }, [token, assignToStaffId, mendingPriority, onOperationComplete])
 
@@ -306,7 +305,6 @@ export default function BulkItemOperations({
       }
       priorityResolverRef.current?.(errorResult)
       priorityResolverRef.current = null
-      throw error
     }
   }, [token, newPriority, onOperationComplete])
 
