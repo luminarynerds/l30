@@ -45,7 +45,7 @@ ROLE_DISPLAY = {
     "PATRON": "patron",
     "CHILD": "child",
     "BOOKMOBILE": "bookmobile",
-    "HOMEBOND": "homebound",
+    "HOMEBOND": "home_delivery",
 }
 
 # Map dependency function names to the roles they allow.
