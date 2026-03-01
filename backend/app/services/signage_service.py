@@ -690,6 +690,7 @@ class SignageAnalyticsService:
                 "total_views": 0,
                 "total_display_time": 0,
                 "total_interactions": 0,
+                "engagement_score": 0,
                 "period_days": days,
             }
 
@@ -736,6 +737,7 @@ class SignageAnalyticsService:
                 "total_impressions": 0,
                 "total_display_time": 0,
                 "engagement_rate": 0.0,
+                "engagement_score": 0,
                 "period_days": days,
             }
 
