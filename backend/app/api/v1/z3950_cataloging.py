@@ -93,7 +93,7 @@ async def search_z3950(
         logger.error(f"Z39.50 search error: {e}", exc_info=True)
         raise HTTPException(
             status_code=500,
-            detail="Z39.50 search failed",
+            detail=f"Z39.50 search failed: {e}",
         )
 
 
