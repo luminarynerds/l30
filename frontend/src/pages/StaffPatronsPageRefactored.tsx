@@ -797,7 +797,7 @@ function useBulkActionsSetup() {
         color: "amber",
         onExecute: async (ids: number[]) => {
           try {
-            await bulkWaiveFines(token, { patron_ids: ids })
+            await bulkWaiveFines(token, { patron_ids: ids, reason: 'Bulk waiver by staff' })
             return {
               success: true,
               message: `Fines waived for ${ids.length} patron(s)`,
