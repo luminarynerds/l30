@@ -649,6 +649,21 @@ from .gutenberg import (
     GutenbergBook, GutenbergDownload, GutenbergFavorite, GutenbergSyncStatus,
     GutenbergFormat, GutenbergBookshelf,
 )
+from .open_library import (
+    OpenLibraryBook, OpenLibraryDownload, OpenLibraryFavorite, OpenLibrarySyncStatus,
+)
+from .standard_ebooks import (
+    StandardEbook, StandardEbookDownload, StandardEbookFavorite, StandardEbookSyncStatus,
+)
+from .librivox import (
+    LibriVoxBookType, LibriVoxAudiobook, LibriVoxListen, LibriVoxFavorite, LibriVoxSyncStatus,
+)
+from .feedbooks import (
+    FeedbooksBook, FeedbooksDownload, FeedbooksFavorite, FeedbooksSyncStatus,
+)
+from .manybooks import (
+    ManyBooksBook, ManyBooksDownload, ManyBooksFavorite, ManyBooksSyncStatus,
+)
 from .patron_activity import PatronActivity, PatronActivityType
 from .patron_onboarding import (
     PatronOnboardingProgress, OnboardingAnalyticsEvent, ReadingGoal,
@@ -1342,6 +1357,12 @@ __all__ = [
     # Book Challenges & Intellectual Freedom
     'BookChallenge', 'BookChallengeNote', 'IntellectualFreedomResource',
     'ChallengeStatus', 'ChallengeOutcome', 'ChallengeReason',
+    # Free Ebook Sources
+    'OpenLibraryBook', 'OpenLibraryDownload', 'OpenLibraryFavorite', 'OpenLibrarySyncStatus',
+    'StandardEbook', 'StandardEbookDownload', 'StandardEbookFavorite', 'StandardEbookSyncStatus',
+    'LibriVoxBookType', 'LibriVoxAudiobook', 'LibriVoxListen', 'LibriVoxFavorite', 'LibriVoxSyncStatus',
+    'FeedbooksBook', 'FeedbooksDownload', 'FeedbooksFavorite', 'FeedbooksSyncStatus',
+    'ManyBooksBook', 'ManyBooksDownload', 'ManyBooksFavorite', 'ManyBooksSyncStatus',
     # Panic Alerts
     'PanicAlert', 'PanicAlertHistory', 'PanicAlertNotificationPreferences',
     'PanicAlertStatus', 'PanicAlertSource',
