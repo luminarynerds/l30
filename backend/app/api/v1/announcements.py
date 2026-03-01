@@ -5,11 +5,12 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import and_, case, cast, or_, select, String
+from sqlalchemy import and_, case, cast, func, or_, select, String
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from ...core.pagination import PaginationParams
+from ...core.pagination import PaginationParams, calculate_total_pages
+from ...schemas.common import PaginatedResponse, PaginationInfo
 from ...models.announcements import Announcement, AnnouncementPriority
 from ...models.user import User
 from .auth import get_current_user, get_optional_user
@@ -108,7 +109,7 @@ def is_announcement_active(announcement: Announcement, now: datetime) -> bool:
 # ============================================================================
 
 
-@router.get("", response_model=List[AnnouncementResponse])
+@router.get("", response_model=PaginatedResponse[AnnouncementResponse])
 async def list_announcements(
     active_only: bool = Query(
         default=True, description="Only return currently active announcements"
@@ -125,7 +126,7 @@ async def list_announcements(
     pagination: PaginationParams = Depends(),
     db: AsyncSession = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_user),
-) -> List[AnnouncementResponse]:
+) -> PaginatedResponse[AnnouncementResponse]:
     """
     List announcements.
 
@@ -135,34 +136,45 @@ async def list_announcements(
     - **homepage_only**: Only show announcements marked for homepage
     """
     query = select(Announcement)
+    count_query = select(func.count(Announcement.id))
 
     # Filter by active status and dates
     if active_only:
         now = datetime.now(timezone.utc)
         query = query.where(Announcement.active == True)
+        count_query = count_query.where(Announcement.active == True)
 
         # Filter by start/end dates
-        query = query.where(
-            or_(Announcement.starts_at == None, Announcement.starts_at <= now)
-        ).where(or_(Announcement.ends_at == None, Announcement.ends_at > now))
+        date_filters = [
+            or_(Announcement.starts_at == None, Announcement.starts_at <= now),
+            or_(Announcement.ends_at == None, Announcement.ends_at > now),
+        ]
+        query = query.where(*date_filters)
+        count_query = count_query.where(*date_filters)
 
     # Filter by priority
     if priority:
         query = query.where(Announcement.priority == priority)
+        count_query = count_query.where(Announcement.priority == priority)
 
     # Filter by target audience
     if target_audience:
-        query = query.where(
-            or_(
-                Announcement.target_audience == None,
-                Announcement.target_audience == target_audience,
-                Announcement.target_audience == "all",
-            )
+        audience_filter = or_(
+            Announcement.target_audience == None,
+            Announcement.target_audience == target_audience,
+            Announcement.target_audience == "all",
         )
+        query = query.where(audience_filter)
+        count_query = count_query.where(audience_filter)
 
     # Filter by homepage
     if homepage_only:
         query = query.where(Announcement.show_on_homepage == True)
+        count_query = count_query.where(Announcement.show_on_homepage == True)
+
+    # Count query
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
 
     # Order by priority (urgent first), then created date
     priority_rank = case(
@@ -179,7 +191,20 @@ async def list_announcements(
     )
 
     result = await db.execute(query)
-    return result.scalars().all()
+    items = result.scalars().all()
+
+    total_pages = calculate_total_pages(total, pagination.page_size)
+    return PaginatedResponse(
+        data=[AnnouncementResponse.model_validate(a) for a in items],
+        pagination=PaginationInfo(
+            page=pagination.page,
+            per_page=pagination.page_size,
+            total=total,
+            total_pages=total_pages,
+            has_next=pagination.page < total_pages,
+            has_previous=pagination.page > 1,
+        ),
+    )
 
 
 @router.get("/{announcement_id}", response_model=AnnouncementResponse)
