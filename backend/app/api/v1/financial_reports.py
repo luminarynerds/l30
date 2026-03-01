@@ -450,15 +450,6 @@ async def clear_cache(
         )
 
 
-@router.get("/cache/clear")
-async def get_cache_clear(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /cache/clear information."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
-
-
 @router.get("/board/dashboard-summary")
 @limiter.limit("10/minute")
 async def get_board_dashboard_summary(
@@ -533,6 +524,11 @@ async def get_board_funds(
         service = FinancialReportsService(db)
         data = await service.get_fund_overview()
         return data
+    except NotImplementedError as e:
+        raise HTTPException(
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            detail=str(e),
+        )
     except Exception as e:
         logger.error(f"Error getting board funds: {e}")
         raise HTTPException(
@@ -566,6 +562,11 @@ async def get_acquisition_spending(
         service = FinancialReportsService(db)
         data = await service.get_acquisition_spending(year)
         return data
+    except NotImplementedError as e:
+        raise HTTPException(
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            detail=str(e),
+        )
     except Exception as e:
         logger.error(f"Error getting acquisition spending: {e}")
         raise HTTPException(
@@ -688,6 +689,11 @@ async def list_monthly_reports(
             "limit": limit,
             "offset": offset,
         }
+    except NotImplementedError as e:
+        raise HTTPException(
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            detail=str(e),
+        )
     except Exception as e:
         logger.error(f"Error listing monthly reports: {e}")
         raise HTTPException(

@@ -724,28 +724,9 @@ class FinancialReportsService:
         - Spending to date
         - Remaining balance
         """
-        try:
-            # Placeholder - would need Fund model implementation
-            return {
-                "funds": [
-                    {
-                        "id": 1,
-                        "name": "General Fund",
-                        "description": "General library operations",
-                        "balance": 50000.00,
-                        "allocated": 100000.00,
-                        "spent": 50000.00,
-                        "remaining": 50000.00,
-                        "utilization_percentage": 50.0,
-                    }
-                ],
-                "total_balance": 50000.00,
-                "total_allocated": 100000.00,
-                "total_spent": 50000.00,
-            }
-        except Exception as e:
-            logger.error(f"Error getting fund overview: {e}")
-            return {"funds": [], "total_balance": 0, "total_allocated": 0, "total_spent": 0}
+        raise NotImplementedError(
+            "Fund overview not yet implemented — requires integration with accounting system"
+        )
 
     async def get_acquisition_spending(self, year: Optional[int] = None) -> Dict[str, Any]:
         """Get acquisition spending analysis by category and vendor.
@@ -756,30 +737,9 @@ class FinancialReportsService:
         - Monthly trends
         - Budget utilization
         """
-        try:
-            if year is None:
-                year = datetime.now(timezone.utc).year
-
-            # Placeholder - would need Acquisition and PurchaseOrder models
-            return {
-                "year": year,
-                "total_spending": 150000.00,
-                "by_category": [
-                    {"category": "Books", "spent": 80000.00, "budget": 100000.00},
-                    {"category": "Audiobooks", "spent": 30000.00, "budget": 40000.00},
-                    {"category": "Databases", "spent": 25000.00, "budget": 30000.00},
-                    {"category": "Other", "spent": 15000.00, "budget": 20000.00},
-                ],
-                "top_vendors": [
-                    {"name": "Ingram", "spending": 45000.00, "orders": 120},
-                    {"name": "Baker & Taylor", "spending": 35000.00, "orders": 95},
-                    {"name": "OverDrive", "spending": 25000.00, "orders": 50},
-                ],
-                "budget_utilization": 80.0,
-            }
-        except Exception as e:
-            logger.error(f"Error getting acquisition spending: {e}")
-            return {"year": year, "total_spending": 0, "by_category": [], "top_vendors": []}
+        raise NotImplementedError(
+            "Acquisition spending not yet implemented — requires Acquisition and PurchaseOrder models"
+        )
 
     async def get_financial_health_metrics(self) -> Dict[str, Any]:
         """Get overall financial health metrics and indicators.
@@ -888,7 +848,7 @@ class FinancialReportsService:
             }
 
             # Store report (placeholder - would need database storage implementation)
-            _financial_cache.set(f"report_{report_id}", report_data, ttl_seconds=86400 * 30)
+            _financial_cache.set(f"report_{report_id}", report_data)
 
             logger.info(f"Generated monthly report {report_id}")
             return report_id
@@ -903,24 +863,9 @@ class FinancialReportsService:
 
         Returns list of previously generated reports with metadata.
         """
-        try:
-            # Placeholder - would retrieve from database
-            # For now, return empty list with structure
-            return [
-                {
-                    "report_id": f"{datetime.now().year}-{i:02d}",
-                    "year": datetime.now().year,
-                    "month": i,
-                    "generated_date": (
-                        datetime.now(timezone.utc) - timedelta(days=30 * i)
-                    ).isoformat(),
-                    "file_size": 2500000,  # 2.5MB
-                }
-                for i in range(1, min(limit + offset + 1, 13))
-            ][offset : offset + limit]
-        except Exception as e:
-            logger.error(f"Error listing monthly reports: {e}")
-            return []
+        raise NotImplementedError(
+            "Monthly report listing not yet implemented — requires report storage in database"
+        )
 
     async def get_monthly_report(self, report_id: str, format: str = "pdf") -> Any:
         """Get a monthly report in specified format.
