@@ -535,6 +535,7 @@ async def register_for_event(
 async def get_event_registrations(
     event_id: int,
     include_waitlist: bool = Query(False, description="Include waitlisted registrations"),
+    pagination: PaginationParams = Depends(),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_role),
 ):
@@ -542,38 +543,50 @@ async def get_event_registrations(
     # Check event exists
     event = await get_or_404(db, Event, event_id, "Event not found")
 
-    # Get confirmed registrations
+    # Build status filter
+    statuses = [RegistrationStatus.CONFIRMED.value]
+    if include_waitlist:
+        statuses.append(RegistrationStatus.WAITLISTED.value)
+
+    # Count confirmed registrations (always needed for spots_remaining)
+    confirmed_count_result = await db.execute(
+        select(func.count(EventRegistration.id))
+        .where(EventRegistration.event_id == event_id)
+        .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
+    )
+    confirmed_count = confirmed_count_result.scalar() or 0
+
+    # Count waitlisted registrations
+    waitlist_count = 0
+    if include_waitlist:
+        waitlist_count_result = await db.execute(
+            select(func.count(EventRegistration.id))
+            .where(EventRegistration.event_id == event_id)
+            .where(EventRegistration.status == RegistrationStatus.WAITLISTED.value)
+        )
+        waitlist_count = waitlist_count_result.scalar() or 0
+
+    # Paginated data query
     reg_result = await db.execute(
         select(EventRegistration)
         .where(EventRegistration.event_id == event_id)
-        .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
+        .where(EventRegistration.status.in_(statuses))
         .order_by(EventRegistration.registered_at)
+        .offset(pagination.offset)
+        .limit(pagination.limit)
     )
-    confirmed_registrations = reg_result.scalars().all()
-
-    # Get waitlisted registrations if requested
-    waitlisted_registrations = []
-    if include_waitlist:
-        waitlist_result = await db.execute(
-            select(EventRegistration)
-            .where(EventRegistration.event_id == event_id)
-            .where(EventRegistration.status == RegistrationStatus.WAITLISTED.value)
-            .order_by(EventRegistration.registered_at)
-        )
-        waitlisted_registrations = waitlist_result.scalars().all()
-
-    all_registrations = confirmed_registrations + waitlisted_registrations
+    registrations = reg_result.scalars().all()
 
     spots_remaining = None
     if event.max_attendees:
-        spots_remaining = max(0, event.max_attendees - len(confirmed_registrations))
+        spots_remaining = max(0, event.max_attendees - confirmed_count)
 
     return {
         "registrations": [
-            RegistrationResponse.model_validate(r) for r in all_registrations
+            RegistrationResponse.model_validate(r) for r in registrations
         ],
-        "total": len(confirmed_registrations),
-        "waitlist_count": len(waitlisted_registrations),
+        "total": confirmed_count,
+        "waitlist_count": waitlist_count,
         "spots_remaining": spots_remaining,
     }
 
@@ -813,7 +826,7 @@ async def submit_event_review(
     return new_review
 
 
-@router.get("/{event_id}/reviews", response_model=list[EventReviewResponse])
+@router.get("/{event_id}/reviews", response_model=PaginatedResponse[EventReviewResponse])
 @limiter.limit("60/minute")
 async def get_event_reviews(
     request: Request,
@@ -825,19 +838,41 @@ async def get_event_reviews(
     # Check event exists
     await get_or_404(db, Event, event_id, "Event not found")
 
-    # Get only approved and non-removed reviews
+    # Base filters for approved, non-removed reviews
+    base_filters = [
+        EventReview.event_id == event_id,
+        EventReview.moderation_status == ReviewModerationStatus.APPROVED.value,
+        EventReview.is_removed == 0,
+    ]
+
+    # Count query
+    count_result = await db.execute(
+        select(func.count(EventReview.id)).where(*base_filters)
+    )
+    total = count_result.scalar() or 0
+
+    # Data query
     reviews_result = await db.execute(
         select(EventReview)
-        .where(EventReview.event_id == event_id)
-        .where(EventReview.moderation_status == ReviewModerationStatus.APPROVED.value)
-        .where(EventReview.is_removed == 0)
+        .where(*base_filters)
         .order_by(EventReview.created_at.desc())
         .offset(pagination.offset)
         .limit(pagination.limit)
     )
     reviews = reviews_result.scalars().all()
 
-    return [EventReviewResponse.model_validate(r) for r in reviews]
+    total_pages = calculate_total_pages(total, pagination.page_size)
+    return PaginatedResponse(
+        data=[EventReviewResponse.model_validate(r) for r in reviews],
+        pagination=PaginationInfo(
+            page=pagination.page,
+            per_page=pagination.page_size,
+            total=total,
+            total_pages=total_pages,
+            has_next=pagination.page < total_pages,
+            has_previous=pagination.page > 1,
+        ),
+    )
 
 
 @router.get("/{event_id}/reviews/summary", response_model=EventReviewSummary)
@@ -890,7 +925,7 @@ async def get_event_review_summary(
 # ============================================================================
 
 
-@router.get("/moderation/queue", response_model=list[ReviewModerationQueue])
+@router.get("/moderation/queue", response_model=PaginatedResponse[ReviewModerationQueue])
 async def get_moderation_queue(
     pagination: PaginationParams = Depends(),
     status_filter: str = Query("PENDING", description="Filter by status: PENDING, APPROVED, REJECTED"),
@@ -901,7 +936,12 @@ async def get_moderation_queue(
     Get moderation queue for staff to review pending reviews.
     Requires staff or admin role.
     """
-    # Build base query
+    # Build base count query
+    count_query = select(func.count(EventReview.id)).join(
+        Event, EventReview.event_id == Event.id
+    )
+
+    # Build base data query
     query = select(EventReview, Event.title).join(
         Event, EventReview.event_id == Event.id
     )
@@ -909,6 +949,11 @@ async def get_moderation_queue(
     # Filter by status
     if status_filter in ["PENDING", "APPROVED", "REJECTED"]:
         query = query.where(EventReview.moderation_status == status_filter)
+        count_query = count_query.where(EventReview.moderation_status == status_filter)
+
+    # Count
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
 
     # Order by created_at descending (newest first)
     query = query.order_by(EventReview.created_at.desc()).offset(pagination.offset).limit(pagination.limit)
@@ -930,7 +975,18 @@ async def get_moderation_queue(
             moderation_status=review.moderation_status
         ))
 
-    return items
+    total_pages = calculate_total_pages(total, pagination.page_size)
+    return PaginatedResponse(
+        data=items,
+        pagination=PaginationInfo(
+            page=pagination.page,
+            per_page=pagination.page_size,
+            total=total,
+            total_pages=total_pages,
+            has_next=pagination.page < total_pages,
+            has_previous=pagination.page > 1,
+        ),
+    )
 
 
 @router.get("/reviews/{review_id}/moderate", response_model=EventReviewDetailResponse)
