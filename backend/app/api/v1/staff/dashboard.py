@@ -386,6 +386,70 @@ async def get_dashboard_stats(
     )
 
 
+
+class EnhancedDashboardStats(BaseModel):
+    """Enhanced dashboard stats combining core stats with trending/comparison data."""
+    checkouts_today: int = 0
+    returns_today: int = 0
+    total_transactions_today: int = 0
+    pending_holds: int = 0
+    ready_holds: int = 0
+    items_on_hold_shelf: int = 0
+    total_items_on_hold: int = 0
+    active_checkouts: int = 0
+    overdue_count: int = 0
+    busiest_hour: int = 0
+    busiest_hour_activity: int = 0
+    hourly_breakdown: list = []
+    comparison: Optional[ComparisonStats] = None
+    trending_items: list = []
+    total_patrons: int = 0
+    active_patrons_30d: int = 0
+
+
+@router.get("/stats/enhanced", response_model=EnhancedDashboardStats)
+async def get_enhanced_dashboard_stats(
+    db: AsyncSession = Depends(get_db),
+    staff_user: User = Depends(require_staff),
+) -> EnhancedDashboardStats:
+    """Get enhanced dashboard stats combining core stats with comparison and trending data."""
+    # Get core stats by calling existing function
+    core = await get_dashboard_stats(db=db, _=staff_user)
+
+    # Get busiest hour
+    busiest = await get_busiest_hour(db=db, _=staff_user)
+
+    # Get comparison stats
+    try:
+        comparison = await get_comparison_stats(db=db, _=staff_user)
+    except Exception:
+        comparison = None
+
+    # Get trending items
+    try:
+        trending = await get_trending_items(db=db, _=staff_user)
+        trending_list = [item.dict() for item in trending.items]
+    except Exception:
+        trending_list = []
+
+    return EnhancedDashboardStats(
+        checkouts_today=core.checkouts_today,
+        returns_today=core.returns_today,
+        total_transactions_today=core.checkouts_today + core.returns_today,
+        pending_holds=core.pending_holds,
+        ready_holds=core.ready_holds,
+        items_on_hold_shelf=core.ready_holds,
+        total_items_on_hold=core.pending_holds + core.ready_holds,
+        active_checkouts=core.active_checkouts,
+        overdue_count=core.overdue_count,
+        busiest_hour=busiest.hour,
+        busiest_hour_activity=busiest.activity_count,
+        comparison=comparison,
+        trending_items=trending_list,
+        total_patrons=core.total_patrons,
+        active_patrons_30d=core.active_patrons_30d,
+    )
+
 @router.get("/activity", response_model=ActivityFeed)
 async def get_dashboard_activity(
     limit: int = Query(20, ge=1, le=100),
