@@ -77,6 +77,7 @@
     "programsAndEvents": "Programas y eventos",
     "staff": "Personal",
     "skipToMainContent": "Saltar al contenido principal",
+    "skipToNavigation": "Saltar a la navegación",
     "mainNavigation": "Navegación principal",
     "mobileNavigation": "Navegación móvil",
     "freeEbooks": "Libros Gratis",
@@ -172,6 +173,11 @@
     "externalLink": "Externo",
     "openNow": "¡Estamos abiertos!",
     "closedNow": "Actualmente cerrado",
+    "libraryOpen": "Biblioteca Abierta",
+    "libraryClosed": "Biblioteca Cerrada",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "emailUs": "Envíenos un correo",
     "openUntil": "Abierto hasta las {time}",
     "opensAt": "Abre a las {time}",
     "opensTomorrow": "Abre mañana a las {time}",
@@ -181,7 +187,9 @@
     "askAGenealogist": "Pregunte a un genealogista",
     "backToTop": "Volver arriba",
     "skipToFooter": "Saltar al pie de página",
-    "footerNavigation": "Navegación del pie de página"
+    "footerNavigation": "Navegación del pie de página",
+    "donate": "Donar",
+    "boardMeetings": "Reuniones de la junta"
   },
   "catalog": {
     "title": "Catálogo",
@@ -477,7 +485,7 @@
   },
   "home": {
     "hero": {
-      "title": "Lo mejor de<br/>The Creek es gratis",
+      "title": "Lo mejor de <br/>The Creek es gratis",
       "subtitle": "En serio — libros, películas, wifi, un makerspace, rincones acogedores para leer y los bibliotecarios más amables de este lado del arroyo. <br/>Todo tuyo con una tarjeta de biblioteca.",
       "searchPlaceholder": "Busca un libro, autor, película o simplemente una idea...",
       "searchButton": "Buscar",
@@ -509,6 +517,10 @@
       "activeBrowsers": "Visitantes activos",
       "peopleBrowsing": "personas consultando",
       "approximateCount": "cifra aproximada"
+    },
+    "quickLinks": {
+      "title": "Destinos populares",
+      "subtitle": "Tus recursos bibliotecarios más visitados, todos en un solo lugar."
     }
   }
 }
