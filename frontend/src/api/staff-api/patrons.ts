@@ -23,6 +23,7 @@ export interface Patron {
   current_checkouts: number
   current_holds: number
   photo_url?: string
+  card_expires_at?: string
   // Lifecycle status fields
   patron_status?: PatronStatus
   suspension_reason?: string | null
