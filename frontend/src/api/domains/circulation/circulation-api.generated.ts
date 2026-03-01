@@ -36,6 +36,22 @@ export type FinesSummary = components['schemas']['FineSummary']
 /** Job response (spec: JobResponse) */
 export type JobResponse = components['schemas']['app__schemas__common__JobResponse']
 
+/** Pagination metadata returned by paginated endpoints */
+export interface PaginationInfo {
+  page: number
+  per_page: number
+  total: number
+  total_pages: number
+  has_next: boolean
+  has_previous: boolean
+}
+
+/** Paginated response wrapper */
+export interface PaginatedResponse<T> {
+  data: T[]
+  pagination: PaginationInfo
+}
+
 // ---------------------------------------------------------------------------
 // Error helpers
 // ---------------------------------------------------------------------------
@@ -66,10 +82,11 @@ function unwrap<T>(
 // ---------------------------------------------------------------------------
 
 export async function getMyCheckouts(): Promise<Checkout[]> {
-  return unwrap(
+  const response = unwrap<PaginatedResponse<Checkout>>(
     await api.GET('/api/v1/circulation/checkouts'),
     'Failed to fetch checkouts',
   )
+  return response.data
 }
 
 export async function renewCheckout(checkoutId: number): Promise<Checkout> {
@@ -91,10 +108,11 @@ export async function selfCheckoutItem(itemId: number): Promise<Checkout> {
 }
 
 export async function getMyHistory(): Promise<Checkout[]> {
-  return unwrap(
+  const response = unwrap<PaginatedResponse<Checkout>>(
     await api.GET('/api/v1/circulation/history'),
     'Failed to fetch history',
   )
+  return response.data
 }
 
 // ---------------------------------------------------------------------------
@@ -102,11 +120,12 @@ export async function getMyHistory(): Promise<Checkout[]> {
 // ---------------------------------------------------------------------------
 
 export async function getMyHolds(): Promise<Hold[]> {
-  return unwrap(
+  const response = unwrap<PaginatedResponse<Hold>>(
     await api.GET('/api/v1/circulation/holds'),
     'Failed to fetch your holds',
     { 401: 'You must be signed in to view your holds.' },
   )
+  return response.data
 }
 
 export async function placeHold(itemId: number): Promise<Hold> {
@@ -139,10 +158,11 @@ export async function processExpiredHolds(): Promise<JobResponse> {
 // ---------------------------------------------------------------------------
 
 export async function getMyFines(): Promise<Fine[]> {
-  return unwrap(
+  const response = unwrap<PaginatedResponse<Fine>>(
     await api.GET('/api/v1/circulation/fines'),
     'Failed to fetch fines',
   )
+  return response.data
 }
 
 export async function getMyFinesSummary(): Promise<FinesSummary> {

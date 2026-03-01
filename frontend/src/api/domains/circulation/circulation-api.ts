@@ -1,5 +1,21 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 
+// ==================== Pagination Types ====================
+
+export interface PaginationInfo {
+  page: number
+  per_page: number
+  total: number
+  total_pages: number
+  has_next: boolean
+  has_previous: boolean
+}
+
+export interface PaginatedResponse<T> {
+  data: T[]
+  pagination: PaginationInfo
+}
+
 // ==================== Circulation Types ====================
 
 export interface Checkout {
@@ -56,7 +72,8 @@ export interface HoldResponse {
 
 export async function getMyCheckouts(token: string): Promise<Checkout[]> {
   try {
-    return await fetchApi<Checkout[]>('/circulation/checkouts', { token })
+    const response = await fetchApi<PaginatedResponse<Checkout>>('/circulation/checkouts', { token })
+    return response.data
   } catch {
     throw new Error('Failed to fetch checkouts')
   }
@@ -64,7 +81,8 @@ export async function getMyCheckouts(token: string): Promise<Checkout[]> {
 
 export async function getMyHolds(token: string): Promise<Hold[]> {
   try {
-    return await fetchApi<Hold[]>('/circulation/holds', { token })
+    const response = await fetchApi<PaginatedResponse<Hold>>('/circulation/holds', { token })
+    return response.data
   } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
@@ -113,7 +131,8 @@ export async function cancelHold(token: string, holdId: number): Promise<void> {
 
 export async function getMyHistory(token: string): Promise<Checkout[]> {
   try {
-    return await fetchApi<Checkout[]>('/circulation/history', { token })
+    const response = await fetchApi<PaginatedResponse<Checkout>>('/circulation/history', { token })
+    return response.data
   } catch {
     throw new Error('Failed to fetch history')
   }
@@ -121,7 +140,8 @@ export async function getMyHistory(token: string): Promise<Checkout[]> {
 
 export async function getMyFines(token: string): Promise<Fine[]> {
   try {
-    return await fetchApi<Fine[]>('/circulation/fines', { token })
+    const response = await fetchApi<PaginatedResponse<Fine>>('/circulation/fines', { token })
+    return response.data
   } catch {
     throw new Error('Failed to fetch fines')
   }

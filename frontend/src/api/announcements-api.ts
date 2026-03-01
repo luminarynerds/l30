@@ -61,10 +61,15 @@ export async function getAnnouncements(params?: {
     category: params?.category,
     status: params?.status,
     page: params?.page,
-    per_page: params?.per_page,
+    page_size: params?.per_page,
   })
   try {
-    return await fetchApi<{ items: Announcement[]; total: number; page: number }>(`/announcements${query}`, { ...(token ? { token } : {}) })
+    const response = await fetchApi<{ data: Announcement[]; pagination: { page: number; total: number } }>(`/announcements${query}`, { ...(token ? { token } : {}) })
+    return {
+      items: response.data,
+      total: response.pagination.total,
+      page: response.pagination.page,
+    }
   } catch (error: unknown) {
     throw new Error(extractErrorMessage(error, 'Request failed'))
   }

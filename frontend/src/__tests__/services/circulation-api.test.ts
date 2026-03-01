@@ -63,7 +63,10 @@ describe('Circulation API', () => {
           item_author: 'George Orwell',
         },
       ]
-      vi.mocked(apiClient.fetchApi).mockResolvedValue(mockCheckouts)
+      vi.mocked(apiClient.fetchApi).mockResolvedValue({
+        data: mockCheckouts,
+        pagination: { page: 1, per_page: 20, total: 2, total_pages: 1, has_next: false, has_previous: false },
+      })
 
       const result = await getMyCheckouts('auth-token')
 
@@ -72,7 +75,10 @@ describe('Circulation API', () => {
     })
 
     it('should return empty array when no checkouts', async () => {
-      vi.mocked(apiClient.fetchApi).mockResolvedValue([])
+      vi.mocked(apiClient.fetchApi).mockResolvedValue({
+        data: [],
+        pagination: { page: 1, per_page: 20, total: 0, total_pages: 0, has_next: false, has_previous: false },
+      })
 
       const result = await getMyCheckouts('auth-token')
 
@@ -180,7 +186,10 @@ describe('Circulation API', () => {
           item_author: 'Isaac Asimov',
         },
       ]
-      vi.mocked(apiClient.fetchApi).mockResolvedValue(mockHolds)
+      vi.mocked(apiClient.fetchApi).mockResolvedValue({
+        data: mockHolds,
+        pagination: { page: 1, per_page: 20, total: 2, total_pages: 1, has_next: false, has_previous: false },
+      })
 
       const result = await getMyHolds('auth-token')
 
@@ -189,7 +198,10 @@ describe('Circulation API', () => {
     })
 
     it('should return empty array when no holds', async () => {
-      vi.mocked(apiClient.fetchApi).mockResolvedValue([])
+      vi.mocked(apiClient.fetchApi).mockResolvedValue({
+        data: [],
+        pagination: { page: 1, per_page: 20, total: 0, total_pages: 0, has_next: false, has_previous: false },
+      })
 
       const result = await getMyHolds('auth-token')
 
@@ -279,7 +291,7 @@ describe('Circulation API', () => {
       vi.mocked(apiClient.fetchApi).mockRejectedValue(apiError)
       vi.mocked(apiClient.isApiError).mockReturnValue(true)
 
-      await expect(cancelHold('token', 999)).rejects.toThrow('Hold not found')
+      await expect(cancelHold('token', 999)).rejects.toThrow('This hold was not found. It may have already been cancelled.')
     })
 
     it('should throw error when hold already fulfilled', async () => {
@@ -323,7 +335,10 @@ describe('Circulation API', () => {
           item_author: 'Jane Austen',
         },
       ]
-      vi.mocked(apiClient.fetchApi).mockResolvedValue(mockHistory)
+      vi.mocked(apiClient.fetchApi).mockResolvedValue({
+        data: mockHistory,
+        pagination: { page: 1, per_page: 20, total: 1, total_pages: 1, has_next: false, has_previous: false },
+      })
 
       const result = await getMyHistory('auth-token')
 
@@ -332,7 +347,10 @@ describe('Circulation API', () => {
     })
 
     it('should return empty array when no history', async () => {
-      vi.mocked(apiClient.fetchApi).mockResolvedValue([])
+      vi.mocked(apiClient.fetchApi).mockResolvedValue({
+        data: [],
+        pagination: { page: 1, per_page: 20, total: 0, total_pages: 0, has_next: false, has_previous: false },
+      })
 
       const result = await getMyHistory('auth-token')
 
@@ -369,7 +387,10 @@ describe('Circulation API', () => {
           item_title: '1984',
         },
       ]
-      vi.mocked(apiClient.fetchApi).mockResolvedValue(mockFines)
+      vi.mocked(apiClient.fetchApi).mockResolvedValue({
+        data: mockFines,
+        pagination: { page: 1, per_page: 20, total: 2, total_pages: 1, has_next: false, has_previous: false },
+      })
 
       const result = await getMyFines('auth-token')
 
@@ -378,7 +399,10 @@ describe('Circulation API', () => {
     })
 
     it('should return empty array when no fines', async () => {
-      vi.mocked(apiClient.fetchApi).mockResolvedValue([])
+      vi.mocked(apiClient.fetchApi).mockResolvedValue({
+        data: [],
+        pagination: { page: 1, per_page: 20, total: 0, total_pages: 0, has_next: false, has_previous: false },
+      })
 
       const result = await getMyFines('auth-token')
 
