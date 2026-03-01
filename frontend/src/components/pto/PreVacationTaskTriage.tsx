@@ -118,7 +118,7 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
             <input
               type="text"
               placeholder="Add a critical task..."
-              className="w-full mt-3 px-3 py-2 border border-red-300 dark:border-red-700 rounded text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent"
+              className="w-full mt-3 px-3 py-2 border border-red-300 dark:border-red-700 rounded text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent placeholder-earth-400 dark:placeholder-earth-500"
             />
           </div>
         </div>
@@ -144,9 +144,9 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
               <input
                 type="text"
                 placeholder="Task to delegate..."
-                className="flex-1 px-3 py-2 border border-blue-300 dark:border-blue-700 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="flex-1 px-3 py-2 border border-blue-300 dark:border-blue-700 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-earth-400 dark:placeholder-earth-500"
               />
-              <select className="px-3 py-2 border border-blue-300 dark:border-blue-700 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+              <select className="px-3 py-2 border border-blue-300 dark:border-blue-700 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-earth-400 dark:placeholder-earth-500">
                 <option>Assign to...</option>
                 <option>Coverage Manager</option>
               </select>
@@ -174,7 +174,7 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
             <input
               type="text"
               placeholder="Add a postponable task..."
-              className="w-full mt-3 px-3 py-2 border border-purple-300 dark:border-purple-700 rounded text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="w-full mt-3 px-3 py-2 border border-purple-300 dark:border-purple-700 rounded text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent placeholder-earth-400 dark:placeholder-earth-500"
             />
           </div>
         </div>

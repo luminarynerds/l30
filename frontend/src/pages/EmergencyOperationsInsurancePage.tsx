@@ -358,7 +358,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     type="date"
                     value={form.incident_date}
                     onChange={(e) => setForm({ ...form, incident_date: e.target.value })}
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-indigo-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>
 
@@ -367,7 +367,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                   <select
                     value={form.incident_type}
                     onChange={(e) => setForm({ ...form, incident_type: e.target.value })}
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-indigo-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   >
                     <option value="">Select...</option>
                     <option value="fire">Fire</option>
@@ -386,7 +386,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                   value={form.incident_description}
                   onChange={(e) => setForm({ ...form, incident_description: e.target.value })}
                   placeholder="Describe the incident in detail..."
-                  className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-indigo-500 outline-none"
+                  className="w-full p-3 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   rows={3}
                 />
               </div>
@@ -398,7 +398,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                   value={form.incident_location}
                   onChange={(e) => setForm({ ...form, incident_location: e.target.value })}
                   placeholder="Building and area affected"
-                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-indigo-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                 />
               </div>
 
@@ -410,7 +410,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     value={form.insurance_company}
                     onChange={(e) => setForm({ ...form, insurance_company: e.target.value })}
                     placeholder="Company name"
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-indigo-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>
 
@@ -421,7 +421,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     min="0"
                     value={form.initial_damage_estimate}
                     onChange={(e) => setForm({ ...form, initial_damage_estimate: parseInt(e.target.value) || 0 })}
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-indigo-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>
               </div>
@@ -434,7 +434,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     value={form.agent_name}
                     onChange={(e) => setForm({ ...form, agent_name: e.target.value })}
                     placeholder="Insurance agent name"
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-indigo-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>
 
@@ -445,7 +445,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     value={form.agent_phone}
                     onChange={(e) => setForm({ ...form, agent_phone: e.target.value })}
                     placeholder="(555) 123-4567"
-                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-indigo-500 outline-none"
+                    className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>
               </div>
@@ -457,7 +457,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                   value={form.agent_email}
                   onChange={(e) => setForm({ ...form, agent_email: e.target.value })}
                   placeholder="agent@insurance.com"
-                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-indigo-500 outline-none"
+                  className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                 />
               </div>
 
