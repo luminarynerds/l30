@@ -62,7 +62,7 @@ def _load_z3950_sources() -> Dict:
         "name": "Library of Congress",
         "host": os.getenv("Z3950_LOC_HOST", "lx2.loc.gov"),
         "port": int(os.getenv("Z3950_LOC_PORT", "210")),
-        "database": os.getenv("Z3950_LOC_DATABASE", "VOYAGER"),
+        "database": os.getenv("Z3950_LOC_DATABASE", "LCDB"),
         "syntax": "USMARC",
         "encoding": "UTF-8",
         "sru_url": os.getenv(

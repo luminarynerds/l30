@@ -356,7 +356,7 @@ def mock_z3950_service():
                 "name": "Library of Congress",
                 "host": "lx2.loc.gov",
                 "port": 210,
-                "database": "VOYAGER",
+                "database": "LCDB",
             }
         )
 
