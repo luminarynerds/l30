@@ -333,10 +333,11 @@ async def lookup_reps(
     address: str = Query(..., description="Street address for representative lookup"),
 ):
     """Look up elected representatives by address."""
-    officials = await CivicApiService.lookup_reps(address)
+    officials, not_configured = await CivicApiService.lookup_reps(address)
     return CivicLookupResponse(
         address=address,
         officials=[RepresentativeInfo(**o) for o in officials],
+        not_configured=not_configured,
     )
 
 
