@@ -358,13 +358,13 @@ export default function HomePage(): React.ReactElement {
       </section>
 
       {/* Discovery Section - What's happening now */}
-      <section className="grid md:grid-cols-2 gap-6">
-        {/* Upcoming Event - Hero card styling */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-2 border-lsc-orange dark:border-lsc-orange shadow-md hover:shadow-lg motion-safe:transition-all">
-          <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
-            {t('home.featured.comingUp')}
-          </h2>
-          {upcomingEvent ? (
+      <section className={`grid ${upcomingEvent ? 'md:grid-cols-2' : 'md:grid-cols-1'} gap-6`}>
+        {/* Upcoming Event - Hero card styling (hidden when no events) */}
+        {upcomingEvent && (
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-2 border-lsc-orange dark:border-lsc-orange shadow-md hover:shadow-lg motion-safe:transition-all">
+            <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
+              {t('home.featured.comingUp')}
+            </h2>
             <div className="flex gap-4">
               <div className="text-center flex-shrink-0">
                 <div className="w-14 h-14 bg-lsc-orange/10 dark:bg-lsc-orange/10 rounded-xl flex flex-col items-center justify-center border border-lsc-orange/30">
@@ -389,12 +389,8 @@ export default function HomePage(): React.ReactElement {
                 </Link>
               </div>
             </div>
-          ) : (
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              {t('home.featured.noEventsScheduled')} <Link to="/events" className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">{t('home.featured.viewAllEvents')}</Link>
-            </p>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* New in Catalog */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">

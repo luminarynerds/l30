@@ -560,17 +560,17 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {event.category && (
-                    <span className={`text-xs px-3 py-1 rounded-full font-medium ${getCategoryColorClasses(event.category)}`}>
+                    <span className="text-xs px-3 py-1 rounded-full font-medium bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream backdrop-blur-sm">
                       {event.category}
                     </span>
                   )}
                   {event.audience && (
-                    <span className="text-xs px-3 py-1 bg-white dark:bg-earth-800/20 text-white rounded-full backdrop-blur-sm">
+                    <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full backdrop-blur-sm font-medium">
                       {event.audience}
                     </span>
                   )}
                   {isPastEvent && (
-                    <span className="text-xs px-3 py-1 bg-white dark:bg-earth-800/30 text-white rounded-full">
+                    <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full backdrop-blur-sm font-medium">
                       Past Event
                     </span>
                   )}
@@ -578,7 +578,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                   {event.tags && event.tags.length > 0 && event.tags.slice(0, 3).map((tag) => (
                     <span
                       key={tag}
-                      className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-white dark:bg-earth-800/20 text-white backdrop-blur-sm"
+                      className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream backdrop-blur-sm font-medium"
                     >
                       <Tag className="w-2.5 h-2.5" aria-hidden="true" />
                       {tag}
@@ -610,17 +610,17 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {event.category && (
-                      <span className="text-xs px-3 py-1 bg-white dark:bg-earth-800/20 text-white rounded-full">
+                      <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full font-medium">
                         {event.category}
                       </span>
                     )}
                     {event.audience && (
-                      <span className="text-xs px-3 py-1 bg-white dark:bg-earth-800/20 text-white rounded-full">
+                      <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full font-medium">
                         {event.audience}
                       </span>
                     )}
                     {isPastEvent && (
-                      <span className="text-xs px-3 py-1 bg-white dark:bg-earth-800/30 text-white rounded-full">
+                      <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full font-medium">
                         Past Event
                       </span>
                     )}
@@ -628,7 +628,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                     {event.tags && event.tags.length > 0 && event.tags.slice(0, 3).map((tag) => (
                       <span
                         key={tag}
-                        className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-white dark:bg-earth-800/20 text-white"
+                        className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream font-medium"
                       >
                         <Tag className="w-2.5 h-2.5" aria-hidden="true" />
                         {tag}
@@ -638,7 +638,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                 </div>
                 <button
                   onClick={onClose}
-                  className="p-2 hover:bg-white dark:bg-earth-800/10 rounded-full transition-colors"
+                  className="p-2 hover:bg-white/20 dark:bg-earth-800/10 rounded-full transition-colors"
                   aria-label="Close"
                 >
                   <X className="w-6 h-6 text-white" />
