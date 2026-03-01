@@ -685,12 +685,4 @@ def _build_volunteer_response(
     )
 
 
-@router.get("/hours/{log_id}/verify")
-async def get_hours__log_id__verify(
-    log_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /hours/{log_id}/verify information."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
