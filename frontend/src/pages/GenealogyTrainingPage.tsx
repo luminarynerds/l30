@@ -3,6 +3,7 @@ import { Book, Clock, Users, ChevronDown, ChevronUp, CheckCircle2, AlertCircle, 
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
+import { genealogyEnrollmentApi } from '@/api/genealogy-api'
 
 interface Course {
   id: number
@@ -199,20 +200,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
 
     setEnrollingCourse(courseId)
     try {
-      const response = await fetch('/api/v1/genealogy/enrollment', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          course_id: courseId,
-        }),
-      })
-
-      if (!response.ok) {
-        const error = await response.json()
-        throw new Error(error.detail || 'Failed to enroll')
-      }
+      await genealogyEnrollmentApi.enroll(courseId)
 
       toast.success('Successfully enrolled in course!')
     } catch (error: unknown) {
