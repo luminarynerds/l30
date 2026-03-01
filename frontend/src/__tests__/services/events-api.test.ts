@@ -565,20 +565,26 @@ describe('Events API', () => {
         { id: 1, event_id: 1, patron_email: 'user1@test.com', rating: 5, comment: 'Great!' },
         { id: 2, event_id: 1, patron_email: 'user2@test.com', rating: 4, comment: 'Good' },
       ]
-      vi.mocked(apiClient.fetchApi).mockResolvedValue(mockReviews)
+      vi.mocked(apiClient.fetchApi).mockResolvedValue({
+        data: mockReviews,
+        pagination: { page: 1, per_page: 20, total: 2, total_pages: 1, has_next: false, has_previous: false },
+      })
 
       const result = await getEventReviews(1)
 
       expect(result).toEqual(mockReviews)
-      expect(apiClient.fetchApi).toHaveBeenCalledWith('/events/1/reviews?page=1&per_page=20')
+      expect(apiClient.fetchApi).toHaveBeenCalledWith('/events/1/reviews?page=1&page_size=20')
     })
 
     it('should support custom pagination', async () => {
-      vi.mocked(apiClient.fetchApi).mockResolvedValue([])
+      vi.mocked(apiClient.fetchApi).mockResolvedValue({
+        data: [],
+        pagination: { page: 2, per_page: 10, total: 0, total_pages: 0, has_next: false, has_previous: false },
+      })
 
       await getEventReviews(1, 2, 10)
 
-      expect(apiClient.fetchApi).toHaveBeenCalledWith('/events/1/reviews?page=2&per_page=10')
+      expect(apiClient.fetchApi).toHaveBeenCalledWith('/events/1/reviews?page=2&page_size=10')
     })
 
     it('should throw error when fetch fails', async () => {
