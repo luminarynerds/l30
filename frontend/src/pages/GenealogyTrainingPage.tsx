@@ -205,7 +205,12 @@ export default function GenealogyTrainingPage(): React.ReactElement {
       toast.success('Successfully enrolled in course!')
     } catch (error: unknown) {
       console.error('Error enrolling:', error)
-      toast.error(error instanceof Error ? error.message : 'Failed to enroll in course')
+      const message = error instanceof Error
+        ? error.message
+        : (error && typeof error === 'object' && 'message' in error)
+          ? String((error as Record<string, unknown>).message)
+          : 'Failed to enroll in course'
+      toast.error(message)
     } finally {
       setEnrollingCourse(null)
     }
