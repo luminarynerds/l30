@@ -1,13 +1,14 @@
 import { lazy } from 'react'
 import { Route } from 'react-router-dom'
 import { withAuth, withFeature } from './routeGuards'
+import { lazyWithRetry } from '../utils/lazyWithRetry'
 
 const LegalResourcesPage = lazy(() => import('../pages/LegalResourcesPage'))
 const LegalCalculatorsPage = lazy(() => import('../pages/LegalCalculatorsPage'))
 const LegalDocumentWizardPage = lazy(() => import('../pages/LegalDocumentWizardPage'))
-const BannedBooksPage = lazy(() => import('../pages/BannedBooksPage'))
-const PublicBanTrackerPage = lazy(() => import('../pages/PublicBanTrackerPage'))
-const AdvocacyPage = lazy(() => import('../pages/AdvocacyPage'))
+const BannedBooksPage = lazyWithRetry(() => import('../pages/BannedBooksPage'), 'banned-books-page')
+const PublicBanTrackerPage = lazyWithRetry(() => import('../pages/PublicBanTrackerPage'), 'public-ban-tracker-page')
+const AdvocacyPage = lazyWithRetry(() => import('../pages/AdvocacyPage'), 'advocacy-page')
 
 export const legalRoutes: React.ReactElement = (
   <>
