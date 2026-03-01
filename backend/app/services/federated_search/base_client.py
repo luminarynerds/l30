@@ -324,7 +324,7 @@ class BaseSearchClient(ABC):
                     self.logger.error(
                         f"All {max_retries + 1} attempts failed for {self.config.id}"
                     )
-            except QueryError as e:
+            except QueryError:
                 # Don't retry on query errors (syntax issues)
                 raise
             except Exception as e:

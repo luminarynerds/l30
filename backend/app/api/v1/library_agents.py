@@ -491,9 +491,9 @@ def _rule_based_response(
 
     # Default response with personality
     default_responses = {
-        "Marlene": f"That's an excellent question. While strategic planning is my main focus, I can point you in the right direction. Could you tell me a bit more about what you're looking for?",
-        "Stevie": f"Hmm, interesting question! I'm better with tech stuff, but let me think... Could you give me a bit more detail about what you need?",
-        "Twyla": f"Oh! That's not really my area (I mostly work with teens and tweens), but I bet one of my colleagues can help. Want me to point you to the right person?",
+        "Marlene": "That's an excellent question. While strategic planning is my main focus, I can point you in the right direction. Could you tell me a bit more about what you're looking for?",
+        "Stevie": "Hmm, interesting question! I'm better with tech stuff, but let me think... Could you give me a bit more detail about what you need?",
+        "Twyla": "Oh! That's not really my area (I mostly work with teens and tweens), but I bet one of my colleagues can help. Want me to point you to the right person?",
     }
 
     response = default_responses.get(agent.name,
@@ -558,9 +558,9 @@ def get_suggested_followups(agent: LibraryAgent, intent: Optional[str]) -> List[
         ]
     else:
         return [
-            f"What are your hours?",
-            f"Can you recommend a book?",
-            f"What programs do you offer?",
+            "What are your hours?",
+            "Can you recommend a book?",
+            "What programs do you offer?",
         ]
 
 

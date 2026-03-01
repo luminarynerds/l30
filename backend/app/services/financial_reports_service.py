@@ -24,7 +24,7 @@ from sqlalchemy import and_, func, or_, select, extract
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
-from ..models.fine import Fine, FineStatus, FineType, FinePaymentHistory
+from ..models.fine import Fine, FineStatus, FineType, FinePaymentHistory, PaymentMethod
 from ..models.user import User
 from ..models.circulation import Checkout
 
@@ -793,7 +793,7 @@ class FinancialReportsService:
         """
         try:
             # Get current financial data
-            revenue = await self.get_revenue_summary(None, None, use_cache=True)
+            await self.get_revenue_summary(None, None, use_cache=True)
             trends = await self.get_fine_trends(90, use_cache=True)
             balances = await self.get_outstanding_balances(Decimal("0.01"), use_cache=False)
 

@@ -40,6 +40,7 @@ dependencies = [
     "paramiko>=3.4.0",
     "python-pptx>=0.6.21",
     "pillow>=12.1.1",  # Security: Fix CVE-2026-25990 (out-of-bounds write in PSD processing)
+    "pypdf>=4.0",  # PDF page count extraction for print job uploads
     "twisted>=24.7.0",  # Security: Fix CVE-2024-41810, CVE-2024-41671 (XSS and info disclosure)
     # anthropic removed: 0 imports found in codebase (unused dependency)
     # OpenTelemetry - Distributed tracing across FastAPI, SQLAlchemy, Redis, httpx
@@ -60,6 +61,9 @@ dev = [
     "aiosqlite>=0.19.0",
     "jsonschema>=4.20.0",
     "faker>=22.0.0",
+]
+documents = [
+    "pymupdf>=1.24.0",  # PDF text extraction for document ingestion (newsletters, reports)
 ]
 security = [
     "clamd>=1.0.2",  # ClamAV daemon client for virus scanning

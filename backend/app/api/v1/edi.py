@@ -170,7 +170,7 @@ async def create_edi_profile(
     require_admin(current_user)
 
     # Check vendor exists
-    vendor = await get_or_404(db, Vendor, profile_in.vendor_id, "Vendor not found")
+    await get_or_404(db, Vendor, profile_in.vendor_id, "Vendor not found")
 
     # Check if profile already exists
     existing = await db.execute(

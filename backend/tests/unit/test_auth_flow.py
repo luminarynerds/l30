@@ -150,7 +150,7 @@ class TestLoginVerification:
 
     def test_verify_token_invalid_signature(self):
         """Token with invalid signature should raise JWTError."""
-        settings = get_settings()
+        _ = get_settings()
         # Create token with wrong key
         wrong_key_token = jwt.encode(
             {

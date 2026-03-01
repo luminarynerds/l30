@@ -23,8 +23,8 @@ export default function ProgramRegistrationModal({
   const [transportationNotes, setTransportationNotes] = useState('')
   const [caregiverName, setCaregiverName] = useState('')
   const [caregiverPhone, setCaregiverPhone] = useState('')
-  const [homeboundSupportNeeded, setHomeboundSupportNeeded] = useState(false)
-  const [homeboundNotes, setHomeboundNotes] = useState('')
+  const [homeDeliverySupportNeeded, setHomeDeliverySupportNeeded] = useState(false)
+  const [homeDeliveryNotes, setHomeDeliveryNotes] = useState('')
   const [memoryCareTracking, setMemoryCareTracking] = useState(false)
   const [techHelpRequested, setTechHelpRequested] = useState(false)
   const [seniorCenterPartner, setSeniorCenterPartner] = useState('')
@@ -52,8 +52,8 @@ export default function ProgramRegistrationModal({
         name: caregiverName,
         phone: caregiverPhone,
       },
-      homeboundSupportNeeded,
-      homeboundNotes,
+      homeDeliverySupportNeeded,
+      homeDeliveryNotes,
       memoryCareTracking,
       techHelpRequested,
       seniorCenterPartner,
@@ -204,14 +204,14 @@ export default function ProgramRegistrationModal({
                   </div>
 
                   <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream/80">
-                    <input type="checkbox" checked={homeboundSupportNeeded} onChange={(e) => setHomeboundSupportNeeded(e.target.checked)} />
-                    Homebound service integration
+                    <input type="checkbox" checked={homeDeliverySupportNeeded} onChange={(e) => setHomeDeliverySupportNeeded(e.target.checked)} />
+                    Home delivery service integration
                   </label>
 
-                  {homeboundSupportNeeded && (
+                  {homeDeliverySupportNeeded && (
                     <textarea
-                      value={homeboundNotes}
-                      onChange={(e) => setHomeboundNotes(e.target.value)}
+                      value={homeDeliveryNotes}
+                      onChange={(e) => setHomeDeliveryNotes(e.target.value)}
                       className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                       rows={2}
                       placeholder="Delivery or porch drop-off instructions"

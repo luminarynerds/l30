@@ -140,7 +140,7 @@ async def create_support_ticket(
     except ValueError:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid contact method. Must be one of: email, phone, visit",
+            detail="Invalid contact method. Must be one of: email, phone, visit",
         )
 
     # Generate unique ticket number

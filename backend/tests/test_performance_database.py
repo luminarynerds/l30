@@ -59,7 +59,7 @@ class DatabasePerformanceAnalyzer:
     def print_report(self):
         """Print detailed performance report."""
         summary = self.get_summary()
-        print(f"\nDatabase Performance Summary:")
+        print("\nDatabase Performance Summary:")
         print(json.dumps(summary, indent=2))
 
         # Group by query type
@@ -302,7 +302,7 @@ class TestAggregationQueryPerformance:
             # Total checkouts
             stmt = select(func.count(Checkout.id))
             result = await async_db.execute(stmt)
-            total = result.scalar()
+            _ = result.scalar()
 
             # Checkouts by item type
             stmt = select(
@@ -313,7 +313,7 @@ class TestAggregationQueryPerformance:
             ).group_by(CatalogItem.item_type)
 
             result = await async_db.execute(stmt)
-            by_type = result.all()
+            _ = result.all()
 
             duration = (time.time() - start) * 1000
             analyzer.record_query("checkout_statistics", duration)
@@ -481,7 +481,7 @@ class TestIndexEffectiveness:
     async def test_check_index_usage(self, async_db: AsyncSession):
         """Check if indexes are being used effectively."""
         # Note: This test requires database explain plan support
-        analyzer = DatabasePerformanceAnalyzer()
+        _ = DatabasePerformanceAnalyzer()
 
         print("\n\nIndex Effectiveness Check:")
         print("="*80)

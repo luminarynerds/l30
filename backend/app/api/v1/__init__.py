@@ -62,6 +62,7 @@ from . import (
     cache_dashboard,
     ai_settings,
     ai_tools,
+    ollama_admin,
     announcements,
     annual_reports,
     api_status,
@@ -96,6 +97,8 @@ from . import (
     # favorites,  # DISABLED for v0.1: depends on ReadingList model
     financial_reports,
     genealogy,
+    free_ebooks,
+    feedbooks,
     gutenberg,
     health,
     home_delivery_applications,
@@ -115,6 +118,8 @@ from . import (
     # indie_royalties,  # DISABLED: missing indie_author models
     # indie_stripe_connect,  # DISABLED: missing indie_author models
     inventory,
+    librivox,
+    manybooks,
     weeding,
     # intelligent_scheduling,  # DISABLED: optional
     # knowledge_base,  # DISABLED: optional
@@ -139,6 +144,7 @@ from . import (
     # meta_tags,  # DISABLED: optional
     # monitoring,  # DISABLED: references non-existent ReviewModerationStatus
     # notifications,  # DISABLED: missing PatronNotification model
+    open_library,
     organization_features,
     outreach,
     overdrive,
@@ -175,6 +181,7 @@ from . import (
     sms,
     social_sharing,
     # sparql,  # DISABLED: optional
+    standard_ebooks,
     # state_compliance,  # DISABLED: optional
     # strategic,  # DISABLED: missing model dependencies
     # streaming,  # DISABLED: optional
@@ -236,6 +243,7 @@ __all__ = [
     "cache_dashboard",
     "ai_settings",
     "ai_tools",
+    "ollama_admin",
     "announcements",
     "annual_reports",
     "api_status",
@@ -268,6 +276,8 @@ __all__ = [
     "favorites",
     "financial_reports",
     "genealogy",
+    "free_ebooks",
+    "feedbooks",
     "gutenberg",
     "health",
     "home_delivery_applications",
@@ -289,6 +299,8 @@ __all__ = [
     "indie_royalties",
     "indie_stripe_connect",
     "inventory",
+    "librivox",
+    "manybooks",
     "weeding",
     "intelligent_scheduling",
     "knowledge_base",
@@ -313,6 +325,7 @@ __all__ = [
     "meta_tags",
     "monitoring",
     "notifications",
+    "open_library",
     "organization_features",
     "outreach",
     "overdrive",
@@ -349,6 +362,7 @@ __all__ = [
     "sms",
     "social_sharing",
     "sparql",
+    "standard_ebooks",
     "state_compliance",
     # "strategic",  # DISABLED
     "streaming",

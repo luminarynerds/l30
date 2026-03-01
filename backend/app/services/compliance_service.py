@@ -196,7 +196,7 @@ class ComplianceService:
                 days_until = (cert.next_renewal_due - date.today()).days
                 if days_until <= 60:  # Show if within 2 months
                     dashboard["upcoming_deadlines"].append({
-                        "type": f"Staff Certification Renewal",
+                        "type": "Staff Certification Renewal",
                         "certification": cert.certification_name,
                         "user_id": cert.user_id,
                         "due_date": cert.next_renewal_due.isoformat(),

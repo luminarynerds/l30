@@ -183,7 +183,7 @@ async def create_test_purchase_order():
             print(f"  Notes: {po.notes}")
 
             # Add line items
-            print(f"\n  Adding line items...")
+            print("\n  Adding line items...")
             for idx, item_data in enumerate(line_items, 1):
                 po_item = PurchaseOrderItem(
                     purchase_order_id=po.id,
@@ -263,12 +263,12 @@ async def create_test_purchase_order():
             if available_before >= order_total:
                 usage_percentage = float((order_total / available_before) * 100) if available_before > 0 else 0
                 print(f"  Usage Percentage: {usage_percentage:.2f}%")
-                print(f"  Status: ✅ Within budget")
+                print("  Status: ✅ Within budget")
 
                 if usage_percentage > 75:
-                    print(f"  ⚠️  WARNING: Order uses more than 75% of available funds")
+                    print("  ⚠️  WARNING: Order uses more than 75% of available funds")
                 if usage_percentage > 100:
-                    print(f"  ❌ DANGER: Order exceeds available funds")
+                    print("  ❌ DANGER: Order exceeds available funds")
             else:
                 exceeds_by = order_total - available_before
                 print(f"  ❌ ERROR: Order exceeds available funds by ${exceeds_by}")

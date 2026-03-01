@@ -824,7 +824,7 @@ Every staff member deals with difficult situations. You are not expected to hand
         print(f"  - Module 1: '{module1.title}' (2 lessons)")
         print(f"  - Module 2: '{module2.title}' (3 lessons)")
         print(f"  - Module 3: '{module3.title}' (2 lessons)")
-        print(f"  - Total: 7 lessons, ~90 minutes")
+        print("  - Total: 7 lessons, ~90 minutes")
         
         return course
 
@@ -832,7 +832,7 @@ Every staff member deals with difficult situations. You are not expected to hand
 async def main():
     print("Seeding staff training course...")
     try:
-        course = await create_staff_training_course()
+        _ = await create_staff_training_course()
         print("\nDone!")
     except Exception as e:
         print(f"Error: {e}")

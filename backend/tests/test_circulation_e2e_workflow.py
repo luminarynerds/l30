@@ -85,7 +85,7 @@ async def multiple_patrons(test_db):
         user = User(
             email=f"patron{i}@example.com",
             password_hash=hash_password(f"Password{i}123!"),
-            first_name=f"Patron",
+            first_name="Patron",
             last_name=f"User{i}",
             role=UserRole.PATRON,
             is_active=True,

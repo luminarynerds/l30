@@ -6,7 +6,7 @@
 
 import React, { useState, useCallback } from 'react'
 import { Check, AlertCircle, Eye, EyeOff } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { clsx as cn } from '@/utils/helpers'
 
 interface ValidatedInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
   id: string

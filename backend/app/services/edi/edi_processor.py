@@ -178,7 +178,7 @@ class EDIProcessor:
 
                     await self.db.commit()
                     return False, transaction, f"Failed to send: {result.error}"
-            except Exception as e:
+            except Exception:
                 # Network call failed — rollback the flushed PENDING transaction so retries work
                 await self.db.rollback()
                 raise

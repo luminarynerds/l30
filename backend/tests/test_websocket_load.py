@@ -183,7 +183,7 @@ async def test_message_queuing_under_load():
     reconnect_start = time.perf_counter()
     for i in range(num_users):
         ws = FakeWebSocket()
-        conn = await manager.connect(ws, i + 1, {"checkouts"})
+        _ = await manager.connect(ws, i + 1, {"checkouts"})
         # connection_init message is sent, plus any queued
     reconnect_elapsed = time.perf_counter() - reconnect_start
 

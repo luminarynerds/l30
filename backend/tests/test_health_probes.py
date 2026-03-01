@@ -171,7 +171,7 @@ class TestSchedulerCheck:
         """When scheduler is None, status should be disabled."""
         with patch(
             "app.api.v1.health._check_scheduler"
-        ) as mock_check:
+        ) as _:  # noqa: F841
             # Just test the function directly
             from app.api.v1.health import _check_scheduler
 

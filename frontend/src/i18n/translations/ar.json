@@ -55,7 +55,8 @@
     "allAdminTools": "جميع أدوات الإدارة",
     "askALibrarian": "اسأل أمين المكتبة",
     "legalHelp": "مساعدة قانونية",
-    "techSupport": "الدعم الفني"
+    "techSupport": "الدعم الفني",
+    "skipToNavigation": "انتقل إلى التنقل"
   },
   "header": {
     "libraryName": "Little Schitt Creek",
@@ -107,7 +108,21 @@
     "services": "الخدمات",
     "servicesAndHelp": "الخدمات والمساعدة",
     "askAGenealogist": "اسأل عالم الأنساب",
-    "backToTop": "العودة إلى الأعلى"
+    "backToTop": "العودة إلى الأعلى",
+    "openNow": "نحن مفتوحون!",
+    "closedNow": "مغلق حالياً",
+    "libraryOpen": "المكتبة مفتوحة",
+    "libraryClosed": "المكتبة مغلقة",
+    "facebook": "فيسبوك",
+    "instagram": "إنستغرام",
+    "emailUs": "راسلنا",
+    "openUntil": "مفتوح حتى {time}",
+    "opensAt": "يفتح في {time}",
+    "opensTomorrow": "يفتح غداً في {time}",
+    "opensOnDay": "يفتح {day} في {time}",
+    "donate": "تبرّع",
+    "boardMeetings": "اجتماعات مجلس الإدارة",
+    "footerNavigation": "تصفح التذييل"
   },
   "home": {
     "communityPulse": {
@@ -124,6 +139,10 @@
       "activeBrowsers": "الزوار النشطون",
       "peopleBrowsing": "أشخاص يتصفحون",
       "approximateCount": "عدد تقريبي"
+    },
+    "quickLinks": {
+      "title": "وجهات شائعة",
+      "subtitle": "موارد المكتبة الأكثر زيارة، كلها في مكان واحد."
     }
   }
 }

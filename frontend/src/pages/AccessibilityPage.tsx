@@ -7,7 +7,7 @@ export default function AccessibilityPage(): JSX.Element {
       <div className="bg-gradient-to-r from-lsc-orange to-lsc-orange rounded-xl p-8 text-white">
         <div className="flex items-center gap-4 mb-4">
           <div className="w-16 h-16 bg-white dark:bg-earth-800/10 rounded-xl flex items-center justify-center">
-            <PersonStanding aria-hidden="true" className="w-8 h-8" />
+            <PersonStanding aria-hidden="true" className="w-8 h-8" color="#7C6545" />
           </div>
           <div>
             <h1 className="text-3xl font-serif font-bold">Accessibility</h1>

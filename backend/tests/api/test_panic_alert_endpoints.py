@@ -332,7 +332,7 @@ class TestListActivePanicAlerts:
         )
         alert1_id = create1.json()["id"]
 
-        create2 = client.post(
+        _ = client.post(
             "/api/v1/panic-alerts",
             json={"activation_source": "physical_button"},
             headers=headers,

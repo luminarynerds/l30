@@ -5,9 +5,9 @@ import { getStaffDashboardStats, getStaffActivityFeed, StaffDashboardStats, Acti
 import { getEnhancedDashboardStats } from "@/api/reports-api"
 import { EnhancedStatsPanel } from "../components/staff/EnhancedStatsPanel"
 import LibraryStatsOverview from "../components/staff/dashboard/LibraryStatsOverview"
+import ItemLifecyclePipeline from "../components/staff/dashboard/ItemLifecyclePipeline"
 import type { EnhancedDashboardStats } from "@/api/reports-api"
-import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag, Zap, PartyPopper, Sparkles, Mail, Megaphone, ClipboardCheck } from "lucide-react"
-import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag, Zap, PartyPopper, Sparkles, Mail, Megaphone, Leaf } from "lucide-react"
+import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag, Zap, PartyPopper, Sparkles, Mail, Megaphone, ClipboardCheck, Leaf, History } from "lucide-react"
 import toast from "react-hot-toast"
 
 // Auto-refresh interval in milliseconds (5 minutes)
@@ -20,7 +20,7 @@ const NON_URGENT_TASKS = [
   "Non-critical shelf audits"
 ]
 
-type StaffTab = "dashboard" | "circulation" | "fast-checkout" | "patrons" | "cataloging" | "acquisition" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "positivity" | "home-delivery" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2" | "weeding"
+export type StaffTab = "dashboard" | "circulation" | "fast-checkout" | "patrons" | "cataloging" | "acquisition" | "selectors" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "positivity" | "home-delivery" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2" | "weeding" | "lifecycle" | "message-board"
 
 interface SidebarCategory {
   id: string
@@ -58,6 +58,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         items: [
           { id: "cataloging", label: "Cataloging", icon: <BookPlus aria-hidden="true" className="w-5 h-5" />, path: "/staff/cataloging" },
           { id: "acquisition", label: "Acquisitions", icon: <ShoppingCart aria-hidden="true" className="w-5 h-5" />, path: "/staff/acquisition" },
+          { id: "selectors", label: "Selectors", icon: <Search aria-hidden="true" className="w-5 h-5" />, path: "/staff/selectors" },
           { id: "inventory", label: "Inventory", icon: <Package aria-hidden="true" className="w-5 h-5" />, path: "/staff/inventory" },
           { id: "lost-damaged", label: "Lost & Damaged", icon: <FileX aria-hidden="true" className="w-5 h-5" />, path: "/staff/lost-damaged" },
           { id: "weeding", label: "Smart Weeding", icon: <Leaf aria-hidden="true" className="w-5 h-5" />, path: "/staff/weeding" },
@@ -83,6 +84,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
           { id: "training", label: "Training", icon: <GraduationCap aria-hidden="true" className="w-5 h-5" />, path: "/staff/training" },
           { id: "strategic", label: "My Goals", icon: <Target aria-hidden="true" className="w-5 h-5" />, path: "/staff/strategic" },
           { id: "positivity", label: "Positivity Hub", icon: <Heart aria-hidden="true" className="w-5 h-5" />, path: "/staff/positivity" },
+          { id: "message-board", label: "Message Board", icon: <ScrollText aria-hidden="true" className="w-5 h-5" />, path: "/staff/message-board" },
         ]
       },
       {
@@ -130,8 +132,11 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
       items: [
         { id: "cataloging", label: "Cataloging", icon: <BookPlus aria-hidden="true" className="w-5 h-5" />, path: "/staff/cataloging" },
         { id: "acquisition", label: "Acquisitions", icon: <ShoppingCart aria-hidden="true" className="w-5 h-5" />, path: "/staff/acquisition" },
+        { id: "selectors", label: "Selectors", icon: <Search aria-hidden="true" className="w-5 h-5" />, path: "/staff/selectors" },
         { id: "inventory", label: "Inventory", icon: <Package aria-hidden="true" className="w-5 h-5" />, path: "/staff/inventory" },
+        { id: "lifecycle" as StaffTab, label: "Item Lifecycle", icon: <History aria-hidden="true" className="w-5 h-5" />, path: "/staff/lifecycle" },
         { id: "lost-damaged", label: "Lost & Damaged", icon: <FileX aria-hidden="true" className="w-5 h-5" />, path: "/staff/lost-damaged" },
+        { id: "weeding", label: "Smart Weeding", icon: <Leaf aria-hidden="true" className="w-5 h-5" />, path: "/staff/weeding" },
       ]
     },
     {
@@ -154,6 +159,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         { id: "training", label: "Training", icon: <GraduationCap aria-hidden="true" className="w-5 h-5" />, path: "/staff/training" },
         { id: "strategic", label: "My Goals", icon: <Target aria-hidden="true" className="w-5 h-5" />, path: "/staff/strategic" },
         { id: "positivity", label: "Positivity Hub", icon: <Heart aria-hidden="true" className="w-5 h-5" />, path: "/staff/positivity" },
+        { id: "message-board", label: "Message Board", icon: <ScrollText aria-hidden="true" className="w-5 h-5" />, path: "/staff/message-board" },
       ]
     },
     {
@@ -194,7 +200,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-soft-sm overflow-hidden">
         <div className="p-4 bg-lsc-orange dark:bg-lsc-brown text-white">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white dark:bg-earth-800/20 rounded-xl flex items-center justify-center"><Shield aria-hidden="true" className="w-6 h-6" /></div>
+            <div className="w-10 h-10 bg-white dark:bg-earth-800/20 rounded-xl flex items-center justify-center"><Shield aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" /></div>
             <div><p className="font-semibold">Staff Portal</p><p className="text-sm text-lsc-cream">LSCRL Management</p></div>
           </div>
         </div>
@@ -572,6 +578,9 @@ export default function StaffDashboardPage(): React.ReactElement {
               </div>
             </>
           )}
+
+          {/* Item Lifecycle Pipeline - Visual workflow journey */}
+          <ItemLifecyclePipeline />
 
           {/* Actionable Alerts Section */}
           {getActionableAlerts().length > 0 && (

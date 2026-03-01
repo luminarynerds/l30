@@ -377,9 +377,9 @@ class TestCompositeExternalServicesMock:
         with multiple external systems.
         """
         # Access individual mocks
-        overdrive = mock_all_external_services["overdrive"]
-        z3950 = mock_all_external_services["z3950"]
-        sip2 = mock_all_external_services["sip2"]
+        _ = mock_all_external_services["overdrive"]
+        _ = mock_all_external_services["z3950"]
+        _ = mock_all_external_services["sip2"]
         email = mock_all_external_services["email"]
         sms = mock_all_external_services["sms"]
 

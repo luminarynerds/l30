@@ -72,7 +72,7 @@ async def check_data_availability():
         )
         popular_books = result.all()
 
-        print(f"\n📚 Top 10 Most Borrowed Books:")
+        print("\n📚 Top 10 Most Borrowed Books:")
         for book in popular_books:
             rating_str = f"{book.average_rating:.1f}⭐" if book.average_rating else "No ratings"
             print(f"  • ID: {book.id:3d} | {book.title[:40]:40s} | {book.pen_name[:20]:20s}")

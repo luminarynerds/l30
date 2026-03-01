@@ -234,7 +234,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search movies, audiobooks, music..."
                 aria-describedby={searchHelpTextId}
-                className="w-full px-4 py-2 border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
               />
             </div>
             <div>
@@ -245,7 +245,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 id={contentTypeFilterId}
                 value={contentTypeFilter}
                 onChange={(e) => setContentTypeFilter(e.target.value as StreamingContentType | '')}
-                className="px-4 py-2 border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
+                className="px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
               >
                 <option value="">All Types</option>
                 <option value="movie">Movies</option>
@@ -264,7 +264,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 id={serviceFilterId}
                 value={serviceFilter}
                 onChange={(e) => setServiceFilter(e.target.value as StreamingService | '')}
-                className="px-4 py-2 border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
+                className="px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
               >
                 <option value="">All Services</option>
                 <option value="hoopla">Hoopla</option>

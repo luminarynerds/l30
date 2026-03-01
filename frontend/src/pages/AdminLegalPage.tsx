@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Scale,
@@ -406,11 +406,13 @@ export default function AdminLegalPage(): React.ReactElement {
   const [showClinicModal, setShowClinicModal] = useState(false)
   const [showGuideModal, setShowGuideModal] = useState(false)
 
-  // Auth check
-  if (user && !['ADMIN', 'SUPER_ADMIN', 'STAFF', 'DIRECTOR'].includes(user.role)) {
-    navigate('/account')
-    return <></>
-  }
+  // Auth check — must use useEffect to avoid calling hooks conditionally
+  const isAuthorized = !user || ['ADMIN', 'SUPER_ADMIN', 'STAFF', 'DIRECTOR'].includes(user.role)
+  useEffect(() => {
+    if (user && !isAuthorized) {
+      navigate('/account')
+    }
+  }, [user, isAuthorized, navigate])
 
   // Queries
   const { data: topicsData } = useQuery({
@@ -495,6 +497,11 @@ export default function AdminLegalPage(): React.ReactElement {
     },
     onError: () => toast.error('Failed to publish guide'),
   })
+
+  // Early return AFTER all hooks have been called (Rules of Hooks)
+  if (!isAuthorized) {
+    return <></>
+  }
 
   const topics = topicsData?.topics || []
   const clinics = clinicsData?.clinics || []

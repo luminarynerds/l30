@@ -331,25 +331,25 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
 
           {/* Request List */}
           {isLoading ? (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-earth-600 dark:text-earth-300">
               <Loader2 className="w-8 h-8 mx-auto animate-spin mb-2" />
             </div>
           ) : requests.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
-              <BookOpen className="w-12 h-12 mx-auto text-gray-400 mb-3" />
+            <div className="text-center py-12 text-earth-600 dark:text-earth-300">
+              <BookOpen className="w-12 h-12 mx-auto text-earth-400 dark:text-earth-500 mb-3" />
               <p>No purchase requests found.</p>
             </div>
           ) : (
             <div className="space-y-3">
               {/* Select all */}
               <div className="flex items-center gap-2 px-4 py-2">
-                <button onClick={toggleSelectAll} className="text-gray-400 hover:text-gray-600">
+                <button onClick={toggleSelectAll} className="text-earth-400 dark:text-earth-500 hover:text-earth-600 dark:hover:text-earth-300">
                   {selected.size === requests.length
                     ? <CheckSquare className="w-5 h-5 text-brand-600" />
                     : <Square className="w-5 h-5" />
                   }
                 </button>
-                <span className="text-xs text-gray-500">Select all</span>
+                <span className="text-xs text-earth-500 dark:text-earth-400">Select all</span>
               </div>
 
               {requests.map(req => (
@@ -362,7 +362,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                   }`}
                 >
                   <div className="flex items-start gap-3">
-                    <button onClick={() => toggleSelect(req.id)} className="mt-1 text-gray-400 hover:text-gray-600">
+                    <button onClick={() => toggleSelect(req.id)} className="mt-1 text-earth-400 dark:text-earth-500 hover:text-earth-600 dark:hover:text-earth-300">
                       {selected.has(req.id)
                         ? <CheckSquare className="w-5 h-5 text-brand-600" />
                         : <Square className="w-5 h-5" />
@@ -489,7 +489,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                 { label: 'Ordered', value: stats.ordered_count, color: 'text-indigo-600' },
                 { label: 'Received', value: stats.received_count, color: 'text-emerald-600' },
                 { label: 'Declined', value: stats.declined_count, color: 'text-red-600' },
-                { label: 'Cancelled', value: stats.cancelled_count, color: 'text-gray-500' },
+                { label: 'Cancelled', value: stats.cancelled_count, color: 'text-earth-500 dark:text-earth-400' },
               ].map(stat => (
                 <div key={stat.label} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
                   <p className="text-sm text-gray-500 dark:text-gray-400">{stat.label}</p>
@@ -552,14 +552,14 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
 
           <div className="space-y-3">
             {templates.length === 0 ? (
-              <p className="text-center py-8 text-gray-500">No decline templates yet. Create one above.</p>
+              <p className="text-center py-8 text-earth-600 dark:text-earth-300">No decline templates yet. Create one above.</p>
             ) : (
               templates.map(t => (
                 <div key={t.id} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 flex items-start justify-between gap-4">
                   <div>
                     <p className="font-medium text-gray-900 dark:text-white">{t.label}</p>
                     <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{t.message}</p>
-                    <p className="text-xs text-gray-400 mt-1">Used {t.usage_count} times</p>
+                    <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">Used {t.usage_count} times</p>
                   </div>
                   <div className="flex gap-2 flex-shrink-0">
                     {(declineModal || showBulkDecline) && (
@@ -594,7 +594,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
             {/* Quick templates */}
             {templates.length > 0 && (
               <div className="mb-3">
-                <p className="text-xs text-gray-500 mb-1">Quick templates:</p>
+                <p className="text-xs text-earth-500 dark:text-earth-400 mb-1">Quick templates:</p>
                 <div className="flex flex-wrap gap-1">
                   {templates.slice(0, 5).map(t => (
                     <button
@@ -643,7 +643,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
 
             {templates.length > 0 && (
               <div className="mb-3">
-                <p className="text-xs text-gray-500 mb-1">Quick templates:</p>
+                <p className="text-xs text-earth-500 dark:text-earth-400 mb-1">Quick templates:</p>
                 <div className="flex flex-wrap gap-1">
                   {templates.slice(0, 5).map(t => (
                     <button
@@ -667,7 +667,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm mb-4"
             />
             <div className="flex justify-end gap-3">
-              <button onClick={() => { setShowBulkDecline(false); setBulkDeclineReason('') }} className="px-4 py-2 text-sm text-gray-600">
+              <button onClick={() => { setShowBulkDecline(false); setBulkDeclineReason('') }} className="px-4 py-2 text-sm text-earth-600 dark:text-earth-300">
                 Cancel
               </button>
               <button
@@ -698,7 +698,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm mb-4"
             />
             <div className="flex justify-end gap-3">
-              <button onClick={() => setOrderLinkModal(null)} className="px-4 py-2 text-sm text-gray-600">
+              <button onClick={() => setOrderLinkModal(null)} className="px-4 py-2 text-sm text-earth-600 dark:text-earth-300">
                 Cancel
               </button>
               <button

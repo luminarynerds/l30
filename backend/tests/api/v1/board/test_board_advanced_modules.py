@@ -330,13 +330,13 @@ class TestNoticesIntegration:
     async def test_multiple_posting_locations(self, client: AsyncClient):
         """Test recording multiple posting locations for a notice."""
         # Post to first location
-        response1 = await client.post(
+        _ = await client.post(
             "/api/v1/board/meetings/1/notice/post",
             json={"location": "Website"}
         )
 
         # Post to second location
-        response2 = await client.post(
+        _ = await client.post(
             "/api/v1/board/meetings/1/notice/post",
             json={"location": "Public Board"}
         )

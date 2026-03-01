@@ -81,7 +81,7 @@ class QueryProfiler:
 
         if self.enable_statement_logging:
             logger.debug(
-                f"SQL statement executing",
+                "SQL statement executing",
                 extra={
                     'statement': statement[:200],
                     'parameters': str(parameters)[:200] if parameters else None,

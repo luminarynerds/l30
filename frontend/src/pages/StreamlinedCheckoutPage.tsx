@@ -2,10 +2,11 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Volume2, RotateCcw, LogOut, Printer, Search, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
+import toast from 'react-hot-toast';
 import { useAuth } from '../contexts/AuthContext';
-import { checkoutAPI } from '../api/circulation-api';
-import { staffCirculationAPI } from '../api/staff/circulation-api';
-import { notificationAPI } from '../api/notification-api';
+import { searchPatrons, getPatronCheckouts } from '../api/staff-api/patrons';
+import { staffCheckoutItem, staffCheckinItem } from '../api/staff-api/circulation';
+import { getPatronFineHistory } from '../api/staff-api/fines';
 
 interface CheckoutItem {
   id: string;
@@ -25,7 +26,7 @@ interface CheckoutError {
 
 export const StreamlinedCheckoutPage: React.FC = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const barcodeInputRef = useRef<HTMLInputElement>(null);
 
   // State management
@@ -85,10 +86,12 @@ export const StreamlinedCheckoutPage: React.FC = () => {
 
     setIsProcessing(true);
     try {
-      // Search for patron by card barcode
-      const searchResults = await staffCirculationAPI.searchPatrons(barcode);
+      if (!token) throw new Error('Authentication required');
 
-      if (searchResults.length === 0) {
+      // Search for patron by card barcode
+      const result = await searchPatrons(token, barcode);
+
+      if (result.patrons.length === 0) {
         playSound('error');
         setErrors([...errors, {
           barcode,
@@ -100,14 +103,14 @@ export const StreamlinedCheckoutPage: React.FC = () => {
         return;
       }
 
-      const patron = searchResults[0];
+      const patron = result.patrons[0];
 
       // Check patron status
-      if (patron.status === 'BLOCKED') {
+      if (patron.patron_status === 'blocked') {
         playSound('error');
         setErrors([...errors, {
           barcode,
-          message: `Patron account blocked: ${patron.block_reason || 'No reason specified'}`,
+          message: `Patron account blocked: ${patron.suspension_reason || 'No reason specified'}`,
           type: 'patron_blocked',
           timestamp: Date.now()
         }]);
@@ -115,7 +118,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
         return;
       }
 
-      if (patron.status === 'SUSPENDED') {
+      if (patron.patron_status === 'suspended') {
         playSound('error');
         setErrors([...errors, {
           barcode,
@@ -128,21 +131,21 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       }
 
       // Get patron details including fines
-      const checkouts = await staffCirculationAPI.getPatronCheckouts(patron.id);
-      const fines = await staffCirculationAPI.getPatronFineHistory(patron.id);
+      const checkouts = await getPatronCheckouts(token, patron.id);
+      const fineHistory = await getPatronFineHistory(token, patron.id);
 
-      const totalUnpaidFines = fines
-        .filter((f: any) => f.status === 'unpaid')
-        .reduce((sum: number, f: any) => sum + f.amount - f.amount_paid, 0);
+      const totalUnpaidFines = fineHistory.fines
+        .filter((f) => f.status === 'unpaid')
+        .reduce((sum, f) => sum + f.amount - f.amount_paid, 0);
 
       playSound('success');
       setPatronInfo({
         id: patron.id,
-        name: patron.name,
+        name: [patron.first_name, patron.last_name].filter(Boolean).join(' ') || 'Unknown Patron',
         email: patron.email,
         checkoutCount: checkouts.length,
         fineBalance: totalUnpaidFines,
-        cardExpiry: patron.card_expires_at
+        cardExpiry: patron.card_expires_at || null
       });
       setPatronCard(barcode);
       setMode('items');
@@ -166,12 +169,16 @@ export const StreamlinedCheckoutPage: React.FC = () => {
   // Handle patron name search
   const handleNameSearch = async () => {
     if (!nameQuery.trim()) return;
+    if (!token) {
+      toast.error('Authentication required');
+      return;
+    }
     setIsSearchingByName(true);
     setNameResults([]);
     try {
-      const searchResults = await staffCirculationAPI.searchPatrons(nameQuery.trim());
-      setNameResults(searchResults);
-      if (searchResults.length === 0) {
+      const result = await searchPatrons(token, nameQuery.trim());
+      setNameResults(result.patrons);
+      if (result.patrons.length === 0) {
         playSound('error');
       }
     } catch {
@@ -186,31 +193,33 @@ export const StreamlinedCheckoutPage: React.FC = () => {
   const handleSelectPatron = async (patron: any) => {
     setIsProcessing(true);
     try {
-      if (patron.status === 'BLOCKED' || patron.status === 'SUSPENDED') {
+      if (!token) throw new Error('Authentication required');
+
+      if (patron.patron_status === 'blocked' || patron.patron_status === 'suspended') {
         playSound('error');
         setErrors([...errors, {
-          barcode: patron.name,
-          message: `Patron account ${patron.status.toLowerCase()}: ${patron.block_reason || patron.suspended_until || 'No reason specified'}`,
+          barcode: [patron.first_name, patron.last_name].filter(Boolean).join(' ') || 'Unknown Patron',
+          message: `Patron account ${patron.patron_status}: ${patron.suspension_reason || patron.suspended_until || 'No reason specified'}`,
           type: 'patron_blocked',
           timestamp: Date.now()
         }]);
         return;
       }
 
-      const checkouts = await staffCirculationAPI.getPatronCheckouts(patron.id);
-      const fines = await staffCirculationAPI.getPatronFineHistory(patron.id);
-      const totalUnpaidFines = fines
-        .filter((f: any) => f.status === 'unpaid')
-        .reduce((sum: number, f: any) => sum + f.amount - f.amount_paid, 0);
+      const checkouts = await getPatronCheckouts(token, patron.id);
+      const fineHistory = await getPatronFineHistory(token, patron.id);
+      const totalUnpaidFines = fineHistory.fines
+        .filter((f) => f.status === 'unpaid')
+        .reduce((sum, f) => sum + f.amount - f.amount_paid, 0);
 
       playSound('success');
       setPatronInfo({
         id: patron.id,
-        name: patron.name,
+        name: [patron.first_name, patron.last_name].filter(Boolean).join(' ') || 'Unknown Patron',
         email: patron.email,
         checkoutCount: checkouts.length,
         fineBalance: totalUnpaidFines,
-        cardExpiry: patron.card_expires_at
+        cardExpiry: patron.card_expires_at || null
       });
       setPatronCard('');
       setMode('items');
@@ -222,7 +231,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
     } catch {
       playSound('error');
       setErrors([...errors, {
-        barcode: patron.name,
+        barcode: [patron.first_name, patron.last_name].filter(Boolean).join(' ') || 'Unknown Patron',
         message: 'Error loading patron details. Try again.',
         type: 'invalid',
         timestamp: Date.now()
@@ -258,17 +267,21 @@ export const StreamlinedCheckoutPage: React.FC = () => {
 
     setIsProcessing(true);
     try {
-      const response = await staffCirculationAPI.staffCheckoutItem(
+      if (!token) throw new Error('Authentication required');
+
+      const response = await staffCheckoutItem(
+        token,
         patronInfo.id,
         barcode
       );
 
-      if (response.success === false) {
+      // Guard against 200 with success: false
+      if ('success' in response && response.success === false) {
         playSound('error');
-        setErrors([...errors, {
+        setErrors(prev => [...prev, {
           barcode,
-          message: response.message || 'Checkout failed',
-          type: 'invalid',
+          message: (response as any).message || 'Checkout failed',
+          type: 'invalid' as const,
           timestamp: Date.now()
         }]);
         setCurrentBarcode('');
@@ -278,11 +291,11 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       // Successful checkout
       playSound('success');
       setCheckedOutItems([...checkedOutItems, {
-        id: response.checkout.id,
+        id: String(response.id),
         barcode,
-        title: response.item.title,
-        author: response.item.author || 'Unknown Author',
-        dueDate: response.checkout.due_date,
+        title: response.item_title || 'Unknown Title',
+        author: response.item_author || 'Unknown Author',
+        dueDate: response.due_date,
         timestamp: Date.now()
       }]);
       setCurrentBarcode('');
@@ -461,8 +474,9 @@ export const StreamlinedCheckoutPage: React.FC = () => {
     const lastItem = checkedOutItems[checkedOutItems.length - 1]!;
 
     try {
+      if (!token) throw new Error('Authentication required');
       // Call API to return the checkout
-      await staffCirculationAPI.staffCheckinItem(lastItem.barcode);
+      await staffCheckinItem(token, lastItem.barcode);
 
       // Remove from list
       setCheckedOutItems(checkedOutItems.slice(0, -1));
@@ -594,7 +608,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                         disabled={isProcessing}
                         className="w-full text-left p-4 bg-earth-50 dark:bg-earth-700 border-2 border-earth-200 dark:border-earth-500 rounded-lg hover:border-accent-orange transition-colors disabled:opacity-50"
                       >
-                        <p className="font-bold text-earth-800 dark:text-earth-100">{patron.name}</p>
+                        <p className="font-bold text-earth-800 dark:text-earth-100">{[patron.first_name, patron.last_name].filter(Boolean).join(' ') || 'Unknown Patron'}</p>
                         <p className="text-sm text-earth-600 dark:text-earth-300">{patron.email}</p>
                       </button>
                     ))}

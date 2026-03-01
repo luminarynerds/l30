@@ -246,7 +246,7 @@ async def main(seed_vendors_flag=True, seed_configs_flag=True, seed_subscription
                 configs = await seed_proxy_configs(session)
 
             if seed_subscriptions_flag and vendors:
-                subscriptions = await seed_subscriptions(session, vendors, configs)
+                _ = await seed_subscriptions(session, vendors, configs)
 
             await session.commit()
             print("\n✓ All seed data committed successfully!")

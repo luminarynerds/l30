@@ -548,7 +548,6 @@ class BookDropService:
 
                 if actual_overdue_days > result.overdue_days:
                     # Backdating reduced overdue days
-                    waived_days = actual_overdue_days - result.overdue_days
                     result.fine_waived_by_backdate = True
 
                     # Create fine only for non-waived portion

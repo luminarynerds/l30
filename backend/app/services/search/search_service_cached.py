@@ -71,7 +71,6 @@ class CachedPostgresSearchService(PostgresSearchService):
             return []
 
         # Step 1: Check cache
-        cache_hit = False
         cached_result = await self._cache.get_suggestions(query, limit)
         if cached_result:
             logger.info(f"Cache hit for suggestions: {query} (limit={limit})")

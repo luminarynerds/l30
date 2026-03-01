@@ -631,8 +631,8 @@ class StreamingServiceManager:
         can_checkout, remaining = await self.check_patron_limit(user, config.id)
         if not can_checkout:
             raise CheckoutLimitExceededError(
-                f"You have reached your monthly checkout limit. "
-                f"Your limit will reset on the 1st of next month."
+                "You have reached your monthly checkout limit. "
+                "Your limit will reset on the 1st of next month."
             )
 
         # Perform checkout with external service

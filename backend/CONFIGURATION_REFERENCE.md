@@ -26,7 +26,7 @@ Standard protocol for library catalog searches. Enables searching Library of Con
 ```env
 Z3950_LOC_HOST=lx2.loc.gov        # Host address
 Z3950_LOC_PORT=210                 # Standard Z39.50 port
-Z3950_LOC_DATABASE=VOYAGER         # Database name
+Z3950_LOC_DATABASE=LCDB            # Database name (changed from VOYAGER after LC FOLIO migration, July 2025)
 ```
 
 #### OCLC WorldCat
@@ -40,7 +40,7 @@ Z3950_OCLC_REQUIRES_AUTH=true      # Requires subscription
 ### Alternative: JSON Configuration
 For advanced deployments with custom sources:
 ```env
-Z3950_SOURCES_JSON={"loc":{"name":"Library of Congress","host":"lx2.loc.gov","port":210,"database":"VOYAGER","syntax":"USMARC","encoding":"UTF-8"},"custom":{"name":"Custom Source","host":"custom.example.com","port":210,"database":"CUSTOM_DB","syntax":"USMARC","encoding":"UTF-8"}}
+Z3950_SOURCES_JSON={"loc":{"name":"Library of Congress","host":"lx2.loc.gov","port":210,"database":"LCDB","syntax":"USMARC","encoding":"UTF-8"},"custom":{"name":"Custom Source","host":"custom.example.com","port":210,"database":"CUSTOM_DB","syntax":"USMARC","encoding":"UTF-8"}}
 ```
 
 ### API Endpoints

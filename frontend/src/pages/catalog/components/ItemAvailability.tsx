@@ -81,7 +81,7 @@ export function ItemAvailability({
             <caption className="sr-only">
               Availability details for this item
             </caption>
-            <thead className="text-xs uppercase text-lsc-dark/70 dark:text-lsc-cream/70">
+            <thead className="text-sm uppercase text-lsc-dark/80 dark:text-lsc-cream/80">
               <tr>
                 <th scope="col" className="px-3 py-2">Location</th>
                 <th scope="col" className="px-3 py-2">Status</th>

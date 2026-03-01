@@ -32,7 +32,7 @@ class TestPatronNotificationCreation:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test creating a hold available notification."""
-        service = PatronNotificationService()
+        _ = PatronNotificationService()
 
         notification = PatronNotification(
             patron_id=test_patron.id,

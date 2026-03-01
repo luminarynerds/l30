@@ -365,7 +365,7 @@ class ClaimsReturnedService:
                     )
                 else:
                     logger.warning(
-                        f"No claims-returned notifications were sent successfully",
+                        "No claims-returned notifications were sent successfully",
                         extra={"dispute_id": dispute.id, "patron_id": patron.id}
                     )
             except (ValueError, TypeError, RuntimeError) as e:

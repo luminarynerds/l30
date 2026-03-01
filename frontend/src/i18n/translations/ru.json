@@ -55,7 +55,8 @@
     "allAdminTools": "Все инструменты администратора",
     "askALibrarian": "Спросите библиотекаря",
     "legalHelp": "Юридическая помощь",
-    "techSupport": "Техническая поддержка"
+    "techSupport": "Техническая поддержка",
+    "skipToNavigation": "Перейти к навигации"
   },
   "header": {
     "libraryName": "Little Schitt Creek",
@@ -107,7 +108,21 @@
     "services": "Услуги",
     "servicesAndHelp": "Услуги и помощь",
     "askAGenealogist": "Спросите генеалога",
-    "backToTop": "Наверх"
+    "backToTop": "Наверх",
+    "openNow": "Мы открыты!",
+    "closedNow": "Сейчас закрыто",
+    "libraryOpen": "Библиотека открыта",
+    "libraryClosed": "Библиотека закрыта",
+    "facebook": "Фейсбук",
+    "instagram": "Инстаграм",
+    "emailUs": "Написать нам",
+    "openUntil": "Открыто до {time}",
+    "opensAt": "Откроется в {time}",
+    "opensTomorrow": "Откроется завтра в {time}",
+    "opensOnDay": "Откроется в {day} в {time}",
+    "donate": "Пожертвовать",
+    "boardMeetings": "Заседания правления",
+    "footerNavigation": "Навигация в подвале"
   },
   "home": {
     "communityPulse": {
@@ -124,6 +139,10 @@
       "activeBrowsers": "Сейчас в библиотеке",
       "peopleBrowsing": "посетителей онлайн",
       "approximateCount": "приблизительное число"
+    },
+    "quickLinks": {
+      "title": "Популярные разделы",
+      "subtitle": "Самые востребованные ресурсы библиотеки — всё в одном месте."
     }
   }
 }

@@ -97,15 +97,6 @@ async def list_learners(
     """
     service = LiteraryLearnerService(db)
 
-    # Parse enum values
-    parsed_status = None
-    if status:
-        try:
-            parsed_status = [s for s in LiteracyLearner.__table__.columns if s.name == 'status'][0]
-        except Exception as e:
-            logger.warning("Failed to parse learner status filter: %s", e)
-            pass
-
     learners, total = await service.list_learners(
         program_id=program_id,
         limit=limit,

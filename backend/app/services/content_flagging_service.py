@@ -333,7 +333,6 @@ class ContentFlaggingService:
             recent_flags = result.scalars().all()
 
             # Simple similarity check using character overlap
-            text_lower = text.lower().strip()
             for flag in recent_flags:
                 if flag.review_id != review_id:  # Don't compare with self
                     # Would need to get the actual review text to compare

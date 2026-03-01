@@ -74,7 +74,7 @@ async def list_purchase_orders(
         return result
     except (HTTPException, APIError):
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to list purchase orders")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -94,7 +94,7 @@ async def create_purchase_order(
         return po
     except (HTTPException, APIError):
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to create purchase order")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -113,7 +113,7 @@ async def get_purchase_order(
         return po
     except (HTTPException, APIError):
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to retrieve purchase order")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -134,7 +134,7 @@ async def update_purchase_order(
         return po
     except (HTTPException, APIError):
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to update purchase order")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -154,7 +154,7 @@ async def delete_purchase_order(
         return Response(status_code=status.HTTP_204_NO_CONTENT)
     except (HTTPException, APIError):
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to delete purchase order")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -179,7 +179,7 @@ async def add_po_item(
         return po_item
     except (HTTPException, APIError):
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to add item to purchase order")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -201,7 +201,7 @@ async def delete_purchase_order_item(
         return Response(status_code=status.HTTP_204_NO_CONTENT)
     except (HTTPException, APIError):
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to delete item from purchase order")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -223,7 +223,7 @@ async def update_purchase_order_item(
         return po_item
     except (HTTPException, APIError):
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to update purchase order item")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -348,7 +348,7 @@ async def validate_po_budget(
         )
     except (HTTPException, APIError):
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to validate budget")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -436,7 +436,7 @@ async def check_fund_budget(
         )
     except (HTTPException, APIError):
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to check budget")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -494,7 +494,7 @@ async def submit_for_approval(
         return po
     except (HTTPException, APIError):
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to submit purchase order for approval")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -538,7 +538,7 @@ async def approve_purchase_order(
         return po
     except (HTTPException, APIError):
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to approve purchase order")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -584,7 +584,7 @@ async def reject_purchase_order(
         return po
     except (HTTPException, APIError):
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to reject purchase order")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -607,7 +607,7 @@ async def submit_to_vendor(
         return po
     except (HTTPException, APIError):
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to submit order to vendor")
         raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 
@@ -656,7 +656,7 @@ async def receive_order(
         return po
     except (HTTPException, APIError):
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to receive order")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -697,7 +697,7 @@ async def download_purchase_order_pdf(
         )
     except (HTTPException, APIError):
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to generate PDF")
         raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 
@@ -755,6 +755,6 @@ async def email_purchase_order_to_vendor(
         return {"message": f"Purchase order being emailed to {po.vendor.email}"}
     except (HTTPException, APIError):
         raise
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to email purchase order")
         raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)

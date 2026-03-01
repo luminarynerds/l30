@@ -85,7 +85,7 @@ async def main(args: argparse.Namespace):
     send_notifications = not args.no_notifications
     dry_run = args.dry_run
 
-    log(f"Configuration:")
+    log("Configuration:")
     log(f"  - Threshold days: {threshold_days}")
     log(f"  - Replacement cost: ${replacement_cost or settings.lost_item_default_replacement_cost:.2f}")
     log(f"  - Send notifications: {send_notifications}")

@@ -598,8 +598,8 @@ class TestWaiveAllFinesForPatron:
         test_db.add(checkout2)
         await test_db.commit()
 
-        fine1 = await check_and_create_overdue_fine(checkout1, test_db, test_patron)
-        fine2 = await check_and_create_overdue_fine(checkout2, test_db, patron2)
+        _ = await check_and_create_overdue_fine(checkout1, test_db, test_patron)
+        _ = await check_and_create_overdue_fine(checkout2, test_db, patron2)
         await test_db.commit()
 
         # Waive only patron1's fines
