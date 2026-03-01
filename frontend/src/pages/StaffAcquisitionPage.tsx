@@ -217,13 +217,18 @@ export default function StaffAcquisitionPage(): React.ReactElement {
 
   const handleCreatePOFromReleases = async (selectedIds: string[], vendorId: number, fundId: number) => {
     if (!token) return
-    const data = await apiFetch<{ po_number: string; items_added: number }>(
-      token,
-      RELEASES_API + "/librarian/create-po",
-      { method: "POST", body: JSON.stringify({ tracker_book_ids: selectedIds, vendor_id: vendorId, fund_id: fundId }) }
-    )
-    toast.success(`PO ${data.po_number} created with ${data.items_added} items`)
-    loadData()
+    try {
+      const data = await apiFetch<{ po_number: string; items_added: number }>(
+        token,
+        RELEASES_API + "/librarian/create-po",
+        { method: "POST", body: JSON.stringify({ tracker_book_ids: selectedIds, vendor_id: vendorId, fund_id: fundId }) }
+      )
+      toast.success(`PO ${data.po_number} created with ${data.items_added} items`)
+      loadData()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to create purchase order")
+      throw err
+    }
   }
 
   const handleCreateNewPO = async () => {

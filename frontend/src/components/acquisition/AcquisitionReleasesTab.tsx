@@ -92,7 +92,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
   const [releases, setReleases] = useState<LibrarianRelease[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
-  const [perPage] = useState(25)
+  const perPage = 25
   const [isLoading, setIsLoading] = useState(false)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [selectedReleases, setSelectedReleases] = useState<string[]>([])
@@ -160,8 +160,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
             return rd >= today && rd <= weekEnd
           }
           case "this_month": {
-            const monthEnd = new Date(today)
-            monthEnd.setDate(monthEnd.getDate() + 30)
+            const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59)
             return rd >= today && rd <= monthEnd
           }
           case "next_3_months": {
@@ -264,10 +263,11 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
   const allSelectableSelected = selectableReleases.length > 0 && selectableReleases.every((r) => selectedReleases.includes(r.book.id))
 
   const handleSelectAll = () => {
+    const pageIds = selectableReleases.map((r) => r.book.id)
     if (allSelectableSelected) {
-      setSelectedReleases([])
+      setSelectedReleases((prev) => prev.filter((id) => !pageIds.includes(id)))
     } else {
-      setSelectedReleases(selectableReleases.map((r) => r.book.id))
+      setSelectedReleases((prev) => [...new Set([...prev, ...pageIds])])
     }
   }
 
