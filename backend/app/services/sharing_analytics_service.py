@@ -27,6 +27,13 @@ from ..schemas.analytics import (
 logger = logging.getLogger(__name__)
 
 
+def _apply_resource_type_filter(query, resource_types: Optional[List[str]]):
+    """Apply resource type filter to a query if provided."""
+    if resource_types:
+        query = query.where(ShareEvent.resource_type.in_(resource_types))
+    return query
+
+
 class SharingAnalytics:
     """Sharing analytics service."""
 
@@ -34,7 +41,10 @@ class SharingAnalytics:
         self.db = db
 
     async def get_dashboard_stats(
-        self, days: int = 30, use_cache: bool = True
+        self,
+        days: int = 30,
+        use_cache: bool = True,
+        resource_types: Optional[List[str]] = None,
     ) -> SharingDashboardResponse:
         """
         Get comprehensive sharing analytics for the dashboard.
@@ -42,6 +52,7 @@ class SharingAnalytics:
         Args:
             days: Number of days to analyze (default 30)
             use_cache: Whether to use cached results (reserved for future implementation)
+            resource_types: Optional list of resource types to filter by
 
         Returns:
             SharingDashboardResponse with complete sharing metrics
@@ -53,12 +64,12 @@ class SharingAnalytics:
 
         # Execute queries in parallel
         results = await asyncio.gather(
-            self._get_top_shared_resources(start_date),
-            self._get_platform_breakdown(start_date),
-            self._get_share_metrics(start_date),
-            self._get_top_sharers(start_date),
-            self._get_share_trends(start_date, end_date, days),
-            self._get_previous_share_count(previous_start, previous_end),
+            self._get_top_shared_resources(start_date, resource_types),
+            self._get_platform_breakdown(start_date, resource_types),
+            self._get_share_metrics(start_date, resource_types),
+            self._get_top_sharers(start_date, resource_types),
+            self._get_share_trends(start_date, end_date, days, resource_types),
+            self._get_previous_share_count(previous_start, previous_end, resource_types),
         )
 
         (
@@ -101,7 +112,7 @@ class SharingAnalytics:
         return response
 
     async def _get_top_shared_resources(
-        self, start_date: datetime
+        self, start_date: datetime, resource_types: Optional[List[str]] = None
     ) -> List[SharedResource]:
         """Get top 10 most shared resources."""
         try:
@@ -110,7 +121,11 @@ class SharingAnalytics:
                 ShareEvent.resource_type,
                 ShareEvent.resource_id,
                 func.count(ShareEvent.id).label("share_count"),
-            ).where(ShareEvent.shared_at >= start_date).group_by(
+            ).where(ShareEvent.shared_at >= start_date)
+
+            query = _apply_resource_type_filter(query, resource_types)
+
+            query = query.group_by(
                 ShareEvent.resource_type, ShareEvent.resource_id
             ).order_by(
                 func.count(ShareEvent.id).desc()
@@ -177,13 +192,19 @@ class SharingAnalytics:
             logger.warning(f"Failed to get resource author: {e}")
         return None
 
-    async def _get_platform_breakdown(self, start_date: datetime) -> List[PlatformBreakdown]:
+    async def _get_platform_breakdown(
+        self, start_date: datetime, resource_types: Optional[List[str]] = None
+    ) -> List[PlatformBreakdown]:
         """Get share breakdown by platform."""
         try:
             query = select(
                 ShareEvent.platform,
                 func.count(ShareEvent.id).label("share_count"),
-            ).where(ShareEvent.shared_at >= start_date).group_by(
+            ).where(ShareEvent.shared_at >= start_date)
+
+            query = _apply_resource_type_filter(query, resource_types)
+
+            query = query.group_by(
                 ShareEvent.platform
             ).order_by(
                 func.count(ShareEvent.id).desc()
@@ -213,21 +234,25 @@ class SharingAnalytics:
             logger.warning(f"Failed to get platform breakdown: {e}")
             return []
 
-    async def _get_share_metrics(self, start_date: datetime) -> Dict[str, Any]:
+    async def _get_share_metrics(
+        self, start_date: datetime, resource_types: Optional[List[str]] = None
+    ) -> Dict[str, Any]:
         """Get overall sharing metrics."""
         try:
             # Get total shares
-            total_result = await self.db.execute(
-                select(func.count(ShareEvent.id)).where(ShareEvent.shared_at >= start_date)
+            total_query = select(func.count(ShareEvent.id)).where(
+                ShareEvent.shared_at >= start_date
             )
+            total_query = _apply_resource_type_filter(total_query, resource_types)
+            total_result = await self.db.execute(total_query)
             total_shares = total_result.scalar() or 0
 
             # Get unique sharers
-            unique_result = await self.db.execute(
-                select(func.count(func.distinct(ShareEvent.user_id))).where(
-                    ShareEvent.shared_at >= start_date
-                )
+            unique_query = select(func.count(func.distinct(ShareEvent.user_id))).where(
+                ShareEvent.shared_at >= start_date
             )
+            unique_query = _apply_resource_type_filter(unique_query, resource_types)
+            unique_result = await self.db.execute(unique_query)
             unique_sharers = unique_result.scalar() or 0
 
             # Calculate average
@@ -246,7 +271,9 @@ class SharingAnalytics:
                 "avg_shares_per_user": 0.0,
             }
 
-    async def _get_top_sharers(self, start_date: datetime) -> List[TopSharer]:
+    async def _get_top_sharers(
+        self, start_date: datetime, resource_types: Optional[List[str]] = None
+    ) -> List[TopSharer]:
         """Get top 10 most active sharers."""
         try:
             query = select(
@@ -257,7 +284,11 @@ class SharingAnalytics:
                     ShareEvent.shared_at >= start_date,
                     ShareEvent.user_id.isnot(None),
                 )
-            ).group_by(
+            )
+
+            query = _apply_resource_type_filter(query, resource_types)
+
+            query = query.group_by(
                 ShareEvent.user_id
             ).order_by(
                 func.count(ShareEvent.id).desc()
@@ -318,7 +349,11 @@ class SharingAnalytics:
             return None
 
     async def _get_share_trends(
-        self, start_date: datetime, end_date: datetime, days: int
+        self,
+        start_date: datetime,
+        end_date: datetime,
+        days: int,
+        resource_types: Optional[List[str]] = None,
     ) -> List[ShareTrendDataPoint]:
         """Get share trends over the period."""
         try:
@@ -329,7 +364,11 @@ class SharingAnalytics:
                 func.count(func.distinct(ShareEvent.user_id)).label("unique_sharers"),
             ).where(
                 ShareEvent.shared_at >= start_date
-            ).group_by(
+            )
+
+            query = _apply_resource_type_filter(query, resource_types)
+
+            query = query.group_by(
                 func.date(ShareEvent.shared_at)
             ).order_by(
                 func.date(ShareEvent.shared_at)
@@ -369,18 +408,21 @@ class SharingAnalytics:
             return []
 
     async def _get_previous_share_count(
-        self, start_date: datetime, end_date: datetime
+        self,
+        start_date: datetime,
+        end_date: datetime,
+        resource_types: Optional[List[str]] = None,
     ) -> int:
         """Get share count from previous period."""
         try:
-            result = await self.db.execute(
-                select(func.count(ShareEvent.id)).where(
-                    and_(
-                        ShareEvent.shared_at >= start_date,
-                        ShareEvent.shared_at < end_date,
-                    )
+            query = select(func.count(ShareEvent.id)).where(
+                and_(
+                    ShareEvent.shared_at >= start_date,
+                    ShareEvent.shared_at < end_date,
                 )
             )
+            query = _apply_resource_type_filter(query, resource_types)
+            result = await self.db.execute(query)
             return result.scalar() or 0
         except Exception as e:
             logger.warning(f"Failed to get previous share count: {e}")

@@ -8,7 +8,7 @@ All endpoints require STAFF+ role authentication.
 """
 
 import logging
-from typing import Optional
+from typing import List, Optional
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,6 +18,8 @@ from ...models.user import User
 from ...schemas.analytics import SharingDashboardResponse
 from ...services.sharing_analytics_service import SharingAnalytics
 from .dependencies import require_staff
+
+VALID_RESOURCE_TYPES = {"book", "event", "reading_list", "author_profile", "staff_pick"}
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +40,11 @@ async def get_sharing_dashboard(
         le=365,
         description="Number of days to analyze (7-365, default 30)",
     ),
+    resource_type: Optional[str] = Query(
+        None,
+        description="Comma-separated resource types to filter by (e.g. 'book,event'). "
+        "Valid types: book, event, reading_list, author_profile, staff_pick",
+    ),
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ) -> SharingDashboardResponse:
@@ -55,26 +62,38 @@ async def get_sharing_dashboard(
 
     Query Parameters:
         days: Analysis period in days (default 30, range 7-365)
+        resource_type: Comma-separated list of resource types to filter by
 
     Returns:
         SharingDashboardResponse with comprehensive sharing metrics
 
     Example:
-        GET /api/v1/admin/analytics/sharing-dashboard?days=30
+        GET /api/v1/admin/analytics/sharing-dashboard?days=30&resource_type=book,event
 
     Access Control:
         Requires STAFF, ADMIN, or SUPER_ADMIN role
     """
+    # Parse and validate resource types
+    resource_types: Optional[List[str]] = None
+    if resource_type:
+        resource_types = [rt.strip() for rt in resource_type.split(",") if rt.strip()]
+        resource_types = [rt for rt in resource_types if rt in VALID_RESOURCE_TYPES]
+        if not resource_types:
+            resource_types = None
+
     logger.info(
         "Staff accessed sharing analytics dashboard",
         extra={
             "user_id": staff_user.id,
             "email": staff_user.email,
             "days": days,
+            "resource_types": resource_types,
         },
     )
 
     analytics = SharingAnalytics(db)
-    dashboard = await analytics.get_dashboard_stats(days=days)
+    dashboard = await analytics.get_dashboard_stats(
+        days=days, resource_types=resource_types
+    )
 
     return dashboard
