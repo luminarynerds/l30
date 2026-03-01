@@ -138,7 +138,7 @@ services:
       - FROM_EMAIL=${FROM_EMAIL:-noreply@littleschitt.com}
       - CORS_ORIGINS=${CORS_ORIGINS}
       - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://172.18.0.1:32770}
-      - WORKERS=2
+      - WORKERS=4
       - RATE_LIMIT_ENABLED=true
       # Search disabled (Elasticsearch not available)
       - SEARCH_ENGINE=${SEARCH_ENGINE:-postgresql}
