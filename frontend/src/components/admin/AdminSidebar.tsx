@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Settings, Users, ToggleRight, Zap, BookOpen, Database, BarChart3, Shield, ShieldAlert, Building2, Wallet, FileText, ShoppingCart, Palette, Target, Mail, Home, ChevronDown, ChevronRight, Activity, Server, MessageSquare, Share2, Route } from 'lucide-react';
+import { Settings, Users, ToggleRight, Zap, BookOpen, Database, BarChart3, Shield, ShieldAlert, Building2, Wallet, FileText, ShoppingCart, Palette, Target, Mail, Home, ChevronDown, ChevronRight, Activity, Server, MessageSquare, Share2, Route, Clock, Lock, Monitor, Truck, Search, HardDrive, ShieldCheck } from 'lucide-react';
 import { clsx } from '../../utils/helpers';
 
 interface AdminMenuItem {
@@ -36,6 +36,14 @@ const adminMenuGroups: AdminMenuGroup[] = [
       { to: '/admin/financial-config', label: 'Financial Config', icon: Wallet },
       { to: '/admin/site-settings', label: 'Site Settings', icon: Settings },
       { to: '/admin/system-limits', label: 'System Limits', icon: Target },
+      { to: '/admin/security', label: 'Security', icon: Lock },
+      { to: '/admin/scheduler', label: 'Scheduler', icon: Clock },
+      { to: '/admin/email-marketing', label: 'Email Marketing', icon: Mail },
+      { to: '/admin/sip2', label: 'SIP2 Self-Checkout', icon: Monitor },
+      { to: '/admin/home-delivery-settings', label: 'Home Delivery', icon: Truck },
+      { to: '/admin/virus-scan', label: 'Virus Scanning', icon: ShieldCheck },
+      { to: '/admin/search-engine', label: 'Search Engine', icon: Search },
+      { to: '/admin/storage', label: 'Storage', icon: HardDrive },
       { to: '/admin/about', label: 'About Us', icon: Building2 },
     ],
   },
