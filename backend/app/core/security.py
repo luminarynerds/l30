@@ -39,7 +39,7 @@ def generate_library_card() -> str:
     alphabet = string.ascii_uppercase + string.digits
     part1 = ''.join(secrets.choice(alphabet) for _ in range(4))
     part2 = ''.join(secrets.choice(alphabet) for _ in range(4))
-    return f"LSC-{part1}-{part2}"
+    return f"{branding.CARD_PREFIX}-{part1}-{part2}"
 
 # Number of previous passwords to check for password reuse prevention
 PASSWORD_HISTORY_COUNT = 5
