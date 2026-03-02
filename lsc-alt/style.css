@@ -596,6 +596,24 @@ img { max-width: 100%; height: auto; }
 }
 .contact-form button:hover { background: var(--teal-dark); }
 
+/* --- Contact Branch List --- */
+.contact-branch-item { margin-bottom: 1.25rem; }
+.contact-branch-item h3 { font-size: 1.05rem; margin-bottom: 0.15rem; font-family: system-ui, sans-serif; }
+.contact-branch-item p { font-size: 0.9rem; color: var(--gray-700); line-height: 1.4; }
+.contact-branch-item a { font-size: 0.9rem; }
+.contact-show-all {
+  background: none;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius);
+  padding: 0.5rem 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--teal);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.contact-show-all:hover { border-color: var(--teal); background: var(--gray-50); }
+
 /* --- Branch Cards --- */
 .branch-hours { font-size: 0.85rem; color: var(--gray-700); margin-top: 0.5rem; }
 .branch-hours dt { font-weight: 600; display: inline; }
