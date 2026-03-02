@@ -4,8 +4,7 @@ import {
   Share2,
   Mail,
   Printer,
-  Facebook,
-  Instagram,
+  Globe,
   MoreVertical,
   CheckCircle,
   XCircle,
@@ -168,8 +167,8 @@ const CampaignList: React.FC<CampaignListProps> = ({
 
   const getChannelIcon = (channel: string) => {
     const icons: { [key: string]: React.ReactNode } = {
-      facebook: <Facebook className="w-4 h-4" />,
-      instagram: <Instagram className="w-4 h-4" />,
+      bluesky: <Globe className="w-4 h-4" />,
+      mastodon: <Globe className="w-4 h-4" />,
       email: <Mail className="w-4 h-4" />,
       print_flyer: <Printer className="w-4 h-4" />,
     };

@@ -183,16 +183,13 @@ export function getSharingPlatformColor(platform: string): string {
  */
 export function getSharingPlatformDisplayName(platform: string): string {
   const names: Record<string, string> = {
-    facebook: 'Facebook',
-    twitter: 'Twitter/X',
-    linkedin: 'LinkedIn',
+    bluesky: 'Bluesky',
+    mastodon: 'Mastodon',
     reddit: 'Reddit',
     email: 'Email',
     copy_link: 'Copy Link',
     whatsapp: 'WhatsApp',
     telegram: 'Telegram',
-    pinterest: 'Pinterest',
-    threads: 'Threads',
   }
   return names[platform.toLowerCase()] || platform.charAt(0).toUpperCase() + platform.slice(1)
 }
