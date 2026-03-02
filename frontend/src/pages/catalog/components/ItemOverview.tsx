@@ -20,6 +20,7 @@ export {
   getReadingTimeEstimate,
   getComplexityRating,
 } from '../utils/catalogItemUtils'
+import CatalogItemThumbnail from './CatalogItemThumbnail'
 
 import {
   FORMAT_ICONS,
@@ -63,10 +64,7 @@ export function ItemOverview({
                 className="w-full h-full object-cover rounded-xl"
               />
             ) : (
-              <>
-                {getItemIcon(item.item_type)}
-                <span className="sr-only">Cover image not available</span>
-              </>
+              <CatalogItemThumbnail title={item.title} itemType={item.item_type} size="lg" className="w-full rounded-xl" />
             )}
           </div>
         </div>
