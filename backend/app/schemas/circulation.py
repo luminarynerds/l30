@@ -38,6 +38,10 @@ class HoldCreate(BaseModel):
     pickup_location_id: int | None = None
 
 
+class HoldCancel(BaseModel):
+    reason: str = ""
+
+
 class HoldResponse(BaseModel):
     id: int
     user_id: int
@@ -48,6 +52,11 @@ class HoldResponse(BaseModel):
     created_at: datetime
     notified_at: datetime | None = None
     expires_at: datetime | None = None
+
+    # Cancellation metadata
+    cancelled_at: datetime | None = None
+    cancellation_reason: str | None = None
+    cancelled_by: str | None = None
 
     # Smart hold shelf fields
     shelf_slot: str | None = None
