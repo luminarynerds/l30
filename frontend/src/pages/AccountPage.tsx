@@ -21,6 +21,8 @@ import toast from 'react-hot-toast'
 import {
   OverviewSection,
   AccessibilitySettingsSection,
+  ProfileEditSection,
+  FinesReviewSection,
 } from '../components/account'
 import { ListsSection } from '../components/account/ListsSection'
 import { EquipmentCheckoutsSection } from '../components/account/EquipmentCheckoutsSection'
@@ -1013,31 +1015,7 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'settings' && (
                 <div>
                   <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Account Settings</h2>
-                  <div className="space-y-4">
-                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Profile Information</h3>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Update your account details and preferences.</p>
-                      <div className="space-y-3">
-                        <div>
-                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Name</label>
-                          <input
-                            type="text"
-                            value={user?.first_name || ''}
-                            disabled
-                            className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-earth-800/50"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Email</label>
-                          <input
-                            type="email"
-                            value={user?.email || ''}
-                            disabled
-                            className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-earth-800/50"
-                          />
-                        </div>
-                      </div>
-                    </div>
+                  <ProfileEditSection />
                     <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
                       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Privacy</h3>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Control your reading history and privacy settings.</p>
