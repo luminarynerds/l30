@@ -3,14 +3,15 @@ import { useParams, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { LearningPathDetail } from "../components/learning-paths/LearningPathDetail";
 import { useAuth } from "../contexts/AuthContext";
-import api from "../api/api";
+import { getLearningPath, enrollInLearningPath, type LearningPathDetail as LearningPathDetailType } from "../api/learning-paths-api";
+import { getErrorMessage } from "../lib/api-client";
 import { Button } from '@/components/ui/Button'
 
 export default function LearningPathDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
-  const [path, setPath] = useState<unknown>(null);
+  const [path, setPath] = useState<LearningPathDetailType | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [enrolling, setEnrolling] = useState(false);
@@ -19,11 +20,11 @@ export default function LearningPathDetailPage() {
     const fetchPath = async () => {
       try {
         setLoading(true);
-        const response = await api.get(`/learning-paths/${id}`);
-        setPath(response.data);
+        const data = await getLearningPath(Number(id));
+        setPath(data);
       } catch (err: unknown) {
         console.error("Error fetching learning path:", err);
-        setError(err.response?.data?.detail || "Failed to load learning path");
+        setError(getErrorMessage(err, "Failed to load learning path"));
       } finally {
         setLoading(false);
       }
@@ -37,13 +38,13 @@ export default function LearningPathDetailPage() {
 
     try {
       setEnrolling(true);
-      await api.post(`/learning-paths/${id}/enroll`);
+      await enrollInLearningPath(Number(id));
       // Refresh path data
-      const response = await api.get(`/learning-paths/${id}`);
-      setPath(response.data);
+      const data = await getLearningPath(Number(id));
+      setPath(data);
     } catch (err: unknown) {
       console.error("Error enrolling:", err);
-      toast.error(err.response?.data?.detail || "Failed to enroll");
+      toast.error(getErrorMessage(err, "Failed to enroll"));
     } finally {
       setEnrolling(false);
     }
