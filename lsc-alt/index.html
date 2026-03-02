@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Little Schitt Creek Public Library</title>
+  <link rel="stylesheet" href="/alt/style.css">
+  <meta name="description" content="Little Schitt Creek Public Library - Books, events, programs, and community resources.">
+</head>
+<body>
+  <!-- Announcement Bar -->
+  <div id="announcement-bar" class="announcement-bar" hidden></div>
+
+  <!-- Header -->
+  <header class="nav-bar">
+    <div class="nav-inner">
+      <a href="#/" class="nav-logo">
+        <svg class="logo-icon" viewBox="0 0 32 32" width="32" height="32" fill="none">
+          <rect width="32" height="32" rx="4" fill="#0077b6"/>
+          <path d="M6 24V8h4v16H6zm8-6V8h4v10h-4zm8-4V8h4v6h-4z" fill="#fff"/>
+        </svg>
+        <span class="logo-text">LSCPL</span>
+      </a>
+      <nav class="nav-links" id="nav-links">
+        <a href="#/">Home</a>
+        <a href="#/catalog">Catalog</a>
+        <a href="#/events">Events</a>
+        <a href="#/branches">Locations</a>
+        <a href="#/rooms">Rooms</a>
+        <a href="#/programs">Programs</a>
+        <a href="#/cannabis">Cannabis Ed</a>
+        <a href="#/about">About</a>
+        <a href="#/contact">Contact</a>
+      </nav>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app"></main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <h3>Little Schitt Creek Public Library</h3>
+        <p>Serving our community with knowledge, connection, and a little bit of edge.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <a href="#/catalog">Search Catalog</a>
+        <a href="#/events">Events</a>
+        <a href="#/programs">Reading Programs</a>
+        <a href="#/rooms">Meeting Rooms</a>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <a href="#/branches">Hours & Locations</a>
+        <a href="#/cannabis">Cannabis Education</a>
+        <a href="#/about">About Us</a>
+        <a href="#/contact">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Connect</h4>
+        <p>123 Main Street<br>Little Schitt Creek, ON</p>
+        <p><a href="tel:555-0100">555-0100</a></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>An alternate frontend for the LSC Library System. Same data, different design.</p>
+    </div>
+  </footer>
+
+  <!-- Templates -->
+  <template id="tmpl-home">
+    <section class="hero">
+      <div class="hero-inner">
+        <h1>Your Library. Your City.</h1>
+        <p class="hero-subtitle">Search our collection of books, media, and digital resources</p>
+        <form class="hero-search" id="hero-search">
+          <input type="search" placeholder="Search the catalog..." aria-label="Search catalog" id="hero-search-input">
+          <button type="submit">Search</button>
+        </form>
+        <div class="hero-stats" id="hero-stats"></div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Upcoming Events</h2>
+        <div class="grid" id="home-events"></div>
+        <p class="section-more"><a href="#/events">View all events &rarr;</a></p>
+      </div>
+    </section>
+    <section class="section section-alt">
+      <div class="container">
+        <h2 class="section-title">Quick Links</h2>
+        <div class="quick-links">
+          <a href="#/catalog" class="quick-link-card">
+            <div class="ql-icon">&#128218;</div>
+            <h3>Search Catalog</h3>
+            <p>Books, DVDs, audiobooks & more</p>
+          </a>
+          <a href="#/events" class="quick-link-card">
+            <div class="ql-icon">&#128197;</div>
+            <h3>Events</h3>
+            <p>Programs, workshops & activities</p>
+          </a>
+          <a href="#/branches" class="quick-link-card">
+            <div class="ql-icon">&#127963;</div>
+            <h3>Hours & Locations</h3>
+            <p>Find a branch near you</p>
+          </a>
+          <a href="#/rooms" class="quick-link-card">
+            <div class="ql-icon">&#128196;</div>
+            <h3>Meeting Rooms</h3>
+            <p>Reserve a space</p>
+          </a>
+          <a href="#/programs" class="quick-link-card">
+            <div class="ql-icon">&#128214;</div>
+            <h3>Reading Programs</h3>
+            <p>Challenges & goals for all ages</p>
+          </a>
+          <a href="#/cannabis" class="quick-link-card">
+            <div class="ql-icon">&#127807;</div>
+            <h3>Cannabis Education</h3>
+            <p>Strain guide & events</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <template id="tmpl-catalog">
+    <section class="page-header">
+      <div class="container">
+        <h1>Catalog Search</h1>
+        <p>Explore our collection of books, media, and digital resources</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <form class="catalog-search" id="catalog-search-form">
+          <input type="search" id="catalog-q" placeholder="Search by title, author, or keyword..." aria-label="Search catalog">
+          <button type="submit">Search</button>
+        </form>
+        <div id="catalog-filters" class="catalog-filters" hidden>
+          <label>Type: <select id="filter-type"><option value="">All</option></select></label>
+        </div>
+        <div id="catalog-results"></div>
+        <div id="catalog-pagination" class="pagination"></div>
+      </div>
+    </section>
+  </template>
+
+  <template id="tmpl-events">
+    <section class="page-header">
+      <div class="container">
+        <h1>Events & Programs</h1>
+        <p>Discover what's happening at the library</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <div class="filter-bar" id="event-filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+        </div>
+        <div class="grid" id="events-grid"></div>
+        <div id="events-pagination" class="pagination"></div>
+      </div>
+    </section>
+  </template>
+
+  <template id="tmpl-branches">
+    <section class="page-header">
+      <div class="container">
+        <h1>Hours & Locations</h1>
+        <p>Visit us at any of our branches</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <div class="grid" id="branches-grid"></div>
+      </div>
+    </section>
+  </template>
+
+  <template id="tmpl-rooms">
+    <section class="page-header">
+      <div class="container">
+        <h1>Meeting Rooms</h1>
+        <p>Reserve a space for your group or event</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <div class="grid" id="rooms-grid"></div>
+      </div>
+    </section>
+  </template>
+
+  <template id="tmpl-programs">
+    <section class="page-header">
+      <div class="container">
+        <h1>Reading Programs</h1>
+        <p>Join a challenge and track your reading goals</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <div class="grid" id="programs-grid"></div>
+      </div>
+    </section>
+  </template>
+
+  <template id="tmpl-cannabis">
+    <section class="page-header page-header-green">
+      <div class="container">
+        <h1>Cannabis Education Center</h1>
+        <p>Evidence-based information for informed decisions</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Popular Strains</h2>
+        <div class="grid" id="cannabis-popular"></div>
+      </div>
+    </section>
+    <section class="section section-alt">
+      <div class="container">
+        <h2 class="section-title">Strain Browser</h2>
+        <div class="grid" id="cannabis-strains"></div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Upcoming Cannabis Events</h2>
+        <div class="grid" id="cannabis-events"></div>
+      </div>
+    </section>
+  </template>
+
+  <template id="tmpl-about">
+    <section class="page-header">
+      <div class="container">
+        <h1>About the Library</h1>
+        <p>Serving Little Schitt Creek since the beginning</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container about-content">
+        <h2>Our Mission</h2>
+        <p>The Little Schitt Creek Public Library provides free and equitable access to information, technology, and community spaces. We believe in the transformative power of libraries to connect people, spark curiosity, and strengthen communities.</p>
+        <h2>What Makes Us Different</h2>
+        <p>We're not your typical small-town library. From cannabis education to cutting-edge technology programs, we push boundaries while staying grounded in core library values: intellectual freedom, privacy, and universal access.</p>
+        <h2>By the Numbers</h2>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-number">50,000+</div><div class="stat-label">Items in Collection</div></div>
+          <div class="stat-card"><div class="stat-number">12</div><div class="stat-label">Programs Running</div></div>
+          <div class="stat-card"><div class="stat-number">100%</div><div class="stat-label">Community Owned</div></div>
+        </div>
+        <h2>This Alternate Frontend</h2>
+        <p>You're viewing an alternate interface for the Little Schitt Creek Library system. This proves the backend is design-agnostic: same API, completely different look and feel. Think NYPL meets small-town grit.</p>
+      </div>
+    </section>
+  </template>
+
+  <template id="tmpl-contact">
+    <section class="page-header">
+      <div class="container">
+        <h1>Contact Us</h1>
+        <p>We'd love to hear from you</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <div class="contact-grid">
+          <div id="contact-branches"></div>
+          <div class="contact-form-wrap">
+            <h2>Send a Message</h2>
+            <form class="contact-form" id="contact-form">
+              <label>Name <input type="text" required></label>
+              <label>Email <input type="email" required></label>
+              <label>Message <textarea rows="5" required></textarea></label>
+              <button type="submit">Send Message</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <script src="/alt/app.js"></script>
+</body>
+</html>
