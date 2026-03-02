@@ -282,6 +282,20 @@ describe('Circulation API', () => {
       expect(apiClient.fetchApi).toHaveBeenCalledWith('/circulation/holds/1', {
         method: 'DELETE',
         token: 'auth-token',
+        body: undefined,
+        skipJsonParse: true,
+      })
+    })
+
+    it('should send reason when provided', async () => {
+      vi.mocked(apiClient.fetchApi).mockResolvedValue(undefined)
+
+      await expect(cancelHold('auth-token', 1, 'No longer needed')).resolves.toBeUndefined()
+
+      expect(apiClient.fetchApi).toHaveBeenCalledWith('/circulation/holds/1', {
+        method: 'DELETE',
+        token: 'auth-token',
+        body: { reason: 'No longer needed' },
         skipJsonParse: true,
       })
     })
