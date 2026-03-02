@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Clock, BookOpen } from "lucide-react";
+import { Clock, BookOpen, GraduationCap, Code, Shield, Lightbulb, Target, Compass, Rocket } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 interface LearningPathCardProps {
   id: number;
@@ -12,6 +13,36 @@ interface LearningPathCardProps {
   total_courses?: number;
   progress?: number;
   is_enrolled?: boolean;
+}
+
+interface PathTheme {
+  icon: LucideIcon;
+  from: string;
+  to: string;
+}
+
+const PATH_KEYWORDS: [string[], PathTheme][] = [
+  [['digital', 'tech', 'computer'], { icon: Code, from: 'from-sky-400', to: 'to-blue-600' }],
+  [['security', 'safety', 'privacy'], { icon: Shield, from: 'from-red-400', to: 'to-rose-600' }],
+  [['leadership', 'management', 'staff'], { icon: Target, from: 'from-indigo-400', to: 'to-violet-600' }],
+  [['beginner', 'intro', 'getting started', 'essentials'], { icon: Compass, from: 'from-emerald-400', to: 'to-green-600' }],
+  [['advanced', 'expert', 'mastery'], { icon: Rocket, from: 'from-orange-400', to: 'to-red-500' }],
+  [['creative', 'maker', 'design'], { icon: Lightbulb, from: 'from-amber-400', to: 'to-yellow-600' }],
+  [['literacy', 'reading', 'book'], { icon: BookOpen, from: 'from-fuchsia-400', to: 'to-pink-600' }],
+];
+
+function getPathTheme(title: string): PathTheme {
+  const lower = title.toLowerCase();
+  for (const [keywords, theme] of PATH_KEYWORDS) {
+    if (keywords.some(k => lower.includes(k))) return theme;
+  }
+  const hash = [...title].reduce((h, c) => ((h << 5) - h + c.charCodeAt(0)) | 0, 0);
+  const fallbacks: PathTheme[] = [
+    { icon: GraduationCap, from: 'from-teal-400', to: 'to-cyan-600' },
+    { icon: BookOpen, from: 'from-violet-400', to: 'to-purple-600' },
+    { icon: Compass, from: 'from-lime-400', to: 'to-green-600' },
+  ];
+  return fallbacks[Math.abs(hash) % fallbacks.length]!;
 }
 
 export const LearningPathCard: React.FC<LearningPathCardProps> = ({
@@ -33,18 +64,24 @@ export const LearningPathCard: React.FC<LearningPathCardProps> = ({
 
   const defaultColor = "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream";
   const colorClass = difficultyColors[difficulty as keyof typeof difficultyColors] || defaultColor;
+  const theme = getPathTheme(title);
+  const Icon = theme.icon;
 
   return (
     <Link
       to={`/learning-paths/${id}`}
       className="block bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-200 overflow-hidden border border-lsc-border dark:border-earth-700"
     >
-      <div className="relative h-48 bg-gradient-to-br from-lsc-orange/30 to-lsc-brown/30 dark:from-lsc-orange/20 dark:to-lsc-brown/40">
+      <div className="relative h-48">
         {thumbnail_url ? (
           <img src={thumbnail_url} alt={title} className="w-full h-full object-cover" />
         ) : (
-          <div className="flex items-center justify-center h-full">
-            <BookOpen className="w-16 h-16 text-white opacity-50" />
+          <div className={`w-full h-full bg-gradient-to-br ${theme.from} ${theme.to} flex items-center justify-center relative overflow-hidden`}>
+            <div className="absolute inset-0 opacity-10" style={{
+              backgroundImage: 'radial-gradient(circle at 20% 80%, white 1px, transparent 1px), radial-gradient(circle at 80% 20%, white 1px, transparent 1px)',
+              backgroundSize: '30px 30px',
+            }} />
+            <Icon className="w-16 h-16 text-white/80 relative z-10 drop-shadow-sm" aria-hidden="true" />
           </div>
         )}
         {is_enrolled && (

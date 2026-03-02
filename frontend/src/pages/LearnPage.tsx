@@ -5,7 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../api/api';
 import { logger } from '@/utils/logger';
-import { UserStatsCard, GentleProgress } from '../components/training';
+import { UserStatsCard, GentleProgress, CourseThumbnail } from '../components/training';
 
 interface EnrolledCourse {
   course: { id: number; title: string; description: string; estimated_minutes: number | null; difficulty?: string; };
@@ -511,9 +511,7 @@ export default function LearnPage() {
                       to={`/learn/course/${course.id}`}
                       className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden hover:shadow-md hover:border-lsc-orange dark:hover:border-lsc-orange transition-all group"
                     >
-                      <div className="h-20 bg-gradient-to-br from-lsc-orange/20 to-lsc-brown/20 dark:from-lsc-orange/10 dark:to-lsc-brown/10 flex items-center justify-center">
-                        <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-orange/60" />
-                      </div>
+                      <CourseThumbnail title={course.title} size="sm" className="w-full rounded-t-xl" />
                       <div className="p-4">
                         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange line-clamp-1">{course.title}</h3>
                         <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1 flex items-center gap-1">

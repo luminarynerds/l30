@@ -23,6 +23,9 @@ export type { ContentFormat } from './FormatPicker';
 export { LessonViewer } from './LessonViewer';
 export { QuizPlayer } from './QuizPlayer';
 
+// Course Thumbnails
+export { default as CourseThumbnail } from './CourseThumbnail';
+
 // External Resources
 export { default as ExternalResourceCard } from './ExternalResourceCard';
 export { default as ExternalResourcesSection } from './ExternalResourcesSection';
