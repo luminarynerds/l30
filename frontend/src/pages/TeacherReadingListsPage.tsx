@@ -246,7 +246,7 @@ export default function TeacherReadingListsPage() {
                 aria-label="Search lists"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
               />
             </div>
           </div>
@@ -390,7 +390,7 @@ export default function TeacherReadingListsPage() {
                     {listRequests.map((request) => (
                       <tr
                         key={request.listId}
-                        className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition"
+                        className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
                       >
                         <td className="px-6 py-4 text-earth-900 dark:text-earth-50 font-medium">
                           {request.listTitle}

@@ -400,7 +400,7 @@ export default function ProfessionalDevelopmentPage() {
                     {completions.map((completion) => (
                       <tr
                         key={completion.moduleId}
-                        className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition"
+                        className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
                       >
                         <td className="px-6 py-4 text-earth-900 dark:text-earth-50">
                           {completion.moduleName}
@@ -557,7 +557,7 @@ export default function ProfessionalDevelopmentPage() {
                         {selectedModule.quizItems[currentQuestion - 1].options.map((option, idx) => (
                           <label
                             key={idx}
-                            className="flex items-center p-3 border border-earth-300 dark:border-earth-500 rounded-lg cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition"
+                            className="flex items-center p-3 border border-earth-300 dark:border-earth-500 rounded-lg cursor-pointer hover:bg-earth-50 dark:hover:bg-earth-700 transition"
                           >
                             <input
                               type="radio"
