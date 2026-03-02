@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { type CatalogItem } from '@/api/api'
 import { clsx } from '@/utils/helpers'
+import CatalogItemThumbnail from './CatalogItemThumbnail'
 import {
   statusColor,
   statusLabel,
@@ -102,14 +103,7 @@ export default function CatalogListCard({
                 onError={() => setImageError(true)}
               />
             ) : (
-              <div
-                className={clsx(
-                  'w-full h-full flex items-center justify-center',
-                  ITEM_TYPE_COLORS[item.item_type] || ITEM_TYPE_COLORS.other,
-                )}
-              >
-                <BookOpen aria-hidden="true" className="w-8 h-8 text-white/70" />
-              </div>
+              <CatalogItemThumbnail title={item.title} itemType={item.item_type} size="sm" />
             )}
           </div>
         )}

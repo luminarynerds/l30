@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Check } from 'lucide-react'
 import type { CatalogItem } from '@/api/api'
 import { getItemIcon, formatItemType } from './ItemOverview'
+import CatalogItemThumbnail from './CatalogItemThumbnail'
 
 interface RelatedItemsProps {
   items: CatalogItem[]
@@ -33,9 +34,7 @@ export function RelatedItems({ items }: RelatedItemsProps): React.ReactElement {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <span className="text-lsc-orange scale-[0.5]">
-                  {getItemIcon(candidate.item_type)}
-                </span>
+                <CatalogItemThumbnail title={candidate.title} itemType={candidate.item_type} size="sm" />
               )}
             </div>
 

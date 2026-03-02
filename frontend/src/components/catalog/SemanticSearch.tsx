@@ -20,6 +20,7 @@ import {
   type SimilarAuthor,
   type HiddenGemResult,
 } from '@/api/domains/catalog/semantic-search-api'
+import CatalogItemThumbnail from '@/pages/catalog/components/CatalogItemThumbnail'
 
 // ==================== Constants ====================
 
@@ -102,9 +103,7 @@ function SearchResultCard({
           {result.cover_url ? (
             <img src={result.cover_url} alt="" className="w-full h-full object-cover" />
           ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <BookOpen className="w-6 h-6 text-earth-500 dark:text-earth-300" />
-            </div>
+            <CatalogItemThumbnail title={result.title} itemType={result.item_type} size="sm" />
           )}
         </div>
 
