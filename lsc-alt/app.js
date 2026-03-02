@@ -498,10 +498,7 @@
   // CANNABIS
   async function renderCannabis() {
     var strainsEl = $('cannabis-strains');
-    var eventsEl = $('cannabis-events');
-
     showLoading(strainsEl);
-    showLoading(eventsEl);
 
     // All strains
     try {
@@ -510,14 +507,6 @@
       if (strains2.length === 0) { showEmpty(strainsEl, 'No strains available.'); }
       else { setContent(strainsEl, strains2.map(strainCardHtml).join('')); }
     } catch (e) { showError(strainsEl, 'Could not load strains.'); }
-
-    // Cannabis events
-    try {
-      var data3 = await api('/cannabis/events');
-      var events = data3.items || data3.data || [];
-      if (events.length === 0) { showEmpty(eventsEl, 'No cannabis events scheduled.'); }
-      else { setContent(eventsEl, events.map(eventCardHtml).join('')); }
-    } catch (e) { showError(eventsEl, 'Could not load cannabis events.'); }
   }
 
   // HELP (static content from template)
