@@ -182,13 +182,14 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
           relative w-10 h-10 rounded-full
           flex items-center justify-center
           transition-all duration-200
+          shadow-md
           ${isPressed ? 'scale-95' : 'scale-100'}
-          ${isLoading ? 'opacity-50' : 'opacity-85 hover:opacity-100'}
-          bg-earth-400 dark:bg-earth-700 border border-earth-300 dark:border-earth-600
+          ${isLoading ? 'opacity-50' : 'opacity-100 hover:opacity-100'}
+          bg-earth-200 dark:bg-earth-700 border border-earth-300 dark:border-earth-600
         `}
       >
         {/* Help icon - looks innocent */}
-        <span className="text-lg font-semibold text-earth-700 dark:text-earth-300">?</span>
+        <span className="text-lg font-semibold text-earth-600 dark:text-earth-200">?</span>
 
         {/* Progress ring for hold activation */}
         {requireHold && holdProgress > 0 && (
