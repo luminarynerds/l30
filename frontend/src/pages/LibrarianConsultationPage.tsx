@@ -180,7 +180,7 @@ function SlotCard({ slot, onBook, canBook }: SlotCardProps) {
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition border-l-4 border-earth-600">
+    <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition border-l-4 border-earth-600 dark:border-earth-400">
       <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-3">{slot.title}</h3>
 
       <p className="text-sm text-earth-600 dark:text-earth-300 mb-4 line-clamp-2">{slot.description}</p>
@@ -304,7 +304,7 @@ function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
           <div className="text-right">
             <button
               onClick={() => setShowConfirmation(true)}
-              className="px-4 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg transition text-sm font-medium"
+              className="px-4 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition text-sm font-medium"
             >
               Cancel Booking
             </button>

@@ -329,7 +329,7 @@ export default function TeacherReadingListsPage() {
 
                     <div className="mb-4">
                       <div className="flex items-center gap-2">
-                        <span className="text-yellow-500">★</span>
+                        <span className="text-yellow-500 dark:text-yellow-400">★</span>
                         <span className="text-sm font-semibold text-earth-900 dark:text-earth-50">
                           {list.averageRating.toFixed(1)} / 5
                         </span>
