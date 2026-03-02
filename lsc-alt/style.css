@@ -938,6 +938,48 @@ img { max-width: 100%; height: auto; }
   a[href]::after { content: none; }
 }
 
+/* --- Focus Visibility --- */
+:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+.nav-links a:focus-visible {
+  outline-color: var(--gold);
+  background: rgba(255,255,255,0.1);
+}
+.nav-logo:focus-visible { outline-color: var(--gold); }
+.nav-toggle:focus-visible { outline-color: var(--gold); }
+.service-card:focus-visible { outline-offset: 4px; }
+.explore-card:focus-visible { outline-offset: 4px; }
+.card:focus-visible { outline-offset: 4px; }
+.filter-btn:focus-visible { outline-offset: 2px; }
+.hero-search input:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--teal); }
+.hero-search button:focus-visible { outline-color: var(--gold); outline-offset: -3px; }
+.help-cta-btn:focus-visible { outline-offset: 4px; }
+.pagination button:focus-visible { outline-offset: 2px; }
+
+/* --- Skip to Content --- */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  background: var(--teal);
+  color: var(--white);
+  padding: 0.75rem 1.5rem;
+  border-radius: 0 0 var(--radius) var(--radius);
+  font-weight: 600;
+  font-size: 0.95rem;
+  z-index: 9999;
+  outline: none;
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 0;
+  color: var(--white);
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
 /* --- Utilities --- */
 .sr-only {
   position: absolute;

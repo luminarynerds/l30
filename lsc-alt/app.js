@@ -75,7 +75,10 @@
     // Update active nav link
     document.querySelectorAll('.nav-links a').forEach(function(a) {
       var href = a.getAttribute('href');
-      a.classList.toggle('active', href === '#' + route || (route === '/' && href === '#/'));
+      var isActive = href === '#' + route || (route === '/' && href === '#/');
+      a.classList.toggle('active', isActive);
+      if (isActive) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
     });
 
     // Close mobile nav
