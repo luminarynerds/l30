@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { BookOpen } from 'lucide-react'
 import { type CatalogItem } from '@/api/api'
 import { clsx } from '@/utils/helpers'
+import CatalogItemThumbnail from './CatalogItemThumbnail'
 import {
   statusColor,
   statusLabel,
@@ -50,14 +51,7 @@ export default function CatalogGridCard({ item }: CatalogGridCardProps) {
             onError={() => setImageError(true)}
           />
         ) : (
-          <div
-            className={clsx(
-              'w-full h-full flex items-center justify-center',
-              ITEM_TYPE_COLORS[item.item_type] || ITEM_TYPE_COLORS.other,
-            )}
-          >
-            <BookOpen className="w-9 h-9 text-white/55" aria-hidden="true" />
-          </div>
+          <CatalogItemThumbnail title={item.title} itemType={item.item_type} />
         )}
 
         {/* Frosted glass status badge */}
