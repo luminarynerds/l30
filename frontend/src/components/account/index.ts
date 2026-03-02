@@ -22,6 +22,10 @@ export { PendingLinksList } from './PendingLinksList'
 // Accessibility components
 export { AccessibilitySettingsSection } from './AccessibilitySettingsSection'
 
+// Profile & Fines self-service components
+export { ProfileEditSection } from './ProfileEditSection'
+export { FinesReviewSection } from './FinesReviewSection'
+
 // UI components
 export { QuickActionsCard } from './QuickActionsCard'
 export {
