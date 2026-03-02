@@ -244,6 +244,7 @@ class CannabisStrain(Base):
     # Community data (aggregated from reviews)
     average_rating = Column(Float, nullable=True)
     review_count = Column(Integer, default=0)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Images
     image_url = Column(String(500), nullable=True)
@@ -255,6 +256,7 @@ class CannabisStrain(Base):
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     verified_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     verified_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     parent_strain_1 = relationship(
@@ -447,6 +449,7 @@ class CannabisEducationResource(Base):
 
     # Analytics (anonymized)
     view_count = Column(Integer, default=0)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (
         UniqueConstraint("slug", name="uq_cannabis_education_resources_slug"),
@@ -1001,6 +1004,7 @@ class DiscussionThread(Base):
     # Engagement
     reply_count = Column(Integer, default=0)
     view_count = Column(Integer, default=0)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     last_reply_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships
@@ -1148,6 +1152,7 @@ class CannabisEvent(Base):
 
     # Metadata
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationships
     created_by = relationship("User", backref="cannabis_events_created")
@@ -1225,6 +1230,7 @@ class DispensaryStrainLink(Base):
     # Status
     is_verified = Column(Boolean, default=False)
     last_verified_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     is_active = Column(Boolean, default=True)
 
     # Disclaimer
