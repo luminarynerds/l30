@@ -497,21 +497,11 @@
 
   // CANNABIS
   async function renderCannabis() {
-    var popularEl = $('cannabis-popular');
     var strainsEl = $('cannabis-strains');
     var eventsEl = $('cannabis-events');
 
-    showLoading(popularEl);
     showLoading(strainsEl);
     showLoading(eventsEl);
-
-    // Popular strains
-    try {
-      var data = await api('/cannabis/strains/popular?limit=6');
-      var strains = data.items || data.data || [];
-      if (strains.length === 0) { showEmpty(popularEl, 'No popular strains yet.'); }
-      else { setContent(popularEl, strains.map(strainCardHtml).join('')); }
-    } catch (e) { showError(popularEl, 'Could not load popular strains.'); }
 
     // All strains
     try {

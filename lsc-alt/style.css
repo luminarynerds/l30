@@ -637,6 +637,99 @@ img { max-width: 100%; height: auto; }
   margin-top: 0.35rem;
 }
 
+/* --- Cannabis Education --- */
+.canna-disclaimer {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-left: 4px solid var(--green);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  font-size: 0.9rem;
+  color: var(--gray-700);
+}
+.canna-disclaimer strong { color: var(--green); }
+.section-subtitle {
+  font-size: 1.05rem;
+  color: var(--gray-500);
+  margin-top: -0.5rem;
+  margin-bottom: 1.5rem;
+  max-width: 640px;
+}
+.canna-class-card .badge { margin-bottom: 0.75rem; }
+.canna-class-details {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--gray-500);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.canna-class-details span::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+
+/* Drug interactions */
+.interaction-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+.interaction-card {
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  border-left: 4px solid transparent;
+}
+.interaction-card h3 {
+  font-family: system-ui, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  color: var(--navy);
+}
+.interaction-card p {
+  font-size: 0.9rem;
+  color: var(--gray-700);
+  line-height: 1.5;
+}
+.interaction-examples {
+  font-size: 0.85rem;
+  color: var(--gray-500);
+  font-style: italic;
+  margin-bottom: 0.5rem;
+}
+.interaction-risk {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+.interaction-high {
+  background: #fef2f2;
+  border-left-color: var(--red);
+}
+.interaction-high .interaction-risk { color: var(--red); }
+.interaction-moderate {
+  background: #fffbeb;
+  border-left-color: #d97706;
+}
+.interaction-moderate .interaction-risk { color: #d97706; }
+.interaction-variable {
+  background: #eff6ff;
+  border-left-color: var(--teal);
+}
+.interaction-variable .interaction-risk { color: var(--teal); }
+
 /* --- Room capacity --- */
 .room-capacity {
   font-size: 0.9rem;
