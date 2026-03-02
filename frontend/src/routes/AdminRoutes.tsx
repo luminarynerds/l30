@@ -69,6 +69,7 @@ const ReleasesManagementPage = lazy(() => import('../pages/ReleasesManagementPag
 const JourneyAnalyticsDashboard = lazy(() => import('../pages/JourneyAnalyticsDashboard'))
 const AttendanceTrackingPage = lazy(() => import('../pages/AttendanceTrackingPage'))
 const AdminBanTrackerPage = lazy(() => import('../pages/AdminBanTrackerPage'))
+const AdminSettingsHubPage = lazy(() => import("../pages/AdminSettingsHubPage"))
 
 const AdminAuth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={['ADMIN']}>{children}</RequireAuth>
@@ -83,6 +84,7 @@ export default function AdminRoutes(): React.ReactElement {
     <Routes>
       <Route index element={<AdminAuth><AdminDashboardPage /></AdminAuth>} />
       <Route path="dashboard" element={<AdminAuth><AdminDashboardPage /></AdminAuth>} />
+      <Route path="settings" element={<AdminAuth><AdminSettingsHubPage /></AdminAuth>} />
       <Route path="ai" element={<RequireFeature feature="ai_tools_enabled"><StaffAuth><AdminAISettingsPage /></StaffAuth></RequireFeature>} />
       <Route path="ai/agents" element={<RequireFeature feature="ai_tools_enabled"><StaffAuth><AdminLibraryAgentsPage /></StaffAuth></RequireFeature>} />
       <Route path="about" element={<StaffAuth><AdminAboutUsPage /></StaffAuth>} />
