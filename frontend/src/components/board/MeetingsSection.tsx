@@ -240,7 +240,7 @@ export default function MeetingsSection({
                         meeting.status
                       )}`}
                     >
-                      {meeting.status.replace('_', ' ')}
+                      {meeting.status?.replace('_', ' ') ?? 'unknown'}
                     </span>
                   </div>
 
