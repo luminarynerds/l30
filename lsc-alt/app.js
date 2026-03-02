@@ -25,6 +25,7 @@
     '/rooms': renderRooms,
     '/programs': renderPrograms,
     '/cannabis': renderCannabis,
+    '/help': renderHelp,
     '/about': renderAbout,
     '/contact': renderContact,
   };
@@ -525,6 +526,9 @@
       else { setContent(eventsEl, events.map(eventCardHtml).join('')); }
     } catch (e) { showError(eventsEl, 'Could not load cannabis events.'); }
   }
+
+  // HELP (static content from template)
+  function renderHelp() { /* template handles all content */ }
 
   // ABOUT (static content from template)
   function renderAbout() { /* template handles all content */ }
