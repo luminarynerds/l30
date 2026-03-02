@@ -277,7 +277,7 @@ function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
 
   return (
     <>
-      <div className="p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition">
+      <div className="p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 transition">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-center mb-3">
           <div>
             <p className="text-xs text-earth-600 dark:text-earth-300 uppercase tracking-wide">Title</p>
@@ -435,7 +435,7 @@ function BookingConfirmationModal({ slot, isOpen, onConfirm, onClose, isLoading 
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Any specific topics you'd like to discuss?"
             rows={4}
-            className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-earth-600"
+            className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-earth-600"
           />
         </div>
 
