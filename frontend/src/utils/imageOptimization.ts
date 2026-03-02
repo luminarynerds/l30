@@ -9,6 +9,19 @@
  */
 
 /**
+ * Ensure an image URL uses HTTPS to prevent mixed content warnings.
+ * Upgrades http:// to https:// for external URLs. Leaves relative paths,
+ * data URIs, and already-HTTPS URLs unchanged.
+ */
+export function ensureHttps(url: string | null | undefined): string | null | undefined {
+  if (!url) return url
+  if (url.startsWith('http://')) {
+    return 'https://' + url.slice(7)
+  }
+  return url
+}
+
+/**
  * Check if browser supports WebP format
  */
 export function supportsWebP(): Promise<boolean> {

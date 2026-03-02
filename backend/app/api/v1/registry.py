@@ -662,6 +662,12 @@ def register_ban_tracker_routers(app: FastAPI) -> None:
     app.include_router(ban_tracker.advocacy_router, prefix="/api/v1")
 
 
+def register_stats_routers(app: FastAPI) -> None:
+    """Register public stats routers (community pulse, etc.)."""
+    stats = _lazy_import('app.api.v1.stats')
+    app.include_router(stats.router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers.
 
@@ -670,6 +676,7 @@ def register_all_routers(app: FastAPI) -> None:
     significantly.
     """
     register_auth_routers(app)
+    register_stats_routers(app)
     register_catalog_routers(app)
     register_circulation_routers(app)
     register_admin_routers(app)
