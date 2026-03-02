@@ -34,13 +34,9 @@ class FinePolicyType(str, enum.Enum):
     MAXIMUM_CAP = "maximum_cap"
 
 
-class PaymentMethod(str, enum.Enum):
-    CASH = "cash"
-    CARD = "card"
-    CHECK = "check"
-    ONLINE = "online"
-    WAIVER = "waiver"
-    READING_MINUTES = "reading_minutes"
+# Re-export canonical PaymentMethod from models to avoid duplicate enums.
+# Supports both .cash and .CASH access via aliases.
+from app.models.fine import PaymentMethod  # noqa: F401
 
 
 @dataclass(frozen=True)

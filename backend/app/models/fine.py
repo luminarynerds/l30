@@ -84,7 +84,17 @@ class PaymentMethod(str, Enum):
     card = "card"
     check = "check"
     online = "online"
+    waiver = "waiver"
+    reading_minutes = "reading_minutes"
     other = "other"
+
+    # Uppercase aliases for domain layer compatibility
+    CASH = "cash"
+    CARD = "card"
+    CHECK = "check"
+    ONLINE = "online"
+    WAIVER = "waiver"
+    READING_MINUTES = "reading_minutes"
 
 
 class PaymentPlanStatus(str, Enum):
