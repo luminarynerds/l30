@@ -1,38 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Box,
-  Button,
-  Card,
-  Container,
-  Grid,
-  Stack,
-  Tab,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Tabs,
-  Tooltip,
-  Typography,
-  Chip,
-  LinearProgress,
-  Alert,
-} from '@mui/material';
-import {
-  Add,
-  Share,
-  MailOutline,
-  LocalPrintshop,
+  Plus,
+  Share2,
+  Mail,
+  Printer,
   Facebook,
   Instagram,
-  MoreVert,
+  MoreVertical,
   CheckCircle,
-  Error,
-  Schedule,
-} from '@mui/icons-material';
-import { useState as useAsyncState } from 'react';
+  XCircle,
+  Clock,
+  AlertCircle,
+  Eye,
+  MousePointer,
+} from 'lucide-react';
 
 interface Campaign {
   id: number;
@@ -55,6 +36,14 @@ interface Distribution {
 
 const EVENT_MARKETING_API = '/api/v1/event-marketing';
 
+// Consolidated status icon helper -- used by both CampaignDetail and DistributionStatus
+const getStatusIcon = (status: string) => {
+  if (status === 'posted') return <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />;
+  if (status === 'failed') return <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />;
+  if (status === 'scheduled') return <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400" />;
+  return <Clock className="w-5 h-5 text-earth-400 dark:text-earth-500" />;
+};
+
 export const EventMarketingDashboard: React.FC = () => {
   const [tabValue, setTabValue] = useState(0);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -69,7 +58,8 @@ export const EventMarketingDashboard: React.FC = () => {
     setLoading(true);
     try {
       const response = await fetch(`${EVENT_MARKETING_API}/campaigns`);
-      setCampaigns(response.data.data || []);
+      const data = await response.json();
+      setCampaigns(data.data || []);
     } catch (error) {
       console.error('Failed to load campaigns:', error);
     } finally {
@@ -77,35 +67,47 @@ export const EventMarketingDashboard: React.FC = () => {
     }
   };
 
-  const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
-    setTabValue(newValue);
-  };
-
   const activeCampaigns = campaigns.filter(c => c.archive_status === 'active');
   const archivedCampaigns = campaigns.filter(c => c.archive_status !== 'active');
 
+  const tabs = [
+    { label: `Active Campaigns (${activeCampaigns.length})` },
+    { label: `Archived (${archivedCampaigns.length})` },
+  ];
+
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Stack spacing={3}>
+    <div className="max-w-6xl mx-auto px-4 py-8">
+      <div className="flex flex-col gap-6">
         {/* Header */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Typography variant="h4" component="h1" sx={{ fontWeight: 600 }}>
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
             Event Marketing Automation
-          </Typography>
-          <Button
-            variant="contained"
-            startIcon={<Add />}
+          </h1>
+          <a
             href="/admin/events/new?marketing=true"
+            className="inline-flex items-center gap-2 rounded-lg bg-lsc-orange px-4 py-2 text-sm font-medium text-white hover:bg-lsc-orange/90 dark:bg-lsc-orange-light dark:text-earth-900 dark:hover:bg-lsc-orange-light/90 transition-colors focus-ring"
           >
+            <Plus className="w-4 h-4" />
             Create Campaign
-          </Button>
-        </Box>
+          </a>
+        </div>
 
         {/* Tabs */}
-        <Tabs value={tabValue} onChange={handleTabChange}>
-          <Tab label={`Active Campaigns (${activeCampaigns.length})`} />
-          <Tab label={`Archived (${archivedCampaigns.length})`} />
-        </Tabs>
+        <div className="flex gap-1 border-b border-lsc-border dark:border-earth-700">
+          {tabs.map((tab, idx) => (
+            <button
+              key={idx}
+              onClick={() => setTabValue(idx)}
+              className={`px-4 py-2.5 text-sm font-medium transition-colors focus-ring rounded-t-lg ${
+                tabValue === idx
+                  ? 'border-b-2 border-lsc-orange text-lsc-orange dark:border-lsc-orange-light dark:text-lsc-orange-light'
+                  : 'text-earth-600 dark:text-earth-400 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
         {/* Tab Content */}
         {tabValue === 0 && (
@@ -131,8 +133,8 @@ export const EventMarketingDashboard: React.FC = () => {
             onRefresh={loadCampaigns}
           />
         )}
-      </Stack>
-    </Container>
+      </div>
+    </div>
   );
 };
 
@@ -148,78 +150,87 @@ const CampaignList: React.FC<CampaignListProps> = ({
   onSelectCampaign,
 }) => {
   if (loading) {
-    return <LinearProgress />;
+    return (
+      <div className="w-full h-1 bg-earth-200 dark:bg-earth-700 rounded overflow-hidden">
+        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded animate-pulse" />
+      </div>
+    );
   }
 
   if (campaigns.length === 0) {
     return (
-      <Alert severity="info">
+      <div className="flex items-center gap-3 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20 px-4 py-3 text-sm text-blue-800 dark:text-blue-300">
+        <AlertCircle className="w-5 h-5 shrink-0" />
         No campaigns found. Create a new campaign to get started.
-      </Alert>
+      </div>
     );
   }
 
   const getChannelIcon = (channel: string) => {
     const icons: { [key: string]: React.ReactNode } = {
-      facebook: <Facebook fontSize="small" />,
-      instagram: <Instagram fontSize="small" />,
-      email: <MailOutline fontSize="small" />,
-      print_flyer: <LocalPrintshop fontSize="small" />,
+      facebook: <Facebook className="w-4 h-4" />,
+      instagram: <Instagram className="w-4 h-4" />,
+      email: <Mail className="w-4 h-4" />,
+      print_flyer: <Printer className="w-4 h-4" />,
     };
-    return icons[channel] || <Share fontSize="small" />;
+    return icons[channel] || <Share2 className="w-4 h-4" />;
   };
 
   return (
-    <TableContainer component={Card}>
-      <Table>
-        <TableHead>
-          <TableRow sx={{ backgroundColor: '#f5f5f5' }}>
-            <TableCell><strong>Campaign Name</strong></TableCell>
-            <TableCell><strong>Event ID</strong></TableCell>
-            <TableCell><strong>Channels</strong></TableCell>
-            <TableCell><strong>Created</strong></TableCell>
-            <TableCell align="center"><strong>Actions</strong></TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {campaigns.map((campaign) => (
-            <TableRow key={campaign.id} hover>
-              <TableCell
-                sx={{ cursor: 'pointer', fontWeight: 500 }}
-                onClick={() => onSelectCampaign(campaign)}
+    <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 overflow-hidden shadow-soft-sm">
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="bg-earth-50 dark:bg-earth-900 border-b border-lsc-border dark:border-earth-700">
+              <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Campaign Name</th>
+              <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Event ID</th>
+              <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Channels</th>
+              <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Created</th>
+              <th className="px-4 py-3 text-center font-semibold text-lsc-dark dark:text-lsc-cream">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+            {campaigns.map((campaign) => (
+              <tr
+                key={campaign.id}
+                className="hover:bg-earth-50 dark:hover:bg-earth-700/50 transition-colors"
               >
-                {campaign.campaign_name}
-              </TableCell>
-              <TableCell>#{campaign.event_id}</TableCell>
-              <TableCell>
-                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                  {campaign.channels.map((ch) => (
-                    <Tooltip key={ch} title={ch}>
-                      <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                <td
+                  className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                  onClick={() => onSelectCampaign(campaign)}
+                >
+                  {campaign.campaign_name}
+                </td>
+                <td className="px-4 py-3 text-earth-600 dark:text-earth-400">
+                  #{campaign.event_id}
+                </td>
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-2 flex-wrap text-earth-600 dark:text-earth-400">
+                    {campaign.channels.map((ch) => (
+                      <span key={ch} title={ch} className="inline-flex items-center">
                         {getChannelIcon(ch)}
-                      </Box>
-                    </Tooltip>
-                  ))}
-                </Box>
-              </TableCell>
-              <TableCell>
-                {new Date(campaign.created_at).toLocaleDateString()}
-              </TableCell>
-              <TableCell align="center">
-                <Tooltip title="View Details">
-                  <Button
-                    size="small"
+                      </span>
+                    ))}
+                  </div>
+                </td>
+                <td className="px-4 py-3 text-earth-600 dark:text-earth-400">
+                  {new Date(campaign.created_at).toLocaleDateString()}
+                </td>
+                <td className="px-4 py-3 text-center">
+                  <button
+                    title="View Details"
                     onClick={() => onSelectCampaign(campaign)}
+                    className="inline-flex items-center rounded-md px-3 py-1.5 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange-light/10 transition-colors focus-ring"
                   >
                     Details
-                  </Button>
-                </Tooltip>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 };
 
@@ -305,63 +316,69 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
     }
   };
 
-  const getStatusIcon = (status: string) => {
-    if (status === 'posted') return <CheckCircle sx={{ color: 'green' }} />;
-    if (status === 'failed') return <Error sx={{ color: 'red' }} />;
-    if (status === 'scheduled') return <Schedule sx={{ color: 'orange' }} />;
-    return <Schedule sx={{ color: 'gray' }} />;
-  };
+  const detailTabs = [
+    { label: 'Distribution Status' },
+    { label: 'Analytics' },
+    { label: 'Feedback' },
+  ];
 
   return (
-    <Card sx={{ mt: 3, p: 3 }}>
-      <Stack spacing={3}>
+    <div className="mt-6 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-6 shadow-soft-sm">
+      <div className="flex flex-col gap-6">
         {/* Header */}
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <Typography variant="h5" sx={{ fontWeight: 600 }}>
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {campaign.campaign_name}
-          </Typography>
-          <Button variant="outlined" onClick={onClose}>
+          </h2>
+          <button
+            onClick={onClose}
+            className="rounded-lg border border-lsc-border dark:border-earth-600 px-4 py-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors focus-ring"
+          >
             Close
-          </Button>
-        </Box>
+          </button>
+        </div>
 
         {/* Action Buttons */}
-        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-          <Button
-            variant="contained"
+        <div className="flex flex-wrap gap-3">
+          <button
             onClick={handleDistribute}
-            startIcon={<Share />}
+            className="inline-flex items-center gap-2 rounded-lg bg-lsc-orange px-4 py-2 text-sm font-medium text-white hover:bg-lsc-orange/90 dark:bg-lsc-orange-light dark:text-earth-900 dark:hover:bg-lsc-orange-light/90 transition-colors focus-ring"
           >
+            <Share2 className="w-4 h-4" />
             Distribute Now
-          </Button>
-          <Button
-            variant="outlined"
+          </button>
+          <button
             onClick={handleGenerateFlyer}
-            startIcon={<LocalPrintshop />}
+            className="inline-flex items-center gap-2 rounded-lg border border-lsc-border dark:border-earth-600 px-4 py-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors focus-ring"
           >
+            <Printer className="w-4 h-4" />
             Generate Flyer
-          </Button>
-          <Button
-            variant="outlined"
+          </button>
+          <button
             onClick={handleGenerateGraphics}
-            startIcon={<Share />}
+            className="inline-flex items-center gap-2 rounded-lg border border-lsc-border dark:border-earth-600 px-4 py-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors focus-ring"
           >
+            <Share2 className="w-4 h-4" />
             Generate Graphics
-          </Button>
-        </Box>
+          </button>
+        </div>
 
         {/* Tabs */}
-        <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)}>
-          <Tab label="Distribution Status" />
-          <Tab label="Analytics" />
-          <Tab label="Feedback" />
-        </Tabs>
+        <div className="flex gap-1 border-b border-lsc-border dark:border-earth-700">
+          {detailTabs.map((tab, idx) => (
+            <button
+              key={idx}
+              onClick={() => setTabValue(idx)}
+              className={`px-4 py-2.5 text-sm font-medium transition-colors focus-ring rounded-t-lg ${
+                tabValue === idx
+                  ? 'border-b-2 border-lsc-orange text-lsc-orange dark:border-lsc-orange-light dark:text-lsc-orange-light'
+                  : 'text-earth-600 dark:text-earth-400 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
         {/* Tab Content */}
         {tabValue === 0 && (
@@ -376,8 +393,8 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
         {tabValue === 2 && (
           <FeedbackSummary campaignId={campaign.id} />
         )}
-      </Stack>
-    </Card>
+      </div>
+    </div>
   );
 };
 
@@ -390,51 +407,57 @@ const DistributionStatus: React.FC<DistributionStatusProps> = ({
   distributions,
   loading,
 }) => {
-  if (loading) return <LinearProgress />;
+  if (loading) {
+    return (
+      <div className="w-full h-1 bg-earth-200 dark:bg-earth-700 rounded overflow-hidden">
+        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded animate-pulse" />
+      </div>
+    );
+  }
 
   return (
-    <Grid container spacing={2}>
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       {distributions.map((dist) => (
-        <Grid item xs={12} sm={6} md={4} key={dist.id}>
-          <Card sx={{ p: 2 }}>
-            <Stack spacing={1}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                {getStatusIcon(dist.status)}
-                <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                  {dist.channel}
-                </Typography>
-                <Chip
-                  label={dist.status}
-                  size="small"
-                  color={dist.status === 'posted' ? 'success' : 'default'}
-                />
-              </Box>
-              {dist.posted_at && (
-                <Typography variant="caption" color="textSecondary">
-                  Posted: {new Date(dist.posted_at).toLocaleString()}
-                </Typography>
-              )}
-              <Box sx={{ display: 'flex', gap: 2, mt: 1 }}>
-                <Typography variant="caption">
-                  👁️ {dist.impressions}
-                </Typography>
-                <Typography variant="caption">
-                  🖱️ {dist.clicks}
-                </Typography>
-              </Box>
-            </Stack>
-          </Card>
-        </Grid>
+        <div
+          key={dist.id}
+          className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 shadow-soft-sm"
+        >
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              {getStatusIcon(dist.status)}
+              <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                {dist.channel}
+              </span>
+              <span
+                className={`ml-auto inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                  dist.status === 'posted'
+                    ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400'
+                    : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
+                }`}
+              >
+                {dist.status}
+              </span>
+            </div>
+            {dist.posted_at && (
+              <span className="text-xs text-earth-500 dark:text-earth-400">
+                Posted: {new Date(dist.posted_at).toLocaleString()}
+              </span>
+            )}
+            <div className="flex items-center gap-4 mt-1">
+              <span className="inline-flex items-center gap-1 text-xs text-earth-500 dark:text-earth-400">
+                <Eye className="w-3.5 h-3.5" />
+                {dist.impressions}
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs text-earth-500 dark:text-earth-400">
+                <MousePointer className="w-3.5 h-3.5" />
+                {dist.clicks}
+              </span>
+            </div>
+          </div>
+        </div>
       ))}
-    </Grid>
+    </div>
   );
-};
-
-const getStatusIcon = (status: string) => {
-  if (status === 'posted') return <CheckCircle sx={{ color: 'green' }} />;
-  if (status === 'failed') return <Error sx={{ color: 'red' }} />;
-  if (status === 'scheduled') return <Schedule sx={{ color: 'orange' }} />;
-  return <Schedule sx={{ color: 'gray' }} />;
 };
 
 interface CampaignAnalyticsProps {
@@ -467,87 +490,80 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
   };
 
   if (loading || !analytics) {
-    return <LinearProgress />;
+    return (
+      <div className="w-full h-1 bg-earth-200 dark:bg-earth-700 rounded overflow-hidden">
+        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded animate-pulse" />
+      </div>
+    );
   }
 
   return (
-    <Grid container spacing={2}>
-      <Grid item xs={12} sm={6} md={3}>
-        <Card sx={{ p: 2, textAlign: 'center' }}>
-          <Typography variant="h6" sx={{ fontWeight: 600 }}>
+    <div className="flex flex-col gap-4">
+      {/* Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+          <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {analytics.total_impressions}
-          </Typography>
-          <Typography variant="caption" color="textSecondary">
+          </div>
+          <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
             Total Impressions
-          </Typography>
-        </Card>
-      </Grid>
-      <Grid item xs={12} sm={6} md={3}>
-        <Card sx={{ p: 2, textAlign: 'center' }}>
-          <Typography variant="h6" sx={{ fontWeight: 600 }}>
+          </div>
+        </div>
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+          <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {analytics.total_clicks}
-          </Typography>
-          <Typography variant="caption" color="textSecondary">
+          </div>
+          <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
             Total Clicks
-          </Typography>
-        </Card>
-      </Grid>
-      <Grid item xs={12} sm={6} md={3}>
-        <Card sx={{ p: 2, textAlign: 'center' }}>
-          <Typography variant="h6" sx={{ fontWeight: 600 }}>
+          </div>
+        </div>
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+          <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {analytics.total_registrations}
-          </Typography>
-          <Typography variant="caption" color="textSecondary">
+          </div>
+          <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
             Total Registrations
-          </Typography>
-        </Card>
-      </Grid>
-      <Grid item xs={12} sm={6} md={3}>
-        <Card sx={{ p: 2, textAlign: 'center' }}>
-          <Typography variant="h6" sx={{ fontWeight: 600 }}>
+          </div>
+        </div>
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+          <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {analytics.successful_distributions}/{analytics.total_distributions}
-          </Typography>
-          <Typography variant="caption" color="textSecondary">
+          </div>
+          <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
             Channels Posted
-          </Typography>
-        </Card>
-      </Grid>
+          </div>
+        </div>
+      </div>
 
-      {/* Sources */}
-      <Grid item xs={12}>
-        <Card sx={{ p: 2 }}>
-          <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 2 }}>
-            Registration Sources
-          </Typography>
-          <TableContainer>
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell><strong>Source</strong></TableCell>
-                  <TableCell align="right"><strong>Clicks</strong></TableCell>
-                  <TableCell align="right"><strong>Conversions</strong></TableCell>
-                  <TableCell align="right"><strong>Rate</strong></TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {analytics.sources.map((source: any, idx: number) => (
-                  <TableRow key={idx}>
-                    <TableCell>{source.source}</TableCell>
-                    <TableCell align="right">{source.total_clicks}</TableCell>
-                    <TableCell align="right">
-                      {source.total_conversions}
-                    </TableCell>
-                    <TableCell align="right">
-                      {source.conversion_rate}%
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Card>
-      </Grid>
-    </Grid>
+      {/* Sources Table */}
+      <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 shadow-soft-sm">
+        <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+          Registration Sources
+        </h3>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-lsc-border dark:border-earth-700">
+                <th className="px-3 py-2 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Source</th>
+                <th className="px-3 py-2 text-right font-semibold text-lsc-dark dark:text-lsc-cream">Clicks</th>
+                <th className="px-3 py-2 text-right font-semibold text-lsc-dark dark:text-lsc-cream">Conversions</th>
+                <th className="px-3 py-2 text-right font-semibold text-lsc-dark dark:text-lsc-cream">Rate</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+              {analytics.sources.map((source: any, idx: number) => (
+                <tr key={idx} className="hover:bg-earth-50 dark:hover:bg-earth-700/50 transition-colors">
+                  <td className="px-3 py-2 text-earth-600 dark:text-earth-400">{source.source}</td>
+                  <td className="px-3 py-2 text-right text-earth-600 dark:text-earth-400">{source.total_clicks}</td>
+                  <td className="px-3 py-2 text-right text-earth-600 dark:text-earth-400">{source.total_conversions}</td>
+                  <td className="px-3 py-2 text-right text-earth-600 dark:text-earth-400">{source.conversion_rate}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   );
 };
 
@@ -579,102 +595,100 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
   };
 
   if (loading || !summary) {
-    return <LinearProgress />;
+    return (
+      <div className="w-full h-1 bg-earth-200 dark:bg-earth-700 rounded overflow-hidden">
+        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded animate-pulse" />
+      </div>
+    );
   }
 
   return (
-    <Stack spacing={2}>
-      <Grid container spacing={2}>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ p: 2, textAlign: 'center' }}>
-            <Typography variant="h6" sx={{ fontWeight: 600 }}>
-              {summary.total_responses}
-            </Typography>
-            <Typography variant="caption" color="textSecondary">
-              Total Responses
-            </Typography>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ p: 2, textAlign: 'center' }}>
-            <Typography variant="h6" sx={{ fontWeight: 600 }}>
-              {summary.average_rating?.toFixed(1) || 'N/A'} ⭐
-            </Typography>
-            <Typography variant="caption" color="textSecondary">
-              Average Rating
-            </Typography>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ p: 2, textAlign: 'center' }}>
-            <Typography variant="h6" sx={{ fontWeight: 600 }}>
-              {summary.would_attend_again_pct || 0}%
-            </Typography>
-            <Typography variant="caption" color="textSecondary">
-              Would Attend Again
-            </Typography>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ p: 2, textAlign: 'center' }}>
-            <Typography variant="h6" sx={{ fontWeight: 600 }}>
-              {summary.would_recommend_pct || 0}%
-            </Typography>
-            <Typography variant="caption" color="textSecondary">
-              Would Recommend
-            </Typography>
-          </Card>
-        </Grid>
-      </Grid>
+    <div className="flex flex-col gap-4">
+      {/* Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+          <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            {summary.total_responses}
+          </div>
+          <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+            Total Responses
+          </div>
+        </div>
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+          <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            {summary.average_rating?.toFixed(1) || 'N/A'} / 5
+          </div>
+          <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+            Average Rating
+          </div>
+        </div>
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+          <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            {summary.would_attend_again_pct || 0}%
+          </div>
+          <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+            Would Attend Again
+          </div>
+        </div>
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+          <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            {summary.would_recommend_pct || 0}%
+          </div>
+          <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+            Would Recommend
+          </div>
+        </div>
+      </div>
 
       {/* Top Sources */}
       {summary.top_sources?.length > 0 && (
-        <Card sx={{ p: 2 }}>
-          <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 2 }}>
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 shadow-soft-sm">
+          <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
             How They Heard About Event
-          </Typography>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+          </h3>
+          <div className="flex flex-wrap gap-2">
             {summary.top_sources.map((source: any, idx: number) => (
-              <Chip
+              <span
                 key={idx}
-                label={`${source.source} (${source.count})`}
-                variant="outlined"
-              />
+                className="inline-flex items-center rounded-full border border-lsc-border dark:border-earth-600 px-3 py-1 text-xs font-medium text-earth-600 dark:text-earth-400"
+              >
+                {source.source} ({source.count})
+              </span>
             ))}
-          </Box>
-        </Card>
+          </div>
+        </div>
       )}
 
       {/* Recent Comments */}
       {summary.recent_comments?.length > 0 && (
-        <Card sx={{ p: 2 }}>
-          <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 2 }}>
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 shadow-soft-sm">
+          <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
             Recent Feedback
-          </Typography>
-          <Stack spacing={1}>
+          </h3>
+          <div className="flex flex-col divide-y divide-lsc-border dark:divide-earth-700">
             {summary.recent_comments.map((comment: any, idx: number) => (
-              <Box key={idx} sx={{ pb: 1, borderBottom: '1px solid #eee' }}>
-                <Box sx={{ display: 'flex', gap: 1, mb: 0.5 }}>
-                  <Typography variant="caption">
-                    {'⭐'.repeat(comment.rating)}
-                  </Typography>
-                </Box>
+              <div key={idx} className="py-3 first:pt-0 last:pb-0">
+                <div className="flex items-center gap-1 mb-1">
+                  <span className="text-xs text-amber-500">
+                    {'★'.repeat(comment.rating)}{'☆'.repeat(5 - comment.rating)}
+                  </span>
+                </div>
                 {comment.what_liked && (
-                  <Typography variant="caption" color="textSecondary">
-                    <strong>Liked:</strong> {comment.what_liked}
-                  </Typography>
+                  <p className="text-xs text-earth-500 dark:text-earth-400">
+                    <strong className="text-lsc-dark dark:text-lsc-cream">Liked:</strong> {comment.what_liked}
+                  </p>
                 )}
                 {comment.what_improve && (
-                  <Typography variant="caption" color="textSecondary" display="block">
-                    <strong>Improve:</strong> {comment.what_improve}
-                  </Typography>
+                  <p className="text-xs text-earth-500 dark:text-earth-400 mt-0.5">
+                    <strong className="text-lsc-dark dark:text-lsc-cream">Improve:</strong> {comment.what_improve}
+                  </p>
                 )}
-              </Box>
+              </div>
             ))}
-          </Stack>
-        </Card>
+          </div>
+        </div>
       )}
-    </Stack>
+    </div>
   );
 };
 

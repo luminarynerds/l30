@@ -3,9 +3,7 @@ import React from 'react';
 /**
  * ReviewModerationQueue - Staff UI component for moderating event reviews
  *
- * Note: This component requires @mui/material which is not currently installed.
- * The component has been stubbed out to allow the build to complete.
- * To enable full functionality, install @mui/material and restore the original implementation.
+ * Stubbed out — full implementation pending.
  */
 
 interface Review {
@@ -35,8 +33,7 @@ export const ReviewModerationQueue: React.FC = () => {
         Review Moderation Queue
       </h2>
       <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-        This component requires additional dependencies to function.
-        Please install @mui/material to enable review moderation functionality.
+        Review moderation functionality is not yet implemented.
       </p>
     </div>
   );

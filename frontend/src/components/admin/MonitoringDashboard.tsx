@@ -16,42 +16,12 @@
 
 import React, { useEffect, useState } from 'react';
 import {
-  Box,
-  Card,
-  CardContent,
-  CardHeader,
-  Container,
-  Grid,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Chip,
-  Button,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  Alert,
-  CircularProgress,
-  Typography,
-  Tab,
-  TabContext,
-  TabList,
-  TabPanel,
-  Paper,
-} from '@mui/material';
-import {
   CheckCircle,
-  Warning,
-  Error as ErrorIcon,
-  Refresh,
+  AlertTriangle,
+  XCircle,
+  RefreshCw,
   Download,
-} from '@mui/icons-material';
+} from 'lucide-react';
 import {
   LineChart,
   Line,
@@ -79,11 +49,11 @@ const SEVERITY_BG_COLORS = {
   critical: '#ffebee',   // Lighter Red
 };
 
-const SEVERITY_ICONS = {
-  low: <Warning sx={{ color: SEVERITY_COLORS.low }} />,
-  medium: <Warning sx={{ color: SEVERITY_COLORS.medium }} />,
-  high: <ErrorIcon sx={{ color: SEVERITY_COLORS.high }} />,
-  critical: <ErrorIcon sx={{ color: SEVERITY_COLORS.critical }} />,
+const SEVERITY_ICONS: Record<string, React.ReactNode> = {
+  low: <AlertTriangle className="w-4 h-4" style={{ color: SEVERITY_COLORS.low }} />,
+  medium: <AlertTriangle className="w-4 h-4" style={{ color: SEVERITY_COLORS.medium }} />,
+  high: <XCircle className="w-4 h-4" style={{ color: SEVERITY_COLORS.high }} />,
+  critical: <XCircle className="w-4 h-4" style={{ color: SEVERITY_COLORS.critical }} />,
 };
 
 interface PrivacyAlert {
@@ -131,8 +101,10 @@ interface SystemHealth {
   created_at: string;
 }
 
+type TabId = 'privacy' | 'moderation' | 'health';
+
 export const MonitoringDashboard: React.FC = () => {
-  const [tabValue, setTabValue] = useState('1');
+  const [activeTab, setActiveTab] = useState<TabId>('privacy');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -261,114 +233,99 @@ export const MonitoringDashboard: React.FC = () => {
   };
 
   const AlertSeverityBadge = ({ severity }: { severity: string }) => (
-    <Chip
-      icon={SEVERITY_ICONS[severity as keyof typeof SEVERITY_ICONS]}
-      label={severity.toUpperCase()}
-      size="small"
-      sx={{
+    <span
+      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold"
+      style={{
         backgroundColor: SEVERITY_BG_COLORS[severity as keyof typeof SEVERITY_BG_COLORS],
         color: SEVERITY_COLORS[severity as keyof typeof SEVERITY_COLORS],
-        fontWeight: 'bold',
       }}
-    />
+    >
+      {SEVERITY_ICONS[severity]}
+      {severity.toUpperCase()}
+    </span>
   );
 
+  const tabs: { id: TabId; label: string }[] = [
+    { id: 'privacy', label: 'Privacy Alerts' },
+    { id: 'moderation', label: 'Moderation Queue' },
+    { id: 'health', label: 'System Health' },
+  ];
+
   const PrivacyAlertsTab = () => (
-    <Stack spacing={2}>
+    <div className="space-y-4">
       {/* Summary Cards */}
-      <Grid container spacing={2}>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent>
-              <Typography color="textSecondary" gutterBottom>
-                Total Alerts
-              </Typography>
-              <Typography variant="h5">{privacySummary.total}</Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ backgroundColor: SEVERITY_BG_COLORS.critical }}>
-            <CardContent>
-              <Typography color="textSecondary" gutterBottom>
-                Critical
-              </Typography>
-              <Typography variant="h5" sx={{ color: SEVERITY_COLORS.critical }}>
-                {privacySummary.critical}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ backgroundColor: SEVERITY_BG_COLORS.high }}>
-            <CardContent>
-              <Typography color="textSecondary" gutterBottom>
-                High
-              </Typography>
-              <Typography variant="h5" sx={{ color: SEVERITY_COLORS.high }}>
-                {privacySummary.high}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ backgroundColor: SEVERITY_BG_COLORS.medium }}>
-            <CardContent>
-              <Typography color="textSecondary" gutterBottom>
-                Medium
-              </Typography>
-              <Typography variant="h5" sx={{ color: SEVERITY_COLORS.medium }}>
-                {privacySummary.medium}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm">
+          <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Total Alerts</p>
+          <p className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">{privacySummary.total}</p>
+        </div>
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: SEVERITY_BG_COLORS.critical }}>
+          <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Critical</p>
+          <p className="text-2xl font-semibold" style={{ color: SEVERITY_COLORS.critical }}>{privacySummary.critical}</p>
+        </div>
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: SEVERITY_BG_COLORS.high }}>
+          <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">High</p>
+          <p className="text-2xl font-semibold" style={{ color: SEVERITY_COLORS.high }}>{privacySummary.high}</p>
+        </div>
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: SEVERITY_BG_COLORS.medium }}>
+          <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Medium</p>
+          <p className="text-2xl font-semibold" style={{ color: SEVERITY_COLORS.medium }}>{privacySummary.medium}</p>
+        </div>
+      </div>
 
       {/* Alerts Table */}
-      <Card>
-        <CardHeader title="Recent Privacy Alerts" />
-        <CardContent>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-soft-sm">
+        <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
+          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Recent Privacy Alerts</h3>
+        </div>
+        <div className="p-4">
           {privacyAlerts.length === 0 ? (
-            <Alert severity="success">No privacy alerts detected</Alert>
+            <div className="flex items-center gap-2 p-3 rounded-lg bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300 border border-green-200 dark:border-green-800">
+              <CheckCircle className="w-5 h-5 flex-shrink-0" />
+              <span>No privacy alerts detected</span>
+            </div>
           ) : (
-            <TableContainer>
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Severity</TableCell>
-                    <TableCell>User ID</TableCell>
-                    <TableCell>Type</TableCell>
-                    <TableCell>Changes</TableCell>
-                    <TableCell>Resource Type</TableCell>
-                    <TableCell>Detected</TableCell>
-                    <TableCell>Status</TableCell>
-                    <TableCell>Actions</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead>
+                  <tr className="border-b border-lsc-border dark:border-earth-700">
+                    <th className="px-3 py-2 font-semibold text-earth-600 dark:text-earth-400">Severity</th>
+                    <th className="px-3 py-2 font-semibold text-earth-600 dark:text-earth-400">User ID</th>
+                    <th className="px-3 py-2 font-semibold text-earth-600 dark:text-earth-400">Type</th>
+                    <th className="px-3 py-2 font-semibold text-earth-600 dark:text-earth-400">Changes</th>
+                    <th className="px-3 py-2 font-semibold text-earth-600 dark:text-earth-400">Resource Type</th>
+                    <th className="px-3 py-2 font-semibold text-earth-600 dark:text-earth-400">Detected</th>
+                    <th className="px-3 py-2 font-semibold text-earth-600 dark:text-earth-400">Status</th>
+                    <th className="px-3 py-2 font-semibold text-earth-600 dark:text-earth-400">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
                   {privacyAlerts.map((alert) => (
-                    <TableRow key={alert.id}>
-                      <TableCell>
+                    <tr key={alert.id} className="border-b border-lsc-border dark:border-earth-700 last:border-b-0">
+                      <td className="px-3 py-2">
                         <AlertSeverityBadge severity={alert.severity} />
-                      </TableCell>
-                      <TableCell>{alert.user_id}</TableCell>
-                      <TableCell>{alert.alert_type}</TableCell>
-                      <TableCell>{alert.change_count}</TableCell>
-                      <TableCell>{alert.resource_type}</TableCell>
-                      <TableCell>
+                      </td>
+                      <td className="px-3 py-2 text-lsc-dark dark:text-lsc-cream">{alert.user_id}</td>
+                      <td className="px-3 py-2 text-lsc-dark dark:text-lsc-cream">{alert.alert_type}</td>
+                      <td className="px-3 py-2 text-lsc-dark dark:text-lsc-cream">{alert.change_count}</td>
+                      <td className="px-3 py-2 text-lsc-dark dark:text-lsc-cream">{alert.resource_type}</td>
+                      <td className="px-3 py-2 text-lsc-dark dark:text-lsc-cream">
                         {new Date(alert.detected_at).toLocaleString()}
-                      </TableCell>
-                      <TableCell>
+                      </td>
+                      <td className="px-3 py-2">
                         {alert.is_acknowledged ? (
-                          <Chip label="Acknowledged" size="small" color="success" />
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400">
+                            Acknowledged
+                          </span>
                         ) : (
-                          <Chip label="Pending" size="small" color="warning" />
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300">
+                            Pending
+                          </span>
                         )}
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          size="small"
+                      </td>
+                      <td className="px-3 py-2">
+                        <button
+                          className="px-3 py-1 text-xs font-medium rounded border border-lsc-orange text-lsc-orange hover:bg-lsc-orange hover:text-white dark:border-lsc-orange-light dark:text-lsc-orange-light dark:hover:bg-lsc-orange-light dark:hover:text-earth-900 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-lsc-orange"
                           onClick={() => {
                             setSelectedAlert(alert);
                             setAcknowledgeDialog(true);
@@ -376,85 +333,58 @@ export const MonitoringDashboard: React.FC = () => {
                           disabled={alert.is_acknowledged}
                         >
                           Acknowledge
-                        </Button>
-                      </TableCell>
-                    </TableRow>
+                        </button>
+                      </td>
+                    </tr>
                   ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
+                </tbody>
+              </table>
+            </div>
           )}
-        </CardContent>
-      </Card>
-    </Stack>
+        </div>
+      </div>
+    </div>
   );
 
   const ModerationTab = () => (
-    <Stack spacing={2}>
+    <div className="space-y-4">
       {/* Queue Status Cards */}
-      <Grid container spacing={2}>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ backgroundColor: '#fff3e0' }}>
-            <CardContent>
-              <Typography color="textSecondary" gutterBottom>
-                Pending Reviews
-              </Typography>
-              <Typography variant="h5" sx={{ color: '#f57c00' }}>
-                {moderationStatus.pending}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ backgroundColor: '#f3e5f5' }}>
-            <CardContent>
-              <Typography color="textSecondary" gutterBottom>
-                Approved
-              </Typography>
-              <Typography variant="h5" sx={{ color: '#7b1fa2' }}>
-                {moderationStatus.approved}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ backgroundColor: '#e8f5e9' }}>
-            <CardContent>
-              <Typography color="textSecondary" gutterBottom>
-                Rejected
-              </Typography>
-              <Typography variant="h5" sx={{ color: '#388e3c' }}>
-                {moderationStatus.rejected}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ backgroundColor: '#e0f2f1' }}>
-            <CardContent>
-              <Typography color="textSecondary" gutterBottom>
-                Avg Turnaround (hrs)
-              </Typography>
-              <Typography variant="h5" sx={{ color: '#00897b' }}>
-                {moderationStatus.average_turnaround_hours.toFixed(1)}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: '#fff3e0' }}>
+          <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Pending Reviews</p>
+          <p className="text-2xl font-semibold" style={{ color: '#f57c00' }}>{moderationStatus.pending}</p>
+        </div>
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: '#f3e5f5' }}>
+          <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Approved</p>
+          <p className="text-2xl font-semibold" style={{ color: '#7b1fa2' }}>{moderationStatus.approved}</p>
+        </div>
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: '#e8f5e9' }}>
+          <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Rejected</p>
+          <p className="text-2xl font-semibold" style={{ color: '#388e3c' }}>{moderationStatus.rejected}</p>
+        </div>
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: '#e0f2f1' }}>
+          <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Avg Turnaround (hrs)</p>
+          <p className="text-2xl font-semibold" style={{ color: '#00897b' }}>{moderationStatus.average_turnaround_hours.toFixed(1)}</p>
+        </div>
+      </div>
 
       {/* Oldest Pending Warning */}
       {moderationStatus.oldest_pending_hours > 24 && (
-        <Alert severity="error">
-          Oldest pending review is {moderationStatus.oldest_pending_hours} hours old.
-          Immediate attention required!
-        </Alert>
+        <div className="flex items-center gap-2 p-3 rounded-lg bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300 border border-red-200 dark:border-red-800">
+          <XCircle className="w-5 h-5 flex-shrink-0" />
+          <span>
+            Oldest pending review is {moderationStatus.oldest_pending_hours} hours old.
+            Immediate attention required!
+          </span>
+        </div>
       )}
 
       {/* Queue Distribution Chart */}
-      <Card>
-        <CardHeader title="Queue Distribution" />
-        <CardContent>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-soft-sm">
+        <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
+          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Queue Distribution</h3>
+        </div>
+        <div className="p-4">
           <ResponsiveContainer width="100%" height={300}>
             <BarChart
               data={[
@@ -476,133 +406,105 @@ export const MonitoringDashboard: React.FC = () => {
               <Bar dataKey="rejected" fill="#f44336" />
             </BarChart>
           </ResponsiveContainer>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Active Alerts */}
       {moderationStatus.alerts.length > 0 && (
-        <Card>
-          <CardHeader title="Active Moderation Alerts" />
-          <CardContent>
-            <Stack spacing={1}>
-              {moderationStatus.alerts.map((alert) => (
-                <Paper key={alert.id} sx={{ p: 2, backgroundColor: SEVERITY_BG_COLORS[alert.severity] }}>
-                  <Stack direction="row" justifyContent="space-between" alignItems="center">
-                    <Box>
-                      <Stack direction="row" spacing={1} alignItems="center">
-                        <AlertSeverityBadge severity={alert.severity} />
-                        <Typography variant="subtitle2">{alert.alert_type}</Typography>
-                      </Stack>
-                      <Typography variant="body2" sx={{ mt: 1 }}>
-                        {alert.description}
-                      </Typography>
-                    </Box>
-                  </Stack>
-                </Paper>
-              ))}
-            </Stack>
-          </CardContent>
-        </Card>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-soft-sm">
+          <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
+            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Active Moderation Alerts</h3>
+          </div>
+          <div className="p-4 space-y-2">
+            {moderationStatus.alerts.map((alert) => (
+              <div
+                key={alert.id}
+                className="p-3 rounded-lg border border-lsc-border dark:border-earth-700"
+                style={{ backgroundColor: SEVERITY_BG_COLORS[alert.severity] }}
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <AlertSeverityBadge severity={alert.severity} />
+                      <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">{alert.alert_type}</span>
+                    </div>
+                    <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+                      {alert.description}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       )}
-    </Stack>
+    </div>
   );
 
   const SystemHealthTab = () => (
-    <Stack spacing={2}>
+    <div className="space-y-4">
       {/* Health Status Card */}
       {systemHealth && (
-        <Card>
-          <CardContent>
-            <Stack direction="row" alignItems="center" spacing={2}>
-              <Box
-                sx={{
-                  width: 60,
-                  height: 60,
-                  borderRadius: '50%',
-                  backgroundColor: getStatusColor(systemHealth.status),
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'white',
-                }}
-              >
-                {systemHealth.status === 'healthy' && <CheckCircle />}
-                {systemHealth.status === 'degraded' && <Warning />}
-                {systemHealth.status === 'unhealthy' && <ErrorIcon />}
-              </Box>
-              <Box>
-                <Typography variant="h6">
-                  System Status: {systemHealth.status.toUpperCase()}
-                </Typography>
-                <Typography variant="body2" color="textSecondary">
-                  {systemHealth.status_reason}
-                </Typography>
-              </Box>
-            </Stack>
-          </CardContent>
-        </Card>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-soft-sm p-4">
+          <div className="flex items-center gap-4">
+            <div
+              className="w-[60px] h-[60px] rounded-full flex items-center justify-center text-white flex-shrink-0"
+              style={{ backgroundColor: getStatusColor(systemHealth.status) }}
+            >
+              {systemHealth.status === 'healthy' && <CheckCircle className="w-7 h-7" />}
+              {systemHealth.status === 'degraded' && <AlertTriangle className="w-7 h-7" />}
+              {systemHealth.status === 'unhealthy' && <XCircle className="w-7 h-7" />}
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                System Status: {systemHealth.status.toUpperCase()}
+              </h3>
+              <p className="text-sm text-earth-600 dark:text-earth-400">
+                {systemHealth.status_reason}
+              </p>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Metrics Grid */}
-      <Grid container spacing={2}>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent>
-              <Typography color="textSecondary" gutterBottom>
-                Share Events (1hr)
-              </Typography>
-              <Typography variant="h5">
-                {systemHealth?.share_events_last_hour || 0}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent>
-              <Typography color="textSecondary" gutterBottom>
-                Share Events (24hr)
-              </Typography>
-              <Typography variant="h5">
-                {systemHealth?.share_events_last_24h || 0}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent>
-              <Typography color="textSecondary" gutterBottom>
-                DB Connections
-              </Typography>
-              <Typography variant="body2">
-                Active: {systemHealth?.db_connection_active || 0}
-              </Typography>
-              <Typography variant="body2">
-                Idle: {systemHealth?.db_connection_idle || 0}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent>
-              <Typography color="textSecondary" gutterBottom>
-                Error Rate
-              </Typography>
-              <Typography variant="h5" sx={{ color: '#f44336' }}>
-                {systemHealth?.error_rate_percent.toFixed(2)}%
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm">
+          <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Share Events (1hr)</p>
+          <p className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            {systemHealth?.share_events_last_hour || 0}
+          </p>
+        </div>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm">
+          <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Share Events (24hr)</p>
+          <p className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            {systemHealth?.share_events_last_24h || 0}
+          </p>
+        </div>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm">
+          <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">DB Connections</p>
+          <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+            Active: {systemHealth?.db_connection_active || 0}
+          </p>
+          <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+            Idle: {systemHealth?.db_connection_idle || 0}
+          </p>
+        </div>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm">
+          <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Error Rate</p>
+          <p className="text-2xl font-semibold" style={{ color: '#f44336' }}>
+            {systemHealth?.error_rate_percent.toFixed(2)}%
+          </p>
+        </div>
+      </div>
 
       {/* Performance Metrics Chart */}
       {systemHealth && (
-        <Card>
-          <CardHeader title="API Response Time Percentiles" />
-          <CardContent>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-soft-sm">
+          <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
+            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">API Response Time Percentiles</h3>
+          </div>
+          <div className="p-4">
             <ResponsiveContainer width="100%" height={300}>
               <BarChart
                 data={[
@@ -624,15 +526,17 @@ export const MonitoringDashboard: React.FC = () => {
                 <Bar dataKey="p99" fill="#f44336" />
               </BarChart>
             </ResponsiveContainer>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
 
       {/* Trend Chart */}
       {healthTrend.length > 0 && (
-        <Card>
-          <CardHeader title="24-Hour Health Trend" />
-          <CardContent>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-soft-sm">
+          <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
+            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">24-Hour Health Trend</h3>
+          </div>
+          <div className="p-4">
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={healthTrend.slice(-24)}>
                 <CartesianGrid strokeDasharray="3 3" />
@@ -660,93 +564,116 @@ export const MonitoringDashboard: React.FC = () => {
                 />
               </LineChart>
             </ResponsiveContainer>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
-    </Stack>
+    </div>
   );
 
   if (loading) {
     return (
-      <Container maxWidth="lg" sx={{ py: 4, display: 'flex', justifyContent: 'center' }}>
-        <CircularProgress />
-      </Container>
+      <div className="max-w-6xl mx-auto py-8 flex justify-center">
+        <div className="w-8 h-8 border-4 border-lsc-border dark:border-earth-600 border-t-lsc-orange dark:border-t-lsc-orange-light rounded-full animate-spin" />
+      </div>
     );
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
+    <div className="max-w-6xl mx-auto py-8 px-4">
       {/* Header */}
-      <Stack
-        direction="row"
-        justifyContent="space-between"
-        alignItems="center"
-        sx={{ mb: 4 }}
-      >
-        <Typography variant="h4">Monitoring Dashboard</Typography>
-        <Stack direction="row" spacing={1}>
-          <Button
-            variant="outlined"
-            startIcon={<Refresh />}
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Monitoring Dashboard</h1>
+        <div className="flex items-center gap-2">
+          <button
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream bg-lsc-white dark:bg-earth-800 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={fetchData}
             disabled={refreshing}
           >
+            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
             {refreshing ? 'Refreshing...' : 'Refresh'}
-          </Button>
-          <Button variant="outlined" startIcon={<Download />}>
+          </button>
+          <button className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream bg-lsc-white dark:bg-earth-800 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors">
+            <Download className="w-4 h-4" />
             Export
-          </Button>
-        </Stack>
-      </Stack>
+          </button>
+        </div>
+      </div>
 
       {/* Tabs */}
-      <Paper>
-        <TabContext value={tabValue}>
-          <TabList onChange={(_e: React.SyntheticEvent, newValue: string) => setTabValue(newValue)}>
-            <Tab label="Privacy Alerts" value="1" />
-            <Tab label="Moderation Queue" value="2" />
-            <Tab label="System Health" value="3" />
-          </TabList>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-soft-sm">
+        {/* Tab Buttons */}
+        <div className="flex border-b border-lsc-border dark:border-earth-700">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              className={`px-5 py-3 text-sm font-medium transition-colors relative ${
+                activeTab === tab.id
+                  ? 'text-lsc-orange dark:text-lsc-orange-light'
+                  : 'text-earth-600 dark:text-earth-400 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700/50'
+              }`}
+              onClick={() => setActiveTab(tab.id)}
+            >
+              {tab.label}
+              {activeTab === tab.id && (
+                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-lsc-orange dark:bg-lsc-orange-light" />
+              )}
+            </button>
+          ))}
+        </div>
 
-          <TabPanel value="1">
-            <PrivacyAlertsTab />
-          </TabPanel>
-
-          <TabPanel value="2">
-            <ModerationTab />
-          </TabPanel>
-
-          <TabPanel value="3">
-            <SystemHealthTab />
-          </TabPanel>
-        </TabContext>
-      </Paper>
+        {/* Tab Panels */}
+        <div className="p-4">
+          {activeTab === 'privacy' && <PrivacyAlertsTab />}
+          {activeTab === 'moderation' && <ModerationTab />}
+          {activeTab === 'health' && <SystemHealthTab />}
+        </div>
+      </div>
 
       {/* Acknowledge Dialog */}
-      <Dialog open={acknowledgeDialog} onClose={() => setAcknowledgeDialog(false)}>
-        <DialogTitle>Acknowledge Alert</DialogTitle>
-        <DialogContent sx={{ minWidth: 400 }}>
-          <TextField
-            autoFocus
-            margin="dense"
-            label="Notes"
-            fullWidth
-            multiline
-            rows={4}
-            variant="outlined"
-            value={acknowledgeNotes}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAcknowledgeNotes(e.target.value)}
-            sx={{ mt: 2 }}
+      {acknowledgeDialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          {/* Backdrop */}
+          <div
+            className="absolute inset-0 bg-black/50 dark:bg-black/70"
+            onClick={() => setAcknowledgeDialog(false)}
           />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setAcknowledgeDialog(false)}>Cancel</Button>
-          <Button onClick={handleAcknowledge} variant="contained" color="primary">
-            Acknowledge
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Container>
+          {/* Dialog */}
+          <div className="relative z-10 bg-lsc-white dark:bg-earth-800 rounded-lg shadow-soft-xl border border-lsc-border dark:border-earth-700 w-full max-w-md mx-4">
+            <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700">
+              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Acknowledge Alert</h2>
+            </div>
+            <div className="px-6 py-4">
+              <label htmlFor="acknowledge-notes" className="block text-sm font-medium text-earth-600 dark:text-earth-400 mb-2">
+                Notes
+              </label>
+              <textarea
+                id="acknowledge-notes"
+                autoFocus
+                className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-transparent transition-all resize-none"
+                rows={4}
+                value={acknowledgeNotes}
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setAcknowledgeNotes(e.target.value)}
+                placeholder="Add notes about this acknowledgment..."
+              />
+            </div>
+            <div className="px-6 py-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-2">
+              <button
+                className="px-4 py-2 text-sm font-medium rounded-lg text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
+                onClick={() => setAcknowledgeDialog(false)}
+              >
+                Cancel
+              </button>
+              <button
+                className="px-4 py-2 text-sm font-medium rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 dark:bg-lsc-orange-light dark:text-earth-900 dark:hover:bg-lsc-orange-light/90 transition-colors"
+                onClick={handleAcknowledge}
+              >
+                Acknowledge
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
 
