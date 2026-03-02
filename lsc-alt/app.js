@@ -547,14 +547,28 @@
       var branches = Array.isArray(data) ? data : (data.data || data.items || []);
       if (branches.length === 0) { showEmpty(branchesEl); return; }
 
-      var html = '<h2>Our Locations</h2>' + branches.map(function(b) {
-        return '<div style="margin-bottom:1.5rem">'
-          + '<h3 style="font-size:1.1rem;margin-bottom:0.25rem">' + esc(b.name) + '</h3>'
-          + '<p style="font-size:0.9rem;color:#495057">' + esc(b.address || '') + '</p>'
-          + (b.phone ? '<p style="font-size:0.9rem"><a href="tel:' + esc(b.phone) + '">' + esc(b.phone) + '</a></p>' : '')
+      var SHOW_INITIAL = 5;
+      var branchItems = branches.map(function(b) {
+        return '<div class="contact-branch-item">'
+          + '<h3>' + esc(b.name) + '</h3>'
+          + '<p>' + esc(b.address || '') + '</p>'
+          + (b.phone ? '<p><a href="tel:' + esc(b.phone) + '">' + esc(b.phone) + '</a></p>' : '')
           + '</div>';
-      }).join('');
+      });
+      var html = '<h2>Our Locations</h2>'
+        + branchItems.slice(0, SHOW_INITIAL).join('')
+        + (branches.length > SHOW_INITIAL
+          ? '<div class="contact-branches-extra" id="contact-extra" hidden>' + branchItems.slice(SHOW_INITIAL).join('') + '</div>'
+            + '<button class="contact-show-all" id="contact-show-all">Show all ' + esc(branches.length) + ' locations</button>'
+          : '');
       setContent(branchesEl, html);
+      var showBtn = $('contact-show-all');
+      if (showBtn) {
+        showBtn.onclick = function() {
+          $('contact-extra').hidden = false;
+          showBtn.hidden = true;
+        };
+      }
     } catch (e) { showError(branchesEl, 'Could not load contact info.'); }
 
     form.onsubmit = function(e) {
