@@ -29,6 +29,7 @@
         <a href="#/rooms">Rooms</a>
         <a href="#/programs">Programs</a>
         <a href="#/cannabis">Cannabis Ed</a>
+        <a href="#/help">Help</a>
         <a href="#/about">About</a>
         <a href="#/contact">Contact</a>
       </nav>
@@ -54,6 +55,7 @@
         <a href="#/events">Events</a>
         <a href="#/programs">Reading Programs</a>
         <a href="#/rooms">Meeting Rooms</a>
+        <a href="#/help">Printing & WiFi Help</a>
       </div>
       <div class="footer-col">
         <h4>Services</h4>
@@ -266,6 +268,215 @@
       <div class="container">
         <h2 class="section-title">Upcoming Cannabis Events</h2>
         <div class="grid" id="cannabis-events"></div>
+      </div>
+    </section>
+  </template>
+
+  <template id="tmpl-help">
+    <section class="page-header">
+      <div class="container">
+        <h1>Tech Help</h1>
+        <p>Step-by-step guides for printing, WiFi, and library computers</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <div class="help-quick-info">
+          <div class="help-quick-card">
+            <h3>Printing</h3>
+            <p>B&W: $0.10/page</p>
+            <p>Color: $0.25/page</p>
+            <p>Scanning: Free</p>
+          </div>
+          <div class="help-quick-card">
+            <h3>WiFi Networks</h3>
+            <p><strong>LSC-Library-Guest</strong><br>No password needed</p>
+            <p><strong>LSC-Library-Plus</strong><br>Use your card number</p>
+          </div>
+          <div class="help-quick-card">
+            <h3>Computers</h3>
+            <p>Main Branch: 12 stations</p>
+            <p>Elmdale: 6 stations</p>
+            <p>2-hour sessions</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section section-alt">
+      <div class="container">
+        <h2 class="section-title">How to Print</h2>
+        <div class="help-guides" id="help-guides">
+          <div class="guide-card">
+            <div class="guide-header">
+              <span class="guide-number">1</span>
+              <h3>Print from a Library Computer</h3>
+            </div>
+            <ol class="guide-steps">
+              <li>
+                <strong>Open your document</strong>
+                <p>Use any program on the library computer (Word, browser, PDF viewer, etc.)</p>
+              </li>
+              <li>
+                <strong>Press Ctrl+P (or Cmd+P on Mac)</strong>
+                <p>The print dialog will open. You can also go to File > Print.</p>
+              </li>
+              <li>
+                <strong>Select the printer</strong>
+                <p>Choose "LSC-Main-BW" for black and white or "LSC-Main-Color" for color printing.</p>
+              </li>
+              <li>
+                <strong>Choose your settings</strong>
+                <p>Pick the number of copies, page range, and single or double-sided.</p>
+              </li>
+              <li>
+                <strong>Click Print</strong>
+                <p>Your print job is sent to the release station.</p>
+              </li>
+              <li>
+                <strong>Go to the printer</strong>
+                <p>Tap your library card on the release station next to the printer. Your job will appear on screen. Tap "Print" to release it.</p>
+              </li>
+              <li>
+                <strong>Pay at the desk</strong>
+                <p>B&W pages are $0.10 each. Color pages are $0.25 each. Pay a staff member at the circulation desk.</p>
+              </li>
+            </ol>
+            <div class="guide-tip">
+              <strong>Tip:</strong> Double-sided printing saves paper and money. Select "Print on Both Sides" in the print dialog.
+            </div>
+          </div>
+
+          <div class="guide-card">
+            <div class="guide-header">
+              <span class="guide-number">2</span>
+              <h3>Print from Your Phone or Laptop</h3>
+            </div>
+            <ol class="guide-steps">
+              <li>
+                <strong>Connect to library WiFi</strong>
+                <p>Join "LSC-Library-Guest" (no password) or "LSC-Library-Plus" (use your card number).</p>
+              </li>
+              <li>
+                <strong>Email your file</strong>
+                <p>Send your document as an attachment to <strong>print@littleschitt.com</strong></p>
+              </li>
+              <li>
+                <strong>Include your name</strong>
+                <p>Put your name in the subject line so staff can find your job at the print station.</p>
+              </li>
+              <li>
+                <strong>Go to the circulation desk</strong>
+                <p>Tell staff you sent a print job by email. They will release it for you.</p>
+              </li>
+              <li>
+                <strong>Pay at the desk</strong>
+                <p>Same pricing: $0.10/page B&W, $0.25/page color. Staff can help you choose.</p>
+              </li>
+            </ol>
+            <div class="guide-tip">
+              <strong>Tip:</strong> PDF files print most reliably. If your document looks wrong, try saving it as a PDF first.
+            </div>
+          </div>
+
+          <div class="guide-card">
+            <div class="guide-header">
+              <span class="guide-number">3</span>
+              <h3>Scan a Document (Free)</h3>
+            </div>
+            <ol class="guide-steps">
+              <li>
+                <strong>Go to any scanner station</strong>
+                <p>Scanners are located next to the printers at Main Branch and Elmdale.</p>
+              </li>
+              <li>
+                <strong>Place your document face-down</strong>
+                <p>Lift the scanner lid and place your page on the glass, lined up with the corner guides.</p>
+              </li>
+              <li>
+                <strong>Choose your scan type</strong>
+                <p>On the screen, select "Scan to Email" or "Scan to USB." Both are free.</p>
+              </li>
+              <li>
+                <strong>Enter your email or insert USB</strong>
+                <p>For email, type your address on the touch screen. For USB, insert your drive in the slot on the right.</p>
+              </li>
+              <li>
+                <strong>Press Scan</strong>
+                <p>The scanned file will be sent to your email or saved to your USB drive as a PDF.</p>
+              </li>
+            </ol>
+            <div class="guide-tip">
+              <strong>Tip:</strong> For multi-page documents, use the automatic document feeder on top of the scanner instead of the flatbed glass.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Connect to WiFi</h2>
+        <div class="help-guides">
+          <div class="guide-card">
+            <div class="guide-header">
+              <span class="guide-number">A</span>
+              <h3>LSC-Library-Guest (Open Network)</h3>
+            </div>
+            <ol class="guide-steps">
+              <li>
+                <strong>Open WiFi settings on your device</strong>
+                <p>On iPhone: Settings > WiFi. On Android: Settings > Network > WiFi. On laptop: click the WiFi icon.</p>
+              </li>
+              <li>
+                <strong>Select "LSC-Library-Guest"</strong>
+                <p>No password required. Just tap to connect.</p>
+              </li>
+              <li>
+                <strong>Accept the terms</strong>
+                <p>A welcome page may pop up. Scroll down and tap "Accept" or "Connect."</p>
+              </li>
+              <li>
+                <strong>You're online</strong>
+                <p>Basic web browsing, email, and streaming. Great for quick visits.</p>
+              </li>
+            </ol>
+          </div>
+          <div class="guide-card">
+            <div class="guide-header">
+              <span class="guide-number">B</span>
+              <h3>LSC-Library-Plus (Faster Network)</h3>
+            </div>
+            <ol class="guide-steps">
+              <li>
+                <strong>Open WiFi settings</strong>
+                <p>Same as above for your device type.</p>
+              </li>
+              <li>
+                <strong>Select "LSC-Library-Plus"</strong>
+                <p>This network requires your library card number as the password.</p>
+              </li>
+              <li>
+                <strong>Enter your library card number</strong>
+                <p>This is the number on the back of your library card (usually starts with 2).</p>
+              </li>
+              <li>
+                <strong>You're on the fast network</strong>
+                <p>Higher speeds, better for video calls, large downloads, and research databases.</p>
+              </li>
+            </ol>
+            <div class="guide-tip">
+              <strong>Don't have a library card?</strong> Sign up for free at any branch. Just bring a photo ID and proof of address. You'll get a card on the spot.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section section-alt">
+      <div class="container">
+        <div class="help-cta">
+          <h2>Still need help?</h2>
+          <p>Ask any staff member. We're here to help you get connected, printed, and on your way.</p>
+          <a href="#/contact" class="help-cta-btn">Contact Us</a>
+        </div>
       </div>
     </section>
   </template>
