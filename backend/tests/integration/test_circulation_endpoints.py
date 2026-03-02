@@ -358,14 +358,25 @@ class TestHoldEndpoints:
     async def test_cancel_hold_success(
         self, client, test_patron, test_user_data, test_hold
     ):
-        """Test patron can cancel their hold."""
+        """Test patron can cancel their own pending hold."""
         token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
         response = client.delete(
             f"/api/v1/circulation/holds/{test_hold.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
-        assert "cancelled" in response.json()["message"].lower()
+        assert response.status_code == 204
+
+    async def test_cancel_hold_with_reason(
+        self, client, test_patron, test_user_data, test_hold
+    ):
+        """Test patron can cancel hold with a reason."""
+        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = client.delete(
+            f"/api/v1/circulation/holds/{test_hold.id}",
+            headers={"Authorization": f"Bearer {token}"},
+            json={"reason": "No longer needed"},
+        )
+        assert response.status_code == 204
 
     async def test_cancel_hold_not_found(
         self, client, test_patron, test_user_data
@@ -377,6 +388,72 @@ class TestHoldEndpoints:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 404
+
+    async def test_cancel_hold_already_cancelled(
+        self, client, test_db, test_patron, test_user_data, test_catalog_item
+    ):
+        """Test cancelling an already-cancelled hold fails."""
+        from app.models.circulation import Hold, HoldStatus
+
+        hold = Hold(
+            user_id=test_patron.id,
+            item_id=test_catalog_item.id,
+            status=HoldStatus.cancelled,
+            position=1,
+        )
+        test_db.add(hold)
+        await test_db.commit()
+        await test_db.refresh(hold)
+
+        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = client.delete(
+            f"/api/v1/circulation/holds/{hold.id}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 400
+        assert "cannot cancel" in response.json()["detail"].lower()
+
+    async def test_cancel_hold_fulfilled_fails(
+        self, client, test_db, test_patron, test_user_data, test_catalog_item
+    ):
+        """Test cancelling a fulfilled hold fails."""
+        from app.models.circulation import Hold, HoldStatus
+
+        hold = Hold(
+            user_id=test_patron.id,
+            item_id=test_catalog_item.id,
+            status=HoldStatus.fulfilled,
+            position=1,
+        )
+        test_db.add(hold)
+        await test_db.commit()
+        await test_db.refresh(hold)
+
+        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = client.delete(
+            f"/api/v1/circulation/holds/{hold.id}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 400
+
+    async def test_cancel_hold_requires_auth(self, client, test_hold):
+        """Test cancelling hold requires authentication."""
+        response = client.delete(
+            f"/api/v1/circulation/holds/{test_hold.id}",
+        )
+        assert response.status_code == 401
+
+    async def test_cancel_hold_other_patron_forbidden(
+        self, client, test_db, second_patron, test_hold
+    ):
+        """Test patron cannot cancel another patron's hold."""
+        # Login as second patron
+        token = get_patron_token(client, second_patron.email, "Patron2Password123!")
+        response = client.delete(
+            f"/api/v1/circulation/holds/{test_hold.id}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 403
 
 
 @pytest.mark.integration
