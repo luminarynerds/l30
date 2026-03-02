@@ -857,6 +857,87 @@ img { max-width: 100%; height: auto; }
   .help-guides { grid-template-columns: 1fr; }
 }
 
+/* --- Print Stylesheet --- */
+@media print {
+  .announcement-bar,
+  .nav-bar,
+  .site-footer,
+  .help-cta,
+  .page-header { display: none; }
+
+  body { font-size: 11pt; color: #000; background: #fff; }
+  main { flex: none; }
+
+  /* Show a print-only title */
+  #app::before {
+    content: "Little Schitt Creek Public Library — Tech Help";
+    display: block;
+    font-family: Georgia, serif;
+    font-size: 18pt;
+    font-weight: 700;
+    text-align: center;
+    padding: 0.5cm 0 0.25cm;
+    border-bottom: 2px solid #000;
+    margin-bottom: 0.5cm;
+  }
+
+  .section { padding: 0.5cm 0; }
+  .section-alt { background: none; }
+  .container { max-width: 100%; padding: 0; }
+
+  .help-quick-info {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5cm;
+    border: 1px solid #ccc;
+    padding: 0.4cm;
+    border-radius: 0;
+  }
+  .help-quick-card {
+    border: none;
+    background: none;
+    padding: 0.25cm;
+  }
+  .help-quick-card h3 { color: #000; }
+
+  .help-guides {
+    display: block;
+  }
+  .guide-card {
+    border: 1px solid #ccc;
+    padding: 0.4cm;
+    margin-bottom: 0.5cm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .guide-number {
+    background: #000;
+    color: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .guide-steps li::before {
+    background: #eee;
+    color: #000;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .guide-tip {
+    border-left: 3px solid #000;
+    background: #f5f5f5;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .section-title { font-size: 14pt; }
+  .guide-header h3 { font-size: 12pt; }
+  .guide-steps li strong { font-size: 10pt; }
+  .guide-steps li p { font-size: 9pt; }
+  .guide-tip { font-size: 9pt; }
+
+  a { color: #000; text-decoration: none; }
+  a[href]::after { content: none; }
+}
+
 /* --- Utilities --- */
 .sr-only {
   position: absolute;
