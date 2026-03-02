@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, memo } from 'react'
+import { useState, useEffect, useMemo, useCallback, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
 import { BookOpen, Calendar, Home, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Library, Database, Compass, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, Users, BookMarked, Feather, BookOpenCheck, GitBranch, Search, Bookmark, Gavel } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
@@ -22,8 +22,22 @@ import SystemStatusBanner from './SystemStatusBanner'
 import NavigationProgress from './NavigationProgress'
 import AccessibilityQuickControls from './AccessibilityQuickControls'
 import { PanicAlertSystem } from './PanicAlertSystem'
+import HeaderSOSButton from './HeaderSOSButton'
 import CommandPalette from './CommandPalette/CommandPalette'
 import { clsx } from '../utils/helpers'
+
+// Error boundary for panic alert system — prevents crashes from breaking the page
+class PanicErrorBoundary extends Component<{children: ReactNode}, {hasError: boolean}> {
+  state = { hasError: false }
+  static getDerivedStateFromError() { return { hasError: true } }
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('[PanicAlertSystem] Crashed:', error, info.componentStack)
+  }
+  render() {
+    if (this.state.hasError) return null
+    return this.props.children
+  }
+}
 
 // Memoized navigation link component
 const NavLink = memo(function NavLink({
@@ -183,12 +197,14 @@ export default function Layout(): React.ReactElement {
       "bg-lsc-cream dark:bg-lsc-dark flex flex-col",
       isAdminRoute ? "h-screen overflow-hidden" : "min-h-screen"
     )}>
-      {/* Panic Alert System - discreet safety alert for staff */}
+      {/* Panic Alert System - keyboard shortcut only */}
       {isStaffUser && (
-        <PanicAlertSystem
-          buttonPosition="bottom-right"
-          showButton={true}
-        />
+        <PanicErrorBoundary>
+          <PanicAlertSystem
+            showButton={false}
+            enableKeyboardShortcut={true}
+          />
+        </PanicErrorBoundary>
       )}
 
       {/* Skip links for accessibility - includes skip to navigation */}
@@ -314,6 +330,7 @@ export default function Layout(): React.ReactElement {
 
               {/* Right side actions */}
               <div className="hidden lg:flex items-center gap-1.5 shrink-0">
+                {isStaffUser && <HeaderSOSButton />}
                 <HeaderSearch />
 
                 <LanguageSwitcher />
@@ -562,6 +579,7 @@ export default function Layout(): React.ReactElement {
 
               {/* Mobile: Search and Notifications only - account access via bottom nav More menu */}
               <div className="flex lg:hidden items-center gap-1">
+                {isStaffUser && <HeaderSOSButton />}
                 <HeaderSearch />
                 {isAuthenticated && <NotificationsDropdown />}
               </div>
