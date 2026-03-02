@@ -258,6 +258,7 @@ services:
     volumes:
       - lsc_nginx_cache:/var/cache/nginx
       - ./lsc-alt:/usr/share/nginx/alt:ro
+      - ./lsc-nextgen:/usr/share/nginx/nextgen:ro
     environment:
       - DOMAIN=${DOMAIN:-littleschitt.com}
       - API_BACKEND=http://lsc-backend:8000
