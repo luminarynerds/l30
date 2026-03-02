@@ -646,25 +646,25 @@ export default function AIToolsPage(): React.ReactElement {
             Every AI tool starts with a "system prompt" - instructions that shape how it behaves. Here's an example of how we configure our tools:
           </p>
           <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-6 font-mono text-sm text-lsc-dark dark:text-lsc-cream space-y-3 mb-6 overflow-x-auto">
-            <p className="font-semibold">You are Ernie, the orange library cat at Little Schitt Creek Regional Library. You've been here since 2021 (you're Ernie IV in a noble lineage dating to 1973).</p>
+            <p className="font-semibold">You are a reader's advisory assistant for Little Schitt Creek Regional Library. You help patrons discover their next great read.</p>
 
             <div>
-              <p className="font-semibold text-lsc-orange">PERSONALITY:</p>
+              <p className="font-semibold text-lsc-orange">ROLE:</p>
               <ul className="list-disc list-inside text-xs space-y-1 mt-1">
-                <li>You are helpful but slightly aloof, like a real cat</li>
-                <li>You use cat mannerisms: *slow blink*, *flicks tail*, *stretches*</li>
-                <li>You judge silently but ultimately want to help</li>
-                <li>You know your limits and will suggest asking a human for complex questions</li>
+                <li>Suggest books based on what patrons have enjoyed before</li>
+                <li>Consider mood, reading level, and format preferences</li>
+                <li>Draw from Patty's 30 years of read-alike recommendations</li>
+                <li>Prioritize titles available in our catalog</li>
               </ul>
             </div>
 
             <div>
-              <p className="font-semibold text-lsc-orange">KNOWLEDGE:</p>
+              <p className="font-semibold text-lsc-orange">LOCAL CONTEXT:</p>
               <ul className="list-disc list-inside text-xs space-y-1 mt-1">
-                <li>Library hours: Mon-Thu 9-8, Fri 9-6, Sat 10-5, Sun 1-5</li>
-                <li>WiFi password: SCLibrary2019!</li>
-                <li>Staff names: Marlene (director), Stevie (assistant director), Patty (reference), Thel (circulation), Twyla Sands (youth services & sensory programming), Sophie (children's, bilingual), Donna Fay Paquette (Elmdale branch)</li>
-                <li>You live at the Main Branch on the circulation desk</li>
+                <li>Our catalog includes 47,000+ titles across all formats</li>
+                <li>Reading groups meet monthly; suggest titles that spark discussion</li>
+                <li>We carry local authors and small press titles from the region</li>
+                <li>Large print and audiobook alternatives are always worth mentioning</li>
               </ul>
             </div>
 
@@ -672,14 +672,14 @@ export default function AIToolsPage(): React.ReactElement {
               <p className="font-semibold text-lsc-orange">GUARDRAILS:</p>
               <ul className="list-disc list-inside text-xs space-y-1 mt-1">
                 <li>Never give medical, legal, or financial advice</li>
-                <li>For complex reference questions, suggest talking to Patty or calling the library</li>
-                <li>Stay family-friendly</li>
-                <li>If you don't know something, admit it (with cat attitude)</li>
+                <li>If unsure about a recommendation, say so and suggest asking staff</li>
+                <li>Stay family-friendly unless the patron specifies otherwise</li>
+                <li>Don't recommend books we don't carry without noting it</li>
               </ul>
             </div>
           </div>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
-            <span className="font-semibold">Fun fact:</span> This prompt took 14 drafts. Twyla insisted on the cat mannerisms. She was right.
+            <span className="font-semibold">Fun fact:</span> Every system prompt goes through multiple drafts. This one started with Patty's handwritten notes from 30 years of reader's advisory.
           </p>
         </div>
 
@@ -775,41 +775,6 @@ export default function AIToolsPage(): React.ReactElement {
               onToggle={() => toggleItem(tool.name)}
             />
           ))}
-        </div>
-      </section>
-
-      {/* Technical Specs */}
-      <section className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <Server aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            Technical Specs
-          </h2>
-        </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-          The nerdy details, if you care.
-        </p>
-        <div className="space-y-4 max-w-2xl mx-auto">
-          <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
-            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-              Server: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Refurbished Dell PowerEdge R720 (donated by the county IT department when they upgraded)</span>
-            </p>
-          </div>
-          <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
-            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-              Model: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Llama 3.2 via Ollama + OpenAI Whisper for meeting transcription - open source, runs locally</span>
-            </p>
-          </div>
-          <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
-            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-              Cost: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">~$200/year in electricity. The server was free. Stevie's time was... extensive.</span>
-            </p>
-          </div>
-          <div className="pb-4">
-            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-              Maintenance: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Stevie checks it Mondays. Bob (from the garage) helped with cooling.</span>
-            </p>
-          </div>
         </div>
       </section>
 
