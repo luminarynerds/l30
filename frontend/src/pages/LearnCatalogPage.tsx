@@ -2,12 +2,14 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Clock, Users, Search, GraduationCap, Briefcase, Shield, Filter, X, Zap, BarChart3, Video, FileText, HelpCircle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { CourseThumbnail } from '../components/training';
 import api from '../api/api';
 import { ExternalResourcesSection } from '../components/training';
 
 interface Course {
   id: number;
   title: string;
+  thumbnail_url?: string | null;
   description: string;
   access_level: 'patron' | 'staff' | 'admin';
   estimated_minutes: number | null;
@@ -311,8 +313,7 @@ export default function LearnCatalogPage() {
               };
               return (
                 <Link key={course.id} to={`/learn/course/${course.id}`} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md hover:shadow-lg hover:-translate-y-1 transition-all overflow-hidden group">
-                  <div className="h-36 bg-gradient-to-br from-lsc-orange to-lsc-orange flex items-center justify-center relative">
-                    <BookOpen aria-hidden="true" className="w-12 h-12 text-white/80" />
+                    <div className="relative"><CourseThumbnail title={course.title} thumbnailUrl={course.thumbnail_url} className="w-full" />
                     <div className={`absolute top-3 right-3 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${badge.color}`}><BadgeIcon aria-hidden="true" className="w-3 h-3" />{badge.label}</div>
                     {course.difficulty && (
                       <div className={`absolute bottom-3 left-3 px-2 py-1 rounded-full text-xs font-medium capitalize ${difficultyColors[course.difficulty]}`}>
