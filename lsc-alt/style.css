@@ -648,6 +648,13 @@ img { max-width: 100%; height: auto; }
   color: var(--gray-700);
 }
 .canna-disclaimer strong { color: var(--green); }
+.canna-disclaimer-strict {
+  background: #fef2f2;
+  border-color: #fecaca;
+  border-left-color: var(--red);
+  margin-top: 0.75rem;
+}
+.canna-disclaimer-strict strong { color: var(--red); }
 .section-subtitle {
   font-size: 1.05rem;
   color: var(--gray-500);
