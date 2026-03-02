@@ -30,7 +30,7 @@ export function WaiveFineModal({
   const [confirmAmount, setConfirmAmount] = useState('')
 
   const isHighValue = balance >= HIGH_VALUE_WAIVER_THRESHOLD
-  const amountConfirmed = !isHighValue || confirmAmount === balance.toFixed(2)
+  const amountConfirmed = !isHighValue || confirmAmount === Number(balance).toFixed(2)
 
   // Reset form when modal opens
   React.useEffect(() => {
@@ -55,7 +55,7 @@ export function WaiveFineModal({
       }
 
       if (isHighValue && !amountConfirmed) {
-        toast.error(`Please type "${balance.toFixed(2)}" to confirm this high-value waiver`)
+        toast.error(`Please type "${Number(balance).toFixed(2)}" to confirm this high-value waiver`)
         return
       }
 
@@ -69,7 +69,7 @@ export function WaiveFineModal({
 
         await waiveFine(token, fineId, { reason: reason.trim() })
 
-        toast.success(`Fine of $${balance.toFixed(2)} has been waived`)
+        toast.success(`Fine of $${Number(balance).toFixed(2)} has been waived`)
         onWaiveSuccess?.()
         onClose()
       } catch (error: unknown) {
@@ -132,7 +132,7 @@ export function WaiveFineModal({
                 <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm font-bold text-amber-900 dark:text-amber-100">
-                    High-value waiver: ${balance.toFixed(2)}
+                    High-value waiver: ${Number(balance).toFixed(2)}
                   </p>
                   <p className="text-xs text-amber-800 dark:text-amber-200 mt-1">
                     This waiver exceeds ${HIGH_VALUE_WAIVER_THRESHOLD.toFixed(2)}.
@@ -146,7 +146,7 @@ export function WaiveFineModal({
               <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Amount to Waive</p>
                 <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
-                  ${balance.toFixed(2)}
+                  ${Number(balance).toFixed(2)}
                 </p>
               </div>
 
@@ -173,7 +173,7 @@ export function WaiveFineModal({
               {isHighValue && (
                 <div>
                   <label htmlFor="confirm-amount" className="block text-sm font-medium text-amber-800 dark:text-amber-200 mb-2">
-                    Type &ldquo;{balance.toFixed(2)}&rdquo; to confirm <span className="text-red-600">*</span>
+                    Type &ldquo;{Number(balance).toFixed(2)}&rdquo; to confirm <span className="text-red-600">*</span>
                   </label>
                   <input
                     id="confirm-amount"
@@ -188,12 +188,12 @@ export function WaiveFineModal({
                           ? 'border-green-400 dark:border-green-600'
                           : 'border-amber-300 dark:border-amber-700'
                     }`}
-                    placeholder={balance.toFixed(2)}
+                    placeholder={Number(balance).toFixed(2)}
                     autoComplete="off"
                   />
                   {confirmAmount && !amountConfirmed && (
                     <p className="text-xs text-red-600 dark:text-red-400 mt-1">
-                      Amount does not match. Please type exactly: {balance.toFixed(2)}
+                      Amount does not match. Please type exactly: {Number(balance).toFixed(2)}
                     </p>
                   )}
                 </div>
