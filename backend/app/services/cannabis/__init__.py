@@ -1,24 +1,5 @@
 """
 Cannabis Service Package.
-
-This package provides a modular service layer for cannabis strain management,
-including CRUD operations, inventory tracking, effects and reviews, analytics,
-age verification, and educational resources.
-
-Modules:
-- strain_service: Core strain CRUD and lineage operations
-- inventory_service: Personal strain lists, journals, and consumption tracking
-- effects_service: Reviews, discussions, Q&A, and content moderation
-- analytics_service: Analytics, events, education resources, and external links
-- age_verification_service: Age verification for restricted content
-
-Usage:
-    from app.services.cannabis import CannabisService
-
-    # Access specific service components
-    strain = await CannabisService.strain.get_strain(db, strain_id)
-    reviews = await CannabisService.effects.get_strain_reviews(db, strain_id)
-    events = await CannabisService.analytics.get_upcoming_events(db)
 """
 
 from .age_verification_service import AgeVerificationService
@@ -38,17 +19,24 @@ __all__ = [
 ]
 
 
-class CannabisService:
-    """
-    Unified cannabis service facade providing access to all cannabis-related operations.
+class _CannabisServiceMeta(type):
+    _sub_services = None
 
-    This class provides a convenient interface to all cannabis service modules:
-    - strain: Strain CRUD and lineage operations
-    - inventory: Personal tracking and list management
-    - effects: Reviews, discussions, and content
-    - analytics: Analytics, events, and external resources
-    - age_verification: Age verification
-    """
+    def __getattr__(cls, name):
+        if cls._sub_services is None:
+            cls._sub_services = [
+                cls.strain, cls.inventory, cls.effects,
+                cls.analytics, cls.age_verification,
+            ]
+        for sub in cls._sub_services:
+            attr = getattr(sub, name, None)
+            if attr is not None:
+                return attr
+        raise AttributeError(f"type object 'CannabisService' has no attribute '{name}'")
+
+
+class CannabisService(metaclass=_CannabisServiceMeta):
+    """Unified cannabis service facade."""
 
     strain = StrainService
     inventory = InventoryService
