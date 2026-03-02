@@ -10,7 +10,7 @@ import {
   Loader2, Settings, Bell, Shield, History,
   Eye, EyeOff, Heart, List, ChevronRight, Smartphone, Monitor, Laptop,
   UserCog, Book, Clock, Key, RefreshCw,
-  Calendar, Trash2,
+  Calendar, Trash2, ClipboardList, Truck,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -1034,6 +1034,67 @@ export default function AccountPage(): React.ReactElement {
 
               {activeTab === 'accessibility' && (
                 <AccessibilitySettingsSection />
+              )}
+
+              {activeTab === 'home-delivery' && (
+                <div className="space-y-6">
+                  <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Home Delivery Service</h2>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                    Can't make it to the library? Our home delivery service brings books, movies, and other
+                    materials right to your door.
+                  </p>
+
+                  {/* How It Works */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl text-center">
+                      <div className="w-10 h-10 mx-auto mb-3 bg-lsc-orange/10 rounded-full flex items-center justify-center">
+                        <ClipboardList className="w-5 h-5 text-lsc-orange" />
+                      </div>
+                      <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm mb-1">1. Request</h4>
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Choose items from our catalog or let us pick for you</p>
+                    </div>
+                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl text-center">
+                      <div className="w-10 h-10 mx-auto mb-3 bg-lsc-orange/10 rounded-full flex items-center justify-center">
+                        <Truck className="w-5 h-5 text-lsc-orange" />
+                      </div>
+                      <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm mb-1">2. Delivery</h4>
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">We deliver to your door on your preferred schedule</p>
+                    </div>
+                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl text-center">
+                      <div className="w-10 h-10 mx-auto mb-3 bg-lsc-orange/10 rounded-full flex items-center justify-center">
+                        <RefreshCw className="w-5 h-5 text-lsc-orange" />
+                      </div>
+                      <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm mb-1">3. Return</h4>
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">We pick up returns when we deliver your next batch</p>
+                    </div>
+                  </div>
+
+                  {/* CTA */}
+                  <div className="p-6 rounded-xl border-2 border-lsc-orange/20 dark:border-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10">
+                    <div className="flex items-center justify-between flex-wrap gap-4">
+                      <div>
+                        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">Ready to get started?</h3>
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                          Enroll in home delivery, manage your preferences, and track deliveries.
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => navigate('/home-delivery')}
+                        className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors font-medium"
+                      >
+                        <Truck className="w-5 h-5" />
+                        Go to Home Delivery
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Eligibility note */}
+                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                    Home delivery is available for patrons with mobility challenges, homebound individuals,
+                    and anyone who has difficulty visiting the library in person. Contact us for more information.
+                  </p>
+                </div>
               )}
             </div>
         </div>
