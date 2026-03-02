@@ -4,7 +4,7 @@
 
 import { fetchApi, getErrorMessage } from '@/lib/api-client'
 
-export type SharePlatform = 'facebook' | 'twitter' | 'linkedin' | 'reddit' | 'email' | 'copy_link' | 'whatsapp' | 'telegram'
+export type SharePlatform = 'bluesky' | 'mastodon' | 'reddit' | 'email' | 'copy_link' | 'whatsapp' | 'telegram'
 export type ShareableResourceType = 'book' | 'event' | 'reading_list' | 'author_profile' | 'staff_pick'
 
 export interface ShareableResource {
@@ -22,9 +22,8 @@ export interface ShareStats {
   resource_type: ShareableResourceType
   resource_id: number
   total_shares: number
-  facebook_shares: number
-  twitter_shares: number
-  linkedin_shares: number
+  bluesky_shares: number
+  mastodon_shares: number
   reddit_shares: number
   email_shares: number
   copy_link_shares: number
@@ -37,8 +36,8 @@ export interface SharingConfig {
   sharing_enabled: boolean
   share_buttons_enabled: boolean
   share_counts_enabled: boolean
-  linkedin_enabled: boolean
-  pinterest_enabled: boolean
+  bluesky_enabled: boolean
+  mastodon_enabled: boolean
   email_enabled: boolean
   copy_link_enabled: boolean
   utm_tracking_enabled: boolean
@@ -106,39 +105,22 @@ function encodeShareText(text: string): string {
 }
 
 /**
- * Generate a Facebook share URL
+ * Generate a Bluesky share URL
  */
-export function generateFacebookShareUrl(resource: ShareableResource): string {
-  const baseUrl = 'https://www.facebook.com/sharer/sharer.php'
-  const params = new URLSearchParams({
-    u: resource.url,
-    quote: generateShareText(resource),
-  })
+export function generateBlueskyShareUrl(resource: ShareableResource): string {
+  const baseUrl = 'https://bsky.app/intent/compose'
+  const text = `${generateShareText(resource)}\n${resource.url}`
+  const params = new URLSearchParams({ text })
   return `${baseUrl}?${params.toString()}`
 }
 
 /**
- * Generate a Twitter share URL
+ * Generate a Mastodon share URL
  */
-export function generateTwitterShareUrl(resource: ShareableResource): string {
-  const baseUrl = 'https://twitter.com/intent/tweet'
-  const text = generateShareText(resource)
-  const params = new URLSearchParams({
-    text: text,
-    url: resource.url,
-    hashtags: 'LSCLibrary',
-  })
-  return `${baseUrl}?${params.toString()}`
-}
-
-/**
- * Generate a LinkedIn share URL
- */
-export function generateLinkedInShareUrl(resource: ShareableResource): string {
-  const baseUrl = 'https://www.linkedin.com/sharing/share-offsite/'
-  const params = new URLSearchParams({
-    url: resource.url,
-  })
+export function generateMastodonShareUrl(resource: ShareableResource): string {
+  const baseUrl = 'https://mastodon.social/share'
+  const text = `${generateShareText(resource)}\n${resource.url}`
+  const params = new URLSearchParams({ text })
   return `${baseUrl}?${params.toString()}`
 }
 
@@ -190,22 +172,22 @@ export function generateTelegramShareUrl(resource: ShareableResource): string {
 function generateShareText(resource: ShareableResource): string {
   switch (resource.type) {
     case 'book':
-      return `Check out "${resource.title}"${resource.author ? ` by ${resource.author}` : ''} on Little Schitt Creek Library${resource.description ? `: ${resource.description}` : ''}`
+      return `Check out "${resource.title}"${resource.author ? ` by ${resource.author}` : ''} on LSC Library${resource.description ? `: ${resource.description}` : ''}`
 
     case 'event':
-      return `Join "${resource.title}" at Little Schitt Creek Library${resource.date ? ` on ${resource.date}` : ''}${resource.description ? `: ${resource.description}` : ''}`
+      return `Join "${resource.title}" at LSC Library${resource.date ? ` on ${resource.date}` : ''}${resource.description ? `: ${resource.description}` : ''}`
 
     case 'reading_list':
-      return `Check out this reading list: "${resource.title}"${resource.description ? ` - ${resource.description}` : ''} on Little Schitt Creek Library`
+      return `Check out this reading list: "${resource.title}"${resource.description ? ` - ${resource.description}` : ''} on LSC Library`
 
     case 'author_profile':
-      return `Discover author "${resource.title}" on Little Schitt Creek Library${resource.description ? `: ${resource.description}` : ''}`
+      return `Discover author "${resource.title}" on LSC Library${resource.description ? `: ${resource.description}` : ''}`
 
     case 'staff_pick':
-      return `Staff pick: "${resource.title}"${resource.description ? ` - ${resource.description}` : ''} on Little Schitt Creek Library`
+      return `Staff pick: "${resource.title}"${resource.description ? ` - ${resource.description}` : ''} on LSC Library`
 
     default:
-      return `Check this out on Little Schitt Creek Library: ${resource.title}`
+      return `Check this out on LSC Library: ${resource.title}`
   }
 }
 
@@ -214,12 +196,10 @@ function generateShareText(resource: ShareableResource): string {
  */
 export function getShareUrl(platform: SharePlatform, resource: ShareableResource): string {
   switch (platform) {
-    case 'facebook':
-      return generateFacebookShareUrl(resource)
-    case 'twitter':
-      return generateTwitterShareUrl(resource)
-    case 'linkedin':
-      return generateLinkedInShareUrl(resource)
+    case 'bluesky':
+      return generateBlueskyShareUrl(resource)
+    case 'mastodon':
+      return generateMastodonShareUrl(resource)
     case 'reddit':
       return generateRedditShareUrl(resource)
     case 'email':
