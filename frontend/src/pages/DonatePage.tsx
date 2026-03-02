@@ -190,9 +190,7 @@ export default function DonatePage(): React.ReactElement {
               Make a secure online donation using credit card, debit card, or PayPal. One-time or monthly giving options available.
             </p>
             <a
-              href="https://donate.littleschitt.com"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/donate"
               className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors text-sm"
             >
               <Heart aria-hidden="true" className="w-4 h-4" />

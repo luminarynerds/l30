@@ -756,3 +756,7 @@ def register_all_routers(app: FastAPI) -> None:
     register_print_management_routers(app)
     # Ban Tracker & Advocacy Hub
     register_ban_tracker_routers(app)
+
+    # Cannabis education resource
+    cannabis_strains = _lazy_import('app.api.v1.cannabis_strains')
+    app.include_router(cannabis_strains.router, prefix="/api/v1")

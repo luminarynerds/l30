@@ -13,9 +13,6 @@ import ExitStrategySection from '../ExitStrategySection'
 // ============================================================================
 
 export function GrammarlyTrialExit() {
-  const handleGrammarlyStop = () => {
-    // Exit strategy acknowledged
-  }
 
   return (
     <ExitStrategySection
@@ -35,7 +32,6 @@ export function GrammarlyTrialExit() {
           'Attend our workshop: Create Custom ChatGPT Assistants for Writing Improvement.',
         link: '/events/ai-tools-workshop',
       }}
-      onStopAccess={handleGrammarlyStop}
     />
   )
 }
@@ -65,7 +61,6 @@ export function AudibleTrialExit() {
           'Use Hoopla to borrow audiobooks for free from the library.',
         link: '/digital',
       }}
-      actionButtonText="Got It"
     />
   )
 }
@@ -116,7 +111,6 @@ export function HeadspaceExit() {
         'Confirm your cancellation choice',
       ]}
       timeline="Your premium content access ends at the end of your current billing cycle. Your meditation progress and saved sessions are preserved even after cancellation."
-      actionButtonText="I Understand"
     />
   )
 }
