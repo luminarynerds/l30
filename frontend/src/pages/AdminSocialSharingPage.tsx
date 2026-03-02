@@ -11,9 +11,6 @@ import {
   CheckCircle,
   AlertTriangle,
   Globe,
-  Twitter,
-  Facebook,
-  Linkedin,
   Mail,
   Link2,
   BarChart3,
@@ -26,10 +23,11 @@ interface SocialSharingConfig {
   sharing_enabled: boolean
   share_buttons_enabled: boolean
   default_message_template?: string
-  twitter_handle?: string
-  facebook_app_id?: string
+  bluesky_handle?: string
+  mastodon_handle?: string
   pinterest_enabled: boolean
-  linkedin_enabled: boolean
+  bluesky_enabled: boolean
+  mastodon_enabled: boolean
   email_enabled: boolean
   copy_link_enabled: boolean
   share_counts_enabled: boolean
@@ -129,12 +127,10 @@ export default function AdminSocialSharingPage(): React.ReactElement {
 
   const getPlatformIcon = (platform: string) => {
     switch (platform.toLowerCase()) {
-      case "twitter":
-        return <Twitter className="w-4 h-4" />
-      case "facebook":
-        return <Facebook className="w-4 h-4" />
-      case "linkedin":
-        return <Linkedin className="w-4 h-4" />
+      case "bluesky":
+        return <Globe className="w-4 h-4" />
+      case "mastodon":
+        return <Globe className="w-4 h-4" />
       case "email":
         return <Mail className="w-4 h-4" />
       case "copy_link":
@@ -287,7 +283,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                     <div className="space-y-4">
                       <div>
                         <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                          Twitter Handle
+                          Bluesky Handle
                         </label>
                         <div className="flex">
                           <span className="px-3 py-2 bg-lsc-cream dark:bg-earth-700 border border-r-0 border-lsc-border dark:border-earth-700 rounded-l-lg text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -295,9 +291,9 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                           </span>
                           <input
                             type="text"
-                            value={config.twitter_handle || ""}
-                            onChange={(e) => setConfig({ ...config, twitter_handle: e.target.value })}
-                            placeholder="YourLibrary"
+                            value={config.bluesky_handle || ""}
+                            onChange={(e) => setConfig({ ...config, bluesky_handle: e.target.value })}
+                            placeholder="yourlibrary.bsky.social"
                             className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-r-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                           />
                         </div>
@@ -305,29 +301,47 @@ export default function AdminSocialSharingPage(): React.ReactElement {
 
                       <div>
                         <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                          Facebook App ID
+                          Mastodon Handle
                         </label>
-                        <input
-                          type="text"
-                          value={config.facebook_app_id || ""}
-                          onChange={(e) => setConfig({ ...config, facebook_app_id: e.target.value })}
-                          placeholder="Optional: Facebook App ID for tracking"
-                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
-                        />
+                        <div className="flex">
+                          <span className="px-3 py-2 bg-lsc-cream dark:bg-earth-700 border border-r-0 border-lsc-border dark:border-earth-700 rounded-l-lg text-lsc-dark/70 dark:text-lsc-cream/70">
+                            @
+                          </span>
+                          <input
+                            type="text"
+                            value={config.mastodon_handle || ""}
+                            onChange={(e) => setConfig({ ...config, mastodon_handle: e.target.value })}
+                            placeholder="yourlibrary@mastodon.social"
+                            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-r-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                          />
+                        </div>
                       </div>
 
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div className="flex items-center gap-2">
                           <input
                             type="checkbox"
-                            id="linkedin"
-                            checked={config.linkedin_enabled}
-                            onChange={(e) => setConfig({ ...config, linkedin_enabled: e.target.checked })}
+                            id="bluesky"
+                            checked={config.bluesky_enabled}
+                            onChange={(e) => setConfig({ ...config, bluesky_enabled: e.target.checked })}
                             className="w-4 h-4 text-lsc-orange bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 rounded focus:ring-lsc-orange"
                           />
-                          <label htmlFor="linkedin" className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
-                            <Linkedin className="w-4 h-4" />
-                            LinkedIn
+                          <label htmlFor="bluesky" className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
+                            <Globe className="w-4 h-4" />
+                            Bluesky
+                          </label>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="checkbox"
+                            id="mastodon"
+                            checked={config.mastodon_enabled}
+                            onChange={(e) => setConfig({ ...config, mastodon_enabled: e.target.checked })}
+                            className="w-4 h-4 text-lsc-orange bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 rounded focus:ring-lsc-orange"
+                          />
+                          <label htmlFor="mastodon" className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
+                            <Globe className="w-4 h-4" />
+                            Mastodon
                           </label>
                         </div>
                         <div className="flex items-center gap-2">

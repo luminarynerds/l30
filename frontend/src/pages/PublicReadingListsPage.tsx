@@ -23,8 +23,8 @@ interface CreatorInfo {
 
 interface ShareStats {
   total_shares: number
-  facebook_shares: number
-  twitter_shares: number
+  bluesky_shares: number
+  mastodon_shares: number
   email_shares: number
 }
 
@@ -186,18 +186,18 @@ function ListCard({ list, isDark }: { list: PublicReadingListPreview; isDark: bo
               'font-bold',
               isDark ? 'text-lsc-orange-light' : 'text-lsc-orange'
             )}>
-              {list.share_stats.facebook_shares}
+              {list.share_stats.bluesky_shares}
             </div>
-            <div className="text-[10px]">Facebook</div>
+            <div className="text-[10px]">Bluesky</div>
           </div>
           <div className="text-center">
             <div className={clsx(
               'font-bold',
               isDark ? 'text-lsc-orange-light' : 'text-lsc-orange'
             )}>
-              {list.share_stats.twitter_shares}
+              {list.share_stats.mastodon_shares}
             </div>
-            <div className="text-[10px]">X</div>
+            <div className="text-[10px]">Mastodon</div>
           </div>
           <div className="text-center">
             <div className={clsx(

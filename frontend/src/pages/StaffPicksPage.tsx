@@ -615,7 +615,7 @@ export default function StaffPicksPage(): React.ReactElement {
                           description={selectedList.description || undefined}
                           variant="compact"
                           showCount={true}
-                          platforms={['copy_link', 'facebook', 'twitter', 'email']}
+                          platforms={['copy_link', 'bluesky', 'mastodon', 'email']}
                         />
                         <button
                           onClick={() => openEditListModal(selectedList)}
