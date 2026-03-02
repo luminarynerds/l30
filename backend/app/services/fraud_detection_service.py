@@ -26,6 +26,7 @@ from ..models.fine import Fine, FineStatus
 from ..models.lost_damaged import ClaimsReturnedDispute, ClaimDisputeStatus
 from ..models.user import PatronStatus, User
 from app.core.datetime_utils import utc_now
+from app.core.branding import branding
 
 logger = logging.getLogger(__name__)
 
@@ -82,7 +83,7 @@ async def report_card_stolen(
     if issue_replacement:
         # Generate a new unique card number
         chars = string.ascii_uppercase + string.digits
-        new_card = f"LSC-{(''.join(secrets.choice(chars) for _ in range(6)))}"
+        new_card = f"{branding.CARD_PREFIX}-{(''.join(secrets.choice(chars) for _ in range(6)))}"
         patron.library_card = new_card
 
     # Count charges that were incurred while card was potentially in someone else's

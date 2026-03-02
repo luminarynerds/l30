@@ -201,7 +201,7 @@ class MARCRecordService:
         # 001 - Control Number
         record.add_field(Field(
             tag="001",
-            data=f"LSC-INDIE-{ebook.id:08d}"
+            data=f"{branding.MARC_PREFIX}-INDIE-{ebook.id:08d}"
         ))
 
         # 005 - Date and Time of Latest Transaction
@@ -588,7 +588,7 @@ class MARCRecordService:
         # dc:identifier
         if ebook.isbn:
             ET.SubElement(dc, "dc:identifier").text = f"ISBN:{ebook.isbn}"
-        ET.SubElement(dc, "dc:identifier").text = f"LSC-INDIE:{ebook.id}"
+        ET.SubElement(dc, "dc:identifier").text = f"{branding.MARC_PREFIX}-INDIE:{ebook.id}"
 
         # dc:language
         ET.SubElement(dc, "dc:language").text = ebook.language

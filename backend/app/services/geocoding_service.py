@@ -87,7 +87,7 @@ class GeocodingService:
                     },
                     headers={
                         # Nominatim requires a User-Agent
-                        "User-Agent": "LSC-Library-System/1.0"
+                        "User-Agent": branding.USER_AGENT
                     }
                 )
                 response.raise_for_status()

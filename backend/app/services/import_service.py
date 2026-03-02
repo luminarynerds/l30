@@ -24,6 +24,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.core.branding import branding
 from app.models.catalog import CatalogItem, ItemStatus, ItemType
 from app.models.circulation import Checkout, CheckoutStatus
 from app.models.import_job import (
@@ -106,7 +107,7 @@ TEMPLATES: dict[ImportJobType, dict[str, Any]] = {
         "sample_row": {
             "name": "Jane Doe",
             "email": "jane.doe@example.com",
-            "barcode": "LSC-1234-5678",
+            "barcode": f"{branding.CARD_PREFIX}-1234-5678",
             "phone": "555-0100",
             "address": "123 Main St, Anytown, ST 12345",
             "patron_type": "PATRON",
@@ -156,7 +157,7 @@ TEMPLATES: dict[ImportJobType, dict[str, Any]] = {
             "patron_barcode", "item_barcode", "checkout_date", "return_date",
         ],
         "sample_row": {
-            "patron_barcode": "LSC-1234-5678",
+            "patron_barcode": f"{branding.CARD_PREFIX}-1234-5678",
             "item_barcode": "COPY-0001",
             "checkout_date": "2024-01-15",
             "return_date": "2024-02-05",
