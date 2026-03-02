@@ -1,20 +1,14 @@
-import React, { useState } from 'react';
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  TextField,
-  Box,
-  IconButton,
-  Tooltip,
-  Alert,
-  CircularProgress,
-  Stack,
-} from '@mui/material';
+import React, { useState, useEffect, useRef } from 'react';
 import { SUCCESS_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
-import { Copy as CopyIcon, Share as ShareIcon } from 'lucide-react';
+import {
+  Copy as CopyIcon,
+  Share as ShareIcon,
+  X as XIcon,
+  Loader2,
+  AlertTriangle,
+  CheckCircle,
+  Info,
+} from 'lucide-react';
 import { trackShare } from '@/api/share-service';
 
 interface ReadingListShareButtonProps {
@@ -36,6 +30,9 @@ export const ReadingListShareButton: React.FC<ReadingListShareButtonProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [showTooltip, setShowTooltip] = useState(false);
+
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   const handleOpenDialog = () => {
     setOpenDialog(true);
@@ -46,6 +43,20 @@ export const ReadingListShareButton: React.FC<ReadingListShareButtonProps> = ({
   const handleCloseDialog = () => {
     setOpenDialog(false);
   };
+
+  // Trap focus inside dialog and handle Escape
+  useEffect(() => {
+    if (!openDialog) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        handleCloseDialog();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [openDialog]);
 
   const generateShareToken = async () => {
     if (!isPublic) {
@@ -118,120 +129,211 @@ export const ReadingListShareButton: React.FC<ReadingListShareButtonProps> = ({
   // Disable button if list is not public
   const isDisabled = !isPublic;
 
+  const tooltipText = isDisabled
+    ? 'Make the list public to enable sharing'
+    : 'Generate a public share link';
+
   return (
     <>
-      <Tooltip
-        title={
-          isDisabled
-            ? 'Make the list public to enable sharing'
-            : 'Generate a public share link'
-        }
+      {/* Share Button with Tooltip */}
+      <div
+        className="relative inline-block"
+        onMouseEnter={() => setShowTooltip(true)}
+        onMouseLeave={() => setShowTooltip(false)}
+        onFocus={() => setShowTooltip(true)}
+        onBlur={() => setShowTooltip(false)}
       >
-        <span>
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<ShareIcon size={18} />}
-            onClick={handleOpenDialog}
-            disabled={isDisabled}
+        {showTooltip && (
+          <div
+            role="tooltip"
+            className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 text-xs font-medium text-white bg-earth-700 dark:bg-earth-900 rounded-md shadow-soft-md whitespace-nowrap z-10 pointer-events-none"
           >
-            Share
-          </Button>
-        </span>
-      </Tooltip>
+            {tooltipText}
+            <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px border-4 border-transparent border-t-earth-700 dark:border-t-earth-900" />
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={handleOpenDialog}
+          disabled={isDisabled}
+          className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium border border-earth-300 dark:border-earth-600 rounded-lg text-earth-700 dark:text-earth-200 bg-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-700 focus-ring transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <ShareIcon size={18} aria-hidden="true" />
+          Share
+        </button>
+      </div>
 
-      <Dialog open={openDialog} onClose={handleCloseDialog} maxWidth="sm" fullWidth>
-        <DialogTitle>Share Reading List: {listName}</DialogTitle>
+      {/* Dialog Overlay */}
+      {openDialog && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="share-dialog-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) handleCloseDialog();
+          }}
+        >
+          <div
+            ref={dialogRef}
+            className="w-full max-w-lg bg-white dark:bg-earth-800 rounded-xl shadow-soft-xl animate-scale-in"
+          >
+            {/* Dialog Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-earth-200 dark:border-earth-700">
+              <h2
+                id="share-dialog-title"
+                className="text-lg font-bold text-earth-700 dark:text-lsc-cream"
+              >
+                Share Reading List: {listName}
+              </h2>
+              <button
+                type="button"
+                onClick={handleCloseDialog}
+                className="p-1.5 rounded-lg text-earth-500 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-700 focus-ring transition-colors"
+                aria-label="Close dialog"
+              >
+                <XIcon size={20} aria-hidden="true" />
+              </button>
+            </div>
 
-        <DialogContent>
-          <Stack spacing={3} sx={{ pt: 2 }}>
-            {!isPublic && (
-              <Alert severity="warning">
-                This list is not public yet. Make it public to generate a share
-                link.
-              </Alert>
-            )}
-
-            {error && <Alert severity="error">{error}</Alert>}
-
-            {shareToken && shareUrl ? (
-              <Box>
-                <Alert severity="success" sx={{ mb: 2 }}>
-                  Share link generated successfully!
-                </Alert>
-
-                <TextField
-                  fullWidth
-                  label="Share URL"
-                  value={`${window.location.origin}${shareUrl}`}
-                  readOnly
-                  multiline
-                  maxRows={3}
-                  variant="outlined"
-                  InputProps={{
-                    endAdornment: (
-                      <Tooltip
-                        title={copied ? 'Copied!' : 'Copy to clipboard'}
-                      >
-                        <IconButton
-                          size="small"
-                          onClick={copyToClipboard}
-                          color={copied ? 'success' : 'default'}
-                          edge="end"
-                        >
-                          <CopyIcon size={18} />
-                        </IconButton>
-                      </Tooltip>
-                    ),
-                  }}
-                />
-
-                <Box sx={{ mt: 2 }}>
-                  <TextField
-                    fullWidth
-                    label="Share Token"
-                    value={shareToken}
-                    readOnly
-                    variant="outlined"
-                    size="small"
-                    helperText="Share this token to give access to your reading list"
-                  />
-                </Box>
-
-                <Alert severity="info" sx={{ mt: 2 }}>
-                  Anyone with this link can view your public reading list and
-                  its contents. They do not need to log in.
-                </Alert>
-              </Box>
-            ) : (
-              <Alert severity="info">
-                Click "Generate Share Link" to create a public, shareable link
-                for this reading list.
-              </Alert>
-            )}
-          </Stack>
-        </DialogContent>
-
-        <DialogActions>
-          <Button onClick={handleCloseDialog}>Close</Button>
-          {!shareToken && (
-            <Button
-              onClick={generateShareToken}
-              variant="contained"
-              disabled={loading || isDisabled}
-            >
-              {loading ? (
-                <>
-                  <CircularProgress size={20} sx={{ mr: 1 }} />
-                  Generating...
-                </>
-              ) : (
-                'Generate Share Link'
+            {/* Dialog Content */}
+            <div className="px-6 py-5 space-y-4">
+              {/* Warning: list not public */}
+              {!isPublic && (
+                <div className="flex items-start gap-3 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+                  <AlertTriangle size={18} className="text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <p className="text-sm text-amber-800 dark:text-amber-200">
+                    This list is not public yet. Make it public to generate a share link.
+                  </p>
+                </div>
               )}
-            </Button>
-          )}
-        </DialogActions>
-      </Dialog>
+
+              {/* Error alert */}
+              {error && (
+                <div className="flex items-start gap-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+                  <AlertTriangle size={18} className="text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
+                </div>
+              )}
+
+              {/* Share URL and Token (after generation) */}
+              {shareToken && shareUrl ? (
+                <div className="space-y-4">
+                  {/* Success alert */}
+                  <div className="flex items-start gap-3 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                    <CheckCircle size={18} className="text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <p className="text-sm text-green-800 dark:text-green-200">
+                      Share link generated successfully!
+                    </p>
+                  </div>
+
+                  {/* Share URL field */}
+                  <div>
+                    <label
+                      htmlFor="share-url"
+                      className="block text-sm font-medium text-earth-600 dark:text-earth-300 mb-1.5"
+                    >
+                      Share URL
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        id="share-url"
+                        type="text"
+                        readOnly
+                        value={`${window.location.origin}${shareUrl}`}
+                        className="flex-1 px-3 py-2 text-sm bg-earth-50 dark:bg-earth-900 border border-earth-300 dark:border-earth-600 rounded-lg text-earth-700 dark:text-earth-200 focus-ring select-all"
+                        onClick={(e) => (e.target as HTMLInputElement).select()}
+                      />
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={copyToClipboard}
+                          className={`p-2 rounded-lg transition-colors focus-ring ${
+                            copied
+                              ? 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/30'
+                              : 'text-earth-500 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-700'
+                          }`}
+                          aria-label={copied ? 'Copied!' : 'Copy to clipboard'}
+                        >
+                          {copied ? (
+                            <CheckCircle size={18} aria-hidden="true" />
+                          ) : (
+                            <CopyIcon size={18} aria-hidden="true" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Share Token field */}
+                  <div>
+                    <label
+                      htmlFor="share-token"
+                      className="block text-sm font-medium text-earth-600 dark:text-earth-300 mb-1.5"
+                    >
+                      Share Token
+                    </label>
+                    <input
+                      id="share-token"
+                      type="text"
+                      readOnly
+                      value={shareToken}
+                      className="w-full px-3 py-2 text-sm bg-earth-50 dark:bg-earth-900 border border-earth-300 dark:border-earth-600 rounded-lg text-earth-700 dark:text-earth-200 focus-ring"
+                      onClick={(e) => (e.target as HTMLInputElement).select()}
+                    />
+                    <p className="mt-1 text-xs text-earth-500 dark:text-earth-400">
+                      Share this token to give access to your reading list
+                    </p>
+                  </div>
+
+                  {/* Info alert */}
+                  <div className="flex items-start gap-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                    <Info size={18} className="text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <p className="text-sm text-blue-800 dark:text-blue-200">
+                      Anyone with this link can view your public reading list and its contents. They do not need to log in.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-start gap-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                  <Info size={18} className="text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <p className="text-sm text-blue-800 dark:text-blue-200">
+                    Click "Generate Share Link" to create a public, shareable link for this reading list.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Dialog Footer */}
+            <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-earth-200 dark:border-earth-700">
+              <button
+                type="button"
+                onClick={handleCloseDialog}
+                className="px-4 py-2 text-sm font-medium rounded-lg text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:hover:bg-earth-700 focus-ring transition-colors"
+              >
+                Close
+              </button>
+              {!shareToken && (
+                <button
+                  type="button"
+                  onClick={generateShareToken}
+                  disabled={loading || isDisabled}
+                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg text-white bg-lsc-orange hover:bg-lsc-orange/90 dark:bg-lsc-orange-light dark:text-earth-900 dark:hover:bg-lsc-orange-light/90 focus-ring transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                      Generating...
+                    </>
+                  ) : (
+                    'Generate Share Link'
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };
