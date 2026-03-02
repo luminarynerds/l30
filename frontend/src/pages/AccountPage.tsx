@@ -1039,7 +1039,6 @@ export default function AccountPage(): React.ReactElement {
                         </div>
                       </label>
                     </div>
-                  </div>
 
                   {/* Onboarding & Guidance Settings */}
                   <div className="mt-8">
