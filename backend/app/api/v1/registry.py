@@ -346,9 +346,11 @@ def register_patron_account_routers(app: FastAPI) -> None:
     """Register patron account and billing routers."""
     patron_account = _lazy_import('app.api.v1.patron_account')
     patron_profile = _lazy_import('app.api.v1.patron_profile')
+    patron_preferences = _lazy_import('app.api.v1.patron_preferences')
     app.include_router(patron_account.router, prefix="/api/v1")
     app.include_router(patron_account.staff_router, prefix="/api/v1")
     app.include_router(patron_profile.router, prefix="/api/v1")
+    app.include_router(patron_preferences.router, prefix="/api/v1")
 
 
 def register_additional_staff_routers(app: FastAPI) -> None:

@@ -56,6 +56,7 @@ class PatronProfileUpdateRequest(BaseModel):
     preferred_contact_method: str | None = Field(None, max_length=20)
     language_preference: str | None = Field(None, max_length=50)
     accessibility_needs: str | None = None
+    notice_preference: str | None = Field(None, max_length=20)
 
 
 class PatronEmailChangeRequest(BaseModel):
