@@ -1,24 +1,39 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { BookOpen, BookMarked, Loader2, Info, Trophy, Clock, Users, Filter, X, ChevronRight, Award, TrendingUp, Flame } from 'lucide-react'
+import { BookOpen, BookMarked, Info, Trophy, Filter, X, Flame } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { getReadingPrograms, type ReadingProgramFilters } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import ProgramCard from '@/components/ProgramCard'
 import ProgramFilters, { type SortOption } from '@/components/ProgramFilters'
 import ProgramRegistrationModal from '@/components/ProgramRegistrationModal'
+import ProgramDetailModal from '@/components/ProgramDetailModal'
 import { getMyRegistrations, type ReadingProgram, type ReadingRegistration } from '@/api/api'
 import { ProgramCardSkeletonGrid } from '@/components/skeletons/ProgramCardSkeleton'
 
 export default function ReadingProgramsPage(): React.ReactElement {
-  const { token, isAuthenticated, user } = useAuth()
+  const { token, isAuthenticated } = useAuth()
   const [filters, setFilters] = useState<ReadingProgramFilters>({ active_only: true })
   const [searchQuery, setSearchQuery] = useState('')
   const [sortBy, setSortBy] = useState<SortOption>('popular')
   const [selectedProgram, setSelectedProgram] = useState<ReadingProgram | null>(null)
   const [detailProgram, setDetailProgram] = useState<ReadingProgram | null>(null)
   const [showMobileFilters, setShowMobileFilters] = useState(false)
+  const [infoBannerDismissed, setInfoBannerDismissed] = useState(
+    () => localStorage.getItem('programs-info-dismissed') === '1'
+  )
+  const [selectedAgeGroup, setSelectedAgeGroup] = useState<string | null>(null)
+
+  // Close mobile filter drawer on Escape
+  useEffect(() => {
+    if (!showMobileFilters) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowMobileFilters(false)
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [showMobileFilters])
 
   // Fetch programs
   const { data: programsData, isLoading: isLoadingPrograms, error: programsError } = useQuery({
@@ -55,6 +70,18 @@ export default function ReadingProgramsPage(): React.ReactElement {
       filtered = filtered.filter((p) => p.name.toLowerCase().includes(query) || p.description?.toLowerCase().includes(query))
     }
 
+    // Apply age group quick-filter
+    if (selectedAgeGroup) {
+      filtered = filtered.filter((p) => {
+        const ag = (p.age_group || '').toLowerCase()
+        if (selectedAgeGroup === 'children') return ag.includes('child') || ag.includes('kid') || (p.target_age_max !== null && p.target_age_max <= 12)
+        if (selectedAgeGroup === 'teen') return ag.includes('teen') || (p.target_age_min !== null && p.target_age_min >= 13 && p.target_age_max !== null && p.target_age_max <= 18)
+        if (selectedAgeGroup === 'adult') return ag.includes('adult') || (p.target_age_min !== null && p.target_age_min >= 18)
+        if (selectedAgeGroup === 'family') return ag.includes('family') || ag.includes('all')
+        return true
+      })
+    }
+
     // Apply sorting
     filtered.sort((a, b) => {
       switch (sortBy) {
@@ -72,7 +99,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
     })
 
     return filtered
-  }, [programsData, registeredProgramIds, searchQuery, sortBy])
+  }, [programsData, registeredProgramIds, searchQuery, sortBy, selectedAgeGroup])
 
   const activePrograms = programs.filter((p) => !p.isUserRegistered)
   const joinedPrograms = programs.filter((p) => p.isUserRegistered)
@@ -123,19 +150,31 @@ export default function ReadingProgramsPage(): React.ReactElement {
         </div>
       )}
 
-      {/* Info banner - Neurodivergent friendly */}
-      <div className="bg-lsc-cream dark:bg-lsc-brown/30 border border-lsc-border dark:border-lsc-brown rounded-xl p-4 flex gap-3">
-        <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-          <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">How it works:</p>
-          <ul className="space-y-1 text-xs list-disc list-inside">
-            <li>Find a program that matches your interests and reading goals</li>
-            <li>Join to start tracking your reading activity</li>
-            <li>Log your reading entries to see progress and earn badges</li>
-            <li>Compare your progress with other participants</li>
-          </ul>
+      {/* Info banner - Dismissable for repeat visitors */}
+      {!infoBannerDismissed && (
+        <div className="bg-lsc-cream dark:bg-lsc-brown/30 border border-lsc-border dark:border-lsc-brown rounded-xl p-4 flex gap-3">
+          <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="flex-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">How it works:</p>
+            <ul className="space-y-1 text-xs list-disc list-inside">
+              <li>Find a program that matches your interests and reading goals</li>
+              <li>Join to start tracking your reading activity</li>
+              <li>Log your reading entries to see progress and earn badges</li>
+              <li>Compare your progress with other participants</li>
+            </ul>
+          </div>
+          <button
+            onClick={() => {
+              setInfoBannerDismissed(true)
+              localStorage.setItem('programs-info-dismissed', '1')
+            }}
+            className="flex-shrink-0 p-1 hover:bg-lsc-border dark:hover:bg-lsc-brown rounded-full transition-colors self-start"
+            aria-label="Dismiss info banner"
+          >
+            <X className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+          </button>
         </div>
-      </div>
+      )}
 
       {/* Featured program */}
       {featuredProgram && !joinedPrograms.some((p) => p.id === featuredProgram.id) && (
@@ -146,19 +185,17 @@ export default function ReadingProgramsPage(): React.ReactElement {
               Featured Program
             </h2>
           </div>
-          <div className="max-w-2xl">
-            <ProgramCard
-              program={featuredProgram}
-              isRegistered={false}
-              onRegister={
-                isAuthenticated
-                  ? setSelectedProgram
-                  : () => toast.error('Please log in to join a program')
-              }
-              onClick={() => setDetailProgram(featuredProgram)}
-              isFeatured={true}
-            />
-          </div>
+          <ProgramCard
+            program={featuredProgram}
+            isRegistered={false}
+            onRegister={
+              isAuthenticated
+                ? setSelectedProgram
+                : () => toast.error('Please log in to join a program')
+            }
+            onClick={() => setDetailProgram(featuredProgram)}
+            isFeatured={true}
+          />
         </div>
       )}
 
@@ -170,9 +207,9 @@ export default function ReadingProgramsPage(): React.ReactElement {
         >
           <Filter className="w-4 h-4" aria-hidden="true" />
           Filters & Search
-          {(filters.program_type || searchQuery) && (
+          {(filters.program_type || searchQuery || selectedAgeGroup) && (
             <span className="ml-1 px-1.5 py-0.5 bg-lsc-orange text-white text-xs rounded-full">
-              {[filters.program_type, searchQuery].filter(Boolean).length}
+              {[filters.program_type, searchQuery, selectedAgeGroup].filter(Boolean).length}
             </span>
           )}
         </button>
@@ -238,6 +275,29 @@ export default function ReadingProgramsPage(): React.ReactElement {
                 )}
               </div>
 
+              {/* Age group quick-filter chips */}
+              <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label="Filter by age group">
+                {[
+                  { value: null, label: 'All Ages' },
+                  { value: 'children', label: 'Children' },
+                  { value: 'teen', label: 'Teens' },
+                  { value: 'adult', label: 'Adults' },
+                  { value: 'family', label: 'Families' },
+                ].map((chip) => (
+                  <button
+                    key={chip.label}
+                    onClick={() => setSelectedAgeGroup(chip.value)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                      selectedAgeGroup === chip.value
+                        ? 'bg-lsc-orange text-white'
+                        : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
+                    }`}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+
               {isLoadingPrograms ? (
                 <div className="space-y-4">
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Loading programs...</p>
@@ -278,6 +338,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
                     onClick={() => {
                       setFilters({ active_only: true })
                       setSearchQuery('')
+                      setSelectedAgeGroup(null)
                     }}
                     className="mt-4 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 dark:hover:text-lsc-orange/80 font-medium"
                   >
@@ -359,172 +420,5 @@ export default function ReadingProgramsPage(): React.ReactElement {
         />
       )}
     </StandardPageLayout>
-  )
-}
-
-// Enhanced Detail modal component
-function ProgramDetailModal({
-  program,
-  registration,
-  onClose,
-  onRegister,
-  isRegistered,
-}: {
-  program: ReadingProgram
-  registration?: ReadingRegistration
-  onClose: () => void
-  onRegister: (program: ReadingProgram) => void
-  isRegistered: boolean
-}): React.ReactElement {
-  // Calculate days remaining
-  const getDaysRemaining = () => {
-    const now = new Date()
-    const end = new Date(program.end_date)
-    const diff = Math.ceil((end.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-    return diff
-  }
-
-  const daysRemaining = getDaysRemaining()
-  const isEndingSoon = daysRemaining > 0 && daysRemaining <= 7
-
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-4 flex items-center justify-between">
-          <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-            {program.name}
-          </h2>
-          <button
-            onClick={onClose}
-            className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors touch-manipulation"
-            aria-label="Close"
-          >
-            <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="p-6 space-y-5">
-          {/* Urgency badge */}
-          {isEndingSoon && program.is_active && (
-            <div className="px-4 py-3 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 text-sm font-medium rounded-xl flex items-center gap-2">
-              <Clock className="w-4 h-4" aria-hidden="true" />
-              {daysRemaining === 1 ? 'This program ends tomorrow!' : `Only ${daysRemaining} days left to join!`}
-            </div>
-          )}
-
-          {/* Progress section for registered users */}
-          {isRegistered && registration && (
-            <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-brown/50 dark:to-earth-700 rounded-xl p-4 space-y-3">
-              <div className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                <TrendingUp className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-                Your Progress
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="flex-1">
-                  <div className="h-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-lsc-orange to-lsc-orange-light rounded-full transition-all duration-500"
-                      style={{ width: `${Math.min(registration.progress_percentage, 100)}%` }}
-                    />
-                  </div>
-                </div>
-                <div className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
-                  {Math.round(registration.progress_percentage)}%
-                </div>
-              </div>
-              <div className="grid grid-cols-3 gap-3 pt-2">
-                <div className="text-center">
-                  <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{registration.total_books}</div>
-                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Books</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{registration.total_minutes}</div>
-                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Minutes</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{registration.total_pages}</div>
-                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Pages</div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {program.description && (
-            <div>
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">About this program</h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{program.description}</p>
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
-              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Program Type</div>
-              <div className="font-medium text-lsc-dark dark:text-lsc-cream">
-                {program.program_type === 'summer' ? 'Summer Reading'
-                  : program.program_type === 'winter' ? 'Winter Reading'
-                  : program.program_type === 'year_round' ? 'Year-Round'
-                  : 'Special Challenge'}
-              </div>
-            </div>
-            <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
-              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Age Group</div>
-              <div className="font-medium text-lsc-dark dark:text-lsc-cream">
-                {program.target_age_min && program.target_age_max
-                  ? `${program.target_age_min}–${program.target_age_max} years`
-                  : program.age_group || 'All ages'}
-              </div>
-            </div>
-            <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
-              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Duration</div>
-              <div className="font-medium text-lsc-dark dark:text-lsc-cream">
-                {new Date(program.start_date).toLocaleDateString()} –{' '}
-                {new Date(program.end_date).toLocaleDateString()}
-              </div>
-            </div>
-            <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
-              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Reading Goal</div>
-              <div className="font-medium text-lsc-dark dark:text-lsc-cream">
-                {program.reading_goal_value && program.reading_goal_type
-                  ? `${program.reading_goal_value} ${program.reading_goal_type}`
-                  : 'No set goal'}
-              </div>
-            </div>
-          </div>
-
-          {/* Program stats */}
-          <div className="flex items-center gap-6 py-3 px-4 bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl">
-            <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-              <span className="text-sm text-lsc-dark dark:text-lsc-cream">
-                <strong>{program.registration_count}</strong> participants
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-              <span className="text-sm text-lsc-dark dark:text-lsc-cream">
-                <strong>{program.total_books_read}</strong> books read
-              </span>
-            </div>
-          </div>
-
-          <div className="flex gap-3 pt-4">
-            <button
-              onClick={onClose}
-              className="flex-1 px-4 py-3 min-h-[48px] border-2 border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-all font-medium shadow-sm hover:shadow touch-manipulation"
-            >
-              Close
-            </button>
-            {!isRegistered && program.is_active && (
-              <button
-                onClick={() => onRegister(program)}
-                className="flex-1 px-4 py-3 min-h-[48px] bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl shadow-md hover:shadow-lg active:shadow-sm transition-all font-semibold touch-manipulation"
-              >
-                Join Program
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
   )
 }
