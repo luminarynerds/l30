@@ -208,24 +208,35 @@
 
   // HOME
   async function renderHome() {
-    // Load announcements
+    // Load today's hours from Main Branch
     try {
-      var ann = await api('/announcements');
-      var items = ann.data || ann.items || [];
-      if (items.length > 0) {
-        var bar = $('announcement-bar');
-        var active = items.find(function(a) { return a.priority === 'high' || a.priority === 'urgent'; }) || items[0];
-        bar.textContent = active.title || active.content;
-        bar.hidden = false;
+      var data = await api('/branches');
+      var branches = Array.isArray(data) ? data : (data.data || data.items || []);
+      var main = branches.find(function(b) { return b.name === 'Main Branch Library' || b.branch_type === 'main'; });
+      var hoursEl = $('hero-hours-value');
+      if (main && main.hours) {
+        var days = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+        var today = days[new Date().getDay()];
+        var todayHours = main.hours[today] || main.hours[today.charAt(0).toUpperCase() + today.slice(1)];
+        if (todayHours) {
+          hoursEl.textContent = typeof todayHours === 'string' ? todayHours : todayHours.open + ' - ' + todayHours.close;
+        } else {
+          hoursEl.textContent = 'Check branch page';
+        }
+      } else {
+        hoursEl.textContent = 'Mon-Sat 9AM-9PM, Sun 12-5PM';
       }
-    } catch (e) { /* announcements optional */ }
+    } catch (e) {
+      var fallback = $('hero-hours-value');
+      if (fallback) fallback.textContent = 'Mon-Sat 9AM-9PM, Sun 12-5PM';
+    }
 
     // Load upcoming events
     var eventsEl = $('home-events');
     showLoading(eventsEl);
     try {
-      var data = await api('/events?per_page=6&page=1');
-      var events = data.data || data.items || [];
+      var evData = await api('/events?per_page=6&page=1');
+      var events = evData.data || evData.items || [];
       if (events.length === 0) { showEmpty(eventsEl, 'No upcoming events.'); return; }
       setContent(eventsEl, events.slice(0, 6).map(eventCardHtml).join(''));
     } catch (e) {

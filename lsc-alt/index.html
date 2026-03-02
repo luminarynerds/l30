@@ -9,7 +9,7 @@
 </head>
 <body>
   <!-- Announcement Bar -->
-  <div id="announcement-bar" class="announcement-bar" hidden></div>
+  <div id="announcement-bar" class="announcement-bar">New Hours Starting March 2</div>
 
   <!-- Header -->
   <header class="nav-bar">
@@ -77,55 +77,84 @@
   <template id="tmpl-home">
     <section class="hero">
       <div class="hero-inner">
-        <h1>Your Library. Your City.</h1>
-        <p class="hero-subtitle">Search our collection of books, media, and digital resources</p>
+        <p class="hero-eyebrow">Little Schitt Creek Public Library</p>
+        <h1>Knowledge lives here.</h1>
+        <p class="hero-subtitle">50,000+ books, media, and digital resources. Free for everyone.</p>
         <form class="hero-search" id="hero-search">
-          <input type="search" placeholder="Search the catalog..." aria-label="Search catalog" id="hero-search-input">
+          <input type="search" placeholder="Search books, DVDs, audiobooks..." aria-label="Search catalog" id="hero-search-input">
           <button type="submit">Search</button>
         </form>
-        <div class="hero-stats" id="hero-stats"></div>
+        <div class="hero-hours" id="hero-hours">
+          <span class="hero-hours-label">Today's Hours</span>
+          <span class="hero-hours-value" id="hero-hours-value">Loading...</span>
+        </div>
+      </div>
+      <div class="hero-decorative"></div>
+    </section>
+    <section class="section services-strip">
+      <div class="container">
+        <div class="services-grid">
+          <a href="#/catalog" class="service-card service-card-teal">
+            <h3>Search the Catalog</h3>
+            <p>Books, DVDs, audiobooks, magazines & more</p>
+          </a>
+          <a href="#/events" class="service-card service-card-gold">
+            <h3>Events & Programs</h3>
+            <p>Workshops, book clubs, story times & community gatherings</p>
+          </a>
+          <a href="#/branches" class="service-card service-card-navy">
+            <h3>Visit a Branch</h3>
+            <p>9 locations with hours, directions & amenities</p>
+          </a>
+          <a href="#/cannabis" class="service-card service-card-green">
+            <h3>Cannabis Education</h3>
+            <p>Evidence-based strain guide & community events</p>
+          </a>
+        </div>
       </div>
     </section>
     <section class="section">
       <div class="container">
-        <h2 class="section-title">Upcoming Events</h2>
+        <div class="section-header">
+          <h2 class="section-title">Upcoming Events</h2>
+          <a href="#/events" class="section-link">View all &rarr;</a>
+        </div>
         <div class="grid" id="home-events"></div>
-        <p class="section-more"><a href="#/events">View all events &rarr;</a></p>
       </div>
     </section>
     <section class="section section-alt">
       <div class="container">
-        <h2 class="section-title">Quick Links</h2>
-        <div class="quick-links">
-          <a href="#/catalog" class="quick-link-card">
-            <div class="ql-icon">&#128218;</div>
-            <h3>Search Catalog</h3>
-            <p>Books, DVDs, audiobooks & more</p>
+        <div class="section-header">
+          <h2 class="section-title">Explore More</h2>
+        </div>
+        <div class="explore-grid">
+          <a href="#/rooms" class="explore-card">
+            <span class="explore-icon">&#9632;</span>
+            <div>
+              <h3>Meeting Rooms</h3>
+              <p>Reserve a space for your group</p>
+            </div>
           </a>
-          <a href="#/events" class="quick-link-card">
-            <div class="ql-icon">&#128197;</div>
-            <h3>Events</h3>
-            <p>Programs, workshops & activities</p>
+          <a href="#/programs" class="explore-card">
+            <span class="explore-icon">&#9632;</span>
+            <div>
+              <h3>Reading Programs</h3>
+              <p>Challenges & goals for all ages</p>
+            </div>
           </a>
-          <a href="#/branches" class="quick-link-card">
-            <div class="ql-icon">&#127963;</div>
-            <h3>Hours & Locations</h3>
-            <p>Find a branch near you</p>
+          <a href="#/about" class="explore-card">
+            <span class="explore-icon">&#9632;</span>
+            <div>
+              <h3>About the Library</h3>
+              <p>Our mission, history & team</p>
+            </div>
           </a>
-          <a href="#/rooms" class="quick-link-card">
-            <div class="ql-icon">&#128196;</div>
-            <h3>Meeting Rooms</h3>
-            <p>Reserve a space</p>
-          </a>
-          <a href="#/programs" class="quick-link-card">
-            <div class="ql-icon">&#128214;</div>
-            <h3>Reading Programs</h3>
-            <p>Challenges & goals for all ages</p>
-          </a>
-          <a href="#/cannabis" class="quick-link-card">
-            <div class="ql-icon">&#127807;</div>
-            <h3>Cannabis Education</h3>
-            <p>Strain guide & events</p>
+          <a href="#/contact" class="explore-card">
+            <span class="explore-icon">&#9632;</span>
+            <div>
+              <h3>Contact Us</h3>
+              <p>Get in touch with any branch</p>
+            </div>
           </a>
         </div>
       </div>
