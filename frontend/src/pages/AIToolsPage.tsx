@@ -2,17 +2,12 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Sparkles, Server, ShieldCheck, EyeOff, Lightbulb, Cpu,
-  PenTool, BookOpen, Cat, Sprout, ChevronDown, ChevronUp, Send, Headphones,
-  MapPin, Palette, Lock, Eye, Loader, ExternalLink
+  PenTool, BookOpen, Sprout, ChevronDown, ChevronUp, Headphones,
+  MapPin, Palette, Lock, Eye, ExternalLink
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
-
-interface ChatMessage {
-  role: 'user' | 'assistant'
-  content: string
-}
 
 interface AITool {
   name: string
@@ -41,14 +36,7 @@ const aiTools: AITool[] = [
     status: 'available',
     iconColor: 'text-lsc-orange',
   },
-  {
-    name: 'Ask Ernie',
-    tagline: 'Reference help with cattitude.',
-    description: 'Quick answers about library hours, events, your account, and basic reference questions. Ernie judges silently.',
-    icon: Cat,
-    status: 'available',
-    iconColor: 'text-lsc-orange',
-  },
+
   {
     name: 'Seed Library Helper',
     tagline: 'From our Master Gardeners to your garden.',
@@ -66,14 +54,7 @@ const aiTools: AITool[] = [
     status: 'available',
     iconColor: 'text-purple-500 dark:text-purple-400',
   },
-  {
-    name: 'Immersive Content Creation',
-    tagline: 'Create in virtual space.',
-    description: 'Use VR/AR tools to create art, music, and stories in immersive environments. Build virtual worlds or enhance real spaces with digital elements.',
-    icon: Palette,
-    status: 'coming-soon',
-    iconColor: 'text-pink-500 dark:text-pink-400',
-  },
+
   {
     name: 'AI Podcasting Assistant',
     tagline: 'From idea to episode.',
@@ -82,12 +63,6 @@ const aiTools: AITool[] = [
     status: 'available',
     iconColor: 'text-indigo-500 dark:text-indigo-400',
   },
-]
-
-const readingMoods = [
-  { emoji: '☕', label: 'Something cozy', prompt: 'Recommend a cozy book for me - something warm and comforting' },
-  { emoji: '😱', label: "Can't put it down", prompt: "I need a page-turner - a book I can't put down. What would you recommend?" },
-  { emoji: '😂', label: 'Make me laugh', prompt: 'I want to laugh - give me a funny book recommendation' },
 ]
 
 function StatusBadge({ status }: { status: AITool['status'] }): React.ReactElement {
@@ -159,14 +134,9 @@ function AIToolCard({ tool, expanded, onToggle }: {
   )
 }
 
-
 export default function AIToolsPage(): React.ReactElement {
   const { isFeatureEnabled } = useOrganizationFeatures()
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set())
-  const [ernieQuestion, setErnieQuestion] = useState('')
-  const [ernieMessages, setErnieMessages] = useState<ChatMessage[]>([])
-  const [ernieLoading, setErnieLoading] = useState(false)
-  const [ernieError, setErnieError] = useState<string | null>(null)
 
   const toggleItem = (name: string): void => {
     setExpandedItems(prev => {
@@ -178,67 +148,6 @@ export default function AIToolsPage(): React.ReactElement {
       }
       return next
     })
-  }
-
-  // Demo responses for different prompts
-  const getDemoResponse = (userMessage: string): string => {
-    const lower = userMessage.toLowerCase()
-
-    if (lower.includes('cozy')) {
-      return "*slow blink* 😸\n\nFor a cozy read, I'd suggest \"The Thursday Murder Club\" by Richard Osman. It's warm, funny, and has that perfect \"curl up with a blanket\" vibe. Or if you want something more whimsical, try \"Remarkably Bright\" by Catherine Blyth.\n\nWe have both in our collection. Ask staff if you'd like help finding them!"
-    }
-    if (lower.includes('page-turner') || lower.includes("can't put it down")) {
-      return "*flicks tail excitedly* 📖\n\nYou need \"The Thursday Murder Club\" sequel \"The Man Who Died Twice\" or \"A Good Girl's Guide to Murder\" by Holly Jackson. Both are absolutely gripping!\n\nWe also have thriller collections if you want something darker. Stop by and we'll get you hooked."
-    }
-    if (lower.includes('laugh') || lower.includes('funny')) {
-      return "*judges silently but approves* 😹\n\n\"Remarkably Bright\" or \"Daisy Jones & The Six\" by Taylor Jenkins Reid will have you laughing. For something drier, try Christopher Moore's novels.\n\nWe've got a whole humor section. I may judge your taste, but I respect it."
-    }
-    if (lower.includes('library hours') || lower.includes('hour')) {
-      return "*stretches* ⏰\n\nWe're open:\nMonday-Thursday: 9 AM - 8 PM\nFriday: 9 AM - 6 PM\nSaturday: 10 AM - 5 PM\nSunday: 1 PM - 5 PM\n\nWe're here to help!"
-    }
-    if (lower.includes('wifi') || lower.includes('password')) {
-      return "*tail swish* 🔐\n\nThe WiFi password is: SCLibrary2019!\n\nI could tell you I judge people who ask me this, but honestly... I do."
-    }
-    if (lower.includes('event') || lower.includes('coming')) {
-      return "*ears perk up* 🎉\n\nWe have events happening regularly! Stop by the desk or check our website for the latest schedule.\n\nI'd tell you more, but I'm a cat. Details aren't my strong suit."
-    }
-
-    return "*slow blink* 😸\n\nI can help with library hours, WiFi passwords, book recommendations, or general library questions. What would you like to know?"
-  }
-
-  const sendMessage = async (message: string): Promise<void> => {
-    if (!message.trim()) return
-
-    setErnieError(null)
-    const userMessage: ChatMessage = { role: 'user', content: message }
-    const updatedMessages = [...ernieMessages, userMessage]
-    setErnieMessages(updatedMessages)
-    setErnieQuestion('')
-    setErnieLoading(true)
-
-    // Simulate network delay
-    await new Promise(resolve => setTimeout(resolve, 800))
-
-    try {
-      const demoResponse = getDemoResponse(message)
-      const assistantMessage: ChatMessage = { role: 'assistant', content: demoResponse }
-      setErnieMessages(prev => [...prev, assistantMessage])
-    } catch (_err) {
-      const errorMsg = 'Unable to get a response right now. Please wait a moment and try again. If this continues, the service may be temporarily unavailable.'
-      setErnieError(errorMsg)
-      setErnieMessages(prev => prev.slice(0, -1))
-    } finally {
-      setErnieLoading(false)
-    }
-  }
-
-  const handleErnieSubmit = async (e: React.FormEvent): Promise<void> => {
-    e.preventDefault()
-    await sendMessage(ernieQuestion)
-  }
-
-  const handleMoodClick = async (prompt: string): Promise<void> => {
-    await sendMessage(prompt)
   }
 
   return (
@@ -315,7 +224,7 @@ export default function AIToolsPage(): React.ReactElement {
             Marlene approved the pilot. Within months, we had a writing assistant running on a computer in our server room. Then we expanded. Now we have a whole suite of tools, and the results speak for themselves. Nothing leaves the building. Nothing gets sold. Nothing gets used to train corporate models.
           </p>
           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-            We're not trying to replace librarians. We're trying to extend their reach. Patty's 30 years of reader's advisory expertise now helps people at 2 AM. Ernie's judgment is now available 24/7. And Stevie gets to stop answering the wifi password question.
+            We're not trying to replace librarians. We're trying to extend their reach. Patty's 30 years of reader's advisory expertise now helps people at 2 AM. And Stevie gets to stop answering the wifi password question.
           </p>
           <p className="italic">
             Big tech wants AI to extract value from communities. We want AI to give value back. That's the difference.
@@ -414,7 +323,7 @@ export default function AIToolsPage(): React.ReactElement {
           <div className="space-y-6">
             <div className="border-l-4 border-lsc-orange pl-6">
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 italic mb-3">
-                "I used to be afraid of the computers. Now I come in three times a week to chat with Ernie. She helped me find books about my mother's village in Taiwan—books I didn't even know existed. And she never makes me feel slow."
+                "I used to be afraid of the computers. Now I come in three times a week to use the book recommender. It helped me find books about my mother's village in Taiwan—books I didn't even know existed. And it never makes me feel slow."
               </p>
               <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 — Eleanor Chen, 74, retired teacher
@@ -689,7 +598,7 @@ export default function AIToolsPage(): React.ReactElement {
             </div>
             <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
               <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                Model: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Llama 3.2 (8B parameters) via Ollama - open source, runs locally</span>
+                Model: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Llama 3.2 via Ollama + OpenAI Whisper for meeting transcription - open source, runs locally</span>
               </p>
             </div>
             <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
@@ -697,9 +606,19 @@ export default function AIToolsPage(): React.ReactElement {
                 Cost: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">~$200/year in electricity. The server was free. Stevie's time was... extensive.</span>
               </p>
             </div>
-            <div className="pb-4">
+            <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
               <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 Maintenance: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Stevie checks it Mondays. Bob (from the garage) helped with cooling.</span>
+              </p>
+            </div>
+            <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
+              <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                Guardrails: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Every model is fine-tuned with custom system prompts, content filters, and hard limits. No medical, legal, or financial advice. Family-friendly. Admits when it doesn't know.</span>
+              </p>
+            </div>
+            <div className="pb-4">
+              <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                Kill switch: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">There's a plug. If anything goes sideways, we unplug it. Every tool can be turned off independently without breaking anything else. Reversibility is one of our eight criteria.</span>
               </p>
             </div>
           </div>
@@ -724,7 +643,7 @@ export default function AIToolsPage(): React.ReactElement {
             System Prompts • The personality layer
           </h3>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-            Every AI tool starts with a "system prompt" - instructions that shape how it behaves. Here's the actual prompt we use for Ask Ernie:
+            Every AI tool starts with a "system prompt" - instructions that shape how it behaves. Here's an example of how we configure our tools:
           </p>
           <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-6 font-mono text-sm text-lsc-dark dark:text-lsc-cream space-y-3 mb-6 overflow-x-auto">
             <p className="font-semibold">You are Ernie, the orange library cat at Little Schitt Creek Regional Library. You've been here since 2021 (you're Ernie IV in a noble lineage dating to 1973).</p>
@@ -836,126 +755,6 @@ export default function AIToolsPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Try It Out */}
-      <section>
-        <div className="flex items-center gap-2 mb-4">
-          <Lightbulb aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            Try It Out
-          </h2>
-        </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-          These demos show what our AI tools can do. The full versions are even better.
-        </p>
-        <div className="grid md:grid-cols-2 gap-6">
-          {/* Ask Ernie Demo */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm flex flex-col h-96">
-            <div className="flex items-center gap-2 mb-4">
-              <Cat aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-                Ask Ernie
-              </h3>
-              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">• Live Demo</span>
-            </div>
-
-            {/* Chat Messages */}
-            <div className="flex-1 min-h-0 overflow-y-auto mb-4 space-y-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg p-4">
-              {ernieMessages.length === 0 ? (
-                <div className="text-center py-8">
-                  <Cat aria-hidden="true" className="w-12 h-12 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-3 opacity-50" />
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                    Ask me about library hours, events, getting a card, or the wifi password.
-                  </p>
-                  <p className="text-xs text-lsc-dark/70 mt-2 italic">
-                    I judge silently regardless of the question.
-                  </p>
-                </div>
-              ) : (
-                ernieMessages.map((msg, idx) => (
-                  <div key={idx} className={clsx('flex', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
-                    <div className={clsx(
-                      'max-w-xs px-4 py-2 rounded-xl text-sm',
-                      msg.role === 'user'
-                        ? 'bg-lsc-orange text-lsc-white rounded-br-none'
-                        : 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-bl-none'
-                    )}>
-                      {msg.content}
-                    </div>
-                  </div>
-                ))
-              )}
-              {ernieLoading && (
-                <div className="flex justify-start">
-                  <div className="bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream px-4 py-2 rounded-xl rounded-bl-none flex items-center gap-2">
-                    <Loader aria-hidden="true" className="w-4 h-4 motion-safe:animate-spin" />
-                    <span className="text-sm">Ernie is thinking...</span>
-                  </div>
-                </div>
-              )}
-              {ernieError && (
-                <div className="flex justify-start">
-                  <div className="bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 px-4 py-2 rounded-xl text-sm">
-                    {ernieError}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Input Form */}
-            <form onSubmit={handleErnieSubmit} className="flex gap-2">
-              <input
-                type="text"
-                value={ernieQuestion}
-                onChange={(e) => setErnieQuestion(e.target.value)}
-                disabled={ernieLoading}
-                placeholder="Ask Ernie something..."
-                aria-label="Ask Ernie AI a question"
-                className="flex-1 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 disabled:opacity-50"
-              />
-              <button
-                type="submit"
-                disabled={ernieLoading || !ernieQuestion.trim()}
-                aria-label="Send message"
-                className="px-4 py-2 bg-lsc-orange text-lsc-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
-              >
-                {ernieLoading ? (
-                  <Loader aria-hidden="true" className="w-5 h-5 motion-safe:animate-spin" />
-                ) : (
-                  <Send aria-hidden="true" className="w-5 h-5" />
-                )}
-              </button>
-            </form>
-          </div>
-
-          {/* Reading Recommendations Demo */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-            <div className="flex items-center gap-2 mb-4">
-              <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-                What Should I Read Next?
-              </h3>
-              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">• Demo</span>
-            </div>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-              What kind of reading mood are you in?
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {readingMoods.map(mood => (
-                <button
-                  key={mood.label}
-                  onClick={() => handleMoodClick(mood.prompt)}
-                  disabled={ernieLoading}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-white dark:hover:bg-lsc-brown/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <span>{mood.emoji}</span>
-                  <span className="text-sm">{mood.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* All AI Tools */}
       <section>
         <div className="flex items-center gap-2 mb-4">
@@ -998,7 +797,7 @@ export default function AIToolsPage(): React.ReactElement {
           </div>
           <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-              Model: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Llama 3.2 (8B parameters) via Ollama - open source, runs locally</span>
+              Model: <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/80">Llama 3.2 via Ollama + OpenAI Whisper for meeting transcription - open source, runs locally</span>
             </p>
           </div>
           <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
@@ -1047,7 +846,7 @@ export default function AIToolsPage(): React.ReactElement {
               How good is it, really?
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              Good enough to be useful, limited enough to know when to hand off to a human. The book recommender won't always nail it. Ask Ernie will admit when he doesn't know something. That's by design.
+              Good enough to be useful, limited enough to know when to hand off to a human. The book recommender won't always nail it. Our tools admit when they don't know something. That's by design.
             </p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
@@ -1055,7 +854,7 @@ export default function AIToolsPage(): React.ReactElement {
               Why not just use ChatGPT?
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              Privacy. ChatGPT sends your data to OpenAI's servers. Ours stays in the building. Also, ours knows our catalog, our community, and our orange cat. ChatGPT doesn't know Ernie.
+              Privacy. ChatGPT sends your data to OpenAI's servers. Ours stays in the building. Also, ours knows our catalog, our community, and our local history. ChatGPT doesn't.
             </p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
@@ -1071,7 +870,7 @@ export default function AIToolsPage(): React.ReactElement {
               Can I use this from home?
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              Some tools (Ask Ernie, What Should I Read Next?) work from anywhere with your library card. The Writing Assistant is in-library only-we need the processing power of our server.
+              Some tools (like What Should I Read Next?) work from anywhere with your library card. The Writing Assistant is in-library only — we need the processing power of our server.
             </p>
           </div>
         </div>
@@ -1083,7 +882,7 @@ export default function AIToolsPage(): React.ReactElement {
           Ready to Try It?
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-          Come to the library and ask any staff member. We'll show you around. Ernie will judge you regardless.
+          Come to the library and ask any staff member. We'll show you around.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <a

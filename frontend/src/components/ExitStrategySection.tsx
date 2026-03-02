@@ -32,7 +32,7 @@
 
 import React, { useState } from 'react'
 import { ChevronDown, LogOut, ArrowRight } from 'lucide-react'
-import { Button } from './ui/Button'
+
 
 interface AlternativePromo {
   /** Title of the alternative service/class */
@@ -67,11 +67,6 @@ interface ExitStrategySectionProps {
   /** Custom CSS classes */
   className?: string
 
-  /** Optional callback when user clicks cancel/stop button */
-  onStopAccess?: () => void
-
-  /** Text for the primary action button (default: "I Understand") */
-  actionButtonText?: string
 }
 
 /**
@@ -92,8 +87,7 @@ const ExitStrategySection = React.forwardRef<
       alternativePromo,
       defaultExpanded = false,
       className = '',
-      onStopAccess,
-      actionButtonText = 'I Understand',
+
     },
     ref
   ) => {
@@ -217,18 +211,6 @@ const ExitStrategySection = React.forwardRef<
                 </a>
               </div>
             )}
-
-            {/* Action Button */}
-            <div className="pt-2">
-              <Button
-                onClick={onStopAccess}
-                variant="secondary"
-                size="md"
-                className="w-full sm:w-auto"
-              >
-                {actionButtonText}
-              </Button>
-            </div>
 
             {/* Legal/Informational note */}
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 border-t border-lsc-border dark:border-earth-700 pt-3">
