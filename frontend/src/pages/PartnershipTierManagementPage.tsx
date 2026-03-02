@@ -282,7 +282,7 @@ export default function PartnershipTierManagementPage() {
                     {schools.map((school) => (
                       <tr
                         key={school.schoolId}
-                        className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition"
+                        className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
                       >
                         <td className="px-6 py-4 text-earth-900 dark:text-earth-50">{school.schoolName}</td>
                         <td className="px-6 py-4">
@@ -349,7 +349,7 @@ export default function PartnershipTierManagementPage() {
                     {upgradeRequests.map((request) => (
                       <tr
                         key={request.schoolId}
-                        className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition"
+                        className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
                       >
                         <td className="px-6 py-4 text-earth-900 dark:text-earth-50">{request.schoolName}</td>
                         <td className="px-6 py-4">
@@ -364,10 +364,10 @@ export default function PartnershipTierManagementPage() {
                           <span
                             className={`px-3 py-1 rounded-full text-sm font-semibold ${
                               request.status === 'pending'
-                                ? 'bg-yellow-200 text-yellow-900 dark:text-yellow-200'
+                                ? 'bg-yellow-200 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
                                 : request.status === 'approved'
                                   ? 'bg-green-200 dark:bg-green-900/40 text-green-900 dark:text-green-200'
-                                  : 'bg-red-200 text-red-900 dark:text-red-200'
+                                  : 'bg-red-200 dark:bg-red-900/30 text-red-900 dark:text-red-200'
                             }`}
                           >
                             {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
