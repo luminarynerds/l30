@@ -183,8 +183,8 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
           flex items-center justify-center
           transition-all duration-200
           ${isPressed ? 'scale-95' : 'scale-100'}
-          ${isLoading ? 'opacity-50' : 'opacity-70 hover:opacity-100'}
-          bg-earth-300 dark:bg-earth-600
+          ${isLoading ? 'opacity-50' : 'opacity-85 hover:opacity-100'}
+          bg-earth-400 dark:bg-earth-700 border border-earth-300 dark:border-earth-600
         `}
       >
         {/* Help icon - looks innocent */}
