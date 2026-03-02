@@ -16,11 +16,71 @@
     return res.json();
   }
 
+  // --- SVG Icon System ---
+  var ICONS = {
+    briefcase:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><path d="M2 12h20"/></svg>',
+    lightbulb:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 21h6M12 3a6 6 0 014 10.5V17H8v-3.5A6 6 0 0112 3z"/></svg>',
+    clipboard:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 2h6v2H9zM9 10h6M9 14h4"/></svg>',
+    rocket:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2c3 4 4 8 4 12l-4 4-4-4c0-4 1-8 4-12zM5 18l3-3M19 18l-3-3"/><circle cx="12" cy="10" r="1.5"/></svg>',
+    trending:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg>',
+    book:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>',
+    building:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="2" width="16" height="20" rx="1"/><path d="M9 22V18h6v4M8 6h2M14 6h2M8 10h2M14 10h2M8 14h2M14 14h2"/></svg>',
+    computer:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+    users:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 014-4h6a4 4 0 014 4v2"/><circle cx="19" cy="7" r="3"/><path d="M22 21v-1.5a3 3 0 00-3-3"/></svg>',
+    baby:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="10" r="7"/><path d="M12 17v4M8 21h8"/><circle cx="9.5" cy="9" r="0.75" fill="currentColor"/><circle cx="14.5" cy="9" r="0.75" fill="currentColor"/><path d="M10 12.5a2 2 0 004 0"/></svg>',
+    child:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="5" r="3"/><path d="M12 8v4m-4 8l4-8 4 8M6 20h12"/></svg>',
+    teen:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="4" r="2.5"/><path d="M8 21v-7l-2-4 6-2 6 2-2 4v7"/></svg>',
+    preschool:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="6" r="3"/><path d="M7 21l2-9h6l2 9M10 13l-3 3M14 13l3 3"/></svg>',
+    pin:        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+    ticket:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20M9 4v16"/></svg>',
+    card:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg>',
+    wifi:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h.01M2 8.82a15 15 0 0120 0M5 12.86a10 10 0 0114 0M8.5 16.43a5 5 0 017 0"/></svg>',
+    people:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 014-4h6a4 4 0 014 4v2"/></svg>',
+    map:        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6l8-3 6 3 8-3v18l-8 3-6-3-8 3z"/><path d="M9 3v18M15 6v18"/></svg>',
+    globe:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10A15.3 15.3 0 0112 2z"/></svg>',
+    search:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>',
+    calendar:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+    art:        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="8" cy="9" r="1.5" fill="currentColor"/><circle cx="16" cy="9" r="1.5" fill="currentColor"/><circle cx="7" cy="14" r="1.5" fill="currentColor"/><circle cx="17" cy="14" r="1.5" fill="currentColor"/><circle cx="12" cy="17" r="1.5" fill="currentColor"/></svg>',
+    party:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 22L2 2l10 8-2 4 8 2zM14 6l2-4M18 10l4-2M16 16l2 4"/></svg>',
+    game:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="17" cy="12" r="1" fill="currentColor"/><path d="M7 10v4M5 12h4"/></svg>',
+    home:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12l9-9 9 9"/><path d="M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10"/></svg>',
+    couch:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12V8a2 2 0 012-2h12a2 2 0 012 2v4"/><path d="M2 14a2 2 0 012-2h16a2 2 0 012 2v2H2z"/><path d="M4 16v2M20 16v2M6 12v-1a1 1 0 011-1h10a1 1 0 011 1v1"/></svg>',
+    grad:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3L1 9l11 6 9-4.91V17M5 13.18v4L12 21l7-3.82v-4"/></svg>',
+    leaf:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A12.4 12.4 0 0017 8z"/><path d="M17 8c4-1 6-4 6-4S16 3 12 5s-5 6-5 6"/></svg>',
+    pill:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.5 1.5l12 12a4.24 4.24 0 010 6 4.24 4.24 0 01-6 0l-12-12a4.24 4.24 0 010-6 4.24 4.24 0 016 0z"/><path d="M8.5 8.5l7 7"/></svg>',
+    lotus:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21C7 17 3 12 3 8a5 5 0 019-3 5 5 0 019 3c0 4-4 9-9 13z"/></svg>',
+    door:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="2" width="16" height="20" rx="1"/><circle cx="15" cy="12" r="1" fill="currentColor"/></svg>',
+    pencil:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+    bookmark:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>',
+    flask:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2h6M10 2v7L4 20a1 1 0 001 1h14a1 1 0 001-1L14 9V2"/><path d="M7 16h10"/></svg>',
+    hand:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 11V6a2 2 0 00-4 0M14 10V4a2 2 0 00-4 0v6M10 9.5V5a2 2 0 00-4 0v9"/><path d="M18 11a2 2 0 014 0v3a8 8 0 01-8 8h-2c-2.5 0-3.78-.68-5.27-2.16L4 16.5a2 2 0 012.83-2.83L10 17"/></svg>',
+    backpack:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="8" width="14" height="14" rx="2"/><path d="M8 8V6a4 4 0 018 0v2M9 14h6"/></svg>',
+    phone:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4"/></svg>',
+    sunset:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 10V2M4.93 10.93l1.41 1.41M2 18h2M20 18h2M17.66 12.34l1.41-1.41"/><path d="M18 18a6 6 0 10-12 0"/><path d="M2 22h20"/></svg>',
+    heart:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 000-7.78z"/></svg>',
+    video:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="15" height="16" rx="2"/><path d="M17 9l5-3v12l-5-3"/></svg>',
+    disc:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>',
+    monitor:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+    printer:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 9V2h12v7"/><rect x="2" y="9" width="20" height="9" rx="2"/><path d="M6 18v4h12v-4"/></svg>',
+    fax:        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M6 7V3h12v4M6 15h.01M10 15h.01"/></svg>',
+    chat:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>',
+    zap:        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+    warning:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+    room:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>',
+    handshake:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14l5-5 4 4 6-6 5 5"/><path d="M17 7h5v5"/></svg>',
+    job:        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2M12 11v3"/></svg>',
+    house:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12l9-9 9 9"/><path d="M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10"/></svg>',
+  };
+
+  function icon(name) {
+    return '<span class="icon" aria-hidden="true">' + (ICONS[name] || '') + '</span>';
+  }
+
   // --- Life Moment Configurations ---
   var LIFE_MOMENTS = [
     {
       id: 'business',
-      icon: '\uD83D\uDCBC',
+      icon: 'briefcase',
       label: 'Starting a Business',
       hint: 'Resources, rooms, computers',
       color: 'teal',
@@ -30,19 +90,19 @@
         {
           question: "What stage are you at?",
           options: [
-            { icon: '\uD83D\uDCA1', label: 'Just an idea', desc: 'Exploring possibilities', value: 'idea' },
-            { icon: '\uD83D\uDCCB', label: 'Planning', desc: 'Writing a plan, researching', value: 'planning' },
-            { icon: '\uD83D\uDE80', label: 'Launching', desc: 'Ready to start', value: 'launching' },
-            { icon: '\uD83D\uDCC8', label: 'Growing', desc: 'Already running, need help', value: 'growing' }
+            { icon: 'lightbulb', label: 'Just an idea', desc: 'Exploring possibilities', value: 'idea' },
+            { icon: 'clipboard', label: 'Planning', desc: 'Writing a plan, researching', value: 'planning' },
+            { icon: 'rocket', label: 'Launching', desc: 'Ready to start', value: 'launching' },
+            { icon: 'trending', label: 'Growing', desc: 'Already running, need help', value: 'growing' }
           ]
         },
         {
           question: "What do you need most?",
           options: [
-            { icon: '\uD83D\uDCDA', label: 'Research & books', desc: 'Market research, business guides', value: 'research' },
-            { icon: '\uD83C\uDFE2', label: 'A meeting space', desc: 'Free rooms for meetings', value: 'space' },
-            { icon: '\uD83D\uDCBB', label: 'Computers & WiFi', desc: 'Free workstations, internet', value: 'tech' },
-            { icon: '\uD83D\uDC65', label: 'Expert help', desc: 'Programs, workshops', value: 'help' }
+            { icon: 'book', label: 'Research & books', desc: 'Market research, business guides', value: 'research' },
+            { icon: 'building', label: 'A meeting space', desc: 'Free rooms for meetings', value: 'space' },
+            { icon: 'computer', label: 'Computers & WiFi', desc: 'Free workstations, internet', value: 'tech' },
+            { icon: 'users', label: 'Expert help', desc: 'Programs, workshops', value: 'help' }
           ]
         }
       ],
@@ -50,16 +110,16 @@
         return {
           title: "Here's what we have for aspiring entrepreneurs",
           sections: [
-            { title: 'From Our Collection', icon: '\uD83D\uDCDA', items: [
-              { icon: '\uD83D\uDCD6', title: 'Business plan guides & templates', desc: 'How-to books, sample plans, industry research', action: 'Search catalog', href: '#/catalog?q=business+plan' },
-              { icon: '\uD83D\uDCCA', title: 'Market research databases', desc: 'Free access to reference databases on library computers', action: 'Visit a branch', href: '#/branches' }
+            { title: 'From Our Collection', icon: 'book', items: [
+              { icon: 'bookmark', title: 'Business plan guides & templates', desc: 'How-to books, sample plans, industry research', action: 'Search catalog', href: '#/catalog?q=business+plan' },
+              { icon: 'trending', title: 'Market research databases', desc: 'Free access to reference databases on library computers', action: 'Visit a branch', href: '#/branches' }
             ]},
-            { title: 'Free Spaces', icon: '\uD83C\uDFE2', items: [
-              { icon: '\uD83D\uDECB\uFE0F', title: 'Meeting rooms', desc: 'Book a free room for client meetings, planning sessions, or co-working', action: 'See rooms', href: '#/rooms', free: true },
-              { icon: '\uD83D\uDCBB', title: 'Computer workstations', desc: '18 stations with internet, printing, and scanning. 2-hour sessions, no charge.', action: 'Tech help', href: '#/help', free: true }
+            { title: 'Free Spaces', icon: 'building', items: [
+              { icon: 'couch', title: 'Meeting rooms', desc: 'Book a free room for client meetings, planning sessions, or co-working', action: 'See rooms', href: '#/rooms', free: true },
+              { icon: 'computer', title: 'Computer workstations', desc: '18 stations with internet, printing, and scanning. 2-hour sessions, no charge.', action: 'Tech help', href: '#/help', free: true }
             ]},
-            { title: 'Programs & Events', icon: '\uD83C\uDF93', items: [
-              { icon: '\uD83D\uDCC5', title: 'Workshops & events', desc: 'Check our events calendar for business-related programming', action: 'Browse events', href: '#/events' }
+            { title: 'Programs & Events', icon: 'grad', items: [
+              { icon: 'calendar', title: 'Workshops & events', desc: 'Check our events calendar for business-related programming', action: 'Browse events', href: '#/events' }
             ]}
           ]
         };
@@ -67,7 +127,7 @@
     },
     {
       id: 'parent',
-      icon: '\uD83D\uDC76',
+      icon: 'baby',
       label: 'New Parent',
       hint: 'Story time, kids programs',
       color: 'gold',
@@ -77,19 +137,19 @@
         {
           question: "How old is your child?",
           options: [
-            { icon: '\uD83D\uDC76', label: '0-2 years', desc: 'Baby & toddler', value: 'baby' },
-            { icon: '\uD83E\uDDD2', label: '3-5 years', desc: 'Preschool', value: 'preschool' },
-            { icon: '\uD83D\uDC66', label: '6-12 years', desc: 'School age', value: 'school' },
-            { icon: '\uD83E\uDDD1', label: '13-18 years', desc: 'Teen', value: 'teen' }
+            { icon: 'baby', label: '0-2 years', desc: 'Baby & toddler', value: 'baby' },
+            { icon: 'preschool', label: '3-5 years', desc: 'Preschool', value: 'preschool' },
+            { icon: 'child', label: '6-12 years', desc: 'School age', value: 'school' },
+            { icon: 'teen', label: '13-18 years', desc: 'Teen', value: 'teen' }
           ]
         },
         {
           question: "What are you looking for?",
           options: [
-            { icon: '\uD83D\uDCDA', label: 'Books & media', desc: 'Age-appropriate reads', value: 'books' },
-            { icon: '\uD83C\uDF89', label: 'Programs & events', desc: 'Story time, crafts, clubs', value: 'programs' },
-            { icon: '\uD83C\uDFD3', label: 'A space to play', desc: 'Indoor play, quiet rooms', value: 'space' },
-            { icon: '\uD83D\uDCDD', label: 'Homework help', desc: 'Tutoring, study space', value: 'homework' }
+            { icon: 'book', label: 'Books & media', desc: 'Age-appropriate reads', value: 'books' },
+            { icon: 'party', label: 'Programs & events', desc: 'Story time, crafts, clubs', value: 'programs' },
+            { icon: 'game', label: 'A space to play', desc: 'Indoor play, quiet rooms', value: 'space' },
+            { icon: 'pencil', label: 'Homework help', desc: 'Tutoring, study space', value: 'homework' }
           ]
         }
       ],
@@ -99,16 +159,16 @@
         return {
           title: "Here's what we have for families",
           sections: [
-            { title: 'Programs', icon: '\uD83C\uDF89', items: [
-              { icon: '\uD83D\uDCDA', title: 'Story time & reading programs', desc: 'Weekly story time for babies, toddlers, and preschoolers. Reading challenges for all ages.', action: 'See programs', href: '#/programs', free: true },
-              { icon: '\uD83C\uDFA8', title: 'Events & activities', desc: 'Crafts, movie nights, STEM activities, and more', action: 'Browse events', href: '#/events', free: true }
+            { title: 'Programs', icon: 'party', items: [
+              { icon: 'book', title: 'Story time & reading programs', desc: 'Weekly story time for babies, toddlers, and preschoolers. Reading challenges for all ages.', action: 'See programs', href: '#/programs', free: true },
+              { icon: 'art', title: 'Events & activities', desc: 'Crafts, movie nights, STEM activities, and more', action: 'Browse events', href: '#/events', free: true }
             ]},
-            { title: 'From Our Collection', icon: '\uD83D\uDCDA', items: [
-              { icon: '\uD83D\uDCD6', title: 'Books, audiobooks, DVDs', desc: 'Age-appropriate materials. Board books to YA novels.', action: 'Search catalog', href: '#/catalog?q=' + searchQ },
-              { icon: '\uD83C\uDFAE', title: 'Games & activities', desc: 'Board games, puzzles, STEM kits available for checkout', action: 'Search catalog', href: '#/catalog?q=games' }
+            { title: 'From Our Collection', icon: 'book', items: [
+              { icon: 'bookmark', title: 'Books, audiobooks, DVDs', desc: 'Age-appropriate materials. Board books to YA novels.', action: 'Search catalog', href: '#/catalog?q=' + searchQ },
+              { icon: 'game', title: 'Games & activities', desc: 'Board games, puzzles, STEM kits available for checkout', action: 'Search catalog', href: '#/catalog?q=games' }
             ]},
-            { title: 'Spaces', icon: '\uD83C\uDFE0', items: [
-              { icon: '\uD83D\uDECB\uFE0F', title: 'Quiet rooms & study spaces', desc: 'Calm spaces for nursing, reading together, or homework', action: 'See rooms', href: '#/rooms', free: true }
+            { title: 'Spaces', icon: 'home', items: [
+              { icon: 'couch', title: 'Quiet rooms & study spaces', desc: 'Calm spaces for nursing, reading together, or homework', action: 'See rooms', href: '#/rooms', free: true }
             ]}
           ]
         };
@@ -116,7 +176,7 @@
     },
     {
       id: 'moved',
-      icon: '\uD83D\uDCCD',
+      icon: 'pin',
       label: 'Just Moved Here',
       hint: 'Library card, local info',
       color: 'green',
@@ -126,10 +186,10 @@
         {
           question: "What do you need first?",
           options: [
-            { icon: '\uD83C\uDFAB', label: 'A library card', desc: 'Free, takes 5 minutes', value: 'card' },
-            { icon: '\uD83D\uDCF6', label: 'WiFi & internet', desc: 'Free in all branches', value: 'wifi' },
-            { icon: '\uD83D\uDC6B', label: 'Meet people', desc: 'Community events', value: 'community' },
-            { icon: '\uD83D\uDDFA\uFE0F', label: 'Find my branch', desc: 'Closest location', value: 'branch' }
+            { icon: 'ticket', label: 'A library card', desc: 'Free, takes 5 minutes', value: 'card' },
+            { icon: 'wifi', label: 'WiFi & internet', desc: 'Free in all branches', value: 'wifi' },
+            { icon: 'people', label: 'Meet people', desc: 'Community events', value: 'community' },
+            { icon: 'map', label: 'Find my branch', desc: 'Closest location', value: 'branch' }
           ]
         }
       ],
@@ -137,17 +197,17 @@
         return {
           title: "Welcome to Little Schitt Creek!",
           sections: [
-            { title: 'Get Started', icon: '\uD83C\uDFAB', items: [
-              { icon: '\uD83D\uDCB3', title: 'Get your free library card', desc: 'Bring a photo ID and proof of address to any branch. Takes 5 minutes. Unlocks everything.', action: 'Find a branch', href: '#/branches', free: true },
-              { icon: '\uD83D\uDCF6', title: 'Free WiFi & computers', desc: 'Two WiFi networks available at all locations. No card needed for guest access.', action: 'WiFi help', href: '#/help', free: true }
+            { title: 'Get Started', icon: 'ticket', items: [
+              { icon: 'card', title: 'Get your free library card', desc: 'Bring a photo ID and proof of address to any branch. Takes 5 minutes. Unlocks everything.', action: 'Find a branch', href: '#/branches', free: true },
+              { icon: 'wifi', title: 'Free WiFi & computers', desc: 'Two WiFi networks available at all locations. No card needed for guest access.', action: 'WiFi help', href: '#/help', free: true }
             ]},
-            { title: 'Get Connected', icon: '\uD83D\uDC6B', items: [
-              { icon: '\uD83D\uDCC5', title: 'Community events', desc: 'Book clubs, workshops, classes, and community gatherings. Great way to meet neighbors.', action: 'See events', href: '#/events', free: true },
-              { icon: '\uD83D\uDCDA', title: 'Reading programs', desc: 'Join a challenge and connect with other readers in your community', action: 'See programs', href: '#/programs', free: true }
+            { title: 'Get Connected', icon: 'people', items: [
+              { icon: 'calendar', title: 'Community events', desc: 'Book clubs, workshops, classes, and community gatherings. Great way to meet neighbors.', action: 'See events', href: '#/events', free: true },
+              { icon: 'book', title: 'Reading programs', desc: 'Join a challenge and connect with other readers in your community', action: 'See programs', href: '#/programs', free: true }
             ]},
-            { title: 'Explore', icon: '\uD83C\uDF10', items: [
-              { icon: '\uD83D\uDDFA\uFE0F', title: 'All branch locations', desc: '9 branches across Little Schitt Creek. Find the one nearest you.', action: 'See locations', href: '#/branches' },
-              { icon: '\uD83D\uDD0D', title: 'Search our catalog', desc: '50,000+ books, DVDs, audiobooks, and more. All free to borrow.', action: 'Search now', href: '#/catalog', free: true }
+            { title: 'Explore', icon: 'globe', items: [
+              { icon: 'map', title: 'All branch locations', desc: '9 branches across Little Schitt Creek. Find the one nearest you.', action: 'See locations', href: '#/branches' },
+              { icon: 'search', title: 'Search our catalog', desc: '50,000+ books, DVDs, audiobooks, and more. All free to borrow.', action: 'Search now', href: '#/catalog', free: true }
             ]}
           ]
         };
@@ -155,7 +215,7 @@
     },
     {
       id: 'learning',
-      icon: '\uD83D\uDCA1',
+      icon: 'lightbulb',
       label: 'Learning Something New',
       hint: 'Books, classes, databases',
       color: 'teal',
@@ -165,19 +225,19 @@
         {
           question: "What do you want to learn?",
           options: [
-            { icon: '\uD83D\uDCBB', label: 'Technology', desc: 'Computers, coding, digital skills', value: 'tech' },
-            { icon: '\uD83C\uDFA8', label: 'Creative skills', desc: 'Art, music, writing, crafts', value: 'creative' },
-            { icon: '\uD83D\uDCBC', label: 'Career skills', desc: 'Resume, job search, certifications', value: 'career' },
-            { icon: '\uD83E\uDDEA', label: 'Something else', desc: 'Languages, science, history...', value: 'other' }
+            { icon: 'computer', label: 'Technology', desc: 'Computers, coding, digital skills', value: 'tech' },
+            { icon: 'art', label: 'Creative skills', desc: 'Art, music, writing, crafts', value: 'creative' },
+            { icon: 'briefcase', label: 'Career skills', desc: 'Resume, job search, certifications', value: 'career' },
+            { icon: 'flask', label: 'Something else', desc: 'Languages, science, history...', value: 'other' }
           ]
         },
         {
           question: "How do you like to learn?",
           options: [
-            { icon: '\uD83D\uDCD6', label: 'Reading', desc: 'Books and articles', value: 'read' },
-            { icon: '\uD83C\uDFA5', label: 'Watching', desc: 'Videos and tutorials', value: 'watch' },
-            { icon: '\uD83D\uDC65', label: 'With others', desc: 'Classes and groups', value: 'group' },
-            { icon: '\uD83D\uDDA5\uFE0F', label: 'Hands-on', desc: 'Practice and projects', value: 'handson' }
+            { icon: 'bookmark', label: 'Reading', desc: 'Books and articles', value: 'read' },
+            { icon: 'video', label: 'Watching', desc: 'Videos and tutorials', value: 'watch' },
+            { icon: 'users', label: 'With others', desc: 'Classes and groups', value: 'group' },
+            { icon: 'monitor', label: 'Hands-on', desc: 'Practice and projects', value: 'handson' }
           ]
         }
       ],
@@ -187,17 +247,17 @@
         return {
           title: "Here's how we can help you learn",
           sections: [
-            { title: 'From Our Collection', icon: '\uD83D\uDCDA', items: [
-              { icon: '\uD83D\uDCD6', title: 'Books & guides', desc: 'How-to books, textbooks, and reference materials on your topic', action: 'Search catalog', href: '#/catalog?q=' + q },
-              { icon: '\uD83D\uDCBF', title: 'DVDs & media', desc: 'Instructional videos, documentaries, and educational content', action: 'Search catalog', href: '#/catalog?q=' + q + '+dvd' }
+            { title: 'From Our Collection', icon: 'book', items: [
+              { icon: 'bookmark', title: 'Books & guides', desc: 'How-to books, textbooks, and reference materials on your topic', action: 'Search catalog', href: '#/catalog?q=' + q },
+              { icon: 'disc', title: 'DVDs & media', desc: 'Instructional videos, documentaries, and educational content', action: 'Search catalog', href: '#/catalog?q=' + q + '+dvd' }
             ]},
-            { title: 'Programs & Classes', icon: '\uD83C\uDF93', items: [
-              { icon: '\uD83D\uDCC5', title: 'Workshops & classes', desc: 'Check our events calendar for classes in your area of interest', action: 'Browse events', href: '#/events', free: true },
-              { icon: '\uD83D\uDCDA', title: 'Reading programs', desc: 'Structured reading challenges to keep you motivated', action: 'See programs', href: '#/programs', free: true }
+            { title: 'Programs & Classes', icon: 'grad', items: [
+              { icon: 'calendar', title: 'Workshops & classes', desc: 'Check our events calendar for classes in your area of interest', action: 'Browse events', href: '#/events', free: true },
+              { icon: 'book', title: 'Reading programs', desc: 'Structured reading challenges to keep you motivated', action: 'See programs', href: '#/programs', free: true }
             ]},
-            { title: 'Free Resources', icon: '\uD83D\uDCBB', items: [
-              { icon: '\uD83D\uDDA5\uFE0F', title: 'Computer workstations', desc: '18 stations with internet access. Practice, research, and explore.', action: 'Tech help', href: '#/help', free: true },
-              { icon: '\uD83D\uDECB\uFE0F', title: 'Study rooms', desc: 'Quiet spaces to focus without distraction', action: 'See rooms', href: '#/rooms', free: true }
+            { title: 'Free Resources', icon: 'computer', items: [
+              { icon: 'monitor', title: 'Computer workstations', desc: '18 stations with internet access. Practice, research, and explore.', action: 'Tech help', href: '#/help', free: true },
+              { icon: 'couch', title: 'Study rooms', desc: 'Quiet spaces to focus without distraction', action: 'See rooms', href: '#/rooms', free: true }
             ]}
           ]
         };
@@ -205,7 +265,7 @@
     },
     {
       id: 'toughtime',
-      icon: '\uD83E\uDD1D',
+      icon: 'handshake',
       label: 'Going Through a Tough Time',
       hint: 'Resources, support, privacy',
       color: 'gold',
@@ -215,10 +275,10 @@
         {
           question: "What kind of support would help?",
           options: [
-            { icon: '\uD83D\uDCBC', label: 'Job search', desc: 'Resume, applications, interviews', value: 'job' },
-            { icon: '\uD83C\uDFE0', label: 'Housing & basics', desc: 'Shelter, food, utilities', value: 'housing' },
-            { icon: '\uD83D\uDC9A', label: 'Mental health', desc: 'Support, coping, resources', value: 'mental' },
-            { icon: '\uD83D\uDCF1', label: 'Just need internet', desc: 'WiFi, phone charging, quiet space', value: 'internet' }
+            { icon: 'briefcase', label: 'Job search', desc: 'Resume, applications, interviews', value: 'job' },
+            { icon: 'home', label: 'Housing & basics', desc: 'Shelter, food, utilities', value: 'housing' },
+            { icon: 'heart', label: 'Mental health', desc: 'Support, coping, resources', value: 'mental' },
+            { icon: 'phone', label: 'Just need internet', desc: 'WiFi, phone charging, quiet space', value: 'internet' }
           ]
         }
       ],
@@ -226,15 +286,15 @@
         return {
           title: "You're welcome here. Here's how we can help.",
           sections: [
-            { title: 'Immediate Access', icon: '\u26A1', items: [
-              { icon: '\uD83D\uDCF6', title: 'Free WiFi & charging', desc: 'No library card needed for guest WiFi. Power outlets at every computer station.', action: 'WiFi help', href: '#/help', free: true },
-              { icon: '\uD83D\uDCBB', title: 'Computer access', desc: 'Use our computers for job applications, email, housing searches. 2-hour sessions.', action: 'Find a branch', href: '#/branches', free: true },
-              { icon: '\uD83D\uDDA8\uFE0F', title: 'Printing & scanning', desc: 'Print resumes and documents. B&W $0.10/page. Scanning is free.', action: 'Print help', href: '#/help' }
+            { title: 'Immediate Access', icon: 'zap', items: [
+              { icon: 'wifi', title: 'Free WiFi & charging', desc: 'No library card needed for guest WiFi. Power outlets at every computer station.', action: 'WiFi help', href: '#/help', free: true },
+              { icon: 'computer', title: 'Computer access', desc: 'Use our computers for job applications, email, housing searches. 2-hour sessions.', action: 'Find a branch', href: '#/branches', free: true },
+              { icon: 'printer', title: 'Printing & scanning', desc: 'Print resumes and documents. B&W $0.10/page. Scanning is free.', action: 'Print help', href: '#/help' }
             ]},
-            { title: 'Support & Resources', icon: '\uD83D\uDC9A', items: [
-              { icon: '\uD83D\uDCD6', title: 'Self-help & wellness books', desc: 'Coping strategies, mindfulness, personal development', action: 'Search catalog', href: '#/catalog?q=self+help+wellness' },
-              { icon: '\uD83D\uDCC5', title: 'Community programs', desc: 'Free programs and events that can help you connect and learn new skills', action: 'See events', href: '#/events', free: true },
-              { icon: '\uD83D\uDECB\uFE0F', title: 'A quiet, safe space', desc: 'Come sit, read, rest, use the restrooms. No purchase necessary. No questions asked.', action: 'Find a branch', href: '#/branches', free: true }
+            { title: 'Support & Resources', icon: 'heart', items: [
+              { icon: 'bookmark', title: 'Self-help & wellness books', desc: 'Coping strategies, mindfulness, personal development', action: 'Search catalog', href: '#/catalog?q=self+help+wellness' },
+              { icon: 'calendar', title: 'Community programs', desc: 'Free programs and events that can help you connect and learn new skills', action: 'See events', href: '#/events', free: true },
+              { icon: 'couch', title: 'A quiet, safe space', desc: 'Come sit, read, rest, use the restrooms. No purchase necessary. No questions asked.', action: 'Find a branch', href: '#/branches', free: true }
             ]}
           ]
         };
@@ -242,7 +302,7 @@
     },
     {
       id: 'cannabis',
-      icon: '\uD83C\uDF3F',
+      icon: 'leaf',
       label: 'Curious About Cannabis',
       hint: 'Education, not products',
       color: 'green',
@@ -252,10 +312,10 @@
         {
           question: "What are you interested in?",
           options: [
-            { icon: '\uD83C\uDF93', label: 'The basics', desc: 'THC, CBD, how it works', value: 'basics' },
-            { icon: '\uD83D\uDC8A', label: 'Drug interactions', desc: 'Medication safety', value: 'interactions' },
-            { icon: '\uD83E\uDDD8', label: 'Wellness & health', desc: 'Pain, sleep, anxiety', value: 'wellness' },
-            { icon: '\uD83D\uDD0D', label: 'Strain research', desc: 'Browse our strain guide', value: 'strains' }
+            { icon: 'grad', label: 'The basics', desc: 'THC, CBD, how it works', value: 'basics' },
+            { icon: 'pill', label: 'Drug interactions', desc: 'Medication safety', value: 'interactions' },
+            { icon: 'lotus', label: 'Wellness & health', desc: 'Pain, sleep, anxiety', value: 'wellness' },
+            { icon: 'search', label: 'Strain research', desc: 'Browse our strain guide', value: 'strains' }
           ]
         }
       ],
@@ -264,14 +324,14 @@
         return {
           title: "Here's what we offer (all free, all educational)",
           sections: [
-            { title: 'Free Classes', icon: '\uD83C\uDF93', items: [
-              { icon: '\uD83D\uDCD6', title: 'Cannabis 101', desc: 'THC vs CBD, safe consumption, what the research says. 90 min, monthly.', action: 'Full details', href: '#/cannabis', free: true },
-              { icon: '\uD83D\uDC8A', title: 'Drug Interactions', desc: 'How cannabis interacts with medications. Led by a licensed pharmacist.', action: 'Full details', href: '#/cannabis', free: true },
-              { icon: '\uD83E\uDDD8', title: 'CBD for Pain & Sleep', desc: 'Evidence-based info on CBD. Dosing, product types, labels. Nurse practitioner.', action: 'Full details', href: '#/cannabis', free: true }
+            { title: 'Free Classes', icon: 'grad', items: [
+              { icon: 'bookmark', title: 'Cannabis 101', desc: 'THC vs CBD, safe consumption, what the research says. 90 min, monthly.', action: 'Full details', href: '#/cannabis', free: true },
+              { icon: 'pill', title: 'Drug Interactions', desc: 'How cannabis interacts with medications. Led by a licensed pharmacist.', action: 'Full details', href: '#/cannabis', free: true },
+              { icon: 'lotus', title: 'CBD for Pain & Sleep', desc: 'Evidence-based info on CBD. Dosing, product types, labels. Nurse practitioner.', action: 'Full details', href: '#/cannabis', free: true }
             ]},
-            { title: 'Reference Tools', icon: '\uD83D\uDD0D', items: [
-              { icon: '\uD83C\uDF3F', title: 'Strain browser', desc: 'Search our database of strains with THC/CBD content, effects, and flavors', action: 'Browse strains', href: '#/cannabis' },
-              { icon: '\u26A0\uFE0F', title: 'Drug interaction reference', desc: 'Quick reference for cannabis interactions with common medications', action: 'View reference', href: '#/cannabis' }
+            { title: 'Reference Tools', icon: 'search', items: [
+              { icon: 'leaf', title: 'Strain browser', desc: 'Search our database of strains with THC/CBD content, effects, and flavors', action: 'Browse strains', href: '#/cannabis' },
+              { icon: 'warning', title: 'Drug interaction reference', desc: 'Quick reference for cannabis interactions with common medications', action: 'View reference', href: '#/cannabis' }
             ]}
           ]
         };
@@ -279,7 +339,7 @@
     },
     {
       id: 'space',
-      icon: '\uD83D\uDEAA',
+      icon: 'door',
       label: 'Need a Space',
       hint: 'Study, meet, create',
       color: 'teal',
@@ -289,10 +349,10 @@
         {
           question: "What do you need the space for?",
           options: [
-            { icon: '\uD83D\uDCDA', label: 'Quiet study', desc: 'Focus without distraction', value: 'study' },
-            { icon: '\uD83D\uDC65', label: 'Group meeting', desc: 'Club, team, class', value: 'meeting' },
-            { icon: '\uD83D\uDCBB', label: 'Computer work', desc: 'Internet, printing, research', value: 'computer' },
-            { icon: '\uD83C\uDFA8', label: 'Creative project', desc: 'Art, writing, maker space', value: 'create' }
+            { icon: 'book', label: 'Quiet study', desc: 'Focus without distraction', value: 'study' },
+            { icon: 'users', label: 'Group meeting', desc: 'Club, team, class', value: 'meeting' },
+            { icon: 'computer', label: 'Computer work', desc: 'Internet, printing, research', value: 'computer' },
+            { icon: 'art', label: 'Creative project', desc: 'Art, writing, maker space', value: 'create' }
           ]
         }
       ],
@@ -300,13 +360,13 @@
         return {
           title: "We've got a space for that",
           sections: [
-            { title: 'Available Spaces', icon: '\uD83D\uDECB\uFE0F', items: [
-              { icon: '\uD83D\uDEAA', title: 'Meeting rooms', desc: 'Various sizes, some with AV equipment. Book for free.', action: 'See rooms', href: '#/rooms', free: true },
-              { icon: '\uD83D\uDCBB', title: 'Computer stations', desc: '18 stations across two branches. 2-hour sessions.', action: 'Tech help', href: '#/help', free: true },
-              { icon: '\uD83D\uDDA8\uFE0F', title: 'Printing & scanning', desc: 'B&W $0.10/page, color $0.25/page. Scanning is free.', action: 'Print help', href: '#/help' }
+            { title: 'Available Spaces', icon: 'couch', items: [
+              { icon: 'door', title: 'Meeting rooms', desc: 'Various sizes, some with AV equipment. Book for free.', action: 'See rooms', href: '#/rooms', free: true },
+              { icon: 'computer', title: 'Computer stations', desc: '18 stations across two branches. 2-hour sessions.', action: 'Tech help', href: '#/help', free: true },
+              { icon: 'printer', title: 'Printing & scanning', desc: 'B&W $0.10/page, color $0.25/page. Scanning is free.', action: 'Print help', href: '#/help' }
             ]},
-            { title: 'Find a Branch', icon: '\uD83D\uDCCD', items: [
-              { icon: '\uD83D\uDDFA\uFE0F', title: 'All 9 locations', desc: 'Find the nearest branch with the amenities you need', action: 'See locations', href: '#/branches' }
+            { title: 'Find a Branch', icon: 'pin', items: [
+              { icon: 'map', title: 'All 9 locations', desc: 'Find the nearest branch with the amenities you need', action: 'See locations', href: '#/branches' }
             ]}
           ]
         };
@@ -314,7 +374,7 @@
     },
     {
       id: 'kid',
-      icon: '\uD83C\uDF92',
+      icon: 'backpack',
       label: 'Helping Your Kid',
       hint: 'Homework, tutoring, reading',
       color: 'gold',
@@ -324,10 +384,10 @@
         {
           question: "What does your child need?",
           options: [
-            { icon: '\uD83D\uDCDD', label: 'Homework help', desc: 'Research, writing, projects', value: 'homework' },
-            { icon: '\uD83D\uDCD6', label: 'Something to read', desc: 'Books at their level', value: 'reading' },
-            { icon: '\uD83E\uDDEA', label: 'STEM activities', desc: 'Science, math, coding', value: 'stem' },
-            { icon: '\uD83D\uDE4B', label: 'A quiet place', desc: 'Study space after school', value: 'space' }
+            { icon: 'pencil', label: 'Homework help', desc: 'Research, writing, projects', value: 'homework' },
+            { icon: 'bookmark', label: 'Something to read', desc: 'Books at their level', value: 'reading' },
+            { icon: 'flask', label: 'STEM activities', desc: 'Science, math, coding', value: 'stem' },
+            { icon: 'hand', label: 'A quiet place', desc: 'Study space after school', value: 'space' }
           ]
         }
       ],
@@ -335,16 +395,16 @@
         return {
           title: "Here's how we support students",
           sections: [
-            { title: 'Academic Support', icon: '\uD83C\uDF93', items: [
-              { icon: '\uD83D\uDCBB', title: 'Free computer access', desc: 'Research, write papers, print assignments. All free.', action: 'Tech help', href: '#/help', free: true },
-              { icon: '\uD83D\uDCDA', title: 'Reference materials', desc: 'Encyclopedias, databases, and research tools', action: 'Search catalog', href: '#/catalog?q=reference' }
+            { title: 'Academic Support', icon: 'grad', items: [
+              { icon: 'computer', title: 'Free computer access', desc: 'Research, write papers, print assignments. All free.', action: 'Tech help', href: '#/help', free: true },
+              { icon: 'book', title: 'Reference materials', desc: 'Encyclopedias, databases, and research tools', action: 'Search catalog', href: '#/catalog?q=reference' }
             ]},
-            { title: 'Programs', icon: '\uD83D\uDCC5', items: [
-              { icon: '\uD83D\uDCD6', title: 'Reading challenges', desc: 'Keep kids reading with structured programs and goals', action: 'See programs', href: '#/programs', free: true },
-              { icon: '\uD83C\uDF89', title: 'After-school events', desc: 'STEM workshops, craft programs, homework clubs', action: 'See events', href: '#/events', free: true }
+            { title: 'Programs', icon: 'calendar', items: [
+              { icon: 'bookmark', title: 'Reading challenges', desc: 'Keep kids reading with structured programs and goals', action: 'See programs', href: '#/programs', free: true },
+              { icon: 'party', title: 'After-school events', desc: 'STEM workshops, craft programs, homework clubs', action: 'See events', href: '#/events', free: true }
             ]},
-            { title: 'Spaces', icon: '\uD83D\uDECB\uFE0F', items: [
-              { icon: '\uD83D\uDEAA', title: 'Quiet study rooms', desc: 'Distraction-free spaces for focused study time', action: 'See rooms', href: '#/rooms', free: true }
+            { title: 'Spaces', icon: 'couch', items: [
+              { icon: 'door', title: 'Quiet study rooms', desc: 'Distraction-free spaces for focused study time', action: 'See rooms', href: '#/rooms', free: true }
             ]}
           ]
         };
@@ -352,7 +412,7 @@
     },
     {
       id: 'digital',
-      icon: '\uD83D\uDCF1',
+      icon: 'phone',
       label: 'Exploring Digital',
       hint: 'WiFi, printing, computers',
       color: 'teal',
@@ -362,10 +422,10 @@
         {
           question: "What do you need help with?",
           options: [
-            { icon: '\uD83D\uDCF6', label: 'WiFi & internet', desc: 'Get connected', value: 'wifi' },
-            { icon: '\uD83D\uDDA8\uFE0F', label: 'Printing', desc: 'Print from any device', value: 'printing' },
-            { icon: '\uD83D\uDCBB', label: 'Using a computer', desc: 'Basic skills help', value: 'computer' },
-            { icon: '\uD83D\uDCF1', label: 'My phone or tablet', desc: 'Device help', value: 'device' }
+            { icon: 'wifi', label: 'WiFi & internet', desc: 'Get connected', value: 'wifi' },
+            { icon: 'printer', label: 'Printing', desc: 'Print from any device', value: 'printing' },
+            { icon: 'computer', label: 'Using a computer', desc: 'Basic skills help', value: 'computer' },
+            { icon: 'phone', label: 'My phone or tablet', desc: 'Device help', value: 'device' }
           ]
         }
       ],
@@ -373,14 +433,14 @@
         return {
           title: "We've got step-by-step guides for all of it",
           sections: [
-            { title: 'Guides & Help', icon: '\uD83D\uDCCB', items: [
-              { icon: '\uD83D\uDCF6', title: 'WiFi setup guide', desc: 'Step-by-step instructions for connecting to our free WiFi networks', action: 'WiFi guide', href: '#/help', free: true },
-              { icon: '\uD83D\uDDA8\uFE0F', title: 'Printing guide', desc: 'How to print from library computers, your phone, or your laptop', action: 'Print guide', href: '#/help' },
-              { icon: '\uD83D\uDCE0', title: 'Scanning guide', desc: 'Free scanning to email or USB drive', action: 'Scan guide', href: '#/help', free: true }
+            { title: 'Guides & Help', icon: 'clipboard', items: [
+              { icon: 'wifi', title: 'WiFi setup guide', desc: 'Step-by-step instructions for connecting to our free WiFi networks', action: 'WiFi guide', href: '#/help', free: true },
+              { icon: 'printer', title: 'Printing guide', desc: 'How to print from library computers, your phone, or your laptop', action: 'Print guide', href: '#/help' },
+              { icon: 'fax', title: 'Scanning guide', desc: 'Free scanning to email or USB drive', action: 'Scan guide', href: '#/help', free: true }
             ]},
-            { title: 'In-Person Help', icon: '\uD83D\uDE4B', items: [
-              { icon: '\uD83D\uDCBB', title: 'Computer stations', desc: 'Staff can help you get started on a library computer', action: 'Find a branch', href: '#/branches', free: true },
-              { icon: '\uD83D\uDCAC', title: 'Ask a librarian', desc: 'Visit any branch for one-on-one tech help. No appointment needed.', action: 'Contact us', href: '#/contact', free: true }
+            { title: 'In-Person Help', icon: 'hand', items: [
+              { icon: 'computer', title: 'Computer stations', desc: 'Staff can help you get started on a library computer', action: 'Find a branch', href: '#/branches', free: true },
+              { icon: 'chat', title: 'Ask a librarian', desc: 'Visit any branch for one-on-one tech help. No appointment needed.', action: 'Contact us', href: '#/contact', free: true }
             ]}
           ]
         };
@@ -388,7 +448,7 @@
     },
     {
       id: 'retired',
-      icon: '\uD83C\uDF05',
+      icon: 'sunset',
       label: 'Retired & Reinventing',
       hint: 'Programs, clubs, wellness',
       color: 'gold',
@@ -398,10 +458,10 @@
         {
           question: "What interests you?",
           options: [
-            { icon: '\uD83D\uDCDA', label: 'Reading & books', desc: 'Book clubs, new releases', value: 'reading' },
-            { icon: '\uD83E\uDDD8', label: 'Health & wellness', desc: 'Cannabis ed, wellness programs', value: 'wellness' },
-            { icon: '\uD83D\uDCBB', label: 'Technology', desc: 'Learn computers, phones', value: 'tech' },
-            { icon: '\uD83D\uDC6B', label: 'Social connection', desc: 'Meet people, volunteer', value: 'social' }
+            { icon: 'book', label: 'Reading & books', desc: 'Book clubs, new releases', value: 'reading' },
+            { icon: 'lotus', label: 'Health & wellness', desc: 'Cannabis ed, wellness programs', value: 'wellness' },
+            { icon: 'computer', label: 'Technology', desc: 'Learn computers, phones', value: 'tech' },
+            { icon: 'people', label: 'Social connection', desc: 'Meet people, volunteer', value: 'social' }
           ]
         }
       ],
@@ -410,17 +470,17 @@
         return {
           title: "Here's what we have for you",
           sections: [
-            { title: 'Programs', icon: '\uD83D\uDCC5', items: [
-              { icon: '\uD83D\uDCD6', title: 'Reading programs & book clubs', desc: 'Structured reading challenges and social book discussions', action: 'See programs', href: '#/programs', free: true },
-              { icon: '\uD83C\uDF89', title: 'Events & workshops', desc: 'Regular programming for all interests and skill levels', action: 'Browse events', href: '#/events', free: true }
+            { title: 'Programs', icon: 'calendar', items: [
+              { icon: 'bookmark', title: 'Reading programs & book clubs', desc: 'Structured reading challenges and social book discussions', action: 'See programs', href: '#/programs', free: true },
+              { icon: 'party', title: 'Events & workshops', desc: 'Regular programming for all interests and skill levels', action: 'Browse events', href: '#/events', free: true }
             ]},
-            { title: 'Health & Wellness', icon: '\uD83E\uDDD8', items: [
-              { icon: '\uD83C\uDF3F', title: 'Cannabis education', desc: 'Seniors guide, drug interaction classes, CBD info. Led by pharmacists.', action: 'Learn more', href: '#/cannabis', free: true },
-              { icon: '\uD83D\uDCDA', title: 'Health & wellness books', desc: 'Books on aging well, nutrition, exercise, mindfulness', action: 'Search catalog', href: '#/catalog?q=health+wellness+aging' }
+            { title: 'Health & Wellness', icon: 'lotus', items: [
+              { icon: 'leaf', title: 'Cannabis education', desc: 'Seniors guide, drug interaction classes, CBD info. Led by pharmacists.', action: 'Learn more', href: '#/cannabis', free: true },
+              { icon: 'book', title: 'Health & wellness books', desc: 'Books on aging well, nutrition, exercise, mindfulness', action: 'Search catalog', href: '#/catalog?q=health+wellness+aging' }
             ]},
-            { title: 'Technology Help', icon: '\uD83D\uDCBB', items: [
-              { icon: '\uD83D\uDCF1', title: 'Tech help & classes', desc: 'One-on-one help with computers, phones, tablets, and the internet', action: 'Tech help', href: '#/help', free: true },
-              { icon: '\uD83D\uDCF6', title: 'Free WiFi & computers', desc: 'Use our computers or bring your own device. Staff can help.', action: 'Find a branch', href: '#/branches', free: true }
+            { title: 'Technology Help', icon: 'computer', items: [
+              { icon: 'phone', title: 'Tech help & classes', desc: 'One-on-one help with computers, phones, tablets, and the internet', action: 'Tech help', href: '#/help', free: true },
+              { icon: 'wifi', title: 'Free WiFi & computers', desc: 'Use our computers or bring your own device. Staff can help.', action: 'Find a branch', href: '#/branches', free: true }
             ]}
           ]
         };
@@ -595,7 +655,7 @@
     if (grid) {
       setContent(grid, LIFE_MOMENTS.map(function(m) {
         return '<a href="#/pathfinder?moment=' + esc(m.id) + '" class="moment-tile" role="button">'
-          + '<span class="moment-icon">' + m.icon + '</span>'
+          + '<span class="moment-icon">' + icon(m.icon) + '</span>'
           + '<span class="moment-label">' + esc(m.label) + '</span>'
           + '<span class="moment-hint">' + esc(m.hint) + '</span>'
           + '</a>';
@@ -630,7 +690,8 @@
     if (!moment) { location.hash = '#/'; return; }
 
     // Set header
-    $('pathfinder-icon').textContent = moment.icon;
+    // icon() returns trusted static SVG from ICONS map — safe for innerHTML
+    $('pathfinder-icon').innerHTML = icon(moment.icon);
     $('pathfinder-title').textContent = moment.title;
     $('pathfinder-desc').textContent = moment.desc;
     $('pathfinder-back').onclick = function() { location.hash = '#/'; };
@@ -661,7 +722,7 @@
           + '<div class="pf-options">'
           + step.options.map(function(opt) {
               return '<button class="pf-option" data-value="' + esc(opt.value) + '">'
-                + '<span class="pf-option-icon">' + opt.icon + '</span>'
+                + '<span class="pf-option-icon">' + icon(opt.icon) + '</span>'
                 + '<span class="pf-option-label">' + esc(opt.label) + '</span>'
                 + '<span class="pf-option-desc">' + esc(opt.desc) + '</span>'
                 + '</button>';
@@ -691,10 +752,10 @@
 
         results.sections.forEach(function(sec) {
           html += '<div class="pf-results-section">';
-          html += '<h3>' + sec.icon + ' ' + esc(sec.title) + '</h3>';
+          html += '<h3>' + icon(sec.icon) + ' ' + esc(sec.title) + '</h3>';
           sec.items.forEach(function(item) {
             html += '<a href="' + esc(item.href) + '" class="pf-result-card">'
-              + '<div class="pf-result-icon">' + item.icon + '</div>'
+              + '<div class="pf-result-icon">' + icon(item.icon) + '</div>'
               + '<div class="pf-result-info">'
               + '<h4>' + esc(item.title) + (item.free ? '<span class="pf-free-tag">Free</span>' : '') + '</h4>'
               + '<p>' + esc(item.desc) + '</p>'
@@ -772,7 +833,7 @@
           var cover = item.cover_url || item.cover_image;
           var coverHtml = cover
             ? '<img class="catalog-cover" src="' + esc(cover) + '" alt="" loading="lazy">'
-            : '<div class="catalog-cover-placeholder">&#128218;</div>';
+            : '<div class="catalog-cover-placeholder">' + icon('book') + '</div>';
           var status = item.status || item.availability_status;
           var statusBadge = status
             ? badgeHtml(status, status === 'available' ? 'green' : status === 'checked_out' ? 'red' : 'gray')
