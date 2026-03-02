@@ -186,7 +186,7 @@ class CatalogMARCService:
         record.leader = self.generate_leader(item)
 
         # 001 - Control Number
-        record.add_field(Field(tag="001", data=f"LSC-CAT-{item.id:08d}"))
+        record.add_field(Field(tag="001", data=f"{branding.MARC_PREFIX}-CAT-{item.id:08d}"))
 
         # 005 - Date and Time of Latest Transaction
         record.add_field(
@@ -660,7 +660,7 @@ class CatalogMARCService:
         # dc:identifier
         if item.isbn:
             ET.SubElement(dc, "dc:identifier").text = f"ISBN:{item.isbn}"
-        ET.SubElement(dc, "dc:identifier").text = f"LSC-CAT:{item.id}"
+        ET.SubElement(dc, "dc:identifier").text = f"{branding.MARC_PREFIX}-CAT:{item.id}"
 
         # dc:language
         ET.SubElement(dc, "dc:language").text = "eng"

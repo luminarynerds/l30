@@ -15,6 +15,7 @@ from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 from threading import Lock
 from app.core.datetime_utils import utc_now
+from app.core.branding import branding
 
 logger = logging.getLogger("app")
 
@@ -558,23 +559,23 @@ class PerformanceMonitor:
 
         with self._lock:
             # Query metrics
-            lines.append("# HELP lsc_slow_queries_total Total number of slow queries")
-            lines.append("# TYPE lsc_slow_queries_total counter")
-            lines.append(f"lsc_slow_queries_total {len(self._slow_queries)}")
+            lines.append(f"# HELP {branding.METRICS_PREFIX}_slow_queries_total Total number of slow queries")
+            lines.append(f"# TYPE {branding.METRICS_PREFIX}_slow_queries_total counter")
+            lines.append(f"{branding.METRICS_PREFIX}_slow_queries_total {len(self._slow_queries)}")
 
-            lines.append("# HELP lsc_total_queries_total Total number of database queries")
-            lines.append("# TYPE lsc_total_queries_total counter")
-            lines.append(f"lsc_total_queries_total {len(self._queries)}")
+            lines.append(f"# HELP {branding.METRICS_PREFIX}_total_queries_total Total number of database queries")
+            lines.append(f"# TYPE {branding.METRICS_PREFIX}_total_queries_total counter")
+            lines.append(f"{branding.METRICS_PREFIX}_total_queries_total {len(self._queries)}")
 
             # Endpoint metrics
             for key, metrics in self._endpoint_metrics.items():
                 labels = f'method="{metrics.method}",endpoint="{metrics.endpoint}"'
 
                 lines.append(f"# Endpoint: {key}")
-                lines.append(f"lsc_endpoint_requests_total{{{labels}}} {metrics.count}")
-                lines.append(f"lsc_endpoint_duration_avg_ms{{{labels}}} {metrics.avg_duration_ms:.2f}")
-                lines.append(f"lsc_endpoint_duration_max_ms{{{labels}}} {metrics.max_duration_ms:.2f}")
-                lines.append(f"lsc_endpoint_errors_total{{{labels}}} {metrics.error_count}")
+                lines.append(f"{branding.METRICS_PREFIX}_endpoint_requests_total{{{labels}}} {metrics.count}")
+                lines.append(f"{branding.METRICS_PREFIX}_endpoint_duration_avg_ms{{{labels}}} {metrics.avg_duration_ms:.2f}")
+                lines.append(f"{branding.METRICS_PREFIX}_endpoint_duration_max_ms{{{labels}}} {metrics.max_duration_ms:.2f}")
+                lines.append(f"{branding.METRICS_PREFIX}_endpoint_errors_total{{{labels}}} {metrics.error_count}")
 
         return "\n".join(lines)
 

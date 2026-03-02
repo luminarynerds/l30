@@ -46,6 +46,7 @@ from ..utils.title_extraction_utils import (
     normalize_title_for_sorting,
 )
 from ..utils.identifier_normalizer import IdentifierNormalizer
+from ..core.branding import branding
 
 
 class LocBibframeService:
@@ -68,7 +69,7 @@ class LocBibframeService:
     # Content negotiation headers
     JSONLD_HEADERS = {
         "Accept": "application/ld+json",
-        "User-Agent": "LSC-Library/1.0 (Library Catalog System)",
+        "User-Agent": branding.USER_AGENT,
     }
 
     # Work type mapping from LC BIBFRAME to our types

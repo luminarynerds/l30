@@ -34,6 +34,13 @@ class BrandingSettings(BaseSettings):
     API_DESCRIPTION: str = "Community library management system"
     API_VERSION: str = "1.0.0"
 
+    # System identifiers (used in card numbers, MARC records, cache keys, metrics)
+    CARD_PREFIX: str = "LSC"
+    MARC_PREFIX: str = "LSC"
+    CACHE_NAMESPACE: str = "lsc"
+    METRICS_PREFIX: str = "lsc"
+    USER_AGENT: str = "LSC-Library-System/1.0"
+
     class Config:
         env_prefix = ""
         case_sensitive = False
