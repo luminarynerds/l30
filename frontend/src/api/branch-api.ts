@@ -621,7 +621,7 @@ export interface BranchItemCopyCreate {
  * Create a new library system. Requires SUPER_ADMIN role.
  */
 export async function createLibrarySystem(data: LibrarySystemCreate): Promise<LibrarySystem> {
-  return fetchApi<LibrarySystem>('/branches/systems', {
+  return fetchApi<LibrarySystem>('/api/v1/branches/systems', {
     method: 'POST',
     body: data,
   })
@@ -653,7 +653,7 @@ export async function updateSystemSettings(systemId: number, data: SystemSetting
  * Create a new region. Requires ADMIN role.
  */
 export async function createRegion(data: RegionCreate): Promise<Region> {
-  return fetchApi<Region>('/branches/regions', {
+  return fetchApi<Region>('/api/v1/branches/regions', {
     method: 'POST',
     body: data,
   })
@@ -721,7 +721,7 @@ export async function updateBranchSettings(branchId: number, data: BranchSetting
  * Create a transit request. Requires STAFF role.
  */
 export async function createTransitRequest(data: TransitRequestCreate): Promise<TransitRequest> {
-  return fetchApi<TransitRequest>('/branches/transit/requests', {
+  return fetchApi<TransitRequest>('/api/v1/branches/transit/requests', {
     method: 'POST',
     body: data,
   })
@@ -772,7 +772,7 @@ export async function cancelTransitRequest(requestId: number, reason?: string): 
  * Create a transit shipment. Requires STAFF role.
  */
 export async function createTransitShipment(data: TransitShipmentCreate): Promise<TransitShipment> {
-  return fetchApi<TransitShipment>('/branches/transit/shipments', {
+  return fetchApi<TransitShipment>('/api/v1/branches/transit/shipments', {
     method: 'POST',
     body: data,
   })

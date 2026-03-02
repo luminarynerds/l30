@@ -17,7 +17,7 @@ class ItemCopyBase(BaseModel):
     copy_number: int = 1
     condition: ItemCondition = ItemCondition.GOOD
     acquisition_date: date | None = None
-    acquisition_source: AcquisitionSource = AcquisitionSource.PURCHASE
+    acquisition_source: AcquisitionSource | None = AcquisitionSource.PURCHASE
     location: str | None = Field(None, max_length=100)
     replacement_cost: Decimal | None = None
     notes: str | None = None

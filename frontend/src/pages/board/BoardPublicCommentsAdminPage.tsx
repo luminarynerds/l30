@@ -933,7 +933,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                           </span>
                           {getCommentTypeIcon(comment.comment_type)}
                           <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(comment.status)}`}>
-                            {comment.status.replace('_', ' ')}
+                            {comment.status?.replace('_', ' ') ?? 'pending'}
                           </span>
                         </div>
                         {comment.subject && (
@@ -999,11 +999,11 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                       <div className="flex items-center gap-3 mb-2 flex-wrap">
                         <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(comment.status)}`}>
                           {getStatusIcon(comment.status)}
-                          {comment.status.replace('_', ' ')}
+                          {comment.status?.replace('_', ' ') ?? 'pending'}
                         </span>
                         <span className="flex items-center gap-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                           {getCommentTypeIcon(comment.comment_type)}
-                          {comment.comment_type.replace('_', ' ')}
+                          {comment.comment_type?.replace('_', ' ') ?? 'written'}
                         </span>
                       </div>
 
