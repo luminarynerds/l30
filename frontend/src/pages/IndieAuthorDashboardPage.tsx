@@ -410,6 +410,45 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
         )}
       </div>
 
+      {/* Quick Links */}
+      {isVerified && (
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+            Author Tools
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <Link
+              to="/indie/earnings"
+              className="p-4 rounded-lg bg-lsc-cream dark:bg-earth-700 hover:border-lsc-orange border border-transparent transition-colors text-center"
+            >
+              <TrendingUp className="w-6 h-6 text-lsc-orange mx-auto mb-2" />
+              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Earnings</p>
+            </Link>
+            <Link
+              to="/indie/payouts"
+              className="p-4 rounded-lg bg-lsc-cream dark:bg-earth-700 hover:border-lsc-orange border border-transparent transition-colors text-center"
+            >
+              <Users className="w-6 h-6 text-lsc-orange mx-auto mb-2" />
+              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Payouts</p>
+            </Link>
+            <Link
+              to="/indie/settings"
+              className="p-4 rounded-lg bg-lsc-cream dark:bg-earth-700 hover:border-lsc-orange border border-transparent transition-colors text-center"
+            >
+              <Star className="w-6 h-6 text-lsc-orange mx-auto mb-2" />
+              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Settings</p>
+            </Link>
+            <Link
+              to="/indie/analytics"
+              className="p-4 rounded-lg bg-lsc-cream dark:bg-earth-700 hover:border-lsc-orange border border-transparent transition-colors text-center"
+            >
+              <Eye className="w-6 h-6 text-lsc-orange mx-auto mb-2" />
+              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Analytics</p>
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* Help Section */}
       <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
         <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
