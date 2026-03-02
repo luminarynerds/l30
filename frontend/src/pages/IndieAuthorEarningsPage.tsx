@@ -5,6 +5,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   DollarSign,
   TrendingUp,
@@ -15,6 +16,8 @@ import {
   Download,
   Eye,
   BookOpen,
+  Settings,
+  Banknote,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
@@ -200,11 +203,29 @@ export default function IndieAuthorEarningsPage(): React.ReactElement {
     <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Earnings Dashboard</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-            Track your royalties and earnings from indie ebook borrows
-          </p>
+        <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Earnings Dashboard</h1>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              Track your royalties and earnings from indie ebook borrows
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Link
+              to="/indie/payouts"
+              className="px-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange transition-colors flex items-center gap-2"
+            >
+              <Banknote className="w-4 h-4" />
+              Payout History
+            </Link>
+            <Link
+              to="/indie/settings"
+              className="px-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange transition-colors flex items-center gap-2"
+            >
+              <Settings className="w-4 h-4" />
+              Settings
+            </Link>
+          </div>
         </div>
 
         {/* Earnings Summary Cards */}
