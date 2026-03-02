@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
 import api from '../api/api';
 import toast from 'react-hot-toast';
-import { Settings, Save, RefreshCw } from 'lucide-react';
+import { Settings, Save, RefreshCw, ChevronDown } from 'lucide-react';
+import type { AgeGroupLimits, AgeGroupLimitConfig } from '../api/organization-features-api';
 import { AdminLayout } from '../components/admin/AdminLayout';
 
 export default function AdminOrganizationFeaturesPage() {
@@ -10,6 +11,7 @@ export default function AdminOrganizationFeaturesPage() {
   const [saving, setSaving] = useState(false);
   const [reason, setReason] = useState('');
   const [formData, setFormData] = useState(features);
+  const [ageGroupOpen, setAgeGroupOpen] = useState(false);
 
   useEffect(() => {
     if (features) {
@@ -25,6 +27,29 @@ export default function AdminOrganizationFeaturesPage() {
   const handleNumberChange = (field: string, value: number) => {
     if (!formData) return;
     setFormData({ ...formData, [field]: value });
+  };
+
+  const DEFAULT_AGE_GROUP_LIMITS: AgeGroupLimits = {
+    juvenile: { max_checkouts: 5, max_holds: 3, checkout_duration_days: 14 },
+    teen: { max_checkouts: 7, max_holds: 5, checkout_duration_days: 21 },
+    adult: { max_checkouts: 10, max_holds: 10, checkout_duration_days: 28 },
+    senior: { max_checkouts: 10, max_holds: 10, checkout_duration_days: 28 },
+  };
+
+  const handleAgeGroupChange = (
+    group: keyof AgeGroupLimits,
+    field: keyof AgeGroupLimitConfig,
+    value: number
+  ) => {
+    if (!formData) return;
+    const current = formData.age_group_limits ?? DEFAULT_AGE_GROUP_LIMITS;
+    setFormData({
+      ...formData,
+      age_group_limits: {
+        ...current,
+        [group]: { ...current[group], [field]: value },
+      },
+    });
   };
 
   const handleSave = async () => {
@@ -171,6 +196,94 @@ export default function AdminOrganizationFeaturesPage() {
             />
           </div>
         </div>
+      </div>
+
+      {/* Age-Group Circulation Limits */}
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4">
+        <button
+          type="button"
+          onClick={() => setAgeGroupOpen(!ageGroupOpen)}
+          className="w-full flex items-center justify-between"
+        >
+          <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
+            Age-Group Circulation Limits
+          </h2>
+          <ChevronDown
+            className={`w-5 h-5 text-earth-500 transition-transform ${
+              ageGroupOpen ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+        <p className="text-sm text-earth-600 dark:text-earth-300">
+          Override checkout and hold limits per age group. When set, these take priority over role-based limits for patrons with a date of birth on file.
+        </p>
+
+        {ageGroupOpen && (
+          <div className="space-y-6 pt-2">
+            {([
+              { key: 'juvenile' as const, label: 'Juvenile', ages: '0\u201312' },
+              { key: 'teen' as const, label: 'Teen', ages: '13\u201317' },
+              { key: 'adult' as const, label: 'Adult', ages: '18\u201364' },
+              { key: 'senior' as const, label: 'Senior', ages: '65+' },
+            ]).map(({ key, label, ages }) => {
+              const limits = (formData.age_group_limits ?? DEFAULT_AGE_GROUP_LIMITS)[key];
+              return (
+                <div key={key} className="border border-earth-200 dark:border-earth-700 rounded-lg p-4">
+                  <h3 className="font-medium text-earth-900 dark:text-white mb-3">
+                    {label} <span className="text-sm font-normal text-earth-500">({ages})</span>
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                        Max Checkouts
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="50"
+                        value={limits.max_checkouts}
+                        onChange={(e) =>
+                          handleAgeGroupChange(key, 'max_checkouts', parseInt(e.target.value) || 1)
+                        }
+                        className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                        Max Holds
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="50"
+                        value={limits.max_holds}
+                        onChange={(e) =>
+                          handleAgeGroupChange(key, 'max_holds', parseInt(e.target.value) || 1)
+                        }
+                        className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                        Loan Period (days)
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="365"
+                        value={limits.checkout_duration_days}
+                        onChange={(e) =>
+                          handleAgeGroupChange(key, 'checkout_duration_days', parseInt(e.target.value) || 1)
+                        }
+                        className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Reason & Save */}

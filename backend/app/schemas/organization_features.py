@@ -6,6 +6,29 @@ from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
 
+class AgeGroupLimitConfig(BaseModel):
+    """Circulation limits for a single age group."""
+    max_checkouts: int = Field(default=10, ge=1, le=50)
+    max_holds: int = Field(default=10, ge=1, le=50)
+    checkout_duration_days: int = Field(default=28, ge=1, le=365)
+
+
+class AgeGroupLimits(BaseModel):
+    """Per-age-group circulation limits."""
+    juvenile: AgeGroupLimitConfig = Field(
+        default_factory=lambda: AgeGroupLimitConfig(max_checkouts=5, max_holds=3, checkout_duration_days=14)
+    )
+    teen: AgeGroupLimitConfig = Field(
+        default_factory=lambda: AgeGroupLimitConfig(max_checkouts=7, max_holds=5, checkout_duration_days=21)
+    )
+    adult: AgeGroupLimitConfig = Field(
+        default_factory=lambda: AgeGroupLimitConfig(max_checkouts=10, max_holds=10, checkout_duration_days=28)
+    )
+    senior: AgeGroupLimitConfig = Field(
+        default_factory=lambda: AgeGroupLimitConfig(max_checkouts=10, max_holds=10, checkout_duration_days=28)
+    )
+
+
 class OrganizationFeaturesBase(BaseModel):
     """Base schema with all configurable fields."""
 
@@ -49,6 +72,9 @@ class OrganizationFeaturesBase(BaseModel):
 
     # Extensible configuration
     configuration: Optional[Dict[str, Any]] = None
+
+    # Per-age-group circulation limits
+    age_group_limits: Optional[AgeGroupLimits] = None
 
 
 class OrganizationFeaturesResponse(OrganizationFeaturesBase):
@@ -106,6 +132,9 @@ class OrganizationFeaturesUpdate(BaseModel):
 
     # Extensible configuration
     configuration: Optional[Dict[str, Any]] = None
+
+    # Per-age-group circulation limits
+    age_group_limits: Optional[AgeGroupLimits] = None
 
     # Audit reason
     reason: Optional[str] = Field(None, description="Reason for the change")
