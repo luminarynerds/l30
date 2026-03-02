@@ -186,7 +186,7 @@ async def get_legal_disclaimers():
             "Cannabis is legal for adults 21+ in our state. Please familiarize yourself "
             "with local laws regarding possession limits, consumption locations, and driving restrictions."
         ),
-        official_state_resources_url="https://cannabis.littleschitt.com"
+        official_state_resources_url=f"{branding.PRODUCT_URL}/seed-library"
     )
 
 
@@ -294,7 +294,7 @@ async def list_strains(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    verified_user: User = Depends(get_age_verified_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """
     Search and filter cannabis strains.
@@ -334,13 +334,34 @@ async def list_strains(
     )
 
 
+
+
+@router.get("/strains/popular", response_model=List[CannabisStrainSummary])
+@limiter.limit("60/minute")
+async def get_popular_strains_public(
+    request: Request,
+    limit: int = Query(6, ge=1, le=20),
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user_optional),
+):
+    """Get popular strains for public display, sorted by rating."""
+    strains, _ = await CannabisStrainService.search_strains(
+        db=db,
+        sort_by="rating",
+        sort_order="desc",
+        page=1,
+        per_page=limit,
+    )
+    return [CannabisStrainSummary.model_validate(s) for s in strains]
+
+
 @router.get("/strains/{strain_id}", response_model=CannabisStrainResponse)
 @limiter.limit("120/minute")
 async def get_strain(
     request: Request,
     strain_id: int,
     db: AsyncSession = Depends(get_db),
-    verified_user: User = Depends(get_age_verified_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """
     Get detailed information about a specific strain.
@@ -392,7 +413,7 @@ async def get_strain_by_slug(
     request: Request,
     slug: str,
     db: AsyncSession = Depends(get_db),
-    verified_user: User = Depends(get_age_verified_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """
     Get strain by URL slug.
@@ -420,7 +441,7 @@ async def get_similar_strains(
     strain_id: int,
     limit: int = Query(5, ge=1, le=20),
     db: AsyncSession = Depends(get_db),
-    verified_user: User = Depends(get_age_verified_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """
     Get strains similar to the given strain based on terpenes and effects.
@@ -450,7 +471,7 @@ async def get_strain_lineage(
     strain_id: int,
     depth: int = Query(3, ge=1, le=5),
     db: AsyncSession = Depends(get_db),
-    verified_user: User = Depends(get_age_verified_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """
     Get strain genetics/lineage tree.
@@ -601,7 +622,7 @@ async def list_terpenes(
     request: Request,
     query: Optional[str] = Query(None, max_length=100),
     db: AsyncSession = Depends(get_db),
-    verified_user: User = Depends(get_age_verified_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """
     Get terpene educational information.
@@ -622,7 +643,7 @@ async def get_strains_by_terpene(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    verified_user: User = Depends(get_age_verified_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """
     Get strains containing a specific terpene.
@@ -691,7 +712,7 @@ async def get_strain_reviews(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    verified_user: User = Depends(get_age_verified_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """
     Get approved reviews for a strain.

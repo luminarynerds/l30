@@ -995,7 +995,7 @@ export async function getPopularStrainsAnalytics(
   const params = new URLSearchParams()
   params.set('days', days.toString())
   params.set('limit', limit.toString())
-  return fetchApi<PopularStrainStats[]>(`/cannabis/analytics/popular-strains?${params.toString()}`)
+  return fetchApi<PopularStrainStats[]>(`/cannabis/strains/popular?${params.toString()}`)
 }
 
 /**
