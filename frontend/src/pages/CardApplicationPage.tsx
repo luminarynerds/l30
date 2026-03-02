@@ -268,7 +268,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         value={formData.first_name}
                         onChange={handleInputChange}
                         className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                        placeholder="John"
+                        placeholder="Mei"
                       />
                     </div>
                     <div>
@@ -283,7 +283,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         value={formData.last_name}
                         onChange={handleInputChange}
                         className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                        placeholder="Doe"
+                        placeholder="Chen"
                       />
                     </div>
                   </div>
@@ -308,7 +308,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         value={formData.email}
                         onChange={handleInputChange}
                         className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                        placeholder="john.doe@email.com"
+                        placeholder="mei.chen@email.com"
                       />
                     </div>
                     <div>
