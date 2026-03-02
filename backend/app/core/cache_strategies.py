@@ -13,9 +13,9 @@ Key Design Principles:
 - Stampede protection via distributed locks (existing in cache.py)
 
 Redis Key Namespace Strategy:
-    lsc:{domain}:{entity}:{id_or_hash}
-    lsc:{domain}:list:{hash_of_params}
-    lsc:{domain}:count:{hash_of_params}
+    {ns}:{domain}:{entity}:{id_or_hash}
+    {ns}:{domain}:list:{hash_of_params}
+    {ns}:{domain}:count:{hash_of_params}
 """
 
 import logging
@@ -53,7 +53,7 @@ class CacheTTL(int, Enum):
 
 
 # ---------------------------------------------------------------------------
-# Cache Key Builders (Namespace: lsc:{domain}:{entity}:{identifier})
+# Cache Key Builders (Namespace: {CACHE_NAMESPACE}:{domain}:{entity}:{identifier})
 # ---------------------------------------------------------------------------
 
 class CacheKeyBuilder:
@@ -224,7 +224,7 @@ class CacheStrategy:
 
     async def invalidate_patron(self, patron_id: int) -> int:
         """Invalidate all cached data for a patron."""
-        return await invalidate_cache(f"lsc:patron:*:{patron_id}*")
+        return await invalidate_cache(f"{branding.CACHE_NAMESPACE}:patron:*:{patron_id}*")
 
     # --- Catalog Operations ---
 
@@ -251,17 +251,17 @@ class CacheStrategy:
 
     async def invalidate_catalog_item(self, item_id: int) -> int:
         """Invalidate a specific catalog item and related caches."""
-        count = await invalidate_cache(f"lsc:catalog:item:{item_id}")
-        count += await invalidate_cache(f"lsc:catalog:avail:{item_id}")
-        count += await invalidate_cache(f"lsc:circ:holdqueue:{item_id}")
+        count = await invalidate_cache(f"{branding.CACHE_NAMESPACE}:catalog:item:{item_id}")
+        count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:catalog:avail:{item_id}")
+        count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:circ:holdqueue:{item_id}")
         # Also invalidate search results (they may contain this item)
-        count += await invalidate_cache("lsc:catalog:search:*")
-        count += await invalidate_cache("lsc:catalog:browse:*")
+        count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:catalog:search:*")
+        count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:catalog:browse:*")
         return count
 
     async def invalidate_all_catalog(self) -> int:
         """Invalidate all catalog caches (after bulk operations)."""
-        return await invalidate_cache("lsc:catalog:*")
+        return await invalidate_cache(f"{branding.CACHE_NAMESPACE}:catalog:*")
 
     # --- Circulation Operations ---
 
@@ -280,14 +280,14 @@ class CacheStrategy:
         """Invalidate circulation caches after checkout/return/hold operations."""
         count = 0
         if patron_id:
-            count += await invalidate_cache(f"lsc:patron:checkouts:{patron_id}*")
-            count += await invalidate_cache(f"lsc:patron:holds:{patron_id}")
-            count += await invalidate_cache(f"lsc:patron:fines:{patron_id}")
-            count += await invalidate_cache(f"lsc:patron:activity:{patron_id}")
+            count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:patron:checkouts:{patron_id}*")
+            count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:patron:holds:{patron_id}")
+            count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:patron:fines:{patron_id}")
+            count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:patron:activity:{patron_id}")
         if item_id:
-            count += await invalidate_cache(f"lsc:catalog:avail:{item_id}")
-            count += await invalidate_cache(f"lsc:circ:holdqueue:{item_id}")
-        count += await invalidate_cache("lsc:circ:overdue_count:*")
+            count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:catalog:avail:{item_id}")
+            count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:circ:holdqueue:{item_id}")
+        count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:circ:overdue_count:*")
         return count
 
     # --- Branch & Reference Data ---
@@ -312,9 +312,9 @@ class CacheStrategy:
     async def invalidate_branch(self, branch_id: Optional[int] = None) -> int:
         """Invalidate branch caches."""
         if branch_id:
-            count = await invalidate_cache(f"lsc:branch:*:{branch_id}")
+            count = await invalidate_cache(f"{branding.CACHE_NAMESPACE}:branch:*:{branch_id}")
         else:
-            count = await invalidate_cache("lsc:branch:*")
+            count = await invalidate_cache(f"{branding.CACHE_NAMESPACE}:branch:*")
         return count
 
     # --- Report Caching ---
@@ -335,7 +335,7 @@ class CacheStrategy:
 
     async def invalidate_reports(self) -> int:
         """Invalidate all report caches."""
-        return await invalidate_cache("lsc:report:*")
+        return await invalidate_cache(f"{branding.CACHE_NAMESPACE}:report:*")
 
     # --- Indie Ebook Operations ---
 
@@ -356,10 +356,10 @@ class CacheStrategy:
     async def invalidate_indie(self, ebook_id: Optional[int] = None) -> int:
         """Invalidate indie ebook caches."""
         if ebook_id:
-            count = await invalidate_cache(f"lsc:indie:ebook:{ebook_id}")
-            count += await invalidate_cache(f"lsc:indie:recs:{ebook_id}")
+            count = await invalidate_cache(f"{branding.CACHE_NAMESPACE}:indie:ebook:{ebook_id}")
+            count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:indie:recs:{ebook_id}")
         else:
-            count = await invalidate_cache("lsc:indie:*")
+            count = await invalidate_cache(f"{branding.CACHE_NAMESPACE}:indie:*")
         return count
 
     # --- Reading Programs ---
@@ -373,8 +373,8 @@ class CacheStrategy:
 
     async def invalidate_reading_program(self, program_id: int) -> int:
         """Invalidate reading program caches."""
-        count = await invalidate_cache(f"lsc:reading:program:{program_id}")
-        count += await invalidate_cache(f"lsc:reading:leaderboard:{program_id}")
+        count = await invalidate_cache(f"{branding.CACHE_NAMESPACE}:reading:program:{program_id}")
+        count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:reading:leaderboard:{program_id}")
         return count
 
 
@@ -386,47 +386,47 @@ class CacheStrategy:
 INVALIDATION_MAP: Dict[str, Dict[str, List[str]]] = {
     # Table: { operation: [cache patterns to invalidate] }
     "checkouts": {
-        "INSERT": ["lsc:patron:checkouts:{user_id}*", "lsc:catalog:avail:{item_id}",
-                    "lsc:circ:overdue_count:*", "lsc:patron:activity:{user_id}"],
-        "UPDATE": ["lsc:patron:checkouts:{user_id}*", "lsc:catalog:avail:{item_id}",
-                    "lsc:circ:overdue_count:*", "lsc:patron:fines:{user_id}"],
-        "DELETE": ["lsc:patron:checkouts:{user_id}*", "lsc:catalog:avail:{item_id}"],
+        "INSERT": [f"{branding.CACHE_NAMESPACE}:patron:checkouts:{user_id}*", f"{branding.CACHE_NAMESPACE}:catalog:avail:{item_id}",
+                    f"{branding.CACHE_NAMESPACE}:circ:overdue_count:*", f"{branding.CACHE_NAMESPACE}:patron:activity:{user_id}"],
+        "UPDATE": [f"{branding.CACHE_NAMESPACE}:patron:checkouts:{user_id}*", f"{branding.CACHE_NAMESPACE}:catalog:avail:{item_id}",
+                    f"{branding.CACHE_NAMESPACE}:circ:overdue_count:*", f"{branding.CACHE_NAMESPACE}:patron:fines:{user_id}"],
+        "DELETE": [f"{branding.CACHE_NAMESPACE}:patron:checkouts:{user_id}*", f"{branding.CACHE_NAMESPACE}:catalog:avail:{item_id}"],
     },
     "holds": {
-        "INSERT": ["lsc:patron:holds:{user_id}", "lsc:circ:holdqueue:{item_id}",
-                    "lsc:catalog:avail:{item_id}"],
-        "UPDATE": ["lsc:patron:holds:{user_id}", "lsc:circ:holdqueue:{item_id}"],
-        "DELETE": ["lsc:patron:holds:{user_id}", "lsc:circ:holdqueue:{item_id}"],
+        "INSERT": [f"{branding.CACHE_NAMESPACE}:patron:holds:{user_id}", f"{branding.CACHE_NAMESPACE}:circ:holdqueue:{item_id}",
+                    f"{branding.CACHE_NAMESPACE}:catalog:avail:{item_id}"],
+        "UPDATE": [f"{branding.CACHE_NAMESPACE}:patron:holds:{user_id}", f"{branding.CACHE_NAMESPACE}:circ:holdqueue:{item_id}"],
+        "DELETE": [f"{branding.CACHE_NAMESPACE}:patron:holds:{user_id}", f"{branding.CACHE_NAMESPACE}:circ:holdqueue:{item_id}"],
     },
     "fines": {
-        "INSERT": ["lsc:patron:fines:{user_id}", "lsc:patron:activity:{user_id}"],
-        "UPDATE": ["lsc:patron:fines:{user_id}"],
-        "DELETE": ["lsc:patron:fines:{user_id}"],
+        "INSERT": [f"{branding.CACHE_NAMESPACE}:patron:fines:{user_id}", f"{branding.CACHE_NAMESPACE}:patron:activity:{user_id}"],
+        "UPDATE": [f"{branding.CACHE_NAMESPACE}:patron:fines:{user_id}"],
+        "DELETE": [f"{branding.CACHE_NAMESPACE}:patron:fines:{user_id}"],
     },
     "catalog_items": {
-        "INSERT": ["lsc:catalog:search:*", "lsc:catalog:browse:*",
-                    "lsc:catalog:newarrivals:*"],
-        "UPDATE": ["lsc:catalog:item:{id}", "lsc:catalog:search:*",
-                    "lsc:catalog:browse:*"],
-        "DELETE": ["lsc:catalog:item:{id}", "lsc:catalog:search:*",
-                    "lsc:catalog:browse:*"],
+        "INSERT": [f"{branding.CACHE_NAMESPACE}:catalog:search:*", f"{branding.CACHE_NAMESPACE}:catalog:browse:*",
+                    f"{branding.CACHE_NAMESPACE}:catalog:newarrivals:*"],
+        "UPDATE": [f"{branding.CACHE_NAMESPACE}:catalog:item:{id}", f"{branding.CACHE_NAMESPACE}:catalog:search:*",
+                    f"{branding.CACHE_NAMESPACE}:catalog:browse:*"],
+        "DELETE": [f"{branding.CACHE_NAMESPACE}:catalog:item:{id}", f"{branding.CACHE_NAMESPACE}:catalog:search:*",
+                    f"{branding.CACHE_NAMESPACE}:catalog:browse:*"],
     },
     "users": {
-        "UPDATE": ["lsc:patron:profile:{id}"],
-        "DELETE": ["lsc:patron:*:{id}*"],
+        "UPDATE": [f"{branding.CACHE_NAMESPACE}:patron:profile:{id}"],
+        "DELETE": [f"{branding.CACHE_NAMESPACE}:patron:*:{id}*"],
     },
     "fine_policies": {
-        "INSERT": ["lsc:ref:finepolicies"],
-        "UPDATE": ["lsc:ref:finepolicies"],
-        "DELETE": ["lsc:ref:finepolicies"],
+        "INSERT": [f"{branding.CACHE_NAMESPACE}:ref:finepolicies"],
+        "UPDATE": [f"{branding.CACHE_NAMESPACE}:ref:finepolicies"],
+        "DELETE": [f"{branding.CACHE_NAMESPACE}:ref:finepolicies"],
     },
     "branches": {
-        "UPDATE": ["lsc:branch:*:{id}", "lsc:branch:list"],
-        "DELETE": ["lsc:branch:*:{id}", "lsc:branch:list"],
+        "UPDATE": [f"{branding.CACHE_NAMESPACE}:branch:*:{id}", f"{branding.CACHE_NAMESPACE}:branch:list"],
+        "DELETE": [f"{branding.CACHE_NAMESPACE}:branch:*:{id}", f"{branding.CACHE_NAMESPACE}:branch:list"],
     },
     "reading_logs": {
-        "INSERT": ["lsc:patron:reading:{user_id}", "lsc:reading:leaderboard:*"],
-        "UPDATE": ["lsc:patron:reading:{user_id}", "lsc:reading:leaderboard:*"],
+        "INSERT": [f"{branding.CACHE_NAMESPACE}:patron:reading:{user_id}", f"{branding.CACHE_NAMESPACE}:reading:leaderboard:*"],
+        "UPDATE": [f"{branding.CACHE_NAMESPACE}:patron:reading:{user_id}", f"{branding.CACHE_NAMESPACE}:reading:leaderboard:*"],
     },
 }
 
@@ -497,66 +497,66 @@ async def handle_mutation_invalidation(
 CASCADE_DEPENDENCIES: Dict[str, List[str]] = {
     # When a catalog item changes, search/browse results and recommendations
     # that reference it become stale.
-    "lsc:catalog:item": [
-        "lsc:catalog:search:*",
-        "lsc:catalog:browse:*",
-        "lsc:catalog:newarrivals:*",
-        "lsc:indie:discovery:*",
+    f"{branding.CACHE_NAMESPACE}:catalog:item": [
+        f"{branding.CACHE_NAMESPACE}:catalog:search:*",
+        f"{branding.CACHE_NAMESPACE}:catalog:browse:*",
+        f"{branding.CACHE_NAMESPACE}:catalog:newarrivals:*",
+        f"{branding.CACHE_NAMESPACE}:indie:discovery:*",
     ],
     # When availability changes, hold queues and catalog listings are affected.
-    "lsc:catalog:avail": [
-        "lsc:circ:holdqueue:*",
+    f"{branding.CACHE_NAMESPACE}:catalog:avail": [
+        f"{branding.CACHE_NAMESPACE}:circ:holdqueue:*",
     ],
     # When a patron's checkouts change, their activity feed and fines may change.
-    "lsc:patron:checkouts": [
-        "lsc:patron:activity:*",
-        "lsc:patron:fines:*",
-        "lsc:circ:overdue_count:*",
+    f"{branding.CACHE_NAMESPACE}:patron:checkouts": [
+        f"{branding.CACHE_NAMESPACE}:patron:activity:*",
+        f"{branding.CACHE_NAMESPACE}:patron:fines:*",
+        f"{branding.CACHE_NAMESPACE}:circ:overdue_count:*",
     ],
     # When holds change, availability and hold queues need refresh.
-    "lsc:patron:holds": [
-        "lsc:catalog:avail:*",
-        "lsc:circ:holdqueue:*",
+    f"{branding.CACHE_NAMESPACE}:patron:holds": [
+        f"{branding.CACHE_NAMESPACE}:catalog:avail:*",
+        f"{branding.CACHE_NAMESPACE}:circ:holdqueue:*",
     ],
     # When fines change, patron profile summaries may need refresh.
-    "lsc:patron:fines": [
-        "lsc:patron:profile:*",
+    f"{branding.CACHE_NAMESPACE}:patron:fines": [
+        f"{branding.CACHE_NAMESPACE}:patron:profile:*",
     ],
     # When branch info changes, schedules and list also change.
-    "lsc:branch:info": [
-        "lsc:branch:hours:*",
-        "lsc:branch:list",
+    f"{branding.CACHE_NAMESPACE}:branch:info": [
+        f"{branding.CACHE_NAMESPACE}:branch:hours:*",
+        f"{branding.CACHE_NAMESPACE}:branch:list",
     ],
     # When a reading log entry is added, leaderboards update.
-    "lsc:patron:reading": [
-        "lsc:reading:leaderboard:*",
+    f"{branding.CACHE_NAMESPACE}:patron:reading": [
+        f"{branding.CACHE_NAMESPACE}:reading:leaderboard:*",
     ],
     # When an indie ebook changes, discovery feeds and recommendations update.
-    "lsc:indie:ebook": [
-        "lsc:indie:discovery:*",
-        "lsc:indie:recs:*",
+    f"{branding.CACHE_NAMESPACE}:indie:ebook": [
+        f"{branding.CACHE_NAMESPACE}:indie:discovery:*",
+        f"{branding.CACHE_NAMESPACE}:indie:recs:*",
     ],
     # When fine policies change, patron fine calculations may differ.
-    "lsc:ref:finepolicies": [
-        "lsc:patron:fines:*",
+    f"{branding.CACHE_NAMESPACE}:ref:finepolicies": [
+        f"{branding.CACHE_NAMESPACE}:patron:fines:*",
     ],
     # When report data is invalidated, daily stats may also be stale.
-    "lsc:report": [
-        "lsc:report:daily:*",
+    f"{branding.CACHE_NAMESPACE}:report": [
+        f"{branding.CACHE_NAMESPACE}:report:daily:*",
     ],
 }
 
 # Maps database table names to the cache domain prefixes they affect.
 # Used by handle_mutation_invalidation to trigger cascade invalidation.
 TABLE_TO_CACHE_DOMAINS: Dict[str, List[str]] = {
-    "catalog_items": ["lsc:catalog:item"],
-    "checkouts": ["lsc:patron:checkouts", "lsc:catalog:avail"],
-    "holds": ["lsc:patron:holds", "lsc:catalog:avail"],
-    "fines": ["lsc:patron:fines"],
-    "users": ["lsc:patron:profile"],
-    "branches": ["lsc:branch:info"],
-    "fine_policies": ["lsc:ref:finepolicies"],
-    "reading_logs": ["lsc:patron:reading"],
+    "catalog_items": [f"{branding.CACHE_NAMESPACE}:catalog:item"],
+    "checkouts": [f"{branding.CACHE_NAMESPACE}:patron:checkouts", f"{branding.CACHE_NAMESPACE}:catalog:avail"],
+    "holds": [f"{branding.CACHE_NAMESPACE}:patron:holds", f"{branding.CACHE_NAMESPACE}:catalog:avail"],
+    "fines": [f"{branding.CACHE_NAMESPACE}:patron:fines"],
+    "users": [f"{branding.CACHE_NAMESPACE}:patron:profile"],
+    "branches": [f"{branding.CACHE_NAMESPACE}:branch:info"],
+    "fine_policies": [f"{branding.CACHE_NAMESPACE}:ref:finepolicies"],
+    "reading_logs": [f"{branding.CACHE_NAMESPACE}:patron:reading"],
 }
 
 # Maximum cascade depth to prevent infinite loops
@@ -574,7 +574,7 @@ async def cascade_invalidate(
     that depend on the invalidated domain and clears them too.
 
     Args:
-        domain_prefix: Cache domain prefix (e.g., "lsc:catalog:item")
+        domain_prefix: Cache domain prefix (e.g., f"{branding.CACHE_NAMESPACE}:catalog:item")
         _visited: Internal set to track already-invalidated domains (cycle prevention)
         _depth: Internal depth counter (prevents runaway cascades)
 
