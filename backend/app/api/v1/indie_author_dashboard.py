@@ -16,7 +16,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from ...core.shortcuts import get_or_404
 from ...models.user import User
 from ...models.indie_author import (
     IndieAuthor, AuthorPayoutSettings, AuthorPayoutHistory,
@@ -25,6 +24,7 @@ from ...models.indie_author import (
 from ...services.indie_royalty_service import RoyaltyCalculationService
 from ...services.stripe_connect_service import StripeConnectService
 from .auth import get_current_user
+from ._core.indie_common import get_author_by_user
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +45,7 @@ async def get_author_dashboard(
     Single endpoint for frontend dashboard UI.
     """
     # Get author
-    author = await get_or_404(db, IndieAuthor, current_user.id, "Author not found")
+    author = await get_author_by_user(db, current_user.id, "Author not found")
 
     # Get settings
     settings_result = await db.execute(
@@ -124,7 +124,7 @@ async def get_payout_settings(
     db: AsyncSession = Depends(get_db)
 ):
     """Get author's payout settings and preferences."""
-    author = await get_or_404(db, IndieAuthor, current_user.id, "Author not found")
+    author = await get_author_by_user(db, current_user.id, "Author not found")
 
     settings_result = await db.execute(
         select(AuthorPayoutSettings).where(
@@ -162,7 +162,7 @@ async def update_payout_settings(
     db: AsyncSession = Depends(get_db)
 ):
     """Update author's payout settings and preferences."""
-    author = await get_or_404(db, IndieAuthor, current_user.id, "Author not found")
+    author = await get_author_by_user(db, current_user.id, "Author not found")
 
     settings_result = await db.execute(
         select(AuthorPayoutSettings).where(
@@ -229,7 +229,7 @@ async def get_payout_history(
     offset: int = 0
 ):
     """Get author's payout history with detailed transaction info."""
-    author = await get_or_404(db, IndieAuthor, current_user.id, "Author not found")
+    author = await get_author_by_user(db, current_user.id, "Author not found")
 
     payout_result = await db.execute(
         select(AuthorPayoutHistory).where(
@@ -267,7 +267,7 @@ async def get_payout_detail(
 ):
     """Get details of a specific payout transaction."""
     # Verify ownership
-    author = await get_or_404(db, IndieAuthor, current_user.id, "Author not found")
+    author = await get_author_by_user(db, current_user.id, "Author not found")
 
     payout_result = await db.execute(
         select(AuthorPayoutHistory).where(
@@ -309,7 +309,7 @@ async def get_monthly_earnings_report(
     Get detailed monthly earnings report.
     Returns breakdown by ebook, checkout count, and trending data.
     """
-    author = await get_or_404(db, IndieAuthor, current_user.id, "Author not found")
+    author = await get_author_by_user(db, current_user.id, "Author not found")
 
     # Get all transactions for the month
     from ...models.indie_author import RoyaltyTransaction

@@ -59,6 +59,7 @@ class OrganizationFeaturesService:
             max_holds_per_patron=10,
             max_checkouts_per_patron=5,
             configuration={},
+            age_group_limits=None,
             created_at=datetime.now(timezone.utc),
             updated_at=None,
             updated_by_id=None,

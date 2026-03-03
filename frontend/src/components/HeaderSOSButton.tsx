@@ -1,0 +1,194 @@
+import { useState, useRef, useEffect } from 'react'
+import { triggerPanicAlert, resolvePanicAlert } from '@/api/panic-alert-api'
+import { ShieldAlert, X } from 'lucide-react'
+
+type State = 'idle' | 'menu' | 'sending' | 'sent' | 'cancelling'
+
+const REASONS = [
+  { label: 'Loud / disruptive', note: 'Loud or disruptive patron' },
+  { label: 'Inappropriate content', note: 'Inappropriate content on screen' },
+  { label: 'Threatening behavior', note: 'Threatening or aggressive behavior' },
+  { label: 'Medical emergency', note: 'Medical emergency' },
+  { label: 'Suspicious activity', note: 'Suspicious activity' },
+] as const
+
+/**
+ * Header SOS Button
+ *
+ * Click 1: Opens a small dropdown menu with reason options
+ * Click 2: Tap a reason or generic "Send Alert" — triggers immediately
+ * After trigger: Shows "Oops — false alarm" cancel option for 30s
+ *
+ * Looks like a subtle "?" help icon in the header bar.
+ */
+export default function HeaderSOSButton() {
+  const [state, setState] = useState<State>('idle')
+  const alertIdRef = useRef<number | null>(null)
+  const cancelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const panelRef = useRef<HTMLDivElement | null>(null)
+  const buttonRef = useRef<HTMLButtonElement | null>(null)
+
+  // Close menu on click outside or Escape
+  useEffect(() => {
+    if (state !== 'menu') return
+
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node
+      if (panelRef.current?.contains(target) || buttonRef.current?.contains(target)) return
+      setState('idle')
+    }
+
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setState('idle')
+        buttonRef.current?.focus()
+      }
+    }
+
+    window.addEventListener('mousedown', handleClickOutside)
+    window.addEventListener('keydown', handleEscape)
+    return () => {
+      window.removeEventListener('mousedown', handleClickOutside)
+      window.removeEventListener('keydown', handleEscape)
+    }
+  }, [state])
+
+  const handleToggleMenu = () => {
+    if (state === 'idle') {
+      setState('menu')
+    } else if (state === 'menu') {
+      setState('idle')
+    }
+  }
+
+  const handleTrigger = async (reason?: string) => {
+    if (state !== 'menu') return
+    setState('sending')
+
+    try {
+      const alert = await triggerPanicAlert({
+        activation_source: 'hidden_ui_button',
+        situation_notes: reason,
+        metadata: {
+          userAgent: navigator.userAgent,
+          timestamp: new Date().toISOString(),
+        },
+      })
+      alertIdRef.current = alert.id
+      setState('sent')
+
+      // Auto-reset after 30 seconds
+      cancelTimerRef.current = setTimeout(() => {
+        setState('idle')
+        alertIdRef.current = null
+      }, 30000)
+    } catch (err) {
+      console.error('[SOS] Failed to trigger:', err)
+      setState('idle')
+    }
+  }
+
+  const handleCancel = async () => {
+    if (!alertIdRef.current) return
+    setState('cancelling')
+
+    try {
+      await resolvePanicAlert(alertIdRef.current, 'False alarm — cancelled by user')
+      if (cancelTimerRef.current) clearTimeout(cancelTimerRef.current)
+      alertIdRef.current = null
+      setState('idle')
+    } catch (err) {
+      console.error('[SOS] Failed to cancel:', err)
+      setState('idle')
+    }
+  }
+
+  // After alert sent: show "Oops" cancel button in place of the "?" icon
+  if (state === 'sent' || state === 'cancelling') {
+    return (
+      <button
+        onClick={handleCancel}
+        disabled={state === 'cancelling'}
+        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium bg-red-500/20 text-red-200 hover:bg-red-500/30 transition-colors"
+        aria-label="Cancel alert — false alarm"
+      >
+        {state === 'cancelling' ? (
+          <span className="w-3 h-3 border-2 border-red-300 border-t-transparent rounded-full motion-safe:animate-spin" />
+        ) : (
+          <X className="w-3 h-3" />
+        )}
+        Oops
+      </button>
+    )
+  }
+
+  return (
+    <div className="relative">
+      {/* Trigger icon — looks like a help button */}
+      <button
+        ref={buttonRef}
+        onClick={handleToggleMenu}
+        className="relative flex items-center justify-center w-9 h-9 rounded-full text-lsc-cream/80 hover:text-white hover:bg-white/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+        aria-expanded={state === 'menu'}
+        aria-haspopup="true"
+        aria-label="Help"
+        title="Help"
+      >
+        <span className="text-base font-bold">?</span>
+      </button>
+
+      {/* Dropdown panel */}
+      {state === 'menu' && (
+        <div
+          ref={panelRef}
+          className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-lsc-border/80 dark:border-earth-700 bg-white/95 dark:bg-earth-900/95 backdrop-blur-[8px] shadow-lg p-4 z-50"
+          role="dialog"
+          aria-label="Emergency alert"
+        >
+          <div className="flex items-center gap-2 mb-3">
+            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-red-100 dark:bg-red-900/40">
+              <ShieldAlert className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Need help?</h3>
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Alert will be sent silently</p>
+            </div>
+          </div>
+
+          {/* Reason chips — tap to trigger immediately */}
+          {state === 'sending' ? (
+            <div className="flex items-center justify-center gap-2 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="w-4 h-4 border-2 border-red-500 border-t-transparent rounded-full motion-safe:animate-spin" />
+              Sending alert...
+            </div>
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              {REASONS.map(({ label, note }) => (
+                <button
+                  key={label}
+                  onClick={() => handleTrigger(note)}
+                  className="w-full text-left rounded-lg border border-lsc-border dark:border-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-300 dark:hover:border-red-800 transition-colors"
+                >
+                  {label}
+                </button>
+              ))}
+
+              {/* Generic fallback */}
+              <button
+                onClick={() => handleTrigger()}
+                className="w-full flex items-center justify-center gap-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-4 py-2.5 mt-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+              >
+                <ShieldAlert className="w-4 h-4" aria-hidden="true" />
+                Other — Send Alert
+              </button>
+            </div>
+          )}
+
+          <p className="text-[11px] text-lsc-dark/50 dark:text-lsc-cream/40 mt-2 text-center">
+            Managers will be notified immediately
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}

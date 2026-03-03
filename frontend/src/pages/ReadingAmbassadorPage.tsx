@@ -136,7 +136,7 @@ export default function ReadingAmbassadorPage() {
             <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
               Active
             </h3>
-            <p className="text-3xl font-bold text-green-600">
+            <p className="text-3xl font-bold text-green-600 dark:text-green-400">
               {certifications.filter((c) => c.status === 'active').length}
             </p>
           </div>
@@ -144,7 +144,7 @@ export default function ReadingAmbassadorPage() {
             <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
               Pending
             </h3>
-            <p className="text-3xl font-bold text-yellow-600">
+            <p className="text-3xl font-bold text-yellow-600 dark:text-yellow-400">
               {certifications.filter((c) => c.status === 'pending').length}
             </p>
           </div>
@@ -152,7 +152,7 @@ export default function ReadingAmbassadorPage() {
             <h3 className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
               Expired
             </h3>
-            <p className="text-3xl font-bold text-red-600">
+            <p className="text-3xl font-bold text-red-600 dark:text-red-400">
               {certifications.filter((c) => c.status === 'expired').length}
             </p>
           </div>

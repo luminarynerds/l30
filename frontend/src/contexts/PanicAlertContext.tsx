@@ -216,10 +216,29 @@ export const PanicAlertProvider: React.FC<{
   )
 }
 
+// Safe default when context is unavailable — prevents crashes
+const defaultContext: PanicAlertContextType = {
+  lastAlertTriggered: null,
+  isLoading: false,
+  error: null,
+  preferences: null,
+  preferencesLoading: false,
+  activeAlerts: [],
+  activeAlertsLoading: false,
+  triggerAlert: async () => { throw new Error('PanicAlertProvider not available') },
+  loadPreferences: async () => {},
+  updatePreferences: async () => {},
+  loadActiveAlerts: async () => {},
+  showButton: true,
+  buttonPosition: 'corner',
+  isMobileDevice: false,
+}
+
 export const usePanicAlert = (): PanicAlertContextType => {
   const context = useContext(PanicAlertContext)
   if (!context) {
-    throw new Error('usePanicAlert must be used within a PanicAlertProvider')
+    console.warn('[PanicAlert] usePanicAlert called outside PanicAlertProvider')
+    return defaultContext
   }
   return context
 }

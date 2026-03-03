@@ -160,7 +160,7 @@ class FloatingCollectionType(str, enum.Enum):
 # LIBRARY SYSTEM (Top-level organization)
 # =============================================================================
 
-class LibrarySystem(Base):
+class LibrarySystem(TimestampMixin, Base):
     """
     Represents a library system (e.g., "Metro County Library System").
     A system can have multiple regions and branches.
@@ -199,8 +199,6 @@ class LibrarySystem(Base):
 
     # Timezone for the system
     timezone = Column(String(50), default="America/New_York")
-
-    # Metadata, server_default=func.now())
 
     # Relationships
     regions = relationship("Region", back_populates="library_system", cascade="all, delete-orphan")
@@ -270,7 +268,7 @@ class SystemSettings(Base):
 # REGION (Optional grouping level)
 # =============================================================================
 
-class Region(Base):
+class Region(TimestampMixin, Base):
     """
     Optional grouping of branches within a system.
     E.g., "North Region", "Downtown District"
@@ -289,8 +287,6 @@ class Region(Base):
 
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
-
-    # Metadata, server_default=func.now())
 
     # Relationships
     library_system = relationship("LibrarySystem", back_populates="regions")
@@ -377,8 +373,6 @@ class Branch(Base, TimestampMixin):
     opened_date = Column(Date)
     closed_date = Column(Date)
 
-    # Metadata, server_default=func.now())
-
     # Relationships
     library_system = relationship("LibrarySystem", back_populates="branches")
     region = relationship("Region", back_populates="branches")
@@ -403,7 +397,7 @@ class Branch(Base, TimestampMixin):
         return "\n".join(parts)
 
 
-class BranchHours(Base):
+class BranchHours(TimestampMixin, Base):
     """Regular operating hours for a branch"""
     __tablename__ = "branch_hours"
 
@@ -430,8 +424,6 @@ class BranchHours(Base):
 
     # Notes
     notes = Column(String(255))
-
-    # Metadata, server_default=func.now())
 
     # Relationships
     # DISABLED: # DISABLED: branch relationship
@@ -755,7 +747,7 @@ class TransitShipmentItem(Base):
 # CONSORTIUM
 # =============================================================================
 
-class Consortium(Base):
+class Consortium(TimestampMixin, Base):
     """
     A consortium of library systems that share resources.
     """
@@ -788,15 +780,13 @@ class Consortium(Base):
     # Status
     is_active = Column(Boolean, default=True, nullable=False)
 
-    # Metadata, server_default=func.now())
-
     # Relationships
     members = relationship("ConsortiumMember", back_populates="consortium", cascade="all, delete-orphan")
     settings = relationship("ConsortiumSettings", back_populates="consortium", uselist=False, cascade="all, delete-orphan")
     billing_records = relationship("ConsortiumBilling", back_populates="consortium", cascade="all, delete-orphan")
 
 
-class ConsortiumMember(Base):
+class ConsortiumMember(TimestampMixin, Base):
     """
     Membership of a library system in a consortium.
     """
@@ -832,8 +822,6 @@ class ConsortiumMember(Base):
 
     # Contact for consortium matters (SET NULL: preserve liaison history)
     liaison_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
-
-    # Metadata, server_default=func.now())
 
     # Relationships
     consortium = relationship("Consortium", back_populates="members")
@@ -930,7 +918,7 @@ class ReciprocalBorrowingSettings(Base):
 # COST SHARING / BILLING
 # =============================================================================
 
-class ConsortiumBilling(Base):
+class ConsortiumBilling(TimestampMixin, Base):
     """Billing records between consortium members"""
     __tablename__ = "consortium_billing"
 
@@ -977,8 +965,6 @@ class ConsortiumBilling(Base):
     # Description
     description = Column(Text)
     reference_ids = Column(JSON)  # IDs of related transactions (ILL, transit, etc.)
-
-    # Metadata, server_default=func.now())
 
     # Relationships
     consortium = relationship("Consortium", back_populates="billing_records")
@@ -1042,7 +1028,7 @@ class ConsortiumTransaction(Base):
 # CONSORTIUM AUTHENTICATION
 # =============================================================================
 
-class ConsortiumPatronLink(Base):
+class ConsortiumPatronLink(TimestampMixin, Base):
     """Links patron accounts across consortium members"""
     __tablename__ = "consortium_patron_links"
 
@@ -1068,8 +1054,6 @@ class ConsortiumPatronLink(Base):
     # Usage tracking
     last_used_at = Column(DateTime(timezone=True))
     total_checkouts = Column(Integer, default=0)
-
-    # Metadata, server_default=func.now())
 
     # Relationships
     home_user = relationship("User")
@@ -1142,7 +1126,7 @@ class ConsortiumWhiteLabel(Base):
 # GOVERNANCE - SETTING OVERRIDES
 # =============================================================================
 
-class SettingDefinition(Base):
+class SettingDefinition(TimestampMixin, Base):
     """Defines what settings exist and at what level they can be configured"""
     __tablename__ = "setting_definitions"
 
@@ -1174,8 +1158,6 @@ class SettingDefinition(Base):
 
     # Is this setting currently active
     is_active = Column(Boolean, default=True)
-
-    # Metadata, server_default=func.now())
 
 
 class SettingOverride(Base):

@@ -46,7 +46,7 @@ export default function MeetingDetailModal({
                   meeting.status
                 )}`}
               >
-                {meeting.status.replace('_', ' ')}
+                {meeting.status?.replace('_', ' ') ?? 'unknown'}
               </span>
             </div>
             {meeting.description && (

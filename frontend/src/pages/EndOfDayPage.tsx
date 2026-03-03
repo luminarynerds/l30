@@ -181,7 +181,7 @@ export default function EndOfDayPage(): React.ReactElement {
 
   // Redirect if not authenticated or not staff
   useEffect(() => {
-    if (!authLoading && !user?.is_staff) {
+    if (!authLoading && (!user || user.role === "PATRON")) {
       navigate("/")
       toast.error("Staff access required")
     }
@@ -198,12 +198,9 @@ export default function EndOfDayPage(): React.ReactElement {
     return () => clearInterval(interval)
   }, [session])
 
-  const startSession = useCallback(async () => {
-    if (!user?.branch_location) {
-      toast.error("Branch location not found")
-      return
-    }
+  const branchLocation = (user as Record<string, unknown>)?.branch_location as string || "Main Library"
 
+  const startSession = useCallback(async () => {
     setIsLoading(true)
     try {
       const response = await fetch("/api/v1/end-of-day/sessions", {
@@ -213,7 +210,7 @@ export default function EndOfDayPage(): React.ReactElement {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          branch_location: user.branch_location,
+          branch_location: branchLocation,
         }),
       })
 
@@ -274,15 +271,10 @@ export default function EndOfDayPage(): React.ReactElement {
   )
 
   const quickClose = useCallback(async () => {
-    if (!user?.branch_location) {
-      toast.error("Branch location not found")
-      return
-    }
-
     setIsLoading(true)
     try {
       const response = await fetch(
-        `/api/v1/end-of-day/quick-close?branch_location=${encodeURIComponent(user.branch_location)}`,
+        `/api/v1/end-of-day/quick-close?branch_location=${encodeURIComponent(branchLocation)}`,
         {
           method: "POST",
           headers: {
@@ -424,7 +416,7 @@ export default function EndOfDayPage(): React.ReactElement {
             </p>
 
             <div className="space-y-4 mb-8">
-              <p className="text-earth-700 dark:text-earth-200">Ready to start closing for {user?.branch_location}?</p>
+              <p className="text-earth-700 dark:text-earth-200">Ready to start closing for {branchLocation}?</p>
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
                 <button
                   onClick={startSession}
@@ -461,7 +453,7 @@ export default function EndOfDayPage(): React.ReactElement {
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-earth-900 dark:text-earth-50">End-of-Day Closing</h1>
-              <p className="text-sm md:text-base text-earth-600 dark:text-earth-300">{user?.branch_location}</p>
+              <p className="text-sm md:text-base text-earth-600 dark:text-earth-300">{branchLocation}</p>
             </div>
             <div className="text-right bg-white dark:bg-earth-800 rounded-lg p-3 md:bg-transparent md:p-0">
               <p className="text-3xl md:text-4xl font-bold text-indigo-600">{formatTime(elapsedSeconds)}</p>

@@ -292,7 +292,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
             {/* School Badges */}
             <div className="bg-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 shadow-sm p-6">
               <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                <Award className="w-5 h-5 text-amber-500" />
+                <Award className="w-5 h-5 text-amber-500 dark:text-amber-400" />
                 School Badges
               </h3>
               <div className="space-y-3">

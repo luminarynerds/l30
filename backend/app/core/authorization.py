@@ -388,15 +388,54 @@ async def check_fine_block(user: User, db: AsyncSession) -> tuple[bool, Decimal]
 
 
 async def get_checkout_limit(user: User, db: AsyncSession) -> int:
-    """Get maximum number of checkouts for a user."""
+    """Get maximum number of checkouts for a user.
+
+    Checks age-group limits first, then falls back to role settings.
+    """
+    from ..services.age_group_service import get_age_group_checkout_limit
+    from ..services.organization_features_service import OrganizationFeaturesService
+
+    features = await OrganizationFeaturesService.get_or_create_features(db)
+    age_limit = get_age_group_checkout_limit(user, features)
+    if age_limit is not None:
+        return age_limit
+
     settings = await get_user_role_settings(user, db)
     return settings.max_checkouts if settings else 10
 
 
 async def get_checkout_duration(user: User, db: AsyncSession) -> int:
-    """Get checkout duration in days for a user."""
+    """Get checkout duration in days for a user.
+
+    Checks age-group limits first, then falls back to role settings.
+    """
+    from ..services.age_group_service import get_age_group_checkout_duration
+    from ..services.organization_features_service import OrganizationFeaturesService
+
+    features = await OrganizationFeaturesService.get_or_create_features(db)
+    age_duration = get_age_group_checkout_duration(user, features)
+    if age_duration is not None:
+        return age_duration
+
     settings = await get_user_role_settings(user, db)
     return settings.checkout_duration_days if settings else 21
+
+
+async def get_hold_limit(user: User, db: AsyncSession) -> int:
+    """Get maximum number of holds for a user.
+
+    Checks age-group limits first, then falls back to role settings.
+    """
+    from ..services.age_group_service import get_age_group_hold_limit
+    from ..services.organization_features_service import OrganizationFeaturesService
+
+    features = await OrganizationFeaturesService.get_or_create_features(db)
+    age_limit = get_age_group_hold_limit(user, features)
+    if age_limit is not None:
+        return age_limit
+
+    settings = await get_user_role_settings(user, db)
+    return settings.max_holds if settings else 5
 
 
 async def get_max_renewals(user: User, db: AsyncSession) -> int:

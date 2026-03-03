@@ -343,7 +343,7 @@ export default function LibraryVisitSchedulingPage() {
                   </thead>
                   <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
                     {requests.map((request) => (
-                      <tr key={request.id} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition">
+                      <tr key={request.id} className="hover:bg-earth-50 dark:hover:bg-earth-700 transition">
                         <td className="px-6 py-4 text-earth-600 dark:text-earth-300 text-sm">
                           {new Date(request.requestDate).toLocaleDateString()}
                         </td>
@@ -417,7 +417,7 @@ export default function LibraryVisitSchedulingPage() {
                     value={teacherName}
                     onChange={(e) => setTeacherName(e.target.value)}
                     placeholder="Your name"
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
 
@@ -430,7 +430,7 @@ export default function LibraryVisitSchedulingPage() {
                     value={gradeLevel}
                     onChange={(e) => setGradeLevel(e.target.value)}
                     placeholder="e.g., 3rd Grade"
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
 
@@ -444,7 +444,7 @@ export default function LibraryVisitSchedulingPage() {
                     value={numberOfStudents}
                     onChange={(e) => setNumberOfStudents(e.target.value)}
                     placeholder="Number of students"
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
 
@@ -457,7 +457,7 @@ export default function LibraryVisitSchedulingPage() {
                     onChange={(e) => setPurpose(e.target.value)}
                     placeholder="What would you like to focus on during the visit?"
                     rows={3}
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
               </div>
