@@ -112,6 +112,8 @@ const OnboardingPreferencesPage = lazy(() => import('../pages/onboarding/Prefere
 const OnboardingBranchPage = lazy(() => import('../pages/onboarding/BranchPage'))
 const OnboardingTourPage = lazy(() => import('../pages/onboarding/TourPage'))
 const OnboardingCompletePage = lazy(() => import('../pages/onboarding/CompletePage'))
+const BetaFeedbackPage = lazy(() => import("../pages/BetaFeedbackPage"))
+const BetaInvitePage = lazy(() => import("../pages/BetaInvitePage"))
 
 export const publicAuthRoutes: React.ReactElement = (
   <>
@@ -177,6 +179,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="branches" element={<BranchesPage />} />
       <Route path="locations" element={<BranchesPage />} />
       <Route path="contact" element={<ContactPage />} />
+      <Route path="feedback" element={<BetaFeedbackPage />} />
+      <Route path="invite/:code" element={<BetaInvitePage />} />
       <Route path="donate" element={<DonatePage />} />
       <Route path="careers" element={<CareersPage />} />
       <Route path="faq" element={<FAQPage />} />

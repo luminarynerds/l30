@@ -153,7 +153,7 @@ def init_scheduler() -> None:
 
     scheduler = AsyncIOScheduler(
         timezone=settings.scheduler_timezone,
-        jobstores=jobstores if jobstores else None,
+        jobstores=jobstores or {},
     )
 
     # Set scheduler in unified service for job registration
