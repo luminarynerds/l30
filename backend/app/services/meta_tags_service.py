@@ -147,6 +147,9 @@ class MetaTagsService:
 
         # Build event details for description
         if event.is_virtual:
+            description = f"{description} Attend online."
+        elif event.location:
+            description = f"{description} Location: {event.location}."
 
         resource_url = f"{base_url}/events/{event_id}"
 
