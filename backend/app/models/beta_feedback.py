@@ -1,0 +1,69 @@
+"""Beta Feedback Model - Structured feedback from beta testers."""
+
+from enum import Enum
+from sqlalchemy import (
+    Boolean, Column, DateTime, Integer, String, Text,
+    ForeignKey
+)
+from sqlalchemy import Enum as SQLEnum
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+
+from ..core.database import Base
+
+
+class FeedbackType(str, Enum):
+    BUG = "BUG"
+    SUGGESTION = "SUGGESTION"
+    CONFUSION = "CONFUSION"
+    PRAISE = "PRAISE"
+    OTHER = "OTHER"
+
+
+class FeedbackPriority(str, Enum):
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
+    CRITICAL = "CRITICAL"
+
+
+class FeedbackStatus(str, Enum):
+    NEW = "NEW"
+    REVIEWED = "REVIEWED"
+    IN_PROGRESS = "IN_PROGRESS"
+    RESOLVED = "RESOLVED"
+    WONT_FIX = "WONT_FIX"
+
+
+class BetaFeedback(Base):
+    """Feedback submissions from beta testers."""
+
+    __tablename__ = "beta_feedback"
+
+    id = Column(Integer, primary_key=True, index=True)
+    type = Column(SQLEnum(FeedbackType, name="beta_feedbacktype", create_type=False), nullable=False, index=True)
+    status = Column(SQLEnum(FeedbackStatus, name="feedbackstatus", create_type=False), default=FeedbackStatus.NEW, nullable=False)
+    priority = Column(SQLEnum(FeedbackPriority, name="feedbackpriority", create_type=False), default=FeedbackPriority.MEDIUM, nullable=False)
+
+    # Content
+    subject = Column(String(200), nullable=False)
+    description = Column(Text, nullable=False)
+    page_url = Column(String(500), nullable=True)
+    browser_info = Column(String(300), nullable=True)
+    screenshot_url = Column(String(500), nullable=True)
+
+    # Submitter
+    submitted_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    submitted_by = relationship("User", foreign_keys=[submitted_by_id])
+    email = Column(String(254), nullable=True)  # For anonymous submissions
+
+    # Admin response
+    admin_notes = Column(Text, nullable=True)
+    resolved_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    resolved_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Metadata
+    extra_data = Column(JSONB, default=dict)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

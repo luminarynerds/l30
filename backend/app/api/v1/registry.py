@@ -775,3 +775,9 @@ def register_all_routers(app: FastAPI) -> None:
     # Cannabis education resource
     cannabis_strains = _lazy_import('app.api.v1.cannabis_strains')
     app.include_router(cannabis_strains.router, prefix="/api/v1")
+
+    # Beta launch - invites and feedback
+    beta_invites = _lazy_import("app.api.v1.beta_invites")
+    app.include_router(beta_invites.router, prefix="/api/v1")
+    beta_feedback = _lazy_import("app.api.v1.beta_feedback")
+    app.include_router(beta_feedback.router, prefix="/api/v1")
