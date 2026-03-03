@@ -32,6 +32,7 @@ const customDevices = {
 
 export default defineConfig({
   testDir: "./e2e",
+  globalSetup: "./e2e/global-setup.ts",
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code */
@@ -95,6 +96,20 @@ export default defineConfig({
     {
       name: "webkit",
       use: { ...devices["Desktop Safari"] },
+    },
+
+    // Authenticated role-based projects
+    {
+      name: "chromium-admin",
+      use: { ...devices["Desktop Chrome"], storageState: "e2e/.auth/admin.json" },
+    },
+    {
+      name: "chromium-staff",
+      use: { ...devices["Desktop Chrome"], storageState: "e2e/.auth/staff.json" },
+    },
+    {
+      name: "chromium-patron",
+      use: { ...devices["Desktop Chrome"], storageState: "e2e/.auth/patron.json" },
     },
   ],
 

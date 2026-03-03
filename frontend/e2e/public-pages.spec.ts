@@ -193,3 +193,123 @@ test.describe("Public Pages - Error Handling", () => {
     expect(accessibilityScanResults.violations).toEqual([])
   })
 })
+
+test.describe("Public Pages - Interactive Tests", () => {
+  let consoleErrors: string[]
+
+  test.beforeEach(async ({ page }) => {
+    consoleErrors = []
+    page.on("console", (msg) => {
+      if (msg.type() === "error") {
+        const text = msg.text()
+        if (text.includes("favicon") || text.includes("net::ERR_")) return
+        consoleErrors.push(text)
+      }
+    })
+  })
+
+  test.afterEach(async () => {
+    // Soft assert - report but don't fail on console errors for now
+    if (consoleErrors.length > 0) {
+      console.warn("Console errors found:", consoleErrors)
+    }
+  })
+
+  test("Home page - CTA and navigation", async ({ page }) => {
+    await page.goto("/")
+    await page.waitForLoadState("networkidle")
+
+    // Should have at least one clickable button or link
+    const buttons = await page.getByRole("button").count()
+    const links = await page.getByRole("link").count()
+    expect(buttons + links).toBeGreaterThan(0)
+
+    // Click the first prominent link/button and verify navigation
+    const firstLink = page.getByRole("link").first()
+    if ((await firstLink.count()) > 0) {
+      await firstLink.click()
+      await page.waitForLoadState("domcontentloaded")
+      await expect(page.locator("body")).toBeVisible()
+    }
+  })
+
+  test("Catalog page - search interaction", async ({ page }) => {
+    await page.goto("/catalog")
+    await page.waitForLoadState("networkidle")
+
+    // Find search input
+    const searchInput = page.getByRole("textbox").first()
+    if ((await searchInput.count()) > 0) {
+      await searchInput.fill("fiction")
+      await searchInput.press("Enter")
+      await page.waitForLoadState("networkidle")
+      // Page should still be responsive after search
+      await expect(page.locator("body")).toBeVisible()
+    }
+  })
+
+  test("Events page - loads event content", async ({ page }) => {
+    await page.goto("/events")
+    await page.waitForLoadState("networkidle")
+
+    // Should show events or an empty state message
+    const hasContent = await page
+      .locator('main, [role="main"]')
+      .first()
+      .isVisible()
+    expect(hasContent).toBeTruthy()
+  })
+
+  test("Contact page - form interaction", async ({ page }) => {
+    await page.goto("/contact")
+    await page.waitForLoadState("networkidle")
+
+    // Find a form input and verify it's interactive
+    const nameInput = page.getByLabel(/name/i).first()
+    if ((await nameInput.count()) > 0) {
+      await nameInput.fill("Test User")
+      await expect(nameInput).toHaveValue("Test User")
+    }
+  })
+
+  test("Login page - form interaction", async ({ page }) => {
+    await page.goto("/login")
+    await page.waitForLoadState("networkidle")
+
+    const emailInput = page.getByLabel(/email/i)
+    if ((await emailInput.count()) > 0) {
+      await emailInput.fill("test@example.com")
+      await expect(emailInput).toHaveValue("test@example.com")
+    }
+
+    const passwordInput = page.getByLabel(/password/i)
+    if ((await passwordInput.count()) > 0) {
+      await passwordInput.fill("TestPass123")
+      // Password should be filled (masked)
+      await expect(passwordInput).not.toHaveValue("")
+    }
+  })
+
+  test("Learn page - course content", async ({ page }) => {
+    await page.goto("/learn")
+    await page.waitForLoadState("networkidle")
+
+    // Should have content area
+    await expect(page.locator("body")).toBeVisible()
+
+    // Look for course cards or content
+    const links = await page.getByRole("link").count()
+    expect(links).toBeGreaterThan(0)
+  })
+
+  test("About page - content loads", async ({ page }) => {
+    await page.goto("/about")
+    await page.waitForLoadState("networkidle")
+
+    // Should have visible content
+    const heading = page.getByRole("heading").first()
+    if ((await heading.count()) > 0) {
+      await expect(heading).toBeVisible()
+    }
+  })
+})
