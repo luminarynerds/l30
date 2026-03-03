@@ -86,6 +86,8 @@ from .misc_jobs import (
     update_database_subscription_statuses,
 )
 
+from .release_ingestion_jobs import process_release_ingestion
+
 __all__ = [
     # Main interface
     "init_scheduler",
@@ -132,4 +134,6 @@ __all__ = [
     "process_eod_auto_logouts",
     "check_certificate_expiration",
     "update_database_subscription_statuses",
+    # Release ingestion jobs
+    "process_release_ingestion",
 ]
