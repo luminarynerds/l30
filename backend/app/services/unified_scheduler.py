@@ -63,6 +63,9 @@ class ScheduleType(str, Enum):
     ROOM_MANAGEMENT = "room_management"
     EVENT_MANAGEMENT = "event_management"
 
+    # Release tracking
+    RELEASE_INGESTION = "release_ingestion"
+
     # Misc system jobs
     SYSTEM_MAINTENANCE = "system_maintenance"
     DATA_RETENTION = "data_retention"
