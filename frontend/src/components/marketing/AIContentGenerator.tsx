@@ -393,7 +393,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
 function getPlaceholder(contentType: ContentType): string {
   switch (contentType) {
     case 'social_post':
-      return 'e.g., Write a Facebook post announcing our Summer Reading Program kickoff this Saturday...'
+      return 'e.g., Write a Bluesky post announcing our Summer Reading Program kickoff this Saturday...'
     case 'newsletter':
       return 'e.g., Write a newsletter section highlighting our new graphic novel collection and upcoming author visit...'
     case 'flyer':

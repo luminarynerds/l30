@@ -128,6 +128,11 @@ class Hold(Base, TimestampMixin):
     expires_at = Column(DateTime(timezone=True), nullable=True)
     reminder_sent_at = Column(DateTime(timezone=True), nullable=True)
 
+    # Cancellation metadata
+    cancelled_at = Column(DateTime(timezone=True), nullable=True)
+    cancellation_reason = Column(String(500), nullable=True)
+    cancelled_by = Column(String(50), nullable=True)  # "patron", "staff", "system"
+
     # Smart hold shelf fields
     shelf_slot = Column(String(20), nullable=True)  # Assigned shelf slot e.g. "A-03"
     patron_on_way = Column(Boolean, default=False, nullable=False)  # Patron said they're coming

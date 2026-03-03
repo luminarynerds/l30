@@ -1,0 +1,316 @@
+import { useState, useEffect } from 'react';
+import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
+import api from '@/api/client';
+import toast from 'react-hot-toast';
+import {
+  Truck,
+  Save,
+  RefreshCw,
+  Map,
+  Clock,
+  Package,
+  Info,
+} from 'lucide-react';
+import { AdminLayout } from '../components/admin/AdminLayout';
+
+interface HomeDeliveryConfig {
+  home_delivery_default_checkout_days: number;
+  home_delivery_reminder_days: number;
+  home_delivery_feedback_delay_hours: number;
+  home_delivery_max_items_per_delivery: number;
+  home_delivery_service_time_minutes: number;
+  home_delivery_average_speed_mph: number;
+  mapping_provider: string;
+  google_maps_api_key: string;
+  mapbox_api_key: string;
+  osrm_server_url: string;
+}
+
+const DEFAULT_HOME_DELIVERY_CONFIG: HomeDeliveryConfig = {
+  home_delivery_default_checkout_days: 28,
+  home_delivery_reminder_days: 1,
+  home_delivery_feedback_delay_hours: 24,
+  home_delivery_max_items_per_delivery: 10,
+  home_delivery_service_time_minutes: 10,
+  home_delivery_average_speed_mph: 25.0,
+  mapping_provider: 'none',
+  google_maps_api_key: '',
+  mapbox_api_key: '',
+  osrm_server_url: 'https://router.project-osrm.org',
+};
+
+export default function AdminHomeDeliverySettingsPage() {
+  const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
+  const [saving, setSaving] = useState(false);
+  const [config, setConfig] = useState<HomeDeliveryConfig>(DEFAULT_HOME_DELIVERY_CONFIG);
+
+  useEffect(() => {
+    if (features?.configuration) {
+      const deliveryConfig = (features.configuration as Record<string, unknown>)?.home_delivery as HomeDeliveryConfig | undefined;
+      if (deliveryConfig) {
+        setConfig({ ...DEFAULT_HOME_DELIVERY_CONFIG, ...deliveryConfig });
+      }
+    }
+  }, [features]);
+
+  const handleNumberChange = (field: keyof HomeDeliveryConfig, value: string) => {
+    const numValue = parseFloat(value);
+    if (!isNaN(numValue)) {
+      setConfig(prev => ({ ...prev, [field]: numValue }));
+    }
+  };
+
+  const handleStringChange = (field: keyof HomeDeliveryConfig, value: string) => {
+    setConfig(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleSave = async () => {
+    try {
+      setSaving(true);
+      const payload = {
+        configuration: {
+          ...(features?.configuration || {}),
+          home_delivery: config,
+        },
+        reason: 'Admin update via home delivery settings UI',
+      };
+      await api.patch('/api/v1/organization-features', payload);
+      await refetch();
+      toast.success('Home delivery settings updated successfully');
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { detail?: string } } };
+      toast.error(err.response?.data?.detail || 'Failed to update home delivery settings');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (contextLoading || !features) {
+    return (
+      <AdminLayout title="Home Delivery Settings">
+        <div className="flex items-center justify-center h-64">
+          <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
+        </div>
+      </AdminLayout>
+    );
+  }
+
+  return (
+    <AdminLayout title="Home Delivery Settings">
+      <div className="max-w-5xl mx-auto p-6 space-y-6">
+        <div className="flex items-center gap-3 mb-6">
+          <Truck className="w-8 h-8 text-yellow-600" />
+          <h1 className="text-3xl font-bold text-earth-900 dark:text-white">
+            Home Delivery Settings
+          </h1>
+        </div>
+
+        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 flex gap-3">
+          <Info className="w-5 h-5 text-yellow-700 dark:text-yellow-300 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-yellow-800 dark:text-yellow-200">
+            Configure home delivery service parameters including checkout periods, delivery limits,
+            and route optimization. These settings affect the volunteer delivery program.
+          </p>
+        </div>
+
+        {/* Delivery Policies */}
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4 border border-earth-200 dark:border-earth-700">
+          <div className="flex items-center gap-2 mb-4">
+            <Package className="w-5 h-5 text-yellow-600" />
+            <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
+              Delivery Policies
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                Default Checkout Period (days)
+              </label>
+              <input
+                type="number"
+                min={7}
+                max={90}
+                value={config.home_delivery_default_checkout_days}
+                onChange={(e) => handleNumberChange('home_delivery_default_checkout_days', e.target.value)}
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              />
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Loan period for delivered items</p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                Max Items Per Delivery
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={50}
+                value={config.home_delivery_max_items_per_delivery}
+                onChange={(e) => handleNumberChange('home_delivery_max_items_per_delivery', e.target.value)}
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              />
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Maximum items per single delivery</p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                Reminder Before Due (days)
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={14}
+                value={config.home_delivery_reminder_days}
+                onChange={(e) => handleNumberChange('home_delivery_reminder_days', e.target.value)}
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                Feedback Delay (hours)
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={168}
+                value={config.home_delivery_feedback_delay_hours}
+                onChange={(e) => handleNumberChange('home_delivery_feedback_delay_hours', e.target.value)}
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              />
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Wait time before requesting delivery feedback</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Route Optimization */}
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4 border border-earth-200 dark:border-earth-700">
+          <div className="flex items-center gap-2 mb-4">
+            <Clock className="w-5 h-5 text-yellow-600" />
+            <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
+              Route Estimates
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                Service Time Per Stop (minutes)
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={60}
+                value={config.home_delivery_service_time_minutes}
+                onChange={(e) => handleNumberChange('home_delivery_service_time_minutes', e.target.value)}
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              />
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Average time spent at each delivery stop</p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                Average Speed (mph)
+              </label>
+              <input
+                type="number"
+                min={5}
+                max={65}
+                step={0.5}
+                value={config.home_delivery_average_speed_mph}
+                onChange={(e) => handleNumberChange('home_delivery_average_speed_mph', e.target.value)}
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              />
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Used for delivery time estimates</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Mapping Provider */}
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4 border border-earth-200 dark:border-earth-700">
+          <div className="flex items-center gap-2 mb-4">
+            <Map className="w-5 h-5 text-yellow-600" />
+            <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
+              Mapping Provider
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                Provider
+              </label>
+              <select
+                value={config.mapping_provider}
+                onChange={(e) => handleStringChange('mapping_provider', e.target.value)}
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+              >
+                <option value="none">None (no route optimization)</option>
+                <option value="google_maps">Google Maps</option>
+                <option value="mapbox">Mapbox</option>
+                <option value="osrm">OSRM (Open Source)</option>
+              </select>
+            </div>
+
+            {config.mapping_provider === 'google_maps' && (
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                  Google Maps API Key
+                </label>
+                <input
+                  type="password"
+                  value={config.google_maps_api_key}
+                  onChange={(e) => handleStringChange('google_maps_api_key', e.target.value)}
+                  placeholder="AIza..."
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                />
+              </div>
+            )}
+
+            {config.mapping_provider === 'mapbox' && (
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                  Mapbox API Key
+                </label>
+                <input
+                  type="password"
+                  value={config.mapbox_api_key}
+                  onChange={(e) => handleStringChange('mapbox_api_key', e.target.value)}
+                  placeholder="pk...."
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                />
+              </div>
+            )}
+
+            {config.mapping_provider === 'osrm' && (
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                  OSRM Server URL
+                </label>
+                <input
+                  type="text"
+                  value={config.osrm_server_url}
+                  onChange={(e) => handleStringChange('osrm_server_url', e.target.value)}
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
+                />
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Save */}
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+          <button
+            onClick={handleSave}
+            disabled={saving}
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
+          >
+            {saving ? <RefreshCw className="w-5 h-5 motion-safe:animate-spin" /> : <Save className="w-5 h-5" />}
+            {saving ? 'Saving...' : 'Save Home Delivery Settings'}
+          </button>
+        </div>
+      </div>
+    </AdminLayout>
+  );
+}

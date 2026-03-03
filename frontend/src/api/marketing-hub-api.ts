@@ -92,7 +92,7 @@ export interface AIStatusResponse {
 // ==================== Content Type Helpers ====================
 
 export const CONTENT_TYPE_OPTIONS: { value: ContentType; label: string; description: string }[] = [
-  { value: 'social_post', label: 'Social Media Post', description: 'Facebook, Twitter/X, Instagram posts' },
+  { value: 'social_post', label: 'Social Media Post', description: 'Bluesky, Mastodon posts' },
   { value: 'newsletter', label: 'Newsletter Content', description: 'Email newsletter sections and articles' },
   { value: 'flyer', label: 'Flyer Copy', description: 'Headlines and body text for printed flyers' },
   { value: 'program_promo', label: 'Program Promotion', description: 'Reading program promotional content' },

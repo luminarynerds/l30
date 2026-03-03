@@ -91,6 +91,25 @@ export const accountFeaturesCategory: FAQCategory = {
       ),
     },
     {
+      question: 'Can I set accessibility preferences for my account?',
+      quickAnswer: 'Yes! Set preferences for large print, audio, or braille formats in your account settings.',
+      answer: (
+        <div className="space-y-3">
+          <p><strong>Yes!</strong> You can set format preferences so we know how to best serve you.</p>
+          <p className="font-medium mt-4">Available preferences:</p>
+          <ul className="list-disc list-inside space-y-2 ml-2">
+            <li><strong>Large print</strong> - prefer large print materials</li>
+            <li><strong>Audio format</strong> - prefer audiobooks and audio materials</li>
+            <li><strong>Braille</strong> - prefer braille materials</li>
+            <li><strong>Mobility assistance</strong> - request help retrieving items</li>
+          </ul>
+          <p className="mt-4 text-sm">
+            Update these anytime in your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link> settings under the Settings tab.
+          </p>
+        </div>
+      ),
+    },
+    {
       question: 'Can I export or delete my data?',
       quickAnswer: 'Yes! You can export all your data or request account deletion.',
       answer: (

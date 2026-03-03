@@ -101,7 +101,7 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
   return (
     <div className="space-y-3">
       {fines.map((fine) => {
-        const balance = fine.amount - fine.amount_paid
+        const balance = Number(fine.amount) - Number(fine.amount_paid)
         const isPayable = fine.status === 'unpaid' || fine.status === 'partial'
         const isWaivable = fine.status === 'unpaid' || fine.status === 'partial'
 
@@ -132,11 +132,11 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
             <div className="grid grid-cols-3 gap-2 mb-3 p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg text-sm">
               <div>
                 <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Original</p>
-                <p className="font-semibold text-lsc-dark dark:text-lsc-cream">${fine.amount.toFixed(2)}</p>
+                <p className="font-semibold text-lsc-dark dark:text-lsc-cream">${Number(fine.amount).toFixed(2)}</p>
               </div>
               <div>
                 <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Paid</p>
-                <p className="font-semibold text-lsc-dark dark:text-lsc-cream">${fine.amount_paid.toFixed(2)}</p>
+                <p className="font-semibold text-lsc-dark dark:text-lsc-cream">${Number(fine.amount_paid).toFixed(2)}</p>
               </div>
               <div>
                 <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Balance</p>
@@ -168,7 +168,7 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
             ) : null}
 
             {/* Payment history for this fine */}
-            {fine.amount_paid > 0 && (
+            {Number(fine.amount_paid) > 0 && (
               <div className="mt-3 pt-3 border-t border-lsc-border/50 dark:border-earth-700/50">
                 <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-2">Partial payments recorded</p>
               </div>

@@ -1,5 +1,6 @@
-import { Filter, X, Search, ArrowUpDown, Sun, Snowflake, BookOpen, PartyPopper } from 'lucide-react'
+import { Filter, X, Search, ArrowUpDown } from 'lucide-react'
 import { ReadingProgramFilters } from '@/api/api'
+import { PROGRAM_TYPES } from '@/config/program-types'
 
 export type SortOption = 'popular' | 'newest' | 'ending_soon' | 'alphabetical'
 
@@ -11,13 +12,6 @@ interface ProgramFiltersProps {
   sortBy?: SortOption
   onSortChange?: (sort: SortOption) => void
 }
-
-const PROGRAM_TYPES = [
-  { value: 'summer', label: 'Summer Reading', icon: Sun },
-  { value: 'winter', label: 'Winter Reading', icon: Snowflake },
-  { value: 'year_round', label: 'Year-Round', icon: BookOpen },
-  { value: 'special', label: 'Special Challenge', icon: PartyPopper },
-] as const
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: 'popular', label: 'Most Popular' },

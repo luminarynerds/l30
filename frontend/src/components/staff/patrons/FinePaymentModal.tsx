@@ -24,7 +24,7 @@ export function FinePaymentModal({
   patronId,
   fineId,
 }: FinePaymentModalProps) {
-  const [paymentAmount, setPaymentAmount] = useState<string>(balance.toFixed(2))
+  const [paymentAmount, setPaymentAmount] = useState<string>(Number(balance).toFixed(2))
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash')
   const [notes, setNotes] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
@@ -32,14 +32,14 @@ export function FinePaymentModal({
   // Reset form when modal opens
   React.useEffect(() => {
     if (isOpen) {
-      setPaymentAmount(balance.toFixed(2))
+      setPaymentAmount(Number(balance).toFixed(2))
       setPaymentMethod('cash')
       setNotes('')
     }
   }, [isOpen, balance])
 
   const handlePayFull = useCallback(() => {
-    setPaymentAmount(balance.toFixed(2))
+    setPaymentAmount(Number(balance).toFixed(2))
   }, [balance])
 
   const handleSubmit = useCallback(
@@ -52,8 +52,8 @@ export function FinePaymentModal({
         return
       }
 
-      if (amount > balance) {
-        toast.error(`Payment amount cannot exceed balance of $${balance.toFixed(2)}`)
+      if (amount > Number(balance)) {
+        toast.error(`Payment amount cannot exceed balance of $${Number(balance).toFixed(2)}`)
         return
       }
 
@@ -119,7 +119,7 @@ export function FinePaymentModal({
               <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Outstanding Balance</p>
                 <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
-                  ${balance.toFixed(2)}
+                  ${Number(balance).toFixed(2)}
                 </p>
               </div>
 

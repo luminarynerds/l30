@@ -16,7 +16,7 @@ Restricted to staff/admin/director roles.
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -177,10 +177,11 @@ class ThreatStatusResponse(BaseModel):
     "/alerts",
     response_model=ThreatAlertResponse,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(limiter.limit("5/minute"))],
 )
+@limiter.limit("5/minute")
 async def initiate_threat_alert(
-    request: InitiateThreatAlertRequest,
+    request: Request,
+    body: InitiateThreatAlertRequest,
     current_user: User = Depends(require_director),
     db: AsyncSession = Depends(get_db),
 ) -> ThreatAlert:
@@ -198,13 +199,13 @@ async def initiate_threat_alert(
     """
     alert = await ThreatResponseService.initiate_threat_alert(
         db=db,
-        threat_type=request.threat_type,
-        threat_level=request.threat_level,
-        branch_id=request.branch_id,
+        threat_type=body.threat_type,
+        threat_level=body.threat_level,
+        branch_id=body.branch_id,
         created_by_id=current_user.id,
-        description=request.description,
-        location_description=request.location_description,
-        external_information=request.external_information,
+        description=body.description,
+        location_description=body.location_description,
+        external_information=body.external_information,
     )
 
     return alert
@@ -213,9 +214,10 @@ async def initiate_threat_alert(
 @router.post(
     "/alerts/{alert_id}/lockdown",
     response_model=ThreatAlertResponse,
-    dependencies=[Depends(limiter.limit("10/minute"))],
 )
+@limiter.limit("10/minute")
 async def initiate_lockdown(
+    request: Request,
     alert_id: int,
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
@@ -233,11 +235,12 @@ async def initiate_lockdown(
     "/alerts/{alert_id}/staff-checkin",
     response_model=StaffCheckInResponse,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(limiter.limit("20/minute"))],
 )
+@limiter.limit("20/minute")
 async def staff_check_in(
+    request: Request,
     alert_id: int,
-    request: StaffCheckInRequest,
+    body: StaffCheckInRequest,
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ) -> StaffCheckIn:
@@ -251,9 +254,9 @@ async def staff_check_in(
         db=db,
         alert_id=alert_id,
         user_id=current_user.id,
-        is_safe=request.is_safe,
-        location=request.location,
-        notes=request.notes,
+        is_safe=body.is_safe,
+        location=body.location,
+        notes=body.notes,
     )
 
     return checkin
@@ -290,11 +293,12 @@ async def get_rally_points(
 @router.post(
     "/alerts/{alert_id}/evacuate",
     response_model=dict,
-    dependencies=[Depends(limiter.limit("10/minute"))],
 )
+@limiter.limit("10/minute")
 async def initiate_evacuation(
+    request: Request,
     alert_id: int,
-    request: EvacuationInitiateRequest,
+    body: EvacuationInitiateRequest,
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
@@ -307,8 +311,8 @@ async def initiate_evacuation(
     evac = await ThreatResponseService.initiate_evacuation(
         db=db,
         alert_id=alert_id,
-        evacuation_route_id=request.evacuation_route_id,
-        rally_point_id=request.rally_point_id,
+        evacuation_route_id=body.evacuation_route_id,
+        rally_point_id=body.rally_point_id,
     )
 
     return {
@@ -323,11 +327,12 @@ async def initiate_evacuation(
 @router.post(
     "/alerts/{alert_id}/reunify",
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(limiter.limit("20/minute"))],
 )
+@limiter.limit("20/minute")
 async def reunify_child(
+    request: Request,
     alert_id: int,
-    request: ReunifyChildRequest,
+    body: ReunifyChildRequest,
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
@@ -340,12 +345,12 @@ async def reunify_child(
     event = await ThreatResponseService.reunify_child_with_guardian(
         db=db,
         alert_id=alert_id,
-        child_patron_id=request.child_patron_id,
-        parent_patron_id=request.parent_patron_id,
-        parent_contact_name=request.parent_contact_name,
-        parent_contact_phone=request.parent_contact_phone,
-        reunified_with=request.reunified_with,
-        id_verified=request.id_verified,
+        child_patron_id=body.child_patron_id,
+        parent_patron_id=body.parent_patron_id,
+        parent_contact_name=body.parent_contact_name,
+        parent_contact_phone=body.parent_contact_phone,
+        reunified_with=body.reunified_with,
+        id_verified=body.id_verified,
     )
 
     return {
@@ -358,9 +363,10 @@ async def reunify_child(
 
 @router.post(
     "/alerts/{alert_id}/notify-parents",
-    dependencies=[Depends(limiter.limit("10/minute"))],
 )
+@limiter.limit("10/minute")
 async def notify_parents(
+    request: Request,
     alert_id: int,
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
@@ -373,9 +379,10 @@ async def notify_parents(
 
 @router.post(
     "/alerts/{alert_id}/media-statement",
-    dependencies=[Depends(limiter.limit("10/minute"))],
 )
+@limiter.limit("10/minute")
 async def issue_media_statement(
+    request: Request,
     alert_id: int,
     statement: Optional[str] = None,
     current_user: User = Depends(require_director),
@@ -389,11 +396,12 @@ async def issue_media_statement(
 
 @router.post(
     "/alerts/{alert_id}/all-clear",
-    dependencies=[Depends(limiter.limit("5/minute"))],
 )
+@limiter.limit("5/minute")
 async def issue_all_clear(
+    request: Request,
     alert_id: int,
-    request: IssuAllClearRequest,
+    body: IssuAllClearRequest,
     current_user: User = Depends(require_director),
     db: AsyncSession = Depends(get_db),
 ) -> dict:

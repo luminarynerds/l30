@@ -437,7 +437,7 @@ export default function FamilyReadingChallengesPage() {
                     value={familyName}
                     onChange={(e) => setFamilyName(e.target.value)}
                     placeholder="Enter family name"
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
 
@@ -452,7 +452,7 @@ export default function FamilyReadingChallengesPage() {
                     value={studentAge}
                     onChange={(e) => setStudentAge(e.target.value)}
                     placeholder="Age"
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
               </div>

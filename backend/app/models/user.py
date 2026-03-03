@@ -363,6 +363,14 @@ class User(Base):
         lazy="select"
     )
 
+    # Notification preferences relationship
+    notification_preferences = relationship(
+        "UserNotificationPreference",
+        back_populates="user",
+        uselist=False,
+        lazy="select"
+    )
+
     @property
     def full_name(self) -> str:
         return f"{self.first_name} {self.last_name}"

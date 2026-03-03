@@ -69,6 +69,15 @@ const ReleasesManagementPage = lazy(() => import('../pages/ReleasesManagementPag
 const JourneyAnalyticsDashboard = lazy(() => import('../pages/JourneyAnalyticsDashboard'))
 const AttendanceTrackingPage = lazy(() => import('../pages/AttendanceTrackingPage'))
 const AdminBanTrackerPage = lazy(() => import('../pages/AdminBanTrackerPage'))
+const AdminSettingsHubPage = lazy(() => import("../pages/AdminSettingsHubPage"))
+const AdminSchedulerSettingsPage = lazy(() => import('../pages/AdminSchedulerSettingsPage'))
+const AdminSecuritySettingsPage = lazy(() => import('../pages/AdminSecuritySettingsPage'))
+const AdminSIP2SettingsPage = lazy(() => import('../pages/AdminSIP2SettingsPage'))
+const AdminHomeDeliverySettingsPage = lazy(() => import('../pages/AdminHomeDeliverySettingsPage'))
+const AdminMailchimpSettingsPage = lazy(() => import('../pages/AdminMailchimpSettingsPage'))
+const AdminVirusScanSettingsPage = lazy(() => import('../pages/AdminVirusScanSettingsPage'))
+const AdminSearchEngineSettingsPage = lazy(() => import('../pages/AdminSearchEngineSettingsPage'))
+const AdminStorageSettingsPage = lazy(() => import('../pages/AdminStorageSettingsPage'))
 
 const AdminAuth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={['ADMIN']}>{children}</RequireAuth>
@@ -83,6 +92,7 @@ export default function AdminRoutes(): React.ReactElement {
     <Routes>
       <Route index element={<AdminAuth><AdminDashboardPage /></AdminAuth>} />
       <Route path="dashboard" element={<AdminAuth><AdminDashboardPage /></AdminAuth>} />
+      <Route path="settings" element={<AdminAuth><AdminSettingsHubPage /></AdminAuth>} />
       <Route path="ai" element={<RequireFeature feature="ai_tools_enabled"><StaffAuth><AdminAISettingsPage /></StaffAuth></RequireFeature>} />
       <Route path="ai/agents" element={<RequireFeature feature="ai_tools_enabled"><StaffAuth><AdminLibraryAgentsPage /></StaffAuth></RequireFeature>} />
       <Route path="about" element={<StaffAuth><AdminAboutUsPage /></StaffAuth>} />
@@ -150,6 +160,14 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="audiobooks" element={<AdminAuth><AdminAudiobooksPage /></AdminAuth>} />
       <Route path="releases" element={<RequireFeature feature="acquisition_enabled"><StaffAuth><ReleasesManagementPage /></StaffAuth></RequireFeature>} />
       <Route path="attendance" element={<RequireFeature feature="events_enabled"><StaffAuth><AttendanceTrackingPage /></StaffAuth></RequireFeature>} />
+      <Route path="scheduler" element={<AdminAuth><AdminSchedulerSettingsPage /></AdminAuth>} />
+      <Route path="security" element={<AdminAuth><AdminSecuritySettingsPage /></AdminAuth>} />
+      <Route path="sip2" element={<AdminAuth><AdminSIP2SettingsPage /></AdminAuth>} />
+      <Route path="home-delivery-settings" element={<RequireFeature feature="home_delivery_enabled"><AdminAuth><AdminHomeDeliverySettingsPage /></AdminAuth></RequireFeature>} />
+      <Route path="email-marketing" element={<AdminAuth><AdminMailchimpSettingsPage /></AdminAuth>} />
+      <Route path="virus-scan" element={<AdminAuth><AdminVirusScanSettingsPage /></AdminAuth>} />
+      <Route path="search-engine" element={<AdminAuth><AdminSearchEngineSettingsPage /></AdminAuth>} />
+      <Route path="storage" element={<AdminAuth><AdminStorageSettingsPage /></AdminAuth>} />
     </Routes>
   )
 }
