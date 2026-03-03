@@ -33,7 +33,7 @@ router = APIRouter(prefix="/indie", tags=["indie-stripe-connect"])
 # OAuth Flow Endpoints
 # ============================================================================
 
-@router.get("/stripe/connect", response_model=dict)
+@router.post("/stripe/connect", response_model=dict)
 async def initiate_stripe_connect(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
