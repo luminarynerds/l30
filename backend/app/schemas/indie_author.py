@@ -370,7 +370,7 @@ class IndieAuthorResponse(IndieAuthorBase):
     approved_books: int
     total_borrows: int
     trust_level: int
-    created_at: datetime
+    created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
     class Config:

@@ -14,10 +14,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from ...core.shortcuts import get_or_404
 from ...models.user import User, UserRole
 from ...services.indie_royalty_service import RoyaltyCalculationService
 from .auth import get_current_user
+from ._core.indie_common import get_author_by_user
 
 logger = logging.getLogger(__name__)
 
@@ -38,10 +38,7 @@ async def get_author_earnings(
     Includes available balance, paid balance, and transaction history.
     """
     # Check if user is an indie author
-    from ...models.indie_author import IndieAuthor
-    from sqlalchemy import select
-
-    author = await get_or_404(db, IndieAuthor, current_user.id, "You are not registered as an indie author")
+    author = await get_author_by_user(db, current_user.id, "You are not registered as an indie author")
 
     earnings_data = await RoyaltyCalculationService.get_author_earnings_summary(
         author.id, db
@@ -59,10 +56,7 @@ async def get_earnings_by_ebook(
     Get earnings breakdown by ebook for the current author.
     Shows which books are earning the most.
     """
-    from ...models.indie_author import IndieAuthor
-    from sqlalchemy import select
-
-    author = await get_or_404(db, IndieAuthor, current_user.id, "You are not registered as an indie author")
+    author = await get_author_by_user(db, current_user.id, "You are not registered as an indie author")
 
     earnings_by_ebook = await RoyaltyCalculationService.get_earnings_by_ebook(
         author.id, db
@@ -82,10 +76,7 @@ async def get_author_transactions(
     Get transaction history for the current author.
     Paginated list of all royalty transactions.
     """
-    from ...models.indie_author import IndieAuthor, RoyaltyTransaction
-    from sqlalchemy import select
-
-    author = await get_or_404(db, IndieAuthor, current_user.id, "You are not registered as an indie author")
+    author = await get_author_by_user(db, current_user.id, "You are not registered as an indie author")
 
     transactions = await RoyaltyCalculationService.get_author_transactions(
         author.id, db, limit=limit, offset=offset
