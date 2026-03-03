@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...models.beta_invite import BetaInvite, InviteStatus
 from ...models.user import User
+from ...core.beta_welcome_email import send_beta_welcome_email
 from .auth import get_current_user
 
 router = APIRouter(prefix="/beta-invites", tags=["beta"])
@@ -105,6 +106,17 @@ async def redeem_invite(
         invite.status = InviteStatus.USED
 
     await db.commit()
+
+    # Send welcome email (fire-and-forget, don't block redemption)
+    try:
+        await send_beta_welcome_email(
+            to_email=current_user.email,
+            invite_code=code.upper(),
+            user_name=current_user.first_name,
+        )
+    except Exception:
+        pass  # Email failure shouldn't block redemption
+
     return {"message": "Welcome to the Little Schitt Creek Library beta!", "success": True}
 
 
