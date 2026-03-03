@@ -171,26 +171,28 @@ class POFacadeService:
         """
         self._require_staff(current_user)
 
-        # Validate fund exists and is active
-        fund = await self.repo.get_fund_by_id(self.db, po_in.fund_id)
-        if not fund:
-            raise ResourceNotFoundError(
-                code=ErrorCode.RESOURCE_NOT_FOUND,
-                message="Fund not found"
-            )
-        if fund.status != FundStatus.ACTIVE:
-            raise ValidationError(
-                code=ErrorCode.INVALID_STATE,
-                message=f"Cannot create PO against fund '{fund.code}' - fund is {fund.status.value}"
-            )
-
-        # Validate order date matches fund fiscal year
+        # Validate fund exists and is active (skip for drafts without fund)
+        fund = None
         order_date = po_in.order_date or date.today()
-        if order_date.year != fund.fiscal_year:
-            raise ValidationError(
-                code=ErrorCode.INVALID_DATE,
-                message=f"Order date year ({order_date.year}) does not match fund fiscal year ({fund.fiscal_year})"
-            )
+        if po_in.fund_id is not None:
+            fund = await self.repo.get_fund_by_id(self.db, po_in.fund_id)
+            if not fund:
+                raise ResourceNotFoundError(
+                    code=ErrorCode.RESOURCE_NOT_FOUND,
+                    message="Fund not found"
+                )
+            if fund.status != FundStatus.ACTIVE:
+                raise ValidationError(
+                    code=ErrorCode.INVALID_STATE,
+                    message=f"Cannot create PO against fund '{fund.code}' - fund is {fund.status.value}"
+                )
+
+            # Validate order date matches fund fiscal year
+            if order_date.year != fund.fiscal_year:
+                raise ValidationError(
+                    code=ErrorCode.INVALID_DATE,
+                    message=f"Order date year ({order_date.year}) does not match fund fiscal year ({fund.fiscal_year})"
+                )
 
         # Generate PO number
         po_count = await self.repo.get_po_count(self.db)
@@ -232,7 +234,11 @@ class POFacadeService:
 
         po.total_amount = total
         await self.db.commit()
-        await self.db.refresh(po)
+
+        # Re-fetch with items loaded so total_items property works
+        po = await self.repo.get_purchase_order_by_id(
+            self.db, po.id, with_items=True, with_relationships=True
+        )
         return PurchaseOrderResponse.model_validate(po)
 
     async def get_purchase_order(
