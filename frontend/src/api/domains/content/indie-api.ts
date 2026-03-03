@@ -1567,17 +1567,10 @@ export async function getPayoutSettings(): Promise<PayoutSettings> {
 
 export async function updatePayoutSettings(settings: PayoutSettingsUpdate): Promise<PayoutSettings & { success: boolean; message: string }> {
   const token = getAccessToken()
-  const params = new URLSearchParams()
-  if (settings.payout_frequency) params.set('payout_frequency', settings.payout_frequency)
-  if (settings.minimum_payout_amount !== undefined) params.set('minimum_payout_amount', String(settings.minimum_payout_amount))
-  if (settings.notify_on_payout !== undefined) params.set('notify_on_payout', String(settings.notify_on_payout))
-  if (settings.notify_on_checkout !== undefined) params.set('notify_on_checkout', String(settings.notify_on_checkout))
-  if (settings.notify_earnings_summary !== undefined) params.set('notify_earnings_summary', String(settings.notify_earnings_summary))
-  if (settings.notification_email) params.set('notification_email', settings.notification_email)
-
   try {
-    return await fetchApi<PayoutSettings & { success: boolean; message: string }>(`/indie/author/settings?${params.toString()}`, {
+    return await fetchApi<PayoutSettings & { success: boolean; message: string }>(`/indie/author/settings`, {
       method: 'POST',
+      body: JSON.stringify(settings),
       ...(token ? { token } : {}),
     })
   } catch (error: unknown) {
@@ -1662,6 +1655,7 @@ export async function initiateStripeConnect(): Promise<{ authorization_url: stri
   const token = getAccessToken()
   try {
     return await fetchApi<{ authorization_url: string; message: string }>('/indie/stripe/connect', {
+      method: 'POST',
       ...(token ? { token } : {}),
     })
   } catch (error: unknown) {
@@ -1736,14 +1730,10 @@ export async function getTaxComplianceStatus(): Promise<TaxComplianceStatus> {
 
 export async function verifyTaxId(taxIdType: TaxIdType, taxId: string, verificationMethod: string = 'manual'): Promise<{ success: boolean; message: string; tax_id_type: string; verified_at: string }> {
   const token = getAccessToken()
-  const params = new URLSearchParams({
-    tax_id_type: taxIdType,
-    tax_id: taxId,
-    verification_method: verificationMethod,
-  })
   try {
-    return await fetchApi(`/indie/tax/verify-tax-id?${params.toString()}`, {
+    return await fetchApi(`/indie/tax/verify-tax-id`, {
       method: 'POST',
+      body: JSON.stringify({ tax_id_type: taxIdType, tax_id: taxId, verification_method: verificationMethod }),
       ...(token ? { token } : {}),
     })
   } catch (error: unknown) {
