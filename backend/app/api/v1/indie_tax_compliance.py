@@ -23,6 +23,7 @@ from ...models.user import User, UserRole
 from ...services.tax_compliance_service import TaxComplianceService
 from ...services.indie_royalty_service_enhanced import EnhancedRoyaltyCalculationService
 from .auth import get_current_user
+from ._core.indie_common import get_author_by_user
 
 logger = logging.getLogger(__name__)
 
@@ -52,10 +53,8 @@ async def verify_tax_id(
     - ITIN for non-resident aliens
     - Foreign ID for international authors
     """
-    from ...models.indie_author import IndieAuthor
-
     # Check if user is an indie author
-    author = await get_or_404(db, IndieAuthor, current_user.id, "You are not registered as an indie author")
+    author = await get_author_by_user(db, current_user.id, "You are not registered as an indie author")
 
     if tax_id_type not in ['ssn', 'ein', 'itin', 'foreign']:
         raise HTTPException(
@@ -93,9 +92,7 @@ async def sign_w9_form(
     W-9 is required for US individuals and businesses receiving payments.
     Valid for 3 years from signing date.
     """
-    from ...models.indie_author import IndieAuthor
-
-    author = await get_or_404(db, IndieAuthor, current_user.id, "You are not registered as an indie author")
+    author = await get_author_by_user(db, current_user.id, "You are not registered as an indie author")
 
     if not author.tax_id_verified_at:
         raise HTTPException(
@@ -141,9 +138,7 @@ async def get_compliance_status(
     - Backup withholding requirements
     - 1099-NEC threshold status
     """
-    from ...models.indie_author import IndieAuthor
-
-    author = await get_or_404(db, IndieAuthor, current_user.id, "You are not registered as an indie author")
+    author = await get_author_by_user(db, current_user.id, "You are not registered as an indie author")
 
     # Check backup withholding
     withholding_required, withholding_reason = await TaxComplianceService.check_backup_withholding_required(
@@ -196,12 +191,10 @@ async def get_1099_status(
     """
     Get 1099-NEC reporting status for specified tax year.
     """
-    from ...models.indie_author import IndieAuthor
-
     if tax_year is None:
         tax_year = datetime.now().year
 
-    author = await get_or_404(db, IndieAuthor, current_user.id, "You are not registered as an indie author")
+    author = await get_author_by_user(db, current_user.id, "You are not registered as an indie author")
 
     should_file, total = await TaxComplianceService.check_1099_threshold(
         author.id, tax_year, db

@@ -293,7 +293,7 @@ export default function ReadingBundleDistributionPage() {
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-earth-600 dark:text-earth-300">Ready Tomorrow:</span>
-                        <span className="font-semibold text-green-600">
+                        <span className="font-semibold text-green-600 dark:text-green-400">
                           {bundle.copiesTomorrow} copies
                         </span>
                       </div>
@@ -363,7 +363,7 @@ export default function ReadingBundleDistributionPage() {
                   </thead>
                   <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
                     {distributions.map((dist) => (
-                      <tr key={dist.id} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition">
+                      <tr key={dist.id} className="hover:bg-earth-50 dark:hover:bg-earth-700 transition">
                         <td className="px-6 py-4 text-earth-900 dark:text-earth-50 font-medium">
                           {dist.bundleTitle}
                         </td>
@@ -389,7 +389,7 @@ export default function ReadingBundleDistributionPage() {
                           {dist.status === 'distributed' && (
                             <button
                               onClick={() => handleReturnBundle(dist.id)}
-                              className="px-3 py-1 text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20 rounded transition text-sm"
+                              className="px-3 py-1 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded transition text-sm"
                             >
                               Mark Returned
                             </button>
@@ -426,7 +426,7 @@ export default function ReadingBundleDistributionPage() {
                     value={studentName}
                     onChange={(e) => setStudentName(e.target.value)}
                     placeholder="Enter student name"
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
 
@@ -439,7 +439,7 @@ export default function ReadingBundleDistributionPage() {
                     value={className}
                     onChange={(e) => setClassName(e.target.value)}
                     placeholder="e.g., 3rd Grade A"
-                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500"
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
               </div>

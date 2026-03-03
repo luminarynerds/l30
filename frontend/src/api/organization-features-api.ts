@@ -7,6 +7,19 @@ import { getAccessToken } from '../utils/tokenStore'
 
 // ==================== Types ====================
 
+export interface AgeGroupLimitConfig {
+  max_checkouts: number
+  max_holds: number
+  checkout_duration_days: number
+}
+
+export interface AgeGroupLimits {
+  juvenile: AgeGroupLimitConfig
+  teen: AgeGroupLimitConfig
+  adult: AgeGroupLimitConfig
+  senior: AgeGroupLimitConfig
+}
+
 export interface OrganizationFeatures {
   id: number
   // Boolean toggles
@@ -31,6 +44,8 @@ export interface OrganizationFeatures {
   max_checkouts_per_patron: number
   // Extensible configuration
   configuration: Record<string, unknown> | null
+  // Per-age-group circulation limits
+  age_group_limits: AgeGroupLimits | null
   // Metadata
   created_at: string
   updated_at: string | null
@@ -60,6 +75,8 @@ export interface OrganizationFeaturesUpdate {
   max_checkouts_per_patron?: number
   // Extensible configuration
   configuration?: Record<string, unknown> | null
+  // Per-age-group circulation limits
+  age_group_limits?: AgeGroupLimits | null
   // Audit reason
   reason?: string
 }

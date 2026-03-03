@@ -269,7 +269,7 @@ function ShareButtons({ event }: { event: Event }) {
       customUrl={eventUrl}
       variant="default"
       showCount={true}
-      platforms={['copy_link', 'facebook', 'twitter', 'email']}
+      platforms={['copy_link', 'bluesky', 'mastodon', 'email']}
     />
   )
 }

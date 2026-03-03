@@ -117,13 +117,13 @@ async def second_patron(test_db):
     return user
 
 
-def get_patron_token(client, email, password):
+async def get_patron_token(client, email, password):
     """Helper to get patron authentication token."""
     login_data = {
         "username": email,
         "password": password,
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", data=login_data)
     return response.json()["access_token"]
 
 
@@ -131,17 +131,17 @@ def get_patron_token(client, email, password):
 class TestCheckoutEndpoints:
     """Test checkout endpoints."""
 
-    def test_list_checkouts_requires_auth(self, client):
+    async def test_list_checkouts_requires_auth(self, client):
         """Test listing checkouts requires authentication."""
-        response = client.get("/api/v1/circulation/checkouts")
+        response = await client.get("/api/v1/circulation/checkouts")
         assert response.status_code == 401
 
     async def test_list_checkouts_success(
         self, client, test_patron, test_user_data, test_active_checkout
     ):
         """Test patron can list their checkouts."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.get(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.get(
             "/api/v1/circulation/checkouts",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -154,9 +154,9 @@ class TestCheckoutEndpoints:
         self, client, test_patron, test_user_data, test_available_item
     ):
         """Test patron can checkout an available item."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         checkout_data = {"item_id": test_available_item.id}
-        response = client.post(
+        response = await client.post(
             "/api/v1/circulation/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -172,9 +172,9 @@ class TestCheckoutEndpoints:
         self, client, test_patron, test_user_data
     ):
         """Test checkout fails when item not found."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         checkout_data = {"item_id": 99999}
-        response = client.post(
+        response = await client.post(
             "/api/v1/circulation/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -186,9 +186,9 @@ class TestCheckoutEndpoints:
         self, client, test_patron, test_user_data, test_checked_out_item
     ):
         """Test checkout fails when item is not available."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         checkout_data = {"item_id": test_checked_out_item.id}
-        response = client.post(
+        response = await client.post(
             "/api/v1/circulation/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -200,9 +200,9 @@ class TestCheckoutEndpoints:
         self, client, test_patron, test_user_data, test_active_checkout, test_catalog_item
     ):
         """Test checkout fails when patron already has the item."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         checkout_data = {"item_id": test_catalog_item.id}
-        response = client.post(
+        response = await client.post(
             "/api/v1/circulation/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -214,8 +214,8 @@ class TestCheckoutEndpoints:
         self, client, test_patron, test_user_data, test_active_checkout
     ):
         """Test patron can view their checkout history."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.get(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.get(
             "/api/v1/circulation/history",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -228,19 +228,19 @@ class TestCheckoutEndpoints:
 class TestHoldEndpoints:
     """Test hold/request endpoints."""
 
-    def test_create_hold_requires_auth(self, client):
+    async def test_create_hold_requires_auth(self, client):
         """Test creating hold requires authentication."""
         hold_data = {"item_id": 1}
-        response = client.post("/api/v1/circulation/holds", json=hold_data)
+        response = await client.post("/api/v1/circulation/holds", json=hold_data)
         assert response.status_code == 401
 
     async def test_create_hold_success(
         self, client, test_patron, test_user_data, test_checked_out_item
     ):
         """Test patron can place a hold on a checked out item."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         hold_data = {"item_id": test_checked_out_item.id}
-        response = client.post(
+        response = await client.post(
             "/api/v1/circulation/holds",
             json=hold_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -256,9 +256,9 @@ class TestHoldEndpoints:
         self, client, test_patron, test_user_data, test_available_item
     ):
         """Test hold on available item immediately becomes ready."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         hold_data = {"item_id": test_available_item.id}
-        response = client.post(
+        response = await client.post(
             "/api/v1/circulation/holds",
             json=hold_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -272,9 +272,9 @@ class TestHoldEndpoints:
         self, client, test_user_data, test_checked_out_item
     ):
         """Test hold creation validates pickup location before write."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         hold_data = {"item_id": test_checked_out_item.id, "pickup_location_id": 999999999}
-        response = client.post(
+        response = await client.post(
             "/api/v1/circulation/holds",
             json=hold_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -286,10 +286,10 @@ class TestHoldEndpoints:
         self, client, test_patron, test_user_data, test_catalog_item, test_hold
     ):
         """Test patron cannot place duplicate hold on same item."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         # test_hold is already on test_catalog_item for test_patron
         hold_data = {"item_id": test_catalog_item.id}
-        response = client.post(
+        response = await client.post(
             "/api/v1/circulation/holds",
             json=hold_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -302,9 +302,9 @@ class TestHoldEndpoints:
         self, client, test_patron, test_user_data, test_active_checkout, test_catalog_item
     ):
         """Test patron cannot place hold on item they have checked out."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         hold_data = {"item_id": test_catalog_item.id}
-        response = client.post(
+        response = await client.post(
             "/api/v1/circulation/holds",
             json=hold_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -316,8 +316,8 @@ class TestHoldEndpoints:
         self, client, test_patron, test_user_data, test_hold
     ):
         """Test patron can view their holds."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.get(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.get(
             "/api/v1/circulation/holds",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -343,9 +343,9 @@ class TestHoldEndpoints:
         await test_db.commit()
 
         # Now test_patron places a hold
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         hold_data = {"item_id": test_checked_out_item.id}
-        response = client.post(
+        response = await client.post(
             "/api/v1/circulation/holds",
             json=hold_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -358,25 +358,102 @@ class TestHoldEndpoints:
     async def test_cancel_hold_success(
         self, client, test_patron, test_user_data, test_hold
     ):
-        """Test patron can cancel their hold."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.delete(
+        """Test patron can cancel their own pending hold."""
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.delete(
             f"/api/v1/circulation/holds/{test_hold.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
-        assert "cancelled" in response.json()["message"].lower()
+        assert response.status_code == 204
+
+    async def test_cancel_hold_with_reason(
+        self, client, test_patron, test_user_data, test_hold
+    ):
+        """Test patron can cancel hold with a reason."""
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.delete(
+            f"/api/v1/circulation/holds/{test_hold.id}",
+            headers={"Authorization": f"Bearer {token}"},
+            json={"reason": "No longer needed"},
+        )
+        assert response.status_code == 204
 
     async def test_cancel_hold_not_found(
         self, client, test_patron, test_user_data
     ):
         """Test cancelling non-existent hold fails."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.delete(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.delete(
             "/api/v1/circulation/holds/99999",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 404
+
+    async def test_cancel_hold_already_cancelled(
+        self, client, test_db, test_patron, test_user_data, test_catalog_item
+    ):
+        """Test cancelling an already-cancelled hold fails."""
+        from app.models.circulation import Hold, HoldStatus
+
+        hold = Hold(
+            user_id=test_patron.id,
+            item_id=test_catalog_item.id,
+            status=HoldStatus.cancelled,
+            position=1,
+        )
+        test_db.add(hold)
+        await test_db.commit()
+        await test_db.refresh(hold)
+
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.delete(
+            f"/api/v1/circulation/holds/{hold.id}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 400
+        assert "cannot cancel" in response.json()["detail"].lower()
+
+    async def test_cancel_hold_fulfilled_fails(
+        self, client, test_db, test_patron, test_user_data, test_catalog_item
+    ):
+        """Test cancelling a fulfilled hold fails."""
+        from app.models.circulation import Hold, HoldStatus
+
+        hold = Hold(
+            user_id=test_patron.id,
+            item_id=test_catalog_item.id,
+            status=HoldStatus.fulfilled,
+            position=1,
+        )
+        test_db.add(hold)
+        await test_db.commit()
+        await test_db.refresh(hold)
+
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.delete(
+            f"/api/v1/circulation/holds/{hold.id}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 400
+
+    async def test_cancel_hold_requires_auth(self, client, test_hold):
+        """Test cancelling hold requires authentication."""
+        response = await client.delete(
+            f"/api/v1/circulation/holds/{test_hold.id}",
+        )
+        assert response.status_code == 401
+
+    async def test_cancel_hold_other_patron_forbidden(
+        self, client, test_db, second_patron, test_hold
+    ):
+        """Test patron cannot cancel another patron's hold."""
+        # Login as second patron
+        token = await get_patron_token(client, second_patron.email, "Patron2Password123!")
+        response = await client.delete(
+            f"/api/v1/circulation/holds/{test_hold.id}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 403
 
 
 @pytest.mark.integration
@@ -387,8 +464,8 @@ class TestReturnEndpoints:
         self, client, test_patron, test_user_data, test_active_checkout
     ):
         """Test patron can return an item."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.post(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.post(
             f"/api/v1/circulation/return/{test_active_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -401,8 +478,8 @@ class TestReturnEndpoints:
         self, client, test_patron, test_user_data
     ):
         """Test return fails for non-existent checkout."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.post(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.post(
             "/api/v1/circulation/return/99999",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -420,8 +497,8 @@ class TestReturnEndpoints:
         test_active_checkout.returned_at = datetime.now()
         await test_db.commit()
 
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.post(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.post(
             f"/api/v1/circulation/return/{test_active_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -446,8 +523,8 @@ class TestReturnEndpoints:
         await test_db.refresh(hold)
 
         # Return the item
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.post(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.post(
             f"/api/v1/circulation/return/{test_active_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -465,8 +542,8 @@ class TestReturnEndpoints:
         """Test returning item sets status to available when no holds exist."""
         from app.models.catalog import ItemStatus
 
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.post(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.post(
             f"/api/v1/circulation/return/{test_active_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -487,8 +564,8 @@ class TestOverdueHandling:
         """Test that returning an overdue item generates a fine."""
         from app.models.fine import Fine, FineStatus, FineType
 
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.post(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.post(
             f"/api/v1/circulation/return/{test_overdue_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -513,8 +590,8 @@ class TestOverdueHandling:
         self, client, test_patron, test_user_data, test_fine
     ):
         """Test patron can view their fines."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.get(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.get(
             "/api/v1/circulation/fines",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -527,8 +604,8 @@ class TestOverdueHandling:
         self, client, test_patron, test_user_data, test_fine
     ):
         """Test patron can view fines summary."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.get(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.get(
             "/api/v1/circulation/fines/summary",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -542,8 +619,8 @@ class TestOverdueHandling:
     ):
         """Test patron can renew a checkout."""
         original_due_date = test_active_checkout.due_date
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.post(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.post(
             f"/api/v1/circulation/renew/{test_active_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -558,8 +635,8 @@ class TestOverdueHandling:
         self, client, test_patron, test_user_data
     ):
         """Test renewal fails for non-existent checkout."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.post(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.post(
             "/api/v1/circulation/renew/99999",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -581,8 +658,8 @@ class TestOverdueHandling:
         test_db.add(hold)
         await test_db.commit()
 
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.post(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.post(
             f"/api/v1/circulation/renew/{test_active_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -599,8 +676,8 @@ class TestOverdueHandling:
         test_active_checkout.returned_at = datetime.now()
         await test_db.commit()
 
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.post(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.post(
             f"/api/v1/circulation/renew/{test_active_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -615,8 +692,8 @@ class TestOverdueHandling:
         test_active_checkout.renewal_count = 10  # Exceed any reasonable limit
         await test_db.commit()
 
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.post(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.post(
             f"/api/v1/circulation/renew/{test_active_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -667,8 +744,8 @@ class TestCheckoutLimits:
         await test_db.refresh(new_item)
 
         # Try to checkout - should fail
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.post(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.post(
             "/api/v1/circulation/checkout",
             json={"item_id": new_item.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -720,8 +797,8 @@ class TestHoldLimits:
         await test_db.refresh(new_item)
 
         # Try to place hold - should fail
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.post(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.post(
             "/api/v1/circulation/holds",
             json={"item_id": new_item.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -736,8 +813,8 @@ class TestHoldLimits:
         from app.models.circulation import Hold, HoldStatus
 
         # First create a ready hold
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        hold_response = client.post(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        hold_response = await client.post(
             "/api/v1/circulation/holds",
             json={"item_id": test_available_item.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -746,7 +823,7 @@ class TestHoldLimits:
         assert hold_response.json()["status"] == "ready"
 
         # Now signal patron on-way using new unified endpoint
-        response = client.post(
+        response = await client.post(
             "/api/v1/circulation/patron-on-way",
             json={"hold_id": hold_id},
             headers={"Authorization": f"Bearer {token}"},
@@ -765,10 +842,10 @@ class TestHoldLimits:
         from app.models.catalog import ItemStatus
 
         # Create two holds - one ready and one pending
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
 
         # First hold on available item (becomes ready immediately)
-        hold1_response = client.post(
+        hold1_response = await client.post(
             "/api/v1/circulation/holds",
             json={"item_id": test_available_item.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -776,7 +853,7 @@ class TestHoldLimits:
         hold1_id = hold1_response.json()["id"]
 
         # Second hold on checked out item (becomes pending)
-        hold2_response = client.post(
+        hold2_response = await client.post(
             "/api/v1/circulation/holds",
             json={"item_id": test_checked_out_item.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -784,7 +861,7 @@ class TestHoldLimits:
         _ = hold2_response.json()["id"]
 
         # Signal patron on-way for the ready hold
-        on_way_response = client.post(
+        on_way_response = await client.post(
             "/api/v1/circulation/patron-on-way",
             json={"hold_id": hold1_id},
             headers={"Authorization": f"Bearer {token}"},
@@ -792,7 +869,7 @@ class TestHoldLimits:
         assert on_way_response.status_code == 200
 
         # Get patron's on-way status
-        status_response = client.get(
+        status_response = await client.get(
             "/api/v1/circulation/patron-on-way/status",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -811,8 +888,8 @@ class TestHoldLimits:
         from app.models.circulation import Hold, HoldStatus
 
         # Create a ready hold
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        hold_response = client.post(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        hold_response = await client.post(
             "/api/v1/circulation/holds",
             json={"item_id": test_available_item.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -821,7 +898,7 @@ class TestHoldLimits:
         assert hold_response.json()["status"] == "ready"
 
         # Signal patron on-way
-        on_way_response = client.post(
+        on_way_response = await client.post(
             "/api/v1/circulation/patron-on-way",
             json={"hold_id": hold_id},
             headers={"Authorization": f"Bearer {token}"},
@@ -830,7 +907,7 @@ class TestHoldLimits:
         assert on_way_response.json()["patron_on_way"] is True
 
         # Cancel the on-way signal
-        cancel_response = client.post(
+        cancel_response = await client.post(
             f"/api/v1/circulation/patron-on-way/{hold_id}/cancel",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -841,7 +918,7 @@ class TestHoldLimits:
         assert "message" in data
 
         # Verify signal was removed by checking status endpoint
-        status_response = client.get(
+        status_response = await client.get(
             "/api/v1/circulation/patron-on-way/status",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -852,10 +929,10 @@ class TestHoldLimits:
         self, client, test_db, test_patron, test_user_data, test_checked_out_item
     ):
         """Test patron-on-way fails for non-ready holds."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
 
         # Create a hold on checked out item (will be pending)
-        hold_response = client.post(
+        hold_response = await client.post(
             "/api/v1/circulation/holds",
             json={"item_id": test_checked_out_item.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -864,7 +941,7 @@ class TestHoldLimits:
         assert hold_response.json()["status"] == "pending"
 
         # Try to signal patron on-way - should fail
-        response = client.post(
+        response = await client.post(
             "/api/v1/circulation/patron-on-way",
             json={"hold_id": hold_id},
             headers={"Authorization": f"Bearer {token}"},
@@ -876,10 +953,10 @@ class TestHoldLimits:
         self, client, test_db, test_patron, test_user_data, test_available_item
     ):
         """Test cancelling on-way fails if hold is not on-way."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
 
         # Create a ready hold (but don't mark on-way)
-        hold_response = client.post(
+        hold_response = await client.post(
             "/api/v1/circulation/holds",
             json={"item_id": test_available_item.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -889,7 +966,7 @@ class TestHoldLimits:
         assert hold_response.json()["patron_on_way"] is False
 
         # Try to cancel - should fail
-        response = client.post(
+        response = await client.post(
             f"/api/v1/circulation/patron-on-way/{hold_id}/cancel",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -916,8 +993,8 @@ class TestHoldLimits:
         await test_db.refresh(other_user)
 
         # First user creates a hold
-        token1 = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        hold_response = client.post(
+        token1 = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        hold_response = await client.post(
             "/api/v1/circulation/holds",
             json={"item_id": test_available_item.id},
             headers={"Authorization": f"Bearer {token1}"},
@@ -925,7 +1002,7 @@ class TestHoldLimits:
         hold_id = hold_response.json()["id"]
 
         # Second user tries to signal on-way - should fail
-        _ = client.post(
+        _ = await client.post(
             "/api/v1/circulation/patron-on-way",
             json={"hold_id": hold_id},
             headers={"Authorization": f"Bearer {token1}"},

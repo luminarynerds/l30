@@ -31,8 +31,8 @@ def validate_email_allow_test(value: str) -> str:
         return value.lower()
 
     try:
-        # For non-test emails, use normal validation
-        validated = validate_email(value, check_deliverability=True)
+        # For non-test emails, use format validation only (no DNS deliverability check)
+        validated = validate_email(value, check_deliverability=False)
         return validated.normalized
     except EmailNotValidError as e:
         raise ValueError(f"Invalid email: {e}") from e

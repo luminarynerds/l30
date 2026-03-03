@@ -345,13 +345,18 @@ def register_patron_services_routers(app: FastAPI) -> None:
 def register_patron_account_routers(app: FastAPI) -> None:
     """Register patron account and billing routers."""
     patron_account = _lazy_import('app.api.v1.patron_account')
+    patron_profile = _lazy_import('app.api.v1.patron_profile')
+    patron_preferences = _lazy_import('app.api.v1.patron_preferences')
     app.include_router(patron_account.router, prefix="/api/v1")
     app.include_router(patron_account.staff_router, prefix="/api/v1")
+    app.include_router(patron_profile.router, prefix="/api/v1")
+    app.include_router(patron_preferences.router, prefix="/api/v1")
 
 
 def register_additional_staff_routers(app: FastAPI) -> None:
     """Register additional staff operation routers."""
     staff_patrons_account = _lazy_import('app.api.v1.staff.patrons_account')
+    staff_patron_profile_edit = _lazy_import('app.api.v1.staff_patron_profile_edit')
     staff_reports = _lazy_import('app.api.v1.staff_reports')
     staff_rooms = _lazy_import('app.api.v1.staff_rooms')
     staff_training = _lazy_import('app.api.v1.staff.training')
@@ -359,6 +364,7 @@ def register_additional_staff_routers(app: FastAPI) -> None:
     focus_time = _lazy_import('app.api.v1.focus_time')
     onboarding = _lazy_import('app.api.v1.onboarding')
     app.include_router(staff_patrons_account.router, prefix="/api/v1")
+    app.include_router(staff_patron_profile_edit.router, prefix="/api/v1")
     app.include_router(staff_reports.router, prefix="/api/v1")
     app.include_router(staff_rooms.router, prefix="/api/v1", dependencies=[Depends(require_meeting_rooms_enabled)])
     app.include_router(staff_training.router, prefix="/api/v1", dependencies=[Depends(require_training_modules_enabled)])
@@ -662,6 +668,12 @@ def register_ban_tracker_routers(app: FastAPI) -> None:
     app.include_router(ban_tracker.advocacy_router, prefix="/api/v1")
 
 
+def register_stats_routers(app: FastAPI) -> None:
+    """Register public stats routers (community pulse, etc.)."""
+    stats = _lazy_import('app.api.v1.stats')
+    app.include_router(stats.router, prefix="/api/v1")
+
+
 def register_all_routers(app: FastAPI) -> None:
     """Register all API routers.
 
@@ -670,6 +682,7 @@ def register_all_routers(app: FastAPI) -> None:
     significantly.
     """
     register_auth_routers(app)
+    register_stats_routers(app)
     register_catalog_routers(app)
     register_circulation_routers(app)
     register_admin_routers(app)

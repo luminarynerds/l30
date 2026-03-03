@@ -23,6 +23,7 @@ from ..core.authorization import (
     check_fine_block,
     get_checkout_duration,
     get_checkout_limit,
+    get_hold_limit,
     get_user_role_settings,
 )
 from ..core.error_codes import ErrorCode
@@ -690,9 +691,8 @@ async def place_hold(
             message=reason or "Patron account cannot place holds."
         )
 
-    # Check hold limit
-    settings = await get_user_role_settings(patron, db)
-    max_holds = settings.max_holds if settings else 5
+    # Check hold limit (age-group aware)
+    max_holds = await get_hold_limit(patron, db)
 
     result = await db.execute(
         select(Hold)
