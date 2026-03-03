@@ -247,3 +247,59 @@ async def get_session_history(
     )
     sessions = list(result.scalars().all())
     return SessionHistoryResponse(sessions=sessions, total=total, page=page, per_page=per_page)
+
+
+# --- PDF Reports ---
+
+@router.get("/sessions/{session_id}/reconciliation-report")
+async def get_reconciliation_report(
+    session_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_staff),
+):
+    from starlette.responses import StreamingResponse
+    from io import BytesIO
+    from ...services.cash_drawer_pdf import generate_reconciliation_pdf
+
+    session = await get_or_404(db, CashDrawerSession, session_id)
+    drawer = await get_or_404(db, CashDrawer, session.drawer_id)
+    txns = await svc.get_session_transactions(db, session_id, include_voided=True)
+
+    # Fetch names
+    from ...models.user import User
+    opener = await db.get(User, session.opened_by) if session.opened_by else None
+    closer = await db.get(User, session.closed_by) if session.closed_by else None
+    opener_name = _staff_name(opener) if opener else ""
+    closer_name = _staff_name(closer) if closer else ""
+
+    pdf_bytes = generate_reconciliation_pdf(session, txns, drawer, opener_name, closer_name)
+    return StreamingResponse(
+        BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"inline; filename=reconciliation-{session_id}.pdf"},
+    )
+
+
+@router.get("/sessions/{session_id}/deposit-slip")
+async def get_deposit_slip(
+    session_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_staff),
+):
+    from starlette.responses import StreamingResponse
+    from io import BytesIO
+    from ...services.cash_drawer_pdf import generate_deposit_slip_pdf
+
+    session = await get_or_404(db, CashDrawerSession, session_id)
+    drawer = await get_or_404(db, CashDrawer, session.drawer_id)
+
+    from ...models.user import User
+    closer = await db.get(User, session.closed_by) if session.closed_by else None
+    prepared_by = _staff_name(closer) if closer else ""
+
+    pdf_bytes = generate_deposit_slip_pdf(session, drawer, prepared_by)
+    return StreamingResponse(
+        BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"inline; filename=deposit-slip-{session_id}.pdf"},
+    )
