@@ -24,10 +24,13 @@ from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Optional
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from fastapi import WebSocket
 
 logger = logging.getLogger(__name__)
+
+SENSITIVE_WS_QUERY_PARAMS = {"token", "access_token", "auth", "authorization", "jwt"}
 
 # --- Configuration ---
 MAX_QUEUE_SIZE = 100
@@ -383,3 +386,26 @@ patron_ws_manager = PatronWebSocketManager()
 
 def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def redact_websocket_url(url: str) -> str:
+    """Redact sensitive auth query params from a WebSocket URL for safe logging."""
+    try:
+        parsed = urlsplit(url)
+        if not parsed.query:
+            return url
+
+        redacted_pairs = []
+        for key, value in parse_qsl(parsed.query, keep_blank_values=True):
+            if key.lower() in SENSITIVE_WS_QUERY_PARAMS and value:
+                redacted_pairs.append((key, "[REDACTED]"))
+            else:
+                redacted_pairs.append((key, value))
+
+        redacted_query = urlencode(redacted_pairs, doseq=True)
+        return urlunsplit(
+            (parsed.scheme, parsed.netloc, parsed.path, redacted_query, parsed.fragment)
+        )
+    except Exception:
+        # Never fail logging due to URL sanitization issues.
+        return url
