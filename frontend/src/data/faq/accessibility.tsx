@@ -1,6 +1,7 @@
 /**
  * FAQ Category: Accessibility
  */
+import { Link } from 'react-router-dom'
 import { Accessibility } from 'lucide-react'
 import type { FAQCategory } from './types'
 
@@ -73,7 +74,7 @@ export const accessibilityCategory: FAQCategory = {
             <li>Seniors who have difficulty traveling</li>
           </ul>
           <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
-            <strong>To register:</strong> Call <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a>
+            <strong>To register:</strong> Sign up online at your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link> page under the Home Delivery tab, or call <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a>.
           </p>
         </div>
       ),
