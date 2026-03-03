@@ -16,7 +16,7 @@ import {
   FileDown,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { listBillingRecords, getFinancialSummary, recordPayment, type ConsortiumBilling, type BillingStatus } from '../api/consortium-api'
+import { listBillingRecords, recordPayment, type ConsortiumBilling, type BillingStatus } from '../api/consortium-api'
 
 type StatusFilter = 'all' | BillingStatus
 
@@ -72,7 +72,6 @@ export default function TreasurerDashboardPage() {
   const { token, user } = useAuth()
   const [billingRecords, setBillingRecords] = useState<ConsortiumBilling[]>([])
   const [loading, setLoading] = useState(false)
-  const [_financialSummary, setFinancialSummary] = useState<any>(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [filters, setFilters] = useState<FilterOptions>({
     status: 'all',
@@ -124,14 +123,6 @@ export default function TreasurerDashboardPage() {
 
         setBillingRecords(records)
 
-        // Get financial summary if a specific period is selected
-        if (filters.dateFrom && filters.dateTo) {
-          const summary = await getFinancialSummary(consortiumId, {
-            from_date: filters.dateFrom,
-            to_date: filters.dateTo,
-          })
-          setFinancialSummary(summary)
-        }
       } catch (err: unknown) {
         toast.error(err instanceof Error ? err.message : 'Failed to load billing data')
       } finally {
