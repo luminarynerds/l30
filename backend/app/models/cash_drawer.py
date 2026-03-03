@@ -1,0 +1,114 @@
+"""Cash Drawer models for daily reconciliation and till balancing."""
+from decimal import Decimal
+from enum import Enum
+
+from sqlalchemy import (
+    Boolean, Column, DateTime, ForeignKey, Integer,
+    Numeric, String, Text, Enum as SQLEnum,
+)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+
+from ..core.database import Base
+from .mixins import TimestampMixin
+
+
+class DrawerMode(str, Enum):
+    shift_based = "shift_based"
+    day_based = "day_based"
+
+
+class SessionStatus(str, Enum):
+    open = "open"
+    pending_approval = "pending_approval"
+    closed = "closed"
+
+
+class TransactionDirection(str, Enum):
+    inflow = "inflow"
+    outflow = "outflow"
+
+
+class TransactionCategory(str, Enum):
+    fine_payment = "fine_payment"
+    print_fee = "print_fee"
+    copy_fee = "copy_fee"
+    room_fee = "room_fee"
+    card_replacement = "card_replacement"
+    makerspace_fee = "makerspace_fee"
+    petty_cash = "petty_cash"
+    other = "other"
+
+
+class CashDrawer(Base, TimestampMixin):
+    __tablename__ = "cash_drawers"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), nullable=False)
+    default_float = Column(Numeric(10, 2), nullable=False, default=Decimal("100.00"))
+    mode = Column(
+        SQLEnum(DrawerMode, name="cash_drawer_mode", create_type=False),
+        nullable=False,
+        default=DrawerMode.day_based,
+    )
+    discrepancy_threshold = Column(Numeric(10, 2), nullable=False, default=Decimal("5.00"))
+    is_active = Column(Boolean, default=True, nullable=False)
+
+    sessions = relationship("CashDrawerSession", back_populates="drawer", lazy="dynamic")
+
+
+class CashDrawerSession(Base, TimestampMixin):
+    __tablename__ = "cash_drawer_sessions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    drawer_id = Column(Integer, ForeignKey("cash_drawers.id"), nullable=False, index=True)
+    opened_by = Column(Integer, ForeignKey("users.id"), nullable=False)
+    closed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    approved_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    status = Column(
+        SQLEnum(SessionStatus, name="cash_session_status", create_type=False),
+        nullable=False,
+        default=SessionStatus.open,
+    )
+    opening_float = Column(Numeric(10, 2), nullable=False)
+    expected_total = Column(Numeric(10, 2), nullable=True)
+    counted_total = Column(Numeric(10, 2), nullable=True)
+    discrepancy = Column(Numeric(10, 2), nullable=True)
+    denomination_breakdown = Column(JSONB, nullable=True)
+    notes = Column(Text, nullable=True)
+    opened_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    closed_at = Column(DateTime(timezone=True), nullable=True)
+
+    drawer = relationship("CashDrawer", back_populates="sessions")
+    transactions = relationship("CashTransaction", back_populates="session", lazy="dynamic")
+    opener = relationship("User", foreign_keys=[opened_by])
+    closer = relationship("User", foreign_keys=[closed_by])
+    approver = relationship("User", foreign_keys=[approved_by])
+
+
+class CashTransaction(Base):
+    __tablename__ = "cash_transactions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    session_id = Column(Integer, ForeignKey("cash_drawer_sessions.id"), nullable=False, index=True)
+    staff_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    direction = Column(
+        SQLEnum(TransactionDirection, name="cash_transaction_direction", create_type=False),
+        nullable=False,
+    )
+    category = Column(
+        SQLEnum(TransactionCategory, name="cash_transaction_category", create_type=False),
+        nullable=False,
+    )
+    amount = Column(Numeric(10, 2), nullable=False)
+    amount_tendered = Column(Numeric(10, 2), nullable=True)
+    change_given = Column(Numeric(10, 2), nullable=True)
+    description = Column(Text, nullable=True)
+    reference_type = Column(String(50), nullable=True)
+    reference_id = Column(Integer, nullable=True)
+    voided = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    session = relationship("CashDrawerSession", back_populates="transactions")
+    staff = relationship("User", foreign_keys=[staff_id])

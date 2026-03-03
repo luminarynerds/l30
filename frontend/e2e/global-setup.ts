@@ -1,4 +1,6 @@
-import { chromium, type FullConfig } from '@playwright/test'
+import { type FullConfig } from '@playwright/test'
+import fs from 'fs'
+import path from 'path'
 
 const TEST_USERS = {
   admin: { email: 'admin@library.test', password: 'Admin123!' },
@@ -8,35 +10,70 @@ const TEST_USERS = {
 
 async function globalSetup(config: FullConfig) {
   const baseURL = config.projects[0]?.use?.baseURL || 'http://localhost:5173'
+  const apiBase = process.env.API_URL || 'http://localhost:8000'
+  const authDir = path.join(process.cwd(), 'e2e', '.auth')
+  fs.mkdirSync(authDir, { recursive: true })
 
   for (const [role, creds] of Object.entries(TEST_USERS)) {
-    const browser = await chromium.launch()
-    const context = await browser.newContext({ baseURL })
-    const page = await context.newPage()
+    try {
+      const res = await fetch(`${apiBase}/api/v1/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: creds.email, password: creds.password }),
+      })
 
-    await page.goto('/login')
-    await page.waitForLoadState('domcontentloaded')
-
-    // Fill login form
-    const emailField = page.getByLabel(/email/i)
-    const passwordField = page.getByLabel(/password/i)
-
-    if (await emailField.count() > 0) {
-      await emailField.fill(creds.email)
-      await passwordField.fill(creds.password)
-      await page.getByRole('button', { name: /log in|sign in/i }).click()
-
-      // Wait for redirect away from login
-      try {
-        await page.waitForURL(url => !url.toString().includes('/login'), { timeout: 15000 })
-      } catch {
-        console.warn(`Auth setup for ${role} may have failed - saving state anyway`)
+      if (!res.ok) {
+        console.warn(`Auth setup for ${role} failed: ${res.status}`)
+        fs.writeFileSync(
+          path.join(authDir, `${role}.json`),
+          JSON.stringify({ cookies: [], origins: [] })
+        )
+        continue
       }
-    }
 
-    // Save storage state
-    await context.storageState({ path: `e2e/.auth/${role}.json` })
-    await browser.close()
+      const data = await res.json()
+      const cookies: any[] = []
+
+      const setCookies = res.headers.getSetCookie?.() || []
+      for (const cookie of setCookies) {
+        const [nameValue] = cookie.split(';')
+        const [name, value] = nameValue.split('=')
+        cookies.push({
+          name: name.trim(),
+          value: value.trim(),
+          domain: new URL(baseURL).hostname,
+          path: '/',
+          httpOnly: true,
+          secure: false,
+          sameSite: 'Lax' as const,
+        })
+      }
+
+      const storageState = {
+        cookies,
+        origins: [
+          {
+            origin: baseURL,
+            localStorage: [
+              { name: 'access_token', value: data.access_token || '' },
+              { name: 'user', value: JSON.stringify(data.user || {}) },
+            ],
+          },
+        ],
+      }
+
+      fs.writeFileSync(
+        path.join(authDir, `${role}.json`),
+        JSON.stringify(storageState, null, 2)
+      )
+      console.log(`Auth setup for ${role}: OK`)
+    } catch (err) {
+      console.warn(`Auth setup for ${role} error: ${err}`)
+      fs.writeFileSync(
+        path.join(authDir, `${role}.json`),
+        JSON.stringify({ cookies: [], origins: [] })
+      )
+    }
   }
 }
 
