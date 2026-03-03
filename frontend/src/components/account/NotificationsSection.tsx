@@ -2,7 +2,7 @@
  * Notifications Tab
  * Displays and manages notification preferences
  */
-import React from 'react'
+import React, { useState } from 'react'
 import {
   Loader2,
   Bell,
@@ -25,6 +25,28 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
   saving,
   onUpdate,
 }) => {
+  const [pendingChanges, setPendingChanges] = useState<Record<string, boolean | number>>({})
+  const isDirty = Object.keys(pendingChanges).length > 0
+
+  const getValue = (field: string, originalValue: boolean | number) => {
+    return field in pendingChanges ? pendingChanges[field] : originalValue
+  }
+
+  const handleChange = (field: string, value: boolean | number) => {
+    setPendingChanges(prev => ({ ...prev, [field]: value }))
+  }
+
+  const handleSave = async () => {
+    for (const [field, value] of Object.entries(pendingChanges)) {
+      await onUpdate(field, value)
+    }
+    setPendingChanges({})
+  }
+
+  const handleDiscard = () => {
+    setPendingChanges({})
+  }
+
   if (loading) {
     return (
       <div className="flex justify-center py-12">
@@ -71,8 +93,8 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
             <label className="flex items-center space-x-3 cursor-pointer">
               <input
                 type="checkbox"
-                checked={preferences.email_checkout_receipt}
-                onChange={(e) => onUpdate('email_checkout_receipt', e.target.checked)}
+                checked={getValue('email_checkout_receipt', preferences.email_checkout_receipt) as boolean}
+                onChange={(e) => handleChange('email_checkout_receipt', e.target.checked)}
                 disabled={saving}
                 className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
@@ -90,8 +112,8 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
             <label className="flex items-center space-x-3 cursor-pointer">
               <input
                 type="checkbox"
-                checked={preferences.email_due_date_reminder}
-                onChange={(e) => onUpdate('email_due_date_reminder', e.target.checked)}
+                checked={getValue('email_due_date_reminder', preferences.email_due_date_reminder) as boolean}
+                onChange={(e) => handleChange('email_due_date_reminder', e.target.checked)}
                 disabled={saving}
                 className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
@@ -109,8 +131,8 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
             <label className="flex items-center space-x-3 cursor-pointer">
               <input
                 type="checkbox"
-                checked={preferences.email_overdue_notice}
-                onChange={(e) => onUpdate('email_overdue_notice', e.target.checked)}
+                checked={getValue('email_overdue_notice', preferences.email_overdue_notice) as boolean}
+                onChange={(e) => handleChange('email_overdue_notice', e.target.checked)}
                 disabled={saving}
                 className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
@@ -128,8 +150,8 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
             <label className="flex items-center space-x-3 cursor-pointer">
               <input
                 type="checkbox"
-                checked={preferences.email_hold_ready}
-                onChange={(e) => onUpdate('email_hold_ready', e.target.checked)}
+                checked={getValue('email_hold_ready', preferences.email_hold_ready) as boolean}
+                onChange={(e) => handleChange('email_hold_ready', e.target.checked)}
                 disabled={saving}
                 className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
@@ -147,8 +169,8 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
             <label className="flex items-center space-x-3 cursor-pointer">
               <input
                 type="checkbox"
-                checked={preferences.email_hold_expiring}
-                onChange={(e) => onUpdate('email_hold_expiring', e.target.checked)}
+                checked={getValue('email_hold_expiring', preferences.email_hold_expiring) as boolean}
+                onChange={(e) => handleChange('email_hold_expiring', e.target.checked)}
                 disabled={saving}
                 className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
@@ -166,8 +188,8 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
             <label className="flex items-center space-x-3 cursor-pointer">
               <input
                 type="checkbox"
-                checked={preferences.email_hold_cancelled}
-                onChange={(e) => onUpdate('email_hold_cancelled', e.target.checked)}
+                checked={getValue('email_hold_cancelled', preferences.email_hold_cancelled) as boolean}
+                onChange={(e) => handleChange('email_hold_cancelled', e.target.checked)}
                 disabled={saving}
                 className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
@@ -185,8 +207,8 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
             <label className="flex items-center space-x-3 cursor-pointer">
               <input
                 type="checkbox"
-                checked={preferences.email_fine_notice}
-                onChange={(e) => onUpdate('email_fine_notice', e.target.checked)}
+                checked={getValue('email_fine_notice', preferences.email_fine_notice) as boolean}
+                onChange={(e) => handleChange('email_fine_notice', e.target.checked)}
                 disabled={saving}
                 className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
               />
@@ -217,8 +239,8 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 type="number"
                 min="0"
                 max="14"
-                value={preferences.due_date_reminder_days}
-                onChange={(e) => onUpdate('due_date_reminder_days', parseInt(e.target.value) || 0)}
+                value={getValue('due_date_reminder_days', preferences.due_date_reminder_days) as number}
+                onChange={(e) => handleChange('due_date_reminder_days', parseInt(e.target.value) || 0)}
                 disabled={saving}
                 className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
               />
@@ -236,8 +258,8 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 type="number"
                 min="0"
                 max="7"
-                value={preferences.hold_expiring_reminder_days}
-                onChange={(e) => onUpdate('hold_expiring_reminder_days', parseInt(e.target.value) || 0)}
+                value={getValue('hold_expiring_reminder_days', preferences.hold_expiring_reminder_days) as number}
+                onChange={(e) => handleChange('hold_expiring_reminder_days', parseInt(e.target.value) || 0)}
                 disabled={saving}
                 className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
               />
@@ -262,8 +284,8 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
           <label className="flex items-center space-x-3 cursor-pointer mb-4 pb-4 border-b border-sage/20 dark:border-earth-700">
             <input
               type="checkbox"
-              checked={preferences.sms_notifications_enabled || false}
-              onChange={(e) => onUpdate('sms_notifications_enabled', e.target.checked)}
+              checked={getValue('sms_notifications_enabled', preferences.sms_notifications_enabled || false) as boolean}
+              onChange={(e) => handleChange('sms_notifications_enabled', e.target.checked)}
               disabled={saving}
               className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
             />
@@ -277,7 +299,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
             </div>
           </label>
 
-          {preferences.sms_notifications_enabled && (
+          {(getValue('sms_notifications_enabled', preferences.sms_notifications_enabled || false) as boolean) && (
             <div className="space-y-4">
               {/* Phone Number Status */}
               <div className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-lsc-brown">
@@ -304,8 +326,8 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                   <label className="flex items-center space-x-3 cursor-pointer">
                     <input
                       type="checkbox"
-                      checked={preferences.sms_due_date_reminder || false}
-                      onChange={(e) => onUpdate('sms_due_date_reminder', e.target.checked)}
+                      checked={getValue('sms_due_date_reminder', preferences.sms_due_date_reminder || false) as boolean}
+                      onChange={(e) => handleChange('sms_due_date_reminder', e.target.checked)}
                       disabled={saving}
                       className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
                     />
@@ -319,8 +341,8 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                   <label className="flex items-center space-x-3 cursor-pointer">
                     <input
                       type="checkbox"
-                      checked={preferences.sms_overdue_notice || false}
-                      onChange={(e) => onUpdate('sms_overdue_notice', e.target.checked)}
+                      checked={getValue('sms_overdue_notice', preferences.sms_overdue_notice || false) as boolean}
+                      onChange={(e) => handleChange('sms_overdue_notice', e.target.checked)}
                       disabled={saving}
                       className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
                     />
@@ -334,8 +356,8 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                   <label className="flex items-center space-x-3 cursor-pointer">
                     <input
                       type="checkbox"
-                      checked={preferences.sms_hold_ready || false}
-                      onChange={(e) => onUpdate('sms_hold_ready', e.target.checked)}
+                      checked={getValue('sms_hold_ready', preferences.sms_hold_ready || false) as boolean}
+                      onChange={(e) => handleChange('sms_hold_ready', e.target.checked)}
                       disabled={saving}
                       className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
                     />
@@ -349,8 +371,8 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                   <label className="flex items-center space-x-3 cursor-pointer">
                     <input
                       type="checkbox"
-                      checked={preferences.sms_event_reminder || false}
-                      onChange={(e) => onUpdate('sms_event_reminder', e.target.checked)}
+                      checked={getValue('sms_event_reminder', preferences.sms_event_reminder || false) as boolean}
+                      onChange={(e) => handleChange('sms_event_reminder', e.target.checked)}
                       disabled={saving}
                       className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
                     />
@@ -366,10 +388,28 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
           )}
         </div>
 
-        {saving && (
-          <div className="flex items-center justify-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
-            <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-            <span className="text-sm">Saving preferences...</span>
+        {/* SaveBar - shown when there are unsaved changes */}
+        {isDirty && (
+          <div className="sticky bottom-0 left-0 right-0 p-4 bg-white dark:bg-earth-900 border-t border-sage/20 dark:border-earth-700 flex items-center justify-between rounded-b-xl shadow-lg z-10">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              You have unsaved changes
+            </p>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={handleDiscard}
+                className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+              >
+                Discard
+              </button>
+              <button
+                onClick={handleSave}
+                disabled={saving}
+                className="px-4 py-2 bg-lsc-orange text-white rounded-xl text-sm font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-2"
+              >
+                {saving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : null}
+                Save Changes
+              </button>
+            </div>
           </div>
         )}
       </div>
