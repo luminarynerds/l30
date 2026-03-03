@@ -61,10 +61,30 @@ const ACTIVITY_THROTTLE_MS = 30 * 1000 // Throttle activity detection to every 3
 
 // Absolute session timeout - forces logout regardless of activity (configurable, default 8 hours)
 // Set to 0 or negative to disable absolute timeout
-const ABSOLUTE_TIMEOUT_MS = parseInt(
-  import.meta.env.VITE_ABSOLUTE_SESSION_TIMEOUT_HOURS || '8',
-  10
-) * 60 * 60 * 1000
+const DEFAULT_ABSOLUTE_TIMEOUT_HOURS = 8
+
+export function parseAbsoluteSessionTimeoutMs(rawHours: string | undefined): number {
+  if (!rawHours || rawHours.trim() === '') {
+    return DEFAULT_ABSOLUTE_TIMEOUT_HOURS * 60 * 60 * 1000
+  }
+
+  const parsedHours = Number(rawHours)
+
+  // Invalid values should not silently disable absolute timeout.
+  if (!Number.isFinite(parsedHours)) {
+    return DEFAULT_ABSOLUTE_TIMEOUT_HOURS * 60 * 60 * 1000
+  }
+
+  if (parsedHours <= 0) {
+    return 0
+  }
+
+  return parsedHours * 60 * 60 * 1000
+}
+
+const ABSOLUTE_TIMEOUT_MS = parseAbsoluteSessionTimeoutMs(
+  import.meta.env.VITE_ABSOLUTE_SESSION_TIMEOUT_HOURS
+)
 
 // Session activity logging - can be enabled for audit purposes
 const SESSION_LOGGING_ENABLED = import.meta.env.VITE_SESSION_LOGGING_ENABLED === 'true'
