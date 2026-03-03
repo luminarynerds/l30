@@ -28,10 +28,10 @@ interface UpgradeRequest {
 }
 
 const TIER_COLORS: { [key: string]: string } = {
-  BRONZE: 'bg-amber-100 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700',
-  SILVER: 'bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500',
-  GOLD: 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700',
-  PLATINUM: 'bg-purple-100 dark:bg-purple-900/30 border-purple-300 dark:border-purple-700',
+  BRONZE: 'bg-amber-100 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200',
+  SILVER: 'bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 text-earth-900 dark:text-earth-50',
+  GOLD: 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700 text-yellow-900 dark:text-yellow-200',
+  PLATINUM: 'bg-purple-100 dark:bg-purple-900/30 border-purple-300 dark:border-purple-700 text-purple-900 dark:text-purple-200',
 }
 
 const TIER_DESCRIPTIONS: { [key: string]: string } = {
