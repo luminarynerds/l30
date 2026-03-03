@@ -8,6 +8,7 @@ import LibraryStatsOverview from "../components/staff/dashboard/LibraryStatsOver
 import ItemLifecyclePipeline from "../components/staff/dashboard/ItemLifecyclePipeline"
 import type { EnhancedDashboardStats } from "@/api/reports-api"
 import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag, Zap, PartyPopper, Sparkles, Mail, Megaphone, ClipboardCheck, Leaf, History } from "lucide-react"
+import { useOrganizationFeatures } from "../contexts/OrganizationFeaturesContext"
 import toast from "react-hot-toast"
 
 // Auto-refresh interval in milliseconds (5 minutes)
@@ -20,7 +21,7 @@ const NON_URGENT_TASKS = [
   "Non-critical shelf audits"
 ]
 
-export type StaffTab = "dashboard" | "circulation" | "fast-checkout" | "patrons" | "cataloging" | "acquisition" | "selectors" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "positivity" | "home-delivery" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2" | "weeding" | "lifecycle" | "message-board"
+export type StaffTab = "dashboard" | "circulation" | "fast-checkout" | "patrons" | "cataloging" | "acquisition" | "selectors" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "positivity" | "home-delivery" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2" | "weeding" | "lifecycle" | "message-board" | "interlibrary-loan"
 
 interface SidebarCategory {
   id: string
@@ -33,6 +34,8 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
   const navigate = useNavigate()
   const { user } = useAuth()
   const isAdmin = user && ['ADMIN', 'SUPER_ADMIN'].includes(user.role)
+  const { isFeatureEnabled } = useOrganizationFeatures()
+  const illEnabled = isFeatureEnabled('ill_enabled')
 
   const categories: SidebarCategory[] = [
     {
@@ -66,6 +69,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
       items: [
         { id: "reading", label: "Reading Review", icon: <BookOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/reading-review" },
         { id: "home-delivery", label: "Home Delivery", icon: <Home aria-hidden="true" className="w-5 h-5" />, path: "/staff/home-delivery" },
+        ...(illEnabled ? [{ id: "interlibrary-loan", label: "Interlibrary Loan", icon: <ArrowRightLeft aria-hidden="true" className="w-5 h-5" />, path: "/staff/interlibrary-loan" }] : []),
         { id: "staff-picks", label: "Staff Picks", icon: <ListChecks aria-hidden="true" className="w-5 h-5" />, path: "/staff/picks" },
         { id: "indie-review", label: "Indie Authors", icon: <PenTool aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-review" },
         { id: "program-planning", label: "Program Planning", icon: <ClipboardCheck aria-hidden="true" className="w-5 h-5" />, path: "/staff/program-planning" },
