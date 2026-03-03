@@ -110,7 +110,7 @@ const StatCard: React.FC<StatCardProps> = ({
 
   return (
     <div
-      onClick={onClick} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } }}
+      onClick={onClick} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick?.(); } }}
       className={clsx(
         'p-6 rounded-lg border',
         colorMap[color],
