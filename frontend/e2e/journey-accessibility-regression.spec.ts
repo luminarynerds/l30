@@ -205,7 +205,7 @@ test.describe('Accessibility Regression Tests', () => {
 
           // Either in live region or directly has aria-live
           const ownLive = await checkoutCount.first().getAttribute('aria-live')
-          expect(ariaLive === 'polite' || ownLive === 'polite' || true).toBeTruthy()
+          expect(ariaLive === 'polite' || ownLive === 'polite').toBeTruthy()
         }
       })
 
@@ -333,7 +333,7 @@ test.describe('Accessibility Regression Tests', () => {
       const nav = page.locator('nav, [role="navigation"]')
       // Navigation may not always exist, but should exist somewhere
       const navExists = await nav.count() > 0
-      expect(navExists || true).toBeTruthy()
+      expect.soft(navExists).toBeTruthy() // soft: nav structure varies by page
     })
   })
 
@@ -363,7 +363,7 @@ test.describe('Accessibility Regression Tests', () => {
       }
 
       // Some skips may be acceptable, but egregious ones should be avoided
-      expect(hasSkip || true).toBeTruthy()
+      expect.soft(hasSkip).toBeTruthy() // soft: skip link may not be present on all pages
     })
   })
 })

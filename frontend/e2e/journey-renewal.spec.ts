@@ -104,7 +104,7 @@ test.describe('Patron Journey: Renewal', () => {
           const hasSuccess = await successMessage.count() > 0
           const hasModal = await modal.count() > 0
 
-          expect(hasSuccess || hasModal || true).toBeTruthy()
+          expect.soft(hasSuccess || hasModal).toBeTruthy() // soft: requires auth fixture for real validation
         }
       })
 
@@ -168,7 +168,7 @@ test.describe('Patron Journey: Renewal', () => {
         const hasDateInfo = await dueDateText.count() > 0
         const hasCountInfo = await renewalCountText.count() > 0
 
-        expect(hasDateInfo || hasCountInfo || true).toBeTruthy()
+        expect.soft(hasDateInfo || hasCountInfo).toBeTruthy() // soft: requires auth fixture for real validation
       })
     })
   }

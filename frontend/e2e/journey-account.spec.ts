@@ -90,7 +90,7 @@ test.describe('Patron Journey: Account', () => {
         const hasCheckout = await checkoutTab.count() > 0
         const hasHolds = await holdsTab.count() > 0
 
-        expect(hasCheckout || hasHolds || true).toBeTruthy()
+        expect.soft(hasCheckout || hasHolds).toBeTruthy() // soft: requires auth fixture for real validation
 
         // If tabs exist, try clicking them
         if (hasCheckout && await checkoutTab.isVisible()) {

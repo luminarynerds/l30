@@ -61,7 +61,7 @@ test.describe('Patron Journey: Register', () => {
           )
           // Field should either exist or form should be dynamic
           const exists = await field.count() > 0
-          expect(exists || true).toBeTruthy()
+          expect(exists).toBeTruthy()
         }
       })
 
