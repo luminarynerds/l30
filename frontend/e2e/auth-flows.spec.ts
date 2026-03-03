@@ -6,8 +6,8 @@ test.describe('Auth Flows', () => {
       await page.goto('/login')
       await page.waitForLoadState('networkidle')
 
-      await page.getByLabel(/email/i).fill('admin@library.test')
-      await page.getByLabel(/password/i).fill('Admin123!')
+      await page.getByRole('textbox', { name: /email/i }).fill('admin@library.test')
+      await page.getByRole('textbox', { name: /password/i }).or(page.locator('input[type="password"]')).fill('Admin123!')
       await page.getByRole('button', { name: /log in|sign in/i }).click()
 
       await page.waitForURL(url => !url.toString().includes('/login'), { timeout: 15000 })
@@ -18,8 +18,8 @@ test.describe('Auth Flows', () => {
       await page.goto('/login')
       await page.waitForLoadState('networkidle')
 
-      await page.getByLabel(/email/i).fill('wrong@example.com')
-      await page.getByLabel(/password/i).fill('WrongPassword!')
+      await page.getByRole('textbox', { name: /email/i }).fill('wrong@example.com')
+      await page.getByRole('textbox', { name: /password/i }).or(page.locator('input[type="password"]')).fill('WrongPassword!')
       await page.getByRole('button', { name: /log in|sign in/i }).click()
 
       await page.waitForTimeout(3000)
@@ -42,8 +42,8 @@ test.describe('Auth Flows', () => {
       await page.goto('/login')
       await page.waitForLoadState('networkidle')
 
-      await expect(page.getByLabel(/email/i)).toBeVisible()
-      await expect(page.getByLabel(/password/i)).toBeVisible()
+      await expect(page.getByRole('textbox', { name: /email/i })).toBeVisible()
+      await expect(page.locator('input[type="password"]')).toBeVisible()
       await expect(page.getByRole('button', { name: /log in|sign in/i })).toBeVisible()
     })
   })
@@ -53,7 +53,7 @@ test.describe('Auth Flows', () => {
       await page.goto('/register')
       await page.waitForLoadState('networkidle')
 
-      await expect(page.getByLabel(/email/i)).toBeVisible()
+      await expect(page.getByRole('textbox', { name: /email/i })).toBeVisible()
     })
 
     test('registration validates mismatched passwords', async ({ page }) => {
@@ -64,14 +64,12 @@ test.describe('Auth Flows', () => {
       if (await firstNameField.count() > 0) await firstNameField.fill('Test')
       const lastNameField = page.getByLabel(/last name/i)
       if (await lastNameField.count() > 0) await lastNameField.fill('User')
-      await page.getByLabel(/email/i).fill(`test-${Date.now()}@example.com`)
+      await page.getByRole('textbox', { name: /email/i }).fill(`test-${Date.now()}@example.com`)
 
-      const passwordField = page.getByLabel(/^password$/i)
-      const confirmField = page.getByLabel(/confirm password/i)
-
-      if (await passwordField.count() > 0 && await confirmField.count() > 0) {
-        await passwordField.fill('TestPass123!')
-        await confirmField.fill('DifferentPass456!')
+      const passwordFields = page.locator('input[type="password"]')
+      if (await passwordFields.count() >= 2) {
+        await passwordFields.nth(0).fill('TestPass123!')
+        await passwordFields.nth(1).fill('DifferentPass456!')
 
         const submitBtn = page.getByRole('button', { name: /create account|register|sign up/i })
         if (await submitBtn.count() > 0) {
@@ -89,7 +87,7 @@ test.describe('Auth Flows', () => {
       await page.waitForLoadState('networkidle')
       await expect(page.locator('body')).toBeVisible()
 
-      const emailField = page.getByLabel(/email/i)
+      const emailField = page.getByRole('textbox', { name: /email/i })
       if (await emailField.count() > 0) {
         await emailField.fill('test@example.com')
         await expect(emailField).toHaveValue('test@example.com')
