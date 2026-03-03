@@ -206,6 +206,29 @@ async def check_and_create_overdue_fine(
     # Audit: record the fine assessment
     await ops_audit.log_fine_assessed(db, patron=user, fine=fine, checkout=checkout)
 
+
+    # Auto-log to cash drawer if payment is cash
+    if payment_method == "cash" and staff_id:
+        try:
+            from . import cash_drawer_service
+            from ..models.cash_drawer import TransactionDirection, TransactionCategory
+            active_session = await cash_drawer_service.find_active_session_for_staff(db, staff_id)
+            if active_session:
+                await cash_drawer_service.log_transaction(
+                    db,
+                    session_id=active_session.id,
+                    staff_id=staff_id,
+                    direction=TransactionDirection.inflow,
+                    category=TransactionCategory.fine_payment,
+                    amount=payment_amount,
+                    description=f"Fine #{fine.id} payment",
+                    reference_type="fine",
+                    reference_id=fine.id,
+                )
+            else:
+                logger.info("Cash payment recorded but no active drawer session for staff %s", staff_id)
+        except Exception:
+            logger.exception("Failed to auto-log cash payment to drawer")
     return fine
 
 
@@ -268,6 +291,7 @@ async def record_fine_payment(
     db: AsyncSession,
     payment_method: str = "online",
     notes: str = "",
+    staff_id: int | None = None,
 ) -> Fine:
     """Record a payment against a fine.
 
@@ -322,6 +346,29 @@ async def record_fine_payment(
         extra={"amount": str(payment_amount), "remaining_balance": str(fine.balance)},
     )
 
+
+    # Auto-log to cash drawer if payment is cash
+    if payment_method == "cash" and staff_id:
+        try:
+            from . import cash_drawer_service
+            from ..models.cash_drawer import TransactionDirection, TransactionCategory
+            active_session = await cash_drawer_service.find_active_session_for_staff(db, staff_id)
+            if active_session:
+                await cash_drawer_service.log_transaction(
+                    db,
+                    session_id=active_session.id,
+                    staff_id=staff_id,
+                    direction=TransactionDirection.inflow,
+                    category=TransactionCategory.fine_payment,
+                    amount=payment_amount,
+                    description=f"Fine #{fine.id} payment",
+                    reference_type="fine",
+                    reference_id=fine.id,
+                )
+            else:
+                logger.info("Cash payment recorded but no active drawer session for staff %s", staff_id)
+        except Exception:
+            logger.exception("Failed to auto-log cash payment to drawer")
     return fine
 
 
@@ -380,6 +427,29 @@ async def waive_fine(
             db, patron=patron_user, fine=fine, staff=staff_user, reason=reason,
         )
 
+
+    # Auto-log to cash drawer if payment is cash
+    if payment_method == "cash" and staff_id:
+        try:
+            from . import cash_drawer_service
+            from ..models.cash_drawer import TransactionDirection, TransactionCategory
+            active_session = await cash_drawer_service.find_active_session_for_staff(db, staff_id)
+            if active_session:
+                await cash_drawer_service.log_transaction(
+                    db,
+                    session_id=active_session.id,
+                    staff_id=staff_id,
+                    direction=TransactionDirection.inflow,
+                    category=TransactionCategory.fine_payment,
+                    amount=payment_amount,
+                    description=f"Fine #{fine.id} payment",
+                    reference_type="fine",
+                    reference_id=fine.id,
+                )
+            else:
+                logger.info("Cash payment recorded but no active drawer session for staff %s", staff_id)
+        except Exception:
+            logger.exception("Failed to auto-log cash payment to drawer")
     return fine
 
 
