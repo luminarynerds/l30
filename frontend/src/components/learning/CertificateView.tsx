@@ -74,16 +74,15 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
     }
   };
 
-  const handleShare = (platform: 'twitter' | 'linkedin' | 'facebook') => {
+  const handleShare = (platform: 'bluesky' | 'mastodon') => {
     if (!certificate) return;
 
     const verifyUrl = `${getPublicApiBaseUrl()}/learning/certificates/${certificate.certificate_number}/verify`;
-    const text = `I just completed the ${certificate.course_title} course on Little Schitt Creek Library Learning Center!`;
+    const text = `I just completed the ${certificate.course_title} course on LSC Library Learning Center!`;
 
     const urls: Record<string, string> = {
-      twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(verifyUrl)}`,
-      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(verifyUrl)}`,
-      facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(verifyUrl)}`,
+      bluesky: `https://bsky.app/intent/compose?text=${encodeURIComponent(`${text}\n${verifyUrl}`)}`,
+      mastodon: `https://mastodon.social/share?text=${encodeURIComponent(`${text}\n${verifyUrl}`)}`,
     };
 
     window.open(urls[platform], '_blank', 'width=600,height=400');
@@ -183,22 +182,16 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
               {showShareOptions && (
                 <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-earth-800 border dark:border-earth-700 rounded-lg shadow-lg p-2 z-10">
                   <button
-                    onClick={() => handleShare('twitter')}
+                    onClick={() => handleShare('bluesky')}
                     className="w-full px-4 py-2 text-left hover:bg-earth-100 dark:hover:bg-earth-700 rounded text-sm"
                   >
-                    Share on X (Twitter)
+                    Share on Bluesky
                   </button>
                   <button
-                    onClick={() => handleShare('linkedin')}
+                    onClick={() => handleShare('mastodon')}
                     className="w-full px-4 py-2 text-left hover:bg-earth-100 dark:hover:bg-earth-700 rounded text-sm"
                   >
-                    Share on LinkedIn
-                  </button>
-                  <button
-                    onClick={() => handleShare('facebook')}
-                    className="w-full px-4 py-2 text-left hover:bg-earth-100 dark:hover:bg-earth-700 rounded text-sm"
-                  >
-                    Share on Facebook
+                    Share on Mastodon
                   </button>
                 </div>
               )}

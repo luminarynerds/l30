@@ -77,7 +77,7 @@ export function ItemActions({
         imageUrl={item.cover_url || undefined}
         variant="default"
         showCount={true}
-        platforms={['copy_link', 'facebook', 'twitter', 'email']}
+        platforms={['copy_link', 'bluesky', 'mastodon', 'email']}
       />
 
       {/* Text-to-Speech Button */}

@@ -28,10 +28,10 @@ interface UpgradeRequest {
 }
 
 const TIER_COLORS: { [key: string]: string } = {
-  BRONZE: 'bg-amber-100 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700',
-  SILVER: 'bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500',
-  GOLD: 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700',
-  PLATINUM: 'bg-purple-100 dark:bg-purple-900/30 border-purple-300 dark:border-purple-700',
+  BRONZE: 'bg-amber-100 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200',
+  SILVER: 'bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 text-earth-900 dark:text-earth-50',
+  GOLD: 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700 text-yellow-900 dark:text-yellow-200',
+  PLATINUM: 'bg-purple-100 dark:bg-purple-900/30 border-purple-300 dark:border-purple-700 text-purple-900 dark:text-purple-200',
 }
 
 const TIER_DESCRIPTIONS: { [key: string]: string } = {
@@ -282,7 +282,7 @@ export default function PartnershipTierManagementPage() {
                     {schools.map((school) => (
                       <tr
                         key={school.schoolId}
-                        className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition"
+                        className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
                       >
                         <td className="px-6 py-4 text-earth-900 dark:text-earth-50">{school.schoolName}</td>
                         <td className="px-6 py-4">
@@ -349,7 +349,7 @@ export default function PartnershipTierManagementPage() {
                     {upgradeRequests.map((request) => (
                       <tr
                         key={request.schoolId}
-                        className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition"
+                        className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
                       >
                         <td className="px-6 py-4 text-earth-900 dark:text-earth-50">{request.schoolName}</td>
                         <td className="px-6 py-4">
@@ -364,10 +364,10 @@ export default function PartnershipTierManagementPage() {
                           <span
                             className={`px-3 py-1 rounded-full text-sm font-semibold ${
                               request.status === 'pending'
-                                ? 'bg-yellow-200 text-yellow-900 dark:text-yellow-200'
+                                ? 'bg-yellow-200 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
                                 : request.status === 'approved'
                                   ? 'bg-green-200 dark:bg-green-900/40 text-green-900 dark:text-green-200'
-                                  : 'bg-red-200 text-red-900 dark:text-red-200'
+                                  : 'bg-red-200 dark:bg-red-900/30 text-red-900 dark:text-red-200'
                             }`}
                           >
                             {request.status.charAt(0).toUpperCase() + request.status.slice(1)}

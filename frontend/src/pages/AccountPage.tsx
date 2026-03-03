@@ -1,26 +1,23 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useEssentialsMode } from '../contexts/EssentialsModeContext'
 import EssentialsAccountPage from '../components/EssentialsAccountPage'
-import {
-  lookupItemByBarcode,
-  selfCheckoutItem,
-  Checkout,
-  SelfCheckoutItem,
-} from '../api/api'
+
 import {
   User, LogIn, UserPlus, LogOut, ScanBarcode,
-  Loader2, AlertCircle, Settings, Bell, Shield, History,
+  Loader2, Settings, Bell, Shield, History,
   Eye, EyeOff, Heart, List, ChevronRight, Smartphone, Monitor, Laptop,
-  CheckCircle, XCircle, MapPin, BookOpen, UserCog, Book, Clock, Key, RefreshCw,
-  Calendar, Trash2,
+  UserCog, Book, Clock, Key, RefreshCw,
+  Calendar, Trash2, ClipboardList, Truck,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
   OverviewSection,
   AccessibilitySettingsSection,
+  ProfileEditSection,
+  FinesReviewSection,
 } from '../components/account'
 import { ListsSection } from '../components/account/ListsSection'
 import { EquipmentCheckoutsSection } from '../components/account/EquipmentCheckoutsSection'
@@ -45,7 +42,11 @@ import { useNotificationPreferences } from '../hooks/useNotificationPreferences'
 import { useDestructiveAction } from '../hooks/useDestructiveAction'
 import { DestructiveActionDialog } from '../components/dialogs/DestructiveActionDialog'
 import ConfirmDialog from '../components/ConfirmDialog'
-import { formatDate, isOverdue } from '../utils/helpers'
+import { formatDate } from '../utils/helpers'
+
+const SelfCheckoutTab = lazy(() => import('./account-tabs/SelfCheckoutTab'))
+const CheckoutsTab = lazy(() => import('./account-tabs/CheckoutsTab'))
+const HoldsTab = lazy(() => import('./account-tabs/HoldsTab'))
 
 type AuthMode = 'login' | 'register'
 type AccountTab = 'overview' | 'self-checkout' | 'checkouts' | 'equipment' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security' | 'accessibility'
@@ -79,14 +80,6 @@ export default function AccountPage(): React.ReactElement {
     handleCancel,
     isLoading: isDestructiveLoading,
   } = useDestructiveAction()
-
-  // Self-checkout state
-  const [barcodeInput, setBarcodeInput] = useState('')
-  const [scannedItem, setScannedItem] = useState<SelfCheckoutItem | null>(null)
-  const [isLookingUp, setIsLookingUp] = useState(false)
-  const [isCheckingOut, setIsCheckingOut] = useState(false)
-  const [lookupError, setLookupError] = useState<string | null>(null)
-  const [recentSelfCheckouts, setRecentSelfCheckouts] = useState<Checkout[]>([])
 
   const [formData, setFormData] = useState({ email: '', password: '', first_name: '', last_name: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -472,312 +465,21 @@ export default function AccountPage(): React.ReactElement {
               )}
 
               {activeTab === 'self-checkout' && selfCheckoutEnabled && (
-                <div>
-                  <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Self-Checkout</h2>
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-                    Scan or enter an item barcode to check it out to your account.
-                  </p>
-
-                  {/* Barcode Input Section */}
-                  <div className="bg-cream dark:bg-earth-800 rounded-xl p-6 mb-6">
-                    <div className="flex items-center gap-3 mb-4">
-                      <ScanBarcode className="w-6 h-6 text-lsc-orange" />
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">Scan Item</h3>
-                    </div>
-                    <form
-                      onSubmit={async (e) => {
-                        e.preventDefault()
-                        if (!barcodeInput.trim()) return
-                        setIsLookingUp(true)
-                        setLookupError(null)
-                        setScannedItem(null)
-                        try {
-                          const item = await lookupItemByBarcode(barcodeInput.trim())
-                          setScannedItem(item)
-                        } catch (_err) {
-                          setLookupError(_err instanceof Error ? _err.message : 'Item not found')
-                        } finally {
-                          setIsLookingUp(false)
-                        }
-                      }}
-                      className="flex gap-3"
-                    >
-                      <input
-                        type="text"
-                        value={barcodeInput}
-                        onChange={(e) => setBarcodeInput(e.target.value)}
-                        placeholder="Enter or scan item barcode"
-                        className="flex-1 px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-lg"
-                        autoFocus
-                      />
-                      <button
-                        type="submit"
-                        disabled={isLookingUp || !barcodeInput.trim()}
-                        className="px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-2"
-                      >
-                        {isLookingUp ? (
-                          <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
-                        ) : (
-                          <>
-                            <ScanBarcode className="w-5 h-5" />
-                            Look Up
-                          </>
-                        )}
-                      </button>
-                    </form>
-                    {lookupError && (
-                      <div className="mt-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-3">
-                        <XCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
-                        <div>
-                          <p className="font-medium text-red-800 dark:text-red-200">{lookupError}</p>
-                          <p className="text-sm text-red-600 dark:text-red-300 mt-1">
-                            Please check the barcode and try again, or ask a staff member for help.
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Scanned Item Preview */}
-                  {scannedItem && (
-                    <div className="bg-white dark:bg-earth-700 border-2 border-lsc-orange/30 rounded-xl p-6 mb-6">
-                      <div className="flex items-start gap-4">
-                        <div className="w-16 h-20 bg-cream dark:bg-lsc-brown rounded-lg flex items-center justify-center flex-shrink-0">
-                          <BookOpen className="w-8 h-8 text-lsc-orange" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-xl">{scannedItem.title}</h3>
-                          {scannedItem.author && (
-                            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">by {scannedItem.author}</p>
-                          )}
-                          <div className="flex flex-wrap items-center gap-3 mt-3">
-                            <span className="inline-flex items-center gap-1 px-3 py-1 bg-cream dark:bg-lsc-dark text-lsc-dark/70 dark:text-lsc-cream/80 rounded-full text-sm">
-                              <Book className="w-4 h-4" />
-                              {scannedItem.item_type}
-                            </span>
-                            {scannedItem.location && (
-                              <span className="inline-flex items-center gap-1 px-3 py-1 bg-cream dark:bg-lsc-dark text-lsc-dark/70 dark:text-lsc-cream/80 rounded-full text-sm">
-                                <MapPin className="w-4 h-4" />
-                                {scannedItem.location}
-                              </span>
-                            )}
-                            <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium ${
-                              scannedItem.status === 'available'
-                                ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
-                                : scannedItem.status === 'checked_out'
-                                ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
-                                : scannedItem.status === 'on_hold'
-                                ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
-                                : 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300'
-                            }`}>
-                              {scannedItem.status === 'available' && <CheckCircle className="w-4 h-4" />}
-                              {scannedItem.status === 'checked_out' && <Clock className="w-4 h-4" />}
-                              {scannedItem.status === 'on_hold' && <AlertCircle className="w-4 h-4" />}
-                              {scannedItem.status.replace('_', ' ')}
-                            </span>
-                          </div>
-                          {scannedItem.isbn && (
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">ISBN: {scannedItem.isbn}</p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Checkout Actions */}
-                      <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-500">
-                        {scannedItem.status === 'available' ? (
-                          <div className="flex items-center justify-between">
-                            <p className="text-green-700 dark:text-green-300 font-medium">
-                              This item is available for checkout.
-                            </p>
-                            <button
-                              onClick={async () => {
-                                if (!token) return
-                                setIsCheckingOut(true)
-                                try {
-                                  const result = await selfCheckoutItem(token, scannedItem.id)
-                                  toast.success(`Successfully checked out: ${scannedItem.title}`)
-                                  setRecentSelfCheckouts(prev => [result, ...prev.slice(0, 4)])
-                                  setScannedItem(null)
-                                  setBarcodeInput('')
-                                  checkouts.fetch()
-                                } catch (_err) {
-                                  toast.error(_err instanceof Error ? _err.message : 'Checkout failed')
-                                } finally {
-                                  setIsCheckingOut(false)
-                                }
-                              }}
-                              disabled={isCheckingOut}
-                              className="px-6 py-3 bg-green-600 text-white rounded-xl font-medium hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center gap-2"
-                            >
-                              {isCheckingOut ? (
-                                <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
-                              ) : (
-                                <CheckCircle className="w-5 h-5" />
-                              )}
-                              Confirm Checkout
-                            </button>
-                          </div>
-                        ) : scannedItem.status === 'checked_out' ? (
-                          <div className="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-xl">
-                            <p className="text-amber-800 dark:text-amber-200 font-medium">
-                              This item is currently checked out.
-                            </p>
-                            <p className="text-amber-700 dark:text-amber-300 text-sm mt-1">
-                              You can place a hold on this item from the catalog page, or check back later.
-                            </p>
-                          </div>
-                        ) : scannedItem.status === 'on_hold' ? (
-                          <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
-                            <p className="text-blue-800 dark:text-blue-200 font-medium">
-                              This item is on hold for another patron.
-                            </p>
-                            <p className="text-blue-700 dark:text-blue-300 text-sm mt-1">
-                              Please return this item to the circulation desk so the hold can be fulfilled.
-                            </p>
-                          </div>
-                        ) : (
-                          <div className="p-4 bg-earth-50 dark:bg-earth-800 rounded-xl">
-                            <p className="text-earth-800 dark:text-earth-200 font-medium">
-                              This item is not available for checkout.
-                            </p>
-                            <p className="text-earth-700 dark:text-earth-300 text-sm mt-1">
-                              Current status: {scannedItem.status.replace('_', ' ')}. Please ask a staff member for assistance.
-                            </p>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Cancel Button */}
-                      <div className="mt-4 text-center">
-                        <button
-                          onClick={() => {
-                            setScannedItem(null)
-                            setBarcodeInput('')
-                          }}
-                          className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream text-sm"
-                        >
-                          Cancel and scan a different item
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Recent Self-Checkouts */}
-                  {recentSelfCheckouts.length > 0 && (
-                    <div className="mt-8">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg mb-4 flex items-center gap-2">
-                        <CheckCircle className="w-5 h-5 text-green-600" />
-                        Just Checked Out
-                      </h3>
-                      <div className="space-y-3">
-                        {recentSelfCheckouts.map((checkout) => (
-                          <div key={checkout.id} className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
-                            <div className="flex items-center justify-between">
-                              <div>
-                                <p className="font-medium text-green-900 dark:text-green-100">{checkout.item_title}</p>
-                                {checkout.item_author && (
-                                  <p className="text-sm text-green-700 dark:text-green-300">by {checkout.item_author}</p>
-                                )}
-                              </div>
-                              <div className="text-right">
-                                <p className="text-sm text-green-700 dark:text-green-300">
-                                  Due: {formatDate(checkout.due_date)}
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Help Section */}
-                  <div className="mt-8 p-4 bg-cream dark:bg-earth-800 rounded-xl">
-                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Need Help?</h4>
-                    <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1">
-                      <li>- The barcode is usually found on the back of the item or inside the front cover</li>
-                      <li>- Make sure the barcode scanner is connected and working</li>
-                      <li>- If you encounter any issues, please visit the circulation desk for assistance</li>
-                    </ul>
-                  </div>
-                </div>
+                <Suspense fallback={<div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /></div>}>
+                  <SelfCheckoutTab token={token!} onCheckoutComplete={checkouts.fetch} />
+                </Suspense>
               )}
 
               {activeTab === 'checkouts' && (
-                <div>
-                  <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Checkouts</h2>
-                    <button
-                      onClick={checkouts.fetch}
-                      disabled={checkouts.loading}
-                      className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
-                    >
-                      <RefreshCw className={`w-5 h-5 ${checkouts.loading ? 'motion-safe:animate-spin' : ''}`} />
-                      Refresh
-                    </button>
-                  </div>
-
-                  {checkouts.loading ? (
-                    <div className="flex justify-center py-12">
-                      <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
-                    </div>
-                  ) : checkouts.checkouts.length === 0 ? (
-                    <EmptyState
-                      icon={Book}
-                      title={EMPTY_STATE_MESSAGES.account.noCheckouts.message}
-                      description={EMPTY_STATE_MESSAGES.account.noCheckouts.suggestion}
-                      primaryAction={{
-                        label: EMPTY_STATE_MESSAGES.account.noCheckouts.ctaText || 'Browse catalog',
-                        href: EMPTY_STATE_MESSAGES.account.noCheckouts.ctaLink,
-                      }}
-                    />
-                  ) : (
-                    <div className="space-y-4">
-                      {checkouts.checkouts.map(checkout => (
-                        <div
-                          key={checkout.id}
-                          className={`p-4 rounded-xl border-2 ${
-                            isOverdue(checkout.due_date) ? 'border-red-300 dark:border-red-700 bg-red-50' : 'border-sage/20 bg-cream dark:bg-earth-800'
-                          }`}
-                        >
-                          <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{checkout.item_title}</h3>
-                              {checkout.item_author && (
-                                <p className="text-lsc-dark/70 text-sm mt-1">by {checkout.item_author}</p>
-                              )}
-                              <div className="flex items-center gap-4 mt-3 text-sm">
-                                <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
-                                  <Calendar className="w-4 h-4" />
-                                  <span>Checked out: {formatDate(checkout.checked_out_at)}</span>
-                                </div>
-                                <div className={`flex items-center gap-1 ${
-                                  isOverdue(checkout.due_date) ? 'text-red-600 font-semibold' : 'text-lsc-dark/70'
-                                }`}>
-                                  <Clock className="w-4 h-4" />
-                                  <span>Due: {formatDate(checkout.due_date)}</span>
-                                  {isOverdue(checkout.due_date) && <AlertCircle className="w-4 h-4 ml-1" />}
-                                </div>
-                              </div>
-                            </div>
-                            <button
-                              onClick={() => handleRenew(checkout.id)}
-                              disabled={renewingId === checkout.id}
-                              className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center gap-2"
-                            >
-                              {renewingId === checkout.id ? (
-                                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-                              ) : (
-                                <RefreshCw className="w-4 h-4" />
-                              )}
-                              Renew
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                <Suspense fallback={<div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /></div>}>
+                  <CheckoutsTab
+                    checkouts={checkouts.checkouts}
+                    loading={checkouts.loading}
+                    renewingId={renewingId}
+                    onRefresh={checkouts.fetch}
+                    onRenew={handleRenew}
+                  />
+                </Suspense>
               )}
 
               {activeTab === 'equipment' && token && (
@@ -795,89 +497,15 @@ export default function AccountPage(): React.ReactElement {
               )}
 
               {activeTab === 'holds' && (
-                <div>
-                  <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Holds</h2>
-                    <button
-                      onClick={holds.fetch}
-                      disabled={holds.loading}
-                      className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
-                    >
-                      <RefreshCw className={`w-5 h-5 ${holds.loading ? 'motion-safe:animate-spin' : ''}`} />
-                      Refresh
-                    </button>
-                  </div>
-
-                  {holds.loading ? (
-                    <div className="flex justify-center py-12">
-                      <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
-                    </div>
-                  ) : holds.holds.length === 0 ? (
-                    <EmptyState
-                      icon={Clock}
-                      title={EMPTY_STATE_MESSAGES.account.noHolds.message}
-                      description={EMPTY_STATE_MESSAGES.account.noHolds.suggestion}
-                      primaryAction={{
-                        label: EMPTY_STATE_MESSAGES.account.noHolds.ctaText || 'Search catalog',
-                        href: EMPTY_STATE_MESSAGES.account.noHolds.ctaLink,
-                      }}
-                    />
-                  ) : (
-                    <div className="space-y-4">
-                      {holds.holds.map(hold => (
-                        <div key={hold.id} className="p-4 rounded-xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
-                          <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                              <div className="flex items-start gap-3">
-                                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{hold.item_title}</h3>
-                                <span className={`px-3 py-1 text-xs rounded-full font-medium ${
-                                  hold.status === 'ready' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' :
-                                  hold.status === 'pending' ? 'bg-amber/20 text-amber' :
-                                  'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
-                                }`}>
-                                  {hold.status}
-                                </span>
-                              </div>
-                              {hold.item_author && (
-                                <p className="text-lsc-dark/70 text-sm mt-1">by {hold.item_author}</p>
-                              )}
-                              <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                                <div className="flex items-center gap-1">
-                                  <Calendar className="w-4 h-4" />
-                                  <span>Placed: {formatDate(hold.created_at)}</span>
-                                </div>
-                                {hold.status === 'pending' && (
-                                  <div className="flex items-center gap-1">
-                                    <span>Position in queue: {hold.position}</span>
-                                  </div>
-                                )}
-                                {hold.status === 'ready' && hold.expires_at && (
-                                  <div className="flex items-center gap-1 text-amber font-medium">
-                                    <AlertCircle className="w-4 h-4" />
-                                    <span>Expires: {formatDate(hold.expires_at)}</span>
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                            {(hold.status === 'pending' || hold.status === 'ready') && (
-                              <button
-                                onClick={() => setConfirmCancelHoldId(hold.id)}
-                                disabled={cancellingId === hold.id}
-                                className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
-                              >
-                                {cancellingId === hold.id ? (
-                                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-                                ) : (
-                                  'Cancel'
-                                )}
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                <Suspense fallback={<div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /></div>}>
+                  <HoldsTab
+                    holds={holds.holds}
+                    loading={holds.loading}
+                    cancellingId={cancellingId}
+                    onRefresh={holds.fetch}
+                    onCancelHold={(holdId) => setConfirmCancelHoldId(holdId)}
+                  />
+                </Suspense>
               )}
 
               {activeTab === 'favorites' && (
@@ -1013,31 +641,7 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'settings' && (
                 <div>
                   <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Account Settings</h2>
-                  <div className="space-y-4">
-                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Profile Information</h3>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Update your account details and preferences.</p>
-                      <div className="space-y-3">
-                        <div>
-                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Name</label>
-                          <input
-                            type="text"
-                            value={user?.first_name || ''}
-                            disabled
-                            className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-earth-800/50"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Email</label>
-                          <input
-                            type="email"
-                            value={user?.email || ''}
-                            disabled
-                            className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-earth-800/50"
-                          />
-                        </div>
-                      </div>
-                    </div>
+                  <ProfileEditSection />
                     <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
                       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Privacy</h3>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Control your reading history and privacy settings.</p>
@@ -1061,7 +665,6 @@ export default function AccountPage(): React.ReactElement {
                         </div>
                       </label>
                     </div>
-                  </div>
 
                   {/* Onboarding & Guidance Settings */}
                   <div className="mt-8">
@@ -1431,6 +1034,67 @@ export default function AccountPage(): React.ReactElement {
 
               {activeTab === 'accessibility' && (
                 <AccessibilitySettingsSection />
+              )}
+
+              {activeTab === 'home-delivery' && (
+                <div className="space-y-6">
+                  <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Home Delivery Service</h2>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                    Can't make it to the library? Our home delivery service brings books, movies, and other
+                    materials right to your door.
+                  </p>
+
+                  {/* How It Works */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl text-center">
+                      <div className="w-10 h-10 mx-auto mb-3 bg-lsc-orange/10 rounded-full flex items-center justify-center">
+                        <ClipboardList className="w-5 h-5 text-lsc-orange" />
+                      </div>
+                      <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm mb-1">1. Request</h4>
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Choose items from our catalog or let us pick for you</p>
+                    </div>
+                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl text-center">
+                      <div className="w-10 h-10 mx-auto mb-3 bg-lsc-orange/10 rounded-full flex items-center justify-center">
+                        <Truck className="w-5 h-5 text-lsc-orange" />
+                      </div>
+                      <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm mb-1">2. Delivery</h4>
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">We deliver to your door on your preferred schedule</p>
+                    </div>
+                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl text-center">
+                      <div className="w-10 h-10 mx-auto mb-3 bg-lsc-orange/10 rounded-full flex items-center justify-center">
+                        <RefreshCw className="w-5 h-5 text-lsc-orange" />
+                      </div>
+                      <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm mb-1">3. Return</h4>
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">We pick up returns when we deliver your next batch</p>
+                    </div>
+                  </div>
+
+                  {/* CTA */}
+                  <div className="p-6 rounded-xl border-2 border-lsc-orange/20 dark:border-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10">
+                    <div className="flex items-center justify-between flex-wrap gap-4">
+                      <div>
+                        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">Ready to get started?</h3>
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                          Enroll in home delivery, manage your preferences, and track deliveries.
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => navigate('/home-delivery')}
+                        className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors font-medium"
+                      >
+                        <Truck className="w-5 h-5" />
+                        Go to Home Delivery
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Eligibility note */}
+                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                    Home delivery is available for patrons with mobility challenges, homebound individuals,
+                    and anyone who has difficulty visiting the library in person. Contact us for more information.
+                  </p>
+                </div>
               )}
             </div>
         </div>

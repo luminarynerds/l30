@@ -400,7 +400,7 @@ export default function ProfessionalDevelopmentPage() {
                     {completions.map((completion) => (
                       <tr
                         key={completion.moduleId}
-                        className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition"
+                        className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
                       >
                         <td className="px-6 py-4 text-earth-900 dark:text-earth-50">
                           {completion.moduleName}
@@ -557,7 +557,7 @@ export default function ProfessionalDevelopmentPage() {
                         {selectedModule.quizItems[currentQuestion - 1].options.map((option, idx) => (
                           <label
                             key={idx}
-                            className="flex items-center p-3 border border-earth-300 dark:border-earth-500 rounded-lg cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition"
+                            className="flex items-center p-3 border border-earth-300 dark:border-earth-500 rounded-lg cursor-pointer hover:bg-earth-50 dark:hover:bg-earth-700 transition"
                           >
                             <input
                               type="radio"
@@ -605,7 +605,7 @@ export default function ProfessionalDevelopmentPage() {
                 </div>
               ) : (
                 <div className="text-center space-y-6">
-                  <div className="text-5xl font-bold text-green-600 mb-4">✓</div>
+                  <div className="text-5xl font-bold text-green-600 dark:text-green-400 mb-4">✓</div>
                   <h3 className="text-2xl font-bold text-earth-900 dark:text-earth-50">
                     Module Completed!
                   </h3>

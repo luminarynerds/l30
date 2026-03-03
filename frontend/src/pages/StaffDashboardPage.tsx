@@ -34,83 +34,6 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
   const { user } = useAuth()
   const isAdmin = user && ['ADMIN', 'SUPER_ADMIN'].includes(user.role)
 
-  // Track which categories are expanded
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(() => {
-    // Start with the category containing the active tab expanded
-    const categories: SidebarCategory[] = [
-      {
-        id: "operations",
-        label: "Daily Operations",
-        icon: <Briefcase aria-hidden="true" className="w-4 h-4" />,
-        items: [
-          { id: "dashboard", label: "Dashboard", icon: <LayoutDashboard aria-hidden="true" className="w-5 h-5" />, path: "/staff" },
-          { id: "circulation", label: "Circulation", icon: <ArrowRightLeft aria-hidden="true" className="w-5 h-5" />, path: "/staff/circulation" },
-          { id: "fast-checkout", label: "⚡ Fast Checkout", icon: <ShoppingCart aria-hidden="true" className="w-5 h-5" />, path: "/staff/checkout/streamlined" },
-          { id: "patrons", label: "Patrons", icon: <Users aria-hidden="true" className="w-5 h-5" />, path: "/staff/patrons" },
-          { id: "rooms", label: "Rooms", icon: <DoorOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/rooms" },
-          { id: "end-of-day", label: "Close Library", icon: <Clock aria-hidden="true" className="w-5 h-5" />, path: "/staff/end-of-day" },
-        ]
-      },
-      {
-        id: "collections",
-        label: "Collections",
-        icon: <Library aria-hidden="true" className="w-4 h-4" />,
-        items: [
-          { id: "cataloging", label: "Cataloging", icon: <BookPlus aria-hidden="true" className="w-5 h-5" />, path: "/staff/cataloging" },
-          { id: "acquisition", label: "Acquisitions", icon: <ShoppingCart aria-hidden="true" className="w-5 h-5" />, path: "/staff/acquisition" },
-          { id: "selectors", label: "Selectors", icon: <Search aria-hidden="true" className="w-5 h-5" />, path: "/staff/selectors" },
-          { id: "inventory", label: "Inventory", icon: <Package aria-hidden="true" className="w-5 h-5" />, path: "/staff/inventory" },
-          { id: "lost-damaged", label: "Lost & Damaged", icon: <FileX aria-hidden="true" className="w-5 h-5" />, path: "/staff/lost-damaged" },
-          { id: "weeding", label: "Smart Weeding", icon: <Leaf aria-hidden="true" className="w-5 h-5" />, path: "/staff/weeding" },
-        ]
-      },
-      {
-        id: "services",
-        label: "Patron Services",
-        icon: <Heart aria-hidden="true" className="w-4 h-4" />,
-        items: [
-          { id: "reading", label: "Reading Review", icon: <BookOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/reading-review" },
-          { id: "home-delivery", label: "Home Delivery", icon: <Home aria-hidden="true" className="w-5 h-5" />, path: "/staff/home-delivery" },
-          { id: "staff-picks", label: "Staff Picks", icon: <ListChecks aria-hidden="true" className="w-5 h-5" />, path: "/staff/picks" },
-          { id: "indie-review", label: "Indie Authors", icon: <PenTool aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-review" },
-          { id: "program-planning", label: "Program Planning", icon: <ClipboardCheck aria-hidden="true" className="w-5 h-5" />, path: "/staff/program-planning" },
-        ]
-      },
-      {
-        id: "development",
-        label: "My Development",
-        icon: <GraduationCap aria-hidden="true" className="w-4 h-4" />,
-        items: [
-          { id: "training", label: "Training", icon: <GraduationCap aria-hidden="true" className="w-5 h-5" />, path: "/staff/training" },
-          { id: "strategic", label: "My Goals", icon: <Target aria-hidden="true" className="w-5 h-5" />, path: "/staff/strategic" },
-          { id: "positivity", label: "Positivity Hub", icon: <Heart aria-hidden="true" className="w-5 h-5" />, path: "/staff/positivity" },
-          { id: "message-board", label: "Message Board", icon: <ScrollText aria-hidden="true" className="w-5 h-5" />, path: "/staff/message-board" },
-        ]
-      },
-      {
-        id: "marketing",
-        label: "Marketing",
-        icon: <Megaphone aria-hidden="true" className="w-4 h-4" />,
-        items: [
-          { id: "marketing-hub", label: "Marketing Hub", icon: <Sparkles aria-hidden="true" className="w-5 h-5" />, path: "/staff/marketing-hub" },
-          { id: "campaigns", label: "Campaigns", icon: <Mail aria-hidden="true" className="w-5 h-5" />, path: "/staff/marketing" },
-        ]
-      },
-      {
-        id: "reports",
-        label: "Reports",
-        icon: <BarChart3 aria-hidden="true" className="w-4 h-4" />,
-        items: [
-          { id: "reports", label: "Reports", icon: <FileText aria-hidden="true" className="w-5 h-5" />, path: "/staff/reports" },
-          { id: "analytics", label: "Analytics", icon: <BarChart3 aria-hidden="true" className="w-5 h-5" />, path: "/staff/analytics" },
-          { id: "sharing-analytics", label: "Social Sharing", icon: <Share2 aria-hidden="true" className="w-5 h-5" />, path: "/admin/analytics/sharing" },
-        ]
-      },
-    ]
-    const activeCat = categories.find(cat => cat.items.some(item => item.id === activeTab))
-    return new Set(activeCat ? [activeCat.id] : ["operations"])
-  })
-
   const categories: SidebarCategory[] = [
     {
       id: "operations",
@@ -119,10 +42,9 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
       items: [
         { id: "dashboard", label: "Dashboard", icon: <LayoutDashboard aria-hidden="true" className="w-5 h-5" />, path: "/staff" },
         { id: "circulation", label: "Circulation", icon: <ArrowRightLeft aria-hidden="true" className="w-5 h-5" />, path: "/staff/circulation" },
-        { id: "fast-checkout", label: "⚡ Fast Checkout", icon: <ShoppingCart aria-hidden="true" className="w-5 h-5" />, path: "/staff/checkout/streamlined" },
+        { id: "fast-checkout", label: "Fast Checkout", icon: <Zap aria-hidden="true" className="w-5 h-5" />, path: "/staff/checkout/streamlined" },
         { id: "patrons", label: "Patrons", icon: <Users aria-hidden="true" className="w-5 h-5" />, path: "/staff/patrons" },
         { id: "rooms", label: "Rooms", icon: <DoorOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/rooms" },
-        { id: "end-of-day", label: "Close Library", icon: <Clock aria-hidden="true" className="w-5 h-5" />, path: "/staff/end-of-day" },
       ]
     },
     {
@@ -132,10 +54,8 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
       items: [
         { id: "cataloging", label: "Cataloging", icon: <BookPlus aria-hidden="true" className="w-5 h-5" />, path: "/staff/cataloging" },
         { id: "acquisition", label: "Acquisitions", icon: <ShoppingCart aria-hidden="true" className="w-5 h-5" />, path: "/staff/acquisition" },
-        { id: "selectors", label: "Selectors", icon: <Search aria-hidden="true" className="w-5 h-5" />, path: "/staff/selectors" },
         { id: "inventory", label: "Inventory", icon: <Package aria-hidden="true" className="w-5 h-5" />, path: "/staff/inventory" },
         { id: "lifecycle" as StaffTab, label: "Item Lifecycle", icon: <History aria-hidden="true" className="w-5 h-5" />, path: "/staff/lifecycle" },
-        { id: "lost-damaged", label: "Lost & Damaged", icon: <FileX aria-hidden="true" className="w-5 h-5" />, path: "/staff/lost-damaged" },
         { id: "weeding", label: "Smart Weeding", icon: <Leaf aria-hidden="true" className="w-5 h-5" />, path: "/staff/weeding" },
       ]
     },
@@ -153,22 +73,23 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
     },
     {
       id: "development",
-      label: "My Development",
+      label: "Communication & Growth",
       icon: <GraduationCap aria-hidden="true" className="w-4 h-4" />,
       items: [
         { id: "training", label: "Training", icon: <GraduationCap aria-hidden="true" className="w-5 h-5" />, path: "/staff/training" },
         { id: "strategic", label: "My Goals", icon: <Target aria-hidden="true" className="w-5 h-5" />, path: "/staff/strategic" },
-        { id: "positivity", label: "Positivity Hub", icon: <Heart aria-hidden="true" className="w-5 h-5" />, path: "/staff/positivity" },
         { id: "message-board", label: "Message Board", icon: <ScrollText aria-hidden="true" className="w-5 h-5" />, path: "/staff/message-board" },
+        { id: "positivity", label: "Positivity Hub", icon: <Heart aria-hidden="true" className="w-5 h-5" />, path: "/staff/positivity" },
       ]
     },
     {
       id: "marketing",
-      label: "Marketing",
+      label: "Marketing & Outreach",
       icon: <Megaphone aria-hidden="true" className="w-4 h-4" />,
       items: [
         { id: "marketing-hub", label: "Marketing Hub", icon: <Sparkles aria-hidden="true" className="w-5 h-5" />, path: "/staff/marketing-hub" },
         { id: "campaigns", label: "Campaigns", icon: <Mail aria-hidden="true" className="w-5 h-5" />, path: "/staff/marketing" },
+        { id: "sharing-analytics", label: "Social Sharing", icon: <Share2 aria-hidden="true" className="w-5 h-5" />, path: "/admin/analytics/sharing" },
       ]
     },
     {
@@ -178,10 +99,15 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
       items: [
         { id: "reports", label: "Reports", icon: <FileText aria-hidden="true" className="w-5 h-5" />, path: "/staff/reports" },
         { id: "analytics", label: "Analytics", icon: <BarChart3 aria-hidden="true" className="w-5 h-5" />, path: "/staff/analytics" },
-        { id: "sharing-analytics", label: "Social Sharing", icon: <Share2 aria-hidden="true" className="w-5 h-5" />, path: "/admin/analytics/sharing" },
       ]
     },
   ]
+
+  // Track which categories are expanded
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(() => {
+    const activeCat = categories.find(cat => cat.items.some(item => item.id === activeTab))
+    return new Set(activeCat ? [activeCat.id] : ["operations"])
+  })
 
   const toggleCategory = (categoryId: string) => {
     setExpandedCategories(prev => {
@@ -558,6 +484,7 @@ export default function StaffDashboardPage(): React.ReactElement {
                 <button onClick={() => setShowEnhancedStats(false)} className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors">Back to Standard</button>
               )}
               <button onClick={fetchData} className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"><RefreshCw aria-hidden="true" className={`w-4 h-4 ${isLoading ? 'motion-safe:animate-spin' : ''}`} />Refresh</button>
+              <Link to="/staff/end-of-day" className="flex items-center gap-2 px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 rounded-xl transition-colors"><Clock aria-hidden="true" className="w-4 h-4" />Close Library</Link>
             </div>
           </div>
           {showEnhancedStats ? (

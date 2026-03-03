@@ -75,6 +75,11 @@ export default {
           800: '#213B26',
           900: '#182D1D',
         },
+        // Education/school partnership colors
+        education: {
+          primary: '#4A7A57',    // Muted forest green - 4.6:1 on white
+          secondary: '#6889B0',  // Muted steel blue - complements earth tones
+        },
         // Section themes - subtle tinting, less visual competition
         kids: {
           DEFAULT: '#C97B5A',  // Softer, muted warm

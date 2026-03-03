@@ -41,6 +41,9 @@ export interface Hold {
   created_at: string
   notified_at: string | null
   expires_at: string | null
+  cancelled_at: string | null
+  cancellation_reason: string | null
+  cancelled_by: string | null
   item_title: string | null
   item_author: string | null
 }
@@ -108,11 +111,12 @@ export async function renewCheckout(token: string, checkoutId: number): Promise<
   }
 }
 
-export async function cancelHold(token: string, holdId: number): Promise<void> {
+export async function cancelHold(token: string, holdId: number, reason?: string): Promise<void> {
   try {
     await fetchApi(`/circulation/holds/${holdId}`, {
       method: 'DELETE',
       token,
+      body: reason ? { reason } : undefined,
       skipJsonParse: true,
     })
   } catch (error: unknown) {
