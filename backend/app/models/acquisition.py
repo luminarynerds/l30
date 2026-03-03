@@ -177,8 +177,8 @@ class PurchaseOrder(Base, TimestampMixin):
     po_number = Column(String(50), unique=True, nullable=False, index=True)
 
     # References
-    vendor_id = Column(Integer, ForeignKey("vendors.id"), nullable=False, index=True)
-    fund_id = Column(Integer, ForeignKey("funds.id"), nullable=False, index=True)
+    vendor_id = Column(Integer, ForeignKey("vendors.id"), nullable=True, index=True)
+    fund_id = Column(Integer, ForeignKey("funds.id"), nullable=True, index=True)
 
     # Order Details
     order_date = Column(Date, nullable=False, default=date.today)
