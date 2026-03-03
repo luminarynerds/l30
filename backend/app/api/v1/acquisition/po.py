@@ -162,7 +162,6 @@ async def delete_purchase_order(
 # ============ PO Items ============
 
 
-@router.get("/purchase-orders/{po_id}/items", response_model=POItemResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/purchase-orders/{po_id}/items", response_model=POItemResponse, status_code=status.HTTP_201_CREATED)
 async def add_po_item(
     po_id: int,
@@ -184,7 +183,6 @@ async def add_po_item(
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
-@router.get("/purchase-orders/{po_id}/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/purchase-orders/{po_id}/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_purchase_order_item(
     po_id: int,
