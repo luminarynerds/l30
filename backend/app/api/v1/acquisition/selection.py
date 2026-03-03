@@ -66,7 +66,7 @@ async def collection_intelligence_report(
     current_user: User = Depends(get_current_user),
 ):
     """Build collection development intelligence report for staff."""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     # Load only the columns needed for lookup sets (avoid loading full ORM objects)
     isbn_rows = await db.execute(
@@ -328,7 +328,7 @@ async def add_insight_to_selection(
     current_user: User = Depends(get_current_user),
 ):
     """One-click add of any intelligence result to purchase consideration."""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     item = SelectionListItem(
         title=request.title,
@@ -360,7 +360,7 @@ async def list_selection_items(
     current_user: User = Depends(get_current_user),
 ):
     """List selection list items (wishlist)"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     query = select(SelectionListItem).options(
         selectinload(SelectionListItem.requested_by)
@@ -407,7 +407,7 @@ async def add_selection_item(
     current_user: User = Depends(get_current_user),
 ):
     """Add item to selection list"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     item = SelectionListItem(
         **item_in.model_dump(),
@@ -419,7 +419,6 @@ async def add_selection_item(
     return item
 
 
-@router.get("/selection-list/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/selection-list/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_selection_item(
     item_id: int,
@@ -427,7 +426,7 @@ async def remove_selection_item(
     current_user: User = Depends(get_current_user),
 ):
     """Remove item from selection list"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     item = await get_or_404(db, SelectionListItem, item_id, "Selection item not found")
 
@@ -436,7 +435,6 @@ async def remove_selection_item(
     return None
 
 
-@router.get("/selection-list/convert-to-po", response_model=PurchaseOrderResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/selection-list/convert-to-po", response_model=PurchaseOrderResponse, status_code=status.HTTP_201_CREATED)
 async def convert_to_purchase_order(
     request: ConvertToPoRequest,
@@ -444,7 +442,7 @@ async def convert_to_purchase_order(
     current_user: User = Depends(get_current_user),
 ):
     """Convert selection list items to a purchase order"""
-    require_staff(current_user)
+    await require_staff(current_user)
 
     # Verify vendor and fund exist
     vendor_result = await db.execute(
@@ -499,7 +497,7 @@ async def convert_to_purchase_order(
             total += sel_item.estimated_price or Decimal("0.00")
 
             # Remove from selection list
-            db.delete(sel_item)
+            await db.delete(sel_item)
 
         po.total_amount = total
         await db.commit()
