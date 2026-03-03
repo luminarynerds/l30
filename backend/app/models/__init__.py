@@ -446,6 +446,7 @@ from .notification_failure import (
     NotificationChannel,
     NotificationFailureStatus,
 )
+from .notification_preference import UserNotificationPreference
 from .job_failure import (
     FailedJobRecord,
     JobExecutionLog,

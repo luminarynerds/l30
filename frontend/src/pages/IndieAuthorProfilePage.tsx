@@ -281,7 +281,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                   imageUrl={author.profile_image_url || undefined}
                   variant="compact"
                   showCount={true}
-                  platforms={['copy_link', 'facebook', 'twitter', 'email']}
+                  platforms={['copy_link', 'bluesky', 'mastodon', 'email']}
                 />
               )}
               <button

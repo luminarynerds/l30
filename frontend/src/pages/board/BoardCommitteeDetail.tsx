@@ -542,7 +542,7 @@ export default function BoardCommitteeDetail() {
                       </p>
                     )}
                     <div className="flex items-center gap-3 mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
-                      <span className="capitalize">{doc.document_type.replace(/_/g, " ")}</span>
+                      <span className="capitalize">{doc.document_type?.replace(/_/g, " ") ?? 'document'}</span>
                       {doc.published_date && (
                         <span>Published: {formatDate(doc.published_date)}</span>
                       )}

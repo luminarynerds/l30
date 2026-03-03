@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, act } from "@testing-library/react"
 import { screen, waitFor } from "@testing-library/react"
 import userEvent from '@testing-library/user-event'
-import { AuthProvider, useAuth } from '../AuthContext'
+import { AuthProvider, useAuth, parseAbsoluteSessionTimeoutMs } from '../AuthContext'
 
 // Mock the API module
 vi.mock('../../api/api', () => ({
@@ -199,5 +199,26 @@ describe('AuthContext idle events', () => {
     expect(IDLE_EVENTS).toContain('touchstart')
     expect(IDLE_EVENTS).toContain('click')
     expect(IDLE_EVENTS).toHaveLength(5)
+  })
+})
+
+describe('parseAbsoluteSessionTimeoutMs', () => {
+  it('uses the default timeout when env value is undefined or empty', () => {
+    expect(parseAbsoluteSessionTimeoutMs(undefined)).toBe(8 * 60 * 60 * 1000)
+    expect(parseAbsoluteSessionTimeoutMs('')).toBe(8 * 60 * 60 * 1000)
+  })
+
+  it('falls back to default when env value is invalid', () => {
+    expect(parseAbsoluteSessionTimeoutMs('not-a-number')).toBe(8 * 60 * 60 * 1000)
+    expect(parseAbsoluteSessionTimeoutMs('Infinity')).toBe(8 * 60 * 60 * 1000)
+  })
+
+  it('supports disabling timeout with 0 or negative values', () => {
+    expect(parseAbsoluteSessionTimeoutMs('0')).toBe(0)
+    expect(parseAbsoluteSessionTimeoutMs('-1')).toBe(0)
+  })
+
+  it('supports fractional hour values', () => {
+    expect(parseAbsoluteSessionTimeoutMs('1.5')).toBe(1.5 * 60 * 60 * 1000)
   })
 })

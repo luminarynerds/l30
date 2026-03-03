@@ -16,6 +16,7 @@ from datetime import date, datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -82,10 +83,15 @@ async def list_generations(
 ):
     """List recent schedule generation runs."""
     from ...models.fair_scheduling import ScheduleGeneration
-    query = db.query(ScheduleGeneration)
+
+    stmt = select(ScheduleGeneration)
     if branch_id:
-        query = query.filter(ScheduleGeneration.branch_id == branch_id)
-    generations = query.order_by(ScheduleGeneration.created_at.desc()).limit(limit).all()
+        stmt = stmt.where(ScheduleGeneration.branch_id == branch_id)
+
+    result = await db.execute(
+        stmt.order_by(ScheduleGeneration.created_at.desc()).limit(limit)
+    )
+    generations = result.scalars().all()
     return [ScheduleGenerationResponse.from_orm(g) for g in generations]
 
 
@@ -97,7 +103,11 @@ async def get_generation(
 ):
     """Get details of a schedule generation run."""
     from ...models.fair_scheduling import ScheduleGeneration
-    gen = db.query(ScheduleGeneration).filter(ScheduleGeneration.id == generation_id).first()
+
+    result = await db.execute(
+        select(ScheduleGeneration).where(ScheduleGeneration.id == generation_id)
+    )
+    gen = result.scalar_one_or_none()
     if not gen:
         raise HTTPException(status_code=404, detail="Generation not found")
     return ScheduleGenerationResponse.from_orm(gen)
@@ -111,7 +121,11 @@ async def publish_schedule(
 ):
     """Publish a generated schedule, making it the active schedule."""
     from ...models.fair_scheduling import ScheduleGeneration, ScheduleGenerationStatus
-    gen = db.query(ScheduleGeneration).filter(ScheduleGeneration.id == generation_id).first()
+
+    result = await db.execute(
+        select(ScheduleGeneration).where(ScheduleGeneration.id == generation_id)
+    )
+    gen = result.scalar_one_or_none()
     if not gen:
         raise HTTPException(status_code=404, detail="Generation not found")
     if gen.status not in (ScheduleGenerationStatus.OPTIMAL, ScheduleGenerationStatus.FEASIBLE):
@@ -137,12 +151,13 @@ async def get_schedule_explanations(
 ):
     """Get explanations for why shifts were assigned in a generation."""
     from ...models.fair_scheduling import ScheduleExplanation
-    query = db.query(ScheduleExplanation).filter(
-        ScheduleExplanation.generation_id == generation_id
-    )
+
+    stmt = select(ScheduleExplanation).where(ScheduleExplanation.generation_id == generation_id)
     if staff_id:
-        query = query.filter(ScheduleExplanation.staff_id == staff_id)
-    explanations = query.all()
+        stmt = stmt.where(ScheduleExplanation.staff_id == staff_id)
+
+    result = await db.execute(stmt)
+    explanations = result.scalars().all()
     return [ScheduleExplanationResponse.from_orm(e) for e in explanations]
 
 
@@ -159,24 +174,32 @@ async def get_staff_schedule_explanation(
 
     # Get latest generation if not specified
     if not generation_id:
-        gen = db.query(ScheduleGeneration).order_by(
-            ScheduleGeneration.created_at.desc()
-        ).first()
+        gen_result = await db.execute(
+            select(ScheduleGeneration).order_by(ScheduleGeneration.created_at.desc())
+        )
+        gen = gen_result.scalar_one_or_none()
         if gen:
             generation_id = gen.id
 
-    explanations = db.query(ScheduleExplanation).filter(
-        ScheduleExplanation.staff_id == staff_id,
-        ScheduleExplanation.generation_id == generation_id,
-    ).all()
+    explanations_result = await db.execute(
+        select(ScheduleExplanation).where(
+            ScheduleExplanation.staff_id == staff_id,
+            ScheduleExplanation.generation_id == generation_id,
+        )
+    )
+    explanations = explanations_result.scalars().all()
 
-    user = db.query(User).filter(User.id == staff_id).first()
+    user_result = await db.execute(select(User).where(User.id == staff_id))
+    user = user_result.scalar_one_or_none()
     name = f"{user.first_name} {user.last_name}" if user and hasattr(user, 'first_name') else f"#{staff_id}"
 
     total_hours = sum(e.fairness_impact for e in explanations)
-    metrics = db.query(ScheduleBalanceMetrics).filter(
-        ScheduleBalanceMetrics.staff_id == staff_id
-    ).order_by(ScheduleBalanceMetrics.period_end.desc()).first()
+    metrics_result = await db.execute(
+        select(ScheduleBalanceMetrics)
+        .where(ScheduleBalanceMetrics.staff_id == staff_id)
+        .order_by(ScheduleBalanceMetrics.period_end.desc())
+    )
+    metrics = metrics_result.scalar_one_or_none()
 
     # Count preference matches
     pref_honored = sum(1 for e in explanations if "preference" in e.explanation_type.value.lower())
@@ -534,9 +557,11 @@ async def get_scheduling_profile(
 ):
     """Get scheduling profile for a staff member."""
     from ...models.fair_scheduling import StaffSchedulingProfile
-    profile = db.query(StaffSchedulingProfile).filter(
-        StaffSchedulingProfile.staff_id == staff_id
-    ).first()
+
+    result = await db.execute(
+        select(StaffSchedulingProfile).where(StaffSchedulingProfile.staff_id == staff_id)
+    )
+    profile = result.scalar_one_or_none()
     if not profile:
         raise HTTPException(status_code=404, detail="Profile not found")
     return StaffSchedulingProfileResponse.from_orm(profile)
@@ -551,9 +576,11 @@ async def update_scheduling_profile(
 ):
     """Update scheduling profile for a staff member."""
     from ...models.fair_scheduling import StaffSchedulingProfile
-    profile = db.query(StaffSchedulingProfile).filter(
-        StaffSchedulingProfile.staff_id == staff_id
-    ).first()
+
+    result = await db.execute(
+        select(StaffSchedulingProfile).where(StaffSchedulingProfile.staff_id == staff_id)
+    )
+    profile = result.scalar_one_or_none()
     if not profile:
         raise HTTPException(status_code=404, detail="Profile not found")
 
@@ -584,18 +611,23 @@ async def get_fair_scheduling_dashboard(
     from ...services.exhaustion_tracking_service import ExhaustionTrackingService
 
     # Latest generation
-    latest_gen = db.query(ScheduleGeneration).filter(
-        ScheduleGeneration.branch_id == branch_id,
-    ).order_by(ScheduleGeneration.created_at.desc()).first()
+    latest_gen_result = await db.execute(
+        select(ScheduleGeneration)
+        .where(ScheduleGeneration.branch_id == branch_id)
+        .order_by(ScheduleGeneration.created_at.desc())
+    )
+    latest_gen = latest_gen_result.scalar_one_or_none()
 
     # Staff fairness scores
-    metrics = db.query(ScheduleBalanceMetrics).filter(
-        ScheduleBalanceMetrics.branch_id == branch_id,
-    ).all()
+    metrics_result = await db.execute(
+        select(ScheduleBalanceMetrics).where(ScheduleBalanceMetrics.branch_id == branch_id)
+    )
+    metrics = metrics_result.scalars().all()
 
     staff_fairness = []
     for m in metrics:
-        user = db.query(User).filter(User.id == m.staff_id).first()
+        user_result = await db.execute(select(User).where(User.id == m.staff_id))
+        user = user_result.scalar_one_or_none()
         name = f"{user.first_name} {user.last_name}" if user and hasattr(user, 'first_name') else f"#{m.staff_id}"
         staff_fairness.append({
             "staff_id": m.staff_id,
@@ -632,14 +664,18 @@ async def get_fair_scheduling_dashboard(
         fatigue_summary = {"total_staff": 0, "levels": {}, "average_score": 0, "alerts": []}
 
     # Open callouts
-    open_callouts = db.query(CalloutCoverageRequest).filter(
-        CalloutCoverageRequest.branch_id == branch_id,
-        CalloutCoverageRequest.status.in_([CalloutStatus.OPEN, CalloutStatus.SEARCHING]),
-    ).all()
+    open_callouts_result = await db.execute(
+        select(CalloutCoverageRequest).where(
+            CalloutCoverageRequest.branch_id == branch_id,
+            CalloutCoverageRequest.status.in_([CalloutStatus.OPEN, CalloutStatus.SEARCHING]),
+        )
+    )
+    open_callouts = open_callouts_result.scalars().all()
 
     # Preference insights
     from ...models.fair_scheduling import LearnedPreference
-    prefs = db.query(LearnedPreference).all()
+    prefs_result = await db.execute(select(LearnedPreference))
+    prefs = prefs_result.scalars().all()
     preference_insights = {
         "total_learned": len(prefs),
         "confirmed": sum(1 for p in prefs if p.is_confirmed),
@@ -648,9 +684,10 @@ async def get_fair_scheduling_dashboard(
 
     # Payroll status
     from ...models.fair_scheduling import PayrollExportBatch
-    latest_batch = db.query(PayrollExportBatch).order_by(
-        PayrollExportBatch.created_at.desc()
-    ).first()
+    latest_batch_result = await db.execute(
+        select(PayrollExportBatch).order_by(PayrollExportBatch.created_at.desc())
+    )
+    latest_batch = latest_batch_result.scalar_one_or_none()
     payroll_status = {
         "latest_batch": latest_batch.batch_id if latest_batch else None,
         "latest_status": latest_batch.export_status.value if latest_batch else "none",

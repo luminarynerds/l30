@@ -31,6 +31,7 @@ from ...schemas.circulation import (
     CheckoutResponse,
     ExpiringHoldItem,
     ExpiringHoldsResponse,
+    HoldCancel,
     HoldCreate,
     HoldResponse,
     HoldAgingBracket,
@@ -66,6 +67,7 @@ from ...services.hold_service import (
     check_and_expire_hold,
     process_expired_holds,
     get_next_hold_position,
+    promote_next_hold,
 )
 from ...services.collection_alert_service import (
     check_high_demand_hold_alert,
@@ -896,6 +898,88 @@ async def get_user_holds(
             has_previous=pagination.page > 1,
         ),
     )
+
+
+@router.delete("/holds/{hold_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def cancel_hold(
+    hold_id: int,
+    cancel_in: HoldCancel | None = None,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Cancel a hold.
+
+    Patrons can cancel their own holds. Staff/admins can cancel any hold.
+    Only pending or ready holds can be cancelled.
+    """
+    # Lock the hold row to prevent concurrent modifications
+    result = await db.execute(
+        select(Hold)
+        .where(Hold.id == hold_id)
+        .with_for_update()
+    )
+    hold = result.scalar_one_or_none()
+
+    if not hold:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Hold not found",
+        )
+
+    # Authorization: patrons can only cancel their own holds
+    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    if hold.user_id != current_user.id and not is_staff:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only cancel your own holds",
+        )
+
+    # Only pending or ready holds can be cancelled
+    if hold.status not in (HoldStatus.pending, HoldStatus.ready):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot cancel hold with status '{hold.status.value}'",
+        )
+
+    # Determine who is cancelling
+    if is_staff and hold.user_id != current_user.id:
+        cancelled_by = "staff"
+    else:
+        cancelled_by = "patron"
+
+    reason = cancel_in.reason if cancel_in else ""
+
+    # Update hold status and cancellation metadata
+    was_ready = hold.status == HoldStatus.ready
+    item_id = hold.item_id
+
+    hold.status = HoldStatus.cancelled
+    hold.cancelled_at = utc_now()
+    hold.cancelled_by = cancelled_by
+    hold.cancellation_reason = reason
+
+    # If the cancelled hold was ready, promote the next hold in queue
+    if was_ready:
+        await promote_next_hold(item_id, db)
+
+    # Reposition remaining holds in the queue
+    remaining_holds_result = await db.execute(
+        select(Hold)
+        .where(
+            Hold.item_id == item_id,
+            Hold.status == HoldStatus.pending,
+        )
+        .order_by(Hold.position)
+        .with_for_update()
+    )
+    remaining_holds = remaining_holds_result.scalars().all()
+    for idx, h in enumerate(remaining_holds, start=1):
+        h.position = idx
+
+    await db.commit()
+
+    # Invalidate catalog cache since item status may have changed
+    await invalidate_catalog_cache()
 
 
 @router.get("/holds/aging-report", response_model=HoldAgingReport)

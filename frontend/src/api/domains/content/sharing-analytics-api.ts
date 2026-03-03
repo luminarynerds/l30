@@ -149,9 +149,8 @@ export function formatDate(dateStr: string): string {
  */
 export function getPlatformColor(platform: string): string {
   const colors: Record<string, string> = {
-    facebook: '#1877F2',
-    twitter: '#000000',
-    linkedin: '#0A66C2',
+    bluesky: '#0085FF',
+    mastodon: '#6364FF',
     reddit: '#FF4500',
     email: '#EA4335',
     copy_link: '#4F46E5',
@@ -166,9 +165,8 @@ export function getPlatformColor(platform: string): string {
  */
 export function getPlatformDisplayName(platform: string): string {
   const names: Record<string, string> = {
-    facebook: 'Facebook',
-    twitter: 'Twitter/X',
-    linkedin: 'LinkedIn',
+    bluesky: 'Bluesky',
+    mastodon: 'Mastodon',
     reddit: 'Reddit',
     email: 'Email',
     copy_link: 'Copy Link',

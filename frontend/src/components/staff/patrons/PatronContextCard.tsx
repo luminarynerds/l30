@@ -365,7 +365,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
             <h3 className="font-semibold text-red-900 dark:text-red-100">Outstanding Fines</h3>
           </div>
           <p className="text-lg font-bold text-red-700 dark:text-red-300">
-            ${data.fines.total_owed.toFixed(2)}
+            ${Number(data.fines.total_owed).toFixed(2)}
           </p>
           <p className="text-sm text-red-600 dark:text-red-400 mt-1">
             {data.fines.unpaid_count} unpaid fine(s)

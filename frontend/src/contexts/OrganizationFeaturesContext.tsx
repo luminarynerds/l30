@@ -1,5 +1,8 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { getOrganizationFeatures } from '../api/organization-features-api';
+import type { AgeGroupLimits } from '../api/organization-features-api';
+
+export type { AgeGroupLimitConfig, AgeGroupLimits } from '../api/organization-features-api';
 
 export interface OrganizationFeatures {
   id: number;
@@ -34,6 +37,7 @@ export interface OrganizationFeatures {
   max_holds_per_patron: number;
   max_checkouts_per_patron: number;
   configuration: Record<string, unknown> | null;
+  age_group_limits: AgeGroupLimits | null;
   created_at: string;
   updated_at: string | null;
   updated_by_id: number | null;
@@ -79,6 +83,7 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   max_holds_per_patron: 10,
   max_checkouts_per_patron: 5,
   configuration: null,
+  age_group_limits: null,
   created_at: new Date().toISOString(),
   updated_at: null,
   updated_by_id: null,

@@ -65,8 +65,8 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
   const positionStyles: Record<string, React.CSSProperties> = {
     'top-left': { top: '1rem', left: '1rem' },
     'top-right': { top: '1rem', right: '1rem' },
-    'bottom-left': { bottom: '5rem', left: '1rem' },
-    'bottom-right': { bottom: '5rem', right: '1.5rem' },
+    'bottom-left': { bottom: '8rem', left: '1rem' },
+    'bottom-right': { bottom: '8rem', right: '1rem' },
   }
 
   const handleMouseDown = async () => {
@@ -157,7 +157,7 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
   return (
     <div
       className="fixed z-50 cursor-pointer"
-      style={positionStyles[position]}
+      style={{...positionStyles[position], pointerEvents: 'auto'}}
       role="button"
       tabIndex={0}
       onMouseDown={handleMouseDown}
@@ -182,13 +182,14 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
           relative w-10 h-10 rounded-full
           flex items-center justify-center
           transition-all duration-200
+          shadow-md
           ${isPressed ? 'scale-95' : 'scale-100'}
-          ${isLoading ? 'opacity-50' : 'opacity-70 hover:opacity-100'}
-          bg-earth-300 dark:bg-earth-600
+          ${isLoading ? 'opacity-50' : 'opacity-100 hover:opacity-100'}
+          bg-earth-200 dark:bg-earth-700 border border-earth-300 dark:border-earth-600
         `}
       >
         {/* Help icon - looks innocent */}
-        <span className="text-lg font-semibold text-earth-700 dark:text-earth-300">?</span>
+        <span className="text-lg font-semibold text-earth-600 dark:text-earth-200">?</span>
 
         {/* Progress ring for hold activation */}
         {requireHold && holdProgress > 0 && (

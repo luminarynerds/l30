@@ -17,11 +17,11 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from ...core.shortcuts import get_or_404
 from ...models.user import User, UserRole
 from ...models.indie_author import IndieAuthor
 from ...services.stripe_connect_service import StripeConnectService
 from .auth import get_current_user
+from ._core.indie_common import get_author_by_user
 from sqlalchemy import select
 
 logger = logging.getLogger(__name__)
@@ -43,7 +43,7 @@ async def initiate_stripe_connect(
     Returns the authorization URL the author should visit.
     """
     # Check if user is an indie author
-    author = await get_or_404(db, IndieAuthor, current_user.id, "You are not registered as an indie author")
+    author = await get_author_by_user(db, current_user.id, "You are not registered as an indie author")
 
     # If already connected, return current status
     if author.stripe_account_id:
@@ -74,7 +74,7 @@ async def stripe_oauth_callback(
     Called by Stripe after the author authorizes.
     """
     # Get author
-    author = await get_or_404(db, IndieAuthor, current_user.id, "Author not found")
+    author = await get_author_by_user(db, current_user.id, "Author not found")
 
     # Complete OAuth flow
     success, message = await StripeConnectService.complete_oauth_flow(
@@ -113,7 +113,7 @@ async def get_stripe_account_status(
     Get current status of author's Stripe account.
     Shows verification status, whether payouts are enabled, etc.
     """
-    author = await get_or_404(db, IndieAuthor, current_user.id, "Author not found")
+    author = await get_author_by_user(db, current_user.id, "Author not found")
 
     if not author.stripe_account_id:
         return {
@@ -141,7 +141,7 @@ async def disconnect_stripe_account(
     Disconnect author's Stripe account.
     Author can reconnect a different account anytime.
     """
-    author = await get_or_404(db, IndieAuthor, current_user.id, "Author not found")
+    author = await get_author_by_user(db, current_user.id, "Author not found")
 
     success, message = await StripeConnectService.disconnect_stripe_account(author.id, db)
 

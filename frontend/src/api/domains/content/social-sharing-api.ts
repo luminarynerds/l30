@@ -9,9 +9,8 @@ import { getAccessToken } from '../../../utils/tokenStore'
 // ==================== Enums ====================
 
 export type SharePlatform =
-  | 'facebook'
-  | 'twitter'
-  | 'linkedin'
+  | 'bluesky'
+  | 'mastodon'
   | 'reddit'
   | 'email'
   | 'copy_link'
@@ -45,9 +44,8 @@ export interface ShareStatistics {
   resource_type: ShareableResourceType
   resource_id: number
   total_shares: number
-  facebook_shares: number
-  twitter_shares: number
-  linkedin_shares: number
+  bluesky_shares: number
+  mastodon_shares: number
   reddit_shares: number
   email_shares: number
   copy_link_shares: number
@@ -74,9 +72,8 @@ export interface GetTopSharedParams {
 }
 
 export interface PlatformBreakdown {
-  facebook: number
-  twitter: number
-  linkedin: number
+  bluesky: number
+  mastodon: number
   reddit: number
   email: number
   copy_link: number

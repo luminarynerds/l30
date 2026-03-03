@@ -23,8 +23,8 @@ export interface ReadingListCreator {
 /** Share statistics for a reading list */
 export interface ReadingListShareStats {
   total_shares: number
-  facebook_shares: number
-  twitter_shares: number
+  bluesky_shares: number
+  mastodon_shares: number
   email_shares: number
 }
 

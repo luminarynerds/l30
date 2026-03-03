@@ -1531,3 +1531,249 @@ export async function getSimilarIndieBooks(ebookId: number, limit: number = 10):
     throw error
   }
 }
+
+// ==================== Payout Settings API ====================
+
+export type PayoutFrequency = 'manual' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly'
+
+export interface PayoutSettings {
+  payout_frequency: PayoutFrequency
+  minimum_payout_amount: number
+  notify_on_payout: boolean
+  notify_on_checkout: boolean
+  notify_earnings_summary: boolean
+  notification_email: string
+  available_frequencies: PayoutFrequency[]
+}
+
+export interface PayoutSettingsUpdate {
+  payout_frequency?: PayoutFrequency
+  minimum_payout_amount?: number
+  notify_on_payout?: boolean
+  notify_on_checkout?: boolean
+  notify_earnings_summary?: boolean
+  notification_email?: string
+}
+
+export async function getPayoutSettings(): Promise<PayoutSettings> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<PayoutSettings>('/indie/author/settings', { ...(token ? { token } : {}) })
+  } catch (error: unknown) {
+    if (isApiError(error)) throw new Error(error.detail || 'Failed to fetch payout settings')
+    throw error
+  }
+}
+
+export async function updatePayoutSettings(settings: PayoutSettingsUpdate): Promise<PayoutSettings & { success: boolean; message: string }> {
+  const token = getAccessToken()
+  const params = new URLSearchParams()
+  if (settings.payout_frequency) params.set('payout_frequency', settings.payout_frequency)
+  if (settings.minimum_payout_amount !== undefined) params.set('minimum_payout_amount', String(settings.minimum_payout_amount))
+  if (settings.notify_on_payout !== undefined) params.set('notify_on_payout', String(settings.notify_on_payout))
+  if (settings.notify_on_checkout !== undefined) params.set('notify_on_checkout', String(settings.notify_on_checkout))
+  if (settings.notify_earnings_summary !== undefined) params.set('notify_earnings_summary', String(settings.notify_earnings_summary))
+  if (settings.notification_email) params.set('notification_email', settings.notification_email)
+
+  try {
+    return await fetchApi<PayoutSettings & { success: boolean; message: string }>(`/indie/author/settings?${params.toString()}`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) throw new Error(error.detail || 'Failed to update payout settings')
+    throw error
+  }
+}
+
+// ==================== Payout History API ====================
+
+export type PayoutStatus = 'success' | 'failed' | 'pending'
+
+export interface PayoutRecord {
+  id: number
+  amount: number
+  status: PayoutStatus
+  stripe_transfer_id: string | null
+  transaction_count: number
+  requested_at: string | null
+  processed_at: string | null
+  error_message: string | null
+  notes: string | null
+  created_at?: string | null
+}
+
+export interface PayoutHistoryResponse {
+  total: number
+  limit: number
+  offset: number
+  payouts: PayoutRecord[]
+}
+
+export async function getPayoutHistory(limit: number = 50, offset: number = 0): Promise<PayoutHistoryResponse> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<PayoutHistoryResponse>(`/indie/author/payouts?limit=${limit}&offset=${offset}`, {
+      ...(token ? { token } : {}),
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) throw new Error(error.detail || 'Failed to fetch payout history')
+    throw error
+  }
+}
+
+export async function getPayoutDetail(payoutId: number): Promise<PayoutRecord> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<PayoutRecord>(`/indie/author/payouts/${payoutId}`, {
+      ...(token ? { token } : {}),
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) throw new Error(error.detail || 'Failed to fetch payout detail')
+    throw error
+  }
+}
+
+// ==================== Stripe Connect API ====================
+
+export interface StripeAccountStatus {
+  connected: boolean
+  message?: string
+  error?: string
+  account_id?: string
+  charges_enabled?: boolean
+  payouts_enabled?: boolean
+  details_submitted?: boolean
+}
+
+export async function getStripeAccountStatus(): Promise<StripeAccountStatus> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<StripeAccountStatus>('/indie/stripe/account/status', {
+      ...(token ? { token } : {}),
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) throw new Error(error.detail || 'Failed to fetch Stripe account status')
+    throw error
+  }
+}
+
+export async function initiateStripeConnect(): Promise<{ authorization_url: string; message: string }> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<{ authorization_url: string; message: string }>('/indie/stripe/connect', {
+      ...(token ? { token } : {}),
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) throw new Error(error.detail || 'Failed to initiate Stripe Connect')
+    throw error
+  }
+}
+
+export async function disconnectStripeAccount(): Promise<{ success: boolean; message: string }> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<{ success: boolean; message: string }>('/indie/stripe/disconnect', {
+      method: 'POST',
+      ...(token ? { token } : {}),
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) throw new Error(error.detail || 'Failed to disconnect Stripe account')
+    throw error
+  }
+}
+
+// ==================== Tax Compliance API ====================
+
+export type TaxIdType = 'ssn' | 'ein' | 'itin' | 'foreign'
+
+export interface TaxComplianceStatus {
+  author_id: number
+  tax_compliance: {
+    tax_id_verified: boolean
+    tax_id_type: TaxIdType | null
+    tax_id_verified_date: string | null
+    w9_signed: boolean
+    w9_signed_date: string | null
+    w9_expires: string | null
+    w9_is_valid: boolean
+  }
+  withholding: {
+    backup_withholding_required: boolean
+    reason: string
+    withholding_rate: number
+  }
+  '1099_reporting': {
+    tax_year: number
+    ytd_earned: number
+    should_file_1099: boolean
+    threshold: number
+    days_until_threshold: number
+  }
+  compliance_complete: boolean
+}
+
+export interface Tax1099Status {
+  tax_year: number
+  author_id: number
+  total_earned: number
+  threshold: number
+  should_file_1099: boolean
+  message: string
+}
+
+export async function getTaxComplianceStatus(): Promise<TaxComplianceStatus> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<TaxComplianceStatus>('/indie/tax/compliance-status', {
+      ...(token ? { token } : {}),
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) throw new Error(error.detail || 'Failed to fetch tax compliance status')
+    throw error
+  }
+}
+
+export async function verifyTaxId(taxIdType: TaxIdType, taxId: string, verificationMethod: string = 'manual'): Promise<{ success: boolean; message: string; tax_id_type: string; verified_at: string }> {
+  const token = getAccessToken()
+  const params = new URLSearchParams({
+    tax_id_type: taxIdType,
+    tax_id: taxId,
+    verification_method: verificationMethod,
+  })
+  try {
+    return await fetchApi(`/indie/tax/verify-tax-id?${params.toString()}`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) throw new Error(error.detail || 'Failed to verify tax ID')
+    throw error
+  }
+}
+
+export async function signW9Form(): Promise<{ success: boolean; message: string; w9_valid_until: string }> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi('/indie/tax/sign-w9', {
+      method: 'POST',
+      ...(token ? { token } : {}),
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) throw new Error(error.detail || 'Failed to sign W-9 form')
+    throw error
+  }
+}
+
+export async function get1099Status(taxYear?: number): Promise<Tax1099Status> {
+  const token = getAccessToken()
+  const params = taxYear ? `?tax_year=${taxYear}` : ''
+  try {
+    return await fetchApi<Tax1099Status>(`/indie/tax/1099-status${params}`, {
+      ...(token ? { token } : {}),
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) throw new Error(error.detail || 'Failed to fetch 1099 status')
+    throw error
+  }
+}
