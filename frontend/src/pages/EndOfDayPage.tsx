@@ -12,6 +12,7 @@
  */
 
 import { useState, useEffect, useCallback } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { useAuth } from "../contexts/AuthContext"
 import { useNavigate } from "react-router-dom"
 import { WorkflowStatus } from "@/constants/statuses"
@@ -36,9 +37,78 @@ import {
   Calendar,
   Zap,
   AlertTriangle,
+  Banknote,
   X,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { getCurrentSession } from "@/api/domains/staff/cash-drawer-api"
+
+// Cash Drawer Status Card for EOD integration
+function DrawerStatusCard() {
+  const drawerQuery = useQuery({
+    queryKey: ["eod-cash-drawer-status"],
+    queryFn: async () => {
+      try {
+        return await getCurrentSession(1)
+      } catch {
+        return null
+      }
+    },
+    retry: false,
+  })
+
+  const session = drawerQuery.data
+
+  if (drawerQuery.isLoading) return null
+
+  let bg = "bg-earth-100 dark:bg-earth-700"
+  let textColor = "text-earth-600 dark:text-earth-300"
+  let Icon = Banknote
+  let label = "No active session"
+  let detail = "Cash drawer is closed"
+
+  if (session) {
+    if (session.status === "open") {
+      bg = "bg-amber-50 dark:bg-amber-900/20"
+      textColor = "text-amber-700 dark:text-amber-300"
+      Icon = AlertTriangle
+      label = "Drawer Open"
+      detail = "Reconcile before closing"
+    } else if (session.status === "pending_approval") {
+      bg = "bg-amber-50 dark:bg-amber-900/20"
+      textColor = "text-amber-700 dark:text-amber-300"
+      Icon = AlertTriangle
+      label = "Pending Approval"
+      detail = "Manager approval needed"
+    } else {
+      bg = "bg-green-50 dark:bg-green-900/20"
+      textColor = "text-green-700 dark:text-green-300"
+      Icon = CheckCircle
+      label = "Drawer Closed"
+      detail = session.discrepancy ? `Discrepancy: $${Math.abs(session.discrepancy).toFixed(2)}` : "Balanced"
+    }
+  }
+
+  return (
+    <div className={`${bg} rounded-lg p-4 mb-4`}>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Icon size={20} className={textColor} />
+          <div>
+            <div className={`font-semibold text-sm ${textColor}`}>{label}</div>
+            <div className={`text-xs ${textColor} opacity-75`}>{detail}</div>
+          </div>
+        </div>
+        {session?.status === "open" && (
+          <a href="/staff/cash-drawer" className="text-sm font-medium text-amber-700 dark:text-amber-300 hover:underline">
+            Reconcile now
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}
+
 
 // Confirmation Dialog Component
 const ConfirmationDialog = ({
@@ -477,6 +547,9 @@ export default function EndOfDayPage(): React.ReactElement {
             </div>
           </div>
         </div>
+
+          {/* Cash Drawer Status */}
+          <DrawerStatusCard />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8">
           {/* Tasks Column */}
