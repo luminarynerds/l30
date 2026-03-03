@@ -3,11 +3,12 @@ import { Link } from "react-router-dom";
 import { GraduationCap } from "lucide-react";
 import { LearningPathList } from "../components/learning-paths/LearningPathList";
 import { useAuth } from "../contexts/AuthContext";
-import { getLearningPaths } from "../api/learning-paths-api";
+import { getLearningPaths, type LearningPath } from "../api/learning-paths-api";
+import { getErrorMessage } from "../lib/api-client";
 
 export default function LearningPathsPage() {
   const { isAuthenticated } = useAuth();
-  const [paths, setPaths] = useState([]);
+  const [paths, setPaths] = useState<LearningPath[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -19,7 +20,7 @@ export default function LearningPathsPage() {
         setPaths(data);
       } catch (err: unknown) {
         console.error("Error fetching learning paths:", err);
-        setError(err instanceof Error ? err.message : "Failed to load learning paths");
+        setError(getErrorMessage(err, "Failed to load learning paths"));
       } finally {
         setLoading(false);
       }

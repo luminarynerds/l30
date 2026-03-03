@@ -86,6 +86,7 @@ class PORepository:
         query = select(PurchaseOrder).options(
             selectinload(PurchaseOrder.vendor),
             selectinload(PurchaseOrder.fund),
+            selectinload(PurchaseOrder.items),
         )
         count_query = select(func.count(PurchaseOrder.id))
 

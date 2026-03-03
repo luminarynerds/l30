@@ -65,8 +65,9 @@ async def fetch_book_cover(client: httpx.AsyncClient, isbn: str, title: str, aut
                 links = info.get("imageLinks", {})
                 thumb = links.get("thumbnail") or links.get("smallThumbnail")
                 if thumb:
-                    # Upgrade to larger size
-                    return thumb.replace("zoom=1", "zoom=2").replace("&edge=curl", "")
+                    # Upgrade to larger size and ensure HTTPS
+                    url = thumb.replace("zoom=1", "zoom=2").replace("&edge=curl", "")
+                    return url.replace("http://", "https://")
     except Exception:
         pass
 
@@ -84,7 +85,8 @@ async def fetch_book_cover(client: httpx.AsyncClient, isbn: str, title: str, aut
                     links = info.get("imageLinks", {})
                     thumb = links.get("thumbnail") or links.get("smallThumbnail")
                     if thumb:
-                        return thumb.replace("zoom=1", "zoom=2").replace("&edge=curl", "")
+                        url = thumb.replace("zoom=1", "zoom=2").replace("&edge=curl", "")
+                        return url.replace("http://", "https://")
         except Exception:
             pass
 

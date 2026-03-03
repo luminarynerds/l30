@@ -61,5 +61,8 @@ class OrganizationFeatures(Base, TimestampMixin):
     # Extensible configuration JSON
     configuration = Column(JSONB, nullable=True, default=dict)
 
+    # Per-age-group circulation limits (NULL = use role-based limits)
+    age_group_limits = Column(JSONB, nullable=True, default=None)
+
     # Audit fields, server_default=func.now()), onupdate=func.now(), nullable=True)
     updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)

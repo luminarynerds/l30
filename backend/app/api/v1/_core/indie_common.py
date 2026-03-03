@@ -31,6 +31,34 @@ logger = logging.getLogger(__name__)
 # Author Profile Queries
 # ============================================================================
 
+async def get_author_by_user(
+    db: AsyncSession,
+    user_id: int,
+    error_msg: str = "Author profile not found"
+) -> IndieAuthor:
+    """
+    Look up an IndieAuthor by user_id (NOT by primary key).
+
+    Args:
+        db: Database session
+        user_id: The user's ID (User.id), used to find the linked IndieAuthor
+        error_msg: Custom 404 error message
+
+    Returns:
+        IndieAuthor profile
+
+    Raises:
+        HTTPException: 404 if no IndieAuthor exists for this user
+    """
+    result = await db.execute(
+        select(IndieAuthor).where(IndieAuthor.user_id == user_id)
+    )
+    author = result.scalar_one_or_none()
+    if not author:
+        raise HTTPException(status_code=404, detail=error_msg)
+    return author
+
+
 async def get_author_profile(user: User, db: AsyncSession) -> IndieAuthor:
     """
     Get author profile for current user.
@@ -45,8 +73,7 @@ async def get_author_profile(user: User, db: AsyncSession) -> IndieAuthor:
     Raises:
         HTTPException: 404 if author profile not found
     """
-    author = await get_or_404(db, IndieAuthor, user.id, "Author profile not found")
-    return author
+    return await get_author_by_user(db, user.id, "Author profile not found")
 
 
 async def get_author_by_id(author_id: int, db: AsyncSession) -> IndieAuthor:
