@@ -17,7 +17,11 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
 
 from app.core.security import verify_token
-from app.core.websocket import patron_ws_manager, VALID_CHANNELS
+from app.core.websocket import (
+    VALID_CHANNELS,
+    patron_ws_manager,
+    redact_websocket_url,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +52,11 @@ async def patron_websocket_endpoint(
             return
         user_id = int(user_id_str)
     except Exception as e:
-        logger.warning(f"WebSocket auth failed: {e}")
+        logger.warning(
+            "WebSocket auth failed for %s (%s)",
+            redact_websocket_url(str(websocket.url)),
+            type(e).__name__,
+        )
         # Must accept before close in some ASGI servers
         await websocket.accept()
         await websocket.close(code=4001, reason="Authentication failed")
