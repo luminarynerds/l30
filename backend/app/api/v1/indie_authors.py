@@ -46,7 +46,12 @@ router = APIRouter(prefix="/indie", tags=["indie-authors"])
 
 async def get_author_profile(user: User, db: AsyncSession) -> IndieAuthor:
     """Get author profile for current user, raise 404 if not found."""
-    author = await get_or_404(db, IndieAuthor, user.id, "Author profile not found")
+    result = await db.execute(
+        select(IndieAuthor).where(IndieAuthor.user_id == user.id)
+    )
+    author = result.scalar_one_or_none()
+    if not author:
+        raise HTTPException(status_code=404, detail="Author profile not found")
     return author
 
 
