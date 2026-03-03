@@ -59,9 +59,7 @@ export async function fetchSharingConfig(): Promise<SharingConfig | null> {
   }
 
   try {
-    const response = await fetchApi<Response>('/sharing/config', { method: 'GET' })
-    if (!response.ok) return null
-    const data: SharingConfig = await response.json()
+    const data = await fetchApi<SharingConfig>('/sharing/config', { method: 'GET' })
     _configCache = { data, expiresAt: Date.now() + CONFIG_CACHE_TTL_MS }
     return data
   } catch {
@@ -281,15 +279,9 @@ export async function trackShare(
       resource_id: String(resourceId),
       platform: platform,
     })
-    const response = await fetchApi<Response>(`/sharing/track?${params.toString()}`, {
+    return await fetchApi<{ success: boolean; message?: string }>(`/sharing/track?${params.toString()}`, {
       method: 'POST',
     })
-
-    if (!response.ok) {
-      throw new Error(`Failed to track share: ${response.statusText}`)
-    }
-
-    return await response.json()
   } catch (error: unknown) {
     console.error('Error tracking share:', getErrorMessage(error, 'Failed to track share'))
     // Don't throw - just log the error. Sharing should work even if tracking fails
@@ -305,16 +297,10 @@ export async function getShareStats(
   resourceId: number
 ): Promise<ShareStats | null> {
   try {
-    const response = await fetchApi<Response>(
+    return await fetchApi<ShareStats>(
       `/sharing/stats/${resourceType}/${resourceId}`,
       { method: 'GET' }
     )
-
-    if (!response.ok) {
-      return null
-    }
-
-    return await response.json()
   } catch (error: unknown) {
     console.error('Error fetching share stats:', getErrorMessage(error, 'Failed to fetch share stats'))
     return null
