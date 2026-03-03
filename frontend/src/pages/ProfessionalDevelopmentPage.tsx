@@ -605,7 +605,7 @@ export default function ProfessionalDevelopmentPage() {
                 </div>
               ) : (
                 <div className="text-center space-y-6">
-                  <div className="text-5xl font-bold text-green-600 mb-4">✓</div>
+                  <div className="text-5xl font-bold text-green-600 dark:text-green-400 mb-4">✓</div>
                   <h3 className="text-2xl font-bold text-earth-900 dark:text-earth-50">
                     Module Completed!
                   </h3>

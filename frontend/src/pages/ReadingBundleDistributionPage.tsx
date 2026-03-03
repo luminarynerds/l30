@@ -389,7 +389,7 @@ export default function ReadingBundleDistributionPage() {
                           {dist.status === 'distributed' && (
                             <button
                               onClick={() => handleReturnBundle(dist.id)}
-                              className="px-3 py-1 text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20 rounded transition text-sm"
+                              className="px-3 py-1 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded transition text-sm"
                             >
                               Mark Returned
                             </button>

@@ -3,6 +3,21 @@ import { useTranslation } from '../i18n/I18nContext'
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 import toast from 'react-hot-toast'
 
+function useDarkMode() {
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+  )
+  useEffect(() => {
+    const root = document.documentElement
+    const observer = new MutationObserver(() => {
+      setIsDark(root.classList.contains('dark'))
+    })
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] })
+    return () => observer.disconnect()
+  }, [])
+  return isDark
+}
+
 interface SchoolImpactData {
   schoolId: string
   schoolName: string
@@ -53,6 +68,7 @@ interface ComparisonMetrics {
 
 export default function SchoolImpactReportingPage() {
   const { t } = useTranslation()
+  const isDark = useDarkMode()
   const [loading, setLoading] = useState(true)
   const [selectedSchoolId, setSelectedSchoolId] = useState<string>('')
   const [schools, setSchools] = useState<Array<{ id: string; name: string }>>([])
@@ -168,11 +184,11 @@ export default function SchoolImpactReportingPage() {
               <div>
                 <ResponsiveContainer width="100%" height={400}>
                   <BarChart data={comparisonData.schools}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="schoolName" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
+                    <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#3D3B38' : '#ECEAE8'} />
+                    <XAxis dataKey="schoolName" tick={{ fill: isDark ? '#D5D3D0' : '#5D5B57' }} />
+                    <YAxis tick={{ fill: isDark ? '#D5D3D0' : '#5D5B57' }} />
+                    <Tooltip contentStyle={{ backgroundColor: isDark ? '#2F2E2C' : '#FFFFFF', border: `1px solid ${isDark ? '#3D3B38' : '#ECEAE8'}`, color: isDark ? '#D5D3D0' : '#2D2D2A' }} />
+                    <Legend wrapperStyle={{ color: isDark ? '#D5D3D0' : '#5D5B57' }} />
                     <Bar dataKey="readingMinutes" fill="#8B7355" name="Reading Minutes" />
                     <Bar dataKey="booksRead" fill="#D4A574" name="Books Read" />
                   </BarChart>
@@ -315,7 +331,7 @@ export default function SchoolImpactReportingPage() {
                 </div>
                 <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-4 overflow-hidden">
                   <div
-                    className="bg-earth-600 h-full transition-all duration-500"
+                    className="bg-earth-600 dark:bg-earth-400 h-full transition-all duration-500"
                     style={{
                       width: `${Math.min(impactData.readingGoals.goalAchievementPercentage, 100)}%`,
                     }}
@@ -399,8 +415,8 @@ export default function SchoolImpactReportingPage() {
                         <Cell key={`cell-${index}`} fill={['#8B7355', '#D4A574', '#A0826D', '#6F5C47'][index % 4]} />
                       ))}
                     </Pie>
-                    <Tooltip />
-                    <Legend />
+                    <Tooltip contentStyle={{ backgroundColor: isDark ? '#2F2E2C' : '#FFFFFF', border: `1px solid ${isDark ? '#3D3B38' : '#ECEAE8'}`, color: isDark ? '#D5D3D0' : '#2D2D2A' }} />
+                    <Legend wrapperStyle={{ color: isDark ? '#D5D3D0' : '#5D5B57' }} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
@@ -414,11 +430,11 @@ export default function SchoolImpactReportingPage() {
                 </h2>
                 <ResponsiveContainer width="100%" height={300}>
                   <LineChart data={impactData.trendData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
+                    <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#3D3B38' : '#ECEAE8'} />
+                    <XAxis dataKey="month" tick={{ fill: isDark ? '#D5D3D0' : '#5D5B57' }} />
+                    <YAxis tick={{ fill: isDark ? '#D5D3D0' : '#5D5B57' }} />
+                    <Tooltip contentStyle={{ backgroundColor: isDark ? '#2F2E2C' : '#FFFFFF', border: `1px solid ${isDark ? '#3D3B38' : '#ECEAE8'}`, color: isDark ? '#D5D3D0' : '#2D2D2A' }} />
+                    <Legend wrapperStyle={{ color: isDark ? '#D5D3D0' : '#5D5B57' }} />
                     <Line type="monotone" dataKey="minutes" stroke="#8B7355" name="Reading Minutes" />
                     <Line type="monotone" dataKey="books" stroke="#D4A574" name="Books Read" />
                   </LineChart>
