@@ -24,6 +24,17 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   const displayTitle = title ?? t('home.hero.title')
   const displaySubtitle = subtitle ?? t('home.hero.subtitle')
 
+  // Get subtitle paragraphs - handle both old string format and new object format
+  const subtitleOpening = typeof displaySubtitle === 'string'
+    ? displaySubtitle
+    : displaySubtitle?.opening || ''
+  const subtitleOfferings = typeof displaySubtitle !== 'string'
+    ? displaySubtitle?.offerings || ''
+    : ''
+  const subtitleClosing = typeof displaySubtitle !== 'string'
+    ? displaySubtitle?.closing || ''
+    : ''
+
   const handleSearch = () => {
     if (onSearch) {
       onSearch(searchQuery)
@@ -70,14 +81,40 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           </React.Fragment>
         ))}
       </h1>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8 text-lg max-w-xl mx-auto">
-        {displaySubtitle.split('<br/>').map((line, i) => (
-          <React.Fragment key={i}>
-            {line}
-            {i < displaySubtitle.split('<br/>').length - 1 && <br />}
+      <div className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8 text-lg max-w-2xl mx-auto space-y-3">
+        {/* Opening paragraph */}
+        {subtitleOpening && (
+          <p className="motion-safe:animate-hero-fade-up-0 motion-reduce:opacity-100">
+            {subtitleOpening}
+          </p>
+        )}
+
+        {/* Offerings paragraph */}
+        {subtitleOfferings && (
+          <p className="motion-safe:animate-hero-fade-up-1 motion-reduce:opacity-100">
+            {subtitleOfferings}
+          </p>
+        )}
+
+        {/* Closing paragraph */}
+        {subtitleClosing && (
+          <p className="motion-safe:animate-hero-fade-up-2 motion-reduce:opacity-100">
+            {subtitleClosing}
+          </p>
+        )}
+
+        {/* Fallback: if subtitle is still a string (old format), display it */}
+        {!subtitleOpening && typeof displaySubtitle === 'string' && (
+          <React.Fragment>
+            {displaySubtitle.split('<br/>').map((line, i) => (
+              <React.Fragment key={i}>
+                {line}
+                {i < displaySubtitle.split('<br/>').length - 1 && <br />}
+              </React.Fragment>
+            ))}
           </React.Fragment>
-        ))}
-      </p>
+        )}
+      </div>
 
       {/* Feature highlights */}
       <div className="flex flex-wrap justify-center gap-3 mb-8">
