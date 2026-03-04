@@ -145,6 +145,7 @@ services:
       # Persistent upload storage - REQUIRED for horizontal scaling with local backend
       # For multi-instance deployments, use S3 or mount a shared NFS volume
       - lsc_uploads:/app/uploads
+      - ./backend/scripts:/app/scripts:ro
     depends_on:
       database:
         condition: service_healthy
