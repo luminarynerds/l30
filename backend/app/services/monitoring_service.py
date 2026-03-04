@@ -81,7 +81,7 @@ class PrivacyMonitoringService:
             ShareEvent.user_id,
             func.count(ShareEvent.id).label("share_count")
         ).where(
-            ShareEvent.created_at >= one_hour_ago
+            ShareEvent.shared_at >= one_hour_ago
         ).group_by(ShareEvent.user_id)
 
         result = await self.db.execute(query)
@@ -249,7 +249,7 @@ class ModerationMonitoringService:
         # Count pending reviews
         pending_result = await self.db.execute(
             select(func.count(EventReview.id)).where(
-                EventReview.status == ReviewModerationStatus.PENDING
+                EventReview.moderation_status == ReviewModerationStatus.PENDING
             )
         )
         pending_count = pending_result.scalar() or 0
@@ -268,7 +268,7 @@ class ModerationMonitoringService:
         # Get oldest pending review age
         oldest_result = await self.db.execute(
             select(func.min(EventReview.created_at)).where(
-                EventReview.status == ReviewModerationStatus.PENDING
+                EventReview.moderation_status == ReviewModerationStatus.PENDING
             )
         )
         oldest_date = oldest_result.scalar()
@@ -304,7 +304,7 @@ class ModerationMonitoringService:
         overdue_result = await self.db.execute(
             select(func.count(EventReview.id)).where(
                 and_(
-                    EventReview.status == ReviewModerationStatus.PENDING,
+                    EventReview.moderation_status == ReviewModerationStatus.PENDING,
                     EventReview.created_at < age_threshold
                 )
             )
@@ -333,21 +333,21 @@ class ModerationMonitoringService:
         """Get comprehensive moderation queue status."""
         pending_result = await self.db.execute(
             select(func.count(EventReview.id)).where(
-                EventReview.status == ReviewModerationStatus.PENDING
+                EventReview.moderation_status == ReviewModerationStatus.PENDING
             )
         )
         pending_count = pending_result.scalar() or 0
 
         approved_result = await self.db.execute(
             select(func.count(EventReview.id)).where(
-                EventReview.status == ReviewModerationStatus.APPROVED
+                EventReview.moderation_status == ReviewModerationStatus.APPROVED
             )
         )
         approved_count = approved_result.scalar() or 0
 
         rejected_result = await self.db.execute(
             select(func.count(EventReview.id)).where(
-                EventReview.status == ReviewModerationStatus.REJECTED
+                EventReview.moderation_status == ReviewModerationStatus.REJECTED
             )
         )
         rejected_count = rejected_result.scalar() or 0
@@ -355,7 +355,7 @@ class ModerationMonitoringService:
         # Get average turnaround time
         completed_reviews = await self.db.execute(
             select(EventReview.created_at, EventReview.updated_at).where(
-                EventReview.status.in_([ReviewModerationStatus.APPROVED, ReviewModerationStatus.REJECTED])
+                EventReview.moderation_status.in_([ReviewModerationStatus.APPROVED, ReviewModerationStatus.REJECTED])
             ).order_by(EventReview.updated_at.desc()).limit(100)
         )
 
@@ -370,7 +370,7 @@ class ModerationMonitoringService:
         # Get oldest pending
         oldest_result = await self.db.execute(
             select(func.min(EventReview.created_at)).where(
-                EventReview.status == ReviewModerationStatus.PENDING
+                EventReview.moderation_status == ReviewModerationStatus.PENDING
             )
         )
         oldest_date = oldest_result.scalar()
@@ -414,7 +414,7 @@ class SystemHealthService:
         one_hour_ago = datetime.now(timezone.utc) - timedelta(hours=1)
         share_hour_result = await self.db.execute(
             select(func.count(ShareEvent.id)).where(
-                ShareEvent.created_at >= one_hour_ago
+                ShareEvent.shared_at >= one_hour_ago
             )
         )
         share_events_last_hour = share_hour_result.scalar() or 0
@@ -423,7 +423,7 @@ class SystemHealthService:
         one_day_ago = datetime.now(timezone.utc) - timedelta(hours=24)
         share_day_result = await self.db.execute(
             select(func.count(ShareEvent.id)).where(
-                ShareEvent.created_at >= one_day_ago
+                ShareEvent.shared_at >= one_day_ago
             )
         )
         share_events_last_24h = share_day_result.scalar() or 0
