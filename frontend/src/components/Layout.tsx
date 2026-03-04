@@ -151,10 +151,10 @@ export default function Layout(): React.ReactElement {
     () => [
       { to: '/', label: t('navigation.home'), icon: Home, exact: true },
       { to: '/catalog', label: t('navigation.catalog'), icon: BookOpen },
-      { to: '/events', label: t('navigation.events'), icon: Calendar },
+      ...(isFeatureEnabled('events_enabled') ? [{ to: '/events', label: t('navigation.events'), icon: Calendar }] : []),
       { to: '/account', label: t('navigation.account'), icon: User },
     ],
-    [t]
+    [t, isFeatureEnabled]
   )
 
   // Apply content density to document root
@@ -285,9 +285,11 @@ export default function Layout(): React.ReactElement {
                 </NavLink>
 
                 {/* Events - promoted to top-level (highest-traffic patron action) */}
-                <NavLink to="/events" isActive={isActive('/events')} icon={Calendar}>
-                  {t('navigation.events')}
-                </NavLink>
+                {isFeatureEnabled('events_enabled') && (
+                  <NavLink to="/events" isActive={isActive('/events')} icon={Calendar}>
+                    {t('navigation.events')}
+                  </NavLink>
+                )}
 
                 {/* Programs - slimmed from "Events & Programs" (Events now top-level) */}
                 <NavDropdown
@@ -416,16 +418,18 @@ export default function Layout(): React.ReactElement {
                                   </span>
                                   <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
                                 </Link>
-                                <Link
-                                  to="/staff/acquisition"
-                                  className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
-                                >
-                                  <span className="flex items-center gap-3">
-                                    <ShoppingCart aria-hidden="true" className="w-4 h-4" />
-                                    {t('navigation.acquisitions')}
-                                  </span>
-                                  <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
-                                </Link>
+                                {isFeatureEnabled('acquisition_enabled') && (
+                                  <Link
+                                    to="/staff/acquisition"
+                                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                                  >
+                                    <span className="flex items-center gap-3">
+                                      <ShoppingCart aria-hidden="true" className="w-4 h-4" />
+                                      {t('navigation.acquisitions')}
+                                    </span>
+                                    <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
+                                  </Link>
+                                )}
                               </>
                             )}
 

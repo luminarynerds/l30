@@ -72,7 +72,7 @@ const timelineEvents: TimelineEvent[] = [
   {
     year: '2025',
     title: 'AI Soft Launch',
-    description: 'Community-designed AI system goes live in November—privacy-first, built on a server in our back closet.',
+    description: 'Community-designed AI system goes live in November. Privacy-first, built on a server in our back closet.',
   },
 ];
 
@@ -186,7 +186,7 @@ export default function AboutPage(): React.ReactElement {
   return (
     <StandardPageLayout
       title="About the Library"
-      subtitle="A small-town library that puts community first—not just the collection."
+      subtitle="A small-town library that puts community first, not just the collection."
       icon={BookOpen}
     >
 
@@ -204,10 +204,10 @@ export default function AboutPage(): React.ReactElement {
                 </h2>
               </div>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                In 1952, a group of book lovers pooled their personal collections, convinced a storefront owner to let them use his empty shop rent-free, and opened their doors with 500 books and boundless optimism. Seventy-plus years later, we've grown into a multi-branch system serving thousands of patrons—but we've never lost the scrappy, figure-it-out spirit of that first lending library.
+                In 1952, a group of book lovers pooled their personal collections, convinced a storefront owner to let them use his empty shop rent-free, and opened their doors with 500 books and boundless optimism. Seventy-plus years later, we've grown into a multi-branch system serving thousands of patrons, but we've never lost the scrappy, figure-it-out spirit of that first lending library.
               </p>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
-                We're still a place where everyone belongs and questions are welcome—a living room for democracy, a launchpad for immigrants building new lives, a quiet refuge for neurodivergent minds, and a maker space where teenagers discover what they're capable of. We're also honest about what we're getting right and what we're still figuring out.
+                We're still a place where everyone belongs and questions are welcome. A living room for democracy, a launchpad for immigrants building new lives, a quiet refuge for neurodivergent minds, and a maker space where teenagers discover what they're capable of. We're also honest about what we're getting right and what we're still figuring out.
               </p>
             </div>
             <div className="space-y-4">
@@ -245,7 +245,7 @@ export default function AboutPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* What Digital Lending Actually Costs */}
+      {/* Why We're Leaving OverDrive */}
       <section className="py-16 bg-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-5xl">
           <div className="flex items-center gap-3 mb-6">
@@ -253,27 +253,28 @@ export default function AboutPage(): React.ReactElement {
               <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             </div>
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              What Digital Lending Actually Costs
+              Why We're Moving Away from OverDrive and Hoopla
             </h2>
           </div>
 
           <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6 max-w-3xl">
-            We use OverDrive and Libby because our patrons need digital access. We also think you should know how the economics actually work—because they're not great.
+            For years we used OverDrive (Libby) and Hoopla because our patrons needed digital access. But the economics were never fair to libraries, and the model has only gotten worse. We decided it was time to do something about it.
           </p>
 
           <div className="bg-lsc-cream dark:bg-lsc-dark/50 rounded-xl p-6 border border-lsc-border dark:border-earth-500 mb-6">
+            <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">The problem with the old model</h4>
             <div className="grid md:grid-cols-3 gap-6 text-sm">
               <div className="flex items-start gap-3">
-                <span className="text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">$40–65</span>
-                <span className="text-earth-600 dark:text-earth-300">per ebook license for us (you'd pay $10–15 for the same book)</span>
+                <span className="text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">$40-65</span>
+                <span className="text-earth-600 dark:text-earth-300">per ebook license for us (you'd pay $10-15 for the same book)</span>
               </div>
               <div className="flex items-start gap-3">
                 <span className="text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">26 loans</span>
-                <span className="text-earth-600 dark:text-earth-300">or 2 years—then the license expires and we buy it again</span>
+                <span className="text-earth-600 dark:text-earth-300">or 2 years, then the license expires and we buy it again</span>
               </div>
               <div className="flex items-start gap-3">
                 <span className="text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">1 copy</span>
-                <span className="text-earth-600 dark:text-earth-300">per borrower—artificial scarcity for a file that could be copied infinitely</span>
+                <span className="text-earth-600 dark:text-earth-300">per borrower, artificial scarcity for a file that could be copied infinitely</span>
               </div>
             </div>
           </div>
@@ -281,34 +282,68 @@ export default function AboutPage(): React.ReactElement {
           <div className="grid md:grid-cols-2 gap-6">
             <div>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                When you borrow a physical book, we buy it once and lend it until it falls apart. Simple. When you borrow an ebook, we're renting access under terms set by publishers who charge libraries 3–5x the consumer price. Some publishers won't sell to libraries at all, or they embargo new releases for months.
+                When you borrow a physical book, we buy it once and lend it until it falls apart. Simple. When you borrow an ebook through OverDrive, we're renting access under terms set by publishers who charge libraries 3-5x the consumer price. Some publishers won't sell to libraries at all, or they embargo new releases for months. Hoopla's pay-per-use model looks simpler, but costs add up fast and we have zero control over the catalog.
               </p>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
-                We participate in this system because the alternative—cutting off digital access for patrons who can't get to a branch, who need adjustable text sizes, or who want a book at 10pm—is worse. But we're not going to pretend the model is fair.
+                Worse, these platforms control the relationship between our library and our patrons. The reading data, the recommendations, the interface: all of it belongs to a corporation, not to us and not to you. When OverDrive was acquired by KKR (a private equity firm), that made the stakes even clearer. Our patrons' reading habits shouldn't be a line item on a leveraged buyout spreadsheet.
               </p>
             </div>
-            <div className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-5 border border-lsc-border dark:border-earth-500">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">What we're doing about it</h4>
-              <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
-                <li className="flex gap-2">
-                  <span className="text-lsc-orange font-bold">→</span>
-                  <span>Maintaining a strong physical collection as our foundation</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-lsc-orange font-bold">→</span>
-                  <span>Publishing our digital vs. physical spending annually</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-lsc-orange font-bold">→</span>
-                  <span>Supporting fair library lending legislation at the state level</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-lsc-orange font-bold">→</span>
-                  <span>Exploring open-source lending alternatives</span>
-                </li>
-              </ul>
+            <div className="space-y-4">
+              <div className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-5 border border-lsc-border dark:border-earth-500">
+                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">What we're doing instead</h4>
+                <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
+                  <li className="flex gap-2">
+                    <span className="text-lsc-orange font-bold">→</span>
+                    <span>Joining <strong>Palace Project</strong>, a free open-source platform built by libraries, for libraries</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-lsc-orange font-bold">→</span>
+                    <span>Building an <strong>indie author collection</strong> with DRM-free titles we actually own</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-lsc-orange font-bold">→</span>
+                    <span>Partnering directly with independent authors and small presses</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-lsc-orange font-bold">→</span>
+                    <span>Keeping our physical collection as the foundation</span>
+                  </li>
+                </ul>
+              </div>
+              <div className="bg-sage-50 dark:bg-sage-900/30 rounded-lg p-5 border border-sage-200 dark:border-sage-800">
+                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Why Palace Project?</h4>
+                <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
+                  <li className="flex gap-2">
+                    <span className="text-sage-600 dark:text-sage-400 font-bold">✓</span>
+                    <span>Built by LYRASIS, a nonprofit library cooperative</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-sage-600 dark:text-sage-400 font-bold">✓</span>
+                    <span>No per-circulation fees, no platform lock-in</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-sage-600 dark:text-sage-400 font-bold">✓</span>
+                    <span>Patron data stays with the library, not a vendor</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-sage-600 dark:text-sage-400 font-bold">✓</span>
+                    <span>Open source, so we can audit and contribute to the code</span>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
+
+          <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-5 border border-amber-200 dark:border-amber-800 mt-6">
+            <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Why indie authors?</h4>
+            <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">
+              The Big Five publishers set the terms that make digital lending so expensive. Independent authors, on the other hand, are often thrilled to work with libraries directly. We can negotiate fair prices, get DRM-free files we truly own, and introduce our patrons to voices they won't find on bestseller lists. It's better for authors (who get a real partnership instead of pennies from Amazon), better for patrons (who get a more diverse catalog), and better for our budget.
+            </p>
+          </div>
+
+          <p className="text-earth-600 dark:text-earth-300 text-sm leading-relaxed mt-6 max-w-3xl">
+            This transition won't happen overnight. We'll maintain some OverDrive access during the switch so nobody loses their digital holds. But we're committed to building a digital collection that we actually own, on a platform that answers to libraries instead of shareholders.
+          </p>
         </div>
       </section>
 
@@ -371,14 +406,14 @@ export default function AboutPage(): React.ReactElement {
                   <Heart className="w-4 h-4 text-lsc-orange" />
                   Community-Shaped
                 </h4>
-                <p className="text-sm text-earth-600 dark:text-earth-300">Listening sessions informed every decision—from how our AI talks to what biases we test for.</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Listening sessions informed every decision, from how our AI talks to what biases we test for.</p>
               </div>
               <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
                 <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                   <Lock className="w-4 h-4 text-lsc-orange" />
                   Privacy First
                 </h4>
-                <p className="text-sm text-earth-600 dark:text-earth-300">Sessions are wiped when you close the tab. No search logging. No reading profiles. Your data stays on a server in our building—never in the cloud, never for sale.</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">Sessions are wiped when you close the tab. No search logging. No reading profiles. Your data stays on a server in our building, never in the cloud, never for sale.</p>
               </div>
               <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
                 <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
@@ -412,7 +447,7 @@ export default function AboutPage(): React.ReactElement {
             </div>
 
             <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-              <strong>We haven't cut a single position.</strong> Staff went from spending 60% of their time on routine queries (password resets, catalog navigation) to 25%. The time they got back went into 40+ new programs, community outreach, and actual research assistance—genealogy, local history, the work that made them want to be librarians.
+              <strong>We haven't cut a single position.</strong> Staff went from spending 60% of their time on routine queries (password resets, catalog navigation) to 25%. The time they got back went into 40+ new programs, community outreach, and actual research assistance: genealogy, local history, the work that made them want to be librarians.
             </p>
 
             <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-5 border border-amber-200 dark:border-amber-800 mb-6">
@@ -425,7 +460,7 @@ export default function AboutPage(): React.ReactElement {
             <div className="space-y-4">
               <div className="bg-lsc-cream/50 dark:bg-lsc-dark/30 rounded-lg p-5 border-l-4 border-lsc-orange">
                 <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Eleanor Chen, 74</p>
-                <p className="text-earth-700 dark:text-earth-300 text-sm italic">"I used to be afraid of computers. Now I come in three times a week. She helped me find books about my mother's village in Taiwan—books I didn't even know existed. And she never makes me feel slow."</p>
+                <p className="text-earth-700 dark:text-earth-300 text-sm italic">"I used to be afraid of computers. Now I come in three times a week. She helped me find books about my mother's village in Taiwan, books I didn't even know existed. And she never makes me feel slow."</p>
               </div>
               <div className="bg-lsc-cream/50 dark:bg-lsc-dark/30 rounded-lg p-5 border-l-4 border-lsc-orange">
                 <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Marcus Williams, Parent</p>
@@ -471,7 +506,7 @@ export default function AboutPage(): React.ReactElement {
                 Seven languages with full right-to-left support for Arabic. Plain language transformation at a 6th-grade reading level. Device lending programs that bridge the digital divide. Immigrant services from day one.
               </p>
               <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">
-                The interface adapts to the patron—not the other way around.
+                The interface adapts to the patron, not the other way around.
               </p>
             </div>
           </div>
@@ -482,7 +517,7 @@ export default function AboutPage(): React.ReactElement {
               <div>
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Powered by open source</h3>
                 <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">
-                  Our library system is MIT-licensed and free forever. Your library's data and your library's future belong to you—permanently. We believe every library deserves software as committed to its community as its librarians are, and we built this to be given away.
+                  Our library system is MIT-licensed and free forever. Your library's data and your library's future belong to you, permanently. We believe every library deserves software as committed to its community as its librarians are, and we built this to be given away.
                 </p>
               </div>
             </div>
@@ -503,14 +538,14 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6 max-w-3xl">
-            It happens. People feel strongly about what's on our shelves, and we respect that enough to have a real process—not a rubber stamp in either direction.
+            It happens. People feel strongly about what's on our shelves, and we respect that enough to have a real process, not a rubber stamp in either direction.
           </p>
 
           <div className="grid md:grid-cols-2 gap-6 mb-6">
             <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Our position</h3>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed text-sm">
-                Every person has the right to choose what they read—and the right <em>not</em> to read something. No one has the right to make that choice for someone else. We curate our collection thoughtfully (that's our job), but we don't remove materials because they make some people uncomfortable. Discomfort and harm are different things.
+                Every person has the right to choose what they read, and the right <em>not</em> to read something. No one has the right to make that choice for someone else. We curate our collection thoughtfully (that's our job), but we don't remove materials because they make some people uncomfortable. Discomfort and harm are different things.
               </p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
@@ -549,7 +584,7 @@ export default function AboutPage(): React.ReactElement {
             <div className="grid grid-cols-3 gap-4 text-center mb-4">
               <div>
                 <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">3</div>
-                <p className="text-xs text-earth-600 dark:text-earth-300">Formal challenges received (2025–2026)</p>
+                <p className="text-xs text-earth-600 dark:text-earth-300">Formal challenges received (2025-2026)</p>
               </div>
               <div>
                 <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">3</div>
@@ -563,7 +598,7 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           <p className="text-earth-600 dark:text-earth-300 text-sm leading-relaxed max-w-3xl">
-            We subscribe to the American Library Association's <em>Library Bill of Rights</em> and the <em>Freedom to Read Statement</em>. These aren't just posters on our wall—they're how we operate. If you have concerns about something in our collection, we genuinely want to hear from you. Start the conversation at the front desk or email us at{' '}
+            We subscribe to the American Library Association's <em>Library Bill of Rights</em> and the <em>Freedom to Read Statement</em>. These aren't just posters on our wall. They're how we operate. If you have concerns about something in our collection, we genuinely want to hear from you. Start the conversation at the front desk or email us at{' '}
             <a href="mailto:howdy@littleschitt.com" className="text-lsc-orange hover:underline">howdy@littleschitt.com</a>.
           </p>
         </div>

@@ -8,7 +8,7 @@ import api from '@/api/client'
 import {
   BookOpen, Calendar, Monitor,
   CreditCard, Heart, Baby, BookMarked,
-  Cpu, Building2, Scale, Laptop, MessageCircle, Bookmark, Globe, Package,
+  Cpu, Building2, Scale, Laptop, MessageCircle, Bookmark, Globe, Package, PenTool,
   ClipboardList, RefreshCw, AlertCircle, Info
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
@@ -165,6 +165,12 @@ export default function HomePage(): React.ReactElement {
       titleKey: 'home.quickLinks.makerspace.title',
       descKey: 'home.quickLinks.makerspace.description',
       link: '/makerspace',
+    },
+    {
+      icon: PenTool,
+      titleKey: 'home.quickLinks.indieAuthors.title',
+      descKey: 'home.quickLinks.indieAuthors.description',
+      link: '/indie',
     },
   ]
 

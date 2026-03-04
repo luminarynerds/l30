@@ -24,6 +24,7 @@ from .middleware.rate_limit_middleware import CategoryRateLimitMiddleware
 from .middleware.query_counter import QueryCounterMiddleware, install_query_counter_hook
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.exceptions import RequestValidationError
+from .core.errors import APIError as NeuroAPIError
 
 # Lazy imports for heavy services - deferred to startup events
 # This avoids importing these heavy modules during app initialization
@@ -61,6 +62,23 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
 # Global exception handlers for consistent error responses
+
+@app.exception_handler(NeuroAPIError)
+async def neuro_api_error_handler(request: Request, exc: NeuroAPIError):
+    """Handle NeuroAPIError with dual-message response (neurodivergent-friendly)."""
+    request_id = request.headers.get("x-request-id", "")
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "error": {
+                "code": f"HTTP_{exc.status_code}",
+                "message": exc.detail,
+                "staff_detail": exc.staff_detail,
+                "next_steps": exc.next_steps,
+                "request_id": request_id,
+            }
+        },
+    )
 @app.exception_handler(APIError)
 async def api_error_handler(request: Request, exc: APIError):
     """Handle domain exceptions (APIError hierarchy) with consistent response format.

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Settings, Users, ToggleRight, Zap, BookOpen, Database, BarChart3, Shield, ShieldAlert, Building2, Wallet, FileText, ShoppingCart, Palette, Target, Mail, Home, ChevronDown, ChevronRight, Activity, Server, MessageSquare, Share2, Route, DollarSign, PieChart, Clock, Lock, Monitor, Truck, Search, HardDrive, ShieldCheck } from 'lucide-react';
+import { useOrganizationFeatures } from '../../contexts/OrganizationFeaturesContext';
 import { clsx } from '../../utils/helpers';
 
 interface AdminMenuItem {
@@ -109,8 +110,41 @@ interface AdminSidebarProps {
 
 export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen = true, onClose, isMobile = false }) => {
   const location = useLocation();
+  const { isFeatureEnabled } = useOrganizationFeatures();
 
-  const allPaths = useMemo(() => adminMenuGroups.flatMap(g => g.items.map(i => i.to)), []);
+  // Feature-flag-aware menu groups: filter out items tied to disabled features
+  const filteredMenuGroups = useMemo(() => {
+    const featureFlagMap: Record<string, string> = {
+      '/admin/ai': 'ai_tools_enabled',
+      '/admin/events': 'events_enabled',
+      '/admin/email-marketing': 'events_enabled',
+      '/admin/learning-paths': 'learning_platform_enabled',
+      '/admin/courses': 'learning_platform_enabled',
+      '/admin/courses/feedback': 'learning_platform_enabled',
+      '/admin/board': 'board_features_enabled',
+      '/admin/strategic': 'board_features_enabled',
+      '/admin/financial': 'board_features_enabled',
+      '/admin/financial-config': 'board_features_enabled',
+      '/admin/treasurer': 'board_features_enabled',
+      '/admin/board-treasurer': 'board_features_enabled',
+      '/admin/annual-reports': 'board_features_enabled',
+      '/admin/acquisition': 'acquisition_enabled',
+      '/admin/email-notifications': 'email_notifications_enabled',
+      '/admin/home-delivery-settings': 'home_delivery_enabled',
+    };
+
+    return adminMenuGroups
+      .map(group => ({
+        ...group,
+        items: group.items.filter(item => {
+          const flag = featureFlagMap[item.to];
+          return !flag || isFeatureEnabled(flag);
+        }),
+      }))
+      .filter(group => group.items.length > 0);
+  }, [isFeatureEnabled]);
+
+  const allPaths = useMemo(() => filteredMenuGroups.flatMap(g => g.items.map(i => i.to)), [filteredMenuGroups]);
 
   const isActive = (path: string) => {
     if (location.pathname === path) return true;
@@ -122,7 +156,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen = true, onClo
 
   // Auto-expand the group that contains the active item
   const activeGroupId = useMemo(() => {
-    for (const group of adminMenuGroups) {
+    for (const group of filteredMenuGroups) {
       if (group.items.some(item => isActive(item.to))) {
         return group.id;
       }
@@ -171,7 +205,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen = true, onClo
         <div className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 py-2 uppercase tracking-wider">
           Administration
         </div>
-        {adminMenuGroups.map((group) => {
+        {filteredMenuGroups.map((group) => {
           const GroupIcon = group.icon;
           const isExpanded = expandedGroups.has(group.id);
           const hasActiveItem = group.items.some(item => isActive(item.to));

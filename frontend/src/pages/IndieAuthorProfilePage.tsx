@@ -126,6 +126,14 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
     enabled: !!slug,
   })
 
+  // Set page title
+  useEffect(() => {
+    if (author) {
+      document.title = `${author.pen_name} | Indie Author`
+    }
+    return () => { document.title = 'LSC Library' }
+  }, [author])
+
   const handleCopyEmbed = () => {
     if (!author) return
     const embedCode = `<iframe src="${window.location.origin}${getAuthorEmbedUrl(author.id)}" width="350" height="120" frameborder="0"></iframe>`
@@ -140,14 +148,6 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
       </div>
     )
   }
-
-  // Set page title
-  useEffect(() => {
-    if (author) {
-      document.title = `${author.pen_name} | Indie Author`
-    }
-    return () => { document.title = 'LSC Library' }
-  }, [author])
 
   if (error || !author) {
     return (

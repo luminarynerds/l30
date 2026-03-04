@@ -78,6 +78,7 @@ const AdminMailchimpSettingsPage = lazy(() => import('../pages/AdminMailchimpSet
 const AdminVirusScanSettingsPage = lazy(() => import('../pages/AdminVirusScanSettingsPage'))
 const AdminSearchEngineSettingsPage = lazy(() => import('../pages/AdminSearchEngineSettingsPage'))
 const AdminStorageSettingsPage = lazy(() => import('../pages/AdminStorageSettingsPage'))
+const AdminZ3950SettingsPage = lazy(() => import("../pages/AdminZ3950SettingsPage"))
 
 const AdminAuth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={['ADMIN']}>{children}</RequireAuth>
@@ -163,6 +164,7 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="scheduler" element={<AdminAuth><AdminSchedulerSettingsPage /></AdminAuth>} />
       <Route path="security" element={<AdminAuth><AdminSecuritySettingsPage /></AdminAuth>} />
       <Route path="sip2" element={<AdminAuth><AdminSIP2SettingsPage /></AdminAuth>} />
+      <Route path="z3950" element={<AdminAuth><AdminZ3950SettingsPage /></AdminAuth>} />
       <Route path="home-delivery-settings" element={<RequireFeature feature="home_delivery_enabled"><AdminAuth><AdminHomeDeliverySettingsPage /></AdminAuth></RequireFeature>} />
       <Route path="email-marketing" element={<AdminAuth><AdminMailchimpSettingsPage /></AdminAuth>} />
       <Route path="virus-scan" element={<AdminAuth><AdminVirusScanSettingsPage /></AdminAuth>} />

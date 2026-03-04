@@ -10,9 +10,29 @@ from ...core.database import get_db
 from ...models.user import User, UserRole
 from ...schemas.organization_features import (OrganizationFeaturesResponse,
                                               OrganizationFeaturesUpdate)
+from ...models.organization_features import OrganizationFeatures
 from ...services.organization_features_service import \
     OrganizationFeaturesService
 from .auth import get_current_user
+
+# All boolean field names on the OrganizationFeatures model
+_BOOLEAN_FIELDS = [
+    col.name
+    for col in OrganizationFeatures.__table__.columns
+    if isinstance(col.type, type(OrganizationFeatures.gamification_enabled.type))
+    or str(col.type) == "BOOLEAN"
+]
+
+PRESETS: dict[str, dict[str, bool]] = {
+    "barebones": {
+        field: field == "email_notifications_enabled"
+        for field in _BOOLEAN_FIELDS
+    },
+    "full": {
+        field: field != "seed_library_enabled"
+        for field in _BOOLEAN_FIELDS
+    },
+}
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/organization-features", tags=["organization-features"])
@@ -91,6 +111,32 @@ async def patch_organization_features(
     Admin-only endpoint. Same behavior as PUT - only provided fields are changed.
     """
     return await update_organization_features(payload, db, current_user)
+
+
+@router.post("/presets/{preset_name}", response_model=OrganizationFeaturesResponse)
+async def apply_feature_preset(
+    preset_name: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> OrganizationFeaturesResponse:
+    """
+    Apply a feature preset (bulk toggle).
+
+    Admin-only endpoint. Accepted preset names: "barebones", "full".
+    """
+    _ensure_admin(current_user)
+
+    if preset_name not in PRESETS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unknown preset '{preset_name}'. Valid presets: {', '.join(PRESETS)}",
+        )
+
+    update_data = PRESETS[preset_name]
+    features = await OrganizationFeaturesService.update_features(
+        db=db, update_data=update_data, updated_by=current_user
+    )
+    return OrganizationFeaturesResponse.from_orm(features)
 
 
 @router.get("/check/{feature_name}")
