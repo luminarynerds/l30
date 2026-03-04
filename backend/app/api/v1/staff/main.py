@@ -532,7 +532,6 @@ async def update_patron(
 
 
 @router.get("/patrons/{patron_id}/block", response_model=UserResponse)
-@limiter.limit("10/minute")
 @router.post("/patrons/{patron_id}/block", response_model=UserResponse)
 @limiter.limit("10/minute")
 async def block_unblock_patron(
@@ -574,7 +573,6 @@ async def block_unblock_patron(
 
 
 @router.get("/patrons/{patron_id}/status", response_model=UserResponse)
-@limiter.limit("10/minute")
 @router.post("/patrons/{patron_id}/status", response_model=UserResponse)
 @limiter.limit("10/minute")
 async def update_patron_status(
@@ -724,7 +722,6 @@ async def get_staff_member(
 
 
 @router.get("/patrons/bulk-block", response_model=BulkBlockResponse)
-@limiter.limit("10/minute")
 @router.post("/patrons/bulk-block", response_model=BulkBlockResponse)
 @limiter.limit("10/minute")
 async def bulk_block_patrons(
@@ -752,7 +749,6 @@ async def bulk_block_patrons(
 
 
 @router.get("/patrons/bulk-waive-fines", response_model=BulkWaiveFinesResponse)
-@limiter.limit("10/minute")
 @router.post("/patrons/bulk-waive-fines", response_model=BulkWaiveFinesResponse)
 @limiter.limit("10/minute")
 async def bulk_waive_fines(
@@ -780,7 +776,6 @@ async def bulk_waive_fines(
 
 
 @router.get("/patrons/bulk-notify", response_model=BulkNotificationResponse)
-@limiter.limit("5/minute")
 @router.post("/patrons/bulk-notify", response_model=BulkNotificationResponse)
 @limiter.limit("5/minute")
 async def bulk_send_notification(
@@ -1136,7 +1131,6 @@ async def get_patron_activity(
 
 
 @router.get("/patrons/{patron_id}/photo", response_model=PatronPhotoResponse)
-@limiter.limit("10/minute")
 @router.post("/patrons/{patron_id}/photo", response_model=PatronPhotoResponse)
 @limiter.limit("10/minute")
 async def upload_patron_photo(
@@ -1207,7 +1201,6 @@ async def delete_patron_photo(
 
 
 @router.get("/patrons/{patron_id}/quick-checkout", response_model=QuickCheckoutResponse, status_code=status.HTTP_201_CREATED)
-@limiter.limit("60/minute")
 @router.post("/patrons/{patron_id}/quick-checkout", response_model=QuickCheckoutResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("60/minute")
 async def quick_checkout_for_patron(
@@ -1276,7 +1269,6 @@ async def quick_checkout_for_patron(
 
 
 @router.get("/patrons/{patron_id}/renew-all", response_model=RenewAllResponse)
-@limiter.limit("10/minute")
 @router.post("/patrons/{patron_id}/renew-all", response_model=RenewAllResponse)
 @limiter.limit("10/minute")
 async def renew_all_eligible_for_patron(
@@ -1395,7 +1387,6 @@ async def renew_all_eligible_for_patron(
 
 
 @router.get("/patrons/{patron_id}/return-all", response_model=ReturnAllResponse)
-@limiter.limit("10/minute")
 @router.post("/patrons/{patron_id}/return-all", response_model=ReturnAllResponse)
 @limiter.limit("10/minute")
 async def return_all_for_patron(
@@ -1455,7 +1446,6 @@ async def return_all_for_patron(
 
 
 @router.get("/patrons/{patron_id}/place-hold", response_model=PlaceHoldForPatronResponse, status_code=status.HTTP_201_CREATED)
-@limiter.limit("30/minute")
 @router.post("/patrons/{patron_id}/place-hold", response_model=PlaceHoldForPatronResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def place_hold_for_patron(
