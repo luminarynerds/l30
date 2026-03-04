@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" style="background:#faf8f5;font-family:'DM Sans',sans-serif">
+  <!-- Browser bar -->
+  <rect width="800" height="50" fill="#2C241B"/>
+  <circle cx="20" cy="25" r="6" fill="rgba(193,90,49,0.5)"/>
+  <circle cx="36" cy="25" r="6" fill="rgba(196,162,101,0.5)"/>
+  <circle cx="52" cy="25" r="6" fill="rgba(232,224,212,0.3)"/>
+  <text x="70" y="32" font-size="12" fill="#888">littleschitt.com/catalog/banned-books</text>
+
+  <!-- Page header -->
+  <text x="40" y="100" font-size="26" font-weight="600" fill="#2C241B">📚 Banned Books Tracker</text>
+  <text x="40" y="125" font-size="13" fill="#999">Monitor challenged and banned titles • Advocate for intellectual freedom</text>
+
+  <!-- Stats row -->
+  <g>
+    <!-- Challenges This Year -->
+    <rect x="40" y="145" width="170" height="80" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="8"/>
+    <text x="55" y="165" font-size="12" font-weight="600" fill="#333">Challenges</text>
+    <text x="55" y="165" font-size="12" font-weight="600" fill="#333">This Year</text>
+    <text x="55" y="190" font-size="28" font-weight="700" fill="#C15A31">7</text>
+    <text x="55" y="210" font-size="11" fill="#999">Still in collection</text>
+
+    <!-- Advocacy Materials -->
+    <rect x="230" y="145" width="170" height="80" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="8"/>
+    <text x="245" y="165" font-size="12" font-weight="600" fill="#333">Advocacy</text>
+    <text x="245" y="165" font-size="12" font-weight="600" fill="#333">Materials</text>
+    <text x="245" y="190" font-size="28" font-weight="700" fill="#22863a">42</text>
+    <text x="245" y="210" font-size="11" fill="#999">Ready to share</text>
+
+    <!-- Intellectual Freedom -->
+    <rect x="420" y="145" width="170" height="80" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="8"/>
+    <text x="435" y="165" font-size="12" font-weight="600" fill="#333">Community</text>
+    <text x="435" y="165" font-size="12" font-weight="600" fill="#333">Discussion</text>
+    <text x="435" y="190" font-size="28" font-weight="700" fill="#8B7355">134</text>
+    <text x="435" y="210" font-size="11" fill="#999">Active participants</text>
+
+    <!-- Banned Books List -->
+    <rect x="610" y="145" width="170" height="80" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="8"/>
+    <text x="625" y="165" font-size="12" font-weight="600" fill="#333">Safe Copies</text>
+    <text x="625" y="165" font-size="12" font-weight="600" fill="#333">Reserved</text>
+    <text x="625" y="190" font-size="28" font-weight="700" fill="#f59e0b">5</text>
+    <text x="625" y="210" font-size="11" fill="#999">For preservation</text>
+  </g>
+
+  <!-- Featured Challenged Books -->
+  <text x="40" y="270" font-size="13" font-weight="600" fill="#333">Recently Challenged Books</text>
+
+  <!-- Book rows -->
+  <g>
+    <!-- Row 1: Gender Queer -->
+    <rect x="40" y="290" width="720" height="70" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="6"/>
+    <rect x="50" y="300" width="45" height="65" fill="#d4a574" rx="4"/>
+    <text x="60" y="335" font-size="8" fill="#fff" text-anchor="middle" font-weight="600">GQ</text>
+
+    <text x="110" y="310" font-size="12" font-weight="600" fill="#333">Gender Queer</text>
+    <text x="110" y="328" font-size="11" fill="#999">Maia Kobabe</text>
+    <text x="110" y="348" font-size="11" fill="#666">Challenges: Sexual content, LGBTQ+ themes</text>
+
+    <rect x="680" y="303" width="70" height="28" fill="#22863a" rx="4"/>
+    <text x="715" y="321" font-size="10" fill="#fff" font-weight="600" text-anchor="middle">In Stock</text>
+
+    <!-- Row 2: The Handmaid's Tale -->
+    <rect x="40" y="375" width="720" height="70" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="6"/>
+    <rect x="50" y="385" width="45" height="65" fill="#8B5A3A" rx="4"/>
+    <text x="60" y="420" font-size="8" fill="#fff" text-anchor="middle" font-weight="600">THT</text>
+
+    <text x="110" y="395" font-size="12" font-weight="600" fill="#333">The Handmaid's Tale</text>
+    <text x="110" y="413" font-size="11" fill="#999">Margaret Atwood</text>
+    <text x="110" y="433" font-size="11" fill="#666">Challenges: Violence, anti-religious themes</text>
+
+    <rect x="680" y="388" width="70" height="28" fill="#dc2626" rx="4"/>
+    <text x="715" y="406" font-size="10" fill="#fff" font-weight="600" text-anchor="middle">On Hold</text>
+
+    <!-- Row 3: Demon Copperhead -->
+    <rect x="40" y="460" width="720" height="70" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="6"/>
+    <rect x="50" y="470" width="45" height="65" fill="#c15a31" rx="4"/>
+    <text x="60" y="505" font-size="8" fill="#fff" text-anchor="middle" font-weight="600">DC</text>
+
+    <text x="110" y="480" font-size="12" font-weight="600" fill="#333">Demon Copperhead</text>
+    <text x="110" y="498" font-size="11" fill="#999">Barbara Kingsolver</text>
+    <text x="110" y="518" font-size="11" fill="#666">Challenges: Abuse content, substance use depiction</text>
+
+    <rect x="680" y="473" width="70" height="28" fill="#22863a" rx="4"/>
+    <text x="715" y="491" font-size="10" fill="#fff" font-weight="600" text-anchor="middle">In Stock</text>
+  </g>
+</svg>
