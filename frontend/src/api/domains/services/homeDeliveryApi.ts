@@ -659,8 +659,7 @@ export async function getEnrollmentItemRequests(
 // ============================================================================
 
 export async function getHomeDeliverySummary(): Promise<HomeDeliveryReportSummary> {
-  const response = await api.get('/api/v1/home-delivery/reports/summary');
-  return response.data;
+  return api.get('/api/v1/home-delivery/reports/summary');
 }
 
 export async function getVolunteerRecognition(): Promise<{
@@ -669,8 +668,7 @@ export async function getVolunteerRecognition(): Promise<{
   recent_milestones: { volunteer_id: number; volunteer_name: string; milestone: string; total_hours: number }[];
   recognition_levels: Record<string, number>;
 }> {
-  const response = await api.get('/api/v1/home-delivery/reports/volunteer-recognition');
-  return response.data;
+  return api.get('/api/v1/home-delivery/reports/volunteer-recognition');
 }
 
 export async function getSatisfactionMetrics(): Promise<{
@@ -686,13 +684,11 @@ export async function getSatisfactionMetrics(): Promise<{
   monthly_trend: { period: string; average_rating?: number }[];
   follow_up_stats: { pending_follow_up: number; completed_follow_up: number };
 }> {
-  const response = await api.get('/api/v1/home-delivery/reports/satisfaction-metrics');
-  return response.data;
+  return api.get('/api/v1/home-delivery/reports/satisfaction-metrics');
 }
 
 export async function getFeedbackRequiringFollowup(): Promise<DeliveryFeedback[]> {
-  const response = await api.get('/api/v1/home-delivery/staff/feedback/requiring-followup');
-  return response.data;
+  return api.get('/api/v1/home-delivery/staff/feedback/requiring-followup');
 }
 
 export async function completeFeedbackFollowup(feedbackId: number, notes: string): Promise<DeliveryFeedback> {
@@ -790,8 +786,7 @@ export interface DeliveryTrackingInfo {
 }
 
 export async function trackMyDelivery(deliveryId: number): Promise<DeliveryTrackingInfo> {
-  const response = await api.get(`/api/v1/home-delivery/deliveries/my/tracking/${deliveryId}`);
-  return response.data;
+  return api.get(`/api/v1/home-delivery/deliveries/my/tracking/${deliveryId}`);
 }
 
 export interface UpcomingDeliveriesInfo {
@@ -816,8 +811,7 @@ export interface UpcomingDeliveriesInfo {
 }
 
 export async function getMyUpcomingDeliveries(): Promise<UpcomingDeliveriesInfo> {
-  const response = await api.get('/api/v1/home-delivery/deliveries/my/upcoming');
-  return response.data;
+  return api.get('/api/v1/home-delivery/deliveries/my/upcoming');
 }
 
 // ============================================================================
@@ -982,8 +976,7 @@ export interface ApplicationPipelineStats {
 }
 
 export async function getApplicationPipeline(): Promise<ApplicationPipelineStats> {
-  const response = await api.get('/api/v1/home-delivery/reports/application-pipeline');
-  return response.data;
+  return api.get('/api/v1/home-delivery/reports/application-pipeline');
 }
 
 // ============================================================================
