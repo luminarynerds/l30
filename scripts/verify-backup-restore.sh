@@ -84,12 +84,25 @@ echo "[$(date)] PostgreSQL is ready."
 # Step 3: Restore the backup
 # ---------------------------------------------------------------------------
 echo "[$(date)] Restoring backup into temporary database..."
-if ! gunzip -c "$BACKUP_FILE" | docker exec -i "$CONTAINER_NAME" \
-    psql -U "$PG_USER" -d "$PG_DB" --quiet --no-psqlrc 2>&1 | tail -5; then
-    echo "[$(date)] FAIL: Backup restore failed!"
+RESTORE_LOG=$(mktemp)
+if ! gunzip -c "$BACKUP_FILE" | docker exec -i "$CONTAINER_NAME"     psql -U "$PG_USER" -d "$PG_DB" --quiet --no-psqlrc >"$RESTORE_LOG" 2>&1; then
+    echo "[$(date)] FAIL: Backup restore command failed!"
+    echo "[$(date)] Last restore output lines:"
+    tail -20 "$RESTORE_LOG" || true
+    rm -f "$RESTORE_LOG"
     exit 1
 fi
+
+if grep -Eq '^(ERROR|FATAL|PANIC):' "$RESTORE_LOG"; then
+    echo "[$(date)] FAIL: Restore completed with SQL errors present."
+    echo "[$(date)] Last restore output lines:"
+    tail -20 "$RESTORE_LOG" || true
+    rm -f "$RESTORE_LOG"
+    exit 1
+fi
+
 echo "[$(date)] Restore completed."
+rm -f "$RESTORE_LOG"
 
 # ---------------------------------------------------------------------------
 # Step 4: Run verification queries
