@@ -25,7 +25,6 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
   // Get subtitle paragraphs from new structure
   const subtitleOpening = t('home.hero.subtitle.opening') as string
-  const subtitleOfferings = t('home.hero.subtitle.offerings') as string
   const subtitleClosing = t('home.hero.subtitle.closing') as string
 
   const handleSearch = () => {
@@ -82,16 +81,9 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           </p>
         )}
 
-        {/* Offerings paragraph */}
-        {subtitleOfferings && (
-          <p className="motion-safe:animate-hero-fade-up-1 motion-reduce:opacity-100">
-            {subtitleOfferings}
-          </p>
-        )}
-
         {/* Closing paragraph */}
         {subtitleClosing && (
-          <p className="motion-safe:animate-hero-fade-up-2 motion-reduce:opacity-100">
+          <p className="motion-safe:animate-hero-fade-up-1 motion-reduce:opacity-100">
             {subtitleClosing}
           </p>
         )}
