@@ -37,8 +37,8 @@ body{background:#0a0a0a;color:#e8e0d4;font-family:'DM Sans',sans-serif;overflow:
 .mockup-url{margin-left:12px;font-size:0.65rem;color:#888;background:rgba(0,0,0,0.3);padding:3px 10px;border-radius:3px;flex:1}
 .mockup-body{background:#faf8f5;border-radius:0 0 8px 8px;padding:16px;overflow:hidden;border:1px solid rgba(193,90,49,0.15);border-top:none}
 .mockup-glow{box-shadow:0 20px 60px rgba(193,90,49,0.15),0 0 40px rgba(193,90,49,0.05)}
-div.mockup-glow{opacity:0;transform:translateY(30px) scale(0.95);transition:all 0.8s cubic-bezier(0.16,1,0.3,1)}
-div.mockup-glow.show{opacity:1;transform:translateY(0) scale(1)}
+div.mockup-glow{transition:all 0.8s cubic-bezier(0.16,1,0.3,1) !important}
+div.mockup-glow.show{opacity:1 !important;transform:translateY(0) scale(1) !important}
 /* Toggle rows */
 .mock-toggle-title{font-size:0.7rem;font-weight:700;color:#2C241B;margin-bottom:10px}
 .mock-toggle-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f0f0f0}
@@ -152,14 +152,14 @@ div.mockup-glow.show{opacity:1;transform:translateY(0) scale(1)}
 <!-- S6: Toggle on + real screenshot -->
 <div class="slide" id="s6">
   <h1 style="font-size:2.4rem">You toggle them on<br>when <em>you're</em> ready.</h1>
-  <div style="width:640px;max-width:85vw;margin-top:2rem;opacity:0;transform:translateY(30px) scale(0.95);transition:all 0.8s cubic-bezier(0.16,1,0.3,1)" id="mockFlags" class="mockup-glow">
+  <div style="width:640px;max-width:85vw;margin-top:2rem" id="mockFlags" class="mockup-glow">
     <img src="screenshot-feature-toggles.svg" alt="Feature Toggles Admin Panel" style="width:100%;border-radius:8px;box-shadow:0 20px 60px rgba(193,90,49,0.15),0 0 40px rgba(193,90,49,0.05)"/>
   </div>
 </div>
 <!-- S7: Room Reservations -->
 <div class="slide" id="s7">
   <h1 style="font-size:2.4rem">Manage your spaces<br>and <em>equipment</em> too.</h1>
-  <div style="width:800px;max-width:90vw;margin-top:2rem;opacity:0;transform:translateY(30px) scale(0.95);transition:all 0.8s cubic-bezier(0.16,1,0.3,1)" id="mockRooms" class="mockup-glow">
+  <div style="width:800px;max-width:90vw;margin-top:2rem" id="mockRooms" class="mockup-glow">
     <img src="screenshot-rooms-dashboard.svg" alt="Room Reservations Dashboard" style="width:100%;border-radius:8px;box-shadow:0 20px 60px rgba(193,90,49,0.15),0 0 40px rgba(193,90,49,0.05)"/>
   </div>
 </div>
@@ -167,7 +167,7 @@ div.mockup-glow.show{opacity:1;transform:translateY(0) scale(1)}
 <!-- S7c: Emergency & Safety -->
 <div class="slide" id="s7c">
   <h1 style="font-size:2.4rem">Safety & wellbeing<br>are <em>built in.</em></h1>
-  <div style="width:680px;max-width:85vw;margin-top:2rem;opacity:0;transform:translateY(30px) scale(0.95);transition:all 0.8s cubic-bezier(0.16,1,0.3,1)" id="mockEmergency" class="mockup-glow">
+  <div style="width:680px;max-width:85vw;margin-top:2rem" id="mockEmergency" class="mockup-glow">
     <img src="screenshot-emergency-safety.svg" alt="Safety & Wellbeing Controls" style="width:100%;border-radius:8px;box-shadow:0 20px 60px rgba(193,90,49,0.15),0 0 40px rgba(193,90,49,0.05)"/>
   </div>
 </div>
@@ -175,7 +175,7 @@ div.mockup-glow.show{opacity:1;transform:translateY(0) scale(1)}
 <!-- S9: Banned Books Tracker -->
 <div class="slide" id="s9">
   <h1 style="font-size:2.4rem">Defend intellectual<br><em>freedom</em> proactively.</h1>
-  <div style="width:800px;max-width:90vw;margin-top:2rem;opacity:0;transform:translateY(30px) scale(0.95);transition:all 0.8s cubic-bezier(0.16,1,0.3,1)" id="mockBannedBooks" class="mockup-glow">
+  <div style="width:800px;max-width:90vw;margin-top:2rem" id="mockBannedBooks" class="mockup-glow">
     <img src="screenshot-banned-books.svg" alt="Banned Books Tracker" style="width:100%;border-radius:8px;box-shadow:0 20px 60px rgba(193,90,49,0.15),0 0 40px rgba(193,90,49,0.05)"/>
   </div>
 </div>
@@ -183,7 +183,7 @@ div.mockup-glow.show{opacity:1;transform:translateY(0) scale(1)}
 <!-- S10: Board Portal -->
 <div class="slide" id="s10">
   <h1 style="font-size:2.4rem">Transparent governance<br>and <em>community voting.</em></h1>
-  <div style="width:800px;max-width:90vw;margin-top:2rem;opacity:0;transform:translateY(30px) scale(0.95);transition:all 0.8s cubic-bezier(0.16,1,0.3,1)" id="mockBoardPortal" class="mockup-glow">
+  <div style="width:800px;max-width:90vw;margin-top:2rem" id="mockBoardPortal" class="mockup-glow">
     <img src="screenshot-board-portal.svg" alt="Board Portal & Governance" style="width:100%;border-radius:8px;box-shadow:0 20px 60px rgba(193,90,49,0.15),0 0 40px rgba(193,90,49,0.05)"/>
   </div>
 </div>
@@ -212,7 +212,7 @@ div.mockup-glow.show{opacity:1;transform:translateY(0) scale(1)}
     <div class="line1">AI isn't a black box.</div>
     <div class="line2">It's a tool <em>you</em> control.</div>
   </div>
-  <div style="width:800px;max-width:90vw;margin-top:1.5rem;opacity:0;transform:translateY(30px) scale(0.95);transition:all 0.8s cubic-bezier(0.16,1,0.3,1)" id="mockAI" class="mockup-glow">
+  <div style="width:800px;max-width:90vw;margin-top:1.5rem" id="mockAI" class="mockup-glow">
     <img src="screenshot-ai-librarian.svg" alt="Ask a Librarian - AI Controls" style="width:100%;border-radius:8px;box-shadow:0 20px 60px rgba(193,90,49,0.15),0 0 40px rgba(193,90,49,0.05)"/>
   </div>
 </div>
