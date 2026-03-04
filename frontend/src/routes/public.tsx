@@ -139,8 +139,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="events/:seriesSlug" element={withFeature('events_enabled', <EventsPage />)} />
       <Route path="events/detail/:eventId" element={withFeature('events_enabled', <EventDetailPage />)} />
       <Route path="programs" element={withFeature('reading_programs_enabled', <ReadingProgramsPage />)} />
-      <Route path="reading-logs" element={<ReadingLogsPage />} />
-      <Route path="reading-minutes" element={withAuth(<ReadingMinutesPage />)} />
+      <Route path="reading-logs" element={withFeature('gamification_enabled', <ReadingLogsPage />)} />
+      <Route path="reading-minutes" element={withFeature('gamification_enabled', withAuth(<ReadingMinutesPage />))} />
       <Route path="releases" element={<ReleaseRadarPage />} />
       <Route path="digital" element={<DigitalResourcesPage />} />
       <Route path="streaming" element={withStreamingFeature(<StreamingPage />)} />
@@ -161,10 +161,10 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="my-account/settings" element={<Navigate to="/account?tab=settings" replace />} />
       <Route path="suggest-purchase" element={withAuth(<PurchaseRequestPage />)} />
       <Route path="notifications" element={withAuth(<NotificationsPage />)} />
-      <Route path="my-reading-insights" element={withAuth(<MyReadingInsightsPage />)} />
-      <Route path="book-clubs" element={<BookClubsPage />} />
-      <Route path="book-clubs/:id" element={<BookClubDetailPage />} />
-      <Route path="book-clubs/:id/discuss/:meetingId" element={<BookClubDiscussionPage />} />
+      <Route path="my-reading-insights" element={withFeature('gamification_enabled', withAuth(<MyReadingInsightsPage />))} />
+      <Route path="book-clubs" element={withFeature('community_features_enabled', <BookClubsPage />)} />
+      <Route path="book-clubs/:id" element={withFeature('community_features_enabled', <BookClubDetailPage />)} />
+      <Route path="book-clubs/:id/discuss/:meetingId" element={withFeature('community_features_enabled', <BookClubDiscussionPage />)} />
       <Route path="notifications/preferences" element={withAuth(<NotificationPreferencesPage />)} />
       <Route path="business" element={<BusinessResourcesPage />} />
       <Route path="community" element={withFeature('community_features_enabled', <CommunityResourcesPage />)} />
@@ -211,28 +211,28 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="emergency-operations/insurance" element={withAuth(<EmergencyOperationsInsurancePage />)} />
       <Route path="emergency-operations/assessment" element={withAuth(<EmergencyOperationsAssessmentPage />)} />
       <Route path="emergency-operations/community-hubs" element={withAuth(<EmergencyOperationsCommunityHubPage />)} />
-      <Route path="youth" element={<YouthPage />} />
-      <Route path="youth/homework-help" element={<YouthHomeworkHelpPage />} />
-      <Route path="youth/coding-tracks" element={<YouthCodingTracksPage />} />
-      <Route path="youth/teen-mentors" element={<YouthTeenMentorsPage />} />
-      <Route path="youth/makerspace" element={<YouthMakerspacePage />} />
-      <Route path="youth/archives" element={<YouthCommunityArchivesPage />} />
-      <Route path="teacher/reading-dashboard" element={withAuth(<TeacherReadingDashboardPage />)} />
-      <Route path="teacher/reading-lists" element={withAuth(<TeacherReadingListsPage />)} />
-      <Route path="teacher/professional-development" element={withAuth(<ProfessionalDevelopmentPage />)} />
-      <Route path="teacher/library-consultations" element={withAuth(<LibrarianConsultationPage />)} />
-      <Route path="teacher/family-challenges" element={withAuth(<FamilyReadingChallengesPage />)} />
-      <Route path="teacher/library-visits" element={withAuth(<LibraryVisitSchedulingPage />)} />
+      <Route path="youth" element={withFeature('community_features_enabled', <YouthPage />)} />
+      <Route path="youth/homework-help" element={withFeature('community_features_enabled', <YouthHomeworkHelpPage />)} />
+      <Route path="youth/coding-tracks" element={withFeature('community_features_enabled', <YouthCodingTracksPage />)} />
+      <Route path="youth/teen-mentors" element={withFeature('community_features_enabled', <YouthTeenMentorsPage />)} />
+      <Route path="youth/makerspace" element={withFeature('community_features_enabled', <YouthMakerspacePage />)} />
+      <Route path="youth/archives" element={withFeature('community_features_enabled', <YouthCommunityArchivesPage />)} />
+      <Route path="teacher/reading-dashboard" element={withFeature('learning_platform_enabled', withAuth(<TeacherReadingDashboardPage />))} />
+      <Route path="teacher/reading-lists" element={withFeature('learning_platform_enabled', withAuth(<TeacherReadingListsPage />))} />
+      <Route path="teacher/professional-development" element={withFeature('learning_platform_enabled', withAuth(<ProfessionalDevelopmentPage />))} />
+      <Route path="teacher/library-consultations" element={withFeature('learning_platform_enabled', withAuth(<LibrarianConsultationPage />))} />
+      <Route path="teacher/family-challenges" element={withFeature('learning_platform_enabled', withAuth(<FamilyReadingChallengesPage />))} />
+      <Route path="teacher/library-visits" element={withFeature('learning_platform_enabled', withAuth(<LibraryVisitSchedulingPage />))} />
       <Route path="learning-paths" element={withFeature('learning_platform_enabled', <LearningPathsPage />)} />
       <Route path="learning-paths/:id" element={withFeature('learning_platform_enabled', <LearningPathDetailPage />)} />
-      <Route path="rubrics" element={<RubricsPage />} />
-      <Route path="rubrics/:rubricId" element={<RubricDetailPage />} />
-      <Route path="rubrics/:rubricId/assess" element={<RubricAssessPage />} />
-      <Route path="rubrics/:rubricId/assess/:assessmentId" element={<RubricAssessPage />} />
+      <Route path="rubrics" element={withFeature('learning_platform_enabled', <RubricsPage />)} />
+      <Route path="rubrics/:rubricId" element={withFeature('learning_platform_enabled', <RubricDetailPage />)} />
+      <Route path="rubrics/:rubricId/assess" element={withFeature('learning_platform_enabled', <RubricAssessPage />)} />
+      <Route path="rubrics/:rubricId/assess/:assessmentId" element={withFeature('learning_platform_enabled', <RubricAssessPage />)} />
       <Route path="read-to-reduce" element={<ReadToReducePage />} />
       <Route path="reading-challenge" element={withFeature('gamification_enabled', <ReadingGamificationPage />)} />
-      <Route path="certificates" element={<CertificateVerificationPage />} />
-      <Route path="certificates/verify" element={<CertificateVerificationPage />} />
+      <Route path="certificates" element={withFeature('gamification_enabled', <CertificateVerificationPage />)} />
+      <Route path="certificates/verify" element={withFeature('gamification_enabled', <CertificateVerificationPage />)} />
       <Route path="public-reading-lists" element={<PublicReadingListsPage />} />
       <Route path="public-reading-lists/:id" element={<PublicReadingListDetailPage />} />
       <Route path="tech-support" element={<Navigate to="/tech" replace />} />
@@ -246,7 +246,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="guides/scam-recognition" element={<ScamRecognitionGuide />} />
       <Route path="guides/check-print-jobs" element={<CheckPrintJobsGuide />} />
       <Route path="seed-library" element={withFeature('seed_library_enabled', <SeedLibraryPage />)} />
-      <Route path="cannabis" element={<CannabisPage />} />
+      <Route path="cannabis" element={withFeature('seed_library_enabled', <CannabisPage />)} />
       <Route path="indie-authors/register" element={withFeature('indie_platform_enabled', <IndieAuthorRegisterPage />)} />
       <Route path="indie-authors/books/new" element={withFeature('indie_platform_enabled', withAuth(<IndieBookFormPage />))} />
       <Route path="indie/author/:slug" element={withFeature('indie_platform_enabled', <IndieAuthorProfilePage />)} />
@@ -255,7 +255,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="shift-swap" element={withAuth(<ShiftSwapBoard />, ['STAFF', 'ADMIN'])} />
       <Route path="share-experience" element={<PatronPositivityPage />} />
       <Route path="board-management" element={<Navigate to="/board/meetings" replace />} />
-      <Route path="board-demo" element={<BoardDemoPage />} />
+      <Route path="board-demo" element={withFeature('board_features_enabled', <BoardDemoPage />)} />
       <Route path="*" element={<NotFoundPage />} />
   </>
 )

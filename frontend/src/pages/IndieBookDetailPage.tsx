@@ -187,6 +187,14 @@ export default function IndieBookDetailPage(): React.ReactElement {
   }
 
   const handleCopyEmbed = () => {
+  // Set page title
+  useEffect(() => {
+    if (book) {
+      document.title = `${book.title} by ${book.author_pen_name} | Indie Books`
+    }
+    return () => { document.title = 'LSC Library' }
+  }, [book])
+
     if (!book) return
     const embedCode = `<iframe src="${window.location.origin}${getBookEmbedUrl(book.id)}" width="400" height="180" frameborder="0"></iframe>`
     navigator.clipboard.writeText(embedCode)
@@ -217,14 +225,6 @@ export default function IndieBookDetailPage(): React.ReactElement {
       </div>
     )
   }
-
-  // Set page title
-  useEffect(() => {
-    if (book) {
-      document.title = `${book.title} by ${book.author_pen_name} | Indie Books`
-    }
-    return () => { document.title = 'LSC Library' }
-  }, [book])
 
   const ratingInfo = CONTENT_RATING_LABELS[book.content_rating] ?? { label: 'Unrated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' }
   const isAvailable = book.available_copies > 0

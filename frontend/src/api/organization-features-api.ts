@@ -124,6 +124,34 @@ export async function checkFeatureEnabled(featureName: string): Promise<FeatureC
  * Update organization-wide feature settings.
  * Admin-only endpoint - requires authentication.
  */
+/**
+ * Apply a feature preset (bulk toggle).
+ * Admin-only endpoint - requires authentication.
+ */
+export async function applyFeaturePreset(
+  preset: 'barebones' | 'full'
+): Promise<OrganizationFeatures> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<OrganizationFeatures>(
+      `/organization-features/presets/${preset}`,
+      {
+        method: 'POST',
+        ...(token ? { token } : {}),
+      }
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to apply feature preset')
+    }
+    throw error
+  }
+}
+
+/**
+ * Update organization-wide feature settings.
+ * Admin-only endpoint - requires authentication.
+ */
 export async function updateOrganizationFeatures(
   data: OrganizationFeaturesUpdate
 ): Promise<OrganizationFeatures> {

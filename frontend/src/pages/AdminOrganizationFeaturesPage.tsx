@@ -4,6 +4,7 @@ import api from '../api/api';
 import toast from 'react-hot-toast';
 import { Settings, Save, RefreshCw, ChevronDown } from 'lucide-react';
 import type { AgeGroupLimits, AgeGroupLimitConfig } from '../api/organization-features-api';
+import { applyFeaturePreset } from '../api/organization-features-api';
 import { AdminLayout } from '../components/admin/AdminLayout';
 
 export default function AdminOrganizationFeaturesPage() {
@@ -12,6 +13,27 @@ export default function AdminOrganizationFeaturesPage() {
   const [reason, setReason] = useState('');
   const [formData, setFormData] = useState(features);
   const [ageGroupOpen, setAgeGroupOpen] = useState(false);
+  const [applyingPreset, setApplyingPreset] = useState(false);
+
+  const handleApplyPreset = async (preset: 'barebones' | 'full') => {
+    const label = preset === 'barebones' ? 'Barebones ILS' : 'All Features';
+    const confirmed = window.confirm(
+      `Apply "${label}" preset? This will bulk-update all feature toggles.`
+    );
+    if (!confirmed) return;
+
+    try {
+      setApplyingPreset(true);
+      await applyFeaturePreset(preset);
+      await refetch();
+      toast.success(`"${label}" preset applied successfully`);
+    } catch (error: unknown) {
+      toast.error(error?.message || 'Failed to apply preset');
+      console.error(error);
+    } finally {
+      setApplyingPreset(false);
+    }
+  };
 
   useEffect(() => {
     if (features) {
@@ -113,9 +135,27 @@ export default function AdminOrganizationFeaturesPage() {
 
       {/* Feature Toggles */}
       <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4">
-        <h2 className="text-xl font-semibold text-earth-900 dark:text-white mb-4">
-          Feature Toggles
-        </h2>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
+            Feature Toggles
+          </h2>
+          <div className="flex gap-2">
+            <button
+              onClick={() => handleApplyPreset('barebones')}
+              disabled={applyingPreset}
+              className="px-3 py-1.5 text-sm bg-earth-200 dark:bg-earth-700 hover:bg-earth-300 dark:hover:bg-earth-600 text-earth-900 dark:text-white rounded-lg transition-colors disabled:opacity-50"
+            >
+              {applyingPreset ? 'Applying...' : 'Barebones ILS'}
+            </button>
+            <button
+              onClick={() => handleApplyPreset('full')}
+              disabled={applyingPreset}
+              className="px-3 py-1.5 text-sm bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg transition-colors disabled:opacity-50"
+            >
+              {applyingPreset ? 'Applying...' : 'All Features'}
+            </button>
+          </div>
+        </div>
 
         {toggles.map(({ key, label, description }) => (
           <div key={key} className="flex items-center justify-between py-3 border-b border-earth-200 dark:border-earth-700 last:border-0">

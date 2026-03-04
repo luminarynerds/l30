@@ -821,7 +821,25 @@
     "list": "List",
     "month": "Month",
     "week": "Week",
-    "agenda": "Agenda",
+    "agenda": {
+      "title": "Upcoming Events",
+      "noUpcoming": "No upcoming events",
+      "checkBackLater": "Check back later for new events and programs.",
+      "eventsAcrossDays": "{events} events across {days} days",
+      "expandAll": "Expand All",
+      "collapseAll": "Collapse All",
+      "eventsGroupedByDay": "Events grouped by day",
+      "eventsForDate": "Events for {date}",
+      "showingDays": "Showing events for the next {days} days",
+      "fullWaitlist": "Full (waitlist available)",
+      "spotsLeft": "{count} spots left",
+      "virtual": "Virtual",
+      "addToCal": "Add to Cal",
+      "calendarOptions": "Calendar options",
+      "googleCalendar": "Google Calendar",
+      "outlookCalendar": "Outlook Calendar",
+      "downloadIcs": "Download .ics"
+    },
     "agendaLabel": "Agenda",
     "monthView": "Month View",
     "weekView": "Week View",
@@ -949,25 +967,6 @@
         "hasEvents": "Has events",
         "selected": "Selected"
       }
-    },
-    "agenda": {
-      "title": "Upcoming Events",
-      "noUpcoming": "No upcoming events",
-      "checkBackLater": "Check back later for new events and programs.",
-      "eventsAcrossDays": "{events} events across {days} days",
-      "expandAll": "Expand All",
-      "collapseAll": "Collapse All",
-      "eventsGroupedByDay": "Events grouped by day",
-      "eventsForDate": "Events for {date}",
-      "showingDays": "Showing events for the next {days} days",
-      "fullWaitlist": "Full (waitlist available)",
-      "spotsLeft": "{count} spots left",
-      "virtual": "Virtual",
-      "addToCal": "Add to Cal",
-      "calendarOptions": "Calendar options",
-      "googleCalendar": "Google Calendar",
-      "outlookCalendar": "Outlook Calendar",
-      "downloadIcs": "Download .ics"
     },
     "a11y": {
       "title": "Accessibility",
@@ -1251,6 +1250,10 @@
       "kidsAndTeens": {
         "title": "Kids & Teens",
         "description": "Homework help, coding, and more"
+      },
+      "indieAuthors": {
+        "title": "Local Authors",
+        "description": "DRM-free books from indie and local writers"
       }
     },
     "resourceCenters": {
@@ -1274,74 +1277,74 @@
         "description": "Local services, all in one place"
       }
     },
-  "featured": {
-    "comingUp": "Coming Up",
-    "seeAllEvents": "See all events",
-    "noEventsScheduled": "No upcoming events scheduled.",
-    "viewAllEvents": "View all events",
-    "justAdded": "Just Added to the Catalog",
-    "browseFullCatalog": "Browse the full catalog"
-  },
-  "nonBookLending": {
-    "title": "Library of Things",
-    "description": "Borrow more than books with community-shared tools, games, instruments, and practical items.",
-    "browseAction": "Browse shareable items",
-    "categoriesTitle": "What you can borrow",
-    "programTitle": "How non-book lending works",
-    "tagline": "More than books, community resource sharing.",
-    "categories": {
-      "cakePans": "Cake pans",
-      "tools": "Tools",
-      "games": "Games",
-      "instruments": "Instruments"
+    "featured": {
+      "comingUp": "Coming Up",
+      "seeAllEvents": "See all events",
+      "noEventsScheduled": "No upcoming events scheduled.",
+      "viewAllEvents": "View all events",
+      "justAdded": "Just Added to the Catalog",
+      "browseFullCatalog": "Browse the full catalog"
     },
-    "features": {
-      "conditionTracking": "Condition tracking with photos",
-      "specialAgreements": "Special checkout agreements",
-      "cleaningMaintenance": "Cleaning and maintenance between loans",
-      "tutorialLinks": "Tutorial links for complex items",
-      "replacementCost": "Replacement cost shown before checkout",
-      "longerLoanPeriods": "Longer loan periods for specialty items",
-      "specialHoldShelf": "Specialized hold shelf for non-book items",
-      "usageStats": "Usage statistics for planning",
-      "newItemSuggestions": "Patron suggestions for new item types",
-      "expansionWishlist": "Wishlist for future expansion"
+    "nonBookLending": {
+      "title": "Library of Things",
+      "description": "Borrow more than books with community-shared tools, games, instruments, and practical items.",
+      "browseAction": "Browse shareable items",
+      "categoriesTitle": "What you can borrow",
+      "programTitle": "How non-book lending works",
+      "tagline": "More than books, community resource sharing.",
+      "categories": {
+        "cakePans": "Cake pans",
+        "tools": "Tools",
+        "games": "Games",
+        "instruments": "Instruments"
+      },
+      "features": {
+        "conditionTracking": "Condition tracking with photos",
+        "specialAgreements": "Special checkout agreements",
+        "cleaningMaintenance": "Cleaning and maintenance between loans",
+        "tutorialLinks": "Tutorial links for complex items",
+        "replacementCost": "Replacement cost shown before checkout",
+        "longerLoanPeriods": "Longer loan periods for specialty items",
+        "specialHoldShelf": "Specialized hold shelf for non-book items",
+        "usageStats": "Usage statistics for planning",
+        "newItemSuggestions": "Patron suggestions for new item types",
+        "expansionWishlist": "Wishlist for future expansion"
+      }
+    },
+    "welcome": {
+      "greeting": "Welcome back, {{name}}",
+      "customize": "Customize",
+      "myHolds": "My Holds",
+      "renewItems": "Checked Out"
+    },
+    "announcements": {
+      "label": "Library announcements"
+    },
+    "communityPulse": {
+      "label": "Community Pulse",
+      "title": "Community Pulse",
+      "checkedOutToday": "items checked out today",
+      "viewEvents": "View all events",
+      "noUpcoming": "Check our calendar",
+      "popularThisWeek": "Popular this week",
+      "holds": "holds",
+      "readingChallenge": "Reading Challenge",
+      "books": "books",
+      "todayHours": "Today's hours",
+      "activeBrowsers": "Active Browsers",
+      "peopleBrowsing": "people browsing",
+      "approximateCount": "approximate count"
+    },
+    "about": {
+      "title": "Your Community Library",
+      "mission": "The Little Schitt Creek Regional Library connects our community to knowledge, opportunity, and each other. Free and open to all — always.",
+      "learnMore": "About us",
+      "boardMeetings": "Board meetings"
+    },
+    "support": {
+      "title": "Support Your Library",
+      "description": "Your donations keep programs running, shelves stocked, and doors open. Every gift makes a difference.",
+      "donateButton": "Make a Gift"
     }
-  },
-  "welcome": {
-    "greeting": "Welcome back, {{name}}",
-    "customize": "Customize",
-    "myHolds": "My Holds",
-    "renewItems": "Checked Out"
-  },
-  "announcements": {
-    "label": "Library announcements"
-  },
-  "communityPulse": {
-    "label": "Community Pulse",
-    "title": "Community Pulse",
-    "checkedOutToday": "items checked out today",
-    "viewEvents": "View all events",
-    "noUpcoming": "Check our calendar",
-    "popularThisWeek": "Popular this week",
-    "holds": "holds",
-    "readingChallenge": "Reading Challenge",
-    "books": "books",
-    "todayHours": "Today's hours",
-    "activeBrowsers": "Active Browsers",
-    "peopleBrowsing": "people browsing",
-    "approximateCount": "approximate count"
-  },
-  "about": {
-    "title": "Your Community Library",
-    "mission": "The Little Schitt Creek Regional Library connects our community to knowledge, opportunity, and each other. Free and open to all — always.",
-    "learnMore": "About us",
-    "boardMeetings": "Board meetings"
-  },
-  "support": {
-    "title": "Support Your Library",
-    "description": "Your donations keep programs running, shelves stocked, and doors open. Every gift makes a difference.",
-    "donateButton": "Make a Gift"
   }
-}
 }

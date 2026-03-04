@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import RequireAuth from '../components/RequireAuth'
+import RequireFeature from '../components/RequireFeature'
 
 const BoardMembersPage = lazy(() => import('../pages/board/BoardMembersPage'))
 const BoardMeetingsPage = lazy(() => import('../pages/board/BoardMeetingsPage'))
@@ -19,22 +20,24 @@ const BoardReportSchedulesPage = lazy(() => import('../pages/board/BoardReportSc
 
 export default function BoardRoutes(): React.ReactElement {
   return (
-    <Routes>
-      <Route index element={<BoardMembersPage />} />
-      <Route path="members" element={<BoardMembersPage />} />
-      <Route path="meetings" element={<BoardMeetingsPage />} />
-      <Route path="meetings/:meetingId" element={<MeetingDetailPage />} />
-      <Route path="meetings/:meetingId/prep" element={<RequireAuth requiredRoles={['ADMIN', 'BOARD_MEMBER']}><MeetingPrepPage /></RequireAuth>} />
-      <Route path="documents" element={<BoardDocumentsPage />} />
-      <Route path="minutes" element={<BoardMinutesPage />} />
-      <Route path="motions" element={<BoardMotionsPage />} />
-      <Route path="motions/:motionId" element={<BoardMotionDetailPage />} />
-      <Route path="committees" element={<BoardCommittees />} />
-      <Route path="committees/:committeeId" element={<BoardCommitteeDetail />} />
-      <Route path="public-comments" element={<PublicCommentsPage />} />
-      <Route path="reports" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><BoardReportsPage /></RequireAuth>} />
-      <Route path="reports/templates" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><BoardReportTemplatesPage /></RequireAuth>} />
-      <Route path="reports/schedules" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><BoardReportSchedulesPage /></RequireAuth>} />
-    </Routes>
+    <RequireFeature feature="board_features_enabled">
+      <Routes>
+        <Route index element={<BoardMembersPage />} />
+        <Route path="members" element={<BoardMembersPage />} />
+        <Route path="meetings" element={<BoardMeetingsPage />} />
+        <Route path="meetings/:meetingId" element={<MeetingDetailPage />} />
+        <Route path="meetings/:meetingId/prep" element={<RequireAuth requiredRoles={['ADMIN', 'BOARD_MEMBER']}><MeetingPrepPage /></RequireAuth>} />
+        <Route path="documents" element={<BoardDocumentsPage />} />
+        <Route path="minutes" element={<BoardMinutesPage />} />
+        <Route path="motions" element={<BoardMotionsPage />} />
+        <Route path="motions/:motionId" element={<BoardMotionDetailPage />} />
+        <Route path="committees" element={<BoardCommittees />} />
+        <Route path="committees/:committeeId" element={<BoardCommitteeDetail />} />
+        <Route path="public-comments" element={<PublicCommentsPage />} />
+        <Route path="reports" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><BoardReportsPage /></RequireAuth>} />
+        <Route path="reports/templates" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><BoardReportTemplatesPage /></RequireAuth>} />
+        <Route path="reports/schedules" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><BoardReportSchedulesPage /></RequireAuth>} />
+      </Routes>
+    </RequireFeature>
   )
 }
