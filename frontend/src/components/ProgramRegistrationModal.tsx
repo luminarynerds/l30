@@ -91,7 +91,7 @@ export default function ProgramRegistrationModal({
                 progress!
               </p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-                Thank you for trusting us. We are committed to serving our elders with dignity.
+                Thank you for joining! We're here to support you every step of the way.
               </p>
               <button
                 onClick={onClose}
@@ -155,7 +155,7 @@ export default function ProgramRegistrationModal({
                 <div className="p-4 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800/60 space-y-3">
                   <div>
                     <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Senior support options (optional)</p>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Serving our elders with dignity through personalized support.</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Personalized options to support your experience.</p>
                   </div>
 
                   <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream/80">
