@@ -1,0 +1,857 @@
+import { useState, useEffect, useCallback } from "react"
+import { useNavigate } from "react-router-dom"
+import { useAuth } from "../contexts/AuthContext"
+import { StaffSidebar } from "./StaffDashboardPage"
+import {
+  Loader2, DollarSign, BarChart3, Clock, Search, AlertTriangle,
+  CheckCircle, XCircle, CreditCard, Ban, FileText, ChevronDown,
+  ChevronRight, Filter, Receipt, Calendar, TrendingUp, Users
+} from "lucide-react"
+import toast from "react-hot-toast"
+import type {
+  Fine, FineStatus, FineType, PaymentMethod, PendingCheck,
+  PaymentPlan, FineAnalytics,
+} from "../api/fines-api"
+import * as finesApi from "../api/fines-api"
+
+// ============ Constants ============
+
+const TABS = [
+  { id: "fines", label: "Active Fines", icon: DollarSign },
+  { id: "plans", label: "Payment Plans", icon: Calendar },
+  { id: "checks", label: "Pending Checks", icon: FileText },
+  { id: "analytics", label: "Analytics", icon: BarChart3 },
+]
+
+const STATUS_COLORS: Record<string, string> = {
+  unpaid: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
+  partial: "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300",
+  paid: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
+  waived: "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-200",
+}
+
+const PLAN_STATUS_COLORS: Record<string, string> = {
+  active: "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300",
+  completed: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
+  cancelled: "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-200",
+  defaulted: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
+}
+
+const CHECK_STATUS_COLORS: Record<string, string> = {
+  pending: "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300",
+  cleared: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
+  bounced: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
+}
+
+const FINE_TYPE_LABELS: Record<string, string> = {
+  overdue: "Overdue",
+  lost_item: "Lost Item",
+  damaged_item: "Damaged",
+  other: "Other",
+}
+
+const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  cash: "Cash",
+  card: "Card",
+  check: "Check",
+  online: "Online",
+  waiver: "Waiver",
+  reading_minutes: "Reading Minutes",
+  other: "Other",
+}
+
+function fineTypeIcon(type: FineType) {
+  switch (type) {
+    case "overdue": return <Clock className="h-4 w-4" />
+    case "lost_item": return <Search className="h-4 w-4" />
+    case "damaged_item": return <AlertTriangle className="h-4 w-4" />
+    default: return <DollarSign className="h-4 w-4" />
+  }
+}
+
+function formatCurrency(cents: number): string {
+  return `$${(cents / 100).toFixed(2)}`
+}
+
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+}
+
+// ============ Active Fines Tab ============
+
+function ActiveFinesTab({ token }: { token: string }) {
+  const [fines, setFines] = useState<Fine[]>([])
+  const [loading, setLoading] = useState(true)
+  const [statusFilter, setStatusFilter] = useState<string>("")
+  const [typeFilter, setTypeFilter] = useState<string>("")
+  const [selected, setSelected] = useState<Set<number>>(new Set())
+  const [payModal, setPayModal] = useState<Fine | null>(null)
+  const [waiveModal, setWaiveModal] = useState<Fine | null>(null)
+
+  const loadFines = useCallback(async () => {
+    setLoading(true)
+    try {
+      const result = await finesApi.getFines(token, {
+        status: statusFilter || undefined,
+        fine_type: typeFilter || undefined,
+      })
+      setFines(result.fines || [])
+    } catch (e: any) {
+      toast.error(e.message || "Failed to load fines")
+    } finally {
+      setLoading(false)
+    }
+  }, [token, statusFilter, typeFilter])
+
+  useEffect(() => { loadFines() }, [loadFines])
+
+  const toggleSelect = (id: number) => {
+    setSelected(prev => {
+      const next = new Set(prev)
+      next.has(id) ? next.delete(id) : next.add(id)
+      return next
+    })
+  }
+
+  const toggleAll = () => {
+    if (selected.size === fines.length) {
+      setSelected(new Set())
+    } else {
+      setSelected(new Set(fines.map(f => f.id)))
+    }
+  }
+
+  return (
+    <div>
+      {/* Filters */}
+      <div className="flex flex-wrap gap-3 mb-4">
+        <div className="flex items-center gap-2">
+          <Filter className="h-4 w-4 text-earth-400" />
+          <select
+            value={statusFilter}
+            onChange={e => setStatusFilter(e.target.value)}
+            className="text-sm border border-earth-300 dark:border-earth-600 rounded-lg px-3 py-1.5 bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200"
+          >
+            <option value="">All Statuses</option>
+            <option value="unpaid">Unpaid</option>
+            <option value="partial">Partial</option>
+            <option value="paid">Paid</option>
+            <option value="waived">Waived</option>
+          </select>
+        </div>
+        <select
+          value={typeFilter}
+          onChange={e => setTypeFilter(e.target.value)}
+          className="text-sm border border-earth-300 dark:border-earth-600 rounded-lg px-3 py-1.5 bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200"
+        >
+          <option value="">All Types</option>
+          <option value="overdue">Overdue</option>
+          <option value="lost_item">Lost Item</option>
+          <option value="damaged_item">Damaged</option>
+          <option value="other">Other</option>
+        </select>
+        {selected.size > 0 && (
+          <span className="text-sm text-earth-500 dark:text-earth-300 self-center">
+            {selected.size} selected
+          </span>
+        )}
+      </div>
+
+      {/* Table */}
+      {loading ? (
+        <div className="flex justify-center py-12">
+          <Loader2 className="animate-spin h-8 w-8 text-lsc-green" />
+        </div>
+      ) : fines.length === 0 ? (
+        <div className="text-center py-12 text-earth-400">
+          <DollarSign className="h-12 w-12 mx-auto mb-3 opacity-30" />
+          <p>No fines found matching your filters.</p>
+        </div>
+      ) : (
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-earth-50 dark:bg-earth-900/50 text-earth-500 dark:text-earth-400 text-left">
+                  <th className="p-3 w-10">
+                    <input
+                      type="checkbox"
+                      checked={selected.size === fines.length && fines.length > 0}
+                      onChange={toggleAll}
+                      className="rounded border-earth-300"
+                    />
+                  </th>
+                  <th className="p-3">Patron</th>
+                  <th className="p-3">Type</th>
+                  <th className="p-3">Item</th>
+                  <th className="p-3 text-right">Amount</th>
+                  <th className="p-3 text-right">Balance</th>
+                  <th className="p-3">Status</th>
+                  <th className="p-3">Date</th>
+                  <th className="p-3">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-earth-100 dark:divide-earth-700">
+                {fines.map(fine => (
+                  <tr key={fine.id} className="hover:bg-earth-50/50 dark:hover:bg-earth-700/30">
+                    <td className="p-3">
+                      <input
+                        type="checkbox"
+                        checked={selected.has(fine.id)}
+                        onChange={() => toggleSelect(fine.id)}
+                        className="rounded border-earth-300"
+                      />
+                    </td>
+                    <td className="p-3 font-medium text-earth-800 dark:text-earth-100">
+                      {fine.patron_name || `Patron #${fine.user_id}`}
+                    </td>
+                    <td className="p-3">
+                      <span className="flex items-center gap-1.5 text-earth-600 dark:text-earth-300">
+                        {fineTypeIcon(fine.fine_type)}
+                        {FINE_TYPE_LABELS[fine.fine_type] || fine.fine_type}
+                      </span>
+                    </td>
+                    <td className="p-3 text-earth-600 dark:text-earth-300 max-w-[200px] truncate">
+                      {fine.item_title || "--"}
+                    </td>
+                    <td className="p-3 text-right font-mono text-earth-700 dark:text-earth-200">
+                      {formatCurrency(fine.amount)}
+                    </td>
+                    <td className="p-3 text-right font-mono font-semibold text-earth-800 dark:text-earth-100">
+                      {formatCurrency(fine.balance)}
+                    </td>
+                    <td className="p-3">
+                      <span className={`inline-flex px-2 py-0.5 text-xs font-medium rounded-full ${STATUS_COLORS[fine.status] || ""}`}>
+                        {fine.status}
+                      </span>
+                    </td>
+                    <td className="p-3 text-earth-500 dark:text-earth-400 text-xs">
+                      {formatDate(fine.created_at)}
+                    </td>
+                    <td className="p-3">
+                      {(fine.status === "unpaid" || fine.status === "partial") && (
+                        <div className="flex gap-1">
+                          <button
+                            onClick={() => setPayModal(fine)}
+                            className="p-1.5 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/20 text-green-600 dark:text-green-400"
+                            title="Record Payment"
+                          >
+                            <CreditCard className="h-4 w-4" />
+                          </button>
+                          <button
+                            onClick={() => setWaiveModal(fine)}
+                            className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-earth-500 dark:text-earth-400"
+                            title="Waive Fine"
+                          >
+                            <Ban className="h-4 w-4" />
+                          </button>
+                        </div>
+                      )}
+                      {fine.status === "paid" && (
+                        <span className="text-green-500"><CheckCircle className="h-4 w-4" /></span>
+                      )}
+                      {fine.status === "waived" && (
+                        <span className="text-earth-400 text-xs">{fine.waive_reason ? `Waived: ${fine.waive_reason}` : "Waived"}</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Pay Modal */}
+      {payModal && (
+        <PaymentModal
+          fine={payModal}
+          token={token}
+          onClose={() => setPayModal(null)}
+          onSuccess={() => { setPayModal(null); loadFines() }}
+        />
+      )}
+
+      {/* Waive Modal */}
+      {waiveModal && (
+        <WaiveModal
+          fine={waiveModal}
+          token={token}
+          onClose={() => setWaiveModal(null)}
+          onSuccess={() => { setWaiveModal(null); loadFines() }}
+        />
+      )}
+    </div>
+  )
+}
+
+// ============ Payment Modal ============
+
+function PaymentModal({ fine, token, onClose, onSuccess }: {
+  fine: Fine; token: string; onClose: () => void; onSuccess: () => void
+}) {
+  const [amount, setAmount] = useState(String((fine.balance / 100).toFixed(2)))
+  const [method, setMethod] = useState<PaymentMethod>("cash")
+  const [submitting, setSubmitting] = useState(false)
+  const isPartial = parseFloat(amount) * 100 < fine.balance
+
+  const handleSubmit = async () => {
+    const cents = Math.round(parseFloat(amount) * 100)
+    if (isNaN(cents) || cents <= 0) {
+      toast.error("Enter a valid amount")
+      return
+    }
+    if (cents > fine.balance) {
+      toast.error("Amount exceeds balance")
+      return
+    }
+    setSubmitting(true)
+    try {
+      if (isPartial) {
+        await finesApi.partialPayment(token, fine.id, { amount: cents, payment_method: method })
+      } else {
+        await finesApi.payFine(token, fine.id, { amount: cents, payment_method: method })
+      }
+      toast.success(isPartial ? "Partial payment recorded" : "Payment recorded")
+      onSuccess()
+    } catch (e: any) {
+      toast.error(e.message || "Payment failed")
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+      <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl w-full max-w-md p-6 mx-4">
+        <h3 className="text-lg font-bold text-earth-800 dark:text-earth-100 mb-1">Record Payment</h3>
+        <p className="text-sm text-earth-500 dark:text-earth-400 mb-4">
+          {fine.patron_name || `Patron #${fine.user_id}`} -- Balance: {formatCurrency(fine.balance)}
+        </p>
+
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Amount ($)</label>
+            <input
+              type="number"
+              step="0.01"
+              min="0.01"
+              max={(fine.balance / 100).toFixed(2)}
+              value={amount}
+              onChange={e => setAmount(e.target.value)}
+              className="w-full border border-earth-300 dark:border-earth-600 rounded-lg px-3 py-2 bg-white dark:bg-earth-900 text-earth-800 dark:text-earth-100"
+            />
+            {isPartial && (
+              <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">This will be recorded as a partial payment.</p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Payment Method</label>
+            <select
+              value={method}
+              onChange={e => setMethod(e.target.value as PaymentMethod)}
+              className="w-full border border-earth-300 dark:border-earth-600 rounded-lg px-3 py-2 bg-white dark:bg-earth-900 text-earth-800 dark:text-earth-100"
+            >
+              {Object.entries(PAYMENT_METHOD_LABELS).map(([val, label]) => (
+                <option key={val} value={val}>{label}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-3 mt-6">
+          <button onClick={onClose} className="px-4 py-2 text-sm text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg">
+            Cancel
+          </button>
+          <button
+            onClick={handleSubmit}
+            disabled={submitting}
+            className="px-4 py-2 text-sm bg-lsc-green text-white rounded-lg hover:bg-lsc-green/90 disabled:opacity-50 flex items-center gap-2"
+          >
+            {submitting && <Loader2 className="animate-spin h-4 w-4" />}
+            {isPartial ? "Record Partial Payment" : "Record Full Payment"}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ============ Waive Modal ============
+
+function WaiveModal({ fine, token, onClose, onSuccess }: {
+  fine: Fine; token: string; onClose: () => void; onSuccess: () => void
+}) {
+  const [reason, setReason] = useState("")
+  const [submitting, setSubmitting] = useState(false)
+
+  const handleSubmit = async () => {
+    if (!reason.trim()) {
+      toast.error("Reason is required")
+      return
+    }
+    setSubmitting(true)
+    try {
+      await finesApi.waiveFine(token, fine.id, reason.trim())
+      toast.success("Fine waived")
+      onSuccess()
+    } catch (e: any) {
+      toast.error(e.message || "Waive failed")
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+      <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl w-full max-w-md p-6 mx-4">
+        <h3 className="text-lg font-bold text-earth-800 dark:text-earth-100 mb-1">Waive Fine</h3>
+        <p className="text-sm text-earth-500 dark:text-earth-400 mb-4">
+          {fine.patron_name || `Patron #${fine.user_id}`} -- {formatCurrency(fine.balance)} balance
+        </p>
+
+        <div>
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Reason (required)</label>
+          <textarea
+            value={reason}
+            onChange={e => setReason(e.target.value)}
+            rows={3}
+            placeholder="Enter reason for waiving this fine..."
+            className="w-full border border-earth-300 dark:border-earth-600 rounded-lg px-3 py-2 bg-white dark:bg-earth-900 text-earth-800 dark:text-earth-100 resize-none"
+          />
+        </div>
+
+        <div className="flex justify-end gap-3 mt-6">
+          <button onClick={onClose} className="px-4 py-2 text-sm text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg">
+            Cancel
+          </button>
+          <button
+            onClick={handleSubmit}
+            disabled={submitting || !reason.trim()}
+            className="px-4 py-2 text-sm bg-amber-500 text-white rounded-lg hover:bg-amber-600 disabled:opacity-50 flex items-center gap-2"
+          >
+            {submitting && <Loader2 className="animate-spin h-4 w-4" />}
+            Waive Fine
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ============ Payment Plans Tab ============
+
+function PaymentPlansTab({ token }: { token: string }) {
+  const [plans, setPlans] = useState<PaymentPlan[]>([])
+  const [loading, setLoading] = useState(true)
+  const [expandedPlan, setExpandedPlan] = useState<number | null>(null)
+
+  useEffect(() => {
+    // Payment plans are per-patron, so we load from fines list and extract unique patrons
+    // For now, this tab shows a placeholder until a patron search is implemented
+    setLoading(false)
+  }, [token])
+
+  return (
+    <div>
+      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <Calendar className="h-5 w-5 text-lsc-green" />
+          <h3 className="font-semibold text-earth-800 dark:text-earth-100">Payment Plans</h3>
+        </div>
+        <p className="text-sm text-earth-500 dark:text-earth-400 mb-4">
+          Search for a patron to view or create payment plans. Payment plans allow patrons to pay off large fines in installments.
+        </p>
+
+        <PatronPlanSearch token={token} />
+      </div>
+    </div>
+  )
+}
+
+function PatronPlanSearch({ token }: { token: string }) {
+  const [patronId, setPatronId] = useState("")
+  const [plan, setPlan] = useState<PaymentPlan | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [notFound, setNotFound] = useState(false)
+
+  const search = async () => {
+    const id = parseInt(patronId)
+    if (isNaN(id)) { toast.error("Enter a valid patron ID"); return }
+    setLoading(true)
+    setNotFound(false)
+    setPlan(null)
+    try {
+      const result = await finesApi.getPaymentPlan(token, id)
+      setPlan(result)
+    } catch {
+      setNotFound(true)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div>
+      <div className="flex gap-2 mb-4">
+        <input
+          type="number"
+          value={patronId}
+          onChange={e => setPatronId(e.target.value)}
+          placeholder="Patron ID"
+          className="border border-earth-300 dark:border-earth-600 rounded-lg px-3 py-2 bg-white dark:bg-earth-900 text-earth-800 dark:text-earth-100 w-40"
+          onKeyDown={e => e.key === "Enter" && search()}
+        />
+        <button
+          onClick={search}
+          disabled={loading}
+          className="px-4 py-2 text-sm bg-lsc-green text-white rounded-lg hover:bg-lsc-green/90 disabled:opacity-50 flex items-center gap-2"
+        >
+          {loading ? <Loader2 className="animate-spin h-4 w-4" /> : <Search className="h-4 w-4" />}
+          Search
+        </button>
+      </div>
+
+      {notFound && (
+        <p className="text-sm text-earth-400">No active payment plan found for this patron.</p>
+      )}
+
+      {plan && (
+        <div className="bg-earth-50 dark:bg-earth-900/50 rounded-xl p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-medium text-earth-800 dark:text-earth-100">{plan.patron_name || `Patron #${plan.user_id}`}</p>
+              <span className={`inline-flex px-2 py-0.5 text-xs font-medium rounded-full ${PLAN_STATUS_COLORS[plan.status] || ""}`}>
+                {plan.status}
+              </span>
+            </div>
+            <div className="text-right">
+              <p className="text-sm text-earth-500 dark:text-earth-400">
+                {formatCurrency(plan.amount_paid)} / {formatCurrency(plan.total_amount)}
+              </p>
+              <p className="text-xs text-earth-400">{plan.payments_made} payments made</p>
+            </div>
+          </div>
+
+          {/* Progress bar */}
+          <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-2">
+            <div
+              className="bg-lsc-green h-2 rounded-full transition-all"
+              style={{ width: `${plan.progress_percentage}%` }}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            <div>
+              <p className="text-earth-400 text-xs">Installment</p>
+              <p className="text-earth-700 dark:text-earth-200">{formatCurrency(plan.installment_amount)} / {plan.frequency}</p>
+            </div>
+            <div>
+              <p className="text-earth-400 text-xs">Next Payment</p>
+              <p className="text-earth-700 dark:text-earth-200">{plan.next_payment_date ? formatDate(plan.next_payment_date) : "--"}</p>
+            </div>
+            <div>
+              <p className="text-earth-400 text-xs">Remaining</p>
+              <p className="font-medium text-earth-800 dark:text-earth-100">{formatCurrency(plan.remaining_balance)}</p>
+            </div>
+            <div>
+              <p className="text-earth-400 text-xs">Start Date</p>
+              <p className="text-earth-700 dark:text-earth-200">{formatDate(plan.start_date)}</p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ============ Pending Checks Tab ============
+
+function PendingChecksTab({ token }: { token: string }) {
+  const [checks, setChecks] = useState<PendingCheck[]>([])
+  const [loading, setLoading] = useState(true)
+
+  const loadChecks = useCallback(async () => {
+    setLoading(true)
+    try {
+      const result = await finesApi.getPendingChecks(token)
+      setChecks(result.checks || [])
+    } catch (e: any) {
+      toast.error(e.message || "Failed to load pending checks")
+    } finally {
+      setLoading(false)
+    }
+  }, [token])
+
+  useEffect(() => { loadChecks() }, [loadChecks])
+
+  const handleClear = async (paymentId: number) => {
+    try {
+      await finesApi.markCheckCleared(token, paymentId)
+      toast.success("Check marked as cleared")
+      loadChecks()
+    } catch (e: any) {
+      toast.error(e.message || "Failed to clear check")
+    }
+  }
+
+  const handleBounce = async (paymentId: number) => {
+    try {
+      await finesApi.markCheckBounced(token, paymentId)
+      toast.success("Check marked as bounced")
+      loadChecks()
+    } catch (e: any) {
+      toast.error(e.message || "Failed to mark bounced")
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-12">
+        <Loader2 className="animate-spin h-8 w-8 text-lsc-green" />
+      </div>
+    )
+  }
+
+  if (checks.length === 0) {
+    return (
+      <div className="text-center py-12 text-earth-400">
+        <FileText className="h-12 w-12 mx-auto mb-3 opacity-30" />
+        <p>No pending checks to process.</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="bg-earth-50 dark:bg-earth-900/50 text-earth-500 dark:text-earth-400 text-left">
+              <th className="p-3">Receipt #</th>
+              <th className="p-3">Patron</th>
+              <th className="p-3 text-right">Amount</th>
+              <th className="p-3">Status</th>
+              <th className="p-3">Date</th>
+              <th className="p-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-earth-100 dark:divide-earth-700">
+            {checks.map(check => (
+              <tr key={check.id} className="hover:bg-earth-50/50 dark:hover:bg-earth-700/30">
+                <td className="p-3 font-mono text-xs text-earth-600 dark:text-earth-300">{check.receipt_number}</td>
+                <td className="p-3 font-medium text-earth-800 dark:text-earth-100">{check.patron_name || `Fine #${check.fine_id}`}</td>
+                <td className="p-3 text-right font-mono text-earth-700 dark:text-earth-200">{formatCurrency(check.amount)}</td>
+                <td className="p-3">
+                  <span className={`inline-flex px-2 py-0.5 text-xs font-medium rounded-full ${CHECK_STATUS_COLORS[check.check_clearance_status] || ""}`}>
+                    {check.check_clearance_status}
+                  </span>
+                </td>
+                <td className="p-3 text-earth-500 dark:text-earth-400 text-xs">{formatDate(check.created_at)}</td>
+                <td className="p-3">
+                  {check.check_clearance_status === "pending" && (
+                    <div className="flex gap-1">
+                      <button
+                        onClick={() => handleClear(check.id)}
+                        className="p-1.5 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/20 text-green-600 dark:text-green-400"
+                        title="Mark Cleared"
+                      >
+                        <CheckCircle className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => handleBounce(check.id)}
+                        className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 dark:text-red-400"
+                        title="Mark Bounced"
+                      >
+                        <XCircle className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
+// ============ Analytics Tab ============
+
+function AnalyticsTab({ token }: { token: string }) {
+  const [analytics, setAnalytics] = useState<FineAnalytics | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    // Load aggregate analytics from the fines list
+    (async () => {
+      try {
+        const result = await finesApi.getFines(token)
+        const fines = result.fines || []
+        const analytics: FineAnalytics = {
+          total_outstanding: fines.filter((f: Fine) => f.status === "unpaid" || f.status === "partial").reduce((s: number, f: Fine) => s + f.balance, 0),
+          total_collected: fines.filter((f: Fine) => f.status === "paid" || f.status === "partial").reduce((s: number, f: Fine) => s + f.amount_paid, 0),
+          total_waived: fines.filter((f: Fine) => f.status === "waived").reduce((s: number, f: Fine) => s + f.amount, 0),
+          collection_rate: 0,
+          fines_by_type: {},
+          fines_by_status: {},
+        }
+        const totalOwed = fines.reduce((s: number, f: Fine) => s + f.amount, 0)
+        analytics.collection_rate = totalOwed > 0 ? Math.round((analytics.total_collected / totalOwed) * 100) : 0
+
+        for (const f of fines) {
+          analytics.fines_by_type[f.fine_type] = (analytics.fines_by_type[f.fine_type] || 0) + 1
+          analytics.fines_by_status[f.status] = (analytics.fines_by_status[f.status] || 0) + 1
+        }
+        setAnalytics(analytics)
+      } catch {
+        toast.error("Failed to load analytics")
+      } finally {
+        setLoading(false)
+      }
+    })()
+  }, [token])
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-12">
+        <Loader2 className="animate-spin h-8 w-8 text-lsc-green" />
+      </div>
+    )
+  }
+
+  if (!analytics) return null
+
+  const statCards = [
+    { label: "Outstanding", value: formatCurrency(analytics.total_outstanding), icon: DollarSign, color: "text-red-500" },
+    { label: "Collected", value: formatCurrency(analytics.total_collected), icon: TrendingUp, color: "text-green-500" },
+    { label: "Waived", value: formatCurrency(analytics.total_waived), icon: Ban, color: "text-earth-400" },
+    { label: "Collection Rate", value: `${analytics.collection_rate}%`, icon: BarChart3, color: "text-blue-500" },
+  ]
+
+  return (
+    <div className="space-y-6">
+      {/* Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {statCards.map(card => (
+          <div key={card.label} className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4">
+            <div className="flex items-center gap-3">
+              <div className={`p-2 rounded-lg bg-earth-50 dark:bg-earth-900/50 ${card.color}`}>
+                <card.icon className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-xs text-earth-400">{card.label}</p>
+                <p className="text-xl font-bold text-earth-800 dark:text-earth-100">{card.value}</p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Breakdowns */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4">
+          <h4 className="font-semibold text-earth-800 dark:text-earth-100 mb-3">By Type</h4>
+          <div className="space-y-2">
+            {Object.entries(analytics.fines_by_type).map(([type, count]) => (
+              <div key={type} className="flex items-center justify-between">
+                <span className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-300">
+                  {fineTypeIcon(type as FineType)}
+                  {FINE_TYPE_LABELS[type] || type}
+                </span>
+                <span className="text-sm font-medium text-earth-800 dark:text-earth-100">{count}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4">
+          <h4 className="font-semibold text-earth-800 dark:text-earth-100 mb-3">By Status</h4>
+          <div className="space-y-2">
+            {Object.entries(analytics.fines_by_status).map(([status, count]) => (
+              <div key={status} className="flex items-center justify-between">
+                <span className={`inline-flex px-2 py-0.5 text-xs font-medium rounded-full ${STATUS_COLORS[status] || ""}`}>
+                  {status}
+                </span>
+                <span className="text-sm font-medium text-earth-800 dark:text-earth-100">{count}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ============ Main Page ============
+
+export default function StaffFineManagementPage(): React.ReactElement {
+  const { user, token, isLoading: authLoading } = useAuth()
+  const navigate = useNavigate()
+  const [activeTab, setActiveTab] = useState("fines")
+
+  useEffect(() => {
+    if (!authLoading && (!user || user.role === "PATRON")) {
+      toast.error("Staff access required")
+      navigate("/account")
+    }
+  }, [authLoading, user, navigate])
+
+  if (authLoading || !token) {
+    return (
+      <div className="flex justify-center items-center min-h-[60vh]">
+        <Loader2 className="animate-spin h-8 w-8 text-lsc-green" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex min-h-screen bg-earth-50 dark:bg-earth-900">
+      <StaffSidebar />
+      <main className="flex-1 p-4 md:p-6 lg:p-8 max-w-7xl">
+        {/* Header */}
+        <div className="mb-6">
+          <div className="flex items-center gap-3 mb-1">
+            <div className="p-2 bg-lsc-green/10 rounded-lg">
+              <DollarSign className="h-6 w-6 text-lsc-green" />
+            </div>
+            <h1 className="text-2xl font-bold text-earth-800 dark:text-earth-100">Fine Management</h1>
+          </div>
+          <p className="text-sm text-earth-500 dark:text-earth-300 ml-12">
+            Track fines, process payments, manage waivers and payment plans.
+          </p>
+        </div>
+
+        {/* Tab Navigation */}
+        <div className="flex gap-1 mb-6 bg-white dark:bg-earth-800 rounded-xl p-1 border border-earth-200 dark:border-earth-700 overflow-x-auto">
+          {TABS.map(tab => {
+            const Icon = tab.icon
+            const isActive = activeTab === tab.id
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                  isActive
+                    ? "bg-lsc-green text-white shadow-sm"
+                    : "text-earth-500 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200 hover:bg-earth-50 dark:hover:bg-earth-700"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {tab.label}
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Tab Content */}
+        {activeTab === "fines" && <ActiveFinesTab token={token} />}
+        {activeTab === "plans" && <PaymentPlansTab token={token} />}
+        {activeTab === "checks" && <PendingChecksTab token={token} />}
+        {activeTab === "analytics" && <AnalyticsTab token={token} />}
+      </main>
+    </div>
+  )
+}
