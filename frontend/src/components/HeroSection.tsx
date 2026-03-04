@@ -22,18 +22,11 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
   // Use translated defaults if no props provided
   const displayTitle = title ?? t('home.hero.title')
-  const displaySubtitle = subtitle ?? t('home.hero.subtitle')
 
-  // Get subtitle paragraphs - handle both old string format and new object format
-  const subtitleOpening = typeof displaySubtitle === 'string'
-    ? displaySubtitle
-    : displaySubtitle?.opening || ''
-  const subtitleOfferings = typeof displaySubtitle !== 'string'
-    ? displaySubtitle?.offerings || ''
-    : ''
-  const subtitleClosing = typeof displaySubtitle !== 'string'
-    ? displaySubtitle?.closing || ''
-    : ''
+  // Get subtitle paragraphs from new structure
+  const subtitleOpening = t('home.hero.subtitle.opening') as string
+  const subtitleOfferings = t('home.hero.subtitle.offerings') as string
+  const subtitleClosing = t('home.hero.subtitle.closing') as string
 
   const handleSearch = () => {
     if (onSearch) {
@@ -103,17 +96,6 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           </p>
         )}
 
-        {/* Fallback: if subtitle is still a string (old format), display it */}
-        {!subtitleOpening && typeof displaySubtitle === 'string' && (
-          <React.Fragment>
-            {displaySubtitle.split('<br/>').map((line, i) => (
-              <React.Fragment key={i}>
-                {line}
-                {i < displaySubtitle.split('<br/>').length - 1 && <br />}
-              </React.Fragment>
-            ))}
-          </React.Fragment>
-        )}
       </div>
 
       {/* Feature highlights */}
