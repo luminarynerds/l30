@@ -47,6 +47,7 @@ class OrganizationFeatures(Base, TimestampMixin):
     genealogy_enabled = Column(Boolean, nullable=False, default=True)
     free_ebooks_enabled = Column(Boolean, nullable=False, default=True)
     outreach_enabled = Column(Boolean, nullable=False, default=True)
+    migration_enabled = Column(Boolean, nullable=False, default=True)
 
     # Array Configurations (stored as JSONB arrays)
     enabled_focus_modes = Column(JSONB, nullable=False, default=list)

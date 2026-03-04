@@ -112,6 +112,7 @@ const OnboardingPreferencesPage = lazy(() => import('../pages/onboarding/Prefere
 const OnboardingBranchPage = lazy(() => import('../pages/onboarding/BranchPage'))
 const OnboardingTourPage = lazy(() => import('../pages/onboarding/TourPage'))
 const OnboardingCompletePage = lazy(() => import('../pages/onboarding/CompletePage'))
+const OnboardingMigrationPage = lazy(() => import('../pages/OnboardingMigrationPage'))
 const BetaFeedbackPage = lazy(() => import("../pages/BetaFeedbackPage"))
 const BetaInvitePage = lazy(() => import("../pages/BetaInvitePage"))
 
@@ -127,6 +128,7 @@ export const publicAuthRoutes: React.ReactElement = (
       <Route path="/onboarding/welcome" element={withAuth(<OnboardingWelcomePage />)} />
       <Route path="/onboarding/preferences" element={withAuth(<OnboardingPreferencesPage />)} />
       <Route path="/onboarding/branch" element={withAuth(<OnboardingBranchPage />)} />
+      <Route path="/onboarding/migration" element={withAuth(<OnboardingMigrationPage />)} />
       <Route path="/onboarding/tour" element={withAuth(<OnboardingTourPage />)} />
       <Route path="/onboarding/complete" element={withAuth(<OnboardingCompletePage />)} />
   </>
