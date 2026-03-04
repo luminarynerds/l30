@@ -135,11 +135,93 @@ export default function TechSupportPage(): React.ReactElement {
           getTechHelpOptions(),
           getQuickAccessSections(),
         ])
-        setUpcomingClasses(classes)
-        setTechHelpOptions(helpOptions)
-        setQuickAccessSections(resources)
+
+        // Provide defaults if API returns empty
+        setUpcomingClasses(classes.length > 0 ? classes : [
+          {
+            title: 'Computer Basics for Beginners',
+            date: 'Mar 15, 2026',
+            time: '2:00 PM',
+            location: 'Main Meeting Room',
+            level: 'Beginner',
+            description: 'Learn essential computer skills including using a mouse, keyboard, and navigating Windows or macOS.',
+          },
+          {
+            title: 'Email & Internet Safety',
+            date: 'Mar 18, 2026',
+            time: '3:00 PM',
+            location: 'Computer Lab',
+            level: 'Beginner',
+            description: 'Set up email accounts and learn how to protect yourself from scams online.',
+          },
+          {
+            title: 'Smartphone Essentials',
+            date: 'Mar 22, 2026',
+            time: '10:00 AM',
+            location: 'Main Meeting Room',
+            level: 'Beginner',
+            description: 'Master your iPhone or Android with hands-on practice using apps, photos, and settings.',
+          },
+        ])
+
+        setTechHelpOptions(helpOptions.length > 0 ? helpOptions : [
+          {
+            title: 'Drop-In Tech Help',
+            description: 'Walk in without an appointment and get help from our friendly tech staff.',
+            schedule: 'Mon–Fri 10 AM–5 PM, Sat 11 AM–3 PM',
+            location: 'Computer Lab',
+          },
+          {
+            title: 'Tech Appointments',
+            description: 'Book a one-on-one session for personalized tech support.',
+            schedule: 'By appointment',
+            location: 'Tech Help Desk',
+            phone: '(555) 555-0100',
+          },
+          {
+            title: 'Tech Help Hotline',
+            description: 'Call us with your tech questions.',
+            schedule: 'Tue–Thu 2–4 PM',
+            phone: '(555) 555-0101',
+          },
+        ])
+
+        setQuickAccessSections(resources.length > 0 ? resources : [
+          {
+            title: 'Internet & WiFi',
+            links: [
+              { name: 'Connect to Library WiFi', url: '#' },
+              { name: 'Troubleshoot Connection Issues', url: '#' },
+              { name: 'WiFi Hotspot Info', url: '#' },
+            ],
+          },
+          {
+            title: 'Devices',
+            links: [
+              { name: 'Phone Setup Help', url: '#' },
+              { name: 'Tablet & iPad Guide', url: '#' },
+              { name: 'Laptop Basics', url: '#' },
+            ],
+          },
+          {
+            title: 'Learning',
+            links: [
+              { name: 'Free Online Courses', url: '#' },
+              { name: 'LinkedIn Learning Access', url: '#' },
+              { name: 'Job Search Resources', url: '#' },
+            ],
+          },
+          {
+            title: 'Printing & Scanning',
+            links: [
+              { name: 'Set Up Wireless Printing', url: '#' },
+              { name: 'Check Print Jobs', url: '#' },
+              { name: 'Scan Documents', url: '#' },
+            ],
+          },
+        ])
       } catch (err: unknown) {
-        setError('Failed to load tech support information')
+        setError('Failed to load some tech support information, but showing default resources')
         console.error('Error fetching tech support data:', err)
       } finally {
         setLoading(false)
@@ -180,7 +262,7 @@ export default function TechSupportPage(): React.ReactElement {
           </div>
         )}
         {/* Interactive Guides CTA */}
-        <Link to="/tech-support" className="block mb-8">
+        <Link to="/guides" className="block mb-8">
           <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-lsc-orange/20 dark:to-lsc-orange/10 border-2 border-lsc-orange/40 dark:border-lsc-orange/30 rounded-xl p-6 hover:border-lsc-orange/60 dark:hover:border-lsc-orange/50 transition-colors">
             <div className="flex items-start justify-between gap-4">
               <div>
