@@ -201,6 +201,14 @@ export default function IndieBookDetailPage(): React.ReactElement {
     toast.success('Embed code copied!')
   }
 
+  // Set page title
+  useEffect(() => {
+    if (book) {
+      document.title = `${book.title} by ${book.author_pen_name} | Indie Books`
+    }
+    return () => { document.title = 'LSC Library' }
+  }, [book])
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
