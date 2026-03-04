@@ -78,6 +78,7 @@ def register_admin_routers(app: FastAPI) -> None:
     database_subscriptions = _lazy_import('app.api.v1.database_subscriptions')
     cache_dashboard = _lazy_import('app.api.v1.cache_dashboard')
     operations_audit = _lazy_import('app.api.v1.operations_audit')
+    migration_wizard = _lazy_import('app.api.v1.migration_wizard')
     app.include_router(admin.router, prefix="/api/v1")
     app.include_router(users.router, prefix="/api/v1")
     app.include_router(roles.router, prefix="/api/v1")
@@ -92,6 +93,7 @@ def register_admin_routers(app: FastAPI) -> None:
     app.include_router(database_subscriptions.router, prefix="/api/v1")
     app.include_router(cache_dashboard.router, prefix="/api/v1")
     app.include_router(operations_audit.router, prefix="/api/v1")
+    app.include_router(migration_wizard.router, prefix="/api/v1")
     usage_statistics = _lazy_import('app.api.v1.usage_statistics')
     app.include_router(usage_statistics.router, prefix="/api/v1")
 
@@ -176,6 +178,7 @@ def register_strategic_board_routers(app: FastAPI) -> None:
     """Register strategic planning and board management routers."""
     strategic = _lazy_import('app.api.v1.strategic')
     annual_reports = _lazy_import('app.api.v1.annual_reports')
+    audit = _lazy_import('app.api.v1.audit')
     audit_logs = _lazy_import('app.api.v1.audit_logs')
     operations_audit = _lazy_import('app.api.v1.operations_audit')
     cipa_compliance = _lazy_import('app.api.v1.cipa_compliance')
@@ -186,6 +189,7 @@ def register_strategic_board_routers(app: FastAPI) -> None:
     _board_deps = [Depends(require_board_features_enabled)]
     app.include_router(strategic.router, prefix="/api/v1", dependencies=_board_deps)
     app.include_router(annual_reports.router, prefix="/api/v1", dependencies=_board_deps)
+    app.include_router(audit.router, prefix="/api/v1")
     app.include_router(audit_logs.router, prefix="/api/v1")
     app.include_router(operations_audit.router, prefix="/api/v1")
     app.include_router(cipa_compliance.router, prefix="/api/v1")
