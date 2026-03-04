@@ -932,7 +932,22 @@
       "linkCopied": "Link copied!",
       "shareOnFacebook": "Share on Facebook",
       "shareOnX": "Share on X",
-      "shareViaEmail": "Share via Email"
+      "shareViaEmail": "Share via Email",
+      "addToGoogleCalendar": "Add to Google Calendar",
+      "addToOutlookCalendar": "Add to Outlook Calendar",
+      "downloadICalFile": "Download iCal file",
+      "downloadIcsFile": "Download .ics File",
+      "joinEventWaitlist": "Join event waitlist",
+      "registerForThisEvent": "Register for this event",
+      "leaveReviewForEvent": "Leave a review for this event",
+      "addToCalendarAriaLabel": "Add to calendar",
+      "loadingRelatedEvents": "Loading related events"
+    },
+    "review": {
+      "thankYou": "Thank You for Your Interest",
+      "temporarilyUnavailable": "Online event reviews are temporarily unavailable while we improve our system.",
+      "feedbackPrefix": "We appreciate your feedback! Please email",
+      "feedbackSuffix": "to share your experience."
     },
     "whosGoing": {
       "beFirst": "Be the first to register!",

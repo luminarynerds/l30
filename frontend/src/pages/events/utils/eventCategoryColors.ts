@@ -2,6 +2,8 @@ type CategoryColorConfig = {
   bg: string
   text: string
   border: string
+  headerBg: string
+  headerBgDark: string
 }
 
 const categoryColors: Record<string, CategoryColorConfig> = {
@@ -9,46 +11,127 @@ const categoryColors: Record<string, CategoryColorConfig> = {
     bg: 'bg-blue-100 dark:bg-blue-900/30',
     text: 'text-blue-700 dark:text-blue-300',
     border: 'border-blue-300 dark:border-blue-700',
+    headerBg: 'from-blue-600 to-blue-700',
+    headerBgDark: 'dark:from-blue-800 dark:to-blue-900',
   },
   'Makerspace': {
     bg: 'bg-purple-100 dark:bg-purple-900/30',
     text: 'text-purple-700 dark:text-purple-300',
     border: 'border-purple-300 dark:border-purple-700',
+    headerBg: 'from-purple-600 to-purple-700',
+    headerBgDark: 'dark:from-purple-800 dark:to-purple-900',
   },
   'Workshop': {
     bg: 'bg-green-100 dark:bg-green-900/30',
     text: 'text-green-700 dark:text-green-300',
     border: 'border-green-300 dark:border-green-700',
+    headerBg: 'from-green-600 to-green-700',
+    headerBgDark: 'dark:from-green-800 dark:to-green-900',
   },
   'Storytime': {
     bg: 'bg-pink-100 dark:bg-pink-900/30',
     text: 'text-pink-700 dark:text-pink-300',
     border: 'border-pink-300 dark:border-pink-700',
+    headerBg: 'from-pink-500 to-pink-600',
+    headerBgDark: 'dark:from-pink-700 dark:to-pink-800',
   },
   'Story Time': {
     bg: 'bg-pink-100 dark:bg-pink-900/30',
     text: 'text-pink-700 dark:text-pink-300',
     border: 'border-pink-300 dark:border-pink-700',
+    headerBg: 'from-pink-500 to-pink-600',
+    headerBgDark: 'dark:from-pink-700 dark:to-pink-800',
   },
   'Book Club': {
     bg: 'bg-amber-100 dark:bg-amber-900/30',
     text: 'text-amber-700 dark:text-amber-300',
     border: 'border-amber-300 dark:border-amber-700',
+    headerBg: 'from-amber-500 to-amber-600',
+    headerBgDark: 'dark:from-amber-700 dark:to-amber-800',
   },
   'Tech Class': {
     bg: 'bg-cyan-100 dark:bg-cyan-900/30',
     text: 'text-cyan-700 dark:text-cyan-300',
     border: 'border-cyan-300 dark:border-cyan-700',
+    headerBg: 'from-cyan-600 to-cyan-700',
+    headerBgDark: 'dark:from-cyan-800 dark:to-cyan-900',
   },
   'Community': {
     bg: 'bg-teal-100 dark:bg-teal-900/30',
     text: 'text-teal-700 dark:text-teal-300',
     border: 'border-teal-300 dark:border-teal-700',
+    headerBg: 'from-teal-600 to-teal-700',
+    headerBgDark: 'dark:from-teal-800 dark:to-teal-900',
   },
   'Reading': {
     bg: 'bg-indigo-100 dark:bg-indigo-900/30',
     text: 'text-indigo-700 dark:text-indigo-300',
     border: 'border-indigo-300 dark:border-indigo-700',
+    headerBg: 'from-indigo-600 to-indigo-700',
+    headerBgDark: 'dark:from-indigo-800 dark:to-indigo-900',
+  },
+  'STEM programs': {
+    bg: 'bg-cyan-100 dark:bg-cyan-900/30',
+    text: 'text-cyan-700 dark:text-cyan-300',
+    border: 'border-cyan-300 dark:border-cyan-700',
+    headerBg: 'from-teal-600 to-cyan-700',
+    headerBgDark: 'dark:from-teal-800 dark:to-cyan-900',
+  },
+  'Author visits': {
+    bg: 'bg-indigo-100 dark:bg-indigo-900/30',
+    text: 'text-indigo-700 dark:text-indigo-300',
+    border: 'border-indigo-300 dark:border-indigo-700',
+    headerBg: 'from-indigo-600 to-indigo-700',
+    headerBgDark: 'dark:from-indigo-800 dark:to-indigo-900',
+  },
+  'Movie screenings': {
+    bg: 'bg-violet-100 dark:bg-violet-900/30',
+    text: 'text-violet-700 dark:text-violet-300',
+    border: 'border-violet-300 dark:border-violet-700',
+    headerBg: 'from-violet-600 to-purple-700',
+    headerBgDark: 'dark:from-violet-800 dark:to-purple-900',
+  },
+  "Children's programs": {
+    bg: 'bg-rose-100 dark:bg-rose-900/30',
+    text: 'text-rose-700 dark:text-rose-300',
+    border: 'border-rose-300 dark:border-rose-700',
+    headerBg: 'from-pink-500 to-rose-600',
+    headerBgDark: 'dark:from-pink-700 dark:to-rose-800',
+  },
+  'Community meetings': {
+    bg: 'bg-teal-100 dark:bg-teal-900/30',
+    text: 'text-teal-700 dark:text-teal-300',
+    border: 'border-teal-300 dark:border-teal-700',
+    headerBg: 'from-teal-600 to-teal-700',
+    headerBgDark: 'dark:from-teal-800 dark:to-teal-900',
+  },
+  'Crafts and maker events': {
+    bg: 'bg-orange-100 dark:bg-orange-900/30',
+    text: 'text-orange-700 dark:text-orange-300',
+    border: 'border-orange-300 dark:border-orange-700',
+    headerBg: 'from-amber-500 to-orange-600',
+    headerBgDark: 'dark:from-amber-700 dark:to-orange-800',
+  },
+  'All-ages events': {
+    bg: 'bg-emerald-100 dark:bg-emerald-900/30',
+    text: 'text-emerald-700 dark:text-emerald-300',
+    border: 'border-emerald-300 dark:border-emerald-700',
+    headerBg: 'from-emerald-600 to-green-700',
+    headerBgDark: 'dark:from-emerald-800 dark:to-green-900',
+  },
+  'Book clubs': {
+    bg: 'bg-amber-100 dark:bg-amber-900/30',
+    text: 'text-amber-700 dark:text-amber-300',
+    border: 'border-amber-300 dark:border-amber-700',
+    headerBg: 'from-amber-500 to-amber-600',
+    headerBgDark: 'dark:from-amber-700 dark:to-amber-800',
+  },
+  'Teen programs': {
+    bg: 'bg-violet-100 dark:bg-violet-900/30',
+    text: 'text-violet-700 dark:text-violet-300',
+    border: 'border-violet-300 dark:border-violet-700',
+    headerBg: 'from-violet-600 to-violet-700',
+    headerBgDark: 'dark:from-violet-800 dark:to-violet-900',
   },
 }
 
@@ -56,6 +139,8 @@ const defaultCategoryColor: CategoryColorConfig = {
   bg: 'bg-lsc-cream dark:bg-lsc-dark',
   text: 'text-lsc-orange dark:text-lsc-border',
   border: 'border-lsc-border dark:border-lsc-brown',
+  headerBg: 'from-lsc-orange to-lsc-orange',
+  headerBgDark: 'dark:from-lsc-orange dark:to-lsc-orange',
 }
 
 export function getCategoryColorClasses(category: string | null): string {
@@ -68,4 +153,10 @@ export function getCategoryBorderClasses(category: string | null): string {
   if (!category) return defaultCategoryColor.border
   const colors = categoryColors[category] || defaultCategoryColor
   return colors.border
+}
+
+export function getCategoryHeaderGradient(category: string | null): string {
+  if (!category) return `${defaultCategoryColor.headerBg} ${defaultCategoryColor.headerBgDark}`
+  const colors = categoryColors[category] || defaultCategoryColor
+  return `${colors.headerBg} ${colors.headerBgDark}`
 }
