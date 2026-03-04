@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import {
   BookOpen, Users, TrendingUp, Shield, Search, Heart,
   Eye, Sparkles, ChevronRight, ChevronLeft, Play, Pause,
@@ -7,7 +7,12 @@ import {
   BookMarked, UserCheck, FileText, Award, Layers,
   Monitor, Wifi, Scale, AlertTriangle, RefreshCw,
   CreditCard, Keyboard, MessageCircle, Accessibility,
+  Maximize, Minimize, SkipForward, Grid3X3,
 } from 'lucide-react'
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
+  ResponsiveContainer, Cell, AreaChart, Area,
+} from 'recharts'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -224,6 +229,189 @@ function ProgressBar({ current, total }: { current: number; total: number }) {
   )
 }
 
+// ─── Scene transition wrapper ────────────────────────────────────────────────
+
+function SceneTransition({ sceneKey, children }: { sceneKey: number; children: React.ReactNode }) {
+  const [visible, setVisible] = useState(false)
+  const [direction, setDirection] = useState<'left' | 'right'>('right')
+  const prevKey = useRef(sceneKey)
+
+  useEffect(() => {
+    setDirection(sceneKey > prevKey.current ? 'right' : 'left')
+    prevKey.current = sceneKey
+    setVisible(false)
+    const frame = requestAnimationFrame(() => {
+      requestAnimationFrame(() => setVisible(true))
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [sceneKey])
+
+  return (
+    <div
+      className="transition-all duration-500 ease-out"
+      style={{
+        opacity: visible ? 1 : 0,
+        transform: visible
+          ? 'translateX(0)'
+          : direction === 'right'
+          ? 'translateX(40px)'
+          : 'translateX(-40px)',
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
+// ─── Staggered animation wrapper ────────────────────────────────────────────
+
+function StaggeredList({ children, staggerMs = 80 }: { children: React.ReactNode; staggerMs?: number }) {
+  const items = Array.isArray(children) ? children : [children]
+  return (
+    <>
+      {items.map((child, i) => (
+        <StaggeredItem key={i} index={i} staggerMs={staggerMs}>
+          {child}
+        </StaggeredItem>
+      ))}
+    </>
+  )
+}
+
+function StaggeredItem({ children, index, staggerMs }: { children: React.ReactNode; index: number; staggerMs: number }) {
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setVisible(true), index * staggerMs)
+    return () => clearTimeout(t)
+  }, [index, staggerMs])
+  return (
+    <div
+      className="transition-all duration-500 ease-out"
+      style={{
+        opacity: visible ? 1 : 0,
+        transform: visible ? 'translateY(0)' : 'translateY(16px)',
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
+// ─── Confetti burst for final slide ─────────────────────────────────────────
+
+function ConfettiBurst() {
+  const particles = useMemo(() =>
+    Array.from({ length: 40 }, (_, i) => ({
+      id: i,
+      x: Math.random() * 100,
+      delay: Math.random() * 0.5,
+      duration: 1.5 + Math.random() * 1.5,
+      size: 4 + Math.random() * 6,
+      color: ['#f59e0b', '#ef4444', '#3b82f6', '#10b981', '#8b5cf6', '#ec4899'][i % 6]!,
+      rotation: Math.random() * 360,
+    })),
+    []
+  )
+  return (
+    <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden>
+      {particles.map((p) => (
+        <div
+          key={p.id}
+          className="absolute animate-confetti-fall"
+          style={{
+            left: `${p.x}%`,
+            top: '-10px',
+            width: `${p.size}px`,
+            height: `${p.size * 0.6}px`,
+            backgroundColor: p.color,
+            borderRadius: '2px',
+            animationDelay: `${p.delay}s`,
+            animationDuration: `${p.duration}s`,
+            transform: `rotate(${p.rotation}deg)`,
+          }}
+        />
+      ))}
+      <style>{`
+        @keyframes confetti-fall {
+          0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+          100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        .animate-confetti-fall {
+          animation-name: confetti-fall;
+          animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+          animation-fill-mode: forwards;
+        }
+      `}</style>
+    </div>
+  )
+}
+
+// ─── Swipe hook ─────────────────────────────────────────────────────────────
+
+function useSwipe(onLeft: () => void, onRight: () => void) {
+  const touchStart = useRef<{ x: number; y: number } | null>(null)
+
+  useEffect(() => {
+    const handleStart = (e: TouchEvent) => {
+      const touch = e.touches[0]
+      if (touch) touchStart.current = { x: touch.clientX, y: touch.clientY }
+    }
+    const handleEnd = (e: TouchEvent) => {
+      if (!touchStart.current) return
+      const touch = e.changedTouches[0]
+      if (!touch) return
+      const dx = touch.clientX - touchStart.current.x
+      const dy = touch.clientY - touchStart.current.y
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+        if (dx > 0) onRight()
+        else onLeft()
+      }
+      touchStart.current = null
+    }
+    window.addEventListener('touchstart', handleStart, { passive: true })
+    window.addEventListener('touchend', handleEnd, { passive: true })
+    return () => {
+      window.removeEventListener('touchstart', handleStart)
+      window.removeEventListener('touchend', handleEnd)
+    }
+  }, [onLeft, onRight])
+}
+
+// ─── Overview grid modal ────────────────────────────────────────────────────
+
+function OverviewGrid({ onSelect, currentScene }: { onSelect: (i: number) => void; currentScene: number }) {
+  return (
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => onSelect(currentScene)}>
+      <div className="bg-white dark:bg-earth-800 rounded-2xl p-6 max-w-3xl w-full max-h-[80vh] overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <h2 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+          <Grid3X3 className="w-5 h-5 text-lsc-orange" />
+          Scene Overview
+        </h2>
+        <div className="grid grid-cols-3 gap-3">
+          {SCENES.map((s, i) => (
+            <button
+              key={s.id}
+              onClick={() => onSelect(i)}
+              className={`rounded-xl p-4 text-left transition-all hover:scale-[1.03] hover:shadow-md border-2 ${
+                i === currentScene
+                  ? 'border-lsc-orange bg-orange-50 dark:bg-orange-950/20'
+                  : 'border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800/50'
+              }`}
+            >
+              <div className={`bg-gradient-to-r ${s.bgGradient} rounded-lg p-3 mb-2 flex items-center gap-2`}>
+                <s.icon className={`w-5 h-5 ${s.color}`} />
+                <span className="font-semibold text-sm text-earth-900 dark:text-earth-50">{s.title}</span>
+              </div>
+              <p className="text-xs text-earth-500 dark:text-earth-300 line-clamp-2">{s.subtitle}</p>
+              <span className="text-[10px] text-earth-400 mt-1 block">{s.durationMinutes} min</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ─── Scene: Welcome ──────────────────────────────────────────────────────────
 
 function WelcomeScene() {
@@ -239,20 +427,22 @@ function WelcomeScene() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
-        {[
-          { label: 'Active Patrons', value: 2847, icon: Users, color: 'text-blue-600' },
-          { label: 'Items in Collection', value: 31450, icon: BookOpen, color: 'text-emerald-600' },
-          { label: 'Checkouts This Year', value: 48293, icon: TrendingUp, color: 'text-amber-600' },
-          { label: 'Programs Run', value: 186, icon: Star, color: 'text-violet-600' },
-        ].map((stat) => (
-          <div key={stat.label} className="text-center p-4 bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-earth-200 dark:border-earth-700">
-            <stat.icon className={`w-6 h-6 ${stat.color} mx-auto mb-2`} />
-            <div className="text-2xl font-bold text-earth-900 dark:text-earth-50">
-              <AnimatedCounter end={stat.value} />
+        <StaggeredList staggerMs={120}>
+          {[
+            { label: 'Active Patrons', value: 2847, icon: Users, color: 'text-blue-600' },
+            { label: 'Items in Collection', value: 31450, icon: BookOpen, color: 'text-emerald-600' },
+            { label: 'Checkouts This Year', value: 48293, icon: TrendingUp, color: 'text-amber-600' },
+            { label: 'Programs Run', value: 186, icon: Star, color: 'text-violet-600' },
+          ].map((stat) => (
+            <div key={stat.label} className="text-center p-4 bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-earth-200 dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
+              <stat.icon className={`w-6 h-6 ${stat.color} mx-auto mb-2`} />
+              <div className="text-2xl font-bold text-earth-900 dark:text-earth-50">
+                <AnimatedCounter end={stat.value} />
+              </div>
+              <div className="text-xs text-earth-500 dark:text-earth-300 mt-1">{stat.label}</div>
             </div>
-            <div className="text-xs text-earth-500 dark:text-earth-300 mt-1">{stat.label}</div>
-          </div>
-        ))}
+          ))}
+        </StaggeredList>
       </div>
 
       <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-earth-200 dark:border-earth-700 max-w-2xl mx-auto">
@@ -463,25 +653,27 @@ function DashboardScene() {
     <div className="space-y-6">
       {/* Top-level KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {metrics.map((m) => {
-          const colorMap = { blue: 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400', green: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400', purple: 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400', orange: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400' }
-          return (
-            <div key={m.label} className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-4 border border-earth-200 dark:border-earth-700">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-earth-500 dark:text-earth-300">{m.label}</p>
-                  <p className="text-2xl font-bold text-earth-900 dark:text-earth-50 mt-1">
-                    <AnimatedCounter end={m.value} />
-                  </p>
-                  <p className="text-xs text-green-600 dark:text-green-400 mt-0.5">+{m.trend}% vs last month</p>
-                </div>
-                <div className={`p-2.5 rounded-full ${colorMap[m.color]}`}>
-                  <m.icon className="w-5 h-5" />
+        <StaggeredList staggerMs={100}>
+          {metrics.map((m) => {
+            const colorMap = { blue: 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400', green: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400', purple: 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400', orange: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400' }
+            return (
+              <div key={m.label} className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-4 border border-earth-200 dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs text-earth-500 dark:text-earth-300">{m.label}</p>
+                    <p className="text-2xl font-bold text-earth-900 dark:text-earth-50 mt-1">
+                      <AnimatedCounter end={m.value} />
+                    </p>
+                    <p className="text-xs text-green-600 dark:text-green-400 mt-0.5">+{m.trend}% vs last month</p>
+                  </div>
+                  <div className={`p-2.5 rounded-full ${colorMap[m.color]}`}>
+                    <m.icon className="w-5 h-5" />
+                  </div>
                 </div>
               </div>
-            </div>
-          )
-        })}
+            )
+          })}
+        </StaggeredList>
       </div>
 
       {/* Collection performance table */}
@@ -528,29 +720,67 @@ function DashboardScene() {
         </div>
       </div>
 
-      {/* Visual bar chart */}
+      {/* Recharts bar chart */}
       <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
         <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-blue-600" />
           Monthly Checkouts Trend
         </h4>
-        <div className="flex items-end gap-2 h-32">
-          {[3200, 3450, 3100, 3800, 4050, 3900, 4200, 3750, 4127, 3950, 4300, 4500].map((val, i) => {
-            const height = (val / 4500) * 100
-            const months = ['Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb']
-            return (
-              <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                <div
-                  className={`w-full rounded-t transition-all duration-1000 ${
-                    i === 11 ? 'bg-lsc-orange' : 'bg-blue-200 dark:bg-blue-800'
-                  }`}
-                  style={{ height: `${height}%` }}
-                />
-                <span className="text-[10px] text-earth-400">{months[i]}</span>
-              </div>
-            )
-          })}
-        </div>
+        <ResponsiveContainer width="100%" height={180}>
+          <BarChart data={[
+            { month: 'Mar', checkouts: 3200 }, { month: 'Apr', checkouts: 3450 },
+            { month: 'May', checkouts: 3100 }, { month: 'Jun', checkouts: 3800 },
+            { month: 'Jul', checkouts: 4050 }, { month: 'Aug', checkouts: 3900 },
+            { month: 'Sep', checkouts: 4200 }, { month: 'Oct', checkouts: 3750 },
+            { month: 'Nov', checkouts: 4127 }, { month: 'Dec', checkouts: 3950 },
+            { month: 'Jan', checkouts: 4300 }, { month: 'Feb', checkouts: 4500 },
+          ]} margin={{ top: 5, right: 5, bottom: 5, left: 5 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
+            <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} width={40} />
+            <Tooltip
+              contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb', fontSize: '12px' }}
+              formatter={(value: number) => [value.toLocaleString(), 'Checkouts']}
+            />
+            <Bar dataKey="checkouts" radius={[4, 4, 0, 0]} animationDuration={1500}>
+              {[3200, 3450, 3100, 3800, 4050, 3900, 4200, 3750, 4127, 3950, 4300, 4500].map((_, i) => (
+                <Cell key={i} fill={i === 11 ? '#f97316' : '#93c5fd'} />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
+      {/* Recharts area chart - Patron Growth */}
+      <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
+        <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+          <Users className="w-4 h-4 text-green-600" />
+          Active Patron Growth
+        </h4>
+        <ResponsiveContainer width="100%" height={140}>
+          <AreaChart data={[
+            { month: 'Mar', patrons: 2410 }, { month: 'Apr', patrons: 2455 },
+            { month: 'May', patrons: 2490 }, { month: 'Jun', patrons: 2540 },
+            { month: 'Jul', patrons: 2610 }, { month: 'Aug', patrons: 2650 },
+            { month: 'Sep', patrons: 2695 }, { month: 'Oct', patrons: 2720 },
+            { month: 'Nov', patrons: 2760 }, { month: 'Dec', patrons: 2790 },
+            { month: 'Jan', patrons: 2820 }, { month: 'Feb', patrons: 2847 },
+          ]} margin={{ top: 5, right: 5, bottom: 5, left: 5 }}>
+            <defs>
+              <linearGradient id="patronGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} width={40} domain={[2300, 'auto']} />
+            <Tooltip
+              contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb', fontSize: '12px' }}
+              formatter={(value: number) => [value.toLocaleString(), 'Active Patrons']}
+            />
+            <Area type="monotone" dataKey="patrons" stroke="#10b981" strokeWidth={2} fill="url(#patronGradient)" animationDuration={2000} />
+          </AreaChart>
+        </ResponsiveContainer>
       </div>
     </div>
   )
@@ -749,23 +979,25 @@ function AccessibilityScene() {
 
       {/* Accessibility features grid */}
       <div className="grid grid-cols-2 gap-4">
-        {[
-          { title: 'Screen Reader Support', detail: 'ARIA labels, live regions, semantic HTML throughout', icon: Volume2, status: 'WCAG 2.1 AA' },
-          { title: 'Keyboard Navigation', detail: 'Every feature accessible without a mouse', icon: Keyboard, status: 'Full Coverage' },
-          { title: 'High Contrast Mode', detail: 'Toggle in user preferences, persisted across sessions', icon: Eye, status: 'Built In' },
-          { title: 'Reduced Motion', detail: 'Respects prefers-reduced-motion, no forced animations', icon: RefreshCw, status: 'Automatic' },
-        ].map((f) => (
-          <div key={f.title} className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
-            <div className="flex items-center gap-2 mb-2">
-              <f.icon className="w-4 h-4 text-teal-600" />
-              <h4 className="font-medium text-earth-900 dark:text-earth-50 text-sm">{f.title}</h4>
+        <StaggeredList staggerMs={120}>
+          {[
+            { title: 'Screen Reader Support', detail: 'ARIA labels, live regions, semantic HTML throughout', icon: Volume2, status: 'WCAG 2.1 AA' },
+            { title: 'Keyboard Navigation', detail: 'Every feature accessible without a mouse', icon: Keyboard, status: 'Full Coverage' },
+            { title: 'High Contrast Mode', detail: 'Toggle in user preferences, persisted across sessions', icon: Eye, status: 'Built In' },
+            { title: 'Reduced Motion', detail: 'Respects prefers-reduced-motion, no forced animations', icon: RefreshCw, status: 'Automatic' },
+          ].map((f) => (
+            <div key={f.title} className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
+              <div className="flex items-center gap-2 mb-2">
+                <f.icon className="w-4 h-4 text-teal-600" />
+                <h4 className="font-medium text-earth-900 dark:text-earth-50 text-sm">{f.title}</h4>
+              </div>
+              <p className="text-xs text-earth-500 dark:text-earth-300 mb-2">{f.detail}</p>
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20 px-2 py-0.5 rounded-full">
+                <CheckCircle2 className="w-3 h-3" /> {f.status}
+              </span>
             </div>
-            <p className="text-xs text-earth-500 dark:text-earth-300 mb-2">{f.detail}</p>
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20 px-2 py-0.5 rounded-full">
-              <CheckCircle2 className="w-3 h-3" /> {f.status}
-            </span>
-          </div>
-        ))}
+          ))}
+        </StaggeredList>
       </div>
 
       {/* Automated testing */}
@@ -840,20 +1072,22 @@ function SecurityScene() {
 
       {/* Security features */}
       <div className="grid grid-cols-2 gap-4">
-        {[
-          { title: 'Rate Limiting', detail: 'Redis-backed distributed rate limiting prevents automated attacks', icon: AlertTriangle },
-          { title: 'Security Headers', detail: 'CSP, HSTS, X-Frame-Options on every response', icon: Lock },
-          { title: 'Privacy Ledger', detail: 'Every data access is logged and auditable', icon: FileText },
-          { title: 'Law Enforcement Workflow', detail: 'Documented subpoena response with legal review', icon: Scale },
-        ].map((f) => (
-          <div key={f.title} className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
-            <div className="flex items-center gap-2 mb-2">
-              <f.icon className="w-4 h-4 text-indigo-600" />
-              <h4 className="font-medium text-earth-900 dark:text-earth-50 text-sm">{f.title}</h4>
+        <StaggeredList staggerMs={120}>
+          {[
+            { title: 'Rate Limiting', detail: 'Redis-backed distributed rate limiting prevents automated attacks', icon: AlertTriangle },
+            { title: 'Security Headers', detail: 'CSP, HSTS, X-Frame-Options on every response', icon: Lock },
+            { title: 'Privacy Ledger', detail: 'Every data access is logged and auditable', icon: FileText },
+            { title: 'Law Enforcement Workflow', detail: 'Documented subpoena response with legal review', icon: Scale },
+          ].map((f) => (
+            <div key={f.title} className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
+              <div className="flex items-center gap-2 mb-2">
+                <f.icon className="w-4 h-4 text-indigo-600" />
+                <h4 className="font-medium text-earth-900 dark:text-earth-50 text-sm">{f.title}</h4>
+              </div>
+              <p className="text-xs text-earth-500 dark:text-earth-300">{f.detail}</p>
             </div>
-            <p className="text-xs text-earth-500 dark:text-earth-300">{f.detail}</p>
-          </div>
-        ))}
+          ))}
+        </StaggeredList>
       </div>
     </div>
   )
@@ -862,6 +1096,13 @@ function SecurityScene() {
 // ─── Scene: Wow Factor ───────────────────────────────────────────────────────
 
 function WowScene() {
+  const [showConfetti, setShowConfetti] = useState(false)
+
+  useEffect(() => {
+    const t = setTimeout(() => setShowConfetti(true), 1500)
+    return () => clearTimeout(t)
+  }, [])
+
   const wowFeatures = [
     {
       title: 'Real-Time Notifications',
@@ -903,32 +1144,38 @@ function WowScene() {
 
   return (
     <div className="space-y-6">
+      {showConfetti && <ConfettiBurst />}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {wowFeatures.map((f) => (
-          <div
-            key={f.title}
-            className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden hover:shadow-md transition-shadow"
-          >
-            <div className={`bg-gradient-to-r ${f.gradient} p-4 flex items-center gap-3`}>
-              <f.icon className="w-6 h-6 text-white" />
-              <h4 className="font-semibold text-white">{f.title}</h4>
+        <StaggeredList staggerMs={150}>
+          {wowFeatures.map((f) => (
+            <div
+              key={f.title}
+              className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group"
+            >
+              <div className={`bg-gradient-to-r ${f.gradient} p-4 flex items-center gap-3`}>
+                <f.icon className="w-6 h-6 text-white group-hover:scale-110 transition-transform" />
+                <h4 className="font-semibold text-white">{f.title}</h4>
+              </div>
+              <div className="p-4">
+                <p className="text-sm text-earth-600 dark:text-earth-300">{f.detail}</p>
+              </div>
             </div>
-            <div className="p-4">
-              <p className="text-sm text-earth-600 dark:text-earth-300">{f.detail}</p>
-            </div>
-          </div>
-        ))}
+          ))}
+        </StaggeredList>
       </div>
 
       {/* Final CTA */}
-      <div className="bg-gradient-to-r from-earth-800 to-earth-900 dark:from-earth-700 dark:to-earth-800 rounded-xl p-8 text-center text-white">
-        <Sparkles className="w-8 h-8 text-amber-400 mx-auto mb-3" />
-        <h3 className="text-2xl font-bold mb-2">This Is LSC</h3>
-        <p className="text-earth-300 max-w-lg mx-auto">
-          A modern, accessible, secure library system that respects patron privacy,
-          empowers staff, and demonstrates measurable community value.
-          Built with care for Little Schitt Creek.
-        </p>
+      <div className="bg-gradient-to-r from-earth-800 to-earth-900 dark:from-earth-700 dark:to-earth-800 rounded-xl p-8 text-center text-white relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-orange-500/10 animate-pulse" />
+        <div className="relative">
+          <Sparkles className="w-8 h-8 text-amber-400 mx-auto mb-3 animate-bounce" />
+          <h3 className="text-2xl font-bold mb-2">This Is LSC</h3>
+          <p className="text-earth-300 max-w-lg mx-auto">
+            A modern, accessible, secure library system that respects patron privacy,
+            empowers staff, and demonstrates measurable community value.
+            Built with care for Little Schitt Creek.
+          </p>
+        </div>
       </div>
     </div>
   )
@@ -955,6 +1202,11 @@ export default function BoardDemoPage(): React.ReactElement {
   const [currentScene, setCurrentScene] = useState(0)
   const [startTime] = useState(() => Date.now())
   const [elapsed, setElapsed] = useState(0)
+  const [autoAdvance, setAutoAdvance] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [showOverview, setShowOverview] = useState(false)
+  const [autoCountdown, setAutoCountdown] = useState(0)
+  const containerRef = useRef<HTMLDivElement>(null)
 
   // Timer
   useEffect(() => {
@@ -971,6 +1223,58 @@ export default function BoardDemoPage(): React.ReactElement {
 
   const scene = SCENES[currentScene]!
   const SceneComponent = SCENE_COMPONENTS[currentScene]!
+
+  // Navigate callbacks (stable refs for swipe hook)
+  const goNext = useCallback(() => {
+    setCurrentScene((s) => Math.min(s + 1, SCENES.length - 1))
+  }, [])
+  const goPrev = useCallback(() => {
+    setCurrentScene((s) => Math.max(s - 1, 0))
+  }, [])
+
+  // Touch/swipe support
+  useSwipe(goNext, goPrev)
+
+  // Auto-advance
+  useEffect(() => {
+    if (!autoAdvance) return
+    if (currentScene >= SCENES.length - 1) {
+      setAutoAdvance(false)
+      return
+    }
+    const durationSec = scene.durationMinutes * 60
+    setAutoCountdown(durationSec)
+
+    const countdown = setInterval(() => {
+      setAutoCountdown((c) => {
+        if (c <= 1) {
+          clearInterval(countdown)
+          setCurrentScene((s) => Math.min(s + 1, SCENES.length - 1))
+          return 0
+        }
+        return c - 1
+      })
+    }, 1000)
+
+    return () => clearInterval(countdown)
+  }, [autoAdvance, currentScene, scene.durationMinutes])
+
+  // Fullscreen toggle
+  const toggleFullscreen = useCallback(() => {
+    if (!document.fullscreenElement) {
+      containerRef.current?.requestFullscreen?.()
+      setIsFullscreen(true)
+    } else {
+      document.exitFullscreen?.()
+      setIsFullscreen(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    const handler = () => setIsFullscreen(!!document.fullscreenElement)
+    document.addEventListener('fullscreenchange', handler)
+    return () => document.removeEventListener('fullscreenchange', handler)
+  }, [])
 
   // Keyboard navigation
   useEffect(() => {
@@ -991,15 +1295,32 @@ export default function BoardDemoPage(): React.ReactElement {
         e.preventDefault()
         setCurrentScene(SCENES.length - 1)
       }
+      if (e.key === 'f' || e.key === 'F') {
+        toggleFullscreen()
+      }
+      if (e.key === 'Escape' && showOverview) {
+        setShowOverview(false)
+      }
+      if (e.key === 'g' || e.key === 'G') {
+        setShowOverview((v) => !v)
+      }
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [])
+  }, [toggleFullscreen, showOverview])
 
   return (
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+    <div ref={containerRef} className="min-h-screen bg-earth-50 dark:bg-earth-900">
+      {/* Overview grid modal */}
+      {showOverview && (
+        <OverviewGrid
+          currentScene={currentScene}
+          onSelect={(i) => { setCurrentScene(i); setShowOverview(false) }}
+        />
+      )}
+
       {/* Top bar */}
-      <div className="sticky top-0 z-50 bg-white/95 dark:bg-earth-800/95 backdrop-blur border-b border-earth-200 dark:border-earth-700">
+      <div className="sticky top-0 z-40 bg-white/95 dark:bg-earth-800/95 backdrop-blur border-b border-earth-200 dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -1011,8 +1332,40 @@ export default function BoardDemoPage(): React.ReactElement {
                 &middot; {scene.title}
               </span>
             </div>
-            <div className="flex items-center gap-4">
-              <span className="text-xs text-earth-500 dark:text-earth-300 flex items-center gap-1">
+            <div className="flex items-center gap-2">
+              {/* Auto-advance toggle */}
+              <button
+                onClick={() => setAutoAdvance((a) => !a)}
+                className={`flex items-center gap-1 px-2 py-1 text-xs rounded-md transition-colors ${
+                  autoAdvance
+                    ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                    : 'bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-300 hover:bg-earth-200'
+                }`}
+                title="Auto-advance scenes"
+              >
+                {autoAdvance ? <Pause className="w-3 h-3" /> : <SkipForward className="w-3 h-3" />}
+                <span className="hidden sm:inline">{autoAdvance ? `Auto (${Math.floor(autoCountdown / 60)}:${(autoCountdown % 60).toString().padStart(2, '0')})` : 'Auto'}</span>
+              </button>
+
+              {/* Overview grid toggle */}
+              <button
+                onClick={() => setShowOverview((v) => !v)}
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded-md bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
+                title="Scene overview (G)"
+              >
+                <Grid3X3 className="w-3 h-3" />
+              </button>
+
+              {/* Fullscreen toggle */}
+              <button
+                onClick={toggleFullscreen}
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded-md bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
+                title="Fullscreen (F)"
+              >
+                {isFullscreen ? <Minimize className="w-3 h-3" /> : <Maximize className="w-3 h-3" />}
+              </button>
+
+              <span className="text-xs text-earth-500 dark:text-earth-300 flex items-center gap-1 ml-1">
                 <Timer className="w-3.5 h-3.5" />
                 {formatTime(elapsed)}
               </span>
@@ -1034,10 +1387,10 @@ export default function BoardDemoPage(): React.ReactElement {
               onClick={() => setCurrentScene(i)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
                 i === currentScene
-                  ? 'bg-lsc-orange text-white shadow-sm'
+                  ? 'bg-lsc-orange text-white shadow-sm scale-105'
                   : i < currentScene
-                  ? 'bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400'
-                  : 'bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600'
+                  ? 'bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400 hover:scale-[1.03]'
+                  : 'bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 hover:scale-[1.03]'
               }`}
               aria-current={i === currentScene ? 'step' : undefined}
             >
@@ -1049,51 +1402,53 @@ export default function BoardDemoPage(): React.ReactElement {
         </div>
       </div>
 
-      {/* Scene content */}
-      <main className="max-w-6xl mx-auto px-4 py-6">
-        {/* Scene header */}
-        <div className={`rounded-xl bg-gradient-to-r ${scene.bgGradient} p-6 mb-6`}>
-          <div className="flex items-center gap-4">
-            <div className={`p-3 rounded-xl bg-white/80 dark:bg-earth-800/80 shadow-sm`}>
-              <scene.icon className={`w-7 h-7 ${scene.color}`} />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">{scene.title}</h1>
-              <p className="text-earth-600 dark:text-earth-300">{scene.subtitle}</p>
-            </div>
-            <div className="ml-auto text-right hidden sm:block">
-              <span className="text-xs text-earth-500 dark:text-earth-300">{scene.durationMinutes} min</span>
+      {/* Scene content with transition */}
+      <SceneTransition sceneKey={currentScene}>
+        <main className="max-w-6xl mx-auto px-4 py-6">
+          {/* Scene header */}
+          <div className={`rounded-xl bg-gradient-to-r ${scene.bgGradient} p-6 mb-6`}>
+            <div className="flex items-center gap-4">
+              <div className={`p-3 rounded-xl bg-white/80 dark:bg-earth-800/80 shadow-sm`}>
+                <scene.icon className={`w-7 h-7 ${scene.color}`} />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">{scene.title}</h1>
+                <p className="text-earth-600 dark:text-earth-300">{scene.subtitle}</p>
+              </div>
+              <div className="ml-auto text-right hidden sm:block">
+                <span className="text-xs text-earth-500 dark:text-earth-300">{scene.durationMinutes} min</span>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Talking points */}
-        <div className="bg-amber-50/50 dark:bg-amber-950/10 rounded-lg p-4 mb-6 border border-amber-200/50 dark:border-amber-800/30">
-          <details open>
-            <summary className="text-sm font-medium text-amber-800 dark:text-amber-400 cursor-pointer select-none flex items-center gap-2">
-              <MessageCircle className="w-4 h-4" />
-              Presenter Notes
-            </summary>
-            <ul className="mt-2 space-y-1.5 text-sm text-earth-700 dark:text-earth-300">
-              {scene.talkingPoints.map((point, i) => (
-                <li key={i} className="flex items-start gap-2">
-                  <ArrowRight className="w-3.5 h-3.5 text-amber-500 mt-0.5 shrink-0" />
-                  {point}
-                </li>
-              ))}
-            </ul>
-          </details>
-        </div>
+          {/* Talking points */}
+          <div className="bg-amber-50/50 dark:bg-amber-950/10 rounded-lg p-4 mb-6 border border-amber-200/50 dark:border-amber-800/30">
+            <details open>
+              <summary className="text-sm font-medium text-amber-800 dark:text-amber-400 cursor-pointer select-none flex items-center gap-2">
+                <MessageCircle className="w-4 h-4" />
+                Presenter Notes
+              </summary>
+              <ul className="mt-2 space-y-1.5 text-sm text-earth-700 dark:text-earth-300">
+                {scene.talkingPoints.map((point, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <ArrowRight className="w-3.5 h-3.5 text-amber-500 mt-0.5 shrink-0" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </div>
 
-        {/* Dynamic scene content */}
-        <SceneComponent />
-      </main>
+          {/* Dynamic scene content */}
+          <SceneComponent />
+        </main>
+      </SceneTransition>
 
       {/* Bottom navigation */}
       <div className="sticky bottom-0 bg-white/95 dark:bg-earth-800/95 backdrop-blur border-t border-earth-200 dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
           <button
-            onClick={() => setCurrentScene((s) => Math.max(s - 1, 0))}
+            onClick={goPrev}
             disabled={currentScene === 0}
             className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 hover:bg-earth-200 dark:hover:bg-earth-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
@@ -1102,11 +1457,18 @@ export default function BoardDemoPage(): React.ReactElement {
           </button>
 
           <span className="text-xs text-earth-400 dark:text-earth-300 hidden sm:flex items-center gap-1">
-            Press <kbd className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-earth-600 dark:text-earth-300 font-mono">←</kbd> <kbd className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-earth-600 dark:text-earth-300 font-mono">→</kbd> to navigate
+            <kbd className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-earth-600 dark:text-earth-300 font-mono">←</kbd>
+            <kbd className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-earth-600 dark:text-earth-300 font-mono">→</kbd>
+            navigate &middot;
+            <kbd className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-earth-600 dark:text-earth-300 font-mono">F</kbd>
+            fullscreen &middot;
+            <kbd className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-earth-600 dark:text-earth-300 font-mono">G</kbd>
+            overview
+            <span className="sm:hidden ml-2 text-earth-300">Swipe to navigate</span>
           </span>
 
           <button
-            onClick={() => setCurrentScene((s) => Math.min(s + 1, SCENES.length - 1))}
+            onClick={goNext}
             disabled={currentScene === SCENES.length - 1}
             className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-lsc-orange text-white hover:bg-orange-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
