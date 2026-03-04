@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Library, Database, Compass, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, Users, BookMarked, Feather, BookOpenCheck, GitBranch, Search, Bookmark, Gavel } from 'lucide-react'
+import { BookOpen, Calendar, Home, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Library, Database, Compass, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, Users, BookMarked, Feather, BookOpenCheck, GitBranch, Search, Bookmark, Gavel, Laptop } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -135,6 +135,7 @@ export default function Layout(): React.ReactElement {
       {
         heading: t('navigation.community'),
         items: [
+          { to: '/tech', label: t('navigation.techSupport'), icon: Laptop, description: t('navigation.techSupportDesc') },
           { to: '/databases', label: t('navigation.databases'), icon: Database, description: t('navigation.databasesDesc') },
           ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: 'Board Meetings', icon: Gavel, description: 'View upcoming and past trustee meetings, agendas, and details.' }] : []),
           ...(isFeatureEnabled('free_ebooks_enabled') ? [{ to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library, description: t('navigation.freeEbooksDesc') }] : []),
