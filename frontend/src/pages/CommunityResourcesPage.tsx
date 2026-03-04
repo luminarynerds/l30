@@ -7,7 +7,7 @@ import {
   Home,
   Utensils,
   Stethoscope,
-  GraduationCap,
+
   Baby,
   Search,
   Phone,
@@ -72,13 +72,6 @@ const quickAccessSections: QuickAccessSection[] = [
   },
 ]
 
-const categories = [
-  { id: 'food', label: 'Food Security', icon: <Utensils aria-hidden="true" className="w-4 h-4" /> },
-  { id: 'housing', label: 'Housing', icon: <Home aria-hidden="true" className="w-4 h-4" /> },
-  { id: 'health', label: 'Health', icon: <Stethoscope aria-hidden="true" className="w-4 h-4" /> },
-  { id: 'education', label: 'Education', icon: <GraduationCap aria-hidden="true" className="w-4 h-4" /> },
-  { id: 'seniors', label: 'Seniors', icon: <Heart aria-hidden="true" className="w-4 h-4" /> },
-]
 
 const communityServices = [
   {
@@ -179,7 +172,6 @@ const volunteerOpportunities = [
 export default function CommunityResourcesPage(): React.ReactElement {
   const [activeTab, setActiveTab] = useState<TabId>('resources')
   const [searchQuery, setSearchQuery] = useState('')
-  const [activeCategory, setActiveCategory] = useState<string | null>(null)
 
   const tabs: { id: TabId; label: string; icon: React.ReactNode }[] = [
     { id: 'resources', label: 'Community Resources', icon: <Users aria-hidden="true" className="w-4 h-4" /> },
@@ -264,18 +256,6 @@ export default function CommunityResourcesPage(): React.ReactElement {
               </div>
             </div>
 
-            {/* Categories */}
-            <div className="flex flex-wrap gap-2 mb-8">
-              {categories.map((cat) => (
-                <Button variant="secondary"
-                  key={cat.id}
-                  onClick={() => setActiveCategory(activeCategory === cat.id ? null : cat.id)}
-                >
-                  {cat.icon}
-                  <span>{cat.label}</span>
-                </Button>
-              ))}
-            </div>
 
             {/* Crisis Help */}
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 mb-8">
