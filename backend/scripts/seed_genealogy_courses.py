@@ -251,6 +251,38 @@ DEMO_COURSES = [
 ]
 
 
+def _normalize_modules(raw_modules: str, max_len: int = 500) -> str:
+    """Return a compact JSON string that fits the DB modules column."""
+    if not raw_modules:
+        return "[]"
+
+    if len(raw_modules) <= max_len:
+        return raw_modules
+
+    try:
+        parsed = json.loads(raw_modules)
+    except Exception:
+        return raw_modules[:max_len]
+
+    compact = []
+    for module in parsed if isinstance(parsed, list) else []:
+        if isinstance(module, dict):
+            compact.append({
+                "title": module.get("title", "Module"),
+                "duration": module.get("duration", ""),
+            })
+
+    encoded = json.dumps(compact, separators=(",", ":"))
+    if len(encoded) <= max_len:
+        return encoded
+
+    while compact and len(encoded) > max_len:
+        compact.pop()
+        encoded = json.dumps(compact, separators=(",", ":"))
+
+    return encoded if len(encoded) <= max_len else encoded[:max_len]
+
+
 async def seed_courses():
     """Seed genealogy training courses."""
     async with async_session_maker() as session:
@@ -265,7 +297,9 @@ async def seed_courses():
         # Insert demo courses
         courses_to_add = []
         for course_data in DEMO_COURSES:
-            course = GenealogyTrainingCourse(**course_data)
+            payload = dict(course_data)
+            payload["modules"] = _normalize_modules(payload.get("modules", "[]"))
+            course = GenealogyTrainingCourse(**payload)
             courses_to_add.append(course)
 
         session.add_all(courses_to_add)
