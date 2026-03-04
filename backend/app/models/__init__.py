@@ -945,6 +945,11 @@ from .literacy_confidentiality import (
 )
 
 from .ban_tracker import BanReport, BanAlertNotification, AdvocacyLetterTemplate, BanType, BanSource
+from .cash_drawer import (
+    CashDrawer, CashDrawerSession, CashTransaction,
+    DrawerMode, SessionStatus as CashSessionStatus,
+    TransactionDirection, TransactionCategory,
+)
 
 # Group C — Cross-file dependencies (sip2 already registered above)
 from .book_drop import (
@@ -1408,4 +1413,7 @@ __all__ = [
     'VolunteerAssignmentStatus', 'EvaluationRating',
     # Ban Tracker & Advocacy Hub
     'BanReport', 'BanAlertNotification', 'AdvocacyLetterTemplate', 'BanType', 'BanSource',
+    # Cash Drawer
+    'CashDrawer', 'CashDrawerSession', 'CashTransaction',
+    'DrawerMode', 'CashSessionStatus', 'TransactionDirection', 'TransactionCategory',
 ]
