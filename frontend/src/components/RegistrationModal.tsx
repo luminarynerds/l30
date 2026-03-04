@@ -177,7 +177,7 @@ export default function RegistrationModal({ event, onClose, onRegistrationSucces
                     value={formData.patron_name}
                     onChange={handleChange}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                    placeholder="John Smith"
+                    placeholder="Maria Garcia"
                   />
                 </div>
 
@@ -197,7 +197,7 @@ export default function RegistrationModal({ event, onClose, onRegistrationSucces
                     value={formData.patron_email}
                     onChange={handleChange}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                    placeholder="john@example.com"
+                    placeholder="maria@example.com"
                   />
                 </div>
 
