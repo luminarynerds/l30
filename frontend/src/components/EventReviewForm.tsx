@@ -1,6 +1,7 @@
 import { CheckCircle, X } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import type { Event } from '@/api/api'
+import { useTranslation } from '@/i18n/I18nContext'
 
 interface EventReviewFormProps {
   event: Event
@@ -9,6 +10,7 @@ interface EventReviewFormProps {
 }
 
 export default function EventReviewForm({ event, onClose, onSuccess: _onSuccess }: EventReviewFormProps): React.ReactElement {
+  const { t } = useTranslation()
   // Form is temporarily disabled to prevent spam
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
@@ -28,12 +30,12 @@ export default function EventReviewForm({ event, onClose, onSuccess: _onSuccess 
               id="review-modal-title"
               className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
             >
-              Leave a Review
+              {t('events.detail.leaveReview')}
             </h2>
             <button
               onClick={onClose}
               className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-              aria-label="Close review form"
+              aria-label={t('common.close')}
             >
               <X aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
             </button>
@@ -58,23 +60,23 @@ export default function EventReviewForm({ event, onClose, onSuccess: _onSuccess 
             <div className="text-center py-6">
               <CheckCircle aria-hidden="true" className="w-16 h-16 text-blue-500 mx-auto mb-4" />
               <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-                Thank You for Your Interest
+                {t('events.review.thankYou')}
               </h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-                Online event reviews are temporarily unavailable while we improve our system.
+                {t('events.review.temporarilyUnavailable')}
               </p>
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
-                We appreciate your feedback! Please email{' '}
+                {t('events.review.feedbackPrefix')}{' '}
                 <a href="mailto:events@littleschitt.com" className="text-lsc-orange hover:underline">
                   events@littleschitt.com
                 </a>{' '}
-                to share your experience.
+                {t('events.review.feedbackSuffix')}
               </p>
               <button
                 onClick={onClose}
                 className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors"
               >
-                Close
+                {t('common.close')}
               </button>
             </div>
           </div>
