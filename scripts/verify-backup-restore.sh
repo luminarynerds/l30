@@ -20,6 +20,48 @@ PG_USER="lsc"
 PG_DB="lsc_library"
 PG_PASSWORD="verify_temp_$(date +%s)"
 PG_PORT=54321  # Non-standard port to avoid conflicts
+SLACK_WEBHOOK="${SLACK_WEBHOOK:-}"
+
+notify_slack() {
+    local status="$1"
+    local message="$2"
+
+    if [ -z "$SLACK_WEBHOOK" ]; then
+        return
+    fi
+
+    local color="good"
+    if [ "$status" = "error" ]; then
+        color="danger"
+    elif [ "$status" = "warning" ]; then
+        color="warning"
+    fi
+
+    local payload
+    payload=$(cat <<EOF
+{
+  "attachments": [
+    {
+      "color": "${color}",
+      "title": "LSC Restore Verification",
+      "text": "${message}",
+      "footer": "verify-backup-restore.sh",
+      "ts": $(date +%s)
+    }
+  ]
+}
+EOF
+)
+
+    curl -X POST -H "Content-type: application/json" --data "$payload" "$SLACK_WEBHOOK" >/dev/null 2>&1 || true
+}
+
+fail_restore_verify() {
+    local message="$1"
+    echo "[$(date)] FAIL: ${message}"
+    notify_slack "error" "${message} ($(hostname))"
+    exit 1
+}
 
 cleanup() {
     echo "[$(date)] Cleaning up temporary container..."
@@ -50,8 +92,7 @@ echo "[$(date)] File size: $(du -h "$BACKUP_FILE" | cut -f1)"
 # ---------------------------------------------------------------------------
 echo "[$(date)] Checking gzip integrity..."
 if ! gzip -t "$BACKUP_FILE" 2>/dev/null; then
-    echo "[$(date)] FAIL: Backup file failed gzip integrity check!"
-    exit 1
+    fail_restore_verify "Backup file failed gzip integrity check"
 fi
 echo "[$(date)] Gzip integrity OK."
 
@@ -73,8 +114,7 @@ RETRIES=30
 until docker exec "$CONTAINER_NAME" pg_isready -U "$PG_USER" -d "$PG_DB" -q 2>/dev/null; do
     RETRIES=$((RETRIES - 1))
     if [ "$RETRIES" -le 0 ]; then
-        echo "[$(date)] FAIL: PostgreSQL did not become ready in time."
-        exit 1
+        fail_restore_verify "Temporary PostgreSQL did not become ready in time"
     fi
     sleep 1
 done
@@ -85,20 +125,18 @@ echo "[$(date)] PostgreSQL is ready."
 # ---------------------------------------------------------------------------
 echo "[$(date)] Restoring backup into temporary database..."
 RESTORE_LOG=$(mktemp)
-if ! gunzip -c "$BACKUP_FILE" | docker exec -i "$CONTAINER_NAME"     psql -U "$PG_USER" -d "$PG_DB" --quiet --no-psqlrc >"$RESTORE_LOG" 2>&1; then
-    echo "[$(date)] FAIL: Backup restore command failed!"
+if ! gunzip -c "$BACKUP_FILE" | docker exec -i "$CONTAINER_NAME" psql -U "$PG_USER" -d "$PG_DB" --quiet --no-psqlrc >"$RESTORE_LOG" 2>&1; then
     echo "[$(date)] Last restore output lines:"
     tail -20 "$RESTORE_LOG" || true
     rm -f "$RESTORE_LOG"
-    exit 1
+    fail_restore_verify "Backup restore command failed"
 fi
 
 if grep -Eq '^(ERROR|FATAL|PANIC):' "$RESTORE_LOG"; then
-    echo "[$(date)] FAIL: Restore completed with SQL errors present."
     echo "[$(date)] Last restore output lines:"
     tail -20 "$RESTORE_LOG" || true
     rm -f "$RESTORE_LOG"
-    exit 1
+    fail_restore_verify "Restore completed with SQL errors present"
 fi
 
 echo "[$(date)] Restore completed."
@@ -138,17 +176,17 @@ TABLE_COUNT=$(docker exec "$CONTAINER_NAME" \
 echo "[$(date)]   Total public tables: $TABLE_COUNT"
 
 if [ "$TABLE_COUNT" -lt 1 ] 2>/dev/null; then
-    echo "[$(date)] FAIL: No tables found in restored database!"
-    VERIFY_FAILED=1
+    fail_restore_verify "No tables found in restored database"
 fi
 
 # ---------------------------------------------------------------------------
 # Step 5: Report result
 # ---------------------------------------------------------------------------
 if [ "$VERIFY_FAILED" -ne 0 ]; then
-    echo "[$(date)] RESULT: FAIL - Backup restore verification found issues."
-    exit 1
+    fail_restore_verify "Backup restore verification found issues"
 fi
 
-echo "[$(date)] RESULT: PASS - Backup $(basename "$BACKUP_FILE") restored and verified successfully."
+PASS_MSG="Backup $(basename "$BACKUP_FILE") restored and verified successfully"
+echo "[$(date)] RESULT: PASS - ${PASS_MSG}."
+notify_slack "good" "${PASS_MSG} ($(hostname))"
 exit 0

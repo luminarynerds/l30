@@ -114,20 +114,22 @@ async def execute_sql_async(enum_stmts, table_stmts, index_stmts):
     # 2. Create missing tables (multi-pass for FK ordering)
     remaining = [(name, sql) for name, sql in table_stmts if name in missing]
     created = 0
+    unresolved_errors = {}
     for pass_num in range(4):
         still_remaining = []
         for name, sql in remaining:
             try:
                 await conn.execute(sql)
                 created += 1
+                unresolved_errors.pop(name, None)
             except Exception as e:
                 err = str(e)
                 if "already exists" in err:
                     created += 1
+                    unresolved_errors.pop(name, None)
                 else:
                     still_remaining.append((name, sql))
-                    if pass_num == 3:
-                        print(f"  ⚠️  {name}: {err[:100]}")
+                    unresolved_errors[name] = err[:180]
         remaining = still_remaining
         if not remaining:
             break
