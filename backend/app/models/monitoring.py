@@ -216,7 +216,7 @@ class SystemHealth(Base):
     # Cache metrics
     cache_hit_rate_percent = Column(Float, default=0.0)
 
-    # Timestamp, server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     def __repr__(self) -> str:
         return f"<SystemHealth(status={self.status}, created_at={self.created_at})>"
