@@ -4,57 +4,45 @@
   <circle cx="20" cy="25" r="6" fill="rgba(193,90,49,0.5)"/>
   <circle cx="36" cy="25" r="6" fill="rgba(196,162,101,0.5)"/>
   <circle cx="52" cy="25" r="6" fill="rgba(232,224,212,0.3)"/>
-  <text x="70" y="32" font-size="12" fill="#888">littleschitt.com/patron/safety</text>
+  <text x="70" y="32" font-size="11" fill="#888">littleschitt.com/patron/safety</text>
 
-  <!-- Page header -->
-  <text x="40" y="100" font-size="26" font-weight="600" fill="#2C241B">🆘 Safety & Wellbeing</text>
-  <text x="40" y="125" font-size="13" fill="#999">Emergency contacts & accessibility features</text>
+  <!-- Content area -->
+  <rect x="0" y="50" width="800" height="550" fill="#faf8f5"/>
+
+  <!-- Header -->
+  <text x="40" y="90" font-size="20" font-weight="700" fill="#2C241B">🆘 Safety & Wellbeing</text>
 
   <!-- SOS Button - Large & Prominent -->
-  <defs>
-    <filter id="redGlow">
-      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
-      <feMerge>
-        <feMergeNode in="coloredBlur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-  </defs>
+  <rect x="120" y="120" width="560" height="120" fill="rgba(220, 38, 38, 0.08)" stroke="#dc2626" stroke-width="2" rx="12"/>
+  <circle cx="400" cy="180" r="40" fill="#dc2626"/>
+  <text x="400" y="195" font-size="50" fill="#fff" text-anchor="middle" font-weight="700">🚨</text>
+  <text x="400" y="270" font-size="16" font-weight="700" fill="#dc2626" text-anchor="middle">SOS Panic Button</text>
+  <text x="400" y="285" font-size="11" fill="#666" text-anchor="middle">Notifies emergency contacts instantly</text>
 
-  <rect x="150" y="160" width="500" height="100" fill="rgba(220, 38, 38, 0.12)" stroke="#dc2626" stroke-width="2" rx="12" filter="url(#redGlow)"/>
-  <circle cx="400" cy="210" r="35" fill="#dc2626"/>
-  <text x="400" y="225" font-size="48" fill="#fff" text-anchor="middle" font-weight="700">🚨</text>
-  <text x="400" y="270" font-size="18" font-weight="700" fill="#dc2626" text-anchor="middle">SOS Panic Button</text>
-  <text x="400" y="290" font-size="12" fill="#666" text-anchor="middle">Tap to notify emergency contacts instantly</text>
+  <!-- Settings -->
+  <text x="40" y="330" font-size="12" font-weight="600" fill="#333">Emergency Features</text>
 
-  <!-- Settings/Controls section -->
-  <text x="40" y="340" font-size="13" font-weight="600" fill="#333">Emergency Settings</text>
-
-  <!-- Control rows -->
+  <!-- Toggle rows -->
   <g>
-    <!-- Offline Mode -->
-    <rect x="40" y="360" width="720" height="60" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="6"/>
-    <text x="55" y="380" font-size="12" font-weight="600" fill="#333">Offline Mode</text>
-    <text x="55" y="398" font-size="11" fill="#999">Operations continue without internet connectivity</text>
-    <!-- Toggle ON -->
-    <rect x="720" y="370" width="30" height="18" fill="#22863a" rx="9"/>
-    <circle cx="743" cy="379" r="6" fill="#fff"/>
+    <!-- Row 1: Offline Mode -->
+    <rect x="40" y="345" width="720" height="50" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="4"/>
+    <text x="55" y="365" font-size="12" font-weight="600" fill="#333">Offline Mode</text>
+    <text x="55" y="381" font-size="10" fill="#999">Operations continue without connectivity</text>
+    <rect x="720" y="357" width="28" height="16" fill="#22863a" rx="8"/>
+    <circle cx="741" cy="365" r="5" fill="#fff"/>
 
-    <!-- Emergency Contact Cascade -->
-    <rect x="40" y="435" width="720" height="60" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="6"/>
-    <text x="55" y="455" font-size="12" font-weight="600" fill="#333">Emergency Contact Cascade</text>
-    <text x="55" y="473" font-size="11" fill="#999">Contacts notified in sequence: Mom → Dad → Sister</text>
-    <!-- Toggle ON -->
-    <rect x="720" y="445" width="30" height="18" fill="#22863a" rx="9"/>
-    <circle cx="743" cy="454" r="6" fill="#fff"/>
+    <!-- Row 2: Emergency Cascade -->
+    <rect x="40" y="410" width="720" height="50" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="4"/>
+    <text x="55" y="430" font-size="12" font-weight="600" fill="#333">Emergency Contact Cascade</text>
+    <text x="55" y="446" font-size="10" fill="#999">Contacts notified in sequence</text>
+    <rect x="720" y="422" width="28" height="16" fill="#22863a" rx="8"/>
+    <circle cx="741" cy="430" r="5" fill="#fff"/>
+
+    <!-- Row 3: Focus Mode -->
+    <rect x="40" y="475" width="720" height="50" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="4"/>
+    <text x="55" y="495" font-size="12" font-weight="600" fill="#333">Focus Mode</text>
+    <text x="55" y="511" font-size="10" fill="#999">Hide distractions for neurodivergent users</text>
+    <rect x="720" y="487" width="28" height="16" fill="#22863a" rx="8"/>
+    <circle cx="741" cy="495" r="5" fill="#fff"/>
   </g>
-
-  <!-- Accessibility Features section -->
-  <text x="40" y="540" font-size="13" font-weight="600" fill="#333">Accessibility Features</text>
-
-  <!-- Feature toggles (partial, below fold) -->
-  <rect x="40" y="555" width="720" height="25" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="4"/>
-  <text x="55" y="572" font-size="11" font-weight="500" fill="#333">🎯 Focus Mode</text>
-  <rect x="720" y="560" width="25" height="15" fill="#f0f0f0" rx="7"/>
-  <circle cx="737" cy="567" r="5" fill="#999"/>
 </svg>
