@@ -1347,7 +1347,43 @@ async def renew_all_eligible_for_patron(
             item_author=item.author if item else None,
         ))
 
-    await db.commit()
+    # Try to commit all renewals at once. If a unique constraint fails
+    # (item already checked out to another patron), retry individually
+    # so we can report which items failed and why.
+    try:
+        await db.commit()
+    except Exception as e:
+        await db.rollback()
+        error_msg = str(e).lower()
+
+        # Check if this is the "item already checked out" constraint violation
+        if "ix_active_item_checkout" in error_msg or "duplicate key" in error_msg:
+            # Retry each renewal individually to find the ones that fail
+            successful_renewals = []
+            for renewal in renewals:
+                try:
+                    # Fetch the checkout again
+                    result = await db.execute(
+                        select(Checkout).where(Checkout.id == renewal.id)
+                    )
+                    checkout = result.scalar_one()
+                    checkout.due_date = renewal.due_date
+                    checkout.renewal_count = renewal.renewal_count
+                    checkout.status = CheckoutStatus.active
+                    await db.commit()
+                    successful_renewals.append(renewal)
+                except Exception:
+                    await db.rollback()
+                    # This item is likely already checked out to another patron
+                    failures.append({
+                        "item_id": renewal.item_id,
+                        "item_title": renewal.item_title or "Unknown",
+                        "reason": "Item is currently checked out to another patron",
+                    })
+            renewals = successful_renewals
+        else:
+            # Some other database error - re-raise it
+            raise
 
     return RenewAllResponse(
         renewed_count=len(renewals),

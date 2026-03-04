@@ -1,20 +1,24 @@
 {
-  "timestamp": "2026-02-02T16:29:45.337Z",
-  "totalCalls": 69,
-  "uniqueEndpoints": 9,
+  "timestamp": "2026-03-03T16:05:52.923Z",
+  "totalCalls": 66,
+  "uniqueEndpoints": 13,
   "knownEndpoints": 63,
-  "coveragePercentage": 14.29,
-  "criticalCoverage": 1,
-  "criticalCoveragePercentage": 9.09,
+  "coveragePercentage": 20.63,
+  "criticalCoverage": 2,
+  "criticalCoveragePercentage": 18.18,
   "calledEndpoints": [
     "GET /api/v1/catalog",
-    "GET /api/v1/community/cookie",
-    "GET /api/v1/community/ernie",
-    "GET /api/v1/community/staff",
+    "GET /api/v1/catalog/:id",
     "GET /api/v1/events",
+    "GET /api/v1/events/audiences",
+    "GET /api/v1/events/categories",
     "GET /api/v1/events/tags",
     "GET /api/v1/organization-features",
     "GET /api/v1/reading-programs/programs",
+    "GET /api/v1/sharing/config",
+    "GET /api/v1/sharing/stats/book/:id",
+    "GET /api/v1/system-status/health-summary",
+    "GET /api/v1/system-status/recent-recoveries",
     "POST /api/v1/auth/refresh"
   ],
   "uncalledKnownEndpoints": [
@@ -30,7 +34,6 @@
     "DELETE /api/v1/auth/sessions/:id",
     "GET /api/v1/auth/me",
     "PUT /api/v1/auth/me",
-    "GET /api/v1/catalog/:id",
     "GET /api/v1/catalog/barcode/:barcode",
     "GET /api/v1/circulation/checkouts",
     "GET /api/v1/circulation/holds",
@@ -84,7 +87,6 @@
     "POST /api/v1/auth/register",
     "POST /api/v1/auth/logout",
     "GET /api/v1/auth/me",
-    "GET /api/v1/catalog/:id",
     "GET /api/v1/circulation/checkouts",
     "GET /api/v1/circulation/holds",
     "POST /api/v1/circulation/holds",
@@ -95,347 +97,332 @@
     {
       "method": "GET",
       "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:27.239Z"
+      "timestamp": "2026-03-03T16:05:38.760Z"
     },
     {
       "method": "POST",
       "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:27.239Z"
+      "timestamp": "2026-03-03T16:05:38.760Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:27.239Z"
+      "path": "/api/v1/system-status/health-summary",
+      "timestamp": "2026-03-03T16:05:38.788Z"
     },
     {
-      "method": "POST",
-      "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:27.239Z"
+      "method": "GET",
+      "path": "/api/v1/system-status/recent-recoveries",
+      "timestamp": "2026-03-03T16:05:38.788Z"
     },
     {
       "method": "GET",
       "path": "/api/v1/catalog",
-      "timestamp": "2026-02-02T16:29:27.310Z"
+      "timestamp": "2026-03-03T16:05:38.788Z"
     },
     {
       "method": "GET",
       "path": "/api/v1/catalog",
-      "timestamp": "2026-02-02T16:29:28.391Z"
+      "timestamp": "2026-03-03T16:05:40.524Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/:id",
+      "timestamp": "2026-03-03T16:05:41.227Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sharing/config",
+      "timestamp": "2026-03-03T16:05:41.250Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sharing/stats/book/:id",
+      "timestamp": "2026-03-03T16:05:41.250Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog",
+      "timestamp": "2026-03-03T16:05:41.250Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog",
+      "timestamp": "2026-03-03T16:05:41.250Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog",
+      "timestamp": "2026-03-03T16:05:41.279Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog",
+      "timestamp": "2026-03-03T16:05:41.300Z"
     },
     {
       "method": "GET",
       "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:29.367Z"
+      "timestamp": "2026-03-03T16:05:41.781Z"
     },
     {
       "method": "POST",
       "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:29.367Z"
+      "timestamp": "2026-03-03T16:05:41.782Z"
     },
     {
       "method": "GET",
       "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:29.367Z"
+      "timestamp": "2026-03-03T16:05:42.373Z"
     },
     {
       "method": "POST",
       "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:29.367Z"
+      "timestamp": "2026-03-03T16:05:42.373Z"
     },
     {
       "method": "GET",
       "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:30.539Z"
+      "timestamp": "2026-03-03T16:05:44.044Z"
     },
     {
       "method": "POST",
       "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:30.539Z"
+      "timestamp": "2026-03-03T16:05:44.044Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/system-status/health-summary",
+      "timestamp": "2026-03-03T16:05:44.060Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/system-status/recent-recoveries",
+      "timestamp": "2026-03-03T16:05:44.060Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/system-status/health-summary",
+      "timestamp": "2026-03-03T16:05:44.577Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/system-status/recent-recoveries",
+      "timestamp": "2026-03-03T16:05:44.577Z"
     },
     {
       "method": "GET",
       "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:30.539Z"
+      "timestamp": "2026-03-03T16:05:44.577Z"
     },
     {
       "method": "POST",
       "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:30.539Z"
+      "timestamp": "2026-03-03T16:05:44.577Z"
     },
     {
       "method": "GET",
       "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:32.502Z"
+      "timestamp": "2026-03-03T16:05:45.102Z"
     },
     {
       "method": "POST",
       "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:32.502Z"
+      "timestamp": "2026-03-03T16:05:45.102Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/system-status/health-summary",
+      "timestamp": "2026-03-03T16:05:45.116Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/system-status/recent-recoveries",
+      "timestamp": "2026-03-03T16:05:45.116Z"
     },
     {
       "method": "GET",
       "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:32.502Z"
+      "timestamp": "2026-03-03T16:05:45.626Z"
     },
     {
       "method": "POST",
       "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:32.502Z"
+      "timestamp": "2026-03-03T16:05:45.626Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/system-status/health-summary",
+      "timestamp": "2026-03-03T16:05:45.634Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/system-status/recent-recoveries",
+      "timestamp": "2026-03-03T16:05:45.634Z"
     },
     {
       "method": "GET",
       "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:33.419Z"
+      "timestamp": "2026-03-03T16:05:46.187Z"
     },
     {
       "method": "POST",
       "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:33.419Z"
+      "timestamp": "2026-03-03T16:05:46.187Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/system-status/health-summary",
+      "timestamp": "2026-03-03T16:05:46.195Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/system-status/recent-recoveries",
+      "timestamp": "2026-03-03T16:05:46.195Z"
     },
     {
       "method": "GET",
       "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:33.419Z"
+      "timestamp": "2026-03-03T16:05:46.700Z"
     },
     {
       "method": "POST",
       "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:33.419Z"
+      "timestamp": "2026-03-03T16:05:46.700Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/system-status/health-summary",
+      "timestamp": "2026-03-03T16:05:46.711Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/system-status/recent-recoveries",
+      "timestamp": "2026-03-03T16:05:46.711Z"
     },
     {
       "method": "GET",
       "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:34.135Z"
+      "timestamp": "2026-03-03T16:05:47.240Z"
     },
     {
       "method": "POST",
       "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:34.135Z"
+      "timestamp": "2026-03-03T16:05:47.240Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:34.135Z"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:34.135Z"
+      "path": "/api/v1/system-status/health-summary",
+      "timestamp": "2026-03-03T16:05:47.277Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:35.045Z"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:35.045Z"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:35.046Z"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:35.046Z"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:35.934Z"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:35.934Z"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:35.934Z"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:35.934Z"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:36.787Z"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:36.790Z"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:36.790Z"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:36.790Z"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:37.792Z"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:37.792Z"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:37.792Z"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:37.792Z"
+      "path": "/api/v1/system-status/recent-recoveries",
+      "timestamp": "2026-03-03T16:05:47.277Z"
     },
     {
       "method": "GET",
       "path": "/api/v1/events/tags",
-      "timestamp": "2026-02-02T16:29:37.982Z"
+      "timestamp": "2026-03-03T16:05:47.277Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/events/categories",
+      "timestamp": "2026-03-03T16:05:47.277Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/events/audiences",
+      "timestamp": "2026-03-03T16:05:47.277Z"
     },
     {
       "method": "GET",
       "path": "/api/v1/events",
-      "timestamp": "2026-02-02T16:29:37.982Z"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/events",
-      "timestamp": "2026-02-02T16:29:39.018Z"
+      "timestamp": "2026-03-03T16:05:47.277Z"
     },
     {
       "method": "GET",
       "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:39.527Z"
+      "timestamp": "2026-03-03T16:05:48.417Z"
     },
     {
       "method": "POST",
       "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:39.527Z"
+      "timestamp": "2026-03-03T16:05:48.417Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:39.527Z"
+      "path": "/api/v1/system-status/health-summary",
+      "timestamp": "2026-03-03T16:05:48.430Z"
     },
     {
-      "method": "POST",
-      "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:39.527Z"
+      "method": "GET",
+      "path": "/api/v1/system-status/recent-recoveries",
+      "timestamp": "2026-03-03T16:05:48.430Z"
     },
     {
       "method": "GET",
       "path": "/api/v1/reading-programs/programs",
-      "timestamp": "2026-02-02T16:29:39.624Z"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/reading-programs/programs",
-      "timestamp": "2026-02-02T16:29:40.650Z"
+      "timestamp": "2026-03-03T16:05:48.430Z"
     },
     {
       "method": "GET",
       "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:40.963Z"
+      "timestamp": "2026-03-03T16:05:49.503Z"
     },
     {
       "method": "POST",
       "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:40.963Z"
+      "timestamp": "2026-03-03T16:05:49.503Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/system-status/health-summary",
+      "timestamp": "2026-03-03T16:05:49.520Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/system-status/recent-recoveries",
+      "timestamp": "2026-03-03T16:05:49.520Z"
     },
     {
       "method": "GET",
       "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:40.965Z"
+      "timestamp": "2026-03-03T16:05:50.632Z"
     },
     {
       "method": "POST",
       "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:40.965Z"
+      "timestamp": "2026-03-03T16:05:50.632Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/system-status/health-summary",
+      "timestamp": "2026-03-03T16:05:50.664Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/system-status/recent-recoveries",
+      "timestamp": "2026-03-03T16:05:50.664Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/system-status/health-summary",
+      "timestamp": "2026-03-03T16:05:51.782Z"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/system-status/recent-recoveries",
+      "timestamp": "2026-03-03T16:05:51.783Z"
     },
     {
       "method": "GET",
       "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:42.386Z"
+      "timestamp": "2026-03-03T16:05:51.796Z"
     },
     {
       "method": "POST",
       "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:42.386Z"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:42.386Z"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:42.386Z"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:43.992Z"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:43.992Z"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/organization-features",
-      "timestamp": "2026-02-02T16:29:43.992Z"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/refresh",
-      "timestamp": "2026-02-02T16:29:43.992Z"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/community/staff",
-      "timestamp": "2026-02-02T16:29:44.052Z"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/community/ernie",
-      "timestamp": "2026-02-02T16:29:44.053Z"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/community/cookie",
-      "timestamp": "2026-02-02T16:29:44.053Z"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/community/staff",
-      "timestamp": "2026-02-02T16:29:45.072Z"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/community/ernie",
-      "timestamp": "2026-02-02T16:29:45.074Z"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/community/cookie",
-      "timestamp": "2026-02-02T16:29:45.074Z"
+      "timestamp": "2026-03-03T16:05:51.796Z"
     }
   ]
 }

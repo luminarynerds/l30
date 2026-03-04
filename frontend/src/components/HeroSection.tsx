@@ -49,7 +49,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       {/* Small-town flair badge */}
       <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light text-xs font-semibold tracking-wide uppercase mb-5">
         <span className="w-1.5 h-1.5 rounded-full bg-lsc-orange dark:bg-lsc-orange-light animate-pulse" />
-        Celebrating Black History Month
+        Celebrating Women's History Month
       </div>
 
       <h1 className="text-4xl md:text-5xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 font-serif leading-tight">

@@ -23,8 +23,7 @@ from .hold_service import process_expired_holds
 from .fine_service import check_and_create_overdue_fine
 from .collection_alert_service import check_last_copy_alert, check_low_inventory_alerts
 from . import operations_audit_service as ops_audit
-from ..core.exceptions import ResourceNotFoundError, BusinessLogicError, ConflictError
-from ..core.error_codes import ErrorCode
+from ..core.errors import APIError
 from ..core.cache import get_redis, _acquire_lock, _release_lock
 from app.core.datetime_utils import utc_now
 
@@ -80,9 +79,15 @@ async def check_checkout_limit(user: User, db: AsyncSession) -> None:
     current_count = len(checkouts)
 
     if current_count >= max_checkouts:
-        raise BusinessLogicError(
-            code=ErrorCode.QUOTA_EXCEEDED,
-            message=f"You have {current_count} items checked out, which is your maximum of {max_checkouts}. To borrow more items, return at least 1 item first. You can return items at any library branch or book drop.",
+        raise APIError(
+            status_code=400,
+            user_message=f"You have reached your limit of {max_checkouts} borrowed items. Return something before borrowing more.",
+            staff_detail=f"Checkout limit reached: patron has {current_count}/{max_checkouts} active checkouts (user_id={user.id}).",
+            next_steps=[
+                "Return one or more items at any branch or book drop.",
+                "Go to My Account > Checkouts to see what you have out.",
+                "Ask a staff member if you think this limit is incorrect.",
+            ],
         )
 
 
@@ -142,15 +147,29 @@ async def create_checkout(
         item = result.scalar_one_or_none()
 
         if not item:
-            raise ResourceNotFoundError(code=ErrorCode.CATALOG_ITEM_NOT_FOUND, message="Item not found")
+            raise APIError(
+                status_code=404,
+                user_message="We could not find that item in our system.",
+                staff_detail=f"CatalogItem not found: item_id={item_id}.",
+                next_steps=[
+                    "Search the catalog to find the correct item.",
+                    "Ask a staff member to look up the item by barcode.",
+                ],
+            )
 
         # Process any expired holds on this item first
         await process_expired_holds(db, item_id=item.id)
 
         if item.status != ItemStatus.available:
-            raise ConflictError(
-                code=ErrorCode.ITEM_NOT_AVAILABLE,
-                message=f"Item is not available for checkout (status: {item.status})",
+            raise APIError(
+                status_code=400,
+                user_message="This item is not available right now. It may be checked out or on hold for someone else.",
+                staff_detail=f"Item not available: item_id={item_id}, status={item.status}.",
+                next_steps=[
+                    "Place a hold so you are next in line when it is returned.",
+                    "Search the catalog to see if another copy is available.",
+                    "Ask a staff member to check when it might be returned.",
+                ],
             )
 
         # Check for existing active checkout (with lock to prevent race)
@@ -163,8 +182,14 @@ async def create_checkout(
             .with_for_update()
         )
         if existing.scalar_one_or_none():
-            raise ConflictError(
-                code=ErrorCode.ITEM_CHECKED_OUT, message="This item is already checked out"
+            raise APIError(
+                status_code=400,
+                user_message="This item is currently checked out to another member.",
+                staff_detail=f"Active checkout already exists for item_id={item_id}.",
+                next_steps=[
+                    "Place a hold to get it when it is returned.",
+                    "Search the catalog to see if another copy is available.",
+                ],
             )
 
         # Check for existing active checkout by item_copy_id if provided
@@ -192,8 +217,14 @@ async def create_checkout(
             )
         )
         if user_existing.scalar_one_or_none():
-            raise ConflictError(
-                code=ErrorCode.CHECKOUT_EXISTS, message="You already have this item checked out"
+            raise APIError(
+                status_code=400,
+                user_message="You already have this item checked out.",
+                staff_detail=f"Duplicate checkout attempt: user_id={user.id} already has item_id={item_id} active.",
+                next_steps=[
+                    "Check My Account > Checkouts to see your current items.",
+                    "Return the item first if you want to reset the due date.",
+                ],
             )
 
         # Get loan period from role settings
@@ -336,16 +367,28 @@ async def renew_checkout(
         ConflictError: If item has pending holds
     """
     if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
-        raise BusinessLogicError(
-            code=ErrorCode.INVALID_STATE, message="Only active checkouts can be renewed"
+        raise APIError(
+            status_code=400,
+            user_message="This item cannot be renewed because it is not currently checked out.",
+            staff_detail=f"Renewal attempted on non-active checkout_id={checkout.id}, status={checkout.status}.",
+            next_steps=[
+                "Check My Account > Checkouts to see your current items.",
+                "Contact a staff member if you think this is an error.",
+            ],
         )
 
     # Check renewal limit based on role settings
     max_renewals = await get_max_renewals(user, db)
     if checkout.renewal_count >= max_renewals:
-        raise BusinessLogicError(
-            code=ErrorCode.QUOTA_EXCEEDED,
-            message=f"You have renewed this item {checkout.renewal_count} times, which is the maximum of {max_renewals} renewals allowed. To keep this item longer, return it and check it out again (if no one else is waiting for it).",
+        raise APIError(
+            status_code=400,
+            user_message=f"You have already renewed this item the maximum number of times ({max_renewals}). It needs to be returned.",
+            staff_detail=f"Max renewals reached: checkout_id={checkout.id}, renewal_count={checkout.renewal_count}/{max_renewals}, user_id={user.id}.",
+            next_steps=[
+                "Return the item at any branch or book drop.",
+                "Check the catalog again after returning - it may be available to borrow again if no one else is waiting.",
+                "Ask a staff member if you need more time for a specific reason.",
+            ],
         )
 
     # Lock holds to prevent race condition where a hold is placed between check and renewal
@@ -358,9 +401,15 @@ async def renew_checkout(
         .with_for_update()
     )
     if holds_result.scalar_one_or_none():
-        raise ConflictError(
-            code=ErrorCode.ITEM_ON_HOLD,
-            message="This item cannot be renewed because another patron is waiting for it. Please return the item by the due date so the next person can borrow it.",
+        raise APIError(
+            status_code=400,
+            user_message="This item cannot be renewed because someone else is waiting for it. Please return it by your due date.",
+            staff_detail=f"Renewal blocked by active hold on item_id={checkout.item_id}, checkout_id={checkout.id}.",
+            next_steps=[
+                "Return the item at any branch or book drop by your due date.",
+                "Search the catalog to see if a similar item is available.",
+                "Ask a staff member if you need help finding an alternative.",
+            ],
         )
 
     # Use role-based loan period for renewals
