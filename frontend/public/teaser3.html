@@ -149,43 +149,28 @@ div.mockup-glow.show{opacity:1 !important;transform:translateY(0) scale(1) !impo
     <div class="feature-pill">Board Portal & Voting</div>
   </div>
 </div>
-<!-- S6: Toggle on + real screenshot -->
+<!-- S6: Toggle on -->
 <div class="slide" id="s6">
   <h1 style="font-size:2.4rem">You toggle them on<br>when <em>you're</em> ready.</h1>
-  <div style="width:640px;max-width:85vw;margin-top:2rem" id="mockFlags" class="mockup-glow">
-    <img src="screenshot-feature-toggles.svg" alt="Feature Toggles Admin Panel" style="width:100%;border-radius:8px;box-shadow:0 20px 60px rgba(193,90,49,0.15),0 0 40px rgba(193,90,49,0.05)"/>
-  </div>
 </div>
 <!-- S7: Room Reservations -->
 <div class="slide" id="s7">
   <h1 style="font-size:2.4rem">Manage your spaces<br>and <em>equipment</em> too.</h1>
-  <div style="width:800px;max-width:90vw;margin-top:2rem" id="mockRooms" class="mockup-glow">
-    <img src="screenshot-rooms-dashboard.svg" alt="Room Reservations Dashboard" style="width:100%;border-radius:8px;box-shadow:0 20px 60px rgba(193,90,49,0.15),0 0 40px rgba(193,90,49,0.05)"/>
-  </div>
 </div>
 
 <!-- S7c: Emergency & Safety -->
 <div class="slide" id="s7c">
   <h1 style="font-size:2.4rem">Safety & wellbeing<br>are <em>built in.</em></h1>
-  <div style="width:680px;max-width:85vw;margin-top:2rem" id="mockEmergency" class="mockup-glow">
-    <img src="screenshot-emergency-safety.svg" alt="Safety & Wellbeing Controls" style="width:100%;border-radius:8px;box-shadow:0 20px 60px rgba(193,90,49,0.15),0 0 40px rgba(193,90,49,0.05)"/>
-  </div>
 </div>
 
 <!-- S9: Banned Books Tracker -->
 <div class="slide" id="s9">
   <h1 style="font-size:2.4rem">Defend intellectual<br><em>freedom</em> proactively.</h1>
-  <div style="width:800px;max-width:90vw;margin-top:2rem" id="mockBannedBooks" class="mockup-glow">
-    <img src="screenshot-banned-books.svg" alt="Banned Books Tracker" style="width:100%;border-radius:8px;box-shadow:0 20px 60px rgba(193,90,49,0.15),0 0 40px rgba(193,90,49,0.05)"/>
-  </div>
 </div>
 
 <!-- S10: Board Portal -->
 <div class="slide" id="s10">
   <h1 style="font-size:2.4rem">Transparent governance<br>and <em>community voting.</em></h1>
-  <div style="width:800px;max-width:90vw;margin-top:2rem" id="mockBoardPortal" class="mockup-glow">
-    <img src="screenshot-board-portal.svg" alt="Board Portal & Governance" style="width:100%;border-radius:8px;box-shadow:0 20px 60px rgba(193,90,49,0.15),0 0 40px rgba(193,90,49,0.05)"/>
-  </div>
 </div>
 
 <!-- S7b: No add-ons -->
@@ -206,14 +191,11 @@ div.mockup-glow.show{opacity:1 !important;transform:translateY(0) scale(1) !impo
     <div class="line2">It's the <em>foundation.</em></div>
   </div>
 </div>
-<!-- S10: AI manifesto + mockup -->
+<!-- S10: AI manifesto -->
 <div class="slide" id="s10b">
-  <div class="manifesto" style="margin-bottom:0">
+  <div class="manifesto">
     <div class="line1">AI isn't a black box.</div>
     <div class="line2">It's a tool <em>you</em> control.</div>
-  </div>
-  <div style="width:800px;max-width:90vw;margin-top:1.5rem" id="mockAI" class="mockup-glow">
-    <img src="screenshot-ai-librarian.svg" alt="Ask a Librarian - AI Controls" style="width:100%;border-radius:8px;box-shadow:0 20px 60px rgba(193,90,49,0.15),0 0 40px rgba(193,90,49,0.05)"/>
   </div>
 </div>
 <!-- S11: Practitioner -->
@@ -306,12 +288,6 @@ div.mockup-glow.show{opacity:1 !important;transform:translateY(0) scale(1) !impo
       for (var i = 0; i < pills.length; i++) {
         (function(el, d) { el.classList.remove('show'); setTimeout(function(){ el.classList.add('show'); }, d); })(pills[i], i * 200);
       }
-    }
-    var mockIds = {6:'mockFlags',7:'mockRooms',8:'mockEmergency',9:'mockBannedBooks',10:'mockBoardPortal',14:'mockAI'};
-    for (var key in mockIds) { var el = document.getElementById(mockIds[key]); if (el) el.classList.remove('show'); }
-    if (mockIds[window.currentSlide]) {
-      var m = document.getElementById(mockIds[window.currentSlide]);
-      setTimeout(function(){ if(m) m.classList.add('show'); }, 400);
     }
     if (window.currentSlide === 18) {
       var logo = document.getElementById('logoReveal');
