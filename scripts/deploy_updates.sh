@@ -368,6 +368,30 @@ run_smoke_tests() {
     fi
 }
 
+
+################################################################################
+# Post-Deploy Gate Checks
+################################################################################
+run_post_deploy_checks() {
+    log_header "POST-DEPLOY GATE CHECKS"
+
+    local checker="$SCRIPTS_DIR/post-deploy-check.sh"
+    if [ ! -f "$checker" ]; then
+        log_warning "Post-deploy check script not found at $checker"
+        return 0
+    fi
+
+    log_info "Running post-deploy gate checks..."
+    if bash "$checker" >> "$DEPLOYMENT_LOG" 2>&1; then
+        log_success "Post-deploy gate checks passed"
+        return 0
+    else
+        log_error "Post-deploy gate checks failed"
+        CRITICAL_ERROR=true
+        return 1
+    fi
+}
+
 ################################################################################
 # Rollback Procedure
 ################################################################################
@@ -496,6 +520,13 @@ main() {
     # Run smoke tests
     if ! run_smoke_tests; then
         log_error "Smoke tests failed"
+        CRITICAL_ERROR=true
+        return 1
+    fi
+
+    # Run post-deploy gate checks
+    if ! run_post_deploy_checks; then
+        log_error "Post-deploy checks failed"
         CRITICAL_ERROR=true
         return 1
     fi
