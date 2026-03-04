@@ -135,10 +135,10 @@ export default function AcquisitionFundsPage(): React.ReactElement {
   // Calculate totals
   const totals = fundsData?.items.reduce(
     (acc, fund) => ({
-      initial: acc.initial + fund.allocated_amount,
-      current: acc.current + fund.available_amount,
-      encumbered: acc.encumbered + fund.encumbered_amount,
-      spent: acc.spent + fund.spent_amount,
+      initial: acc.initial + Number(fund.allocated_amount),
+      current: acc.current + Number(fund.available_amount),
+      encumbered: acc.encumbered + Number(fund.encumbered_amount),
+      spent: acc.spent + Number(fund.spent_amount),
     }),
     { initial: 0, current: 0, encumbered: 0, spent: 0 }
   ) || { initial: 0, current: 0, encumbered: 0, spent: 0 }
@@ -272,8 +272,8 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                 </thead>
                 <tbody>
                   {fundsData?.items.map((fund) => {
-                    const utilization = fund.allocated_amount > 0
-                      ? ((fund.spent_amount + fund.encumbered_amount) / fund.allocated_amount) * 100
+                    const utilization = Number(fund.allocated_amount) > 0
+                      ? ((Number(fund.spent_amount) + Number(fund.encumbered_amount)) / Number(fund.allocated_amount)) * 100
                       : 0
                     return (
                       <tr key={fund.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/30">
@@ -286,15 +286,15 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                           </div>
                         </td>
                         <td className="py-3 px-4 font-mono text-sm text-earth-600 dark:text-earth-300">{fund.code}</td>
-                        <td className="py-3 px-4 text-right text-earth-900 dark:text-earth-100">${fund.allocated_amount.toLocaleString()}</td>
-                        <td className="py-3 px-4 text-right text-green-600 dark:text-green-400">${fund.available_amount.toLocaleString()}</td>
-                        <td className="py-3 px-4 text-right text-orange-600 dark:text-orange-400">${fund.encumbered_amount.toLocaleString()}</td>
-                        <td className="py-3 px-4 text-right text-earth-900 dark:text-earth-100">${fund.spent_amount.toLocaleString()}</td>
+                        <td className="py-3 px-4 text-right text-earth-900 dark:text-earth-100">${Number(fund.allocated_amount).toLocaleString()}</td>
+                        <td className="py-3 px-4 text-right text-green-600 dark:text-green-400">${Number(fund.available_amount).toLocaleString()}</td>
+                        <td className="py-3 px-4 text-right text-orange-600 dark:text-orange-400">${Number(fund.encumbered_amount).toLocaleString()}</td>
+                        <td className="py-3 px-4 text-right text-earth-900 dark:text-earth-100">${Number(fund.spent_amount).toLocaleString()}</td>
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2">
                             <div className="w-20 bg-earth-200 dark:bg-earth-700 rounded-full h-2">
                               <div
-                                className={`h-2 rounded-full ${getUtilizationColor(fund.spent_amount + fund.encumbered_amount, fund.allocated_amount)}`}
+                                className={`h-2 rounded-full ${getUtilizationColor(Number(fund.spent_amount) + Number(fund.encumbered_amount), Number(fund.allocated_amount))}`}
                                 style={{ width: `${Math.min(100, utilization)}%` }}
                               />
                             </div>
