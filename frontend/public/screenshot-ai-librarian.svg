@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" style="background:#faf8f5;font-family:'DM Sans',sans-serif">
+  <!-- Browser bar -->
+  <rect width="800" height="50" fill="#2C241B"/>
+  <circle cx="20" cy="25" r="6" fill="rgba(193,90,49,0.5)"/>
+  <circle cx="36" cy="25" r="6" fill="rgba(196,162,101,0.5)"/>
+  <circle cx="52" cy="25" r="6" fill="rgba(232,224,212,0.3)"/>
+  <text x="70" y="32" font-size="12" fill="#888">littleschitt.com/ask-librarian</text>
+
+  <!-- Main container -->
+  <rect x="0" y="50" width="800" height="550" fill="#faf8f5"/>
+
+  <!-- Left: Chat area -->
+  <rect x="40" y="80" width="470" height="480" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="8"/>
+
+  <!-- Chat header -->
+  <rect x="40" y="80" width="470" height="50" fill="linear-gradient(135deg,#8B7355,#a08c6e)" rx="8 8 0 0"/>
+  <text x="60" y="110" font-size="13" font-weight="700" fill="#fff">✨ Ask a Librarian — Donna Fay</text>
+
+  <!-- Chat messages -->
+  <!-- User message -->
+  <rect x="60" y="160" width="360" height="45" fill="rgba(193,90,49,0.12)" rx="8"/>
+  <text x="75" y="175" font-size="11" fill="#8B5A3A" font-weight="500">Can you recommend a fantasy</text>
+  <text x="75" y="190" font-size="11" fill="#8B5A3A" font-weight="500">book for an adult with ADHD?</text>
+
+  <!-- Bot message -->
+  <rect x="60" y="220" width="410" height="80" fill="#f5f3f0" rx="8"/>
+  <text x="75" y="235" font-size="10" fill="#555" font-weight="500">I'd love to help! Here are some great options:</text>
+  <text x="75" y="255" font-size="10" fill="#555">• The Name of the Wind - Brandon Sanderson</text>
+  <text x="75" y="270" font-size="10" fill="#555">  Engaging world, page-turning plot</text>
+  <text x="75" y="285" font-size="10" fill="#555">• Gideon the Ninth - Tamsyn Muir</text>
+  <text x="75" y="300" font-size="10" fill="#555">  Fast-paced, witty, hard to put down</text>
+
+  <!-- Input area -->
+  <rect x="60" y="405" width="410" height="30" fill="#f0f0f0" stroke="#ddd" stroke-width="1" rx="6"/>
+  <text x="75" y="425" font-size="11" fill="#bbb">Type your question...</text>
+
+  <!-- Right: AI Controls -->
+  <rect x="530" y="80" width="230" height="480" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="8"/>
+
+  <!-- Controls header -->
+  <text x="550" y="110" font-size="12" font-weight="700" fill="#333">⚙️ AI Controls</text>
+
+  <!-- Control rows -->
+  <g>
+    <!-- Row 1: Content Filter -->
+    <rect x="545" y="135" width="200" height="35" fill="#f9f9f9" rx="4"/>
+    <text x="560" y="150" font-size="10" font-weight="600" fill="#333">Content Filter</text>
+    <text x="560" y="162" font-size="9" fill="#999">Block adult content</text>
+    <!-- Toggle ON (green) -->
+    <rect x="710" y="142" width="25" height="15" fill="#22863a" rx="7"/>
+    <circle cx="729" cy="149" r="5" fill="#fff"/>
+
+    <!-- Row 2: COPPA Compliance -->
+    <rect x="545" y="180" width="200" height="35" fill="#f9f9f9" rx="4"/>
+    <text x="560" y="195" font-size="10" font-weight="600" fill="#333">COPPA Compliance</text>
+    <text x="560" y="207" font-size="9" fill="#999">Children protection mode</text>
+    <!-- Toggle ON (green) -->
+    <rect x="710" y="187" width="25" height="15" fill="#22863a" rx="7"/>
+    <circle cx="729" cy="194" r="5" fill="#fff"/>
+
+    <!-- Row 3: Local Model Only -->
+    <rect x="545" y="225" width="200" height="35" fill="#f9f9f9" rx="4"/>
+    <text x="560" y="240" font-size="10" font-weight="600" fill="#333">Local Model Only</text>
+    <text x="560" y="252" font-size="9" fill="#999">Don't use cloud APIs</text>
+    <!-- Toggle ON (green) -->
+    <rect x="710" y="232" width="25" height="15" fill="#22863a" rx="7"/>
+    <circle cx="729" cy="239" r="5" fill="#fff"/>
+
+    <!-- Row 4: Log Conversations -->
+    <rect x="545" y="270" width="200" height="35" fill="#f9f9f9" rx="4"/>
+    <text x="560" y="285" font-size="10" font-weight="600" fill="#333">Log Conversations</text>
+    <text x="560" y="297" font-size="9" fill="#999">Staff review capability</text>
+    <!-- Toggle OFF (gray) -->
+    <rect x="710" y="277" width="25" height="15" fill="#ddd" rx="7"/>
+    <circle cx="716" cy="284" r="5" fill="#fff"/>
+
+    <!-- Row 5: Staff Override -->
+    <rect x="545" y="315" width="200" height="35" fill="#f9f9f9" rx="4"/>
+    <text x="560" y="330" font-size="10" font-weight="600" fill="#333">Staff Override</text>
+    <text x="560" y="342" font-size="9" fill="#999">Allow manual responses</text>
+    <!-- Toggle ON (green) -->
+    <rect x="710" y="322" width="25" height="15" fill="#22863a" rx="7"/>
+    <circle cx="729" cy="329" r="5" fill="#fff"/>
+  </g>
+
+  <!-- Status footer -->
+  <rect x="545" y="400" width="200" height="60" fill="#f5f5f5" stroke="#e5e5e5" stroke-width="1" rx="4"/>
+  <text x="560" y="418" font-size="9" font-weight="600" fill="#999">MODEL CONFIGURATION</text>
+  <text x="560" y="433" font-size="10" fill="#333">Model: Ollama (local)</text>
+  <text x="560" y="448" font-size="9" fill="#22863a">● Running locally</text>
+  <text x="560" y="463" font-size="9" fill="#999">No external APIs</text>
+</svg>
