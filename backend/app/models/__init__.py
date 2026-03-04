@@ -757,6 +757,10 @@ from .import_job import (
     ImportJobType, ImportJobStatus, ImportFileFormat,
     DuplicateAction, ImportRecordStatus,
 )
+from .migration_job import (
+    MigrationJob,
+    MigrationJobStatus, MigrationSourceSystem,
+)
 from .indie_features import (
     IndieAuthorFollow, IndieBorrowHistory,
     IndieAuthorEnhancements, IndieEbookEnhancements,

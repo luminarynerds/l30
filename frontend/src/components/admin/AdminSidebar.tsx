@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Settings, Users, ToggleRight, Zap, BookOpen, Database, BarChart3, Shield, ShieldAlert, Building2, Wallet, FileText, ShoppingCart, Palette, Target, Mail, Home, ChevronDown, ChevronRight, Activity, Server, MessageSquare, Share2, Route, DollarSign, PieChart, Clock, Lock, Monitor, Truck, Search, HardDrive, ShieldCheck } from 'lucide-react';
+import { Settings, Users, ToggleRight, Zap, BookOpen, Database, BarChart3, Shield, ShieldAlert, Building2, Wallet, FileText, ShoppingCart, Palette, Target, Mail, Home, ChevronDown, ChevronRight, Activity, Server, MessageSquare, Share2, Route, DollarSign, PieChart, Clock, Lock, Monitor, Truck, Search, HardDrive, ShieldCheck, Upload } from 'lucide-react';
 import { useOrganizationFeatures } from '../../contexts/OrganizationFeaturesContext';
 import { clsx } from '../../utils/helpers';
 
@@ -64,6 +64,7 @@ const adminMenuGroups: AdminMenuGroup[] = [
     icon: BookOpen,
     items: [
       { to: '/admin/ai', label: 'Ollama AI Controls', icon: Zap },
+      { to: '/admin/migration', label: 'Data Migration', icon: Upload },
       { to: '/admin/learning-paths', label: 'Learning Paths', icon: BookOpen },
       { to: '/admin/courses', label: 'Courses', icon: BookOpen },
       { to: '/admin/courses/feedback', label: 'Course Feedback', icon: MessageSquare },
@@ -131,6 +132,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen = true, onClo
       '/admin/acquisition': 'acquisition_enabled',
       '/admin/email-notifications': 'email_notifications_enabled',
       '/admin/home-delivery-settings': 'home_delivery_enabled',
+      '/admin/migration': 'migration_enabled',
     };
 
     return adminMenuGroups

@@ -1,0 +1,571 @@
+/**
+ * Library migration wizard - 7-step guided import process.
+ *
+ * Steps: Upload → Analyzing → Map Fields → Preview → Dry Run → Executing → Done
+ */
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { AlertCircle, CheckCircle, Upload, RefreshCw } from 'lucide-react'
+import { migrationApi, type AnalysisReport, type DryRunReport, type MigrationJob } from '../api/migration-api'
+
+type WizardStep = 'upload' | 'analyzing' | 'map' | 'preview' | 'dry_run' | 'executing' | 'done'
+
+const SOURCE_SYSTEMS = [
+  { value: 'sirsi', label: 'Sirsi/Symphony' },
+  { value: 'koha', label: 'Koha ILS' },
+  { value: 'csv', label: 'Generic CSV' },
+]
+
+const STEP_LABELS: Record<WizardStep, string> = {
+  upload: 'Upload File',
+  analyzing: 'Analyzing',
+  map: 'Map Fields',
+  preview: 'Preview',
+  dry_run: 'Dry Run',
+  executing: 'Executing',
+  done: 'Done',
+}
+
+const STEP_SEQUENCE: WizardStep[] = ['upload', 'analyzing', 'map', 'preview', 'dry_run', 'executing', 'done']
+
+export default function MigrationWizardPage() {
+  // Wizard state
+  const [step, setStep] = useState<WizardStep>('upload')
+  const [job, setJob] = useState<MigrationJob | null>(null)
+  const [analysis, setAnalysis] = useState<AnalysisReport | null>(null)
+  const [dryRunResult, setDryRunResult] = useState<DryRunReport | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  // Upload state
+  const [sourceSystem, setSourceSystem] = useState('sirsi')
+  const [file, setFile] = useState<File | null>(null)
+
+  // Field mapping state
+  const [fieldMapping, setFieldMapping] = useState<Record<string, string>>({})
+
+  // Poll ref
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current)
+    }
+  }, [])
+
+  const clearError = () => setError(null)
+
+  // ── Upload Step ────────────────────────────────────────────────────────
+
+  const handleFileSelect = (selectedFile: File | null) => {
+    setFile(selectedFile)
+    clearError()
+  }
+
+  const handleUpload = useCallback(async () => {
+    if (!file) {
+      setError('Please select a file')
+      return
+    }
+
+    try {
+      setStep('analyzing')
+      const newJob = await migrationApi.uploadFile(file, sourceSystem)
+      setJob(newJob)
+
+      // Immediately get analysis
+      const previewRes = await migrationApi.getPreview(newJob.id)
+      setAnalysis(previewRes.analysis_report)
+      setFieldMapping(previewRes.analysis_report.suggested_mapping || {})
+
+      setStep('map')
+    } catch (err: any) {
+      setError(err.message || 'Upload failed')
+      setStep('upload')
+    }
+  }, [file, sourceSystem])
+
+  // ── Map Fields Step ────────────────────────────────────────────────────
+
+  const handleFieldMappingChange = (sourceCol: string, lscField: string) => {
+    setFieldMapping((prev) => ({
+      ...prev,
+      [sourceCol]: lscField,
+    }))
+  }
+
+  const handleContinueMapping = async () => {
+    if (!job) return
+
+    try {
+      const updated = await migrationApi.configure(job.id, fieldMapping, {})
+      setJob(updated)
+      setStep('preview')
+    } catch (err: any) {
+      setError(err.message || 'Configuration failed')
+    }
+  }
+
+  // ── Dry Run Step ────────────────────────────────────────────────────
+
+  const handleDryRun = async () => {
+    if (!job) return
+
+    try {
+      setStep('dry_run')
+      const result = await migrationApi.dryRun(job.id)
+      setDryRunResult(result.dry_run_report)
+    } catch (err: any) {
+      setError(err.message || 'Dry run failed')
+    }
+  }
+
+  // ── Execute Step ────────────────────────────────────────────────────
+
+  const handleExecute = async () => {
+    if (!job) return
+
+    try {
+      setStep('executing')
+      await migrationApi.execute(job.id)
+
+      // Start polling progress
+      const poll = setInterval(async () => {
+        try {
+          const progress = await migrationApi.getStatus(job.id)
+          if (progress.is_complete) {
+            clearInterval(poll)
+            const updated = await migrationApi.execute(job.id) // Final state
+            setJob(updated)
+            setStep('done')
+          }
+        } catch (err) {
+          console.error('Poll error:', err)
+        }
+      }, 1000)
+      pollRef.current = poll
+    } catch (err: any) {
+      setError(err.message || 'Execution failed')
+    }
+  }
+
+  // ── Progress bar ────────────────────────────────────────────────────
+
+  const stepIndex = STEP_SEQUENCE.indexOf(step)
+  const progressPercent = ((stepIndex + 1) / STEP_SEQUENCE.length) * 100
+
+  // ── Rendering ────────────────────────────────────────────────────────
+
+  const renderUploadStep = () => (
+    <div className="space-y-6">
+      <div>
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+          Select source ILS system:
+        </label>
+        <div className="grid grid-cols-3 gap-4">
+          {SOURCE_SYSTEMS.map((sys) => (
+            <button
+              key={sys.value}
+              onClick={() => setSourceSystem(sys.value)}
+              className={`p-4 border-2 rounded-lg transition ${
+                sourceSystem === sys.value
+                  ? 'border-lsc-orange bg-orange-50 dark:bg-orange-950'
+                  : 'border-gray-200 dark:border-gray-700 hover:border-gray-300'
+              }`}
+            >
+              <div className="font-medium text-gray-900 dark:text-white">{sys.label}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+          Upload your data file:
+        </label>
+        <FileUploadZone file={file} onFileSelect={handleFileSelect} />
+      </div>
+
+      <button
+        onClick={handleUpload}
+        disabled={!file}
+        className="bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Upload & Analyze
+      </button>
+    </div>
+  )
+
+  const renderAnalyzingStep = () => (
+    <div className="flex flex-col items-center justify-center py-12">
+      <RefreshCw className="w-12 h-12 text-lsc-orange animate-spin mb-4" />
+      <p className="text-gray-700 dark:text-gray-300">Analyzing your file...</p>
+      <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+        {job && `File: ${job.original_filename}`}
+      </p>
+    </div>
+  )
+
+  const renderMapStep = () => (
+    <div className="space-y-6">
+      {analysis && (
+        <>
+          <div className="bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-700 p-4 rounded-lg">
+            <p className="text-sm text-blue-800 dark:text-blue-200">
+              Found <strong>{analysis.detected_columns.length}</strong> columns across{' '}
+              <strong>{analysis.total_rows}</strong> rows
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <h3 className="font-semibold text-gray-900 dark:text-white">Map source columns to LSC fields:</h3>
+            {analysis.detected_columns.map((col) => (
+              <div key={col} className="flex gap-4 items-center">
+                <div className="flex-1">
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{col}</label>
+                </div>
+                <div className="flex-1">
+                  <input
+                    type="text"
+                    value={fieldMapping[col] || ''}
+                    onChange={(e) => handleFieldMappingChange(col, e.target.value)}
+                    placeholder="LSC field name"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <button
+            onClick={handleContinueMapping}
+            className="bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600"
+          >
+            Continue to Preview
+          </button>
+        </>
+      )}
+    </div>
+  )
+
+  const renderPreviewStep = () => (
+    <div className="space-y-6">
+      {analysis && (
+        <>
+          <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+            <h3 className="font-semibold text-gray-900 dark:text-white mb-3">File summary:</h3>
+            <ul className="text-sm text-gray-700 dark:text-gray-300 space-y-1">
+              <li>
+                <strong>Source system:</strong> {analysis.source_system_detected}
+              </li>
+              <li>
+                <strong>Total rows:</strong> {analysis.total_rows}
+              </li>
+              <li>
+                <strong>Columns detected:</strong> {analysis.detected_columns.length}
+              </li>
+            </ul>
+          </div>
+
+          {analysis.warnings.length > 0 && (
+            <div className="bg-yellow-50 dark:bg-yellow-950 border border-yellow-200 dark:border-yellow-700 p-4 rounded-lg">
+              <h4 className="font-medium text-yellow-800 dark:text-yellow-200 mb-2 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4" />
+                Warnings
+              </h4>
+              <ul className="text-sm text-yellow-700 dark:text-yellow-300 space-y-1">
+                {analysis.warnings.map((w, i) => (
+                  <li key={i}>• {w}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <button
+            onClick={handleDryRun}
+            className="bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600"
+          >
+            Run Dry-Run Test
+          </button>
+        </>
+      )}
+    </div>
+  )
+
+  const renderDryRunStep = () => (
+    <div className="space-y-6">
+      {dryRunResult && (
+        <>
+          <div className="grid grid-cols-3 gap-4">
+            <div className="bg-green-50 dark:bg-green-950 p-4 rounded-lg">
+              <div className="text-2xl font-bold text-green-700 dark:text-green-300">
+                {dryRunResult.would_create}
+              </div>
+              <div className="text-sm text-green-600 dark:text-green-400">Would create</div>
+            </div>
+            <div className="bg-blue-50 dark:bg-blue-950 p-4 rounded-lg">
+              <div className="text-2xl font-bold text-blue-700 dark:text-blue-300">
+                {dryRunResult.would_update}
+              </div>
+              <div className="text-sm text-blue-600 dark:text-blue-400">Would update</div>
+            </div>
+            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+              <div className="text-2xl font-bold text-gray-700 dark:text-gray-300">
+                {dryRunResult.would_skip}
+              </div>
+              <div className="text-sm text-gray-600 dark:text-gray-400">Would skip</div>
+            </div>
+          </div>
+
+          {dryRunResult.validation_errors.length > 0 && (
+            <div className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-700 p-4 rounded-lg">
+              <h4 className="font-medium text-red-800 dark:text-red-200 mb-2 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4" />
+                Validation Errors ({dryRunResult.validation_errors.length})
+              </h4>
+              <p className="text-sm text-red-700 dark:text-red-300">
+                Please review the mappings and try again.
+              </p>
+            </div>
+          )}
+
+          <button
+            onClick={handleExecute}
+            className="bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600"
+          >
+            Execute Import
+          </button>
+        </>
+      )}
+    </div>
+  )
+
+  const renderExecutingStep = () => (
+    <div className="space-y-6">
+      {job && (
+        <>
+          <div className="space-y-2">
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-700 dark:text-gray-300">Progress</span>
+              <span className="font-medium text-gray-900 dark:text-white">{job.progress_percent}%</span>
+            </div>
+            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 overflow-hidden">
+              <div
+                className="bg-lsc-orange h-full transition-all duration-300"
+                style={{ width: `${job.progress_percent}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <span className="text-gray-600 dark:text-gray-400">Processed:</span>
+              <div className="font-bold text-gray-900 dark:text-white">
+                {job.processed_rows} / {job.total_rows}
+              </div>
+            </div>
+            <div>
+              <span className="text-gray-600 dark:text-gray-400">Failed:</span>
+              <div className="font-bold text-red-600 dark:text-red-400">{job.failed_rows}</div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+            <RefreshCw className="w-4 h-4 animate-spin text-lsc-orange" />
+            Import in progress...
+          </div>
+        </>
+      )}
+    </div>
+  )
+
+  const renderDoneStep = () => (
+    <div className="space-y-6">
+      {job && (
+        <>
+          <div className="flex flex-col items-center justify-center py-8">
+            <CheckCircle className="w-16 h-16 text-green-500 mb-4" />
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Migration Complete!</h2>
+            <p className="text-gray-600 dark:text-gray-400 mt-2">Your data has been successfully imported.</p>
+          </div>
+
+          <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg space-y-2">
+            <div className="text-sm">
+              <span className="text-gray-600 dark:text-gray-400">Records processed:</span>
+              <div className="font-bold text-gray-900 dark:text-white">{job.processed_rows}</div>
+            </div>
+            <div className="text-sm">
+              <span className="text-gray-600 dark:text-gray-400">Failed rows:</span>
+              <div className="font-bold text-gray-900 dark:text-white">{job.failed_rows}</div>
+            </div>
+            <div className="text-sm">
+              <span className="text-gray-600 dark:text-gray-400">Completed:</span>
+              <div className="font-bold text-gray-900 dark:text-white">
+                {job.completed_at ? new Date(job.completed_at).toLocaleString() : 'N/A'}
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={() => window.location.href = '/admin'}
+            className="w-full bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600"
+          >
+            Return to Admin Dashboard
+          </button>
+        </>
+      )}
+    </div>
+  )
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-12 px-4">
+      <div className="max-w-2xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Library Data Migration</h1>
+          <p className="text-gray-600 dark:text-gray-400">Import data from your previous library system</p>
+        </div>
+
+        {/* Progress Bar */}
+        <div className="mb-8">
+          <div className="flex justify-between mb-3">
+            {STEP_SEQUENCE.map((s, i) => (
+              <div
+                key={s}
+                className={`text-center text-sm font-medium ${
+                  STEP_SEQUENCE.indexOf(step) >= i
+                    ? 'text-lsc-orange'
+                    : 'text-gray-400 dark:text-gray-600'
+                }`}
+              >
+                <div className="text-xs">{STEP_LABELS[s]}</div>
+              </div>
+            ))}
+          </div>
+          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+            <div
+              className="bg-lsc-orange h-full rounded-full transition-all duration-300"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Error Alert */}
+        {error && (
+          <div className="mb-6 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-700 p-4 rounded-lg flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-red-800 dark:text-red-200 font-medium">Error</p>
+              <p className="text-red-700 dark:text-red-300 text-sm mt-1">{error}</p>
+              <button
+                onClick={clearError}
+                className="text-sm text-red-600 dark:text-red-400 hover:underline mt-2"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Content Card */}
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
+          {step === 'upload' && renderUploadStep()}
+          {step === 'analyzing' && renderAnalyzingStep()}
+          {step === 'map' && renderMapStep()}
+          {step === 'preview' && renderPreviewStep()}
+          {step === 'dry_run' && renderDryRunStep()}
+          {step === 'executing' && renderExecutingStep()}
+          {step === 'done' && renderDoneStep()}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ── File Upload Zone Component ────────────────────────────────────────────
+
+interface FileUploadZoneProps {
+  file: File | null
+  onFileSelect: (file: File | null) => void
+}
+
+function FileUploadZone({ file, onFileSelect }: FileUploadZoneProps) {
+  const [dragActive, setDragActive] = useState(false)
+  const inputRef = React.useRef<HTMLInputElement>(null)
+
+  const handleDrag = (e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (e.type === 'dragenter' || e.type === 'dragover') {
+      setDragActive(true)
+    } else if (e.type === 'dragleave') {
+      setDragActive(false)
+    }
+  }
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setDragActive(false)
+
+    const files = e.dataTransfer.files
+    if (files && files[0]) {
+      onFileSelect(files[0])
+    }
+  }
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files
+    if (files && files[0]) {
+      onFileSelect(files[0])
+    }
+  }
+
+  return (
+    <div
+      onDragEnter={handleDrag}
+      onDragLeave={handleDrag}
+      onDragOver={handleDrag}
+      onDrop={handleDrop}
+      className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition ${
+        dragActive
+          ? 'border-lsc-orange bg-orange-50 dark:bg-orange-950'
+          : 'border-gray-300 dark:border-gray-600 hover:border-gray-400'
+      }`}
+      onClick={() => inputRef.current?.click()}
+    >
+      <input
+        ref={inputRef}
+        type="file"
+        onChange={handleChange}
+        className="hidden"
+        accept=".csv,.tsv,.mrc,.xml"
+      />
+
+      {file ? (
+        <div className="space-y-2">
+          <CheckCircle className="w-8 h-8 text-green-500 mx-auto" />
+          <p className="font-medium text-gray-900 dark:text-white">{file.name}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            {(file.size / 1024 / 1024).toFixed(2)} MB
+          </p>
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              onFileSelect(null)
+            }}
+            className="text-sm text-lsc-orange hover:underline"
+          >
+            Choose different file
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <Upload className="w-8 h-8 text-gray-400 mx-auto" />
+          <p className="font-medium text-gray-900 dark:text-white">Drag your file here or click to select</p>
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            Supported formats: CSV, TSV, MARC (.mrc, .xml)
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}
