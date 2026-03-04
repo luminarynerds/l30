@@ -376,7 +376,7 @@ export default function EditPurchaseOrderModal({
                 >
                   <option value={0}>Select fund...</option>
                   {funds.map(f => (
-                    <option key={f.id} value={f.id}>{f.name} (Available: ${f.available_amount.toFixed(2)})</option>
+                    <option key={f.id} value={f.id}>{f.name} (Available: ${Number(f.available_amount).toFixed(2)})</option>
                   ))}
                 </select>
               </div>
@@ -617,9 +617,9 @@ export default function EditPurchaseOrderModal({
                         <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{item.author || '-'}</td>
                         <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{item.isbn || '-'}</td>
                         <td className="px-4 py-3 text-right text-lsc-dark/70 dark:text-lsc-cream/80">{item.quantity}</td>
-                        <td className="px-4 py-3 text-right text-lsc-dark/70 dark:text-lsc-cream/80">${item.unit_price.toFixed(2)}</td>
+                        <td className="px-4 py-3 text-right text-lsc-dark/70 dark:text-lsc-cream/80">${Number(item.unit_price).toFixed(2)}</td>
                         <td className="px-4 py-3 text-right font-semibold text-lsc-dark dark:text-lsc-cream">
-                          ${(item.quantity * item.unit_price).toFixed(2)}
+                          ${(item.quantity * Number(item.unit_price)).toFixed(2)}
                         </td>
                         <td className="px-4 py-3 text-center">
                           <div className="flex items-center justify-center gap-2">
@@ -658,7 +658,7 @@ export default function EditPurchaseOrderModal({
             <div className="mt-4 flex justify-end">
               <div className="text-right">
                 <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Amount</div>
-                <div className="text-2xl font-bold text-lsc-orange">${purchaseOrder.total_amount.toFixed(2)}</div>
+                <div className="text-2xl font-bold text-lsc-orange">${Number(purchaseOrder.total_amount).toFixed(2)}</div>
               </div>
             </div>
           </div>
