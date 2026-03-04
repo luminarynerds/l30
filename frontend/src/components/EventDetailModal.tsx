@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import FocusTrap from 'focus-trap-react'
 import { X, Calendar, MapPin, Users, Download, UserPlus, Timer, Star, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight, ExternalLink, ChevronDown } from 'lucide-react'
 import { getRelatedEvents, type Event } from '@/api/api'
+import { getCategoryColorClasses, getCategoryHeaderGradient } from '@/pages/events/utils/eventCategoryColors'
+import { useTranslation } from '@/i18n/I18nContext'
 import EventReviewForm from './EventReviewForm'
 import ShareButton from './ShareButton'
 import { downloadICalEvent, generateGoogleCalendarUrl, generateOutlookCalendarUrl } from '@/utils/calendarExport'
@@ -16,7 +18,7 @@ function isNewThisWeek(createdAt: string): boolean {
 }
 
 // Helper to get capacity urgency info
-function getCapacityUrgency(spotsRemaining: number | null, maxAttendees: number | null): {
+function getCapacityUrgency(spotsRemaining: number | null, maxAttendees: number | null, t: (key: string, params?: Record<string, unknown>) => string): {
   message: string | null
   level: 'critical' | 'urgent' | 'warning' | 'normal' | 'full'
   ariaLabel: string | null
@@ -27,32 +29,32 @@ function getCapacityUrgency(spotsRemaining: number | null, maxAttendees: number 
 
   if (spotsRemaining === 0) {
     return {
-      message: 'Event Full - Join Waitlist',
+      message: t('events.capacityFull'),
       level: 'full',
-      ariaLabel: 'This event is full. You can join the waitlist.'
+      ariaLabel: t('events.capacityFullAria')
     }
   }
 
   if (spotsRemaining === 1) {
     return {
-      message: 'Last Spot Available!',
+      message: t('events.capacityLast'),
       level: 'critical',
-      ariaLabel: 'Only one spot remaining. Register now!'
+      ariaLabel: t('events.capacityLastAria')
     }
   }
 
   if (spotsRemaining < 5) {
     return {
-      message: `Almost Full - Only ${spotsRemaining} spots left!`,
+      message: t('events.capacityUrgent', { count: spotsRemaining }),
       level: 'urgent',
-      ariaLabel: `Only ${spotsRemaining} spots remaining. Register soon!`
+      ariaLabel: t('events.capacityUrgentAria', { count: spotsRemaining })
     }
   }
 
   return {
-    message: `${spotsRemaining} of ${maxAttendees} spots available`,
+    message: t('events.capacityNormal', { remaining: spotsRemaining, total: maxAttendees }),
     level: 'normal',
-    ariaLabel: `${spotsRemaining} of ${maxAttendees} spots are available`
+    ariaLabel: t('events.capacityNormalAria', { remaining: spotsRemaining, total: maxAttendees })
   }
 }
 
@@ -63,111 +65,6 @@ interface EventDetailModalProps {
   onEventClick?: (event: Event) => void
 }
 
-// Category color configuration - matching EventsPage
-type CategoryColorConfig = {
-  bg: string
-  bgDark: string
-  text: string
-  textDark: string
-  headerBg: string
-  headerBgDark: string
-}
-
-const categoryColors: Record<string, CategoryColorConfig> = {
-  'Business': {
-    bg: 'bg-blue-100 dark:bg-blue-900/30',
-    bgDark: 'dark:bg-blue-900/30',
-    text: 'text-blue-700 dark:text-blue-300',
-    textDark: 'dark:text-blue-300',
-    headerBg: 'from-blue-600 to-blue-700',
-    headerBgDark: 'dark:from-blue-800 dark:to-blue-900',
-  },
-  'Makerspace': {
-    bg: 'bg-purple-100 dark:bg-purple-900/30',
-    bgDark: 'dark:bg-purple-900/30',
-    text: 'text-purple-700 dark:text-purple-300',
-    textDark: 'dark:text-purple-300',
-    headerBg: 'from-purple-600 to-purple-700',
-    headerBgDark: 'dark:from-purple-800 dark:to-purple-900',
-  },
-  'Workshop': {
-    bg: 'bg-green-100 dark:bg-green-900/30',
-    bgDark: 'dark:bg-green-900/30',
-    text: 'text-green-700 dark:text-green-300',
-    textDark: 'dark:text-green-300',
-    headerBg: 'from-green-600 to-green-700',
-    headerBgDark: 'dark:from-green-800 dark:to-green-900',
-  },
-  'Storytime': {
-    bg: 'bg-pink-100 dark:bg-pink-900/30',
-    bgDark: 'dark:bg-pink-900/30',
-    text: 'text-pink-700 dark:text-pink-300',
-    textDark: 'dark:text-pink-300',
-    headerBg: 'from-pink-500 to-pink-600',
-    headerBgDark: 'dark:from-pink-700 dark:to-pink-800',
-  },
-  'Story Time': {
-    bg: 'bg-pink-100 dark:bg-pink-900/30',
-    bgDark: 'dark:bg-pink-900/30',
-    text: 'text-pink-700 dark:text-pink-300',
-    textDark: 'dark:text-pink-300',
-    headerBg: 'from-pink-500 to-pink-600',
-    headerBgDark: 'dark:from-pink-700 dark:to-pink-800',
-  },
-  'Book Club': {
-    bg: 'bg-amber-100 dark:bg-amber-900/30',
-    bgDark: 'dark:bg-amber-900/30',
-    text: 'text-amber-700 dark:text-amber-300',
-    textDark: 'dark:text-amber-300',
-    headerBg: 'from-amber-500 to-amber-600',
-    headerBgDark: 'dark:from-amber-700 dark:to-amber-800',
-  },
-  'Tech Class': {
-    bg: 'bg-cyan-100 dark:bg-cyan-900/30',
-    bgDark: 'dark:bg-cyan-900/30',
-    text: 'text-cyan-700 dark:text-cyan-300',
-    textDark: 'dark:text-cyan-300',
-    headerBg: 'from-cyan-600 to-cyan-700',
-    headerBgDark: 'dark:from-cyan-800 dark:to-cyan-900',
-  },
-  'Community': {
-    bg: 'bg-teal-100 dark:bg-teal-900/30',
-    bgDark: 'dark:bg-teal-900/30',
-    text: 'text-teal-700 dark:text-teal-300',
-    textDark: 'dark:text-teal-300',
-    headerBg: 'from-teal-600 to-teal-700',
-    headerBgDark: 'dark:from-teal-800 dark:to-teal-900',
-  },
-  'Reading': {
-    bg: 'bg-indigo-100 dark:bg-indigo-900/30',
-    bgDark: 'dark:bg-indigo-900/30',
-    text: 'text-indigo-700 dark:text-indigo-300',
-    textDark: 'dark:text-indigo-300',
-    headerBg: 'from-indigo-600 to-indigo-700',
-    headerBgDark: 'dark:from-indigo-800 dark:to-indigo-900',
-  },
-}
-
-const defaultCategoryColor: CategoryColorConfig = {
-  bg: 'bg-lsc-cream',
-  bgDark: 'dark:bg-lsc-dark',
-  text: 'text-lsc-orange',
-  textDark: 'dark:text-lsc-border',
-  headerBg: 'from-lsc-orange to-lsc-orange',
-  headerBgDark: 'dark:from-lsc-orange dark:to-lsc-orange',
-}
-
-function getCategoryColorClasses(category: string | null): string {
-  if (!category) return `${defaultCategoryColor.bg} ${defaultCategoryColor.bgDark} ${defaultCategoryColor.text} ${defaultCategoryColor.textDark}`
-  const colors = categoryColors[category] || defaultCategoryColor
-  return `${colors.bg} ${colors.bgDark} ${colors.text} ${colors.textDark}`
-}
-
-function getCategoryHeaderGradient(category: string | null): string {
-  if (!category) return `${defaultCategoryColor.headerBg} ${defaultCategoryColor.headerBgDark}`
-  const colors = categoryColors[category] || defaultCategoryColor
-  return `${colors.headerBg} ${colors.headerBgDark}`
-}
 
 // Hook for countdown timer
 function useCountdown(startTime: string): { timeLeft: string | null; isUrgent: boolean } {
@@ -228,12 +125,12 @@ function formatTime(dateStr: string): string {
 }
 
 // Get friendly "Who's Going" message
-function getWhosGoingMessage(count: number): string {
-  if (count === 0) return 'Be the first to register!'
-  if (count === 1) return '1 person is going'
-  if (count < 5) return `${count} people are going`
-  if (count < 10) return `${count} people are going - join them!`
-  return `${count} people are going - popular event!`
+function getWhosGoingMessage(count: number, t: (key: string, params?: Record<string, unknown>) => string): string {
+  if (count === 0) return t('events.whosGoing.beFirst')
+  if (count === 1) return t('events.whosGoing.oneGoing')
+  if (count < 5) return t('events.whosGoing.fewGoing', { count })
+  if (count < 10) return t('events.whosGoing.manyGoing', { count })
+  return t('events.whosGoing.popular', { count })
 }
 
 // Avatar placeholder colors
@@ -276,6 +173,7 @@ function ShareButtons({ event }: { event: Event }) {
 
 // Who's Going component with avatar placeholders
 function WhosGoing({ count }: { count: number }) {
+  const { t } = useTranslation()
   const displayCount = Math.min(count, 5)
   const remaining = count - displayCount
 
@@ -301,7 +199,7 @@ function WhosGoing({ count }: { count: number }) {
       )}
       {/* Message */}
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-        {getWhosGoingMessage(count)}
+        {getWhosGoingMessage(count, t)}
       </p>
     </div>
   )
@@ -309,11 +207,12 @@ function WhosGoing({ count }: { count: number }) {
 
 // Star rating display
 function StarRating({ rating, reviewCount }: { rating: number | null; reviewCount: number }) {
+  const { t } = useTranslation()
   if (rating === null || reviewCount === 0) return null
 
   return (
     <div className="flex items-center gap-2">
-      <div className="flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
+      <div className="flex items-center gap-0.5" aria-label={t('events.rating.outOf', { rating })}>
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
@@ -327,7 +226,7 @@ function StarRating({ rating, reviewCount }: { rating: number | null; reviewCoun
         ))}
       </div>
       <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-        {rating.toFixed(1)} ({reviewCount} {reviewCount === 1 ? 'review' : 'reviews'})
+        {rating.toFixed(1)} ({t('events.rating.reviewCount', { count: reviewCount })})
       </span>
     </div>
   )
@@ -341,6 +240,7 @@ function RelatedEventsSection({
   eventId: number
   onEventClick: (event: Event) => void
 }): React.ReactElement | null {
+  const { t } = useTranslation()
   const { data, isLoading } = useQuery({
     queryKey: ['related-events', eventId],
     queryFn: () => getRelatedEvents(eventId, 3),
@@ -349,8 +249,8 @@ function RelatedEventsSection({
 
   if (isLoading) {
     return (
-      <div className="border-t border-lsc-border dark:border-earth-700 pt-6" role="status" aria-live="polite" aria-label="Loading related events">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">You May Also Like</h3>
+      <div className="border-t border-lsc-border dark:border-earth-700 pt-6" role="status" aria-live="polite" aria-label={t('events.detail.loadingRelatedEvents')}>
+        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('events.detail.youMayAlsoLike')}</h3>
         <div className="space-y-3" aria-hidden="true">
           {[1, 2, 3].map((i) => (
             <div key={i} className="motion-safe:animate-pulse motion-reduce:animate-none flex gap-3 p-3 bg-lsc-cream/50 dark:bg-earth-800/50 rounded-xl">
@@ -377,7 +277,7 @@ function RelatedEventsSection({
     <section className="border-t border-lsc-border dark:border-earth-700 pt-6" aria-label="Related Events">
       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
         <Star className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-        You May Also Like
+        {t('events.detail.youMayAlsoLike')}
       </h3>
       <div className="space-y-3">
         {data.items.map((relatedEvent) => (
@@ -388,7 +288,7 @@ function RelatedEventsSection({
             tabIndex={0}
             onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(relatedEvent); } }}
             role="article"
-            aria-label={`Related event: ${relatedEvent.title}`}
+            aria-label={t('events.detail.relatedEventLabel', { title: relatedEvent.title })}
           >
             {/* Date badge */}
             <div className="w-12 h-12 flex-shrink-0 bg-lsc-white dark:bg-earth-700 rounded-lg flex flex-col items-center justify-center">
@@ -428,6 +328,7 @@ function RelatedEventsSection({
 }
 
 export default function EventDetailModal({ event, onClose, onRegister, onEventClick }: EventDetailModalProps): React.ReactElement {
+  const { t } = useTranslation()
   const titleId = useId()
   const [imageError, setImageError] = useState(false)
   const [showReviewForm, setShowReviewForm] = useState(false)
@@ -493,12 +394,12 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
 
   const isPastEvent = new Date(event.start_time) < new Date()
   const isNew = event.created_at && isNewThisWeek(event.created_at) && !isPastEvent
-  const capacityInfo = getCapacityUrgency(event.spots_remaining, event.max_attendees)
+  const capacityInfo = getCapacityUrgency(event.spots_remaining, event.max_attendees, t)
   const isFull = capacityInfo.level === 'full'
 
   const spotsInfo = event.max_attendees !== null
-    ? capacityInfo.message || 'Unlimited capacity'
-    : 'Unlimited capacity'
+    ? capacityInfo.message || t('events.unlimitedCapacity')
+    : t('events.unlimitedCapacity')
 
   const canRegister = event.registration_required
 
@@ -536,7 +437,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               <button
                 onClick={onClose}
                 className="absolute top-4 right-4 p-2 bg-black/30 hover:bg-black/50 rounded-full transition-colors"
-                aria-label="Close"
+                aria-label={t('events.detail.close')}
               >
                 <X className="w-6 h-6 text-white" />
               </button>
@@ -551,10 +452,10 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                     <span
                       className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-sm motion-safe:animate-pulse"
                       role="status"
-                      aria-label="New event added this week"
+                      aria-label={t('events.newEventLabel')}
                     >
                       <Sparkles className="w-3 h-3" aria-hidden="true" />
-                      New!
+                      {t('events.new')}
                     </span>
                   )}
                 </div>
@@ -571,7 +472,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                   )}
                   {isPastEvent && (
                     <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full backdrop-blur-sm font-medium">
-                      Past Event
+                      {t('events.pastEvent')}
                     </span>
                   )}
                   {/* Event Tags */}
@@ -601,10 +502,10 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                       <span
                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-sm motion-safe:animate-pulse"
                         role="status"
-                        aria-label="New event added this week"
+                        aria-label={t('events.newEventLabel')}
                       >
                         <Sparkles className="w-3 h-3" aria-hidden="true" />
-                        New!
+                        {t('events.new')}
                       </span>
                     )}
                   </div>
@@ -621,7 +522,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                     )}
                     {isPastEvent && (
                       <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full font-medium">
-                        Past Event
+                        {t('events.pastEvent')}
                       </span>
                     )}
                     {/* Event Tags */}
@@ -639,7 +540,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                 <button
                   onClick={onClose}
                   className="p-2 hover:bg-white/20 dark:bg-earth-800/10 rounded-full transition-colors"
-                  aria-label="Close"
+                  aria-label={t('events.detail.close')}
                 >
                   <X className="w-6 h-6 text-white" />
                 </button>
@@ -673,7 +574,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                 aria-live="polite"
               >
                 <Timer aria-hidden="true" className="w-5 h-5" />
-                <span>Event starts in {timeLeft}!</span>
+                <span>{t('events.eventStartsIn', { time: timeLeft })}</span>
               </div>
             )}
 
@@ -714,11 +615,11 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                 <div className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5" aria-hidden="true" />
                   <div>
-                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream">Location</p>
+                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('events.detail.location')}</p>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{event.location}</p>
                     {event.is_virtual && (
                       <span className="inline-block mt-1 text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">
-                        Virtual Event
+                        {t('events.detail.virtualEvent')}
                       </span>
                     )}
                   </div>
@@ -730,7 +631,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                 <div className="flex items-start gap-3">
                   <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5" aria-hidden="true" />
                   <div>
-                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream">Capacity</p>
+                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('events.detail.capacity')}</p>
                     <p className={`text-sm ${
                       !isPastEvent && (capacityInfo.level === 'critical' || capacityInfo.level === 'urgent')
                         ? capacityInfo.level === 'critical'
@@ -750,7 +651,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
             {/* Description */}
             {event.description && (
               <div className="border-t border-lsc-border dark:border-earth-700 pt-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">About This Event</h3>
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('events.detail.aboutThisEvent')}</h3>
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80 whitespace-pre-wrap">
                   {event.description}
                 </p>
@@ -770,7 +671,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               {canRegister && !isPastEvent && (
                 <button
                   onClick={() => onRegister(event)}
-                  aria-label={isFull ? "Join event waitlist" : "Register for this event"}
+                  aria-label={isFull ? t('events.detail.joinEventWaitlist') : t('events.detail.registerForThisEvent')}
                   className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-colors ${
                     isFull
                       ? 'bg-lsc-cream hover:bg-lsc-cream/90 dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange-light border-2 border-lsc-orange'
@@ -778,7 +679,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                   }`}
                 >
                   <UserPlus className="w-5 h-5" aria-hidden="true" />
-                  {isFull ? 'Join Waitlist' : 'Register for Event'}
+                  {isFull ? t('events.waitlist') : t('events.registerForEvent')}
                 </button>
               )}
 
@@ -790,10 +691,10 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                     className="flex items-center gap-2 px-6 py-3 rounded-xl font-medium bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-lsc-cream transition-colors"
                     aria-expanded={showCalendarMenu}
                     aria-haspopup="menu"
-                    aria-label="Add to calendar"
+                    aria-label={t('events.detail.addToCalendarAriaLabel')}
                   >
                     <Calendar className="w-5 h-5" aria-hidden="true" />
-                    Add to Calendar
+                    {t('events.detail.addToCalendar')}
                     <ChevronDown className="w-4 h-4" aria-hidden="true" />
                   </button>
 
@@ -808,7 +709,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                         ref={calendarMenuRef}
                         className="absolute left-0 bottom-full mb-2 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 min-w-[200px]"
                         role="menu"
-                        aria-label="Calendar options"
+                        aria-label={t('events.agenda.calendarOptions')}
                         onKeyDown={handleCalendarMenuKeyDown}
                       >
                         <button
@@ -816,30 +717,30 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                           className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
                           role="menuitem"
                           tabIndex={-1}
-                          aria-label="Add to Google Calendar"
+                          aria-label={t('events.detail.addToGoogleCalendar')}
                         >
                           <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                          Google Calendar
+                          {t('events.agenda.googleCalendar')}
                         </button>
                         <button
                           onClick={() => handleAddToCalendar('outlook')}
                           className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
                           role="menuitem"
                           tabIndex={-1}
-                          aria-label="Add to Outlook Calendar"
+                          aria-label={t('events.detail.addToOutlookCalendar')}
                         >
                           <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                          Outlook Calendar
+                          {t('events.agenda.outlookCalendar')}
                         </button>
                         <button
                           onClick={() => handleAddToCalendar('ical')}
                           className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
                           role="menuitem"
                           tabIndex={-1}
-                          aria-label="Download iCal file"
+                          aria-label={t('events.detail.downloadICalFile')}
                         >
                           <Download className="w-4 h-4" aria-hidden="true" />
-                          Download .ics File
+                          {t('events.detail.downloadIcsFile')}
                         </button>
                       </div>
                     </>
@@ -852,10 +753,10 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                 <button
                   onClick={() => setShowReviewForm(true)}
                   className="flex items-center gap-2 px-6 py-3 rounded-xl font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white transition-colors"
-                  aria-label="Leave a review for this event"
+                  aria-label={t('events.detail.leaveReviewForEvent')}
                 >
                   <MessageSquare className="w-5 h-5" aria-hidden="true" />
-                  Leave a Review
+                  {t('events.detail.leaveReview')}
                 </button>
               )}
 
