@@ -103,7 +103,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
     }
   }
 
-  const totalReceiving = po.items.reduce((sum, item) => sum + Math.max(0, receivedQuantities[item.id] - item.received_quantity) * item.unit_price, 0)
+  const totalReceiving = po.items.reduce((sum, item) => sum + Math.max(0, receivedQuantities[item.id] - item.received_quantity) * Number(item.unit_price), 0)
   const anyChanges = po.items.some((item) => receivedQuantities[item.id] > item.received_quantity)
   const remainingItems = po.items.filter((item) => item.received_quantity < item.quantity)
 
@@ -168,7 +168,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
                       {remainingItems.map((item) => {
                         const remaining = item.quantity - item.received_quantity
                         const nowReceiving = receivedQuantities[item.id] - item.received_quantity
-                        const lineTotal = nowReceiving * item.unit_price
+                        const lineTotal = nowReceiving * Number(item.unit_price)
                         return (
                           <tr key={item.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/30">
                             <td className="px-4 py-3">
@@ -191,7 +191,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
                                 className="w-16 px-2 py-1.5 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-center font-medium disabled:opacity-50"
                               />
                             </td>
-                            <td className="px-4 py-3 text-right font-mono text-sm">${item.unit_price.toFixed(2)}</td>
+                            <td className="px-4 py-3 text-right font-mono text-sm">${Number(item.unit_price).toFixed(2)}</td>
                             <td className="px-4 py-3 text-right font-medium">${lineTotal.toFixed(2)}</td>
                           </tr>
                         )
