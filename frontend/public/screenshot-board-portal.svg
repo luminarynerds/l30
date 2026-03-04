@@ -4,99 +4,59 @@
   <circle cx="20" cy="25" r="6" fill="rgba(193,90,49,0.5)"/>
   <circle cx="36" cy="25" r="6" fill="rgba(196,162,101,0.5)"/>
   <circle cx="52" cy="25" r="6" fill="rgba(232,224,212,0.3)"/>
-  <text x="70" y="32" font-size="12" fill="#888">littleschitt.com/board/portal</text>
+  <text x="70" y="32" font-size="11" fill="#888">littleschitt.com/board/portal</text>
 
-  <!-- Page header -->
-  <text x="40" y="100" font-size="26" font-weight="600" fill="#2C241B">🗳️ Board Portal & Governance</text>
-  <text x="40" y="125" font-size="13" fill="#999">Meetings, voting, documents, transparency</text>
+  <!-- Content area -->
+  <rect x="0" y="50" width="800" height="550" fill="#faf8f5"/>
 
-  <!-- Quick stats -->
+  <!-- Header -->
+  <text x="40" y="90" font-size="20" font-weight="700" fill="#2C241B">🗳️ Board Portal</text>
+  <text x="40" y="110" font-size="11" fill="#999">Transparent governance & community voting</text>
+
+  <!-- Stats -->
   <g>
-    <!-- Next Meeting -->
-    <rect x="40" y="145" width="170" height="75" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="8"/>
-    <text x="55" y="165" font-size="12" font-weight="600" fill="#333">Next Meeting</text>
-    <text x="55" y="185" font-size="14" font-weight="600" fill="#C15A31">March 18</text>
-    <text x="55" y="202" font-size="10" fill="#999">7:00 PM • In-person</text>
+    <rect x="40" y="130" width="175" height="70" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="6"/>
+    <text x="55" y="148" font-size="11" font-weight="600" fill="#666">Next Meeting</text>
+    <text x="55" y="168" font-size="14" font-weight="700" fill="#C15A31">Mar 18</text>
+    <text x="55" y="183" font-size="10" fill="#999">7:00 PM</text>
 
-    <!-- Active Votes -->
-    <rect x="230" y="145" width="170" height="75" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="8"/>
-    <text x="245" y="165" font-size="12" font-weight="600" fill="#333">Active Votes</text>
-    <text x="245" y="185" font-size="14" font-weight="600" fill="#22863a">3</text>
-    <text x="245" y="202" font-size="10" fill="#999">Closing Friday</text>
+    <rect x="235" y="130" width="175" height="70" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="6"/>
+    <text x="250" y="148" font-size="11" font-weight="600" fill="#666">Active Votes</text>
+    <text x="250" y="168" font-size="14" font-weight="700" fill="#C15A31">3</text>
+    <text x="250" y="183" font-size="10" fill="#999">Closing Friday</text>
 
-    <!-- Members -->
-    <rect x="420" y="145" width="170" height="75" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="8"/>
-    <text x="435" y="165" font-size="12" font-weight="600" fill="#333">Board Members</text>
-    <text x="435" y="185" font-size="14" font-weight="600" fill="#8B7355">9</text>
-    <text x="435" y="202" font-size="10" fill="#999">All active</text>
+    <rect x="430" y="130" width="175" height="70" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="6"/>
+    <text x="445" y="148" font-size="11" font-weight="600" fill="#666">Members</text>
+    <text x="445" y="168" font-size="14" font-weight="700" fill="#C15A31">9</text>
+    <text x="445" y="183" font-size="10" fill="#999">All active</text>
 
-    <!-- Policies -->
-    <rect x="610" y="145" width="170" height="75" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="8"/>
-    <text x="625" y="165" font-size="12" font-weight="600" fill="#333">Policies</text>
-    <text x="625" y="185" font-size="14" font-weight="600" fill="#f59e0b">7</text>
-    <text x="625" y="202" font-size="10" fill="#999">Under review</text>
+    <rect x="625" y="130" width="135" height="70" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="6"/>
+    <text x="640" y="148" font-size="11" font-weight="600" fill="#666">Policies</text>
+    <text x="640" y="168" font-size="14" font-weight="700" fill="#C15A31">7</text>
+    <text x="640" y="183" font-size="10" fill="#999">Under review</text>
   </g>
 
-  <!-- Recent Voting -->
-  <text x="40" y="260" font-size="13" font-weight="600" fill="#333">Recent Votes & Motions</text>
+  <!-- Votes list -->
+  <text x="40" y="230" font-size="12" font-weight="600" fill="#333">Recent Votes</text>
 
-  <!-- Vote rows -->
-  <g>
-    <!-- Vote 1: Budget Approval -->
-    <rect x="40" y="280" width="720" height="65" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="6"/>
-    <text x="55" y="298" font-size="12" font-weight="600" fill="#333">2024-25 Operating Budget Approval</text>
-    <text x="55" y="318" font-size="10" fill="#999">Proposed: March 4 • Status: Voting In Progress</text>
+  <!-- Vote row 1 -->
+  <rect x="40" y="245" width="720" height="50" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="4"/>
+  <text x="55" y="265" font-size="12" font-weight="600" fill="#333">2024-25 Operating Budget</text>
+  <text x="55" y="281" font-size="10" fill="#999">Yes: 6 • Abstain: 2 • Result: PASS</text>
+  <rect x="710" y="255" width="50" height="26" fill="#22863a" rx="4"/>
+  <text x="735" y="271" font-size="9" fill="#fff" font-weight="600" text-anchor="middle">PASS</text>
 
-    <g>
-      <!-- Vote bars -->
-      <rect x="55" y="330" width="150" height="6" fill="#22863a" rx="3"/>
-      <text x="57" y="340" font-size="9" fill="#22863a" font-weight="600">Yes: 6 votes</text>
+  <!-- Vote row 2 -->
+  <rect x="40" y="310" width="720" height="50" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="4"/>
+  <text x="55" y="330" font-size="12" font-weight="600" fill="#333">Intellectual Freedom & Challenged Materials</text>
+  <text x="55" y="346" font-size="10" fill="#999">Yes: 7 • Abstain: 1 • No: 1 • Result: PASS</text>
+  <rect x="710" y="320" width="50" height="26" fill="#22863a" rx="4"/>
+  <text x="735" y="336" font-size="9" fill="#fff" font-weight="600" text-anchor="middle">PASS</text>
 
-      <rect x="225" y="330" width="80" height="6" fill="#f59e0b" rx="3"/>
-      <text x="227" y="340" font-size="9" fill="#f59e0b" font-weight="600">Abstain: 2</text>
-
-      <rect x="325" y="330" width="30" height="6" fill="#999" rx="3"/>
-      <text x="327" y="340" font-size="9" fill="#999" font-weight="600">No: 0</text>
-
-      <text x="620" y="298" font-size="11" font-weight="600" fill="#22863a">PASS</text>
-    </g>
-
-    <!-- Vote 2: Policy Update -->
-    <rect x="40" y="370" width="720" height="65" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="6"/>
-    <text x="55" y="388" font-size="12" font-weight="600" fill="#333">Intellectual Freedom & Challenged Materials Policy</text>
-    <text x="55" y="408" font-size="10" fill="#999">Proposed: Feb 28 • Status: Voting In Progress</text>
-
-    <g>
-      <!-- Vote bars -->
-      <rect x="55" y="420" width="170" height="6" fill="#22863a" rx="3"/>
-      <text x="57" y="430" font-size="9" fill="#22863a" font-weight="600">Yes: 7 votes</text>
-
-      <rect x="245" y="420" width="50" height="6" fill="#f59e0b" rx="3"/>
-      <text x="247" y="430" font-size="9" fill="#f59e0b" font-weight="600">Abstain: 1</text>
-
-      <rect x="315" y="420" width="50" height="6" fill="#999" rx="3"/>
-      <text x="317" y="430" font-size="9" fill="#999" font-weight="600">No: 1</text>
-
-      <text x="620" y="388" font-size="11" font-weight="600" fill="#22863a">PASS</text>
-    </g>
-
-    <!-- Vote 3: New Initiative -->
-    <rect x="40" y="460" width="720" height="65" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="6"/>
-    <text x="55" y="478" font-size="12" font-weight="600" fill="#333">Makerspace Equipment Budget - Year 2 Expansion</text>
-    <text x="55" y="498" font-size="10" fill="#999">Proposed: Mar 8 • Status: Voting Open Until Mar 17</text>
-
-    <g>
-      <!-- Vote bars -->
-      <rect x="55" y="510" width="120" height="6" fill="#22863a" rx="3"/>
-      <text x="57" y="520" font-size="9" fill="#22863a" font-weight="600">Yes: 4 votes</text>
-
-      <rect x="195" y="510" width="60" height="6" fill="#fbbf24" rx="3"/>
-      <text x="197" y="520" font-size="9" fill="#f59e0b" font-weight="600">Abstain: 2</text>
-
-      <rect x="275" y="510" width="40" height="6" fill="#ddd" rx="3"/>
-      <text x="277" y="520" font-size="9" fill="#999" font-weight="600">Pending: 3</text>
-
-      <text x="620" y="478" font-size="11" font-weight="600" fill="#f59e0b">VOTING</text>
-    </g>
-  </g>
+  <!-- Vote row 3 -->
+  <rect x="40" y="375" width="720" height="50" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="4"/>
+  <text x="55" y="395" font-size="12" font-weight="600" fill="#333">Makerspace Equipment Budget - Year 2</text>
+  <text x="55" y="411" font-size="10" fill="#999">Yes: 4 • Abstain: 2 • Pending: 3 • Voting Open</text>
+  <rect x="710" y="385" width="50" height="26" fill="#fbbf24" rx="4"/>
+  <text x="735" y="401" font-size="9" fill="#333" font-weight="600" text-anchor="middle">VOTING</text>
 </svg>

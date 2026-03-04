@@ -4,87 +4,63 @@
   <circle cx="20" cy="25" r="6" fill="rgba(193,90,49,0.5)"/>
   <circle cx="36" cy="25" r="6" fill="rgba(196,162,101,0.5)"/>
   <circle cx="52" cy="25" r="6" fill="rgba(232,224,212,0.3)"/>
-  <text x="70" y="32" font-size="12" fill="#888">littleschitt.com/staff/rooms</text>
+  <text x="70" y="32" font-size="11" fill="#888">littleschitt.com/staff/rooms</text>
 
-  <!-- Page header -->
-  <text x="40" y="100" font-size="28" font-weight="600" fill="#2C241B">📅 Room Reservations</text>
+  <!-- Content area -->
+  <rect x="0" y="50" width="800" height="550" fill="#faf8f5"/>
 
-  <!-- Stats cards -->
+  <!-- Header -->
+  <text x="40" y="90" font-size="20" font-weight="700" fill="#2C241B">📅 Room Reservations</text>
+
+  <!-- Stats -->
   <g>
-    <!-- Card 1 -->
-    <rect x="40" y="130" width="170" height="100" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="8"/>
-    <text x="55" y="155" font-size="13" font-weight="600" fill="#333">Bookings Today</text>
-    <text x="55" y="180" font-size="32" font-weight="700" fill="#C15A31">18</text>
-    <text x="55" y="200" font-size="12" fill="#999">+3 from yesterday</text>
+    <rect x="40" y="110" width="180" height="70" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="6"/>
+    <text x="55" y="130" font-size="11" font-weight="600" fill="#666">Bookings Today</text>
+    <text x="55" y="155" font-size="24" font-weight="700" fill="#C15A31">18</text>
+
+    <rect x="240" y="110" width="180" height="70" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="6"/>
+    <text x="255" y="130" font-size="11" font-weight="600" fill="#666">Pending</text>
+    <text x="255" y="155" font-size="24" font-weight="700" fill="#C15A31">4</text>
+
+    <rect x="440" y="110" width="180" height="70" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="6"/>
+    <text x="455" y="130" font-size="11" font-weight="600" fill="#666">Utilization</text>
+    <text x="455" y="155" font-size="24" font-weight="700" fill="#C15A31">78%</text>
+
+    <rect x="620" y="110" width="140" height="70" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="6"/>
+    <text x="635" y="130" font-size="11" font-weight="600" fill="#666">Equipment</text>
+    <text x="635" y="155" font-size="24" font-weight="700" fill="#C15A31">9/9</text>
   </g>
 
-  <g>
-    <!-- Card 2 -->
-    <rect x="230" y="130" width="170" height="100" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="8"/>
-    <text x="245" y="155" font-size="13" font-weight="600" fill="#333">Pending Approval</text>
-    <text x="245" y="180" font-size="32" font-weight="700" fill="#C4A265">4</text>
-    <text x="245" y="200" font-size="12" fill="#999">Awaiting review</text>
-  </g>
+  <!-- Room list -->
+  <text x="40" y="215" font-size="12" font-weight="600" fill="#333">Active Bookings</text>
 
-  <g>
-    <!-- Card 3 -->
-    <rect x="420" y="130" width="170" height="100" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="8"/>
-    <text x="435" y="155" font-size="13" font-weight="600" fill="#333">Peak Utilization</text>
-    <text x="435" y="180" font-size="32" font-weight="700" fill="#22863a">78%</text>
-    <text x="435" y="200" font-size="12" fill="#999">9am, 2pm-4pm</text>
-  </g>
+  <!-- Row 1 -->
+  <rect x="40" y="230" width="720" height="50" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="4"/>
+  <text x="55" y="252" font-size="12" font-weight="600" fill="#333">Study Room A</text>
+  <text x="55" y="268" font-size="10" fill="#999">10 bookings • 2 pending approval</text>
+  <circle cx="710" cy="252" r="5" fill="#22863a"/>
 
-  <g>
-    <!-- Card 4 -->
-    <rect x="610" y="130" width="170" height="100" fill="#fff" stroke="#e5e5e5" stroke-width="1" rx="8"/>
-    <text x="625" y="155" font-size="13" font-weight="600" fill="#333">Equipment Ready</text>
-    <text x="625" y="180" font-size="32" font-weight="700" fill="#22863a">9/9</text>
-    <text x="625" y="200" font-size="12" fill="#999">All available</text>
-  </g>
+  <!-- Row 2 -->
+  <rect x="40" y="295" width="720" height="50" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="4"/>
+  <text x="55" y="317" font-size="12" font-weight="600" fill="#333">Meeting Room</text>
+  <text x="55" y="333" font-size="10" fill="#999">5 bookings • Equipment setup scheduled</text>
+  <circle cx="710" cy="317" r="5" fill="#22863a"/>
 
-  <!-- Room list header -->
-  <text x="40" y="270" font-size="14" font-weight="600" fill="#333">Rooms & Bookings</text>
+  <!-- Row 3 -->
+  <rect x="40" y="360" width="720" height="50" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="4"/>
+  <text x="55" y="382" font-size="12" font-weight="600" fill="#333">Podcast Studio</text>
+  <text x="55" y="398" font-size="10" fill="#999">Recording session in progress • Staff assisted</text>
+  <circle cx="710" cy="382" r="5" fill="#22863a"/>
 
-  <!-- Room rows -->
-  <g>
-    <!-- Header row -->
-    <rect x="40" y="285" width="720" height="35" fill="#f5f5f5" rx="4"/>
-    <text x="55" y="308" font-size="12" font-weight="600" fill="#666">Room</text>
-    <text x="250" y="308" font-size="12" font-weight="600" fill="#666">Status</text>
-    <text x="430" y="308" font-size="12" font-weight="600" fill="#666">Next Booking</text>
-    <text x="630" y="308" font-size="12" font-weight="600" fill="#666">Equipment</text>
+  <!-- Row 4 -->
+  <rect x="40" y="425" width="720" height="50" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="4"/>
+  <text x="55" y="447" font-size="12" font-weight="600" fill="#333">Utilization Report</text>
+  <text x="55" y="463" font-size="10" fill="#999">78% utilization • Peak hours: 9am, 2pm</text>
+  <circle cx="710" cy="447" r="5" fill="#22863a"/>
 
-    <!-- Row 1: Study Room A -->
-    <rect x="40" y="330" width="720" height="50" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="4"/>
-    <text x="55" y="350" font-size="13" font-weight="600" fill="#333">Study Room A</text>
-    <text x="55" y="368" font-size="11" fill="#999">Capacity: 4 people</text>
-    <circle cx="260" cy="350" r="6" fill="#22863a"/>
-    <text x="275" y="355" font-size="11" fill="#22863a">Occupied</text>
-    <text x="430" y="350" font-size="11" fill="#333">2:00 PM - 3:30 PM</text>
-    <text x="430" y="368" font-size="11" fill="#999">Sarah Chen</text>
-    <rect x="630" y="342" width="50" height="26" fill="#f5f5f5" stroke="#ddd" stroke-width="1" rx="3"/>
-    <text x="638" y="357" font-size="10" fill="#666">1 proj.</text>
-
-    <!-- Row 2: Meeting Room -->
-    <rect x="40" y="395" width="720" height="50" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="4"/>
-    <text x="55" y="415" font-size="13" font-weight="600" fill="#333">Meeting Room</text>
-    <text x="55" y="433" font-size="11" fill="#999">Capacity: 8 people</text>
-    <circle cx="260" cy="415" r="6" fill="#fbbf24"/>
-    <text x="275" y="420" font-size="11" fill="#f59e0b">Pending</text>
-    <text x="430" y="415" font-size="11" fill="#333">3:00 PM - 5:00 PM</text>
-    <text x="430" y="433" font-size="11" fill="#999">Michael Torres</text>
-    <rect x="630" y="407" width="50" height="26" fill="#f5f5f5" stroke="#ddd" stroke-width="1" rx="3"/>
-    <text x="635" y="422" font-size="10" fill="#666">2 proj. 1 VC</text>
-
-    <!-- Row 3: Podcast Studio -->
-    <rect x="40" y="460" width="720" height="50" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="4"/>
-    <text x="55" y="480" font-size="13" font-weight="600" fill="#333">Podcast & Recording Studio</text>
-    <text x="55" y="498" font-size="11" fill="#999">Recording in progress</text>
-    <circle cx="260" cy="480" r="6" fill="#22863a"/>
-    <text x="275" y="485" font-size="11" fill="#22863a">Recording</text>
-    <text x="430" y="480" font-size="11" fill="#333">1:00 PM - 4:00 PM</text>
-    <text x="430" y="498" font-size="11" fill="#999">Staff-Assisted</text>
-    <rect x="630" y="472" width="50" height="26" fill="#f5f5f5" stroke="#ddd" stroke-width="1" rx="3"/>
-    <text x="627" y="487" font-size="10" fill="#666">Studio kit</text>
-  </g>
+  <!-- Row 5 -->
+  <rect x="40" y="490" width="720" height="50" fill="#fff" stroke="#f0f0f0" stroke-width="1" rx="4"/>
+  <text x="55" y="512" font-size="12" font-weight="600" fill="#333">Equipment Inventory</text>
+  <text x="55" y="528" font-size="10" fill="#999">Projectors: 3 available • Video conference: ready</text>
+  <circle cx="710" cy="512" r="5" fill="#22863a"/>
 </svg>
