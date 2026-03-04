@@ -15,7 +15,7 @@ set -euo pipefail
 
 BACKUP_DIR="/opt/lsc/backups/daily"
 CONTAINER_NAME="lsc_backup_verify_$$"
-PG_IMAGE="postgres:16-alpine"
+PG_IMAGE="pgvector/pgvector:pg16"
 PG_USER="lsc"
 PG_DB="lsc_library"
 PG_PASSWORD="verify_temp_$(date +%s)"
