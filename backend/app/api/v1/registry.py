@@ -433,7 +433,12 @@ def register_community_extended_routers(app: FastAPI) -> None:
 def register_indie_extended_routers(app: FastAPI) -> None:
     """Register extended indie platform routers."""
     indie_reading_lists = _lazy_import('app.api.v1.indie_reading_lists')
-    app.include_router(indie_reading_lists.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+    indie_review = _lazy_import('app.api.v1.indie_review')
+    indie_marc = _lazy_import('app.api.v1.indie_marc')
+    _indie_deps = [Depends(require_indie_platform_enabled)]
+    app.include_router(indie_reading_lists.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_review.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_marc.router, prefix="/api/v1", dependencies=_indie_deps)
 
 
 def register_governance_extended_routers(app: FastAPI) -> None:
