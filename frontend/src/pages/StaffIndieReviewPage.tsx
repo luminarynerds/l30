@@ -46,9 +46,15 @@ import {
 } from '@/api/indie-api'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, string> = {
-  general: 'General',
-  teen: 'Teen (13+)',
-  mature: 'Mature (18+)',
+  g: 'General',
+  pg: 'Parental Guidance',
+  pg13: 'PG-13',
+  t: 'Teen (13+)',
+  m: 'Mature (18+)',
+  r: 'Restricted (17+)',
+  nc17: 'Adults Only (18+)',
+  e: 'Everyone',
+  e10: 'Everyone 10+',
 }
 
 const AI_ISSUE_COLORS: Record<string, string> = {
@@ -180,7 +186,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
       onClose()
     },
     onError: (err: unknown) => {
-      toast.error(err.message || 'Failed to submit review')
+      toast.error(err instanceof Error ? err.message : 'Failed to submit review')
     },
   })
 
@@ -579,7 +585,7 @@ function MARCEditModal({ ebookId, onClose }: {
       queryClient.invalidateQueries({ queryKey: ['pending-cataloging'] })
     },
     onError: (err: unknown) => {
-      toast.error(err.message || 'Failed to update MARC data')
+      toast.error(err instanceof Error ? err.message : 'Failed to update MARC data')
     },
   })
 
@@ -815,7 +821,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['pending-author-verifications'] })
     },
     onError: (err: unknown) => {
-      toast.error(err.message || 'Failed to update author')
+      toast.error(err instanceof Error ? err.message : 'Failed to update author')
     },
   })
 
@@ -1060,7 +1066,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
                       window.URL.revokeObjectURL(url)
                       toast.success(`Exported ${selectedForExport.length} MARC records`)
                     } catch (err: unknown) {
-                      toast.error(err.message || 'Export failed')
+                      toast.error(err instanceof Error ? err.message : 'Export failed')
                     }
                   }}
                   className="px-3 py-1.5 text-sm bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center gap-2"
