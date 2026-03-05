@@ -75,6 +75,39 @@ async def deposit_funds(
 staff_router = APIRouter(prefix="/staff/patron", tags=["staff-patron-account"])
 
 
+@staff_router.get("/{patron_id}/account", response_model=AccountBalanceResponse)
+async def staff_get_account_balance(
+    patron_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff: get a patron's account balance and info."""
+    account = await account_service.get_balance(db, patron_id)
+    return AccountBalanceResponse.model_validate(account)
+
+
+@staff_router.get("/{patron_id}/transactions", response_model=TransactionListResponse)
+async def staff_get_transactions(
+    patron_id: int,
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    transaction_type: Optional[TransactionType] = Query(None),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff: get a patron's transaction history."""
+    transactions, total = await account_service.get_transactions(
+        db, patron_id, page=page, per_page=per_page,
+        transaction_type=transaction_type,
+    )
+    return TransactionListResponse(
+        items=[TransactionResponse.model_validate(t) for t in transactions],
+        total=total,
+        page=page,
+        per_page=per_page,
+    )
+
+
 @staff_router.post("/{patron_id}/deposit", response_model=TransactionResponse, status_code=status.HTTP_201_CREATED)
 async def staff_deposit(
     patron_id: int,

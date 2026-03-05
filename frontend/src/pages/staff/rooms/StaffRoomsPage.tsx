@@ -5,7 +5,7 @@ import { useLanguage } from '../../../i18n/I18nContext'
 import { getLocale } from '../../../i18n/localization'
 import { StaffSidebar } from '../../../pages/StaffDashboardPage'
 import {
-  DoorOpen, Loader2, Calendar, Monitor, CalendarDays, BarChart3, Settings, RefreshCw, Plus, Edit2,
+  DoorOpen, Loader2, Calendar, Monitor, CalendarDays, BarChart3, Settings, RefreshCw, Plus, Edit2, Save, CheckCircle,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -201,6 +201,63 @@ export default function StaffRoomsPage(): React.ReactElement {
   const [reportEndDate, setReportEndDate] = useState<string>(() => {
     return new Date().toISOString().split('T')[0]!
   })
+
+  // Settings state
+  const SETTINGS_KEY = 'lsc_room_booking_settings'
+  const defaultSettings = {
+    maxBookingDuration: 2,
+    advanceBookingDays: 14,
+    minimumNotice: 1,
+    noShowWindow: 15,
+    requireApproval: true,
+    sendConfirmationEmails: true,
+    sendReminders: true,
+    allowRecurring: false,
+    operatingHours: {
+      Monday: { open: '09:00', close: '21:00', isOpen: true },
+      Tuesday: { open: '09:00', close: '21:00', isOpen: true },
+      Wednesday: { open: '09:00', close: '21:00', isOpen: true },
+      Thursday: { open: '09:00', close: '21:00', isOpen: true },
+      Friday: { open: '09:00', close: '21:00', isOpen: true },
+      Saturday: { open: '09:00', close: '17:00', isOpen: true },
+      Sunday: { open: '13:00', close: '17:00', isOpen: true },
+    } as Record<string, { open: string; close: string; isOpen: boolean }>,
+  }
+
+  const [settings, setSettings] = useState(() => {
+    try {
+      const saved = localStorage.getItem(SETTINGS_KEY)
+      return saved ? { ...defaultSettings, ...JSON.parse(saved) } : defaultSettings
+    } catch {
+      return defaultSettings
+    }
+  })
+  const [settingsSaved, setSettingsSaved] = useState(false)
+  const [isSavingSettings, setIsSavingSettings] = useState(false)
+
+  const handleSaveSettings = useCallback(() => {
+    setIsSavingSettings(true)
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
+      toast.success('Settings saved successfully')
+      setSettingsSaved(true)
+      setTimeout(() => setSettingsSaved(false), 2000)
+    } catch {
+      toast.error('Failed to save settings')
+    } finally {
+      setIsSavingSettings(false)
+    }
+  }, [settings])
+
+  const updateOperatingHours = useCallback((day: string, field: string, value: string | boolean) => {
+    setSettings((prev: typeof defaultSettings) => ({
+      ...prev,
+      operatingHours: {
+        ...prev.operatingHours,
+        [day]: { ...prev.operatingHours[day], [field]: value },
+      },
+    }))
+  }, [])
 
   // Check auth
   useEffect(() => {
@@ -561,7 +618,8 @@ export default function StaffRoomsPage(): React.ReactElement {
                       </label>
                       <input
                         type="number"
-                        defaultValue={2}
+                        value={settings.maxBookingDuration}
+                        onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, maxBookingDuration: parseInt(e.target.value) || 0 }))}
                         min={1}
                         max={24}
                         className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
@@ -573,7 +631,8 @@ export default function StaffRoomsPage(): React.ReactElement {
                       </label>
                       <input
                         type="number"
-                        defaultValue={14}
+                        value={settings.advanceBookingDays}
+                        onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, advanceBookingDays: parseInt(e.target.value) || 0 }))}
                         min={1}
                         max={365}
                         className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
@@ -585,7 +644,8 @@ export default function StaffRoomsPage(): React.ReactElement {
                       </label>
                       <input
                         type="number"
-                        defaultValue={1}
+                        value={settings.minimumNotice}
+                        onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, minimumNotice: parseInt(e.target.value) || 0 }))}
                         min={0}
                         max={168}
                         className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
@@ -599,7 +659,8 @@ export default function StaffRoomsPage(): React.ReactElement {
                       </label>
                       <input
                         type="number"
-                        defaultValue={15}
+                        value={settings.noShowWindow}
+                        onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, noShowWindow: parseInt(e.target.value) || 0 }))}
                         min={5}
                         max={60}
                         className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
@@ -612,7 +673,8 @@ export default function StaffRoomsPage(): React.ReactElement {
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
                           type="checkbox"
-                          defaultChecked
+                          checked={settings.requireApproval}
+                          onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, requireApproval: e.target.checked }))}
                           className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
                         />
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream">
@@ -622,7 +684,8 @@ export default function StaffRoomsPage(): React.ReactElement {
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
                           type="checkbox"
-                          defaultChecked
+                          checked={settings.sendConfirmationEmails}
+                          onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, sendConfirmationEmails: e.target.checked }))}
                           className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
                         />
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream">
@@ -632,7 +695,8 @@ export default function StaffRoomsPage(): React.ReactElement {
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
                           type="checkbox"
-                          defaultChecked
+                          checked={settings.sendReminders}
+                          onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, sendReminders: e.target.checked }))}
                           className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
                         />
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream">
@@ -642,6 +706,8 @@ export default function StaffRoomsPage(): React.ReactElement {
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
                           type="checkbox"
+                          checked={settings.allowRecurring}
+                          onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, allowRecurring: e.target.checked }))}
                           className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
                         />
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream">
@@ -666,19 +732,22 @@ export default function StaffRoomsPage(): React.ReactElement {
                       <span className="w-24 text-sm text-lsc-dark dark:text-lsc-cream">{day}</span>
                       <input
                         type="time"
-                        defaultValue={day === 'Sunday' ? '13:00' : '09:00'}
+                        value={settings.operatingHours[day]?.open ?? '09:00'}
+                        onChange={(e) => updateOperatingHours(day, 'open', e.target.value)}
                         className="px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
                       />
                       <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">to</span>
                       <input
                         type="time"
-                        defaultValue={day === 'Sunday' ? '17:00' : day === 'Saturday' ? '17:00' : '21:00'}
+                        value={settings.operatingHours[day]?.close ?? '21:00'}
+                        onChange={(e) => updateOperatingHours(day, 'close', e.target.value)}
                         className="px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
                       />
                       <label className="flex items-center gap-1 cursor-pointer">
                         <input
                           type="checkbox"
-                          defaultChecked
+                          checked={settings.operatingHours[day]?.isOpen ?? true}
+                          onChange={(e) => updateOperatingHours(day, 'isOpen', e.target.checked)}
                           className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
                         />
                         <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Open</span>
@@ -686,6 +755,24 @@ export default function StaffRoomsPage(): React.ReactElement {
                     </div>
                   ))}
                 </div>
+              </div>
+
+              {/* Save Button */}
+              <div className="flex justify-end">
+                <button
+                  onClick={handleSaveSettings}
+                  disabled={isSavingSettings}
+                  className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                >
+                  {isSavingSettings ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : settingsSaved ? (
+                    <CheckCircle className="w-4 h-4" />
+                  ) : (
+                    <Save className="w-4 h-4" />
+                  )}
+                  {settingsSaved ? 'Saved' : 'Save Settings'}
+                </button>
               </div>
             </div>
           )}

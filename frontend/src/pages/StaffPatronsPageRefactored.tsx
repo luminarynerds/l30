@@ -19,13 +19,18 @@ import {
   bulkBlockPatrons,
   bulkWaiveFines,
   exportPatrons,
+  getPatronActivity,
 } from "../api/staff-api"
+import type { PatronActivityListResponse, PatronActivityType } from "../api/staff-api"
 import {
   type BulkAction,
   type BulkOperationResult,
 } from "../components/staff"
 import {
   PatronStatisticsDashboard,
+  PatronFinesTab,
+  PatronHistoryTab,
+  PatronAccountTab,
 } from "../components/staff/patrons"
 import { CardScanModal } from "../components/staff/patrons/CardScanModal"
 import {
@@ -170,7 +175,7 @@ function StaffPatronsPageContent() {
                   {/* Tab Navigation */}
                   <div className="mt-6 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border-b border-lsc-border dark:border-earth-700">
                     <div className="flex flex-wrap gap-1 p-4">
-                      {(["profile", "checkouts", "holds", "fines", "history", "communication"] as const).map((tab) => (
+                      {(["profile", "checkouts", "holds", "fines", "history", "account", "communication"] as const).map((tab) => (
                         <button
                           key={tab}
                           onClick={() => setActiveTab(tab)}
@@ -186,11 +191,22 @@ function StaffPatronsPageContent() {
                     </div>
                   </div>
 
-                  {/* Tab Content - Placeholder for future components */}
+                  {/* Tab Content */}
                   <div className="mt-4 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                      {activeTab} tab content will be rendered here
-                    </p>
+                    {activeTab === "fines" && (
+                      <PatronFinesTab selectedPatron={selectedPatron} />
+                    )}
+                    {activeTab === "history" && (
+                      <PatronHistoryTabWrapper selectedPatron={selectedPatron} />
+                    )}
+                    {activeTab === "account" && (
+                      <PatronAccountTab selectedPatron={selectedPatron} token={contextValue.token} />
+                    )}
+                    {activeTab !== "fines" && activeTab !== "history" && activeTab !== "account" && (
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                        {activeTab} tab content will be rendered here
+                      </p>
+                    )}
                   </div>
                 </>
               ) : (
@@ -235,7 +251,7 @@ function usePatronManagementContextValue(
   // Selected patron state
   const [selectedPatron, setSelectedPatron] = useState(null)
   const [isLoadingPatron, setIsLoadingPatron] = useState(false)
-  const [activeTab, setActiveTab] = useState<"profile" | "checkouts" | "holds" | "fines" | "history" | "communication">("profile")
+  const [activeTab, setActiveTab] = useState<"profile" | "checkouts" | "holds" | "fines" | "history" | "account" | "communication">("profile")
 
   // Editing state
   const [isEditing, setIsEditing] = useState(false)
@@ -600,6 +616,43 @@ function usePatronManagementContextValue(
     isCardScanOpen,
     setIsCardScanOpen,
   } as any
+}
+
+/**
+ * Wrapper that manages data loading for PatronHistoryTab
+ */
+function PatronHistoryTabWrapper({ selectedPatron }: { selectedPatron: any }) {
+  const { token } = usePatronManagement()
+  const [activityData, setActivityData] = useState<PatronActivityListResponse | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [activityTypeFilter, setActivityTypeFilter] = useState<PatronActivityType | "">("")
+  const perPage = 15
+
+  useEffect(() => {
+    if (!token || !selectedPatron) return
+    setIsLoading(true)
+    getPatronActivity(token, selectedPatron.id, {
+      activityType: activityTypeFilter || undefined,
+      page: currentPage,
+      perPage,
+    })
+      .then(setActivityData)
+      .catch(() => setActivityData(null))
+      .finally(() => setIsLoading(false))
+  }, [token, selectedPatron, currentPage, activityTypeFilter])
+
+  return (
+    <PatronHistoryTab
+      activityData={activityData}
+      isLoading={isLoading}
+      currentPage={currentPage}
+      perPage={perPage}
+      activityTypeFilter={activityTypeFilter}
+      onPageChange={setCurrentPage}
+      onActivityTypeFilterChange={setActivityTypeFilter}
+    />
+  )
 }
 
 /**
