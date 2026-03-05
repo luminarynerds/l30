@@ -245,7 +245,7 @@ export default function BoardMeetingsPage() {
         {meeting.description && (
           <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mt-2">{meeting.description}</p>
         )}
-        <a href={"/board/meetings/" + meeting.id} className="inline-block mt-2 px-4 py-2 border border-lsc-border rounded text-sm hover:bg-lsc-cream dark:hover:bg-lsc-brown">View Details</a>
+        <a href={"/board/meetings/" + meeting.id} className="inline-block mt-2 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown">View Details</a>
       </div>
     </div>
   );
