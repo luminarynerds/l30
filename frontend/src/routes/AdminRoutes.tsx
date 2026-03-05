@@ -144,8 +144,8 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="sms" element={<AdminAuth><AdminSMSSettingsPage /></AdminAuth>} />
       <Route path="meta-tags" element={<AdminAuth><AdminMetaTagsPage /></AdminAuth>} />
       <Route path="social-sharing" element={<AdminAuth><AdminSocialSharingPage /></AdminAuth>} />
-      <Route path="overdrive" element={<AdminAuth><AdminOverDriveSettingsPage /></AdminAuth>} />
-      <Route path="overdrive/webhooks" element={<AdminAuth><AdminOverDriveWebhooksPage /></AdminAuth>} />
+      {/* OverDrive contract cancelled - routes preserved but hidden */}
+
       <Route path="edi" element={<AdminAuth><AdminEDISettingsPage /></AdminAuth>} />
       <Route path="recommendations" element={<StaffAuth><AdminRecommendationsPage /></StaffAuth>} />
       <Route path="semantic-search" element={<StaffAuth><AdminSemanticSearchPage /></StaffAuth>} />

@@ -151,7 +151,18 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = ({
     }
   }
 
-  // Don't show section if OverDrive is not enabled
+  // OverDrive contract cancelled
+  return (
+    <div className="bg-earth-50 dark:bg-earth-800 rounded-lg p-6 text-center">
+      <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-2">Digital Library</h2>
+      <p className="text-earth-600 dark:text-earth-400 text-sm">
+        We ended our OverDrive/Libby contract. Check out our <a href="/indie/discover" className="text-sage-600 hover:underline">Indie Authors catalog</a> and <a href="/digital" className="text-sage-600 hover:underline">Digital Resources</a> page for alternatives.
+      </p>
+    </div>
+  )
+
+  // Original OverDrive code preserved below - re-enable when needed
+  /* eslint-disable no-unreachable */
   if (status && !status.enabled) {
     return null
   }
