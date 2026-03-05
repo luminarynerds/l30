@@ -329,6 +329,9 @@ def register_indie_platform_routers(app: FastAPI) -> None:
     app.include_router(indie_discovery_search.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_analytics.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_lending.router, prefix="/api/v1", dependencies=_indie_deps)
+    ebook_access_cards = _lazy_import('app.api.v1.ebook_access_cards')
+    app.include_router(ebook_access_cards.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(ebook_access_cards.admin_router, prefix="/api/v1", dependencies=_indie_deps)
 
 
 def register_patron_services_routers(app: FastAPI) -> None:
