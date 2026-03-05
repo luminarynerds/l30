@@ -9,10 +9,10 @@ const steps: WalkthroughStep[] = [
 But YOU can protect yourself by knowing what to look for!
 
 This guide teaches you:
-✓ How to recognize common scams
-✓ What to do if you see one
-✓ How to report scams
-✓ How to stay safe online`,
+• How to recognize common scams
+• What to do if you see one
+• How to report scams
+• How to stay safe online`,
     tips: [
       'Scams target everyone - young and old',
       'If something feels wrong, it probably is',
@@ -26,20 +26,20 @@ This guide teaches you:
     content: `Phishing emails try to trick you into revealing passwords or personal info.
 
 What They Look Like:
-❌ "Confirm your password"
-❌ "Verify your account"
-❌ "Unusual activity on your account"
-❌ "Update your payment information"
-❌ "Click here to claim prize"
+[WARNING] "Confirm your password"
+[WARNING] "Verify your account"
+[WARNING] "Unusual activity on your account"
+[WARNING] "Update your payment information"
+[WARNING] "Click here to claim prize"
 
 Red Flags:
-🚩 Urgent language ("ACT NOW!" "IMMEDIATE ACTION REQUIRED")
-🚩 Asking for passwords or personal info
-🚩 Mismatched email address (looks official but isn't)
-🚩 Bad grammar or spelling
-🚩 Link doesn't match the sender name
-🚩 Generic greeting ("Dear Customer" instead of your name)
-🚩 Suspicious attachments
+[FLAG] Urgent language ("ACT NOW!" "IMMEDIATE ACTION REQUIRED")
+[FLAG] Asking for passwords or personal info
+[FLAG] Mismatched email address (looks official but isn't)
+[FLAG] Bad grammar or spelling
+[FLAG] Link doesn't match the sender name
+[FLAG] Generic greeting ("Dear Customer" instead of your name)
+[FLAG] Suspicious attachments
 
 Example:
 "From: PayPal Security Team
@@ -51,12 +51,12 @@ Click: www.paypall-security.com (NOT real PayPal!)
 Enter your password to unlock."
 
 What to Do:
-✓ Don't click the link
-✓ Don't reply to the email
-✓ Close the email
-✓ Go directly to the real website (not the link)
-✓ Report the email as spam/phishing
-✓ Delete the email
+• Don't click the link
+• Don't reply to the email
+• Close the email
+• Go directly to the real website (not the link)
+• Report the email as spam/phishing
+• Delete the email
 
 How to Report:
 Gmail: Click "Report phishing"
@@ -76,19 +76,19 @@ Other: Forward to phishing@company.com`,
     content: `These scammers pretend to be tech support and trick you into giving access to your computer.
 
 What They Look Like:
-❌ "Your computer has a virus - call now!"
-❌ Pop-up saying "System Error - Contact Tech Support"
-❌ Pop-up with phone number to call
-❌ Email saying you have malware
-❌ Caller claiming to be from Apple, Microsoft, or your bank
+[WARNING] "Your computer has a virus - call now!"
+[WARNING] Pop-up saying "System Error - Contact Tech Support"
+[WARNING] Pop-up with phone number to call
+[WARNING] Email saying you have malware
+[WARNING] Caller claiming to be from Apple, Microsoft, or your bank
 
 Red Flags:
-🚩 Unsolicited call or message
-🚩 They want remote access to your computer
-🚩 They ask you to download something
-🚩 They want payment for "fixing" the problem
-🚩 They ask for credit card information
-🚩 Pop-ups claiming urgent action needed
+[FLAG] Unsolicited call or message
+[FLAG] They want remote access to your computer
+[FLAG] They ask you to download something
+[FLAG] They want payment for "fixing" the problem
+[FLAG] They ask for credit card information
+[FLAG] Pop-ups claiming urgent action needed
 
 Example:
 "WARNING: VIRUS DETECTED!
@@ -104,12 +104,12 @@ The Reality:
 • Real software never pops up with urgency
 
 What to Do:
-✓ Don't call the number
-✓ Don't download anything
-✓ Close the browser tab or window
-✓ Restart your computer if needed
-✓ Ignore pop-up messages
-✓ Report the pop-up (right-click → Report)
+• Don't call the number
+• Don't download anything
+• Close the browser tab or window
+• Restart your computer if needed
+• Ignore pop-up messages
+• Report the pop-up (right-click → Report)
 
 If You Already Did:
 • Change your passwords immediately
@@ -130,20 +130,20 @@ If You Already Did:
     content: `Scammers create fake profiles to build relationships and then ask for money.
 
 What They Look Like:
-❌ Too-good-to-be-true profile pictures
-❌ Person immediately says "I love you"
-❌ Quick progression to meeting/marriage talk
-❌ Then asks for money ("emergency back home")
-❌ Asks for gift cards or wire transfer
+[WARNING] Too-good-to-be-true profile pictures
+[WARNING] Person immediately says "I love you"
+[WARNING] Quick progression to meeting/marriage talk
+[WARNING] Then asks for money ("emergency back home")
+[WARNING] Asks for gift cards or wire transfer
 
 Red Flags:
-🚩 Won't video chat (always excuses)
-🚩 Asks for money very soon in relationship
-🚩 Says they're stuck abroad needing rescue
-🚩 Claims family emergency needing funds
-🚩 Asks you to keep relationship secret
-🚩 Profile looks like a model/celebrity
-🚩 Lives conveniently far away
+[FLAG] Won't video chat (always excuses)
+[FLAG] Asks for money very soon in relationship
+[FLAG] Says they're stuck abroad needing rescue
+[FLAG] Claims family emergency needing funds
+[FLAG] Asks you to keep relationship secret
+[FLAG] Profile looks like a model/celebrity
+[FLAG] Lives conveniently far away
 
 Common Excuses:
 "I need money for plane ticket to see you"
@@ -152,12 +152,12 @@ Common Excuses:
 "Business emergency - need $5,000"
 
 What to Do:
-✓ Ask for video chat - real people will
-✓ Do a reverse image search (Google Images)
-✓ Ask personal questions (memory from past conversations)
-✓ Don't send money - EVER
-✓ Tell trusted friends/family about concerns
-✓ Report the profile
+• Ask for video chat - real people will
+• Do a reverse image search (Google Images)
+• Ask personal questions (memory from past conversations)
+• Don't send money - EVER
+• Tell trusted friends/family about concerns
+• Report the profile
 
 If You've Been Scammed:
 • Tell your bank immediately
@@ -178,10 +178,10 @@ If You've Been Scammed:
     content: `These scammers claim you won something or have money waiting, but need to send money first.
 
 "You Won!" Scams:
-❌ "You won a prize!" (you never entered)
-❌ "Claim your inheritance" (from unknown relative)
-❌ "Congratulations - lottery winner!" (didn't buy ticket)
-❌ "Free money from government"
+[WARNING] "You won a prize!" (you never entered)
+[WARNING] "Claim your inheritance" (from unknown relative)
+[WARNING] "Congratulations - lottery winner!" (didn't buy ticket)
+[WARNING] "Free money from government"
 
 They Always Ask:
 • Processing fee
@@ -191,18 +191,18 @@ They Always Ask:
 • Gift cards or cryptocurrency
 
 The Reality:
-✓ Real prizes don't require money first
-✓ Actual lotteries don't notify by email
-✓ Government benefits don't work this way
-✓ You never have to pay to get free money
-✓ Legitimate contests are verified
+• Real prizes don't require money first
+• Actual lotteries don't notify by email
+• Government benefits don't work this way
+• You never have to pay to get free money
+• Legitimate contests are verified
 
 What to Do:
-✓ Delete or ignore the message
-✓ Don't respond or click links
-✓ If unsure, call the organization directly
-✓ Report the message
-✓ Tell others
+• Delete or ignore the message
+• Don't respond or click links
+• If unsure, call the organization directly
+• Report the message
+• Tell others
 
 Example Scams:
 1. "You won $500,000 in Microsoft Lottery!"
@@ -235,10 +235,10 @@ Friend/Family Impersonation:
 Reality: Usually someone hacked their account or it's a fake profile
 
 What to Do:
-✓ Call your friend/family to verify
-✓ Ask personal questions only they'd know
-✓ Don't send money via social media
-✓ Tell the platform it's impersonation
+• Call your friend/family to verify
+• Ask personal questions only they'd know
+• Don't send money via social media
+• Tell the platform it's impersonation
 
 Fake Giveaways:
 "Like and share to win an iPhone!"
@@ -250,24 +250,24 @@ Reality: They'll ask for money upfront or your info
 
 Marketplace Scams:
 Selling something on Facebook/Craigslist?
-❌ Paying in gift cards
-❌ Overpaying and asking you to wire back difference
-❌ Meeting in unsafe location
-❌ No payment verification
+[WARNING] Paying in gift cards
+[WARNING] Overpaying and asking you to wire back difference
+[WARNING] Meeting in unsafe location
+[WARNING] No payment verification
 
 What to Do:
-✓ Meet in safe public place (police station parking lot)
-✓ Bring someone with you
-✓ Verify payment before handing over item
-✓ Use secure payment methods
-✓ Tell someone where you're going
+• Meet in safe public place (police station parking lot)
+• Bring someone with you
+• Verify payment before handing over item
+• Use secure payment methods
+• Tell someone where you're going
 
 Red Flags on Social Media:
-🚩 Account brand new (few friends/followers)
-🚩 Few or stolen photos
-🚩 Messages with poor grammar
-🚩 Quick trust-building
-🚩 Requests to move to private messaging`,
+[FLAG] Account brand new (few friends/followers)
+[FLAG] Few or stolen photos
+[FLAG] Messages with poor grammar
+[FLAG] Quick trust-building
+[FLAG] Requests to move to private messaging`,
     tips: [
       'Don\'t click suspicious links on social media',
       'Verify friend requests from people you know',
@@ -281,10 +281,10 @@ Red Flags on Social Media:
     content: `Follow these steps if you think something is a scam:
 
 Step 1: STOP
-❌ Don't send money
-❌ Don't click links
-❌ Don't download anything
-❌ Don't give personal info
+[WARNING] Don't send money
+[WARNING] Don't click links
+[WARNING] Don't download anything
+[WARNING] Don't give personal info
 
 Step 2: VERIFY
 Call the organization directly using a number from their official website
@@ -327,10 +327,10 @@ Important:
 Scammers are good at what they do. If you fell for one, it's not your fault. Millions of smart people fall for scams every year.
 
 The important thing is:
-✓ Recognize it as fraud
-✓ Stop engaging
-✓ Tell authorities
-✓ Help protect others by sharing`,
+• Recognize it as fraud
+• Stop engaging
+• Tell authorities
+• Help protect others by sharing`,
     tips: [
       'Money rarely can be recovered once sent',
       'Act fast if money was already sent',
@@ -344,49 +344,49 @@ The important thing is:
     content: `Best Practices:
 
 Passwords:
-✓ Use strong passwords (8+ characters, mix of letters/numbers/symbols)
-✓ Different password for each account
-✓ Password manager (like Bitwarden) remembers them for you
-✓ Never share passwords
+• Use strong passwords (8+ characters, mix of letters/numbers/symbols)
+• Different password for each account
+• Password manager (like Bitwarden) remembers them for you
+• Never share passwords
 
 Two-Factor Authentication:
-✓ Enable on email, social media, bank accounts
-✓ Even if they get your password, they can't access your account
-✓ Takes extra 10 seconds but protects you
+• Enable on email, social media, bank accounts
+• Even if they get your password, they can't access your account
+• Takes extra 10 seconds but protects you
 
 Email & Online:
-✓ Don't open attachments from strangers
-✓ Hover over links to see real address (don't click)
-✓ Check sender address carefully
-✓ If unsure, go directly to website
+• Don't open attachments from strangers
+• Hover over links to see real address (don't click)
+• Check sender address carefully
+• If unsure, go directly to website
 
 Shopping Online:
-✓ Only use secure websites (look for padlock icon)
-✓ Only use trusted retailers
-✓ Keep receipts and confirmation emails
-✓ Monitor credit card statements
+• Only use secure websites (look for padlock icon)
+• Only use trusted retailers
+• Keep receipts and confirmation emails
+• Monitor credit card statements
 
 Phone Calls:
-✓ Don't give info to unsolicited callers
-✓ Hang up and call back using official number
-✓ Banks will never call asking for passwords
-✓ Real support can wait - you call them
+• Don't give info to unsolicited callers
+• Hang up and call back using official number
+• Banks will never call asking for passwords
+• Real support can wait - you call them
 
 General Safety:
-✓ Keep software/apps updated
-✓ Use antivirus (Windows Defender, Malwarebytes)
-✓ Be skeptical - if weird, question it
-✓ Talk to trusted people about suspicious things
-✓ When in doubt, ask a librarian!
+• Keep software/apps updated
+• Use antivirus (Windows Defender, Malwarebytes)
+• Be skeptical - if weird, question it
+• Talk to trusted people about suspicious things
+• When in doubt, ask a librarian!
 
 What NOT to Do:
-❌ Don't share passwords via email
-❌ Don't use WiFi without VPN for banking
-❌ Don't save passwords in browser
-❌ Don't ignore security warnings
-❌ Don't trust caller ID (easily spoofed)
-❌ Don't click links in unexpected emails
-❌ Don't enable remote access for strangers`,
+[WARNING] Don't share passwords via email
+[WARNING] Don't use WiFi without VPN for banking
+[WARNING] Don't save passwords in browser
+[WARNING] Don't ignore security warnings
+[WARNING] Don't trust caller ID (easily spoofed)
+[WARNING] Don't click links in unexpected emails
+[WARNING] Don't enable remote access for strangers`,
     tips: [
       'Most scams are preventable with caution',
       'Your library staff can help with online safety',
@@ -400,11 +400,11 @@ What NOT to Do:
     content: `You now know how to recognize and avoid common scams!
 
 Remember:
-✓ If it feels wrong, it probably is
-✓ Real organizations don't ask for passwords
-✓ Money sent can't usually be recovered
-✓ You're not alone - millions get targeted
-✓ Reporting scams helps others
+• If it feels wrong, it probably is
+• Real organizations don't ask for passwords
+• Money sent can't usually be recovered
+• You're not alone - millions get targeted
+• Reporting scams helps others
 
 Quick Reference:
 🎯 Phishing Emails: Don't click, report
