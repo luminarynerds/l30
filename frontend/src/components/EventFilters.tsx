@@ -77,6 +77,7 @@ function FilterSection({ title, icon, children, isExpanded, onToggle, hasActiveF
           {children}
         </div>
       )}
+    </div>)}
     </div>
   )
 }
@@ -92,6 +93,7 @@ export default function EventFilters({
 }: EventFiltersProps): React.ReactElement {
   const { t } = useTranslation()
   // Track which sections are expanded
+  const [isCollapsed, setIsCollapsed] = useState(false)
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     category: true,
     audience: false,
@@ -161,9 +163,14 @@ export default function EventFilters({
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 space-y-4 w-full">
-      {/* Header */}
+      {/* Header - click to collapse/expand */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
+        <button
+          onClick={() => setIsCollapsed(!isCollapsed)}
+          className="flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-1 rounded-lg"
+          aria-expanded={!isCollapsed}
+          aria-controls="event-filters-body"
+        >
           <Filter className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">
             {t('events.filters.title')}
@@ -173,8 +180,12 @@ export default function EventFilters({
               {activeFilterCount}
             </span>
           )}
-        </div>
-        {activeFilterCount > 0 && (
+          <ChevronDown
+            className={`w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70 transition-transform ${isCollapsed ? '' : 'rotate-180'}`}
+            aria-hidden="true"
+          />
+        </button>
+        {activeFilterCount > 0 && !isCollapsed && (
           <button
             onClick={handleClearFilters}
             className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 font-medium flex items-center gap-1"
@@ -185,6 +196,7 @@ export default function EventFilters({
         )}
       </div>
 
+      {!isCollapsed && (<div id="event-filters-body" className="space-y-4">
       {/* Active Filters Pills - Show what's currently selected */}
       {activeFilterCount > 0 && (
         <div className="flex flex-wrap gap-2 pb-2 border-b border-lsc-border/50 dark:border-earth-700/50">
@@ -354,6 +366,7 @@ export default function EventFilters({
           )}
         </div>
       )}
+    </div>)}
     </div>
   )
 }
