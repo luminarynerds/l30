@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/api/api'
@@ -10,7 +10,7 @@ import {
   BookOpen, Calendar, Monitor,
   CreditCard, Heart, Baby, BookMarked,
   Cpu, Building2, Scale, Laptop, MessageCircle, Bookmark, Globe, Package, PenTool,
-  ClipboardList, RefreshCw, AlertCircle, Info
+  ClipboardList, RefreshCw, AlertCircle, Info, X
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import InfoCard from '../components/InfoCard'
@@ -207,9 +207,23 @@ export default function HomePage(): React.ReactElement {
   ]
 
   const upcomingEvent = eventsData?.data?.[0]
+  const [dismissedIds, setDismissedIds] = useState<number[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('dismissed-announcements') || '[]')
+    } catch { return [] }
+  })
+
+  const dismissAnnouncement = (id: number, e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    const updated = [...dismissedIds, id]
+    setDismissedIds(updated)
+    localStorage.setItem('dismissed-announcements', JSON.stringify(updated))
+  }
+
   const activeAnnouncements = announcementsData?.items?.filter(
     (a) => !a.expires_at || new Date(a.expires_at) > new Date()
-  )
+  )?.filter((a) => !dismissedIds.includes(a.id))
 
   return (
     <div className="space-y-12">
@@ -244,6 +258,13 @@ export default function HomePage(): React.ReactElement {
                     </span>
                   )}
                 </div>
+                <button
+                  onClick={(e) => dismissAnnouncement(announcement.id, e)}
+                  className="flex-shrink-0 p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10 motion-safe:transition-colors"
+                  aria-label={`Dismiss ${announcement.title}`}
+                >
+                  <X className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" aria-hidden="true" />
+                </button>
               </Link>
             ))}
           </div>
