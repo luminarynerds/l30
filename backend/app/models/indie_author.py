@@ -245,6 +245,9 @@ class IndieEbook(Base):
     rejected_at = Column(DateTime(timezone=True), nullable=True)
     rejection_reason = Column(Text, nullable=True)
 
+    # Purchase Link (external URL where readers can buy the book)
+    purchase_url = Column(String(500), nullable=True)
+
     # Lending Configuration
     lending_enabled = Column(Boolean, default=True, nullable=False)
     total_copies = Column(Integer, default=5, nullable=False)  # Virtual copies available

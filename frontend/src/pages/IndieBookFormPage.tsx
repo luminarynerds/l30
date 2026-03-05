@@ -324,6 +324,7 @@ export default function IndieBookFormPage(): React.ReactElement {
   const [contentRating, setContentRating] = useState<ContentRating>('general')
   const [contentWarnings, setContentWarnings] = useState<string[]>([])
   const [coverUrl, setCoverUrl] = useState('')
+  const [purchaseUrl, setPurchaseUrl] = useState('')
 
   // Lending settings
   const [lendingEnabled, setLendingEnabled] = useState(true)
@@ -352,7 +353,8 @@ export default function IndieBookFormPage(): React.ReactElement {
     contentRating,
     contentWarnings,
     coverUrl,
-  }), [title, description, genre, subjects, language, isbn, publicationYear, contentRating, contentWarnings, coverUrl])
+    purchaseUrl,
+  }), [title, description, genre, subjects, language, isbn, publicationYear, contentRating, contentWarnings, coverUrl, purchaseUrl])
 
   // Fetch author profile to check verification
   const { data: profile, isLoading: profileLoading } = useQuery({
@@ -389,9 +391,10 @@ export default function IndieBookFormPage(): React.ReactElement {
           ...(publicationYear ? { publication_year: publicationYear } : {}),
           content_warnings: contentWarnings.length ? contentWarnings : undefined,
           ...(coverUrl ? { cover_url: coverUrl } : {}),
+          ...(purchaseUrl ? { purchase_url: purchaseUrl } : {}),
         })
       }
-    }, [isNew, ebook?.submission_status, title, description, contentRating, genre, subjects, language, isbn, publicationYear, contentWarnings, coverUrl]),
+    }, [isNew, ebook?.submission_status, title, description, contentRating, genre, subjects, language, isbn, publicationYear, contentWarnings, coverUrl, purchaseUrl]),
   })
 
   // Show draft restoration dialog when pending draft is detected
@@ -422,6 +425,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       setContentRating(draft.contentRating)
       setContentWarnings(draft.contentWarnings)
       setCoverUrl(draft.coverUrl)
+      setPurchaseUrl(draft.purchaseUrl || '')
       toast.success('Draft restored!')
     }
     autoSave.dismissPendingDraft(true)
@@ -448,6 +452,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       setContentRating(draft.contentRating)
       setContentWarnings(draft.contentWarnings)
       setCoverUrl(draft.coverUrl)
+      setPurchaseUrl(draft.purchaseUrl || '')
       toast.success('Local draft restored!')
     }
     autoSave.dismissConflict(true)
@@ -474,6 +479,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       setContentRating(ebook.content_rating)
       setContentWarnings(ebook.content_warnings || [])
       setCoverUrl(ebook.cover_url || '')
+      setPurchaseUrl(ebook.purchase_url || '')
       setLendingEnabled(ebook.lending_enabled)
       setTotalCopies(ebook.total_copies)
       setBorrowDays(ebook.borrow_duration_days)
@@ -685,6 +691,20 @@ export default function IndieBookFormPage(): React.ReactElement {
       }
     }
 
+    // Validate purchase URL if provided
+    if (purchaseUrl) {
+      try {
+        const url = new URL(purchaseUrl)
+        if (!['http:', 'https:'].includes(url.protocol)) {
+          toast.error('Purchase URL must start with http:// or https://.')
+          return
+        }
+      } catch {
+        toast.error('This purchase URL doesn\'t look valid. Please check it and try again.')
+        return
+      }
+    }
+
     if (isNew) {
       const data: Parameters<typeof createEbook>[0] = {
         title: trimmedTitle,
@@ -697,6 +717,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       if (isbn) data.isbn = isbn
       if (publicationYear) data.publication_year = publicationYear
       if (contentWarnings.length) data.content_warnings = contentWarnings
+      if (purchaseUrl) data.purchase_url = purchaseUrl
       createMutation.mutate(data)
     } else {
       const data: Parameters<typeof updateMyEbook>[1] = {
@@ -711,6 +732,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       if (publicationYear) data.publication_year = publicationYear
       if (contentWarnings.length) data.content_warnings = contentWarnings
       if (coverUrl) data.cover_url = coverUrl
+      if (purchaseUrl) data.purchase_url = purchaseUrl
       updateMutation.mutate(data)
     }
   }
@@ -1140,6 +1162,24 @@ export default function IndieBookFormPage(): React.ReactElement {
               disabled={!canEdit}
               className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
               placeholder="https://..."
+            />
+          </div>
+
+          <div>
+            <label htmlFor="purchaseUrl" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              Purchase URL (optional)
+            </label>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
+              Link where readers can buy your book (e.g. Amazon, your website)
+            </p>
+            <input
+              type="url"
+              id="purchaseUrl"
+              value={purchaseUrl}
+              onChange={(e) => setPurchaseUrl(e.target.value)}
+              disabled={!canEdit}
+              className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+              placeholder="https://www.amazon.com/dp/..."
             />
           </div>
         </div>
