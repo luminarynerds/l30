@@ -1,0 +1,36 @@
+"""Audit logging helper for indie admin actions."""
+import json
+import logging
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import text
+
+logger = logging.getLogger(__name__)
+
+async def log_indie_action(
+    db: AsyncSession,
+    admin_id: int,
+    action: str,
+    entity_type: str,
+    entity_id: int,
+    details: dict | None = None,
+    target_user_id: int | None = None,
+    previous_state: dict | None = None,
+    new_state: dict | None = None,
+):
+    """Log an indie admin action to audit_logs table."""
+    try:
+        await db.execute(text(
+            "INSERT INTO audit_logs (admin_id, target_user_id, action, entity_type, entity_id, details, previous_state, new_state, created_at) "
+            "VALUES (:admin_id, :target_user_id, :action, :entity_type, :entity_id, :details::jsonb, :previous_state::jsonb, :new_state::jsonb, NOW())"
+        ), {
+            "admin_id": admin_id,
+            "target_user_id": target_user_id,
+            "action": action,
+            "entity_type": entity_type,
+            "entity_id": entity_id,
+            "details": json.dumps(details) if details else None,
+            "previous_state": json.dumps(previous_state) if previous_state else None,
+            "new_state": json.dumps(new_state) if new_state else None,
+        })
+    except Exception as e:
+        logger.error(f"Failed to log indie audit action: {e}")

@@ -5,6 +5,7 @@ Platform configuration for indie author system, persisted in indie_platform_conf
 """
 
 import logging
+from ._core.indie_audit import log_indie_action
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -137,5 +138,7 @@ async def update_platform_settings(
     query = text(f"UPDATE indie_platform_config SET {', '.join(set_parts)} WHERE id = 1")
     await db.execute(query, params)
     await db.commit()
+    await log_indie_action(db, current_user.id, "INDIE_SETTINGS_UPDATED", "indie_platform_config", 1, {"updated_fields": list(updates.keys()), **updates})
+>>>>>>> ec4a77ac5 (feat: add audit logging for indie admin actions)
 
     return {"status": "updated", "updated_fields": list(updates.keys())}
