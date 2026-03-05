@@ -40,7 +40,7 @@ Button component with clear visual hierarchy and accessibility.
 - Dark mode support
 
 **Loading Actions:**
-- \save\, \submit\, \register\, \login\, \checkout\, \delete\, \upload\, \download\, \send\, \reserve\
+- save, submit, register, login, checkout, delete, upload, download, send, reserve
         `,
       },
     },
