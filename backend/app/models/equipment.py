@@ -1,5 +1,5 @@
 """
-Equipment Lending Models for Little Schitt Creek Library.
+Equipment Lending Models for Bébé Memorial Library.
 from app.models.mixins import TimestampMixin
 
 Manages equipment inventory (laptops, hotspots, projectors, etc.) with:
@@ -707,7 +707,7 @@ I have read and understand this agreement and agree to abide by its terms.
 # Laptop-specific lending agreement template
 LAPTOP_LENDING_AGREEMENT = """
 LAPTOP LENDING AGREEMENT
-Little Schitt Creek Public Library
+Bébé Memorial Public Library
 
 By signing this agreement, I acknowledge and agree to the following terms and conditions
 for the borrowing of a library laptop computer:

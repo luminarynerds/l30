@@ -1,5 +1,5 @@
 """
-Shelf Reading API routes for Little Schitt Creek Library.
+Shelf Reading API routes for Bébé Memorial Library.
 
 Shelf reading verifies that items on library shelves are in correct
 call number order. Endpoints cover:

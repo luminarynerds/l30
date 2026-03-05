@@ -217,8 +217,8 @@ PROCESS:
 9. Offer a brief tour if they're interested
 
 SERVICE AREA:
-- Residents of Little Schitt Creek: Full borrowing privileges
-- Non-residents who work in Little Schitt Creek: Full privileges with proof of employment
+- Residents of Bébé Memorial: Full borrowing privileges
+- Non-residents who work in Bébé Memorial: Full privileges with proof of employment
 - Reciprocal borrowing: Check consortium agreements
 - Non-resident card: $50/year for those outside service area
 

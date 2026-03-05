@@ -412,7 +412,7 @@ class PublicMilestone(BaseModel):
 
 class OurStoryResponse(BaseModel):
     has_plan: bool
-    library_name: str = "Little Schitt Creek Library"
+    library_name: str = "Bébé Memorial Library"
     mission: Optional[str] = None
     vision: Optional[str] = None
     values: List[str] = []

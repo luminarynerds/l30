@@ -642,7 +642,7 @@ async def verify_reading_report(
         "teacher_name": export.teacher_name,
         "school_name": export.school_name,
         "generated_at": export.created_at.isoformat(),
-        "message": "This reading report was verified by Little Schitt Creek Library.",
+        "message": "This reading report was verified by Bébé Memorial Library.",
     }
 
 

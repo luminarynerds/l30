@@ -1,5 +1,5 @@
 """
-Lifecycle tracking models for Little Schitt Creek Library.
+Lifecycle tracking models for Bébé Memorial Library.
 from app.models.mixins import TimestampMixin
 ItemLifecycleEvent
 """

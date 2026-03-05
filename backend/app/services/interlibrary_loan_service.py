@@ -487,7 +487,7 @@ class InterlibraryLoanService:
         partner = ill_request.partner_library
         return {
             "request_id": request_id,
-            "from_library": "Little Schitt Creek Library",
+            "from_library": "Bébé Memorial Library",
             "from_address": "123 Main Street, Schitt's Creek",
             "to_library": partner.name,
             "to_address": partner.address or "",

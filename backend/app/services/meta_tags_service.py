@@ -22,10 +22,10 @@ logger = logging.getLogger(__name__)
 class MetaTagsService:
     """Service for generating dynamic meta tags for social sharing."""
 
-    DEFAULT_SITE_NAME = "Little Schitt Creek Library"
+    DEFAULT_SITE_NAME = "Bébé Memorial Library"
     DEFAULT_TWITTER_SITE = "@littleschitt"
     DEFAULT_OG_IMAGE = "https://library.example.com/default-og-image.jpg"
-    DEFAULT_DESCRIPTION = "Discover books, events, and more at Little Schitt Creek Library"
+    DEFAULT_DESCRIPTION = "Discover books, events, and more at Bébé Memorial Library"
 
     @staticmethod
     async def generate_meta_tags(
@@ -94,7 +94,7 @@ class MetaTagsService:
         description = (
             book.description[:155]
             if book.description
-            else f"Discover {book.title} at Little Schitt Creek Library"
+            else f"Discover {book.title} at Bébé Memorial Library"
         )
         cover_image = book.cover_url or MetaTagsService.DEFAULT_OG_IMAGE
 
@@ -141,7 +141,7 @@ class MetaTagsService:
         description = (
             event.description[:155]
             if event.description
-            else f"Join us for {event.title} at Little Schitt Creek Library"
+            else f"Join us for {event.title} at Bébé Memorial Library"
         )
         event_image = event.image_url or MetaTagsService.DEFAULT_OG_IMAGE
 
@@ -192,7 +192,7 @@ class MetaTagsService:
             )
 
         author_name = f"{author.first_name} {author.last_name}"
-        description = "View books and activities by this author at Little Schitt Creek Library"
+        description = "View books and activities by this author at Bébé Memorial Library"
 
         # Use a default profile image or gravatar
         author_image = MetaTagsService.DEFAULT_OG_IMAGE
@@ -203,7 +203,7 @@ class MetaTagsService:
             resource_type="author",
             resource_id=author_id,
             # Open Graph tags
-            og_title=f"{author_name} | Little Schitt Creek Library",
+            og_title=f"{author_name} | Bébé Memorial Library",
             og_description=description,
             og_image=author_image,
             og_url=resource_url,
@@ -211,7 +211,7 @@ class MetaTagsService:
             og_site_name=MetaTagsService.DEFAULT_SITE_NAME,
             # Twitter tags
             twitter_card="summary",  # Smaller card for profiles
-            twitter_title=f"{author_name} | Little Schitt Creek Library",
+            twitter_title=f"{author_name} | Bébé Memorial Library",
             twitter_description=description,
             twitter_image=author_image,
             twitter_creator=None,

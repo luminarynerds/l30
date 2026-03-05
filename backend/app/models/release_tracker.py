@@ -1,5 +1,5 @@
 """
-Release Tracker models for Little Schitt Creek Library.
+Release Tracker models for Bébé Memorial Library.
 from app.models.mixins import TimestampMixin
 Tracks upcoming book releases and patron author follows.
 """

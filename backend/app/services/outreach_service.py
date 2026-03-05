@@ -388,7 +388,7 @@ async def _send_bulk_checkout_overdue_email(checkout: BulkCheckout, days_overdue
         <p>If you have questions, please contact the library.</p>
         <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
         <p style="color: {COLORS['text_light']}; font-size: 12px;">
-            {settings.app_name} - Little Schitt Creek Library
+            {settings.app_name} - Bébé Memorial Library
         </p>
     </div>
     """
@@ -497,7 +497,7 @@ async def _send_visit_reminder_email(
         {f'<p><strong>Description:</strong> {visit.description}</p>' if visit.description else ''}
         <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
         <p style="color: {COLORS['text_light']}; font-size: 12px;">
-            {settings.app_name} - Little Schitt Creek Library
+            {settings.app_name} - Bébé Memorial Library
         </p>
     </div>
     """
@@ -580,7 +580,7 @@ async def _send_deposit_expiry_warning_email(deposit: OutreachDeposit) -> bool:
            or to extend the deposit period.</p>
         <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
         <p style="color: {COLORS['text_light']}; font-size: 12px;">
-            {settings.app_name} - Little Schitt Creek Library
+            {settings.app_name} - Bébé Memorial Library
         </p>
     </div>
     """

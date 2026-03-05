@@ -1,5 +1,5 @@
 """
-RFID API routes for Little Schitt Creek Library.
+RFID API routes for Bébé Memorial Library.
 Handles RFID reader management, tag operations, batch circulation, and security.
 """
 

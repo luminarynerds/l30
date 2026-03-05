@@ -1,5 +1,5 @@
 """
-RFID Reader Service for Little Schitt Creek Library.
+RFID Reader Service for Bébé Memorial Library.
 
 Handles RFID reader communication, tag programming, batch operations,
 security gate integration, and inventory scanning.

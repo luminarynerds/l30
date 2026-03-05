@@ -1,5 +1,5 @@
 """
-State Annual Reports API for Little Schitt Creek Library.
+State Annual Reports API for Bébé Memorial Library.
 
 Provides endpoints for generating, retrieving, validating, and exporting
 state-required annual reports with pre-populated statistical data.

@@ -1,5 +1,5 @@
 """
-Staff Panic Alert API routes for Little Schitt Creek Library.
+Staff Panic Alert API routes for Bébé Memorial Library.
 
 Discreet panic alert system for staff safety. Provides endpoints for triggering,
 acknowledging, and resolving panic alerts.

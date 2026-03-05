@@ -54,7 +54,7 @@ async def generate_library_card_pdf(
     # Library name (top)
     c.setFont("Helvetica-Bold", 16)
     c.setFillColor(1, 1, 1)  # White
-    c.drawString(0.15*inch, 1.7*inch, "Little Schitt Creek")
+    c.drawString(0.15*inch, 1.7*inch, "Bébé Memorial")
     c.setFont("Helvetica", 10)
     c.drawString(0.15*inch, 1.5*inch, "Library System")
 

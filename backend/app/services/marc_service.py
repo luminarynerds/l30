@@ -66,8 +66,8 @@ class MARCRecordService:
     """Service for generating and exporting MARC records for indie ebooks."""
 
     # Library identifiers (customize for your library)
-    LIBRARY_CODE = "LSC"  # Little Schitt Creek
-    LIBRARY_NAME = "Little Schitt Creek Public Library"
+    LIBRARY_CODE = "LSC"  # Bébé Memorial
+    LIBRARY_NAME = "Bébé Memorial Public Library"
     CATALOGING_SOURCE = "LSCcat"  # Cataloging source code
 
     def generate_leader(self, ebook: IndieEbook) -> str:
@@ -302,7 +302,7 @@ class MARCRecordService:
             tag="264",
             indicators=[" ", "1"],  # Publication
             subfields=[
-                Subfield(code="a", value="[Little Schitt Creek, Texas] :"),
+                Subfield(code="a", value="[Bébé Memorial, Texas] :"),
                 Subfield(code="b", value="Self-published,"),
                 Subfield(code="c", value=f"[{pub_year}]"),
             ]
@@ -373,7 +373,7 @@ class MARCRecordService:
         record.add_field(Field(
             tag="490",
             indicators=["0", " "],  # Series not traced
-            subfields=[Subfield(code="a", value="Little Schitt Creek indie authors collection")]
+            subfields=[Subfield(code="a", value="Bébé Memorial indie authors collection")]
         ))
 
         # 500 - General Note
@@ -594,7 +594,7 @@ class MARCRecordService:
         ET.SubElement(dc, "dc:language").text = ebook.language
 
         # dc:rights
-        ET.SubElement(dc, "dc:rights").text = "Available for lending through Little Schitt Creek Public Library"
+        ET.SubElement(dc, "dc:rights").text = "Available for lending through Bébé Memorial Public Library"
 
         return ET.tostring(dc, encoding="unicode", xml_declaration=True)
 

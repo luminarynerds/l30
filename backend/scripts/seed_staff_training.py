@@ -37,7 +37,7 @@ async def create_staff_training_course():
         # Create the course
         course = Course(
             title="Library Essentials",
-            description="A comprehensive introduction to working at Little Schitt Creek Library. This course covers our values, daily operations, and patron service - all designed with neurodivergent-friendly practices in mind.",
+            description="A comprehensive introduction to working at Bébé Memorial Library. This course covers our values, daily operations, and patron service - all designed with neurodivergent-friendly practices in mind.",
             access_level="staff",
             is_published=True,
             estimated_minutes=90,
@@ -48,10 +48,10 @@ async def create_staff_training_course():
         db.add(course)
         await db.flush()
         
-        # Module 1: Welcome to Little Schitt Creek Library
+        # Module 1: Welcome to Bébé Memorial Library
         module1 = Module(
             course_id=course.id,
-            title="Welcome to Little Schitt Creek Library",
+            title="Welcome to Bébé Memorial Library",
             description="Learn about our library's mission, values, and commitment to neurodivergent-friendly service.",
             sort_order=1
         )
@@ -66,7 +66,7 @@ async def create_staff_training_course():
             content={
                 "markdown": """# Our Library Values
 
-Welcome to the Little Schitt Creek Library team. We are glad you are here.
+Welcome to the Bébé Memorial Library team. We are glad you are here.
 
 ## Our Core Values
 

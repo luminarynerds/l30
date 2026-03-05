@@ -15,7 +15,7 @@ export default function PrivacyPage(): React.ReactElement {
           </div>
         </div>
         <p className="text-lg text-sage-100 max-w-3xl">
-          Little Schitt Creek Regional Library, Somewhere North is committed to protecting your privacy and ensuring the confidentiality of your personal information.
+          Bébé Memorial Library, Somewhere North is committed to protecting your privacy and ensuring the confidentiality of your personal information.
         </p>
       </div>
 

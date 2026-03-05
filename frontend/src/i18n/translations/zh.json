@@ -60,9 +60,9 @@
     "skipToNavigation": "跳转到导航"
   },
   "header": {
-    "libraryName": "Little Schitt Creek",
+    "libraryName": "Bébé Memorial",
     "librarySubtitle": "地区图书馆",
-    "libraryFullName": "Little Schitt Creek地区图书馆"
+    "libraryFullName": "Bébé Memorial地区图书馆"
   },
   "catalog": {
     "title": "目录",
@@ -102,7 +102,7 @@
     "theme": "主题"
   },
   "footer": {
-    "copyright": "© 2026 Little Schitt Creek地区图书馆",
+    "copyright": "© 2026 Bébé Memorial地区图书馆",
     "privacy": "隐私政策",
     "status": "状态",
     "terms": "服务条款",

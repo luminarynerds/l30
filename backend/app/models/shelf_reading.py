@@ -1,5 +1,5 @@
 """
-Shelf reading models for Little Schitt Creek Library.
+Shelf reading models for Bébé Memorial Library.
 
 Shelf reading is the process of verifying that items on library shelves
 are in correct call number order. This module provides:

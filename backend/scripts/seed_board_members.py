@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Board Members Seeder for Little Schitt Creek Regional Library
+Board Members Seeder for Bébé Memorial Library
 Seeds board member data for the public board pages
 """
 import sys
@@ -28,7 +28,7 @@ BOARD_MEMBERS = [
         "term_start_date": datetime(2023, 1, 1, tzinfo=timezone.utc),
         "term_end_date": datetime(2027, 12, 31, tzinfo=timezone.utc),
         "is_current": True,
-        "bio": "Peggy has served on the board for 12 years and has been President since 2023. A retired elementary school teacher, she's passionate about early literacy and ensuring every child in Little Schitt Creek has access to books. She led the initiative to expand our children's programming.",
+        "bio": "Peggy has served on the board for 12 years and has been President since 2023. A retired elementary school teacher, she's passionate about early literacy and ensuring every child in Bébé Memorial has access to books. She led the initiative to expand our children's programming.",
         "public_email": "board.president@lsclibrary.org",
         "office_hours": "First Tuesday of each month, 10am-12pm at Main Branch",
     },
@@ -61,7 +61,7 @@ BOARD_MEMBERS = [
         "term_start_date": datetime(2021, 1, 1, tzinfo=timezone.utc),
         "term_end_date": datetime(2025, 12, 31, tzinfo=timezone.utc),
         "is_current": True,
-        "bio": "Bill is the principal of Little Schitt Creek High School and serves as Vice President. He's been instrumental in strengthening partnerships between the library and local schools, including the summer reading programs that help prevent learning loss.",
+        "bio": "Bill is the principal of Bébé Memorial High School and serves as Vice President. He's been instrumental in strengthening partnerships between the library and local schools, including the summer reading programs that help prevent learning loss.",
         "public_email": "board.vicepresident@lsclibrary.org",
         "office_hours": "By appointment during school year",
     },
@@ -72,7 +72,7 @@ BOARD_MEMBERS = [
         "term_start_date": datetime(2023, 1, 1, tzinfo=timezone.utc),
         "term_end_date": datetime(2027, 12, 31, tzinfo=timezone.utc),
         "is_current": True,
-        "bio": "Helen is a retired nurse who has lived in Little Schitt Creek her entire life. She brings deep community knowledge and advocates for services that support seniors and those with accessibility needs. She was instrumental in getting large-print book selection expanded.",
+        "bio": "Helen is a retired nurse who has lived in Bébé Memorial her entire life. She brings deep community knowledge and advocates for services that support seniors and those with accessibility needs. She was instrumental in getting large-print book selection expanded.",
         "public_email": None,
         "office_hours": None,
     },

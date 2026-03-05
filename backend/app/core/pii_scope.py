@@ -1,5 +1,5 @@
 """
-PII Field Visibility Engine for Little Schitt Creek Library.
+PII Field Visibility Engine for Bébé Memorial Library.
 
 Provides role-based PII (Personally Identifiable Information) scoping so that
 report outputs only include patron fields appropriate for the requesting user's

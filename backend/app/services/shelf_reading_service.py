@@ -1,5 +1,5 @@
 """
-Shelf Reading Service for Little Schitt Creek Library.
+Shelf Reading Service for Bébé Memorial Library.
 
 Provides business logic for shelf reading operations:
 - Starting and managing shelf reading sessions
