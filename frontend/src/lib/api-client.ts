@@ -13,7 +13,7 @@ export interface ApiError extends Error {
   status: number
   statusText: string
   detail?: string
-  details?: any[] // Structured error details (e.g. problem resolution data)
+  details?: Array<Record<string, unknown>> // Structured error details (e.g. problem resolution data)
   userMessage?: string // Brand-friendly message for display to users
   isNetworkError?: boolean
   isAuthError?: boolean
@@ -99,7 +99,7 @@ function getUserFriendlyMessage(status: number, detail?: string): string {
   }
 }
 
-function createApiError(status: number, statusText: string, detail?: string, details?: any[]): ApiError {
+function createApiError(status: number, statusText: string, detail?: string, details?: Array<Record<string, unknown>>): ApiError {
   const message = detail || statusText || `Request failed with status ${status}`
   const userMessage = getUserFriendlyMessage(status, detail)
 
@@ -121,7 +121,7 @@ function createApiError(status: number, statusText: string, detail?: string, det
 
 interface ParsedError {
   detail?: string
-  details?: any[]
+  details?: Array<Record<string, unknown>>
 }
 
 async function parseErrorResponse(res: Response): Promise<ParsedError> {
