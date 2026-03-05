@@ -52,6 +52,7 @@ class BookDetailResponse(BaseModel):
     author_bio: Optional[str] = None
     author_profile_image: Optional[str] = None
     author_verified: bool
+    purchase_url: Optional[str] = None
     available_copies: int
     total_copies: int
     borrow_duration_days: int
@@ -238,6 +239,7 @@ async def get_book_detail(
         author_bio=ebook.author.bio,
         author_profile_image=ebook.author.profile_image_url,
         author_verified=ebook.author.verification_status == AuthorVerificationStatus.VERIFIED,
+        purchase_url=ebook.purchase_url,
         available_copies=ebook.available_copies,
         total_copies=ebook.total_copies,
         borrow_duration_days=ebook.borrow_duration_days,
