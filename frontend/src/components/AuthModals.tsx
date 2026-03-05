@@ -83,7 +83,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
     if (!validationResult.isValid) {
       const errorValues = Object.values(validationResult.errors)
-      setError(errorValues.length > 0 ? errorValues[0] : "We need a bit more information to sign you in")
+      setError(errorValues.length > 0 && errorValues[0] ? errorValues[0] : "We need a bit more information to sign you in")
       return
     }
 
@@ -116,7 +116,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
     const validationResult = validateRegistration(registerData)
     if (!validationResult.isValid) {
       const errorValues = Object.values(validationResult.errors)
-      setError(errorValues.length > 0 ? errorValues[0] : "We need a bit more information to create your account")
+      setError(errorValues.length > 0 && errorValues[0] ? errorValues[0] : "We need a bit more information to create your account")
       return
     }
 
