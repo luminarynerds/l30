@@ -28,6 +28,7 @@ import {
   getMyAuthorProfile,
   getAuthorDashboard,
   getMyEbooks,
+  generateSlug,
   type IndieEbook,
   type EbookSubmissionStatus,
 } from '@/api/indie-api'
@@ -219,6 +220,13 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link
+            to={`/indie/author/${generateSlug(profile.pen_name, profile.id)}`}
+            className="px-4 py-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-border dark:hover:bg-lsc-brown/80 flex items-center gap-2"
+          >
+            <Eye className="w-4 h-4" />
+            View Public Profile
+          </Link>
           <Link
             to="/indie/author/edit"
             className="px-4 py-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-border dark:hover:bg-lsc-brown/80 flex items-center gap-2"
