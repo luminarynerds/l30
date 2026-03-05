@@ -63,6 +63,7 @@ const EmailOnPhoneGuide = lazy(() => import('../pages/guides/EmailOnPhoneGuide')
 const LibraryCardGuide = lazy(() => import('../pages/guides/LibraryCardGuide'))
 const ScamRecognitionGuide = lazy(() => import('../pages/guides/ScamRecognitionGuide'))
 const CheckPrintJobsGuide = lazy(() => import('../pages/guides/CheckPrintJobsGuide'))
+const GuidesIndexPage = lazy(() => import("../pages/GuidesIndexPage"))
 const SeedLibraryPage = lazy(() => import('../pages/SeedLibraryPage'))
 const CannabisPage = lazy(() => import('../pages/CannabisPage'))
 const CareersPage = lazy(() => import('../pages/CareersPage'))
@@ -196,6 +197,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="knowledge-base" element={<KnowledgeBasePage />} />
       <Route path="strategic-plan" element={<StrategicPlanPage />} />
       <Route path="ask-librarian" element={<AskLibrarianPage />} />
+      <Route path="transparency" element={<Navigate to="/transparency/material-costs" replace />} />
       <Route path="transparency/material-costs" element={<MaterialCostComparisonPage />} />
       <Route path="apply-for-card" element={<Navigate to="/card-application" replace />} />
       <Route path="card" element={<Navigate to="/card-application" replace />} />
@@ -222,6 +224,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="youth/teen-mentors" element={withFeature('community_features_enabled', <YouthTeenMentorsPage />)} />
       <Route path="youth/makerspace" element={withFeature('community_features_enabled', <YouthMakerspacePage />)} />
       <Route path="youth/archives" element={withFeature('community_features_enabled', <YouthCommunityArchivesPage />)} />
+      <Route path="teacher" element={<Navigate to="/teacher/reading-dashboard" replace />} />
       <Route path="teacher/reading-dashboard" element={withFeature('learning_platform_enabled', withAuth(<TeacherReadingDashboardPage />))} />
       <Route path="teacher/reading-lists" element={withFeature('learning_platform_enabled', withAuth(<TeacherReadingListsPage />))} />
       <Route path="teacher/professional-development" element={withFeature('learning_platform_enabled', withAuth(<ProfessionalDevelopmentPage />))} />
@@ -242,6 +245,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="public-reading-lists/:id" element={<PublicReadingListDetailPage />} />
       <Route path="tech-support" element={<Navigate to="/tech" replace />} />
       <Route path="self-service-tech" element={<Navigate to="/tech" replace />} />
+      <Route path="guides" element={<GuidesIndexPage />} />
       <Route path="guides/wireless-printing" element={<WirelessPrintingGuide />} />
       <Route path="guides/email-account" element={<EmailAccountGuide />} />
       <Route path="guides/wifi-troubleshooting" element={<WiFiTroubleshootingGuide />} />
