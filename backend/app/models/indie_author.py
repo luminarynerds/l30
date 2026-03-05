@@ -159,7 +159,9 @@ class IndieAuthor(Base):
     stripe_charges_enabled = Column(Boolean, default=False, nullable=False)  # Can receive transfers
     stripe_oauth_state = Column(String(255), nullable=True)  # Temporary state for OAuth (cleared after use)
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="indie_author_profile")
@@ -341,7 +343,9 @@ class EbookSubmissionReview(Base):
     ai_analysis = Column(JSON, nullable=True)  # Structured AI analysis data
     flagged_content = Column(JSON, nullable=True)  # Specific content flagged
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     ebook = relationship("IndieEbook", back_populates="reviews")
@@ -437,7 +441,9 @@ class IndieEbookWaitlist(Base):
     notified_at = Column(DateTime(timezone=True), nullable=True)
     notification_expires_at = Column(DateTime(timezone=True), nullable=True)  # Time to claim
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     ebook = relationship("IndieEbook")
@@ -642,7 +648,9 @@ class AuthorPayoutSettings(Base):
     # Contact
     notification_email = Column(String(255), nullable=True)  # Override user email if different
 
-    # Timestamps, server_default=func.now())
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     author = relationship("IndieAuthor")
