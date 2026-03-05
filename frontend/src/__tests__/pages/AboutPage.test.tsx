@@ -130,4 +130,12 @@ describe('AboutPage', () => {
     expect(screen.getByText(/Bookmobile/i)).toBeInTheDocument()
   })
 
-  it('should display timeline events
+  it('should display timeline events', () => {
+    vi.mocked(bookChallengesApi.getPublicStats).mockResolvedValue(mockStats)
+    renderWithRouter(<AboutPage />)
+
+    expect(screen.getByText(/1998/i)).toBeInTheDocument()
+    expect(screen.getByText(/2010/i)).toBeInTheDocument()
+    expect(screen.getByText(/2024/i)).toBeInTheDocument()
+  })
+})
