@@ -51,6 +51,10 @@ const CONTENT_RATING_LABELS: Record<ContentRating, string> = {
   pg13: 'PG-13',
   t: 'Teen (13+)',
   m: 'Mature (18+)',
+  r: 'Restricted (17+)',
+  nc17: 'Adults Only (18+)',
+  e: 'Everyone',
+  e10: 'Everyone 10+',
 }
 
 const AI_ISSUE_COLORS: Record<string, string> = {
