@@ -218,24 +218,33 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
               : "Your author profile needs attention."}
           </p>
         </div>
-        {isVerified && (
-          <div className="flex gap-2">
-            <Link
-              to="/indie/book/new"
-              className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-2"
-            >
-              <Plus className="w-4 h-4" />
-              New Book
-            </Link>
-            <Link
-              to="/indie/audiobooks/upload"
-              className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-2"
-            >
-              <Plus className="w-4 h-4" />
-              New Audiobook
-            </Link>
-          </div>
-        )}
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/indie/author/edit"
+            className="px-4 py-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-border dark:hover:bg-lsc-brown/80 flex items-center gap-2"
+          >
+            <Edit className="w-4 h-4" />
+            Edit Profile
+          </Link>
+          {isVerified && (
+            <>
+              <Link
+                to="/indie/book/new"
+                className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-2"
+              >
+                <Plus className="w-4 h-4" />
+                New Book
+              </Link>
+              <Link
+                to="/indie/audiobooks/upload"
+                className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-2"
+              >
+                <Plus className="w-4 h-4" />
+                New Audiobook
+              </Link>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Verification Status Banner */}
