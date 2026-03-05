@@ -6,8 +6,9 @@
 
 import { fetchApi } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
+import { API_BASE as API_ROOT } from '@/api/types'
 
-const API_BASE = '/api/v1'
+const API_BASE = `${API_ROOT}`
 
 interface ApiError {
   status: number

@@ -4,8 +4,9 @@
 
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
+import { API_BASE as API_ROOT } from '@/api/types'
 
-const API_BASE = "/api/v1/usage-statistics"
+const API_BASE = `${API_ROOT}/usage-statistics`
 
 // TypeScript Interfaces
 

@@ -7,8 +7,9 @@ import toast from "react-hot-toast"
 import { getItemCopyLifecycle, LifecycleTimeline as LifecycleTimelineType } from "../api/api"
 import { LifecycleTimeline } from "../components/LifecycleTimeline"
 import WorkflowNextStep from "../components/WorkflowNextStep"
+import { API_BASE as API_ROOT } from '@/api/types'
 
-const API_BASE = "/api/v1/inventory"
+const API_BASE = `${API_ROOT}/inventory`
 
 interface ItemCopy { id: number; barcode: string; copy_number: number; condition: string; catalog_title: string | null; catalog_author: string | null; location: string | null; replacement_cost: number | null; is_available: boolean }
 interface Audit { id: number; name: string; location_filter: string | null; started_at: string; completed_at: string | null; items_expected: number; items_found: number; items_missing: number; items_misplaced: number }

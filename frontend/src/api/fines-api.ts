@@ -1,3 +1,4 @@
+import { API_BASE as API_ROOT } from '@/api/types'
 /**
  * Fine Management API client.
  *
@@ -5,7 +6,7 @@
  * payment plans, and check clearance workflows.
  */
 
-const API_BASE = '/api/v1/staff/fines'
+const API_BASE = `${API_ROOT}/staff/fines`
 
 // ============ Types ============
 

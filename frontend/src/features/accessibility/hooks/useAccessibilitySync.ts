@@ -9,8 +9,9 @@ import { DEFAULT_SETTINGS } from '../config/defaults.config';
 import { validateAndMergeSettings } from '../utils/cssApplicator';
 import { getAccessToken } from '@/utils/tokenStore';
 import { logger } from '@/utils/logger';
+import { API_BASE as API_ROOT } from '@/api/types'
 
-const API_BASE = '/api/v1';
+const API_BASE = `${API_ROOT}`;
 const SYNC_DEBOUNCE_MS = 1000; // Wait 1s after last change before syncing
 
 interface UseAccessibilitySyncProps {

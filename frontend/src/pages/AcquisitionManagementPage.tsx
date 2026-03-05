@@ -3,6 +3,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { Plus, Edit2, Trash2, X, Loader2, Check } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ConfirmDialog from '../components/ConfirmDialog'
+import { API_BASE as API_ROOT } from '@/api/types'
 
 interface Vendor {
   id: number
@@ -30,7 +31,7 @@ interface AcquisitionFund {
   allocated: number
 }
 
-const API_BASE = '/api/v1/acquisition'
+const API_BASE = `${API_ROOT}/acquisition`
 
 export default function AcquisitionManagementPage(): React.ReactElement {
   const { user, token } = useAuth()

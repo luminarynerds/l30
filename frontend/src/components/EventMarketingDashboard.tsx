@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { API_BASE } from '@/api/types';
 import {
   Plus,
   Share2,
@@ -33,7 +34,7 @@ interface Distribution {
   clicks: number;
 }
 
-const EVENT_MARKETING_API = '/api/v1/event-marketing';
+const EVENT_MARKETING_API = `${API_BASE}/event-marketing`;
 
 // Consolidated status icon helper -- used by both CampaignDetail and DistributionStatus
 const getStatusIcon = (status: string) => {

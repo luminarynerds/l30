@@ -1,5 +1,6 @@
 // Rubrics API Service
 
+import { API_BASE as API_ROOT } from '@/api/types';
 import type {
   Rubric,
   RubricAssessment,
@@ -10,7 +11,7 @@ import type {
   RubricUsageStats,
 } from './types';
 
-const API_BASE = '/api/v1/rubrics';
+const API_BASE = `${API_ROOT}/rubrics`;
 
 async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
