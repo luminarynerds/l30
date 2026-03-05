@@ -49,7 +49,7 @@ export default function IndieRoutes(): React.ReactElement {
       <Route path="audiobooks/upload" element={<RequireAuth><IndieAudiobookFormPage /></RequireAuth>} />
       <Route path="audiobooks/new" element={<RequireAuth><IndieAudiobookFormPage /></RequireAuth>} />
       <Route path="audiobooks/:id" element={<IndieAudiobookDetailPage />} />
-      <Route path="vault/subscribe" element={<RequireAuth><IndieVaultSubscriptionPage /></RequireAuth>} />
+      <Route path="vault/subscribe" element={<IndieVaultSubscriptionPage />} />
     </Routes>
   )
 }

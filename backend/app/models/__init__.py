@@ -19,6 +19,9 @@ from .indie_author import (
     ContentRating, ReviewDecision, ReviewType, BorrowStatus,
     FieldOrigin, RoyaltyTransactionStatus, PayoutFrequency
 )
+from .ebook_access_card import (
+    EbookAccessCard, EbookCardStatus, EbookCardTier
+)
 from .circulation import Checkout, Hold, CheckoutStatus, HoldStatus
 from .fine import Fine, FineStatus, FineType
 from .favorite import Favorite
