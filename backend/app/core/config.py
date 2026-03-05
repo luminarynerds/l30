@@ -272,7 +272,7 @@ class Settings(BaseSettings):
     sip2_port: int = Field(default=6001, alias="SIP2_PORT")
     sip2_institution_id: str = Field(default="LSC", alias="SIP2_INSTITUTION_ID")
     sip2_library_name: str = Field(
-        default="Little Schitt Creek Library", alias="SIP2_LIBRARY_NAME"
+        default="Bébé Memorial Library", alias="SIP2_LIBRARY_NAME"
     )
     sip2_terminal_password: str = Field(default="", alias="SIP2_TERMINAL_PASSWORD")
     sip2_require_checksum: bool = Field(default=True, alias="SIP2_REQUIRE_CHECKSUM")

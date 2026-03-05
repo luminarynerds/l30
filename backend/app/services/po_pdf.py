@@ -57,7 +57,7 @@ def generate_po_pdf(po: PurchaseOrder) -> bytes:
 
     # Header Information Table
     header_data = [
-        ["Little Schitt Creek Library", "", "PO Number:", po.po_number],
+        ["Bébé Memorial Library", "", "PO Number:", po.po_number],
         ["123 Library Lane", "", "Date:", datetime.now().strftime("%B %d, %Y")],
         ["Little Schitt, NS", "", "Status:", po.status.value.replace("_", " ").title()],
         ["Phone: (555) 123-4567", "", "Fund:", po.fund.name if po.fund else "N/A"],
@@ -201,7 +201,7 @@ def generate_po_pdf(po: PurchaseOrder) -> bytes:
 
     footer_text = Paragraph(
         f"Generated on {datetime.now().strftime('%B %d, %Y at %I:%M %p')}<br/>"
-        "Little Schitt Creek Library - Acquisitions Department",
+        "Bébé Memorial Library - Acquisitions Department",
         footer_style,
     )
     elements.append(Spacer(1, 0.3 * inch))

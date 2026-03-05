@@ -1,5 +1,5 @@
 """
-Smart Weeding Recommendations API routes for Little Schitt Creek Library.
+Smart Weeding Recommendations API routes for Bébé Memorial Library.
 
 Provides CREW method-based weeding analysis, candidate management,
 one-click withdraw workflow, and collection health analytics.

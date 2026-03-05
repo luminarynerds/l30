@@ -23,7 +23,7 @@ COLORS = {
 
 # CAN-SPAM Required Physical Address
 PHYSICAL_ADDRESS = {
-    "name": "Little Schitt Creek Public Library",
+    "name": "Bébé Memorial Public Library",
     "street": "123 Main Street",
     "city": "Schitt's Creek",
     "state": "ON",

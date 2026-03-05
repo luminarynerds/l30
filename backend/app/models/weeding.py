@@ -1,5 +1,5 @@
 """
-Weeding models for Little Schitt Creek Library.
+Weeding models for Bébé Memorial Library.
 Supports CREW method (Continuous Review, Evaluation, and Weeding) criteria
 and smart recommendation engine for collection maintenance.
 """

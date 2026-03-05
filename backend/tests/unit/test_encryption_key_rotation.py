@@ -84,7 +84,7 @@ class TestEncryptionKeyRotation:
         fernet_a = Fernet(key_a.encode())
         fernet_b = Fernet(key_b.encode())
 
-        plaintext = "123 Main St, Little Schitt Creek"
+        plaintext = "123 Main St, Bébé Memorial"
         ciphertext = fernet_a.encrypt(plaintext.encode()).decode()
 
         with patch("app.core.encryption._get_fernet") as mock_get:

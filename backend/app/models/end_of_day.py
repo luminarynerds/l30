@@ -1,5 +1,5 @@
 """
-End-of-Day (EOD) Automation Models for Little Schitt Creek Library.
+End-of-Day (EOD) Automation Models for Bébé Memorial Library.
 from app.models.mixins import TimestampMixin
 
 This module provides models for:

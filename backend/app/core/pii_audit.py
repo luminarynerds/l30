@@ -1,5 +1,5 @@
 """
-PII Access Audit Logging for Little Schitt Creek Library.
+PII Access Audit Logging for Bébé Memorial Library.
 
 Every time a user accesses patron PII above the PUBLIC level, an audit record
 is created.  Records capture *who* accessed *what* fields, which fields were

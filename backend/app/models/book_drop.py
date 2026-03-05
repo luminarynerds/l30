@@ -1,5 +1,5 @@
 """
-Book Drop and Automated Check-in Models for Little Schitt Creek Library.
+Book Drop and Automated Check-in Models for Bébé Memorial Library.
 from app.models.mixins import TimestampMixin
 
 This module provides models for:

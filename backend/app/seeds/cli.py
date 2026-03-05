@@ -66,7 +66,7 @@ async def run_bootstrap_seed(dry_run: bool = False, verbose: bool = False) -> bo
 def create_parser() -> ArgumentParser:
     """Create the argument parser with all subcommands."""
     parser = ArgumentParser(
-        description="Little Schitt Creek Regional Library - Database Seeding Tool",
+        description="Bébé Memorial Library - Database Seeding Tool",
         prog="lsc-seed",
     )
 

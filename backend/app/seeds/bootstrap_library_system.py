@@ -1,5 +1,5 @@
 """
-Bootstrap seed script for Little Schitt Creek Regional Library System.
+Bootstrap seed script for Bébé Memorial Library System.
 
 This script creates the initial library system structure with:
 - Main library system entry
@@ -52,7 +52,7 @@ logger = logging.getLogger(__name__)
 
 class LibrarySystemBootstrap:
     """
-    Bootstrap the Little Schitt Creek Regional Library system with initial data.
+    Bootstrap the Bébé Memorial Library system with initial data.
 
     This class handles the creation of:
     - Library system record
@@ -96,18 +96,18 @@ class LibrarySystemBootstrap:
             LibrarySystem instance or None if already exists
         """
         if await self.system_exists():
-            logger.info("Library system 'Little Schitt Creek Regional Library' already exists")
+            logger.info("Library system 'Bébé Memorial Library' already exists")
             result = await self.session.execute(
                 select(LibrarySystem).where(LibrarySystem.code == "LSCRL")
             )
             return result.scalar_one()
 
-        logger.info("Creating library system 'Little Schitt Creek Regional Library'")
+        logger.info("Creating library system 'Bébé Memorial Library'")
 
         system = LibrarySystem(
             code="LSCRL",
-            name="Little Schitt Creek Regional Library",
-            legal_name="Little Schitt Creek Regional Library System, Inc.",
+            name="Bébé Memorial Library",
+            legal_name="Bébé Memorial Library System, Inc.",
             website="https://www.littleschittcreeklibrary.org",
             email="info@littleschittcreeklibrary.org",
             phone="(555) 123-4567",
@@ -524,7 +524,7 @@ class LibrarySystemBootstrap:
         """
         try:
             logger.info("=" * 60)
-            logger.info("Little Schitt Creek Regional Library - Bootstrap Seeding")
+            logger.info("Bébé Memorial Library - Bootstrap Seeding")
             logger.info("=" * 60)
 
             if self.dry_run:
@@ -585,7 +585,7 @@ async def bootstrap(dry_run: bool = False, verbose: bool = False) -> bool:
 async def main():
     """Entry point when run as a script."""
     parser = ArgumentParser(
-        description="Bootstrap the Little Schitt Creek Regional Library system"
+        description="Bootstrap the Bébé Memorial Library system"
     )
     parser.add_argument(
         "--dry-run",

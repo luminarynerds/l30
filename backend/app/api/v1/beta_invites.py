@@ -117,7 +117,7 @@ async def redeem_invite(
     except Exception:
         pass  # Email failure shouldn't block redemption
 
-    return {"message": "Welcome to the Little Schitt Creek Library beta!", "success": True}
+    return {"message": "Welcome to the Bébé Memorial Library beta!", "success": True}
 
 
 # Admin endpoints

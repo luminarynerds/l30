@@ -284,7 +284,7 @@ ANNOUNCEMENTS = [
 
 AI_TOOLS = [
     {"tool_id": "ernie", "name": "Ask Ernie", "description": "Chat with Ernie, the library cat",
-     "system_prompt": "You are Ernie, the orange library cat at Little Schitt Creek Regional Library. You're helpful but aloof. Use cat mannerisms. Know basic library info but suggest asking staff for complex questions.",
+     "system_prompt": "You are Ernie, the orange library cat at Bébé Memorial Library. You're helpful but aloof. Use cat mannerisms. Know basic library info but suggest asking staff for complex questions.",
      "temperature": 0.8, "max_tokens": 500, "enabled": True, "in_library_only": False,
      "icon": "cat", "category": "general", "sort_order": 1},
 
@@ -415,7 +415,7 @@ async def seed_all():
                     INSERT INTO courses (title, description, access_level, is_published, estimated_minutes, difficulty, sensory_warning, xp_reward)
                     VALUES (
                         'Library Essentials',
-                        'A comprehensive introduction to working at Little Schitt Creek Library. This course covers our values, daily operations, and patron service - all designed with neurodivergent-friendly practices in mind.',
+                        'A comprehensive introduction to working at Bébé Memorial Library. This course covers our values, daily operations, and patron service - all designed with neurodivergent-friendly practices in mind.',
                         'staff',
                         true,
                         90,
@@ -432,7 +432,7 @@ async def seed_all():
                 # Module 1
                 await session.execute(text("""
                     INSERT INTO modules (course_id, title, description, sort_order)
-                    VALUES (:cid, 'Welcome to Little Schitt Creek Library', 'Learn about our library''s mission, values, and commitment to neurodivergent-friendly service.', 1)
+                    VALUES (:cid, 'Welcome to Bébé Memorial Library', 'Learn about our library''s mission, values, and commitment to neurodivergent-friendly service.', 1)
                 """), {"cid": staff_course_id})
 
                 r = await session.execute(text("SELECT id FROM modules WHERE course_id = :cid AND sort_order = 1"), {"cid": staff_course_id})
@@ -441,7 +441,7 @@ async def seed_all():
                 # Module 1 Lessons
                 await session.execute(text("""
                     INSERT INTO lessons (module_id, title, lesson_type, content, estimated_minutes, sensory_notes, xp_reward, sort_order)
-                    VALUES (:mid, 'Our Library Values', 'article', '{"markdown": "# Our Library Values\\n\\nWelcome to the Little Schitt Creek Library team. We are glad you are here.\\n\\n## Our Core Values\\n\\n### 1. Accessibility First\\nEvery decision we make considers accessibility.\\n\\n### 2. Patience is a Practice\\nWe do not rush patrons. Everyone processes information differently.\\n\\n### 3. Sensory Awareness\\nOur library considers sensory needs.\\n\\n### 4. Celebrating Different Minds\\nNeurodivergence is not a problem to solve - it is a valuable perspective we welcome."}'::jsonb, 10, 'Text only. Clear structure with headings.', 15, 1)
+                    VALUES (:mid, 'Our Library Values', 'article', '{"markdown": "# Our Library Values\\n\\nWelcome to the Bébé Memorial Library team. We are glad you are here.\\n\\n## Our Core Values\\n\\n### 1. Accessibility First\\nEvery decision we make considers accessibility.\\n\\n### 2. Patience is a Practice\\nWe do not rush patrons. Everyone processes information differently.\\n\\n### 3. Sensory Awareness\\nOur library considers sensory needs.\\n\\n### 4. Celebrating Different Minds\\nNeurodivergence is not a problem to solve - it is a valuable perspective we welcome."}'::jsonb, 10, 'Text only. Clear structure with headings.', 15, 1)
                 """), {"mid": mod1_id})
 
                 await session.execute(text("""
@@ -514,7 +514,7 @@ async def seed_all():
                     INSERT INTO courses (title, description, access_level, is_published, estimated_minutes, difficulty, sensory_warning, xp_reward)
                     VALUES (
                         'Library Tour: Getting Started',
-                        'A gentle introduction to using the Little Schitt Creek Library. Learn about our services, how to find books, and what resources are available to you.',
+                        'A gentle introduction to using the Bébé Memorial Library. Learn about our services, how to find books, and what resources are available to you.',
                         'patron',
                         true,
                         30,
@@ -537,7 +537,7 @@ async def seed_all():
 
                 await session.execute(text("""
                     INSERT INTO lessons (module_id, title, lesson_type, content, estimated_minutes, sensory_notes, xp_reward, sort_order)
-                    VALUES (:mid, 'Welcome to Little Schitt Creek Library', 'article', '{"markdown": "# Welcome to Little Schitt Creek Library\\n\\nWelcome! We are glad you are here.\\n\\n## What Is a Library?\\n\\nA library is:\\n- A place to borrow books, audiobooks, movies, and more\\n- A quiet space to read or work\\n- A source of free programs and resources\\n- A welcoming community space\\n\\n**Everything is free.** You do not pay to borrow materials or use our services."}'::jsonb, 8, 'Welcoming, calm tone.', 10, 1)
+                    VALUES (:mid, 'Welcome to Bébé Memorial Library', 'article', '{"markdown": "# Welcome to Bébé Memorial Library\\n\\nWelcome! We are glad you are here.\\n\\n## What Is a Library?\\n\\nA library is:\\n- A place to borrow books, audiobooks, movies, and more\\n- A quiet space to read or work\\n- A source of free programs and resources\\n- A welcoming community space\\n\\n**Everything is free.** You do not pay to borrow materials or use our services."}'::jsonb, 8, 'Welcoming, calm tone.', 10, 1)
                 """), {"mid": patron_mod2_id})
 
                 await session.execute(text("""

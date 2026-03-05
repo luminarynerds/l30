@@ -1,4 +1,4 @@
-// Training Skills Types for Little Schitt Creek Library
+// Training Skills Types for Bébé Memorial Library
 
 export type ProficiencyLevel = 'beginner' | 'intermediate' | 'advanced';
 

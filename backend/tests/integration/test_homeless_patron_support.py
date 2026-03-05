@@ -130,7 +130,7 @@ class TestRegistrationWithoutPermanentAddress:
             address="c/o City Mission Shelter, 200 Hope Ave",
             address_line1="c/o City Mission Shelter",
             address_line2="200 Hope Ave",
-            city="Little Schitt Creek",
+            city="Bébé Memorial",
             state="IL",
             zip_code="62701",
         )
@@ -143,10 +143,10 @@ class TestRegistrationWithoutPermanentAddress:
         """Per staff knowledge base: 'Homeless patrons: May use library address.'"""
         patron = _make_patron(
             "library.address@lsc.test",
-            address="c/o Little Schitt Creek Public Library, 100 Main St",
-            address_line1="c/o Little Schitt Creek Public Library",
+            address="c/o Bébé Memorial Public Library, 100 Main St",
+            address_line1="c/o Bébé Memorial Public Library",
             address_line2="100 Main St",
-            city="Little Schitt Creek",
+            city="Bébé Memorial",
             state="IL",
             zip_code="62701",
         )

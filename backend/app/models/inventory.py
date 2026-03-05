@@ -1,5 +1,5 @@
 """
-Inventory models for Little Schitt Creek Library.
+Inventory models for Bébé Memorial Library.
 from app.models.mixins import TimestampMixin
 ItemCopy, ConditionChange
 """

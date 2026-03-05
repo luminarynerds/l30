@@ -416,7 +416,7 @@ def _rule_based_response(
     # Greetings
     greeting_words = ["hi", "hello", "hey", "howdy", "greetings"]
     if any(word in message_lower for word in greeting_words):
-        return agent.greeting_message or f"Hi there! I'm {agent.name}, {agent.role} at Little Schitt Creek Library. {agent.bio} How can I help you today?"
+        return agent.greeting_message or f"Hi there! I'm {agent.name}, {agent.role} at Bébé Memorial Library. {agent.bio} How can I help you today?"
 
     # Hours questions
     if any(word in message_lower for word in ["hours", "open", "close", "when"]):
@@ -566,7 +566,7 @@ def get_suggested_followups(agent: LibraryAgent, intent: Optional[str]) -> List[
 
 def generate_system_prompt(agent: AgentBase) -> str:
     """Generate system prompt for the agent."""
-    return f"""You are {agent.name}, {agent.role} at Little Schitt Creek Regional Library System.
+    return f"""You are {agent.name}, {agent.role} at Bébé Memorial Library System.
 
 PERSONALITY: {agent.personality}
 TONE: {agent.tone or 'warm and helpful'}
@@ -581,7 +581,7 @@ YOU CAN HELP WITH:
 {chr(10).join(f'- {h}' for h in agent.can_help_with)}
 
 LIBRARY CONTEXT:
-- Little Schitt Creek Library is a small-town library in North of Somewhere
+- Bébé Memorial Library is a small-town library in North of Somewhere
 - We have 3 locations: Main Branch, Elmdale Branch, and Jamie Chick Community Annex
 - We value inclusivity, community, and making reading accessible to everyone
 - Our motto: "Everyone belongs at the library"

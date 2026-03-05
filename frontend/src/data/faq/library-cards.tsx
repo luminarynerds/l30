@@ -23,7 +23,7 @@ export const libraryCardsCategory: FAQCategory = {
           </ul>
           <p className="font-medium mt-4">Cost:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
-            <li><strong>Little Schitt Creek residents:</strong> Free</li>
+            <li><strong>Bébé Memorial residents:</strong> Free</li>
             <li><strong>Non-residents:</strong> $50/year</li>
           </ul>
           <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
@@ -67,7 +67,7 @@ export const libraryCardsCategory: FAQCategory = {
       ),
     },
     {
-      question: "Can I get a library card if I don't live in Little Schitt Creek?",
+      question: "Can I get a library card if I don't live in Bébé Memorial?",
       quickAnswer: 'Yes! $50/year, or free if you live in Elmdale or Thornbury.',
       answer: (
         <div className="space-y-3">

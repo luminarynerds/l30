@@ -72,7 +72,7 @@ export default function EssentialsHomePage() {
       {/* Hero Section */}
       <div className="bg-lsc-brown text-white py-8 px-4 sm:py-10 md:py-12">
         <div className="max-w-6xl mx-auto">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2">Little Schitt Creek Library</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2">Bébé Memorial Library</h1>
           <p className="text-base sm:text-lg text-lsc-cream">What would you like to do today?</p>
         </div>
       </div>

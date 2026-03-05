@@ -60,7 +60,7 @@ async def seed_all_phases(db: AsyncSession):
     if not plan:
         print("Creating Strategic Plan 2025-2028...")
         plan = StrategicPlan(
-            title="Little Schitt Creek Library Strategic Plan 2025-2028",
+            title="Bébé Memorial Library Strategic Plan 2025-2028",
             description="Our roadmap for library excellence in the next three years",
             period_start=datetime(2025, 1, 1),
             period_end=datetime(2028, 12, 31),

@@ -228,7 +228,7 @@ Please return these items as soon as possible to avoid additional late fees.
 If you have any questions or need to renew your items, please contact us at the library or visit your account online.
 
 Thank you,
-Little Schitt Creek Library""",
+Bébé Memorial Library""",
     },
     MessageType.HOLD_READY: {
         "name": "Hold Ready for Pickup",
@@ -242,7 +242,7 @@ Please pick up your item within 7 days to avoid it being returned to the shelf.
 If you are unable to pick up your hold, please contact us or cancel the hold through your account.
 
 Thank you,
-Little Schitt Creek Library""",
+Bébé Memorial Library""",
     },
     MessageType.FINE_REMINDER: {
         "name": "Fine Reminder",
@@ -256,7 +256,7 @@ To continue enjoying full library privileges, please pay your fines at your earl
 You can pay in person at the library or contact us to discuss payment options.
 
 Thank you,
-Little Schitt Creek Library""",
+Bébé Memorial Library""",
     },
     MessageType.ACCOUNT_BLOCKED: {
         "name": "Account Blocked Notice",
@@ -270,14 +270,14 @@ This may be due to overdue materials, outstanding fines, or other account issues
 Please contact the library to resolve this matter and restore your borrowing privileges.
 
 Thank you,
-Little Schitt Creek Library""",
+Bébé Memorial Library""",
     },
     MessageType.WELCOME_NEW_PATRON: {
         "name": "Welcome New Patron",
-        "subject": "Welcome to Little Schitt Creek Library!",
+        "subject": "Welcome to Bébé Memorial Library!",
         "body": """Dear {patron_name},
 
-Welcome to the Little Schitt Creek Library! We're excited to have you as a new patron.
+Welcome to the Bébé Memorial Library! We're excited to have you as a new patron.
 
 With your library card, you can:
 - Borrow books, audiobooks, and other materials
@@ -288,7 +288,7 @@ With your library card, you can:
 Visit us to explore all that your library has to offer!
 
 Thank you,
-Little Schitt Creek Library""",
+Bébé Memorial Library""",
     },
 }
 

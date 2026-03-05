@@ -17,7 +17,7 @@ from app.core.security import hash_password
 
 settings = get_settings()
 
-# Sample authors from Little Schitt Creek
+# Sample authors from Bébé Memorial
 AUTHORS = [
     {
         "pen_name": "Margaret Hayes",
@@ -31,7 +31,7 @@ AUTHORS = [
         "pen_name": "J.R. Thompson",
         "email": "jrthompson@example.com",
         "full_name": "James Robert Thompson",
-        "bio": "Mystery writer and retired librarian. Spent 30 years at Little Schitt Creek Library before turning to full-time writing.",
+        "bio": "Mystery writer and retired librarian. Spent 30 years at Bébé Memorial Library before turning to full-time writing.",
         "verification_status": "verified",
         "profile_image_url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&sig=202",
     },

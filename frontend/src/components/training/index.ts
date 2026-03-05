@@ -1,4 +1,4 @@
-// Training Components - Little Schitt Creek Library
+// Training Components - Bébé Memorial Library
 
 // Skills
 export { SkillsList } from './SkillsList';

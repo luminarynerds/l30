@@ -1,5 +1,5 @@
 """
-Inventory API routes for Little Schitt Creek Library.
+Inventory API routes for Bébé Memorial Library.
 Handles item copies, condition tracking, and inventory audits.
 """
 

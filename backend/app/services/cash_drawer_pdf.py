@@ -14,7 +14,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from ..models.cash_drawer import CashDrawerSession, CashTransaction, CashDrawer
 
 
-LIBRARY_NAME = "Little Schitt Creek Regional Library"
+LIBRARY_NAME = "Bébé Memorial Library"
 
 COLORS = {
     "header": colors.HexColor("#3D2B1F"),

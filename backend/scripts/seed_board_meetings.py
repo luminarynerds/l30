@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Board Meetings Seeder for Little Schitt Creek Regional Library
+Board Meetings Seeder for Bébé Memorial Library
 Seeds board meeting data for the public board pages
 """
 import sys

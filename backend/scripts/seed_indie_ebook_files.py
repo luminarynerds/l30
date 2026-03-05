@@ -98,7 +98,7 @@ def generate_sample_content(title: str, author_name: str, description: str, genr
             one family, and the piece of earth we've called home for three generations.
         """,
         "Local History": """
-            The town of Little Schitt Creek was founded in 1847 by a group of settlers who
+            The town of Bébé Memorial was founded in 1847 by a group of settlers who
             saw potential in the verdant valley nestled between two ridges. What began as
             a handful of log cabins has grown into the thriving community we know today.
 
@@ -128,7 +128,7 @@ def generate_sample_content(title: str, author_name: str, description: str, genr
 
     ---
 
-    [This is a sample ebook file generated for testing the Little Schitt Creek Library
+    [This is a sample ebook file generated for testing the Bébé Memorial Library
     indie author lending system. In a production environment, this would contain the
     author's complete manuscript.]
 
@@ -136,7 +136,7 @@ def generate_sample_content(title: str, author_name: str, description: str, genr
 
     About the Author:
 
-    {author_name} is a local author participating in the Little Schitt Creek Library's
+    {author_name} is a local author participating in the Bébé Memorial Library's
     Indie Author Program. This program supports independent authors by providing a
     platform for their work to reach library patrons.
 
@@ -145,7 +145,7 @@ def generate_sample_content(title: str, author_name: str, description: str, genr
     Copyright Notice:
 
     This work is protected under applicable copyright laws. It is made available through
-    the Little Schitt Creek Library's controlled digital lending program, which allows
+    the Bébé Memorial Library's controlled digital lending program, which allows
     patrons to borrow digital copies for personal use.
 
     Thank you for supporting independent authors!
