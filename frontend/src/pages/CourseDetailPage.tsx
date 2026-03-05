@@ -493,7 +493,7 @@ export default function CourseDetailPage() {
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-full bg-lsc-orange/20 flex items-center justify-center">
-                          <span className="text-sm font-medium text-lsc-orange">{review.user_name.charAt(0)}</span>
+                          <span className="text-sm font-medium text-lsc-orange">{review.user_name?.charAt(0) ?? '?'}</span>
                         </div>
                         <span className="font-medium text-lsc-dark dark:text-lsc-cream">{review.user_name}</span>
                       </div>

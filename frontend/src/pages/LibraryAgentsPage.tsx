@@ -5,7 +5,7 @@ import {
   Building2, Cpu, Heart, Gamepad2, ArrowLeftRight, MapPin,
   Shield, Users, ChevronDown,
 } from 'lucide-react'
-import { clsx } from '@/utils/helpers'
+import { clsx, safeInitial } from '@/utils/helpers'
 import {
   getAgents,
   chatWithAgent,
@@ -226,7 +226,7 @@ function AgentAvatar({ agent, size = 'md' }: { agent: LibraryAgent; size?: 'sm' 
       'rounded-full flex items-center justify-center flex-shrink-0 font-bold',
       styles.bg, styles.text, sizeClasses[size]
     )}>
-      {agent.emoji || agent.initials || agent.name.charAt(0)}
+      {agent.emoji || agent.initials || safeInitial(agent.name)}
     </div>
   )
 }
@@ -528,7 +528,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
                 'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold mt-0.5',
                 avatarStyles.bg, avatarStyles.text
               )}>
-                {agent.emoji || agent.initials || agent.name.charAt(0)}
+                {agent.emoji || agent.initials || safeInitial(agent.name)}
               </div>
             )}
             <div className={clsx('max-w-[80%] flex flex-col gap-1', msg.role === 'user' ? 'items-end' : 'items-start')}>
@@ -597,7 +597,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
               'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold',
               avatarStyles.bg, avatarStyles.text
             )}>
-              {agent.emoji || agent.initials || agent.name.charAt(0)}
+              {agent.emoji || agent.initials || safeInitial(agent.name)}
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl rounded-bl-sm px-4 py-3 shadow-soft-sm flex items-center gap-2">
               <Loader className="w-4 h-4 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
