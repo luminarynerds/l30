@@ -21,7 +21,7 @@ const NON_URGENT_TASKS = [
   "Non-critical shelf audits"
 ]
 
-export type StaffTab = "dashboard" | "circulation" | "fast-checkout" | "patrons" | "cataloging" | "acquisition" | "selectors" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "positivity" | "home-delivery" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2" | "weeding" | "lifecycle" | "message-board" | "interlibrary-loan" | "cash-drawer"
+export type StaffTab = "dashboard" | "circulation" | "fast-checkout" | "patrons" | "cataloging" | "acquisition" | "selectors" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "positivity" | "home-delivery" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2" | "weeding" | "lifecycle" | "message-board" | "interlibrary-loan" | "cash-drawer" | "indie-settings" | "indie-authors" | "indie-content" | "indie-financials" | "indie-analytics"
 
 interface SidebarCategory {
   id: string
@@ -72,7 +72,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         { id: "home-delivery", label: "Home Delivery", icon: <Home aria-hidden="true" className="w-5 h-5" />, path: "/staff/home-delivery" },
         ...(illEnabled ? [{ id: "interlibrary-loan", label: "Interlibrary Loan", icon: <ArrowRightLeft aria-hidden="true" className="w-5 h-5" />, path: "/staff/interlibrary-loan" }] : []),
         { id: "staff-picks", label: "Staff Picks", icon: <ListChecks aria-hidden="true" className="w-5 h-5" />, path: "/staff/picks" },
-        { id: "indie-review", label: "Indie Authors", icon: <PenTool aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-review" },
+        { id: "indie-review", label: "Indie Review", icon: <PenTool aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-review" },
         { id: "program-planning", label: "Program Planning", icon: <ClipboardCheck aria-hidden="true" className="w-5 h-5" />, path: "/staff/program-planning" },
       ]
     },
@@ -88,6 +88,18 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
       ]
     },
     {
+      id: "indie-platform",
+      label: "Indie Platform",
+      icon: <PenTool aria-hidden="true" className="w-4 h-4" />,
+      items: [
+        { id: "indie-settings" as StaffTab, label: "Settings", icon: <Shield aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-settings" },
+        { id: "indie-authors" as StaffTab, label: "Authors", icon: <Users aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-authors" },
+        { id: "indie-content" as StaffTab, label: "Content", icon: <BookOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-content" },
+        { id: "indie-financials" as StaffTab, label: "Financials", icon: <DollarSign aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-financials" },
+        { id: "indie-analytics" as StaffTab, label: "Analytics", icon: <BarChart3 aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-analytics" },
+      ]
+    },
+        {
       id: "marketing",
       label: "Marketing & Outreach",
       icon: <Megaphone aria-hidden="true" className="w-4 h-4" />,
