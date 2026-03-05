@@ -8,6 +8,7 @@ Author management for admins:
 """
 
 import logging
+from ._core.indie_audit import log_indie_action
 from typing import Optional, List
 from datetime import datetime
 
@@ -113,6 +114,7 @@ async def verify_author(
         raise HTTPException(status_code=404, detail="Author not found")
     author.verification_status = AuthorVerificationStatus.VERIFIED
     await db.commit()
+    await log_indie_action(db, current_user.id, "INDIE_AUTHOR_VERIFIED", "indie_author", author_id, {"pen_name": author.pen_name}, target_user_id=author.user_id)
     return {"status": "verified", "author_id": author_id}
 
 
@@ -128,6 +130,7 @@ async def suspend_author(
         raise HTTPException(status_code=404, detail="Author not found")
     author.verification_status = AuthorVerificationStatus.SUSPENDED
     await db.commit()
+    await log_indie_action(db, current_user.id, "INDIE_AUTHOR_SUSPENDED", "indie_author", author_id, {"pen_name": author.pen_name}, target_user_id=author.user_id)
     return {"status": "suspended", "author_id": author_id}
 
 
@@ -143,4 +146,5 @@ async def reinstate_author(
         raise HTTPException(status_code=404, detail="Author not found")
     author.verification_status = AuthorVerificationStatus.VERIFIED
     await db.commit()
+    await log_indie_action(db, current_user.id, "INDIE_AUTHOR_REINSTATED", "indie_author", author_id, {"pen_name": author.pen_name}, target_user_id=author.user_id)
     return {"status": "reinstated", "author_id": author_id}
