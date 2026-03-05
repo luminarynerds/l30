@@ -609,7 +609,7 @@ export async function getStaffReviewQueue(page: number = 1, perPage: number = 20
       total: number
       page: number
       per_page: number
-    }>(`/indie/review/staff/review-queue?page=${page}&per_page=${perPage}`, { ...(token ? { token } : {}) })
+    }>(`/indie/staff/review-queue?page=${page}&per_page=${perPage}`, { ...(token ? { token } : {}) })
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch review queue')
@@ -621,7 +621,7 @@ export async function getStaffReviewQueue(page: number = 1, perPage: number = 20
 export async function getEbookForReview(ebookId: number): Promise<IndieEbook> {
   const token = getAccessToken()
   try {
-    return await fetchApi<IndieEbook>(`/indie/review/staff/ebooks/${ebookId}`, { ...(token ? { token } : {}) })
+    return await fetchApi<IndieEbook>(`/indie/staff/ebooks/${ebookId}`, { ...(token ? { token } : {}) })
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch ebook for review')
@@ -637,7 +637,7 @@ export async function submitStaffReview(ebookId: number, data: {
 }): Promise<IndieEbook> {
   const token = getAccessToken()
   try {
-    return await fetchApi<IndieEbook>(`/indie/review/staff/ebooks/${ebookId}/review`, {
+    return await fetchApi<IndieEbook>(`/indie/staff/ebooks/${ebookId}/review`, {
       method: 'POST',
       ...(token ? { token } : {}),
       body: data,
@@ -653,7 +653,7 @@ export async function submitStaffReview(ebookId: number, data: {
 export async function getPendingAuthorVerifications(): Promise<IndieAuthor[]> {
   const token = getAccessToken()
   try {
-    return await fetchApi<IndieAuthor[]>('/indie/review/staff/authors/pending', { ...(token ? { token } : {}) })
+    return await fetchApi<IndieAuthor[]>('/indie/staff/authors/pending', { ...(token ? { token } : {}) })
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch pending verifications')
@@ -668,7 +668,7 @@ export async function verifyAuthor(authorId: number, data: {
 }): Promise<IndieAuthor> {
   const token = getAccessToken()
   try {
-    return await fetchApi<IndieAuthor>(`/indie/review/staff/authors/${authorId}/verify`, {
+    return await fetchApi<IndieAuthor>(`/indie/staff/authors/${authorId}/verify`, {
       method: 'POST',
       ...(token ? { token } : {}),
       body: data,
@@ -719,7 +719,7 @@ export interface PendingCatalogingItem {
 export async function getEbookMARCData(ebookId: number): Promise<MARCDataResponse> {
   const token = getAccessToken()
   try {
-    return await fetchApi<MARCDataResponse>(`/indie/marc/staff/ebooks/${ebookId}/marc`, { ...(token ? { token } : {}) })
+    return await fetchApi<MARCDataResponse>(`/indie/staff/ebooks/${ebookId}/marc`, { ...(token ? { token } : {}) })
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch MARC data')
@@ -736,7 +736,7 @@ export async function updateEbookMARCData(ebookId: number, data: {
 }): Promise<MARCDataResponse> {
   const token = getAccessToken()
   try {
-    return await fetchApi<MARCDataResponse>(`/indie/marc/staff/ebooks/${ebookId}/marc`, {
+    return await fetchApi<MARCDataResponse>(`/indie/staff/ebooks/${ebookId}/marc`, {
       method: 'PATCH',
       ...(token ? { token } : {}),
       body: data,
@@ -750,12 +750,12 @@ export async function updateEbookMARCData(ebookId: number, data: {
 }
 
 export function getExportMARCUrl(ebookId: number, format: 'marc21' | 'marcxml' | 'dublin_core' = 'marc21'): string {
-  return `/indie/marc/staff/ebooks/${ebookId}/marc/export?format=${format}`
+  return `/indie/staff/ebooks/${ebookId}/marc/export?format=${format}`
 }
 
 export async function exportBatchMARC(ebookIds: number[], format: 'marc21' | 'marcxml' | 'dublin_core' = 'marc21'): Promise<Blob> {
   const token = getAccessToken()
-  const res = await fetch('/indie/marc/staff/marc/export-batch', {
+  const res = await fetch('/api/v1/indie/staff/marc/export-batch', {
     method: 'POST',
     headers: token ? {
       'Content-Type': 'application/json',
@@ -785,7 +785,7 @@ export async function getPendingCataloging(page: number = 1, perPage: number = 2
       page: number
       per_page: number
       pages: number
-    }>(`/indie/marc/staff/marc/pending-cataloging?page=${page}&per_page=${perPage}`, { ...(token ? { token } : {}) })
+    }>(`/indie/staff/marc/pending-cataloging?page=${page}&per_page=${perPage}`, { ...(token ? { token } : {}) })
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch pending cataloging')
