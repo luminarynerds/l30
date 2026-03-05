@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { BookOpen, Search, Bookmark, Calendar, ArrowRight } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
+import { useOnboarding } from '@/contexts/OnboardingContext'
 import { API_BASE } from '@/api/types'
 
 const VALUE_PROPS = [
@@ -13,6 +14,7 @@ const VALUE_PROPS = [
 export default function WelcomePage(): React.ReactElement {
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { skipWelcomeWizard } = useOnboarding()
 
   const handleContinue = async () => {
     try {
@@ -31,6 +33,7 @@ export default function WelcomePage(): React.ReactElement {
     } catch {
       // Continue even if tracking fails
     }
+    skipWelcomeWizard()
     navigate('/')
   }
 
