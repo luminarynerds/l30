@@ -27,6 +27,7 @@ export interface BookDraftData {
   contentRating: ContentRating
   contentWarnings: string[]
   coverUrl: string
+  purchaseUrl: string
 }
 
 interface StoredDraft extends BookDraftData {
@@ -112,7 +113,8 @@ function areDraftsEqual(a: BookDraftData, b: BookDraftData): boolean {
     a.publicationYear === b.publicationYear &&
     a.contentRating === b.contentRating &&
     JSON.stringify(a.contentWarnings) === JSON.stringify(b.contentWarnings) &&
-    a.coverUrl === b.coverUrl
+    a.coverUrl === b.coverUrl &&
+    a.purchaseUrl === b.purchaseUrl
   )
 }
 
@@ -353,6 +355,7 @@ export function useAutoSave(
       contentRating: draft.contentRating,
       contentWarnings: draft.contentWarnings,
       coverUrl: draft.coverUrl,
+      purchaseUrl: draft.purchaseUrl || '',
     }
   }, [ebookId])
 
@@ -371,6 +374,7 @@ export function useAutoSave(
         contentRating: state.conflictDraft.contentRating,
         contentWarnings: state.conflictDraft.contentWarnings,
         coverUrl: state.conflictDraft.coverUrl,
+        purchaseUrl: state.conflictDraft.purchaseUrl || '',
       }
     } else {
       // User chose server version, clear local draft
