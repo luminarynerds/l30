@@ -849,6 +849,19 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,  # 1 hour grace period
     )
 
+    # === RELEASE INGESTION JOBS ===
+
+    # Daily release ingestion at 4:30 AM
+    from .release_ingestion_jobs import process_release_ingestion
+    scheduler.add_job(
+        process_release_ingestion,
+        CronTrigger(hour=4, minute=30),
+        id="daily_release_ingestion",
+        name="Daily Release Ingestion",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
     # Initialize tech booking scheduled jobs
     from .tech_booking_scheduler import initialize_tech_booking_jobs
     initialize_tech_booking_jobs(scheduler)
@@ -888,6 +901,7 @@ def init_scheduler() -> None:
                 "generate_quarterly_consortium_billing (1st of Q months, 12:00 AM)",
                 "mark_overdue_consortium_invoices (1:00 AM)",
                 "send_consortium_payment_reminders (Friday, 9:00 AM)",
+                "daily_release_ingestion (4:30 AM)",
                 (
                     "failed_job_retries (every 10 minutes)"
                     if settings.scheduler_retry_enabled
