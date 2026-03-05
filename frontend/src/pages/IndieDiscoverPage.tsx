@@ -155,6 +155,12 @@ export default function IndieDiscoverPage(): React.ReactElement {
     queryFn: getCollectionList,
   })
 
+  // Set page title
+  useEffect(() => {
+    document.title = 'Discover Indie Books | Local Authors, Local Stories'
+    return () => { document.title = 'LSC Library' }
+  }, [])
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
@@ -162,12 +168,6 @@ export default function IndieDiscoverPage(): React.ReactElement {
       </div>
     )
   }
-
-  // Set page title
-  useEffect(() => {
-    document.title = 'Discover Indie Books | Local Authors, Local Stories'
-    return () => { document.title = 'LSC Library' }
-  }, [])
 
   if (error || !data) {
     return (
