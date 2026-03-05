@@ -1,7 +1,7 @@
 /**
  * EmptyState Component
  *
- * A reusable component for displaying empty states with the Bébé Memorial Library brand voice.
+ * A reusable component for displaying empty states with the Little Schitt Creek Library brand voice.
  * This component follows the brand guidelines: warm, helpful, encouraging, and action-oriented.
  *
  * Brand Voice Principles:

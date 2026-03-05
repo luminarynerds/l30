@@ -1,6 +1,6 @@
 /**
  * Neurodivergent-Friendly Training Components
- * Bébé Memorial Library
+ * Little Schitt Creek Library
  */
 export { GentleProgress } from './GentleProgress';
 export { FocusMode } from './FocusMode';

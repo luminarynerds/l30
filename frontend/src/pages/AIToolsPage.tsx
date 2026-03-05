@@ -49,7 +49,7 @@ const aiTools: AITool[] = [
   {
     name: 'AR Local History Tours',
     tagline: 'See the past come alive.',
-    description: 'Augmented reality walking tours of Bébé Memorial. Point your device at buildings and landmarks to see how they looked in the past.',
+    description: 'Augmented reality walking tours of Little Schitt Creek. Point your device at buildings and landmarks to see how they looked in the past.',
     icon: MapPin,
     status: 'available',
     iconColor: 'text-purple-500 dark:text-purple-400',
@@ -177,7 +177,7 @@ export default function AIToolsPage(): React.ReactElement {
               Runs on our computers
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              All AI tools run on a server in our building. Your data never leaves Bébé Memorial.
+              All AI tools run on a server in our building. Your data never leaves Little Schitt Creek.
             </p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5">
@@ -473,7 +473,7 @@ export default function AIToolsPage(): React.ReactElement {
                 </li>
                 <li className="flex gap-3">
                   <span className="text-lsc-orange font-bold mt-0.5">+</span>
-                  <span><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Better collection development</span> — More time to talk to patrons and build a collection that reflects Bébé Memorial</span>
+                  <span><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Better collection development</span> — More time to talk to patrons and build a collection that reflects Little Schitt Creek</span>
                 </li>
               </ul>
             </div>
@@ -646,7 +646,7 @@ export default function AIToolsPage(): React.ReactElement {
             Every AI tool starts with a "system prompt" - instructions that shape how it behaves. Here's an example of how we configure our tools:
           </p>
           <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-6 font-mono text-sm text-lsc-dark dark:text-lsc-cream space-y-3 mb-6 overflow-x-auto">
-            <p className="font-semibold">You are a reader's advisory assistant for Bébé Memorial Library. You help patrons discover their next great read.</p>
+            <p className="font-semibold">You are a reader's advisory assistant for Little Schitt Creek Library. You help patrons discover their next great read.</p>
 
             <div>
               <p className="font-semibold text-lsc-orange">ROLE:</p>
@@ -795,7 +795,7 @@ export default function AIToolsPage(): React.ReactElement {
               Is this really private?
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              Yes. The AI runs on a server in our building, not in "the cloud." Your questions and writing stay on our local server and never leave Bébé Memorial. We do not sell your data.
+              Yes. The AI runs on a server in our building, not in "the cloud." Your questions and writing stay on our local server and never leave Little Schitt Creek. We do not sell your data.
             </p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
