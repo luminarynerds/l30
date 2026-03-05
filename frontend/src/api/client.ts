@@ -16,7 +16,7 @@ import { getAccessToken } from '../utils/tokenStore'
  *   await api.delete('${API_BASE}/patrons/123')
  */
 const api = {
-  async get(url: string) {
+  async get<T = unknown>(url: string): Promise<T> {
     const token = getAccessToken()
     const res = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
     if (!res.ok) {
