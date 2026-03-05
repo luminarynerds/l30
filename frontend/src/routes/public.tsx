@@ -113,6 +113,7 @@ const OnboardingBranchPage = lazy(() => import('../pages/onboarding/BranchPage')
 const OnboardingTourPage = lazy(() => import('../pages/onboarding/TourPage'))
 const OnboardingCompletePage = lazy(() => import('../pages/onboarding/CompletePage'))
 const OnboardingMigrationPage = lazy(() => import('../pages/OnboardingMigrationPage'))
+const PatronHomeDeliveryPage = lazy(() => import('../pages/PatronHomeDeliveryPage'))
 const BetaFeedbackPage = lazy(() => import("../pages/BetaFeedbackPage"))
 const BetaInvitePage = lazy(() => import("../pages/BetaInvitePage"))
 
@@ -161,6 +162,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="my-account/holds" element={<Navigate to="/account?tab=holds" replace />} />
       <Route path="my-account/fines" element={<Navigate to="/account?tab=overview" replace />} />
       <Route path="my-account/settings" element={<Navigate to="/account?tab=settings" replace />} />
+      <Route path="home-delivery" element={withFeature('home_delivery_enabled', withAuth(<PatronHomeDeliveryPage />))} />
       <Route path="suggest-purchase" element={withAuth(<PurchaseRequestPage />)} />
       <Route path="notifications" element={withAuth(<NotificationsPage />)} />
       <Route path="my-reading-insights" element={withFeature('gamification_enabled', withAuth(<MyReadingInsightsPage />))} />
