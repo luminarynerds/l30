@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
 import { useAuth } from './AuthContext'
 import api from '../api/client'
+import { API_BASE } from '@/api/types'
 
 interface EssentialsModeContextType {
   isEssentialsMode: boolean
@@ -37,7 +38,7 @@ export function EssentialsModeProvider({ children }: { children: ReactNode }) {
 
     setIsLoading(true)
     try {
-      await api.patch('/api/v1/auth/me/ui-mode', { ui_mode: newMode })
+      await api.patch(`${API_BASE}/auth/me/ui-mode`, { ui_mode: newMode })
       setIsEssentialsMode(!isEssentialsMode)
     } catch (error) {
       console.error('Failed to update UI mode:', error)

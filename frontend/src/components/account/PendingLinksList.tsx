@@ -6,6 +6,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { CheckCircle, XCircle, Loader, AlertCircle } from 'lucide-react';
+import { API_BASE } from '@/api/types'
 
 interface PendingLink {
   id: number;
@@ -39,7 +40,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
     setError(null);
 
     try {
-      const response = await fetch('/api/v1/households/pending-requests');
+      const response = await fetch(`${API_BASE}/households/pending-requests`);
 
       if (!response.ok) {
         throw new Error('Failed to load pending requests');
@@ -59,7 +60,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
     setProcessingId(linkId);
 
     try {
-      const response = await fetch(`/api/v1/households/${linkId}/approve-link`, {
+      const response = await fetch(`${API_BASE}/households/${linkId}/approve-link`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -98,7 +99,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
     setProcessingId(linkId);
 
     try {
-      const response = await fetch(`/api/v1/households/${linkId}/approve-link`, {
+      const response = await fetch(`${API_BASE}/households/${linkId}/approve-link`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

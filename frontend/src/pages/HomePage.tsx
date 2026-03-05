@@ -5,6 +5,7 @@ import { getEvents } from '@/api/api'
 import { searchCatalog } from '@/api/catalog-api'
 import { getAnnouncements } from '@/api/announcements-api'
 import api from '@/api/client'
+import { API_BASE } from '@/api/types';
 import {
   BookOpen, Calendar, Monitor,
   CreditCard, Heart, Baby, BookMarked,
@@ -80,7 +81,7 @@ export default function HomePage(): React.ReactElement {
   // Fetch personalized onboarding status for authenticated patrons
   const { data: onboardingStatus } = useQuery<OnboardingStatus>({
     queryKey: ['onboarding-status'],
-    queryFn: () => api.get('/api/v1/patrons/me/onboarding-status'),
+    queryFn: () => api.get(`${API_BASE}/patrons/me/onboarding-status`),
     enabled: !isEssentialsMode && isAuthenticated && !!user?.onboarding_completed_at,
   })
 

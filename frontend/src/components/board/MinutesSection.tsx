@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
+import { API_BASE } from '@/api/types';
 import {
   Plus,
   Edit2,
@@ -96,7 +97,7 @@ export default function MinutesSection({
       setError(null)
 
       // Fetch approved minutes from the public endpoint
-      const data = await api.get(`/api/v1/board/minutes`)
+      const data = await api.get(`${API_BASE}/board/minutes`)
       const minutesList = Array.isArray(data) ? data : (data.minutes || [])
 
       // Sort by created_at descending
@@ -119,7 +120,7 @@ export default function MinutesSection({
     if (!token) return
 
     try {
-      const data = await api.get(`/api/v1/board/meetings`)
+      const data = await api.get(`${API_BASE}/board/meetings`)
       const meetingsList = Array.isArray(data) ? data : (data.meetings || [])
       // Filter out cancelled meetings
       setMeetings(meetingsList.filter((m: BoardMeeting) => !m.is_cancelled))
@@ -141,7 +142,7 @@ export default function MinutesSection({
 
     try {
       setSubmitting(true)
-      await api.post(`/api/v1/board/minutes`, {
+      await api.post(`${API_BASE}/board/minutes`, {
         meeting_id: formData.meeting_id,
         status: formData.status || 'not_started',
         ...(formData.sections && { sections: formData.sections }),
@@ -168,7 +169,7 @@ export default function MinutesSection({
 
     try {
       setSubmitting(true)
-      await api.post(`/api/v1/board/minutes`, {
+      await api.post(`${API_BASE}/board/minutes`, {
         meeting_id: editingMinutes.meeting_id,
         status: formData.status,
         ...(formData.sections && { sections: formData.sections }),
@@ -197,7 +198,7 @@ export default function MinutesSection({
       setSubmitting(true)
       // Use meeting-based approve endpoint with vote_result query param
       await api.post(
-        `/api/v1/board/meetings/${approveConfirm.meeting_id}/minutes/approve?vote_result=${encodeURIComponent(voteResult)}`,
+        `${API_BASE}/board/meetings/${approveConfirm.meeting_id}/minutes/approve?vote_result=${encodeURIComponent(voteResult)}`,
         {}
       )
       toast.success('Meeting minutes approved successfully')
@@ -217,7 +218,7 @@ export default function MinutesSection({
 
     try {
       setSubmitting(true)
-      await api.delete(`/api/v1/board/meetings/${deleteConfirm.meeting_id}/minutes`)
+      await api.delete(`${API_BASE}/board/meetings/${deleteConfirm.meeting_id}/minutes`)
       toast.success('Meeting minutes deleted successfully')
       setDeleteConfirm(null)
       await fetchMinutes()

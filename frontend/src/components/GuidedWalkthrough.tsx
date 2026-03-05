@@ -286,7 +286,7 @@ export default function GuidedWalkthrough({
             background: white;
             color: black;
           }
-          .print\\:hidden {
+          .print\:hidden {
             display: none !important;
           }
           h1, h2, h3 {

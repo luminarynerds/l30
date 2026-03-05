@@ -1,5 +1,6 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
+import { API_BASE } from '@/api/types'
 
 // Types
 export interface Certificate {
@@ -61,7 +62,7 @@ export async function verifyCertificate(certificateNumber: string): Promise<Cert
 
 export async function downloadCertificate(courseId: number): Promise<Blob> {
   const token = getAccessToken()
-  const res = await fetch(`/api/v1/learning/certificates/${courseId}/download`, {
+  const res = await fetch(`${API_BASE}/learning/certificates/${courseId}/download`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   })
   if (!res.ok) throw new Error('Download failed')

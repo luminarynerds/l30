@@ -5,6 +5,7 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LinkFamilyAccountForm } from '../LinkFamilyAccountForm';
+import { API_BASE } from '@/api/types'
 
 // Mock fetch
 global.fetch = jest.fn();
@@ -59,7 +60,7 @@ describe('LinkFamilyAccountForm', () => {
 
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith(
-        '/api/v1/households/link-request',
+        `${API_BASE}/households/link-request`,
         expect.objectContaining({
           method: 'POST',
           body: JSON.stringify({

@@ -1,4 +1,8 @@
 import { test, expect, Page } from '@playwright/test'
+const API_BASE = process.env.VITE_API_BASE
+if (!API_BASE) {
+  throw new Error('VITE_API_BASE is required for e2e tests')
+}
 
 /**
  * Librarian Onboarding Usability Tests
@@ -454,7 +458,7 @@ test.describe('Task 4 — Waive a small fine', () => {
   test('fine waiver requires staff auth (does not work as public user)', async ({ request }) => {
     // Verify the waive endpoint rejects unauthenticated requests.
     // A new hire accidentally navigating here without logging in should be blocked.
-    const response = await request.post('/api/v1/staff/fines/1/waive', {
+    const response = await request.post(`${API_BASE}/staff/fines/1/waive`, {
       data: { reason: 'test waiver' },
     })
     expect(

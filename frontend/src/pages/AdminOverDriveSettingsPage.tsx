@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
+import { API_BASE } from '@/api/types';
 import {
   BookOpen,
   Settings,
@@ -80,7 +81,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
     if (!token) return
     setIsLoading(true)
     try {
-      const response = await fetch("/api/v1/overdrive/settings", {
+      const response = await fetch(`${API_BASE}/overdrive/settings`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch config")
@@ -96,7 +97,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
   const fetchStats = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/overdrive/stats", {
+      const response = await fetch(`${API_BASE}/overdrive/stats`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch stats")
@@ -110,7 +111,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
   const fetchWebhookEvents = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/overdrive-webhooks/events?limit=20", {
+      const response = await fetch(`${API_BASE}/overdrive-webhooks/events?limit=20`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch webhook events")
@@ -147,7 +148,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
         payload.client_secret = newClientSecret
       }
 
-      const response = await fetch("/api/v1/overdrive/settings", {
+      const response = await fetch(`${API_BASE}/overdrive/settings`, {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -170,7 +171,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
     if (!token) return
     setIsTesting(true)
     try {
-      const response = await fetch("/api/v1/overdrive/test-connection", {
+      const response = await fetch(`${API_BASE}/overdrive/test-connection`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       })
@@ -192,7 +193,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
     if (!token) return
     setIsSyncing(true)
     try {
-      const response = await fetch("/api/v1/overdrive/sync", {
+      const response = await fetch(`${API_BASE}/overdrive/sync`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       })

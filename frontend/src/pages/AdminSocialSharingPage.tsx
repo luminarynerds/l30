@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
+import { API_BASE } from '@/api/types';
 import {
   Share2,
   Settings,
@@ -70,7 +71,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
     if (!token) return
     setIsLoading(true)
     try {
-      const response = await fetch("/api/v1/sharing/config", {
+      const response = await fetch(`${API_BASE}/sharing/config`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch config")
@@ -86,7 +87,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
   const fetchStats = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/sharing/stats", {
+      const response = await fetch(`${API_BASE}/sharing/stats`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch stats")
@@ -108,7 +109,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
     if (!token || !config) return
     setIsSaving(true)
     try {
-      const response = await fetch("/api/v1/sharing/config", {
+      const response = await fetch(`${API_BASE}/sharing/config`, {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,

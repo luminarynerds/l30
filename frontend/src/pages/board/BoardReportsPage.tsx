@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { API_BASE } from '@/api/types';
 import {
   Download,
   Plus,
@@ -158,7 +159,7 @@ export default function BoardReportsPage() {
   const fetchReports = async () => {
     try {
       setLoading(true);
-      const response = await api.get(`/api/v1/board/reports?skip=${skip}&limit=${limit}`);
+      const response = await api.get(`${API_BASE}/board/reports?skip=${skip}&limit=${limit}`);
       setReports(response);
     } catch (error: unknown) {
       console.error("Failed to fetch reports:", error);
@@ -171,7 +172,7 @@ export default function BoardReportsPage() {
   const loadDashboardPreview = async () => {
     try {
       setPreviewLoading(true);
-      const response = await api.get("/api/v1/board/reports/quick/monthly-report");
+      const response = await api.get(`${API_BASE}/board/reports/quick/monthly-report`);
       setPreviewData(response);
     } catch (error: unknown) {
       console.error("Failed to load dashboard preview:", error);
@@ -183,7 +184,7 @@ export default function BoardReportsPage() {
   const generateMonthlyReport = async () => {
     try {
       setGenerating(true);
-      await api.post("/api/v1/board/reports/generate", {
+      await api.post(`${API_BASE}/board/reports/generate`, {
         start_date: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString(),
         end_date: new Date().toISOString(),
         include_comparison: true,
@@ -205,7 +206,7 @@ export default function BoardReportsPage() {
       return;
     }
     try {
-      const response = await api.get(`/api/v1/board/reports/${reportId}/stats`);
+      const response = await api.get(`${API_BASE}/board/reports/${reportId}/stats`);
       if (response.stats_snapshot) {
         setPreviewData(response.stats_snapshot);
         setSelectedReportId(reportId);
@@ -220,8 +221,8 @@ export default function BoardReportsPage() {
   const downloadFile = async (reportId: number, format: "powerpoint" | "pdf") => {
     try {
       const endpoint = format === "powerpoint"
-        ? `/api/v1/board/reports/${reportId}/powerpoint`
-        : `/api/v1/board/reports/${reportId}/pdf`;
+        ? `${API_BASE}/board/reports/${reportId}/powerpoint`
+        : `${API_BASE}/board/reports/${reportId}/pdf`;
 
       const response = await api.get(endpoint, { responseType: "blob" });
       const url = window.URL.createObjectURL(new Blob([response]));
@@ -973,7 +974,7 @@ function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalProps) {
 
     try {
       setSending(true);
-      const response = await api.post(`/api/v1/board/reports/${reportId}/send-email`, emails);
+      const response = await api.post(`${API_BASE}/board/reports/${reportId}/send-email`, emails);
       if (response.success) {
         toast.success(response.message);
         onSuccess();
@@ -1119,7 +1120,7 @@ function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
     e.preventDefault();
     try {
       setLoading(true);
-      await api.post("/api/v1/board/reports/generate", {
+      await api.post(`${API_BASE}/board/reports/generate`, {
         start_date: new Date(formData.start_date).toISOString(),
         end_date: new Date(formData.end_date).toISOString(),
         include_comparison: formData.include_comparison,

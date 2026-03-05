@@ -3,6 +3,7 @@ import { Modal } from '../ui/Modal';
 import { Button } from '@/components/ui/Button';
 import api from '@/api/api';
 import { Star, AlertCircle, CheckCircle } from 'lucide-react';
+import { API_BASE } from '@/api/types'
 
 interface IndieBookRatingModalProps {
   isOpen: boolean;
@@ -39,7 +40,7 @@ export const IndieBookRatingModal: React.FC<IndieBookRatingModalProps> = ({
     setError(null);
 
     try {
-      await api.post(`/api/v1/indie/books/${ebookId}/rate`, {
+      await api.post(`${API_BASE}/indie/books/${ebookId}/rate`, {
         rating,
         review_text: reviewText || undefined,
       });

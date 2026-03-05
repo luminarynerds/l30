@@ -9,6 +9,7 @@ import { useState } from 'react'
 import api from '../../api/api'
 import PrintJobStatusBadge from './PrintJobStatusBadge'
 import type { PrintJob } from '../../hooks/usePrintQueue'
+import { API_BASE } from '@/api/types'
 
 // ==================== Types ====================
 
@@ -43,7 +44,7 @@ export default function PrintJobDetailPanel({
     setIsReleasing(true)
 
     try {
-      await api.post('/api/v1/print/release', {
+      await api.post(`${API_BASE}/print/release`, {
         job_id: job.id,
       })
 

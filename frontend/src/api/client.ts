@@ -9,11 +9,11 @@ import { getAccessToken } from '../utils/tokenStore'
  * The token is stored in memory only (not localStorage) for XSS protection.
  *
  * Usage:
- *   const data = await api.get('/api/v1/patrons/123')
- *   const created = await api.post('/api/v1/patrons', { name: 'John' })
- *   const updated = await api.put('/api/v1/patrons/123', { name: 'Jane' })
- *   const patched = await api.patch('/api/v1/patrons/123', { name: 'Jan' })
- *   await api.delete('/api/v1/patrons/123')
+ *   const data = await api.get('${API_BASE}/patrons/123')
+ *   const created = await api.post('${API_BASE}/patrons', { name: 'John' })
+ *   const updated = await api.put('${API_BASE}/patrons/123', { name: 'Jane' })
+ *   const patched = await api.patch('${API_BASE}/patrons/123', { name: 'Jan' })
+ *   await api.delete('${API_BASE}/patrons/123')
  */
 const api = {
   async get(url: string) {

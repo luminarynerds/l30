@@ -141,25 +141,25 @@ The UI makes calls to these backend endpoints:
 
 **Dashboard Metrics:**
 ```
-GET /api/v1/outreach/dashboard
+GET ${API_BASE}/outreach/dashboard
 ```
 
 **Partners List:**
 ```
-GET /api/v1/outreach/partners?status=active&partner_type=school&search=lincoln
+GET ${API_BASE}/outreach/partners?status=active&partner_type=school&search=lincoln
 ```
 
 **Partner Details:**
 ```
-GET /api/v1/outreach/partners/1
-GET /api/v1/outreach/partners/1/contacts
+GET ${API_BASE}/outreach/partners/1
+GET ${API_BASE}/outreach/partners/1/contacts
 ```
 
 **Related Data:**
 ```
-GET /api/v1/outreach/visits?partner_id=1&limit=10
-GET /api/v1/outreach/bulk-checkouts?partner_id=1&limit=10
-GET /api/v1/outreach/institutional-cards?partner_id=1
+GET ${API_BASE}/outreach/visits?partner_id=1&limit=10
+GET ${API_BASE}/outreach/bulk-checkouts?partner_id=1&limit=10
+GET ${API_BASE}/outreach/institutional-cards?partner_id=1
 ```
 
 ### Authentication
@@ -324,14 +324,14 @@ None at this time.
 
 **Solution:**
 1. Verify backend has seeded data
-2. Check `/api/v1/outreach/dashboard` returns data
+2. Check `${API_BASE}/outreach/dashboard` returns data
 3. Verify API endpoint is correct
 
 ### Issue: Partners list is empty
 
 **Solution:**
 1. Check backend has partners in database
-2. Verify `/api/v1/outreach/partners` returns data
+2. Verify `${API_BASE}/outreach/partners` returns data
 3. Check filters aren't excluding all results
 
 ### Issue: Fonts don't load

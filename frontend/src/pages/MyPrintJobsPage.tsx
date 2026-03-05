@@ -48,7 +48,7 @@ function JobCard({
         </div>
         <div className="text-sm text-earth-600 dark:text-earth-300 mt-1">
           {job.pages} {job.pages === 1 ? 'page' : 'pages'}
-          {job.copies > 1 && ` \u00d7 ${job.copies} copies`}
+          {job.copies > 1 && ` \00d7 ${job.copies} copies`}
           {' \u2022 '}
           {job.color_mode === 'color' ? 'Color' : 'B&W'}
           {job.double_sided && ' \u2022 Double-sided'}
@@ -57,7 +57,7 @@ function JobCard({
         </div>
         <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
           {new Date(job.submitted_at).toLocaleString()}
-          {job.completed_at && ` \u2022 Finished ${new Date(job.completed_at).toLocaleString()}`}
+          {job.completed_at && ` \2022 Finished ${new Date(job.completed_at).toLocaleString()}`}
         </div>
         {job.release_code && (job.status === 'submitted' || job.status === 'held') && (
           <div className="mt-2 text-sm">

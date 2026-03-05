@@ -62,13 +62,13 @@ export function assertNoErrors(
     const details = filteredConsoleErrors
       .map(e => `  [${e.type}] ${e.text} (on ${e.url})`)
       .join("\n")
-    throw new Error(`Unexpected console errors:\n${details}`)
+    throw new Error(`Unexpected console errors:\${details}`)
   }
 
   if (networkErrors.length > 0) {
     const details = networkErrors
       .map(e => `  ${e.method} ${e.url} -> ${e.status}`)
       .join("\n")
-    throw new Error(`HTTP 500+ responses:\n${details}`)
+    throw new Error(`HTTP 500+ responses:\${details}`)
   }
 }

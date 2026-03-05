@@ -216,7 +216,7 @@ Or add to staff dashboard quick actions.
 ### 4. Backend API Requirements
 
 Ensure backend is running at `http://localhost:8000` with:
-- All 20 EOD endpoints active at `/api/v1/eod/*`
+- All 20 EOD endpoints active at `${API_BASE}/eod/*`
 - JWT authentication enabled
 - Staff/Admin role permissions configured
 - Seed data loaded (2 templates, 1 sample session)
@@ -457,34 +457,34 @@ VITE_ENABLE_DEV_TOOLS=false
 All 20 endpoints implemented:
 
 ### Templates (4 endpoints)
-- ✅ GET `/api/v1/eod/templates`
-- ✅ GET `/api/v1/eod/templates/{id}`
-- ✅ POST `/api/v1/eod/templates`
-- ✅ PUT `/api/v1/eod/templates/{id}`
+- ✅ GET `${API_BASE}/eod/templates`
+- ✅ GET `${API_BASE}/eod/templates/{id}`
+- ✅ POST `${API_BASE}/eod/templates`
+- ✅ PUT `${API_BASE}/eod/templates/{id}`
 
 ### Sessions (6 endpoints)
-- ✅ GET `/api/v1/eod/sessions`
-- ✅ GET `/api/v1/eod/sessions/{id}`
-- ✅ POST `/api/v1/eod/sessions`
-- ✅ PUT `/api/v1/eod/sessions/{id}`
-- ✅ POST `/api/v1/eod/sessions/{id}/complete`
-- ✅ POST `/api/v1/eod/sessions/{id}/schedule-logout`
+- ✅ GET `${API_BASE}/eod/sessions`
+- ✅ GET `${API_BASE}/eod/sessions/{id}`
+- ✅ POST `${API_BASE}/eod/sessions`
+- ✅ PUT `${API_BASE}/eod/sessions/{id}`
+- ✅ POST `${API_BASE}/eod/sessions/{id}/complete`
+- ✅ POST `${API_BASE}/eod/sessions/{id}/schedule-logout`
 
 ### Tasks (6 endpoints)
-- ✅ GET `/api/v1/eod/sessions/{id}/tasks`
-- ✅ GET `/api/v1/eod/tasks/{id}`
-- ✅ PUT `/api/v1/eod/sessions/{id}/tasks/{id}`
-- ✅ POST `/api/v1/eod/tasks/{id}/execute`
-- ✅ POST `/api/v1/eod/tasks/{id}/skip`
-- ✅ POST `/api/v1/eod/tasks/{id}/retry`
+- ✅ GET `${API_BASE}/eod/sessions/{id}/tasks`
+- ✅ GET `${API_BASE}/eod/tasks/{id}`
+- ✅ PUT `${API_BASE}/eod/sessions/{id}/tasks/{id}`
+- ✅ POST `${API_BASE}/eod/tasks/{id}/execute`
+- ✅ POST `${API_BASE}/eod/tasks/{id}/skip`
+- ✅ POST `${API_BASE}/eod/tasks/{id}/retry`
 
 ### Statistics (3 endpoints)
-- ✅ GET `/api/v1/eod/statistics`
-- ✅ GET `/api/v1/eod/statistics/summary`
-- ✅ GET `/api/v1/eod/statistics/{date}/{branch}`
+- ✅ GET `${API_BASE}/eod/statistics`
+- ✅ GET `${API_BASE}/eod/statistics/summary`
+- ✅ GET `${API_BASE}/eod/statistics/{date}/{branch}`
 
 ### Operational (1 endpoint)
-- ✅ POST `/api/v1/eod/quick-close`
+- ✅ POST `${API_BASE}/eod/quick-close`
 
 ---
 

@@ -11,6 +11,7 @@
  * - Data export in CSV format
  */
 import api from '@/api/client';
+import { API_BASE } from '@/api/types'
 
 // ============================================================================
 // Types - Partner Related
@@ -428,7 +429,7 @@ export async function bulkUpdatePartnerStatus(
   partnerIds: number[],
   newStatus: PartnerStatus
 ): Promise<{ updated_count: number; new_status: string }> {
-  const response = await api.post('/api/v1/staff/outreach/partners/bulk-status-update', {
+  const response = await api.post(`${API_BASE}/staff/outreach/partners/bulk-status-update`, {
     partner_ids: partnerIds,
     new_status: newStatus,
   });
@@ -439,7 +440,7 @@ export async function bulkCancelVisits(
   visitIds: number[],
   cancellationReason: string
 ): Promise<{ cancelled_count: number }> {
-  const response = await api.post('/api/v1/staff/outreach/visits/bulk-cancel', {
+  const response = await api.post(`${API_BASE}/staff/outreach/visits/bulk-cancel`, {
     visit_ids: visitIds,
     cancellation_reason: cancellationReason,
   });
@@ -450,7 +451,7 @@ export async function bulkExtendDueDates(
   checkoutIds: number[],
   extensionDays: number
 ): Promise<{ extended_count: number; extension_days: number }> {
-  const response = await api.post(`/api/v1/staff/outreach/bulk-checkouts/bulk-extend?extension_days=${extensionDays}`, {
+  const response = await api.post(`${API_BASE}/staff/outreach/bulk-checkouts/bulk-extend?extension_days=${extensionDays}`, {
     checkout_ids: checkoutIds,
   });
   return response;
@@ -460,7 +461,7 @@ export async function bulkForfeitDeposits(
   depositIds: number[],
   reason: string
 ): Promise<{ forfeited_count: number; total_amount_forfeited: number }> {
-  const response = await api.post('/api/v1/staff/outreach/deposits/bulk-forfeit', {
+  const response = await api.post(`${API_BASE}/staff/outreach/deposits/bulk-forfeit`, {
     deposit_ids: depositIds,
     reason,
   });
@@ -478,7 +479,7 @@ export function getPartnersExportUrl(params?: {
   const searchParams = new URLSearchParams();
   if (params?.status) searchParams.set('status', params.status);
   if (params?.partner_type) searchParams.set('partner_type', params.partner_type);
-  return `/api/v1/staff/outreach/export/partners?${searchParams.toString()}`;
+  return `${API_BASE}/staff/outreach/export/partners?${searchParams.toString()}`;
 }
 
 export function getVisitsExportUrl(params?: {
@@ -490,7 +491,7 @@ export function getVisitsExportUrl(params?: {
   if (params?.start_date) searchParams.set('start_date', params.start_date);
   if (params?.end_date) searchParams.set('end_date', params.end_date);
   if (params?.status) searchParams.set('status', params.status);
-  return `/api/v1/staff/outreach/export/visits?${searchParams.toString()}`;
+  return `${API_BASE}/staff/outreach/export/visits?${searchParams.toString()}`;
 }
 
 export function getBulkCheckoutsExportUrl(params?: {
@@ -504,7 +505,7 @@ export function getBulkCheckoutsExportUrl(params?: {
   if (params?.end_date) searchParams.set('end_date', params.end_date);
   if (params?.status) searchParams.set('status', params.status);
   if (params?.include_items) searchParams.set('include_items', 'true');
-  return `/api/v1/staff/outreach/export/bulk-checkouts?${searchParams.toString()}`;
+  return `${API_BASE}/staff/outreach/export/bulk-checkouts?${searchParams.toString()}`;
 }
 
 export function getDepositsExportUrl(params?: {
@@ -516,7 +517,7 @@ export function getDepositsExportUrl(params?: {
   if (params?.start_date) searchParams.set('start_date', params.start_date);
   if (params?.end_date) searchParams.set('end_date', params.end_date);
   if (params?.status) searchParams.set('status', params.status);
-  return `/api/v1/staff/outreach/export/deposits?${searchParams.toString()}`;
+  return `${API_BASE}/staff/outreach/export/deposits?${searchParams.toString()}`;
 }
 
 export function getInstitutionalCardsExportUrl(params?: {
@@ -524,7 +525,7 @@ export function getInstitutionalCardsExportUrl(params?: {
 }): string {
   const searchParams = new URLSearchParams();
   if (params?.status) searchParams.set('status', params.status);
-  return `/api/v1/staff/outreach/export/institutional-cards?${searchParams.toString()}`;
+  return `${API_BASE}/staff/outreach/export/institutional-cards?${searchParams.toString()}`;
 }
 
 // ============================================================================
@@ -535,7 +536,7 @@ export async function regenerateStatistics(
   periodStart: string,
   periodEnd: string
 ): Promise<OutreachStatistics> {
-  const response = await api.post(`/api/v1/staff/outreach/statistics/regenerate?period_start=${periodStart}&period_end=${periodEnd}`, {});
+  const response = await api.post(`${API_BASE}/staff/outreach/statistics/regenerate?period_start=${periodStart}&period_end=${periodEnd}`, {});
   return response;
 }
 
@@ -546,17 +547,17 @@ export async function getPartnerActivityReport(
   const searchParams = new URLSearchParams();
   if (params?.start_date) searchParams.set('start_date', params.start_date);
   if (params?.end_date) searchParams.set('end_date', params.end_date);
-  const response = await api.get(`/api/v1/staff/outreach/reports/partner-activity?partner_id=${partnerId}&${searchParams.toString()}`);
+  const response = await api.get(`${API_BASE}/staff/outreach/reports/partner-activity?partner_id=${partnerId}&${searchParams.toString()}`);
   return response;
 }
 
 export async function getOverdueSummary(): Promise<OverdueSummary> {
-  const response = await api.get('/api/v1/staff/outreach/reports/overdue-summary');
+  const response = await api.get(`${API_BASE}/staff/outreach/reports/overdue-summary`);
   return response;
 }
 
 export async function getDepositSummary(): Promise<DepositSummary> {
-  const response = await api.get('/api/v1/staff/outreach/reports/deposit-summary');
+  const response = await api.get(`${API_BASE}/staff/outreach/reports/deposit-summary`);
   return response;
 }
 
@@ -568,13 +569,13 @@ export async function getVisitCompletionAudit(
   startDate: string,
   endDate: string
 ): Promise<VisitCompletionAudit> {
-  const response = await api.get(`/api/v1/staff/outreach/audit/visit-completion-rate?start_date=${startDate}&end_date=${endDate}`);
+  const response = await api.get(`${API_BASE}/staff/outreach/audit/visit-completion-rate?start_date=${startDate}&end_date=${endDate}`);
   return response;
 }
 
 export async function getPartnerEngagementAudit(months?: number): Promise<PartnerEngagementAudit> {
   const params = months ? `?months=${months}` : '';
-  const response = await api.get(`/api/v1/staff/outreach/audit/partner-engagement${params}`);
+  const response = await api.get(`${API_BASE}/staff/outreach/audit/partner-engagement${params}`);
   return response;
 }
 
@@ -595,12 +596,12 @@ export async function listNotificationTemplates(params?: {
   if (params?.is_active !== undefined) searchParams.set('is_active', params.is_active.toString());
   if (params?.limit) searchParams.set('limit', params.limit.toString());
   if (params?.offset) searchParams.set('offset', params.offset.toString());
-  const response = await api.get(`/api/v1/staff/outreach/notification-templates?${searchParams.toString()}`);
+  const response = await api.get(`${API_BASE}/staff/outreach/notification-templates?${searchParams.toString()}`);
   return response;
 }
 
 export async function getNotificationTemplate(templateId: number): Promise<OutreachNotificationTemplate> {
-  const response = await api.get(`/api/v1/staff/outreach/notification-templates/${templateId}`);
+  const response = await api.get(`${API_BASE}/staff/outreach/notification-templates/${templateId}`);
   return response;
 }
 
@@ -617,7 +618,7 @@ export async function createNotificationTemplate(data: {
   is_active?: boolean;
   is_default?: boolean;
 }): Promise<OutreachNotificationTemplate> {
-  const response = await api.post('/api/v1/staff/outreach/notification-templates', data);
+  const response = await api.post(`${API_BASE}/staff/outreach/notification-templates`, data);
   return response;
 }
 
@@ -637,16 +638,16 @@ export async function updateNotificationTemplate(
     is_default?: boolean;
   }>
 ): Promise<OutreachNotificationTemplate> {
-  const response = await api.put(`/api/v1/staff/outreach/notification-templates/${templateId}`, data);
+  const response = await api.put(`${API_BASE}/staff/outreach/notification-templates/${templateId}`, data);
   return response;
 }
 
 export async function deleteNotificationTemplate(templateId: number): Promise<void> {
-  await api.delete(`/api/v1/staff/outreach/notification-templates/${templateId}`);
+  await api.delete(`${API_BASE}/staff/outreach/notification-templates/${templateId}`);
 }
 
 export async function setDefaultTemplate(templateId: number): Promise<OutreachNotificationTemplate> {
-  const response = await api.post(`/api/v1/staff/outreach/notification-templates/${templateId}/set-default`, {});
+  const response = await api.post(`${API_BASE}/staff/outreach/notification-templates/${templateId}/set-default`, {});
   return response;
 }
 
@@ -657,7 +658,7 @@ export async function previewNotification(params: {
   bulk_checkout_id?: number;
   custom_variables?: Record<string, string>;
 }): Promise<{ subject: string; body: string; html_body?: string; variables_used: Record<string, string> }> {
-  const response = await api.post('/api/v1/staff/outreach/notification-templates/preview', params);
+  const response = await api.post(`${API_BASE}/staff/outreach/notification-templates/preview`, params);
   return response;
 }
 
@@ -684,7 +685,7 @@ export async function listNotificationLogs(params?: {
   if (params?.end_date) searchParams.set('end_date', params.end_date);
   if (params?.limit) searchParams.set('limit', params.limit.toString());
   if (params?.offset) searchParams.set('offset', params.offset.toString());
-  const response = await api.get(`/api/v1/staff/outreach/notification-logs?${searchParams.toString()}`);
+  const response = await api.get(`${API_BASE}/staff/outreach/notification-logs?${searchParams.toString()}`);
   return response;
 }
 
@@ -695,6 +696,6 @@ export async function getNotificationStats(params?: {
   const searchParams = new URLSearchParams();
   if (params?.start_date) searchParams.set('start_date', params.start_date);
   if (params?.end_date) searchParams.set('end_date', params.end_date);
-  const response = await api.get(`/api/v1/staff/outreach/notification-logs/stats?${searchParams.toString()}`);
+  const response = await api.get(`${API_BASE}/staff/outreach/notification-logs/stats?${searchParams.toString()}`);
   return response;
 }

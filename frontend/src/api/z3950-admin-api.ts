@@ -2,6 +2,7 @@
  * Z39.50 Admin Settings API service
  */
 import api from './client';
+import { API_BASE } from '@/api/types'
 
 export interface Z3950Source {
   id: number;
@@ -48,7 +49,7 @@ export interface TestResult {
   response_time_ms: number | null;
 }
 
-const BASE = '/api/v1/admin/z3950-sources';
+const BASE = `${API_BASE}/admin/z3950-sources`;
 
 export const z3950AdminApi = {
   list: () => api.get<Z3950Source[]>(BASE),

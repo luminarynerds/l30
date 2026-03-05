@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { API_BASE } from '@/api/types';
 import {
   listPosts, getPost, createPost, updatePost, deletePost,
   createReply, updateReply, deleteReply, getCategories,
@@ -22,7 +23,7 @@ describe('staff-message-board-api', () => {
 
       const result = await getCategories()
 
-      expect(mockFetch).toHaveBeenCalledWith('/api/v1/staff/message-board/categories')
+      expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board/categories`)
       expect(result).toEqual(categories)
     })
   })
@@ -35,7 +36,7 @@ describe('staff-message-board-api', () => {
       const result = await listPosts()
 
       expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining('/api/v1/staff/message-board?')
+        expect.stringContaining(`${API_BASE}/staff/message-board?`)
       )
       const url = mockFetch.mock.calls[0][0]
       expect(url).toContain('page=1')
@@ -77,7 +78,7 @@ describe('staff-message-board-api', () => {
 
       const result = await getPost(1)
 
-      expect(mockFetch).toHaveBeenCalledWith('/api/v1/staff/message-board/1')
+      expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board/1`)
       expect(result.title).toBe('Test')
     })
   })
@@ -90,7 +91,7 @@ describe('staff-message-board-api', () => {
 
       const result = await createPost(newPost)
 
-      expect(mockFetch).toHaveBeenCalledWith('/api/v1/staff/message-board', {
+      expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newPost),
@@ -107,7 +108,7 @@ describe('staff-message-board-api', () => {
 
       const result = await updatePost(1, updates)
 
-      expect(mockFetch).toHaveBeenCalledWith('/api/v1/staff/message-board/1', {
+      expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board/1`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updates),
@@ -122,7 +123,7 @@ describe('staff-message-board-api', () => {
 
       await deletePost(5)
 
-      expect(mockFetch).toHaveBeenCalledWith('/api/v1/staff/message-board/5', { method: 'DELETE' })
+      expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board/5`, { method: 'DELETE' })
     })
 
     it('throws on API error', async () => {
@@ -139,7 +140,7 @@ describe('staff-message-board-api', () => {
 
       const result = await createReply(1, 'A reply')
 
-      expect(mockFetch).toHaveBeenCalledWith('/api/v1/staff/message-board/1/replies', {
+      expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board/1/replies`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content: 'A reply' }),
@@ -155,7 +156,7 @@ describe('staff-message-board-api', () => {
 
       const result = await updateReply(1, 10, 'Updated')
 
-      expect(mockFetch).toHaveBeenCalledWith('/api/v1/staff/message-board/1/replies/10', {
+      expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board/1/replies/10`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content: 'Updated' }),
@@ -170,7 +171,7 @@ describe('staff-message-board-api', () => {
 
       await deleteReply(1, 10)
 
-      expect(mockFetch).toHaveBeenCalledWith('/api/v1/staff/message-board/1/replies/10', { method: 'DELETE' })
+      expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board/1/replies/10`, { method: 'DELETE' })
     })
   })
 })

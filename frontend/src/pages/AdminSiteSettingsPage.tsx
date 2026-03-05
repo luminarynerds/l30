@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import api from '../api/api';
 import toast from 'react-hot-toast';
 import { Settings, Save, RefreshCw, BookOpen, DollarSign, Clock, Users, Bell, Layers } from 'lucide-react';
+import { API_BASE } from '@/api/types'
 
 interface SystemSettings {
   id: number;
@@ -70,7 +71,7 @@ export default function AdminSiteSettingsPage() {
 
   const loadSystems = async () => {
     try {
-      const response = await api.get('/api/v1/branches/systems');
+      const response = await api.get(`${API_BASE}/branches/systems`);
       setSystems(response.data);
       if (response.data.length > 0) {
         setSelectedSystemId(response.data[0].id);
@@ -84,7 +85,7 @@ export default function AdminSiteSettingsPage() {
   const loadSettings = async (systemId: number) => {
     try {
       setLoading(true);
-      const response = await api.get(`/api/v1/branches/systems/${systemId}/settings`);
+      const response = await api.get(`${API_BASE}/branches/systems/${systemId}/settings`);
       setSettings(response.data);
       setOverdueNoticeDaysInput(
         response.data.overdue_notice_days?.join(', ') || '1, 7, 14, 21'
@@ -132,7 +133,7 @@ export default function AdminSiteSettingsPage() {
         overdue_notice_days: overdueNoticeDays.length > 0 ? overdueNoticeDays : null,
       };
 
-      await api.patch(`/api/v1/branches/systems/${selectedSystemId}/settings`, payload);
+      await api.patch(`${API_BASE}/branches/systems/${selectedSystemId}/settings`, payload);
       toast.success('Site settings updated successfully');
       await loadSettings(selectedSystemId);
     } catch (error: unknown) {

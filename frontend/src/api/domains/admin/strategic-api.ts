@@ -1,5 +1,6 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../../../utils/tokenStore'
+import { API_BASE } from '@/api/types'
 
 // ==================== Shared Types ====================
 
@@ -1275,7 +1276,7 @@ export async function uploadAttachment(
 
   try {
     const response = await fetch(
-      `${import.meta.env.VITE_API_URL || ''}/api/v1/strategic/goals/${goalId}/attachments`,
+      `${import.meta.env.VITE_API_URL || ''}${API_BASE}/strategic/goals/${goalId}/attachments`,
       {
         method: 'POST',
         headers: {

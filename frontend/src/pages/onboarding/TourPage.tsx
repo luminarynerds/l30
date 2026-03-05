@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { API_BASE } from '@/api/types';
 import {
   Search, Bookmark, User, Calendar,
   ArrowRight, ArrowLeft, ExternalLink,
@@ -55,7 +56,7 @@ export default function TourPage(): React.ReactElement {
 
   const handleContinue = async () => {
     try {
-      await api.post('/api/v1/patrons/me/onboarding/step', { step: 4 })
+      await api.post(`${API_BASE}/patrons/me/onboarding/step`, { step: 4 })
     } catch {
       // Continue even if tracking fails
     }
@@ -64,7 +65,7 @@ export default function TourPage(): React.ReactElement {
 
   const handleSkip = async () => {
     try {
-      await api.post('/api/v1/patrons/me/onboarding/skip', { current_step: 4 })
+      await api.post(`${API_BASE}/patrons/me/onboarding/skip`, { current_step: 4 })
     } catch {
       // ignore
     }

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react"
+import { API_BASE } from '@/api/types';
 import {
   AlertTriangle,
   CheckCircle,
@@ -131,7 +132,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
       try {
         setLoading(true)
         const response = await fetch(
-          `/api/v1/staff/patrons/${patronId}/context-card`,
+          `${API_BASE}/staff/patrons/${patronId}/context-card`,
           {
             headers: {
               Authorization: `Bearer ${localStorage.getItem("access_token")}`,

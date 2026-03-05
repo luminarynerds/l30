@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
+import { API_BASE } from '@/api/types';
 import {
   Globe,
   Settings,
@@ -122,7 +123,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
   const fetchConfig = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/overdrive-webhooks/config", {
+      const response = await fetch(`${API_BASE}/overdrive-webhooks/config`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch config")
@@ -133,7 +134,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
       // Set default config if not found
       setConfig({
         enabled: false,
-        endpoint_url: `${window.location.origin}/api/v1/webhooks/overdrive/notify`,
+        endpoint_url: `${window.location.origin}${API_BASE}/webhooks/overdrive/notify`,
         secret_configured: false,
         signature_verification: true,
         retry_enabled: true,
@@ -146,7 +147,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
 
   const fetchHealth = useCallback(async () => {
     try {
-      const response = await fetch("/api/v1/webhooks/overdrive/health")
+      const response = await fetch(`${API_BASE}/webhooks/overdrive/health`)
       if (!response.ok) throw new Error("Failed to fetch health")
       const data = await response.json()
       setHealth(data)
@@ -166,7 +167,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
       if (eventTypeFilter) {
         params.append("event_type", eventTypeFilter)
       }
-      const response = await fetch(`/api/v1/overdrive-webhooks/events?${params}`, {
+      const response = await fetch(`${API_BASE}/overdrive-webhooks/events?${params}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch events")
@@ -181,7 +182,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
   const fetchStats = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/overdrive-webhooks/stats", {
+      const response = await fetch(`${API_BASE}/overdrive-webhooks/stats`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch stats")
@@ -236,7 +237,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
         payload.webhook_secret = newSecret
       }
 
-      const response = await fetch("/api/v1/overdrive-webhooks/config", {
+      const response = await fetch(`${API_BASE}/overdrive-webhooks/config`, {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -260,7 +261,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
     if (!token) return
     setIsTesting(true)
     try {
-      const response = await fetch("/api/v1/overdrive-webhooks/test", {
+      const response = await fetch(`${API_BASE}/overdrive-webhooks/test`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       })
@@ -282,7 +283,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
   const handleRetryEvent = async (eventId: number) => {
     if (!token) return
     try {
-      const response = await fetch(`/api/v1/overdrive-webhooks/events/${eventId}/retry`, {
+      const response = await fetch(`${API_BASE}/overdrive-webhooks/events/${eventId}/retry`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       })
@@ -297,7 +298,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
   const handleDeleteEvent = async (eventId: number) => {
     if (!token) return
     try {
-      const response = await fetch(`/api/v1/overdrive-webhooks/events/${eventId}`, {
+      const response = await fetch(`${API_BASE}/overdrive-webhooks/events/${eventId}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       })

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
+import { API_BASE } from '@/api/types'
 
 interface TrainingModule {
   id: string
@@ -73,7 +74,7 @@ export default function ProfessionalDevelopmentPage() {
 
   const fetchSchools = async () => {
     try {
-      const response = await fetch('/api/v1/school-partnerships/schools')
+      const response = await fetch(`${API_BASE}/school-partnerships/schools`)
       if (response.ok) {
         const data = await response.json()
         setSchools(data.schools || [])
@@ -91,7 +92,7 @@ export default function ProfessionalDevelopmentPage() {
     if (!selectedSchoolId) return
     setLoading(true)
     try {
-      const response = await fetch(`/api/v1/school-partnerships/training-modules/${selectedSchoolId}`)
+      const response = await fetch(`${API_BASE}/school-partnerships/training-modules/${selectedSchoolId}`)
       if (response.ok) {
         const data = await response.json()
         setModules(data.modules || [])
@@ -107,7 +108,7 @@ export default function ProfessionalDevelopmentPage() {
   const fetchCompletions = async () => {
     if (!selectedSchoolId) return
     try {
-      const response = await fetch(`/api/v1/school-partnerships/training-modules/${selectedSchoolId}/completions`)
+      const response = await fetch(`${API_BASE}/school-partnerships/training-modules/${selectedSchoolId}/completions`)
       if (response.ok) {
         const data = await response.json()
         setCompletions(data.completions || [])
@@ -120,7 +121,7 @@ export default function ProfessionalDevelopmentPage() {
   const fetchCertificates = async () => {
     if (!selectedSchoolId) return
     try {
-      const response = await fetch(`/api/v1/school-partnerships/training-modules/${selectedSchoolId}/certificates`)
+      const response = await fetch(`${API_BASE}/school-partnerships/training-modules/${selectedSchoolId}/certificates`)
       if (response.ok) {
         const data = await response.json()
         setCertificates(data.certificates || [])
@@ -134,7 +135,7 @@ export default function ProfessionalDevelopmentPage() {
     if (!selectedSchoolId) return
 
     try {
-      const response = await fetch(`/api/v1/school-partnerships/training-modules/${module.id}/start`, {
+      const response = await fetch(`${API_BASE}/school-partnerships/training-modules/${module.id}/start`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ partnerId: selectedSchoolId }),
@@ -169,7 +170,7 @@ export default function ProfessionalDevelopmentPage() {
     const finalScore = (score / (selectedModule.quizItems?.length || 1)) * 100
 
     try {
-      const response = await fetch(`/api/v1/school-partnerships/training-modules/${selectedModule.id}/complete`, {
+      const response = await fetch(`${API_BASE}/school-partnerships/training-modules/${selectedModule.id}/complete`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

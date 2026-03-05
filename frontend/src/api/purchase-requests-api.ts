@@ -1,4 +1,5 @@
 import { fetchApi } from '@/lib/api-client'
+import { API_BASE } from '@/api/types'
 
 // ============ Types ============
 
@@ -122,7 +123,7 @@ export interface DeclineReasonTemplate {
 
 // ============ Patron API ============
 
-const BASE = '/api/v1/purchase-requests'
+const BASE = `${API_BASE}/purchase-requests`
 
 export async function submitPurchaseRequest(
   data: PurchaseRequestCreate,

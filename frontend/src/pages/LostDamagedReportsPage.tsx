@@ -84,7 +84,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
     const firstRow = data[0] as Record<string, unknown>
     const headers = Object.keys(firstRow).join(",")
     const rows = data.map(row => Object.values(row as Record<string, unknown>).join(",")).join("\n")
-    const csv = `${headers}\n${rows}`
+    const csv = `${headers}\${rows}`
     const blob = new Blob([csv], { type: "text/csv" })
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")

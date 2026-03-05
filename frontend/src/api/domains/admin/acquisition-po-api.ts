@@ -1,5 +1,6 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../../../utils/tokenStore'
+import { API_BASE } from '@/api/types'
 
 // ============ Enums ============
 
@@ -379,7 +380,7 @@ export async function checkFundBudget(fundId: number, orderTotal?: number): Prom
 export async function downloadPurchaseOrderPDF(poId: number): Promise<Blob> {
   const token = getAccessToken()
   try {
-    const response = await fetch(`/api/v1/acquisition/purchase-orders/${poId}/pdf`, {
+    const response = await fetch(`${API_BASE}/acquisition/purchase-orders/${poId}/pdf`, {
       method: 'GET',
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),

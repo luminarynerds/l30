@@ -1,3 +1,4 @@
+import { API_BASE } from '@/api/types'
 /**
  * Offline Checkout Queue
  *
@@ -283,7 +284,7 @@ async function syncOperation(
 
     switch (operation.type) {
       case 'checkout':
-        url = '/api/v1/staff/circulation/checkout'
+        url = `${API_BASE}/staff/circulation/checkout`
         body = {
           patron_barcode: operation.patronIdentifier,
           item_barcode: operation.itemBarcode,
@@ -291,14 +292,14 @@ async function syncOperation(
         }
         break
       case 'checkin':
-        url = '/api/v1/staff/circulation/checkin'
+        url = `${API_BASE}/staff/circulation/checkin`
         body = {
           item_barcode: operation.itemBarcode,
           offline_timestamp: operation.timestamp,
         }
         break
       case 'renew':
-        url = '/api/v1/staff/circulation/renew'
+        url = `${API_BASE}/staff/circulation/renew`
         body = {
           patron_barcode: operation.patronIdentifier,
           item_barcode: operation.itemBarcode,

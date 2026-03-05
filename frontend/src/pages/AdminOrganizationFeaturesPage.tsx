@@ -6,6 +6,7 @@ import { Settings, Save, RefreshCw, ChevronDown } from 'lucide-react';
 import type { AgeGroupLimits, AgeGroupLimitConfig } from '../api/organization-features-api';
 import { applyFeaturePreset } from '../api/organization-features-api';
 import { AdminLayout } from '../components/admin/AdminLayout';
+import { API_BASE } from '@/api/types'
 
 export default function AdminOrganizationFeaturesPage() {
   const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
@@ -79,7 +80,7 @@ export default function AdminOrganizationFeaturesPage() {
 
     try {
       setSaving(true);
-      await api.put('/api/v1/organization-features', {
+      await api.put(`${API_BASE}/organization-features`, {
         ...formData,
         reason: reason || 'Admin update via settings UI',
       });

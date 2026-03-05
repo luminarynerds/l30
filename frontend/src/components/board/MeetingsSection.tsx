@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
+import { API_BASE } from '@/api/types';
 import {
   Plus,
   Edit2,
@@ -57,7 +58,7 @@ export default function MeetingsSection({
     try {
       setLoading(true)
       setError(null)
-      const data = await api.get(`/api/v1/board/meetings`)
+      const data = await api.get(`${API_BASE}/board/meetings`)
       if (data && typeof data === 'object') {
         const meetings = Array.isArray(data) ? data : (data.meetings || [])
         // Sort by scheduled_date descending
@@ -86,7 +87,7 @@ export default function MeetingsSection({
 
     try {
       setSubmitting(true)
-      await api.post(`/api/v1/board/meetings`, formData)
+      await api.post(`${API_BASE}/board/meetings`, formData)
       toast.success('Meeting scheduled successfully')
       setShowForm(false)
       await fetchMeetings()
@@ -103,7 +104,7 @@ export default function MeetingsSection({
 
     try {
       setSubmitting(true)
-      await api.put(`/api/v1/board/meetings/${editingMeeting.id}`, formData)
+      await api.put(`${API_BASE}/board/meetings/${editingMeeting.id}`, formData)
       toast.success('Meeting updated successfully')
       setEditingMeeting(null)
       await fetchMeetings()
@@ -120,7 +121,7 @@ export default function MeetingsSection({
 
     try {
       setSubmitting(true)
-      await api.delete(`/api/v1/board/meetings/${deleteConfirm.id}`)
+      await api.delete(`${API_BASE}/board/meetings/${deleteConfirm.id}`)
       toast.success('Meeting deleted successfully')
       setDeleteConfirm(null)
       await fetchMeetings()

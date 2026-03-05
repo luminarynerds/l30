@@ -5,7 +5,7 @@
 | Purpose | File Path | Key Content |
 |---------|-----------|-------------|
 | **Primary API Client** | `/opt/lsc/frontend/src/lib/api-client.ts` | `fetchApi()`, error handling, type guards |
-| **API Configuration** | `/opt/lsc/frontend/src/services/types.ts` | `API_BASE = '/api/v1'` |
+| **API Configuration** | `/opt/lsc/frontend/src/services/types.ts` | `API_BASE = '${API_BASE}'` |
 | **Service Exports** | `/opt/lsc/frontend/src/services/api.ts` | Re-exports all domain APIs |
 | **Domain APIs (38 files)** | `/opt/lsc/frontend/src/services/*-api.ts` | Specific endpoints per domain |
 | **Authentication** | `/opt/lsc/frontend/src/contexts/AuthContext.tsx` | Token management, session refresh |
@@ -18,28 +18,28 @@
 
 ### Base URL
 ```
-Development: /api/v1 (proxied to http://localhost:8000)
-Production:  https://api.example.com/api/v1 (set via VITE_API_BASE env var)
+Development: ${API_BASE} (proxied to http://localhost:8000)
+Production:  https://api.example.com${API_BASE} (set via VITE_API_BASE env var)
 ```
 
 ### Core Endpoints
 ```
-POST   /api/v1/auth/login              - Login (email or LSC card number)
-POST   /api/v1/auth/logout             - Logout
-POST   /api/v1/auth/refresh            - Refresh token
-GET    /api/v1/auth/me                 - Get current user
-PUT    /api/v1/auth/me                 - Update profile
+POST   ${API_BASE}/auth/login              - Login (email or LSC card number)
+POST   ${API_BASE}/auth/logout             - Logout
+POST   ${API_BASE}/auth/refresh            - Refresh token
+GET    ${API_BASE}/auth/me                 - Get current user
+PUT    ${API_BASE}/auth/me                 - Update profile
 
-GET    /api/v1/catalog                 - Search catalog
-GET    /api/v1/catalog/{id}            - Get item details
+GET    ${API_BASE}/catalog                 - Search catalog
+GET    ${API_BASE}/catalog/{id}            - Get item details
 
-GET    /api/v1/circulation/checkouts   - Get user's checkouts
-GET    /api/v1/circulation/holds       - Get user's holds
-POST   /api/v1/circulation/holds       - Place hold
-DELETE /api/v1/circulation/holds/{id}  - Cancel hold
+GET    ${API_BASE}/circulation/checkouts   - Get user's checkouts
+GET    ${API_BASE}/circulation/holds       - Get user's holds
+POST   ${API_BASE}/circulation/holds       - Place hold
+DELETE ${API_BASE}/circulation/holds/{id}  - Cancel hold
 
-GET    /api/v1/events                  - Get events
-POST   /api/v1/events/{id}/register    - Register for event
+GET    ${API_BASE}/events                  - Get events
+POST   ${API_BASE}/events/{id}/register    - Register for event
 ```
 
 ## Making API Calls
@@ -229,7 +229,7 @@ Access-Control-Allow-Credentials: true
 **Error:** "Failed to refresh token"
 
 **Solution:**
-1. Check refresh endpoint: `POST /api/v1/auth/refresh`
+1. Check refresh endpoint: `POST ${API_BASE}/auth/refresh`
 2. Ensure httpOnly cookie contains valid refresh_token
 3. Check token hasn't expired completely (beyond lifetime, not just access token)
 
@@ -238,12 +238,12 @@ Access-Control-Allow-Credentials: true
 
 **Solution:** Set environment variable:
 ```bash
-VITE_API_BASE=https://api.production.com/api/v1 npm run build
+VITE_API_BASE=https://api.production.com${API_BASE} npm run build
 ```
 
 Or in `.env.production`:
 ```
-VITE_API_BASE=https://api.production.com/api/v1
+VITE_API_BASE=https://api.production.com${API_BASE}
 ```
 
 ## Service Modules
@@ -309,7 +309,7 @@ vi.mock('@/services/api', () => ({
 import { http, HttpResponse } from 'msw'
 
 const handlers = [
-  http.get('/api/v1/catalog/:id', () => {
+  http.get('${API_BASE}/catalog/:id', () => {
     return HttpResponse.json(mockItem)
   })
 ]

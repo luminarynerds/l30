@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { X, Loader2, BookOpen, RotateCcw, User } from "lucide-react"
+import { API_BASE } from '@/api/types'
 
 interface CheckoutDetail {
   checkout_id: number
@@ -49,7 +50,7 @@ export default function DailyDrillDownModal({
       setError(null)
       try {
         const response = await fetch(
-          `/api/v1/reports/circulation/daily-details?date=${date}`,
+          `${API_BASE}/reports/circulation/daily-details?date=${date}`,
           {
             headers: { Authorization: `Bearer ${token}` },
           }

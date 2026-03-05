@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Background with slight transparency edge for better visibility on dark tabs -->
+  <rect width="32" height="32" rx="4" fill="#3E362E"/>
+  <rect x="0.5" y="0.5" width="31" height="31" rx="3.5" fill="none" stroke="#5A524A" stroke-width="1"/>
+  <!-- Book pages - using warm orange that works on both light/dark -->
+  <path d="M8 7h6c1 0 2 1 2 2v14c0-1-1-2-2-2H8V7z" fill="#C67C48"/>
+  <path d="M24 7h-6c-1 0-2 1-2 2v14c0-1 1-2 2-2h6V7z" fill="#C67C48"/>
+  <!-- Book spine and text lines - high contrast cream color -->
+  <path d="M16 9v14" stroke="#F9F6F0" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M10 11h4M10 14h4M10 17h3" stroke="#F9F6F0" stroke-width="1" stroke-linecap="round"/>
+  <path d="M18 11h4M18 14h4M18 17h3" stroke="#F9F6F0" stroke-width="1" stroke-linecap="round"/>
+</svg>

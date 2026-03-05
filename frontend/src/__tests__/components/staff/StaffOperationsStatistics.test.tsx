@@ -10,6 +10,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import StaffOperationsStatistics from '../../../components/staff/StaffOperationsStatistics'
 import toast from 'react-hot-toast'
+import { API_BASE } from '@/api/types'
 
 // Mock toast notifications
 vi.mock('react-hot-toast', () => ({
@@ -116,7 +117,7 @@ describe('StaffOperationsStatistics', () => {
 
       await waitFor(() => {
         expect(global.fetch).toHaveBeenCalledWith(
-          '/api/v1/staff/statistics/dashboard'
+          `${API_BASE}/staff/statistics/dashboard`
         )
       })
     })
@@ -401,7 +402,7 @@ describe('StaffOperationsStatistics', () => {
       render(<StaffOperationsStatistics />)
 
       await waitFor(() => {
-        expect(global.fetch).toHaveBeenCalledWith('/api/v1/staff/statistics/dashboard')
+        expect(global.fetch).toHaveBeenCalledWith(`${API_BASE}/staff/statistics/dashboard`)
       })
     })
 

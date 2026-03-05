@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ComputerReservationCard } from "../components/ComputerReservationCard";
 import { Computer, ComputerType } from "../types/computer";
 import { Monitor, Filter, Grid, List } from "lucide-react";
+import { API_BASE } from '@/api/types'
 
 export function ComputerReservationPage() {
   const [computerType, setComputerType] = useState<ComputerType | null>(null);
@@ -20,7 +21,7 @@ export function ComputerReservationPage() {
     queryFn: async () => {
       const params = new URLSearchParams();
       if (computerType) params.append("computer_type", computerType);
-      const response = await fetch(`/api/v1/computers?${params}`);
+      const response = await fetch(`${API_BASE}/computers?${params}`);
       return response.json();
     },
   });
@@ -31,7 +32,7 @@ export function ComputerReservationPage() {
     duration: number
   ) => {
     try {
-      const response = await fetch("/api/v1/computers/reservations", {
+      const response = await fetch(`${API_BASE}/computers/reservations`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

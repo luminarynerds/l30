@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { API_BASE } from '@/api/types';
 import {
   MapPin, Clock, Calendar, ArrowRight, ArrowLeft,
   Check, Building2,
@@ -31,7 +32,7 @@ export default function BranchPage(): React.ReactElement {
 
   const { data: branchesData, isLoading } = useQuery({
     queryKey: ['branches'],
-    queryFn: () => api.get('/api/v1/branches') as Promise<{ data: Branch[] }>,
+    queryFn: () => api.get(`${API_BASE}/branches`) as Promise<{ data: Branch[] }>,
   })
 
   const branches: Branch[] = branchesData?.data ?? (Array.isArray(branchesData) ? branchesData as Branch[] : [])
@@ -40,7 +41,7 @@ export default function BranchPage(): React.ReactElement {
     if (!selectedBranchId) return
     setSaving(true)
     try {
-      await api.patch('/api/v1/patrons/me/home-branch', { branch_id: selectedBranchId })
+      await api.patch(`${API_BASE}/patrons/me/home-branch`, { branch_id: selectedBranchId })
     } catch {
       // Continue even if save fails
     }
@@ -50,7 +51,7 @@ export default function BranchPage(): React.ReactElement {
 
   const handleSkip = async () => {
     try {
-      await api.post('/api/v1/patrons/me/onboarding/skip', { current_step: 3 })
+      await api.post(`${API_BASE}/patrons/me/onboarding/skip`, { current_step: 3 })
     } catch {
       // ignore
     }

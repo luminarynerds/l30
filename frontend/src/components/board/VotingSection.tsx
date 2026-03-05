@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
+import { API_BASE } from '@/api/types';
 import {
   Plus,
   Trash2,
@@ -53,7 +54,7 @@ export default function VotingSection({
     try {
       setLoading(true)
       setError(null)
-      const data = await api.get(`/api/v1/board/votes`)
+      const data = await api.get(`${API_BASE}/board/votes`)
       if (data && typeof data === 'object') {
         const votes = Array.isArray(data) ? data : (data.votes || [])
         votes.sort((a: unknown, b: unknown) => new Date(b.created_date).getTime() - new Date(a.created_date).getTime())
@@ -78,7 +79,7 @@ export default function VotingSection({
 
     try {
       setSubmitting(true)
-      await api.post(`/api/v1/board/votes`, formData)
+      await api.post(`${API_BASE}/board/votes`, formData)
       toast.success('Vote item created successfully')
       setShowForm(false)
       await fetchVotes()
@@ -95,7 +96,7 @@ export default function VotingSection({
 
     try {
       setSubmitting(true)
-      await api.delete(`/api/v1/board/votes/${deleteConfirm.id}`)
+      await api.delete(`${API_BASE}/board/votes/${deleteConfirm.id}`)
       toast.success('Vote deleted successfully')
       setDeleteConfirm(null)
       await fetchVotes()
@@ -111,7 +112,7 @@ export default function VotingSection({
     if (!token) return
 
     try {
-      await api.post(`/api/v1/board/votes/${voteId}/cast`, { choice })
+      await api.post(`${API_BASE}/board/votes/${voteId}/cast`, { choice })
       toast.success('Your vote has been recorded')
       await fetchVotes()
     } catch (_err) {

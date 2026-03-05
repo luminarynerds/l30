@@ -52,9 +52,9 @@ function App() {
 
 The components connect to these endpoints:
 
-- `GET /api/v1/catalog/search` - Search catalog items with filters and pagination
-- `GET /api/v1/catalog/items/{id}` - Get single item details
-- `GET /api/v1/catalog/availability` - Get item availability status
+- `GET ${API_BASE}/catalog/search` - Search catalog items with filters and pagination
+- `GET ${API_BASE}/catalog/items/{id}` - Get single item details
+- `GET ${API_BASE}/catalog/availability` - Get item availability status
 
 ## Files
 

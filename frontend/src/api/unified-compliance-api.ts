@@ -5,8 +5,9 @@
  */
 
 import { fetchApi } from '@/lib/api-client';
+import { API_BASE } from '@/api/types'
 
-const BASE = '/api/v1/unified-compliance';
+const BASE = `${API_BASE}/unified-compliance`;
 
 // ============================================================================
 // Utilities

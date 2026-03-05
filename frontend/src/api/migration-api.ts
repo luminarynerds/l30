@@ -2,8 +2,9 @@
  * Library migration wizard API client.
  */
 import { getAccessToken } from '../utils/tokenStore'
+import { API_BASE } from '@/api/types'
 
-const BASE = '/api/v1/migration'
+const BASE = `${API_BASE}/migration`
 
 export interface MigrationJob {
   id: number

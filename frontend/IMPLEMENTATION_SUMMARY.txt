@@ -108,12 +108,12 @@ TECHNICAL DETAILS
 
 Backend Endpoints Used:
   1. POST /legal/feedback
-     - Location: /opt/lsc/backend/app/api/v1/legal.py (line 1167)
+     - Location: /opt/lsc/backend/app${API_BASE}/legal.py (line 1167)
      - Request: { content_type, content_id, feedback_type, was_helpful, comments? }
      - Response: GuideFeedbackResponse (201 Created)
 
   2. POST /legal/guides/{guide_id}/helpful
-     - Location: /opt/lsc/backend/app/api/v1/legal.py (line 484)
+     - Location: /opt/lsc/backend/app${API_BASE}/legal.py (line 484)
      - Query Params: was_helpful (boolean)
      - Response: { status: "recorded" }
 

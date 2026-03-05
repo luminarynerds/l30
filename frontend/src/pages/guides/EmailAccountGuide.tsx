@@ -157,7 +157,7 @@ Don't worry - these are standard agreements that every free email service uses. 
   {
     id: 'verify-account',
     title: 'Step 6: Verify Your Account',
-    content: `Google sends a verification code to confirm you\'re real:
+    content: `Google sends a verification code to confirm you\re real:
 
 If you provided a phone number:
 1. Google will send you a text message with a verification code

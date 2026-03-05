@@ -1,3 +1,13 @@
+let API_BASE = ''
+
+function setApiBaseFromUrl(url) {
+  if (API_BASE) return API_BASE;
+  const parts = url.pathname.split('/').filter(Boolean);
+  if (parts.length >= 2 && parts[0] === 'api') {
+    API_BASE = `/${parts[0]}/${parts[1]}`;
+  }
+  return API_BASE;
+}
 /**
  * Service Worker for Little Schitt Creek Regional Library
  *
@@ -175,6 +185,10 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
+  if (isAPIRequest(url)) {
+    setApiBaseFromUrl(url);
+  }
+
   // Skip non-GET requests except for circulation operations
   if (request.method !== 'GET') {
     if (isCirculationOperation(request)) {
@@ -236,6 +250,12 @@ self.addEventListener('message', (event) => {
       getQueueStatus().then((status) => {
         event.source.postMessage({ type: 'QUEUE_STATUS', ...status });
       });
+      break;
+
+    case 'SET_API_BASE':
+      if (payload?.apiBase) {
+        API_BASE = payload.apiBase;
+      }
       break;
 
     // SECURITY: Clear all potentially sensitive data from cache on logout
@@ -351,11 +371,14 @@ function isCirculationOperation(request) {
   if (request.method !== 'POST') return false;
 
   const url = new URL(request.url);
+  const apiBase = setApiBaseFromUrl(url);
+  if (!apiBase) return false;
+
   const circulationEndpoints = [
-    '/api/v1/staff/checkout',
-    '/api/v1/staff/checkin-barcode',
-    '/api/v1/circulation/checkout',
-    '/api/v1/circulation/checkin',
+    `${apiBase}/staff/checkout`,
+    `${apiBase}/staff/checkin-barcode`,
+    `${apiBase}/circulation/checkout`,
+    `${apiBase}/circulation/checkin`,
   ];
 
   return circulationEndpoints.some((endpoint) => url.pathname.includes(endpoint));
@@ -999,7 +1022,7 @@ async function storePanicAlertLocally(alertData) {
  */
 async function sendPanicAlertToBackend(alertData) {
   try {
-    const response = await fetch('/api/v1/panic-alerts', {
+    const response = await fetch(`${API_BASE}/panic-alerts`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

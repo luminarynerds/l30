@@ -15,6 +15,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
+import { API_BASE } from '@/api/types';
 import {
   CheckCircle,
   AlertTriangle,
@@ -157,7 +158,7 @@ export const MonitoringDashboard: React.FC = () => {
       setRefreshing(true);
 
       // Fetch privacy alerts
-      const privacyRes = await fetch('/api/v1/admin/monitoring/privacy-alerts', {
+      const privacyRes = await fetch(`${API_BASE}/admin/monitoring/privacy-alerts`, {
         headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` },
       });
       if (privacyRes.ok) {
@@ -173,7 +174,7 @@ export const MonitoringDashboard: React.FC = () => {
       }
 
       // Fetch moderation status
-      const modRes = await fetch('/api/v1/admin/monitoring/moderation-queue-status', {
+      const modRes = await fetch(`${API_BASE}/admin/monitoring/moderation-queue-status`, {
         headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` },
       });
       if (modRes.ok) {
@@ -182,7 +183,7 @@ export const MonitoringDashboard: React.FC = () => {
       }
 
       // Fetch system health
-      const healthRes = await fetch('/api/v1/admin/monitoring/system-health', {
+      const healthRes = await fetch(`${API_BASE}/admin/monitoring/system-health`, {
         headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` },
       });
       if (healthRes.ok) {
@@ -211,7 +212,7 @@ export const MonitoringDashboard: React.FC = () => {
 
     try {
       const res = await fetch(
-        `/api/v1/admin/monitoring/privacy-alerts/${selectedAlert.id}/acknowledge`,
+        `${API_BASE}/admin/monitoring/privacy-alerts/${selectedAlert.id}/acknowledge`,
         {
           method: 'POST',
           headers: {

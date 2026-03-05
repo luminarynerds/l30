@@ -59,7 +59,7 @@ To create handlers matching specific seeded data:
 import { http, HttpResponse } from 'msw'
 
 export const customHandlers = [
-  http.get('/api/v1/custom', () => {
+  http.get('${API_BASE}/custom', () => {
     return HttpResponse.json({
       items: [
         { id: 1, name: 'Item 1' },
@@ -116,7 +116,7 @@ it('displays seeded catalog items', async () => {
 
 ```typescript
 server.use(
-  http.get('/api/v1/catalog', () => {
+  http.get('${API_BASE}/catalog', () => {
     return HttpResponse.json({
       items: [
         { id: 1, title: 'Custom Item' },
@@ -137,47 +137,47 @@ The seeded data handlers return data structures matching:
 ## API Endpoints Covered
 
 ### Catalog
-- `GET /api/v1/catalog` - List all items
-- `GET /api/v1/catalog/:id` - Get specific item
+- `GET ${API_BASE}/catalog` - List all items
+- `GET ${API_BASE}/catalog/:id` - Get specific item
 
 ### Events
-- `GET /api/v1/events` - List events
-- `GET /api/v1/events/:id` - Get specific event
+- `GET ${API_BASE}/events` - List events
+- `GET ${API_BASE}/events/:id` - Get specific event
 
 ### Reading Programs
-- `GET /api/v1/reading-programs` - List programs
-- `GET /api/v1/reading-programs/:id` - Get specific program
+- `GET ${API_BASE}/reading-programs` - List programs
+- `GET ${API_BASE}/reading-programs/:id` - Get specific program
 
 ### Rooms
-- `GET /api/v1/rooms` - List rooms
-- `GET /api/v1/rooms/:id` - Get specific room
+- `GET ${API_BASE}/rooms` - List rooms
+- `GET ${API_BASE}/rooms/:id` - Get specific room
 
 ### Staff
-- `GET /api/v1/staff` - List staff
-- `GET /api/v1/staff/:id` - Get specific staff member
+- `GET ${API_BASE}/staff` - List staff
+- `GET ${API_BASE}/staff/:id` - Get specific staff member
 
 ### Database Subscriptions
-- `GET /api/v1/databases` - List databases
-- `GET /api/v1/databases/:id` - Get specific database
+- `GET ${API_BASE}/databases` - List databases
+- `GET ${API_BASE}/databases/:id` - Get specific database
 
 ### Collections
-- `GET /api/v1/collections` - List collections
-- `GET /api/v1/collections/:id` - Get specific collection
+- `GET ${API_BASE}/collections` - List collections
+- `GET ${API_BASE}/collections/:id` - Get specific collection
 
 ### Announcements
-- `GET /api/v1/announcements` - List announcements
+- `GET ${API_BASE}/announcements` - List announcements
 
 ### Authentication
-- `POST /api/v1/login` - User login
-- `POST /api/v1/logout` - User logout
-- `POST /api/v1/refresh` - Refresh token
+- `POST ${API_BASE}/login` - User login
+- `POST ${API_BASE}/logout` - User logout
+- `POST ${API_BASE}/refresh` - Refresh token
 
 ### Users
-- `GET /api/v1/users/me` - Current user profile
-- `GET /api/v1/users/:id` - Get specific user
+- `GET ${API_BASE}/users/me` - Current user profile
+- `GET ${API_BASE}/users/:id` - Get specific user
 
 ### Health
-- `GET /api/v1/health` - API health check
+- `GET ${API_BASE}/health` - API health check
 
 ## Debugging
 

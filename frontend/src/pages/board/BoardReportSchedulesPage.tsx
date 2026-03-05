@@ -3,6 +3,7 @@ import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionD
 import { Plus, Edit2, Trash2, Clock, Loader2 } from "lucide-react";
 import api from "../../api/api";
 import toast from "react-hot-toast";
+import { API_BASE } from '@/api/types'
 
 interface ReportSchedule {
   id: number;
@@ -54,7 +55,7 @@ export default function BoardReportSchedulesPage() {
   const fetchSchedules = async () => {
     try {
       setLoading(true);
-      const response = await api.get("/api/v1/board/reports/schedules");
+      const response = await api.get(`${API_BASE}/board/reports/schedules`);
       setSchedules(response);
     } catch (error: unknown) {
       console.error("Failed to fetch schedules:", error);
@@ -73,7 +74,7 @@ export default function BoardReportSchedulesPage() {
     if (pendingDeleteId === null) return;
     try {
       setDeleting(pendingDeleteId);
-      await api.delete(`/api/v1/board/reports/schedules/${pendingDeleteId}`);
+      await api.delete(`${API_BASE}/board/reports/schedules/${pendingDeleteId}`);
       toast.success("Schedule deleted");
       fetchSchedules();
     } catch (error: unknown) {
@@ -291,7 +292,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
 
   const fetchSchedule = async () => {
     try {
-      const response = await api.get(`/api/v1/board/reports/schedules/${scheduleId}`);
+      const response = await api.get(`${API_BASE}/board/reports/schedules/${scheduleId}`);
       setFormData(response);
     } catch (error: unknown) {
       console.error("Failed to fetch schedule:", error);
@@ -322,10 +323,10 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
       setLoading(true);
 
       if (scheduleId) {
-        await api.put(`/api/v1/board/reports/schedules/${scheduleId}`, formData);
+        await api.put(`${API_BASE}/board/reports/schedules/${scheduleId}`, formData);
         toast.success("Schedule updated");
       } else {
-        await api.post("/api/v1/board/reports/schedules", formData);
+        await api.post(`${API_BASE}/board/reports/schedules`, formData);
         toast.success("Schedule created");
       }
 

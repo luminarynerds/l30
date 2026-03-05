@@ -15,6 +15,7 @@ import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { DASHBOARD_REFRESH_INTERVAL_MS } from '@/constants/timeouts';
 import { AlertCircle, AlertTriangle, AlertOctagon, Shield, Clock, CheckCircle } from 'lucide-react';
+import { API_BASE } from '@/api/types'
 
 interface BuildingStatus {
   current_status: 'open' | 'closing' | 'closed' | 'emergency';
@@ -66,7 +67,7 @@ const EmergencyRouting: React.FC = () => {
   const { data: dashboard, isLoading: dashboardLoading } = useQuery({
     queryKey: ['emergency-dashboard'],
     queryFn: async () => {
-      const response = await fetch('/api/v1/emergency/dashboard');
+      const response = await fetch(`${API_BASE}/emergency/dashboard`);
       return response.json();
     },
     refetchInterval: DASHBOARD_REFRESH_INTERVAL_MS, // Refetch every 30 seconds
@@ -76,7 +77,7 @@ const EmergencyRouting: React.FC = () => {
   const { data: buildingStatus } = useQuery({
     queryKey: ['building-status'],
     queryFn: async () => {
-      const response = await fetch('/api/v1/emergency/building-status');
+      const response = await fetch(`${API_BASE}/emergency/building-status`);
       return response.json() as Promise<BuildingStatus>;
     },
   });
@@ -332,7 +333,7 @@ const IncidentReportForm: React.FC<{ onSubmit: () => void }> = ({ onSubmit }) =>
 
   const mutation = useMutation({
     mutationFn: async (data: typeof formData) => {
-      const response = await fetch('/api/v1/emergency/incidents', {
+      const response = await fetch(`${API_BASE}/emergency/incidents`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),

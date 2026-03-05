@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { Button } from '@/components/ui/Button'
+import { API_BASE } from '@/api/types'
 
 interface LibraryVisit {
   id: string
@@ -58,7 +59,7 @@ export default function LibraryVisitSchedulingPage() {
 
   const fetchSchools = async () => {
     try {
-      const response = await fetch('/api/v1/school-partnerships/schools')
+      const response = await fetch(`${API_BASE}/school-partnerships/schools`)
       if (response.ok) {
         const data = await response.json()
         setSchools(data.schools || [])
@@ -76,7 +77,7 @@ export default function LibraryVisitSchedulingPage() {
     if (!selectedSchoolId) return
     setLoading(true)
     try {
-      const response = await fetch(`/api/v1/school-partnerships/library-visits/${selectedSchoolId}`)
+      const response = await fetch(`${API_BASE}/school-partnerships/library-visits/${selectedSchoolId}`)
       if (response.ok) {
         const data = await response.json()
         setVisits(data.visits || [])
@@ -92,7 +93,7 @@ export default function LibraryVisitSchedulingPage() {
   const fetchRequests = async () => {
     if (!selectedSchoolId) return
     try {
-      const response = await fetch(`/api/v1/school-partnerships/library-visits/requests/${selectedSchoolId}`)
+      const response = await fetch(`${API_BASE}/school-partnerships/library-visits/requests/${selectedSchoolId}`)
       if (response.ok) {
         const data = await response.json()
         setRequests(data.requests || [])
@@ -109,7 +110,7 @@ export default function LibraryVisitSchedulingPage() {
     }
 
     try {
-      const response = await fetch(`/api/v1/school-partnerships/library-visits/request`, {
+      const response = await fetch(`${API_BASE}/school-partnerships/library-visits/request`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -140,7 +141,7 @@ export default function LibraryVisitSchedulingPage() {
 
   const handleCancelRequest = async (requestId: string) => {
     try {
-      const response = await fetch(`/api/v1/school-partnerships/library-visits/requests/${requestId}`, {
+      const response = await fetch(`${API_BASE}/school-partnerships/library-visits/requests/${requestId}`, {
         method: 'DELETE',
       })
 

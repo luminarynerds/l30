@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { API_BASE } from '@/api/types';
 import {
   Heart, Target, Users, Sparkles, Calendar, Award,
   BookOpen, ArrowRight, MapPin, Clock
@@ -74,7 +75,7 @@ export default function OurStoryPage() {
 
   const fetchStory = async () => {
     try {
-      const res = await api.get("/api/v1/strategic/our-story");
+      const res = await api.get(`${API_BASE}/strategic/our-story`);
       setData(res);
     } catch (_err) {
       console.error(_err);

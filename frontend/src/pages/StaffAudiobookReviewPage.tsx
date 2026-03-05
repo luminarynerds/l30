@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { API_BASE } from '@/api/types';
 import {
   Loader2,
   AlertCircle,
@@ -27,13 +28,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 // Placeholder API function - would be implemented in production
 async function getAudiobooksForReview() {
-  const response = await fetch('/api/v1/staff/audiobooks/review-queue?status=submitted&limit=20')
+  const response = await fetch(`${API_BASE}/staff/audiobooks/review-queue?status=submitted&limit=20`)
   if (!response.ok) throw new Error('Failed to fetch review queue')
   return response.json()
 }
 
 async function approveAudiobook(audiobook_id: number, notes?: string) {
-  const response = await fetch(`/api/v1/staff/audiobooks/${audiobook_id}/approve`, {
+  const response = await fetch(`${API_BASE}/staff/audiobooks/${audiobook_id}/approve`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ notes }),
@@ -43,7 +44,7 @@ async function approveAudiobook(audiobook_id: number, notes?: string) {
 }
 
 async function rejectAudiobook(audiobook_id: number, reason: string, notes?: string) {
-  const response = await fetch(`/api/v1/staff/audiobooks/${audiobook_id}/reject`, {
+  const response = await fetch(`${API_BASE}/staff/audiobooks/${audiobook_id}/reject`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ rejection_reason: reason, notes }),
@@ -53,7 +54,7 @@ async function rejectAudiobook(audiobook_id: number, reason: string, notes?: str
 }
 
 async function requestRevision(audiobook_id: number, requested_changes: string, notes?: string) {
-  const response = await fetch(`/api/v1/staff/audiobooks/${audiobook_id}/request-revision`, {
+  const response = await fetch(`${API_BASE}/staff/audiobooks/${audiobook_id}/request-revision`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ requested_changes, notes }),

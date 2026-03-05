@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { SUCCESS_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
+import { API_BASE } from '@/api/types';
 import {
   Copy as CopyIcon,
   Share as ShareIcon,
@@ -69,7 +70,7 @@ export const ReadingListShareButton: React.FC<ReadingListShareButtonProps> = ({
 
     try {
       const response = await fetch(
-        `/api/v1/lists/${listId}/share/generate-token`,
+        `${API_BASE}/lists/${listId}/share/generate-token`,
         {
           method: 'POST',
           headers: {

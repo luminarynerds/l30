@@ -31,13 +31,13 @@ Reusable error message component with brand-aligned styling. Displays validation
 
 **Features:**
 - Alert icon with error text
-- Proper ARIA attributes (\`role="alert"\`, \`aria-live="polite"\`)
+- Proper ARIA attributes (\role="alert"\, \aria-live="polite"\)
 - Brand-aligned error colors
 - Dark mode support
 
 **Accessibility:**
-- Uses \`role="alert"\` for immediate screen reader announcement
-- \`aria-live="polite"\` for dynamic updates
+- Uses \role="alert"\ for immediate screen reader announcement
+- \aria-live="polite"\ for dynamic updates
         `,
       },
     },
@@ -157,7 +157,7 @@ Success indicator for valid form fields. Shows when a field passes validation.
 
 **Features:**
 - Check icon with optional message
-- Proper ARIA attributes (\`role="status"\`)
+- Proper ARIA attributes (\role="status"\)
 - Brand-aligned success colors
 - Screen reader accessible even without visible message
         `,

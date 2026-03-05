@@ -6,6 +6,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { API_BASE } from '@/api/types'
 
 // Mock fetch API
 const mockFetch = vi.fn()
@@ -19,7 +20,7 @@ describe('API Connectivity Integration Tests', () => {
   // ========== STAFF OPERATIONS API ==========
 
   describe('Staff Operations API', () => {
-    it('StaffOperationsStatistics fetches from /api/v1/staff/statistics/dashboard', async () => {
+    it(`StaffOperationsStatistics fetches from ${API_BASE}/staff/statistics/dashboard`, async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({
@@ -28,55 +29,55 @@ describe('API Connectivity Integration Tests', () => {
         }),
       })
 
-      await fetch('/api/v1/staff/statistics/dashboard')
+      await fetch(`${API_BASE}/staff/statistics/dashboard`)
 
-      expect(global.fetch).toHaveBeenCalledWith('/api/v1/staff/statistics/dashboard')
+      expect(global.fetch).toHaveBeenCalledWith(`${API_BASE}/staff/statistics/dashboard`)
       expect(global.fetch).toHaveBeenCalledTimes(1)
     })
 
-    it('AtRiskPatronsPanel fetches from /api/v1/reports/at-risk-patrons', async () => {
+    it(`AtRiskPatronsPanel fetches from ${API_BASE}/reports/at-risk-patrons`, async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({ patrons: [] }),
       })
 
-      await fetch('/api/v1/reports/at-risk-patrons')
+      await fetch(`${API_BASE}/reports/at-risk-patrons`)
 
-      expect(global.fetch).toHaveBeenCalledWith('/api/v1/reports/at-risk-patrons')
+      expect(global.fetch).toHaveBeenCalledWith(`${API_BASE}/reports/at-risk-patrons`)
     })
 
-    it('Bulk send notices posts to /api/v1/patrons/bulk/send-notice', async () => {
+    it(`Bulk send notices posts to ${API_BASE}/patrons/bulk/send-notice`, async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({ success: true, processed: 2 }),
       })
 
-      await fetch('/api/v1/patrons/bulk/send-notice', {
+      await fetch(`${API_BASE}/patrons/bulk/send-notice`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ patron_ids: [1, 2], notice_type: 'overdue' }),
       })
 
       expect(global.fetch).toHaveBeenCalledWith(
-        '/api/v1/patrons/bulk/send-notice',
+        `${API_BASE}/patrons/bulk/send-notice`,
         expect.objectContaining({ method: 'POST' })
       )
     })
 
-    it('Bulk waive fines posts to /api/v1/fines/bulk/waive', async () => {
+    it(`Bulk waive fines posts to ${API_BASE}/fines/bulk/waive`, async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({ success: true, total_waived: 123.45 }),
       })
 
-      await fetch('/api/v1/fines/bulk/waive', {
+      await fetch(`${API_BASE}/fines/bulk/waive`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ patron_ids: [1, 2], reason: 'Waived due to hardship' }),
       })
 
       expect(global.fetch).toHaveBeenCalledWith(
-        '/api/v1/fines/bulk/waive',
+        `${API_BASE}/fines/bulk/waive`,
         expect.objectContaining({ method: 'POST' })
       )
     })
@@ -92,7 +93,7 @@ describe('API Connectivity Integration Tests', () => {
         json: async () => ({ error: 'Not found' }),
       })
 
-      const response = await fetch('/api/v1/staff/statistics/dashboard')
+      const response = await fetch(`${API_BASE}/staff/statistics/dashboard`)
       expect(response.ok).toBe(false)
       expect(response.status).toBe(404)
     })
@@ -104,7 +105,7 @@ describe('API Connectivity Integration Tests', () => {
         json: async () => ({ error: 'Internal server error' }),
       })
 
-      const response = await fetch('/api/v1/reports/at-risk-patrons')
+      const response = await fetch(`${API_BASE}/reports/at-risk-patrons`)
       expect(response.ok).toBe(false)
       expect(response.status).toBe(500)
     })
@@ -113,7 +114,7 @@ describe('API Connectivity Integration Tests', () => {
       mockFetch.mockRejectedValueOnce(new Error('Network timeout'))
 
       try {
-        await fetch('/api/v1/staff/statistics/dashboard')
+        await fetch(`${API_BASE}/staff/statistics/dashboard`)
         expect.fail('Should have thrown error')
       } catch (error: unknown) {
         expect((error as Error).message).toContain('Network')
@@ -129,7 +130,7 @@ describe('API Connectivity Integration Tests', () => {
       })
 
       try {
-        const response = await fetch('/api/v1/reports/at-risk-patrons')
+        const response = await fetch(`${API_BASE}/reports/at-risk-patrons`)
         await response.json()
         expect.fail('Should have thrown error')
       } catch (error: unknown) {
@@ -146,7 +147,7 @@ describe('API Connectivity Integration Tests', () => {
         }),
       })
 
-      const response = await fetch('/api/v1/reports/at-risk-patrons')
+      const response = await fetch(`${API_BASE}/reports/at-risk-patrons`)
       const data = await response.json()
       expect(data.patrons).toBeUndefined()
     })
@@ -172,7 +173,7 @@ describe('API Connectivity Integration Tests', () => {
       let attempts = 0
       while (attempts < 3) {
         try {
-          const response = await fetch('/api/v1/reports/at-risk-patrons')
+          const response = await fetch(`${API_BASE}/reports/at-risk-patrons`)
           await response.json()
           break
         } catch (error: unknown) {
@@ -276,8 +277,8 @@ describe('API Connectivity Integration Tests', () => {
         })
 
       const [stats, patrons] = await Promise.all([
-        fetch('/api/v1/staff/statistics/dashboard').then(r => r.json()),
-        fetch('/api/v1/reports/at-risk-patrons').then(r => r.json()),
+        fetch(`${API_BASE}/staff/statistics/dashboard`).then(r => r.json()),
+        fetch(`${API_BASE}/reports/at-risk-patrons`).then(r => r.json()),
       ])
 
       expect(stats.total_checkouts_today).toBe(142)
@@ -294,8 +295,8 @@ describe('API Connectivity Integration Tests', () => {
         .mockRejectedValueOnce(new Error('API Error'))
 
       const results = await Promise.allSettled([
-        fetch('/api/v1/staff/statistics/dashboard').then(r => r.json()),
-        fetch('/api/v1/reports/at-risk-patrons'),
+        fetch(`${API_BASE}/staff/statistics/dashboard`).then(r => r.json()),
+        fetch(`${API_BASE}/reports/at-risk-patrons`),
       ])
 
       expect(results[0].status).toBe('fulfilled')
@@ -313,7 +314,7 @@ describe('API Connectivity Integration Tests', () => {
       })
 
       // First call
-      await fetch('/api/v1/reports/at-risk-patrons')
+      await fetch(`${API_BASE}/reports/at-risk-patrons`)
 
       // Simulate cache check - would not call fetch if cached
       // In real implementation, this would be handled by React Query or similar
@@ -331,7 +332,7 @@ describe('API Connectivity Integration Tests', () => {
         json: async () => ({ success: true }),
       })
 
-      await fetch('/api/v1/patrons/bulk/send-notice', {
+      await fetch(`${API_BASE}/patrons/bulk/send-notice`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ patron_ids: [1, 2] }),
@@ -354,7 +355,7 @@ describe('API Connectivity Integration Tests', () => {
       })
 
       const token = 'test-token-123'
-      await fetch('/api/v1/staff/statistics/dashboard', {
+      await fetch(`${API_BASE}/staff/statistics/dashboard`, {
         headers: { Authorization: `Bearer ${token}` },
       })
 

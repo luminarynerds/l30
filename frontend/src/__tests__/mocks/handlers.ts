@@ -1,4 +1,5 @@
 import { http, HttpResponse, PathParams, HttpRequestResolverExtras } from 'msw'
+import { API_BASE } from '@/api/types'
 
 /**
  * MSW Request Handlers for API Mocking
@@ -114,17 +115,17 @@ const mockFlaggedContent = {
  */
 export const handlers = [
   // Staff Statistics
-  http.get('/api/v1/staff/statistics/dashboard', () => {
+  http.get(`${API_BASE}/staff/statistics/dashboard`, () => {
     return HttpResponse.json(mockStatistics)
   }),
 
   // At-risk Patrons
-  http.get('/api/v1/reports/at-risk-patrons', () => {
+  http.get(`${API_BASE}/reports/at-risk-patrons`, () => {
     return HttpResponse.json(mockAtRiskPatrons)
   }),
 
   // Bulk Operations
-  http.post('/api/v1/patrons/bulk/send-notice', async ({ request }: HttpRequestResolverExtras<PathParams, never, never>) => {
+  http.post(`${API_BASE}/patrons/bulk/send-notice`, async ({ request }: HttpRequestResolverExtras<PathParams, never, never>) => {
     const body = await request.json() as { patron_ids?: number[] }
     return HttpResponse.json({
       success: true,
@@ -134,7 +135,7 @@ export const handlers = [
     })
   }),
 
-  http.post('/api/v1/fines/bulk/waive', async ({ request }: HttpRequestResolverExtras<PathParams, never, never>) => {
+  http.post(`${API_BASE}/fines/bulk/waive`, async ({ request }: HttpRequestResolverExtras<PathParams, never, never>) => {
     const body = await request.json() as { patron_ids?: number[] }
     const patronCount = body.patron_ids?.length || 0
     return HttpResponse.json({
@@ -147,11 +148,11 @@ export const handlers = [
   }),
 
   // Events
-  http.get('/api/v1/events', () => {
+  http.get(`${API_BASE}/events`, () => {
     return HttpResponse.json(mockEvents)
   }),
 
-  http.get('/api/v1/events/:id', ({ params }: { params: PathParams }) => {
+  http.get(`${API_BASE}/events/:id`, ({ params }: { params: PathParams }) => {
     const event = mockEvents.events.find(e => e.id === parseInt(String(params.id)))
     if (!event) {
       return HttpResponse.json({ error: 'Event not found' }, { status: 404 })
@@ -159,7 +160,7 @@ export const handlers = [
     return HttpResponse.json(event)
   }),
 
-  http.post('/api/v1/events/:id/register', async ({ params }: { params: PathParams }) => {
+  http.post(`${API_BASE}/events/:id/register`, async ({ params }: { params: PathParams }) => {
     return HttpResponse.json({
       success: true,
       event_id: parseInt(String(params.id)),
@@ -168,11 +169,11 @@ export const handlers = [
   }),
 
   // Reviews
-  http.get('/api/v1/reviews', () => {
+  http.get(`${API_BASE}/reviews`, () => {
     return HttpResponse.json(mockReviews)
   }),
 
-  http.post('/api/v1/reviews/:id/respond', async ({ request }: HttpRequestResolverExtras<PathParams, never, never>) => {
+  http.post(`${API_BASE}/reviews/:id/respond`, async ({ request }: HttpRequestResolverExtras<PathParams, never, never>) => {
     const body = await request.json() as { response: string }
     return HttpResponse.json({
       success: true,
@@ -183,11 +184,11 @@ export const handlers = [
   }),
 
   // Content Moderation
-  http.get('/api/v1/moderation/flagged-content', () => {
+  http.get(`${API_BASE}/moderation/flagged-content`, () => {
     return HttpResponse.json(mockFlaggedContent)
   }),
 
-  http.post('/api/v1/moderation/flagged-content/:id/action', async ({ request }: HttpRequestResolverExtras<PathParams, never, never>) => {
+  http.post(`${API_BASE}/moderation/flagged-content/:id/action`, async ({ request }: HttpRequestResolverExtras<PathParams, never, never>) => {
     const body = await request.json() as { action: string }
     return HttpResponse.json({
       success: true,
@@ -197,7 +198,7 @@ export const handlers = [
   }),
 
   // Monthly Summary
-  http.get('/api/v1/reports/monthly-summary', () => {
+  http.get(`${API_BASE}/reports/monthly-summary`, () => {
     return HttpResponse.json({
       total_checkouts: 3847,
       new_registrations: 234,
@@ -206,7 +207,7 @@ export const handlers = [
   }),
 
   // Daily Statistics
-  http.get('/api/v1/statistics/daily', () => {
+  http.get(`${API_BASE}/statistics/daily`, () => {
     return HttpResponse.json({
       date: new Date().toISOString(),
       checkouts: 142,

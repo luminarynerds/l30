@@ -73,11 +73,11 @@ export default function BoardMemberGallery({ members }: BoardMemberGalleryProps)
   return (
     <div className="space-y-10">
       {groups.map(({ label, items }) => (
-        <section key={label} aria-labelledby={`group-${label.replace(/\s+/g, '-').toLowerCase()}`}>
+        <section key={label} aria-labelledby={`group-${label.replace(/\+/g, '-').toLowerCase()}`}>
           {/* Only show group heading when there are multiple groups */}
           {groups.length > 1 && (
             <h2
-              id={`group-${label.replace(/\s+/g, '-').toLowerCase()}`}
+              id={`group-${label.replace(/\+/g, '-').toLowerCase()}`}
               className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 pb-2 border-b border-earth-200 dark:border-earth-700"
             >
               {label}

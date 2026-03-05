@@ -1,4 +1,5 @@
 import React, { useState } from "react"
+import { API_BASE } from '@/api/types';
 import {
   AlertTriangle,
   CheckCircle,
@@ -107,7 +108,7 @@ export default function ProblemResolutionModal({
 
     setActionInProgress(true)
     try {
-      const response = await fetch("/api/v1/circulation/resolve-problem", {
+      const response = await fetch(`${API_BASE}/circulation/resolve-problem`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
+import { API_BASE } from '@/api/types'
 
 interface ReadingBundle {
   id: string
@@ -53,7 +54,7 @@ export default function ReadingBundleDistributionPage() {
 
   const fetchSchools = async () => {
     try {
-      const response = await fetch('/api/v1/school-partnerships/schools')
+      const response = await fetch(`${API_BASE}/school-partnerships/schools`)
       if (response.ok) {
         const data = await response.json()
         setSchools(data.schools || [])
@@ -71,7 +72,7 @@ export default function ReadingBundleDistributionPage() {
     if (!selectedSchoolId) return
     setLoading(true)
     try {
-      const response = await fetch(`/api/v1/school-partnerships/take-home-bundles/${selectedSchoolId}`)
+      const response = await fetch(`${API_BASE}/school-partnerships/take-home-bundles/${selectedSchoolId}`)
       if (response.ok) {
         const data = await response.json()
         setBundles(data.bundles || [])
@@ -88,7 +89,7 @@ export default function ReadingBundleDistributionPage() {
     if (!selectedSchoolId) return
     try {
       const response = await fetch(
-        `/api/v1/school-partnerships/take-home-bundles/${selectedSchoolId}/distributions`
+        `${API_BASE}/school-partnerships/take-home-bundles/${selectedSchoolId}/distributions`
       )
       if (response.ok) {
         const data = await response.json()
@@ -107,7 +108,7 @@ export default function ReadingBundleDistributionPage() {
 
     try {
       const response = await fetch(
-        `/api/v1/school-partnerships/take-home-bundles/${selectedBundle.id}/distribute`,
+        `${API_BASE}/school-partnerships/take-home-bundles/${selectedBundle.id}/distribute`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -137,7 +138,7 @@ export default function ReadingBundleDistributionPage() {
   const handleReturnBundle = async (distributionId: string, feedback?: string) => {
     try {
       const response = await fetch(
-        `/api/v1/school-partnerships/take-home-bundles/distributions/${distributionId}/return`,
+        `${API_BASE}/school-partnerships/take-home-bundles/distributions/${distributionId}/return`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

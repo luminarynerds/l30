@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
 import api from '@/api/client';
 import toast from 'react-hot-toast';
+import { API_BASE } from '@/api/types';
 import {
   Truck,
   Save,
@@ -74,7 +75,7 @@ export default function AdminHomeDeliverySettingsPage() {
         },
         reason: 'Admin update via home delivery settings UI',
       };
-      await api.patch('/api/v1/organization-features', payload);
+      await api.patch(`${API_BASE}/organization-features`, payload);
       await refetch();
       toast.success('Home delivery settings updated successfully');
     } catch (error: unknown) {

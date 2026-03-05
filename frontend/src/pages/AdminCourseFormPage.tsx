@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { API_BASE } from '@/api/types';
 import {
   Save,
   ArrowLeft,
@@ -145,7 +146,7 @@ export default function AdminCourseFormPage() {
   const fetchCourse = useCallback(async () => {
     try {
       setLoading(true);
-      const data = await api.get(`/api/v1/learning/courses/${id}`);
+      const data = await api.get(`${API_BASE}/learning/courses/${id}`);
       setFormData({
         title: data.title || '',
         description: data.description || '',
@@ -199,7 +200,7 @@ export default function AdminCourseFormPage() {
   const fetchAvailableCourses = useCallback(async () => {
     try {
       setLoadingCourses(true);
-      const data = await api.get('/api/v1/learning/courses');
+      const data = await api.get(`${API_BASE}/learning/courses`);
       // Filter out current course when editing
       const courses = (data.items || data || [])
         .filter((c: any) => !id || c.id !== parseInt(id))
@@ -305,10 +306,10 @@ export default function AdminCourseFormPage() {
       };
 
       if (isEdit) {
-        await api.put(`/api/v1/learning/courses/${id}`, payload);
+        await api.put(`${API_BASE}/learning/courses/${id}`, payload);
         toast.success('Course updated successfully');
       } else {
-        await api.post('/api/v1/learning/courses', payload);
+        await api.post(`${API_BASE}/learning/courses`, payload);
         toast.success('Course created successfully');
       }
 

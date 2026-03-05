@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react'
 import api from '../../api/client'
+import { API_BASE } from '@/api/types'
 
 interface AccountBalance {
   id: number
@@ -52,7 +53,7 @@ export function usePatronAccount() {
     setLoading(true)
     setError(null)
     try {
-      const data = await api.get('/api/v1/patron/account')
+      const data = await api.get(`${API_BASE}/patron/account`)
       setAccount(data)
     } catch (err: any) {
       setError(err.message || 'Failed to load account')
@@ -64,7 +65,7 @@ export function usePatronAccount() {
   const fetchTransactions = useCallback(async (page = 1, perPage = 20) => {
     try {
       const data: TransactionListResponse = await api.get(
-        `/api/v1/patron/account/transactions?page=${page}&per_page=${perPage}`
+        `${API_BASE}/patron/account/transactions?page=${page}&per_page=${perPage}`
       )
       setTransactions(data.items)
       setTotalTransactions(data.total)
@@ -74,7 +75,7 @@ export function usePatronAccount() {
   }, [])
 
   const addFunds = useCallback(async (amount: number, paymentMethod: string, notes?: string) => {
-    const data = await api.post('/api/v1/patron/account/deposit', {
+    const data = await api.post(`${API_BASE}/patron/account/deposit`, {
       amount,
       payment_method: paymentMethod,
       notes,

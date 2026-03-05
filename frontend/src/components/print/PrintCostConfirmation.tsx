@@ -26,7 +26,7 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
       });
 
       // Show success and redirect to release station
-      alert(`Payment processed! Your release code is: ${releaseCode}\n\nPlease go to the print release station to collect your prints.`);
+      alert(`Payment processed! Your release code is: ${releaseCode}\\Please go to the print release station to collect your prints.`);
       localStorage.removeItem('pendingPrintJob');
       onClose();
     } catch (err: any) {

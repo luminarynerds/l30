@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Little Schitt Creek Regional Library, Somewhere North - Your community hub for books, digital resources, events, and lifelong learning." />
+    <meta name="keywords" content="library, Little Schitt Creek, books, ebooks, events, community" />
+    <meta name="author" content="Little Schitt Creek Regional Library, Somewhere North" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://littleschitt.com/" />
+    <title>Little Schitt Creek Library</title>
+
+    <!-- Prevent dark-mode flicker: apply .dark class before first paint -->
+    <script>
+      (function() {
+        try {
+          var theme = null;
+          // Check both storage keys — accessibility-settings (primary) and lsc-preferences (fallback)
+          var a11y = localStorage.getItem('accessibility-settings');
+          if (a11y) {
+            var parsed = JSON.parse(a11y);
+            if (parsed.theme) theme = parsed.theme;
+          }
+          if (!theme) {
+            var stored = localStorage.getItem('lsc-preferences');
+            if (stored) {
+              var prefs = JSON.parse(stored);
+              if (prefs.theme) theme = prefs.theme;
+            }
+          }
+          if (theme === 'dark' || ((!theme || theme === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {
+          // Log but don't fail - theme initialization errors shouldn't block app startup
+          if (window.console && window.console.error) {
+            window.console.error('Failed to initialize theme preference:', e);
+          }
+        }
+      })();
+    </script>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- Theme Color - matches library brand -->
+    <meta name="theme-color" content="#3A3835" />
+    <meta name="theme-color" content="#232221" media="(prefers-color-scheme: dark)" />
+
+    <!-- iOS PWA Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="LSC" />
+    <!-- Apple Touch Icons - various sizes for different devices -->
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180x180.png" sizes="180x180" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-167x167.png" sizes="167x167" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-152x152.png" sizes="152x152" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-120x120.png" sizes="120x120" />
+
+    <!-- Windows/Microsoft Tiles -->
+    <meta name="msapplication-TileColor" content="#3A3835" />
+    <meta name="msapplication-TileImage" content="/icons/icon-144x144.png" />
+    <meta name="msapplication-config" content="/browserconfig.xml" />
+
+    <!-- Mobile Web App Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="application-name" content="LSC" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- Google Fonts - preconnect for performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://littleschitt.com/">
+    <meta property="og:title" content="Little Schitt Creek Regional Library, Somewhere North">
+    <meta property="og:description" content="Your community hub for books, digital resources, events, and lifelong learning.">
+    <meta property="og:image" content="https://littleschitt.com/og-image.png">
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Little Schitt Creek Regional Library, Somewhere North">
+    <meta name="twitter:description" content="Your community hub for books, digital resources, events, and lifelong learning.">
+    <meta name="twitter:image" content="https://littleschitt.com/og-image.png">
+    <script type="module" crossorigin src="/assets/index-aiHSO_ee.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-react-D8m01uPg.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-query-BL6JuVLq.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-toast-AUbGCbXM.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-icons-DGnJpBnF.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-router-D49v35_B.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CZjw-m70.css">
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- Service Worker registration is handled by useServiceWorker hook in React -->
+  </body>
+</html>

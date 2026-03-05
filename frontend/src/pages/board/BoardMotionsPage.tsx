@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { API_BASE } from '@/api/types';
 import {
   Gavel,
   FileText,
@@ -124,7 +125,7 @@ export default function BoardMotionsPage() {
     const fetchData = async () => {
       try {
         // Fetch meetings first
-        const meetingsData = await api.get("/api/v1/board/meetings?limit=100");
+        const meetingsData = await api.get(`${API_BASE}/board/meetings?limit=100`);
         const meetingsList = Array.isArray(meetingsData) ? meetingsData : (meetingsData.meetings || []);
         setMeetings(meetingsList);
 
@@ -132,7 +133,7 @@ export default function BoardMotionsPage() {
         const allMotions: BoardMotion[] = [];
         for (const meeting of meetingsList) {
           try {
-            const motionsData = await api.get(`/api/v1/board/meetings/${meeting.id}/motions`);
+            const motionsData = await api.get(`${API_BASE}/board/meetings/${meeting.id}/motions`);
             const motionsList = Array.isArray(motionsData) ? motionsData : [];
             allMotions.push(...motionsList);
           } catch {

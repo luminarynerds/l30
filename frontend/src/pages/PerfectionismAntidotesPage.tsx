@@ -2,6 +2,7 @@
 // Provides tools and resources to help users overcome perfectionism.
 
 import React, { useState, useEffect } from 'react';
+import { API_BASE } from '@/api/types'
 
 interface Antidote {
   id: number;
@@ -35,7 +36,7 @@ export default function PerfectionismAntidotesPage() {
 
   const fetchAntidotes = async () => {
     try {
-      const res = await fetch('/api/v1/perfectionism-antidotes/antidotes');
+      const res = await fetch(`${API_BASE}/perfectionism-antidotes/antidotes`);
       if (res.ok) {
         const data = await res.json();
         setAntidotes(data.antidotes);
@@ -47,7 +48,7 @@ export default function PerfectionismAntidotesPage() {
 
   const fetchMilestones = async () => {
     try {
-      const res = await fetch('/api/v1/perfectionism-antidotes/milestones');
+      const res = await fetch(`${API_BASE}/perfectionism-antidotes/milestones`);
       if (res.ok) {
         const data = await res.json();
         setMilestones(data.milestones);
@@ -62,7 +63,7 @@ export default function PerfectionismAntidotesPage() {
   const handleApplyAntidote = async (antidoteId: number, action: string) => {
     try {
       const res = await fetch(
-        `/api/v1/perfectionism-antidotes/user/antidotes/${antidoteId}/track?action=${action}`,
+        `${API_BASE}/perfectionism-antidotes/user/antidotes/${antidoteId}/track?action=${action}`,
         { method: 'POST' }
       );
       if (res.ok) {
@@ -76,7 +77,7 @@ export default function PerfectionismAntidotesPage() {
   const handleCelebrateMilestone = async (milestoneId: number) => {
     try {
       const res = await fetch(
-        `/api/v1/perfectionism-antidotes/milestones/${milestoneId}/celebrate`,
+        `${API_BASE}/perfectionism-antidotes/milestones/${milestoneId}/celebrate`,
         { method: 'POST' }
       );
       if (res.ok) {

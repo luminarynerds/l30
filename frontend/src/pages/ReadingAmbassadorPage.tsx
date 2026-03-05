@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
+import { API_BASE } from '@/api/types'
 
 interface Certification {
   id: string
@@ -43,7 +44,7 @@ export default function ReadingAmbassadorPage() {
 
   const fetchSchools = async () => {
     try {
-      const response = await fetch('/api/v1/school-partnerships/schools')
+      const response = await fetch(`${API_BASE}/school-partnerships/schools`)
       if (response.ok) {
         const data = await response.json()
         setSchools(data.schools || [])
@@ -62,7 +63,7 @@ export default function ReadingAmbassadorPage() {
     setLoading(true)
     try {
       const response = await fetch(
-        `/api/v1/school-partnerships/ambassador-certifications/${selectedSchoolId}`
+        `${API_BASE}/school-partnerships/ambassador-certifications/${selectedSchoolId}`
       )
       if (response.ok) {
         const data = await response.json()
@@ -79,7 +80,7 @@ export default function ReadingAmbassadorPage() {
   const handleDownloadCertificate = async (certId: string) => {
     try {
       const response = await fetch(
-        `/api/v1/school-partnerships/ambassador-certifications/${certId}/download`
+        `${API_BASE}/school-partnerships/ambassador-certifications/${certId}/download`
       )
       if (response.ok) {
         const blob = await response.blob()
