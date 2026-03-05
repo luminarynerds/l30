@@ -30,7 +30,7 @@ export default function IndieMyBorrowsPage() {
 
   const returnMutation = useMutation({
     mutationFn: (borrowId: number) =>
-      api.post(`${API_BASE}/indie/lending/borrows/${borrowId}/return`),
+      api.post(`${API_BASE}/indie/lending/borrows/${borrowId}/return`, {}),
     onSuccess: () => {
       toast.success('Book returned')
       queryClient.invalidateQueries({ queryKey: ['indie-my-borrows'] })
@@ -153,7 +153,7 @@ export function IndieBorrowsTab() {
 
   const returnMutation = useMutation({
     mutationFn: (borrowId: number) =>
-      api.post(`${API_BASE}/indie/lending/borrows/${borrowId}/return`),
+      api.post(`${API_BASE}/indie/lending/borrows/${borrowId}/return`, {}),
     onSuccess: () => {
       toast.success('Book returned')
       queryClient.invalidateQueries({ queryKey: ['indie-my-borrows'] })
