@@ -13,6 +13,7 @@ import {
   VolumeX,
 } from 'lucide-react'
 import { type CatalogItem } from '@/api/api'
+import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
 import { clsx } from '@/utils/helpers'
 import CatalogItemThumbnail from './CatalogItemThumbnail'
 import {
@@ -46,8 +47,19 @@ export const FORMAT_ICONS: Record<string, React.ReactNode> = {
 // Component
 // ---------------------------------------------------------------------------
 
+/** Background colors for source badges. */
+const SOURCE_BADGE_COLORS: Record<string, string> = {
+  local: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
+  overdrive: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300',
+  indie: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+  hoopla: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+  kanopy: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
+}
+
 interface CatalogListCardProps {
   item: CatalogItem
+  /** Content source identifier (e.g. 'local', 'indie', 'overdrive'). */
+  source?: string
   simplifiedView: boolean
   quietMode: boolean
   showImages: boolean
@@ -58,6 +70,7 @@ interface CatalogListCardProps {
 
 export default function CatalogListCard({
   item,
+  source,
   simplifiedView,
   quietMode,
   showImages,
@@ -145,6 +158,16 @@ export default function CatalogListCard({
                 </span>
               )}
             </div>
+            {source && source !== 'local' && (
+              <span
+                className={clsx(
+                  'inline-flex items-center px-2 py-[2px] rounded-md text-xs font-semibold',
+                  SOURCE_BADGE_COLORS[source] || 'bg-gray-100 text-gray-800 dark:bg-gray-800/40 dark:text-gray-300',
+                )}
+              >
+                {getSourceLabel(source)}
+              </span>
+            )}
           </div>
         </div>
 
