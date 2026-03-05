@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { DollarSign, CreditCard, ArrowUpRight, Loader2, Send } from 'lucide-react'
+import { DollarSign, CreditCard, ArrowUpRight, Loader2, Send, Download, FileText, Printer } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { AdminLayout } from '../components/admin/AdminLayout'
 import api from '@/api/client'
@@ -31,6 +31,18 @@ interface Transaction {
   transaction_type: string
   status: string
   created_at: string
+}
+
+async function downloadExport(endpoint: string, filename: string) {
+  const response = await fetch(`${API_BASE}/indie/admin/financials/export/${endpoint}`, { credentials: 'include' })
+  if (!response.ok) throw new Error('Export failed')
+  const blob = await response.blob()
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.click()
+  URL.revokeObjectURL(url)
 }
 
 export default function AdminIndieFinancialsPage() {
@@ -78,6 +90,26 @@ export default function AdminIndieFinancialsPage() {
 
   const txPages = txData ? Math.ceil(txData.total / 15) : 0
 
+  const handleCsvExport = async () => {
+    try {
+      const d = new Date().toISOString().slice(0, 10)
+      await downloadExport('csv', `indie-transactions-${d}.csv`)
+      toast.success('Transactions exported')
+    } catch { toast.error('Export failed') }
+  }
+
+  const handleSummaryExport = async () => {
+    try {
+      const d = new Date().toISOString().slice(0, 10)
+      await downloadExport('summary-csv', `indie-author-summary-${d}.csv`)
+      toast.success('Summary exported')
+    } catch { toast.error('Export failed') }
+  }
+
+  const handlePrintReport = () => {
+    window.open(`${API_BASE}/indie/admin/financials/export/pdf`, '_blank')
+  }
+
   return (
     <AdminLayout>
       <div className="space-y-6">
@@ -109,6 +141,22 @@ export default function AdminIndieFinancialsPage() {
             ))}
           </div>
         )}
+
+        {/* Export Buttons */}
+        <div className="flex flex-wrap gap-3">
+          <button onClick={handleCsvExport}
+            className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-600 rounded-md hover:bg-earth-50 dark:hover:bg-earth-750 text-sm text-earth-700 dark:text-earth-300">
+            <Download className="h-4 w-4" /> Export Transactions CSV
+          </button>
+          <button onClick={handleSummaryExport}
+            className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-600 rounded-md hover:bg-earth-50 dark:hover:bg-earth-750 text-sm text-earth-700 dark:text-earth-300">
+            <FileText className="h-4 w-4" /> Author Summary CSV
+          </button>
+          <button onClick={handlePrintReport}
+            className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-600 rounded-md hover:bg-earth-50 dark:hover:bg-earth-750 text-sm text-earth-700 dark:text-earth-300">
+            <Printer className="h-4 w-4" /> Print Report
+          </button>
+        </div>
 
         {/* Payout Queue */}
         {queue && queue.queue.length > 0 && (
