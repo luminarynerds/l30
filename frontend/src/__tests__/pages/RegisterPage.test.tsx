@@ -56,7 +56,7 @@ describe('RegisterPage', () => {
 
       expect(screen.getByText(/Create Account/i)).toBeInTheDocument()
       expect(
-        screen.getByText(/Join the Bébé Memorial Library/i)
+        screen.getByText(/Join the Little Schitt Creek Library/i)
       ).toBeInTheDocument()
     })
 

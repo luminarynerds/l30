@@ -47,8 +47,9 @@ const AdminPublicRecordsPage = lazy(() => import('../pages/AdminPublicRecordsPag
 const AdminSMSSettingsPage = lazy(() => import('../pages/AdminSMSSettingsPage'))
 const AdminMetaTagsPage = lazy(() => import('../pages/AdminMetaTagsPage'))
 const AdminSocialSharingPage = lazy(() => import('../pages/AdminSocialSharingPage'))
-const AdminOverDriveSettingsPage = lazy(() => import('../pages/AdminOverDriveSettingsPage'))
-const AdminOverDriveWebhooksPage = lazy(() => import('../pages/AdminOverDriveWebhooksPage'))
+// OverDrive contract cancelled - imports preserved but commented out
+// const AdminOverDriveSettingsPage = lazy(() => import('../pages/AdminOverDriveSettingsPage'))
+// const AdminOverDriveWebhooksPage = lazy(() => import('../pages/AdminOverDriveWebhooksPage'))
 const AdminEDISettingsPage = lazy(() => import('../pages/AdminEDISettingsPage'))
 const AdminRecommendationsPage = lazy(() => import('../pages/AdminRecommendationsPage'))
 const AdminSemanticSearchPage = lazy(() => import('../pages/AdminSemanticSearchPage'))

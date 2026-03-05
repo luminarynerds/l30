@@ -75,7 +75,7 @@ const quickAccessSections: QuickAccessSection[] = [
 
 const communityServices = [
   {
-    name: 'Bébé Memorial Food Bank',
+    name: 'Little Schitt Creek Food Bank',
     description: 'Emergency food assistance for families in need',
     address: '500 Helping Hand Way',
     phone: '(555) 123-6789',

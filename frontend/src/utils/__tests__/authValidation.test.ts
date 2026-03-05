@@ -322,7 +322,7 @@ describe('Phone Number Validation', () => {
   })
 
   it('should reject letters in phone', () => {
-    const result = validatePhone('555-CALL-NOW')
+    validatePhone('555-CALL-NOW')
     // This might be valid if system is lenient with formatting
     // Real behavior depends on regex
   })
@@ -476,7 +476,7 @@ describe('Form-Level Validation', () => {
 describe('Edge Cases and Security', () => {
   it('should not execute code in validation strings', () => {
     const sqlInjection = "'; DROP TABLE users; --"
-    const xss = "<script>alert('XSS')</script>"
+    // const xss = "<script>alert('XSS')</script>"
 
     // These should be treated as regular data
     const nameResult = validateName(sqlInjection, 'first')

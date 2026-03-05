@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useAuth } from '@/lib/auth'
+import { useAuth } from '@/contexts'
 import { useStaff } from './hooks/useStaff'
 import { StaffList } from './components/StaffList'
 import { StaffDetailModal } from './components/StaffDetailModal'

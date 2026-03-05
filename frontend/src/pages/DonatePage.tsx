@@ -205,11 +205,11 @@ export default function DonatePage(): React.ReactElement {
             </div>
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">By Mail</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-              Send a check payable to "Bébé Memorial Library Foundation" to:
+              Send a check payable to "Little Schitt Creek Library Foundation" to:
             </p>
             <address className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 not-italic">
               123 Main Street<br />
-              Bébé Memorial, SN 12345
+              Little Schitt Creek, SN 12345
             </address>
           </div>
 
@@ -342,7 +342,7 @@ export default function DonatePage(): React.ReactElement {
           Thank You for Your Support
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-xl mx-auto">
-          Every gift, no matter the size, helps us continue serving Bébé Memorial and surrounding communities. We are grateful for your generosity.
+          Every gift, no matter the size, helps us continue serving Little Schitt Creek and surrounding communities. We are grateful for your generosity.
         </p>
       </section>
     </StandardPageLayout>
