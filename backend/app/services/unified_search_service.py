@@ -208,7 +208,7 @@ class UnifiedSearchService:
 
             # Default to all sources
             if sources is None:
-                sources = [ContentSource.LOCAL, ContentSource.OVERDRIVE, ContentSource.INDIE]
+                sources = [ContentSource.LOCAL, ContentSource.INDIE]
 
             add_span_attributes(**{"search.sources": [s.value for s in sources]})
 
@@ -218,8 +218,9 @@ class UnifiedSearchService:
             if ContentSource.LOCAL in sources:
                 search_tasks.append(self._search_local_catalog(query, formats, limit + offset))
 
-            if ContentSource.OVERDRIVE in sources:
-                search_tasks.append(self._search_overdrive(query, formats, limit + offset))
+            # OverDrive disabled - re-enable when subscription is active
+            # if ContentSource.OVERDRIVE in sources:
+            #     search_tasks.append(self._search_overdrive(query, formats, limit + offset))
 
             if ContentSource.INDIE in sources:
                 search_tasks.append(self._search_indie_ebooks(query, formats, limit + offset))
@@ -238,8 +239,8 @@ class UnifiedSearchService:
             searched_sources: list[ContentSource] = []
             if ContentSource.LOCAL in sources:
                 searched_sources.append(ContentSource.LOCAL)
-            if ContentSource.OVERDRIVE in sources:
-                searched_sources.append(ContentSource.OVERDRIVE)
+            # if ContentSource.OVERDRIVE in sources:
+            #     searched_sources.append(ContentSource.OVERDRIVE)
             if ContentSource.INDIE in sources:
                 searched_sources.append(ContentSource.INDIE)
 
