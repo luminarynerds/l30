@@ -7,6 +7,7 @@ import {
   Check, Building2,
 } from 'lucide-react'
 import api from '@/api/client'
+import { useOnboarding } from '@/contexts/OnboardingContext'
 
 interface Branch {
   id: number
@@ -27,6 +28,7 @@ interface Branch {
 
 export default function BranchPage(): React.ReactElement {
   const navigate = useNavigate()
+  const { skipWelcomeWizard } = useOnboarding()
   const [selectedBranchId, setSelectedBranchId] = useState<number | null>(null)
   const [saving, setSaving] = useState(false)
 
@@ -55,6 +57,7 @@ export default function BranchPage(): React.ReactElement {
     } catch {
       // ignore
     }
+    skipWelcomeWizard()
     navigate('/')
   }
 
