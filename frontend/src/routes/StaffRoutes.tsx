@@ -86,6 +86,7 @@ const StaffProcessingQueuePage = lazy(() => import("../pages/StaffProcessingQueu
 const StaffFineManagementPage = lazy(() => import("../pages/StaffFineManagementPage"))
 const MobileInventoryScanPage = lazy(() => import('../pages/MobileInventoryScanPage'))
 const StaffMessageBoardPage = lazy(() => import('../pages/StaffMessageBoardPage'))
+const StaffPrintManagementPage = lazy(() => import('../pages/StaffPrintManagementPage'))
 
 const Auth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={['STAFF', 'ADMIN']}>{children}</RequireAuth>
@@ -176,6 +177,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="fines" element={<Auth><StaffFineManagementPage /></Auth>} />
       <Route path="inventory/scan" element={<Auth><MobileInventoryScanPage /></Auth>} />
       <Route path="message-board" element={<Auth><StaffMessageBoardPage /></Auth>} />
+      <Route path="print" element={<Auth><StaffPrintManagementPage /></Auth>} />
     </Routes>
   )
 }
