@@ -23,9 +23,11 @@ from typing import Any
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from ..core.tracing import get_tracer, add_span_attributes
 from ..models.catalog import CatalogItem
+from ..models.indie_author import IndieEbook, IndieAuthor, EbookSubmissionStatus, AuthorVerificationStatus
 from ..models.overdrive import OverDriveCatalogLink
 from ..services.overdrive_service import OverDriveService, get_overdrive_service
 from app.core.datetime_utils import utc_now
@@ -206,7 +208,7 @@ class UnifiedSearchService:
 
             # Default to all sources
             if sources is None:
-                sources = [ContentSource.LOCAL, ContentSource.OVERDRIVE]
+                sources = [ContentSource.LOCAL, ContentSource.OVERDRIVE, ContentSource.INDIE]
 
             add_span_attributes(**{"search.sources": [s.value for s in sources]})
 
@@ -219,6 +221,9 @@ class UnifiedSearchService:
             if ContentSource.OVERDRIVE in sources:
                 search_tasks.append(self._search_overdrive(query, formats, limit + offset))
 
+            if ContentSource.INDIE in sources:
+                search_tasks.append(self._search_indie_ebooks(query, formats, limit + offset))
+
             # Execute all searches concurrently
             # Each search method handles its own errors and returns [] on failure
             with tracer.start_as_current_span("unified_search.parallel_sources"):
@@ -229,13 +234,21 @@ class UnifiedSearchService:
             source_counts: dict[str, int] = {}
             sources_searched: list[str] = []
 
+            # Build list of which sources were actually searched (in task order)
+            searched_sources: list[ContentSource] = []
+            if ContentSource.LOCAL in sources:
+                searched_sources.append(ContentSource.LOCAL)
+            if ContentSource.OVERDRIVE in sources:
+                searched_sources.append(ContentSource.OVERDRIVE)
+            if ContentSource.INDIE in sources:
+                searched_sources.append(ContentSource.INDIE)
+
             for i, results in enumerate(results_lists):
-                source = [ContentSource.LOCAL, ContentSource.OVERDRIVE][i] if i < 2 else None
-                if source:
-                    sources_searched.append(source.value)
+                source = searched_sources[i]
+                sources_searched.append(source.value)
 
                 all_results.extend(results)
-                source_counts[source.value if source else "unknown"] = len(results)
+                source_counts[source.value] = len(results)
 
             # Deduplicate by ISBN if requested
             if deduplicate:
@@ -430,6 +443,85 @@ class UnifiedSearchService:
 
             except Exception as e:
                 logger.error(f"OverDrive search error: {e}")
+                return []
+
+    async def _search_indie_ebooks(
+        self,
+        query: str,
+        formats: list[ContentFormat] | None,
+        limit: int,
+    ) -> list[UnifiedSearchResult]:
+        """Search indie ebook catalog."""
+        with tracer.start_as_current_span("unified_search.indie_ebooks"):
+            add_span_attributes(**{"search.source": "indie", "search.query": query})
+            try:
+                # Skip if format filter excludes ebooks
+                if formats and ContentFormat.EBOOK not in formats:
+                    return []
+
+                # Build search query
+                search_filter = or_(
+                    IndieEbook.title.ilike(f"%{query}%"),
+                    IndieEbook.description.ilike(f"%{query}%"),
+                    IndieEbook.isbn.ilike(f"%{query}%"),
+                    IndieAuthor.pen_name.ilike(f"%{query}%"),
+                )
+
+                stmt = (
+                    select(IndieEbook)
+                    .join(IndieAuthor, IndieEbook.author_id == IndieAuthor.id)
+                    .options(selectinload(IndieEbook.author))
+                    .where(
+                        search_filter,
+                        IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+                        IndieEbook.lending_enabled == True,
+                    )
+                    .limit(limit)
+                )
+
+                result = await self.db.execute(stmt)
+                items = result.scalars().all()
+
+                results = []
+                for item in items:
+                    author_name = item.author.pen_name if item.author else None
+
+                    # Calculate relevance
+                    relevance = self._calculate_relevance(query, item.title, author_name)
+
+                    # Availability
+                    available_copies = item.available_copies
+                    is_available = available_copies > 0
+
+                    result = UnifiedSearchResult(
+                        id=f"indie:{item.id}",
+                        source=ContentSource.INDIE,
+                        source_id=str(item.id),
+                        title=item.title or "Unknown Title",
+                        author=author_name,
+                        authors=[author_name] if author_name else [],
+                        format=ContentFormat.EBOOK,
+                        format_details=[item.file_format.value] if item.file_format else [],
+                        description=item.description,
+                        cover_url=item.cover_url,
+                        isbn=item.isbn,
+                        publication_year=item.publication_year,
+                        subjects=item.subjects if isinstance(item.subjects, list) else [],
+                        language=item.language,
+                        is_available=is_available,
+                        copies_available=available_copies,
+                        copies_total=item.total_copies,
+                        download_formats=[item.file_format.value] if item.file_format else [],
+                        relevance_score=relevance,
+                        dedup_key=self._generate_dedup_key(item.isbn, item.title, author_name),
+                    )
+                    results.append(result)
+
+                add_span_attributes(**{"search.indie_result_count": len(results)})
+                return results
+
+            except Exception as e:
+                logger.error(f"Indie ebook search error: {e}")
                 return []
 
     # =========================================================================
