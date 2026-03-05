@@ -17,6 +17,7 @@ const IndiePayoutSettingsPage = lazy(() => import('../pages/IndiePayoutSettingsP
 const IndiePayoutHistoryPage = lazy(() => import('../pages/IndiePayoutHistoryPage'))
 const IndieTaxCompliancePage = lazy(() => import('../pages/IndieTaxCompliancePage'))
 const IndieBookFormPage = lazy(() => import('../pages/IndieBookFormPage'))
+const IndieMyBorrowsPage = lazy(() => import('../pages/IndieMyBorrowsPage'))
 const IndieAudiobookCatalogPage = lazy(() => import('../pages/IndieAudiobookCatalogPage'))
 const IndieAudiobookDetailPage = lazy(() => import('../pages/IndieAudiobookDetailPage'))
 const IndieAudiobookBorrowsPage = lazy(() => import('../pages/IndieAudiobookBorrowsPage'))
@@ -28,6 +29,7 @@ export default function IndieRoutes(): React.ReactElement {
       <Route index element={<IndieCatalogPage />} />
       <Route path="discover" element={<IndieDiscoverPage />} />
       <Route path="feed" element={<IndieFeedPage />} />
+      <Route path="my-borrows" element={<RequireAuth><IndieMyBorrowsPage /></RequireAuth>} />
       <Route path="book/new" element={<RequireAuth><IndieBookFormPage /></RequireAuth>} />
       <Route path="book/edit/:id" element={<RequireAuth><IndieBookFormPage /></RequireAuth>} />
       <Route path="book/:slug" element={<IndieBookDetailPage />} />
