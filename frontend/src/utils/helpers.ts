@@ -3,6 +3,16 @@
  */
 
 /**
+ * Safely extract the first character of a string for use as an initial
+ * Returns the uppercase first character, or a fallback character if the string is null/empty
+ */
+export function safeInitial(value: string | null | undefined, fallback: string = '?'): string {
+  if (!value || typeof value !== 'string') return fallback
+  const trimmed = value.trim()
+  return trimmed.charAt(0).toUpperCase() || fallback
+}
+
+/**
  * Utility function to conditionally combine class names
  * Similar to 'clsx' or 'classnames' library but lightweight
  */

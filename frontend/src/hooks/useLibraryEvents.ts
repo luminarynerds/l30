@@ -13,6 +13,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { getAccessToken } from '../utils/tokenStore'
+import { safeInitial } from '../utils/helpers'
 import { TOAST_DURATION_MS, WS_MAX_RECONNECT_DELAY_MS } from '@/constants/timeouts'
 import { API_BASE } from '@/api/types'
 
@@ -126,7 +127,7 @@ function formatNotification(
       }
     default:
       return {
-        title: channel.charAt(0).toUpperCase() + channel.slice(1),
+        title: channel ? safeInitial(channel).toUpperCase() + channel.slice(1) : 'Notification',
         message: `New ${eventType} notification.`,
       }
   }

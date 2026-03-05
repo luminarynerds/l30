@@ -106,6 +106,13 @@ export default function HomePage(): React.ReactElement {
     enabled: !isEssentialsMode,
   })
 
+  // Dismissed announcement IDs (must be before any early return - Rules of Hooks)
+  const [dismissedIds, setDismissedIds] = useState<number[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('dismissed-announcements') || '[]')
+    } catch { return [] }
+  })
+
   // Return essentials mode homepage if enabled
   if (isEssentialsMode) {
     return <EssentialsHomePage />
@@ -207,11 +214,6 @@ export default function HomePage(): React.ReactElement {
   ]
 
   const upcomingEvent = eventsData?.data?.[0]
-  const [dismissedIds, setDismissedIds] = useState<number[]>(() => {
-    try {
-      return JSON.parse(localStorage.getItem('dismissed-announcements') || '[]')
-    } catch { return [] }
-  })
 
   const dismissAnnouncement = (id: number, e: React.MouseEvent) => {
     e.preventDefault()
