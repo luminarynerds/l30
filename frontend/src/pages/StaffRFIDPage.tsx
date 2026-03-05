@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
+import { API_BASE as API_ROOT } from '@/api/types';
 import {
   Loader2, Radio, Tag, ShoppingCart, RotateCcw, Shield, Search, Plus,
   AlertTriangle, CheckCircle, XCircle, Wifi, WifiOff, Settings, Play,
@@ -11,7 +12,7 @@ import {
 import toast from "react-hot-toast"
 import { useReconnectingWebSocket, type WebSocketMessage, type ConnectionState } from "../hooks/useReconnectingWebSocket"
 
-const API_BASE = "/api/v1/rfid"
+const API_BASE = `${API_ROOT}/rfid`
 
 // Types
 interface RFIDReader {
@@ -191,7 +192,7 @@ const CONNECTION_STATUS_CONFIG: Record<ConnectionState, { color: string; bgColor
 function getWebSocketUrl(): string {
   const protocol = window.location.protocol === "https:" ? "wss:" : "ws:"
   const host = window.location.host
-  return `${protocol}//${host}/api/v1/rfid/ws`
+  return `${protocol}//${host}${API_BASE}/rfid/ws`
 }
 
 async function apiFetch<T>(token: string, endpoint: string, options: RequestInit = {}): Promise<T> {

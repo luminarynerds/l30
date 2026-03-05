@@ -12,10 +12,11 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import toast from 'react-hot-toast'
+import { API_BASE as API_ROOT } from '@/api/types'
 
 const STORAGE_KEY = 'lsc_receiving_draft'
 const OFFLINE_QUEUE_KEY = 'lsc_receiving_offline_queue'
-const API_BASE = '/api/v1/acquisition'
+const API_BASE = `${API_ROOT}/acquisition`
 
 // Types
 export interface PurchaseOrderSummary {

@@ -1,3 +1,4 @@
+import { API_BASE as API_ROOT } from '@/api/types'
 /**
  * Public Positivity Submission API Client
  * Allows patrons to submit positive experiences without authentication
@@ -15,7 +16,7 @@ export interface PatronSubmissionResponse {
   id: number
 }
 
-const API_BASE = '/api/v1/public/positivity'
+const API_BASE = `${API_ROOT}/public/positivity`
 
 /**
  * Submit a patron positivity entry (no auth required)

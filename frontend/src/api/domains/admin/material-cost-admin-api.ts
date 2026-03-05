@@ -1,4 +1,5 @@
 import { fetchApi } from '@/lib/api-client'
+import { API_BASE } from '@/api/types';
 import type {
   CostFactor,
   MaterialFormatCosts,
@@ -317,7 +318,7 @@ export async function generateComparisonReport(params?: {
 }
 
 export async function exportCostData(format: 'csv' | 'xlsx' | 'json'): Promise<Blob> {
-  const response = await fetch(`/api/v1/admin/material-costs/export?format=${format}`, {
+  const response = await fetch(`${API_BASE}/admin/material-costs/export?format=${format}`, {
     headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
   })
   if (!response.ok) throw new Error('Export failed')
@@ -364,7 +365,7 @@ export async function bulkImportCosts(file: File): Promise<BulkImportResult> {
   const formData = new FormData()
   formData.append('file', file)
 
-  const response = await fetch('/api/v1/admin/material-costs/import', {
+  const response = await fetch(`${API_BASE}/admin/material-costs/import`, {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` },
     body: formData

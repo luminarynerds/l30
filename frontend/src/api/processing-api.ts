@@ -1,4 +1,5 @@
-const API_BASE = '/api/v1/processing';
+import { API_BASE as API_ROOT } from '@/api/types'
+const API_BASE = `${API_ROOT}/processing`;
 
 async function apiFetch<T>(path: string, token: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {

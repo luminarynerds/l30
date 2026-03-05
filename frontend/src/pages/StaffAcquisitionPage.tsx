@@ -9,9 +9,10 @@ import RejectPOModal from "../components/acquisition/RejectPOModal"
 import ReceiveItemsModal from "../components/acquisition/ReceiveItemsModal"
 import AcquisitionReleasesTab from "../components/acquisition/AcquisitionReleasesTab"
 import WorkflowNextStep from "../components/WorkflowNextStep"
+import { API_BASE as API_ROOT } from '@/api/types'
 
-const API_BASE = "/api/v1/acquisition"
-const RELEASES_API = "/api/v1/releases"
+const API_BASE = `${API_ROOT}/acquisition`
+const RELEASES_API = `${API_BASE}/releases`
 
 interface Fund { id: number; code: string; name: string; fiscal_year: number; allocated_amount: number; encumbered_amount: number; spent_amount: number; available_amount: number; status: string }
 interface Vendor { id: number; name: string; contact_name: string | null; email: string | null; phone: string | null; is_active: boolean }
@@ -30,7 +31,7 @@ const TABS = [
 ]
 
 async function apiFetch<T>(token: string, endpoint: string, options: RequestInit = {}): Promise<T> {
-  const baseUrl = endpoint.startsWith("/api/v1/releases") ? "" : API_BASE
+  const baseUrl = endpoint.startsWith(`${API_BASE}/releases`) ? "" : API_BASE
   const res = await fetch(baseUrl + endpoint, {
     ...options,
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...options.headers },
