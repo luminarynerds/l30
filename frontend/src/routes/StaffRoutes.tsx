@@ -29,6 +29,11 @@ const StaffPanicAlertsPage = lazy(() => import('../pages/StaffPanicAlertsPage'))
 const StaffMedicalEmergencyPage = lazy(() => import('../pages/StaffMedicalEmergencyPage'))
 const StaffKnowledgeBase = lazy(() => import('../pages/StaffKnowledgeBase'))
 const StaffIndieReviewPage = lazy(() => import('../pages/StaffIndieReviewPage'))
+const AdminIndieSettingsPage = lazy(() => import('../pages/AdminIndieSettingsPage'))
+const AdminIndieAuthorsPage = lazy(() => import('../pages/AdminIndieAuthorsPage'))
+const AdminIndieContentPage = lazy(() => import('../pages/AdminIndieContentPage'))
+const AdminIndieFinancialsPage = lazy(() => import('../pages/AdminIndieFinancialsPage'))
+const AdminIndieAnalyticsPage = lazy(() => import('../pages/AdminIndieAnalyticsPage'))
 const StaffMakerspacePage = lazy(() => import('../pages/StaffMakerspacePage'))
 const StaffLostDamagedPage = lazy(() => import('../pages/StaffLostDamagedPage'))
 const StaffPicksPage = lazy(() => import('../pages/StaffPicksPage'))
@@ -114,6 +119,11 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="medical-emergency" element={<Auth><StaffMedicalEmergencyPage /></Auth>} />
       <Route path="knowledge-base" element={<Auth><StaffKnowledgeBase /></Auth>} />
       <Route path="indie-review" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffIndieReviewPage /></Auth></RequireFeature>} />
+      <Route path="indie-settings" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieSettingsPage /></Auth></RequireFeature>} />
+      <Route path="indie-authors" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieAuthorsPage /></Auth></RequireFeature>} />
+      <Route path="indie-content" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieContentPage /></Auth></RequireFeature>} />
+      <Route path="indie-financials" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieFinancialsPage /></Auth></RequireFeature>} />
+      <Route path="indie-analytics" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieAnalyticsPage /></Auth></RequireFeature>} />
       <Route path="makerspace" element={<RequireFeature feature="makerspace_enabled"><Auth><StaffMakerspacePage /></Auth></RequireFeature>} />
       <Route path="lost-damaged" element={<Auth><StaffLostDamagedPage /></Auth>} />
       <Route path="picks" element={<Auth><StaffPicksPage /></Auth>} />

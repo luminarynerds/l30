@@ -441,6 +441,25 @@ def register_indie_extended_routers(app: FastAPI) -> None:
     app.include_router(indie_marc.router, prefix="/api/v1", dependencies=_indie_deps)
 
 
+def register_indie_admin_routers(app: FastAPI) -> None:
+    """Register indie admin management routers."""
+    indie_admin_settings = _lazy_import('app.api.v1.indie_admin_settings')
+    indie_admin_authors = _lazy_import('app.api.v1.indie_admin_authors')
+    indie_admin_content = _lazy_import('app.api.v1.indie_admin_content')
+    indie_admin_financials = _lazy_import('app.api.v1.indie_admin_financials')
+    indie_admin_analytics = _lazy_import('app.api.v1.indie_admin_analytics')
+    indie_admin_advanced = _lazy_import('app.api.v1.indie_admin_advanced')
+    indie_stripe_connect = _lazy_import('app.api.v1.indie_stripe_connect')
+    _indie_deps = [Depends(require_indie_platform_enabled)]
+    app.include_router(indie_admin_settings.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_admin_authors.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_admin_content.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_admin_financials.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_admin_analytics.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_admin_advanced.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_stripe_connect.router, prefix="/api/v1", dependencies=_indie_deps)
+
+
 def register_governance_extended_routers(app: FastAPI) -> None:
     """Register governance and board routers.
 
@@ -722,6 +741,7 @@ def register_all_routers(app: FastAPI) -> None:
     # Batch 1B - Extended routers
     register_community_extended_routers(app)
     register_indie_extended_routers(app)
+    register_indie_admin_routers(app)
     register_governance_extended_routers(app)
     # Legal resources routers
     register_legal_routers(app)

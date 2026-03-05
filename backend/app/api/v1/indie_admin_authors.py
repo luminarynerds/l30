@@ -1,0 +1,146 @@
+"""
+Indie Admin Authors API
+
+Author management for admins:
+- List/search/filter authors
+- Verify, suspend, reinstate authors
+- View author details and stats
+"""
+
+import logging
+from typing import Optional, List
+from datetime import datetime
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select, func, or_
+
+from ...core.database import get_db
+from ...models.user import User, UserRole
+from ...models.indie_author import (
+    IndieAuthor, AuthorVerificationStatus, IndieEbook, EbookSubmissionStatus,
+    RoyaltyTransaction, AuthorBalance,
+)
+from .auth import get_current_user
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/indie/admin/authors", tags=["indie-admin-authors"])
+
+
+class AuthorListItem(BaseModel):
+    id: int
+    pen_name: str
+    user_id: int
+    verification_status: str
+    stripe_account_id: Optional[str] = None
+    total_ebooks: int
+    total_earnings: float
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class AuthorListResponse(BaseModel):
+    authors: List[AuthorListItem]
+    total: int
+    page: int
+    page_size: int
+
+
+def _require_admin(user: User):
+    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+
+@router.get("", response_model=AuthorListResponse)
+async def list_authors(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    search: Optional[str] = None,
+    status: Optional[str] = None,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    _require_admin(current_user)
+
+    query = select(IndieAuthor)
+    count_query = select(func.count(IndieAuthor.id))
+
+    if search:
+        query = query.where(IndieAuthor.pen_name.ilike(f"%{search}%"))
+        count_query = count_query.where(IndieAuthor.pen_name.ilike(f"%{search}%"))
+    if status:
+        query = query.where(IndieAuthor.verification_status == status)
+        count_query = count_query.where(IndieAuthor.verification_status == status)
+
+    total = (await db.execute(count_query)).scalar() or 0
+    offset = (page - 1) * page_size
+    result = await db.execute(query.offset(offset).limit(page_size).order_by(IndieAuthor.created_at.desc()))
+    authors = result.scalars().all()
+
+    items = []
+    for a in authors:
+        ebook_count = (await db.execute(
+            select(func.count(IndieEbook.id)).where(IndieEbook.author_id == a.id)
+        )).scalar() or 0
+        bal = (await db.execute(
+            select(AuthorBalance).where(AuthorBalance.author_id == a.id)
+        )).scalar()
+        items.append(AuthorListItem(
+            id=a.id, pen_name=a.pen_name, user_id=a.user_id,
+            verification_status=a.verification_status.value if hasattr(a.verification_status, 'value') else str(a.verification_status),
+            stripe_account_id=a.stripe_account_id,
+            total_ebooks=ebook_count,
+            total_earnings=float(bal.total_earned) if bal else 0.0,
+            created_at=a.created_at,
+        ))
+
+    return AuthorListResponse(authors=items, total=total, page=page, page_size=page_size)
+
+
+@router.post("/{author_id}/verify", response_model=dict)
+async def verify_author(
+    author_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    _require_admin(current_user)
+    author = await db.get(IndieAuthor, author_id)
+    if not author:
+        raise HTTPException(status_code=404, detail="Author not found")
+    author.verification_status = AuthorVerificationStatus.VERIFIED
+    await db.commit()
+    return {"status": "verified", "author_id": author_id}
+
+
+@router.post("/{author_id}/suspend", response_model=dict)
+async def suspend_author(
+    author_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    _require_admin(current_user)
+    author = await db.get(IndieAuthor, author_id)
+    if not author:
+        raise HTTPException(status_code=404, detail="Author not found")
+    author.verification_status = AuthorVerificationStatus.SUSPENDED
+    await db.commit()
+    return {"status": "suspended", "author_id": author_id}
+
+
+@router.post("/{author_id}/reinstate", response_model=dict)
+async def reinstate_author(
+    author_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    _require_admin(current_user)
+    author = await db.get(IndieAuthor, author_id)
+    if not author:
+        raise HTTPException(status_code=404, detail="Author not found")
+    author.verification_status = AuthorVerificationStatus.VERIFIED
+    await db.commit()
+    return {"status": "reinstated", "author_id": author_id}
