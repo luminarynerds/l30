@@ -9,10 +9,11 @@ import {
   User, LogIn, UserPlus, LogOut, ScanBarcode,
   Loader2, Settings, Bell, Shield, History,
   Eye, EyeOff, Heart, List, ChevronRight, Smartphone, Monitor, Laptop,
-  UserCog, Book, Clock, Key, RefreshCw,
+  UserCog, Book, BookOpen, Clock, Key, RefreshCw,
   Calendar, Trash2, ClipboardList, Truck,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+const IndieBorrowsTab = lazy(() => import('./IndieMyBorrowsPage').then(m => ({ default: m.IndieBorrowsTab })))
 import {
   OverviewSection,
   AccessibilitySettingsSection,
@@ -49,7 +50,7 @@ const CheckoutsTab = lazy(() => import('./account-tabs/CheckoutsTab'))
 const HoldsTab = lazy(() => import('./account-tabs/HoldsTab'))
 
 type AuthMode = 'login' | 'register'
-type AccountTab = 'overview' | 'self-checkout' | 'checkouts' | 'equipment' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security' | 'accessibility'
+type AccountTab = 'overview' | 'self-checkout' | 'checkouts' | 'indie-books' | 'equipment' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security' | 'accessibility'
 
 export default function AccountPage(): React.ReactElement {
   const navigate = useNavigate()
@@ -128,6 +129,7 @@ export default function AccountPage(): React.ReactElement {
       'checkouts',
       'equipment',
       'holds',
+      'indie-books',
       'favorites',
       'lists',
       'history',
@@ -350,6 +352,7 @@ export default function AccountPage(): React.ReactElement {
       : []),
     { id: 'checkouts', label: 'Checkouts', icon: Book, badge: activeCheckoutsCount > 0 ? activeCheckoutsCount : undefined, urgent: overdueCount > 0 },
     { id: 'holds', label: 'Holds', icon: Clock, badge: activeHoldsCount > 0 ? activeHoldsCount : undefined, urgent: readyHoldsCount > 0 },
+    { id: 'indie-books', label: 'Indie Books', icon: BookOpen, badge: undefined, urgent: false },
     { id: 'settings', label: 'Settings', icon: Settings, badge: undefined, urgent: false },
     // Secondary tabs
     { id: 'history', label: 'History', icon: History, badge: undefined, urgent: false },
@@ -505,6 +508,12 @@ export default function AccountPage(): React.ReactElement {
                     onRefresh={holds.fetch}
                     onCancelHold={(holdId) => setConfirmCancelHoldId(holdId)}
                   />
+                </Suspense>
+              )}
+
+              {activeTab === 'indie-books' && (
+                <Suspense fallback={<div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /></div>}>
+                  <IndieBorrowsTab />
                 </Suspense>
               )}
 
