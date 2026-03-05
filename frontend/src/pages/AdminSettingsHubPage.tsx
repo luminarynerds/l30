@@ -11,6 +11,7 @@ import {
   BarChart3,
   Building2,
   ChevronRight,
+  Globe,
 } from "lucide-react";
 
 interface SettingsItem {
@@ -31,8 +32,8 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
     icon: Building2,
     items: [
       { label: "Site Settings", path: "/admin/site-settings", description: "General library configuration" },
-      { label: "Financial Configuration", path: "/admin/financial-config", description: "Fines, fees, and payment settings" },
       { label: "Organization Features", path: "/admin/features", description: "Enable or disable system features" },
+      { label: "Financial Configuration", path: "/admin/financial-config", description: "Fines, fees, and payment settings" },
       { label: "User Management", path: "/admin/users", description: "Patron accounts and roles" },
       { label: "Staff Management", path: "/admin/staff", description: "Staff accounts and permissions" },
       { label: "System Limits", path: "/admin/system-limits", description: "Checkout, hold, and renewal limits" },
@@ -45,21 +46,16 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
     items: [
       { label: "AI Settings", path: "/admin/ai", description: "AI features and model configuration" },
       { label: "Library AI Agents", path: "/admin/ai/agents", description: "Manage AI agent behaviors" },
-      { label: "API Status", path: "/admin/api-status", description: "External API connection status" },
-      { label: "System Health", path: "/admin/system-health", description: "Server and service health checks" },
-      { label: "Monitoring", path: "/admin/monitoring", description: "System performance monitoring" },
-      { label: "Cache Metrics", path: "/admin/cache", description: "Cache hit rates and memory usage" },
-      { label: "Semantic Search", path: "/admin/semantic-search", description: "Vector search configuration" },
-      { label: "Recommendations", path: "/admin/recommendations", description: "Recommendation engine settings" },
+      { label: "Semantic Search", path: "/admin/semantic-search", description: "Vector search and recommendations" },
     ],
   },
   {
     title: "Communication",
     icon: MessageSquare,
     items: [
-      { label: "Email Notifications", path: "/admin/email-notifications", description: "Email templates and delivery" },
+      { label: "Email & Notifications", path: "/admin/email-notifications", description: "Email templates, delivery, and marketing" },
       { label: "SMS Settings", path: "/admin/sms", description: "Text message notifications" },
-      { label: "Personalization Config", path: "/admin/personalization", description: "Patron experience customization" },
+      { label: "Personalization", path: "/admin/personalization", description: "Patron experience customization" },
     ],
   },
   {
@@ -70,11 +66,19 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
       { label: "Courses", path: "/admin/courses", description: "Course catalog management" },
       { label: "Databases", path: "/admin/databases", description: "Database subscriptions and access" },
       { label: "Reading Programs", path: "/admin/reading-programs", description: "Reading challenges and tracking" },
-      { label: "Audiobooks", path: "/admin/audiobooks", description: "Audiobook collection settings" },
-      { label: "OverDrive Settings", path: "/admin/overdrive", description: "OverDrive integration config" },
+      { label: "OverDrive Settings", path: "/admin/overdrive", description: "OverDrive and audiobook integration" },
       { label: "EDI Settings", path: "/admin/edi", description: "Electronic data interchange" },
       { label: "Seed Library", path: "/admin/seed-library", description: "Seed lending collection" },
-      { label: "Cannabis Collection", path: "/admin/cannabis", description: "Cannabis resource management" },
+    ],
+  },
+  {
+    title: "Web & SEO",
+    icon: Globe,
+    items: [
+      { label: "About Us Page", path: "/admin/about", description: "Public about page content" },
+      { label: "Meta Tags", path: "/admin/meta-tags", description: "SEO and metadata settings" },
+      { label: "Social Sharing", path: "/admin/social-sharing", description: "Social media sharing config" },
+      { label: "Link Health", path: "/admin/link-health", description: "Broken link detection" },
     ],
   },
   {
@@ -94,24 +98,28 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
     title: "Analytics & Reports",
     icon: BarChart3,
     items: [
-      { label: "Analytics Dashboard", path: "/admin/analytics", description: "Usage statistics and trends" },
-      { label: "Sharing Analytics", path: "/admin/analytics/sharing", description: "Content sharing metrics" },
-      { label: "About Us Page", path: "/admin/about", description: "Public about page content" },
-      { label: "Meta Tags", path: "/admin/meta-tags", description: "SEO and metadata settings" },
-      { label: "Social Sharing", path: "/admin/social-sharing", description: "Social media sharing config" },
-      { label: "Link Health", path: "/admin/link-health", description: "Broken link detection" },
+      { label: "Analytics Dashboard", path: "/admin/analytics", description: "Usage statistics, sharing, and trends" },
+      { label: "Financial Reports", path: "/admin/financial", description: "Budget and financial data" },
+      { label: "Annual Reports", path: "/admin/annual-reports", description: "Yearly performance reports" },
     ],
   },
   {
     title: "Board & Finance",
     icon: Settings,
     items: [
-      { label: "Strategic Planning", path: "/admin/strategic", description: "Strategic goals and initiatives" },
       { label: "Board Management", path: "/admin/board", description: "Board members and meetings" },
-      { label: "Financial Reports", path: "/admin/financial", description: "Budget and financial data" },
-      { label: "Annual Reports", path: "/admin/annual-reports", description: "Yearly performance reports" },
-      { label: "Treasurer Dashboard", path: "/admin/treasurer", description: "Treasury and fund management" },
-      { label: "Board Treasurer", path: "/admin/board-treasurer", description: "Board financial oversight" },
+      { label: "Strategic Planning", path: "/admin/strategic", description: "Strategic goals and initiatives" },
+      { label: "Treasury", path: "/admin/treasurer", description: "Treasury, fund management, and oversight" },
+    ],
+  },
+  {
+    title: "System & Monitoring",
+    icon: Cpu,
+    items: [
+      { label: "System Health", path: "/admin/system-health", description: "Server and service health checks" },
+      { label: "Monitoring", path: "/admin/monitoring", description: "Performance monitoring and API status" },
+      { label: "Cache Metrics", path: "/admin/cache", description: "Cache hit rates and memory usage" },
+      { label: "Virus Scanning", path: "/admin/virus-scan", description: "File upload scanning config" },
     ],
   },
 ];
