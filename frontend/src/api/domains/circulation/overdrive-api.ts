@@ -1,4 +1,5 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
+import { API_BASE } from '@/api/types'
 
 // ==================== OverDrive Types ====================
 
@@ -551,7 +552,7 @@ export async function getWebhookConfig(token: string): Promise<WebhookConfig> {
   } catch {
     return {
       enabled: false,
-      endpoint_url: `${window.location.origin}/api/v1/webhooks/overdrive/notify`,
+      endpoint_url: `${window.location.origin}${API_BASE}/webhooks/overdrive/notify`,
       secret_configured: false,
       signature_verification: true,
       retry_enabled: true,

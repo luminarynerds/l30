@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { AdminLayout } from '../components/admin/AdminLayout';
 import api from '@/api/client';
+import { API_BASE } from '@/api/types';
 import {
   Activity,
   Database,
@@ -185,7 +186,7 @@ export default function AdminSystemHealthPage() {
 
   const refresh = useCallback(async () => {
     try {
-      const resp = await api.get<DashboardResponse>('/api/v1/health/dashboard');
+      const resp = await api.get<DashboardResponse>(`${API_BASE}/health/dashboard`);
       setData(resp);
       setError(null);
       setLastRefreshed(new Date());

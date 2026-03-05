@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
+import { API_BASE } from '@/api/types';
 import {
   MessageSquare,
   AlertCircle,
@@ -89,8 +90,8 @@ export default function PublicCommentsSection({
       setLoading(true)
       setError(null)
       const [queueData, periodsData] = await Promise.all([
-        api.get(`/api/v1/board/public-comments/moderation-queue`),
-        api.get(`/api/v1/board/public-comments/periods`),
+        api.get(`${API_BASE}/board/public-comments/moderation-queue`),
+        api.get(`${API_BASE}/board/public-comments/periods`),
       ])
 
       if (queueData && typeof queueData === 'object') {
@@ -122,7 +123,7 @@ export default function PublicCommentsSection({
 
     try {
       setSubmitting(true)
-      const endpoint = `/api/v1/board/public-comments/${moderationAction.comment.id}/moderate`
+      const endpoint = `${API_BASE}/board/public-comments/${moderationAction.comment.id}/moderate`
       const action = moderationAction.type === 'read' ? 'read_into_record' : moderationAction.type
 
       await api.post(endpoint, {

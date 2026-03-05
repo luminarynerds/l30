@@ -2,8 +2,9 @@
 // API client for genealogy inquiries, training courses, and community archives
 
 import { api } from './client'
+import { API_BASE } from '@/api/types'
 
-const BASE = '/api/v1/genealogy'
+const BASE = `${API_BASE}/genealogy`
 
 // ============================================================================
 // Types

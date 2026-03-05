@@ -58,7 +58,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `certificate-${courseName.toLowerCase().replace(/\s+/g, '-')}.pdf`
+      a.download = `certificate-${courseName.toLowerCase().replace(/\+/g, '-')}.pdf`
       document.body.appendChild(a)
       a.click()
       document.body.removeChild(a)

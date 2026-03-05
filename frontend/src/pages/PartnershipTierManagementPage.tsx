@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
+import { API_BASE } from '@/api/types'
 
 interface PartnershipTier {
   name: string
@@ -60,7 +61,7 @@ export default function PartnershipTierManagementPage() {
 
   const fetchTiers = async () => {
     try {
-      const response = await fetch('/api/v1/partnership-tiers')
+      const response = await fetch(`${API_BASE}/partnership-tiers`)
       if (response.ok) {
         const data = await response.json()
         setTiers(data.tiers || [])
@@ -73,7 +74,7 @@ export default function PartnershipTierManagementPage() {
 
   const fetchSchools = async () => {
     try {
-      const response = await fetch('/api/v1/school-partnerships/schools')
+      const response = await fetch(`${API_BASE}/school-partnerships/schools`)
       if (response.ok) {
         const data = await response.json()
         setSchools(data.schools || [])
@@ -88,7 +89,7 @@ export default function PartnershipTierManagementPage() {
 
   const fetchUpgradeRequests = async () => {
     try {
-      const response = await fetch('/api/v1/school-partnerships/schools/upgrade-requests')
+      const response = await fetch(`${API_BASE}/school-partnerships/schools/upgrade-requests`)
       if (response.ok) {
         const data = await response.json()
         setUpgradeRequests(data.requests || [])
@@ -103,7 +104,7 @@ export default function PartnershipTierManagementPage() {
 
     try {
       const response = await fetch(
-        `/api/v1/school-partnerships/schools/${selectedSchool.schoolId}/upgrade-tier/${selectedNewTier}`,
+        `${API_BASE}/school-partnerships/schools/${selectedSchool.schoolId}/upgrade-tier/${selectedNewTier}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -128,7 +129,7 @@ export default function PartnershipTierManagementPage() {
   const handleApproveRequest = async (request: UpgradeRequest) => {
     try {
       const response = await fetch(
-        `/api/v1/school-partnerships/schools/${request.schoolId}/upgrade-requests/${request.schoolId}`,
+        `${API_BASE}/school-partnerships/schools/${request.schoolId}/upgrade-requests/${request.schoolId}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -150,7 +151,7 @@ export default function PartnershipTierManagementPage() {
   const handleRejectRequest = async (request: UpgradeRequest) => {
     try {
       const response = await fetch(
-        `/api/v1/school-partnerships/schools/${request.schoolId}/upgrade-requests/${request.schoolId}`,
+        `${API_BASE}/school-partnerships/schools/${request.schoolId}/upgrade-requests/${request.schoolId}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

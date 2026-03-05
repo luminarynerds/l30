@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
 import api from '@/api/client';
 import toast from 'react-hot-toast';
+import { API_BASE } from '@/api/types';
 import {
   Clock,
   Save,
@@ -97,7 +98,7 @@ export default function AdminSchedulerSettingsPage() {
         },
         reason: 'Admin update via scheduler settings UI',
       };
-      await api.patch('/api/v1/organization-features', payload);
+      await api.patch(`${API_BASE}/organization-features`, payload);
       await refetch();
       toast.success('Scheduler settings updated successfully');
     } catch (error: unknown) {

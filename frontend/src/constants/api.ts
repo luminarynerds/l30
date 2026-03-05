@@ -1,3 +1,4 @@
+import { API_BASE } from '@/api/types'
 /**
  * API Configuration Constants
  * Centralized API endpoint configuration
@@ -7,11 +8,11 @@
 const getApiBaseUrl = (): string => {
   // If running in a browser, use relative path to current origin
   if (typeof window !== 'undefined') {
-    return '/api/v1'
+    return `${API_BASE}`
   }
 
   // Default for SSR/build time
-  return process.env.REACT_APP_API_URL || '/api/v1'
+  return process.env.REACT_APP_API_URL || `${API_BASE}`
 }
 
 export const API_BASE_URL = getApiBaseUrl()

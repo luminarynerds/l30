@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { StaffSidebar } from "./StaffDashboardPage";
+import { API_BASE } from '@/api/types';
 import {
   Target, TrendingUp, Users, Building2, CheckCircle2,
   Clock, Award, ChevronRight, BarChart3, Lightbulb
@@ -74,7 +75,7 @@ export default function StaffStrategicPage() {
   const fetchGoals = async () => {
     setLoading(true);
     try {
-      const res = await api.get("/api/v1/strategic/staff/my-goals");
+      const res = await api.get(`${API_BASE}/strategic/staff/my-goals`);
       setData(res);
     } catch (_err) {
       toast.error("Failed to load strategic goals");
@@ -93,7 +94,7 @@ export default function StaffStrategicPage() {
     if (!selectedGoal) return;
     setSubmitting(true);
     try {
-      await api.post(`/api/v1/strategic/goals/${selectedGoal.id}/progress`, {
+      await api.post(`${API_BASE}/strategic/goals/${selectedGoal.id}/progress`, {
         progress: updateForm.progress,
         note: updateForm.note,
       });

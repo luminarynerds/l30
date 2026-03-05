@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/Button';
 import api from '@/api/api';
 import { Heart, Star, TrendingUp, Flame } from 'lucide-react';
+import { API_BASE } from '@/api/types'
 
 interface IndieBook {
   id: number;
@@ -39,9 +40,9 @@ export const IndieRecommendationsSection: React.FC = () => {
       setError(null);
 
       const [recsRes, trendingRes, topRatedRes] = await Promise.all([
-        api.get('/api/v1/indie/recommendations?limit=10'),
-        api.get('/api/v1/indie/trending?limit=10'),
-        api.get('/api/v1/indie/top-rated?limit=10'),
+        api.get(`${API_BASE}/indie/recommendations?limit=10`),
+        api.get(`${API_BASE}/indie/trending?limit=10`),
+        api.get(`${API_BASE}/indie/top-rated?limit=10`),
       ]);
 
       setRecommendations(recsRes || []);

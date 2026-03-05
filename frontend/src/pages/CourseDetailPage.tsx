@@ -4,6 +4,7 @@ import { BookOpen, Clock, ChevronDown, ChevronRight, FileText, CheckCircle, Aler
 import { useAuth } from '../contexts/AuthContext';
 import api from '../api/api';
 import toast from 'react-hot-toast';
+import { API_BASE } from '@/api/types'
 
 interface Lesson { id: number; title: string; lesson_type: string; estimated_minutes: number | null; sensory_notes: string | null; }
 interface Module { id: number; title: string; description: string | null; lessons: Lesson[]; }
@@ -57,14 +58,14 @@ export default function CourseDetailPage() {
   useEffect(() => {
     if (id) {
       // Fetch course details - public endpoint for patron-level courses
-      api.get(`/api/v1/learning/courses/${id}`).then(data => {
+      api.get(`${API_BASE}/learning/courses/${id}`).then(data => {
         setCourse(data);
         if (data.modules.length > 0) setExpandedModules(new Set([data.modules[0].id]));
 
         // Fetch prerequisites if course has any
         if (data.prerequisite_course_ids && data.prerequisite_course_ids.length > 0) {
           setLoadingPrereqs(true);
-          api.get(`/api/v1/learning/courses/${id}/prerequisites`)
+          api.get(`${API_BASE}/learning/courses/${id}/prerequisites`)
             .then(prereqs => setPrerequisites(prereqs))
             .catch(err => console.error('Failed to load prerequisites:', err))
             .finally(() => setLoadingPrereqs(false));
@@ -73,7 +74,7 @@ export default function CourseDetailPage() {
 
       // Only fetch enrollment status for authenticated users
       if (isAuthenticated) {
-        api.get('/api/v1/learning/my-courses').then(courses => {
+        api.get(`${API_BASE}/learning/my-courses`).then(courses => {
           const myCourse = courses.find((c: unknown) => c.course.id === Number(id));
           setIsEnrolled(!!myCourse);
           if (myCourse?.enrollment?.completed_at) {
@@ -85,7 +86,7 @@ export default function CourseDetailPage() {
       }
 
       // Fetch course reviews from API
-      api.get(`/api/v1/learning/courses/${id}/reviews`).then(data => {
+      api.get(`${API_BASE}/learning/courses/${id}/reviews`).then(data => {
         if (data.summary) {
           setRatingSummary(data.summary);
         }
@@ -107,7 +108,7 @@ export default function CourseDetailPage() {
     }
     setSubmittingReview(true);
     try {
-      await api.post(`/api/v1/learning/courses/${id}/reviews`, {
+      await api.post(`${API_BASE}/learning/courses/${id}/reviews`, {
         rating: userRating,
         comment: userComment,
       });
@@ -157,7 +158,7 @@ export default function CourseDetailPage() {
   const handleEnroll = async () => {
     setEnrolling(true);
     try {
-      await api.post(`/api/v1/learning/courses/${id}/enroll`);
+      await api.post(`${API_BASE}/learning/courses/${id}/enroll`);
       setIsEnrolled(true);
       toast.success('Successfully enrolled in course!');
     } catch (err: unknown) {
@@ -183,7 +184,7 @@ export default function CourseDetailPage() {
       return;
     }
     try {
-      const response = await fetch(`/api/v1/learning/certificates/${id}/download`, {
+      const response = await fetch(`${API_BASE}/learning/certificates/${id}/download`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },

@@ -12,6 +12,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render } from '../utils/test-utils'
 import { screen, waitFor } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
+import { API_BASE } from '@/api/types'
 
 // Mock OrganizationFeaturesContext
 const mockRefetch = vi.fn()
@@ -114,7 +115,7 @@ describe('AdminSchedulerSettingsPage', () => {
 
     await waitFor(() => {
       expect(mockPatch).toHaveBeenCalledWith(
-        '/api/v1/organization-features',
+        `${API_BASE}/organization-features`,
         expect.objectContaining({
           configuration: expect.objectContaining({
             scheduler: expect.any(Object),
@@ -170,7 +171,7 @@ describe('AdminSecuritySettingsPage', () => {
 
     await waitFor(() => {
       expect(mockPatch).toHaveBeenCalledWith(
-        '/api/v1/organization-features',
+        `${API_BASE}/organization-features`,
         expect.objectContaining({
           configuration: expect.objectContaining({
             security: expect.any(Object),
@@ -226,7 +227,7 @@ describe('AdminSIP2SettingsPage', () => {
 
     await waitFor(() => {
       expect(mockPatch).toHaveBeenCalledWith(
-        '/api/v1/organization-features',
+        `${API_BASE}/organization-features`,
         expect.objectContaining({
           configuration: expect.objectContaining({
             sip2: expect.any(Object),
@@ -282,7 +283,7 @@ describe('AdminHomeDeliverySettingsPage', () => {
 
     await waitFor(() => {
       expect(mockPatch).toHaveBeenCalledWith(
-        '/api/v1/organization-features',
+        `${API_BASE}/organization-features`,
         expect.objectContaining({
           configuration: expect.objectContaining({
             home_delivery: expect.any(Object),
@@ -338,7 +339,7 @@ describe('AdminMailchimpSettingsPage', () => {
 
     await waitFor(() => {
       expect(mockPatch).toHaveBeenCalledWith(
-        '/api/v1/organization-features',
+        `${API_BASE}/organization-features`,
         expect.objectContaining({
           configuration: expect.objectContaining({
             email_marketing: expect.any(Object),
@@ -389,7 +390,7 @@ describe('AdminVirusScanSettingsPage', () => {
 
     await waitFor(() => {
       expect(mockPatch).toHaveBeenCalledWith(
-        '/api/v1/organization-features',
+        `${API_BASE}/organization-features`,
         expect.objectContaining({
           configuration: expect.objectContaining({
             virus_scan: expect.any(Object),
@@ -440,7 +441,7 @@ describe('AdminSearchEngineSettingsPage', () => {
 
     await waitFor(() => {
       expect(mockPatch).toHaveBeenCalledWith(
-        '/api/v1/organization-features',
+        `${API_BASE}/organization-features`,
         expect.objectContaining({
           configuration: expect.objectContaining({
             search_engine: expect.any(Object),
@@ -491,7 +492,7 @@ describe('AdminStorageSettingsPage', () => {
 
     await waitFor(() => {
       expect(mockPatch).toHaveBeenCalledWith(
-        '/api/v1/organization-features',
+        `${API_BASE}/organization-features`,
         expect.objectContaining({
           configuration: expect.objectContaining({
             storage: expect.any(Object),

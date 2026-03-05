@@ -5,6 +5,7 @@
 
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
+import { API_BASE } from '@/api/types'
 
 // ==================== Types ====================
 
@@ -143,12 +144,12 @@ export async function getAudiobookCatalog(params: {
   searchParams.append('per_page', (params.per_page || 20).toString())
 
   return fetchApi<{ items: IndieAudiobookPublic[]; total: number; page: number; per_page: number; pages: number }>(
-    `/api/v1/indie/catalog?${searchParams}`
+    `${API_BASE}/indie/catalog?${searchParams}`
   )
 }
 
 export async function getAudiobookDetail(id: number): Promise<IndieAudiobookPublic> {
-  return fetchApi<IndieAudiobookPublic>(`/api/v1/indie/catalog/${id}`)
+  return fetchApi<IndieAudiobookPublic>(`${API_BASE}/indie/catalog/${id}`)
 }
 
 // ==================== Borrowing API ====================
@@ -171,7 +172,7 @@ export async function getActiveAudiobookBorrows(): Promise<AudiobookBorrow[]> {
 
 export async function returnAudiobook(borrowId: number, rating?: number, review?: string): Promise<AudiobookBorrow> {
   const token = getAccessToken()
-  return fetchApi<AudiobookBorrow>(`/api/v1/indie/audiobooks/borrows/${borrowId}/return`, {
+  return fetchApi<AudiobookBorrow>(`${API_BASE}/indie/audiobooks/borrows/${borrowId}/return`, {
     method: 'POST',
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: JSON.stringify({ rating, review_text: review }),
@@ -180,7 +181,7 @@ export async function returnAudiobook(borrowId: number, rating?: number, review?
 
 export async function updatePlaybackPosition(borrowId: number, positionSeconds: number): Promise<void> {
   const token = getAccessToken()
-  await fetchApi(`/api/v1/indie/audiobooks/borrows/${borrowId}/playback`, {
+  await fetchApi(`${API_BASE}/indie/audiobooks/borrows/${borrowId}/playback`, {
     method: 'POST',
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: JSON.stringify({ position_seconds: positionSeconds }),
@@ -189,18 +190,18 @@ export async function updatePlaybackPosition(borrowId: number, positionSeconds: 
 
 export async function joinAudiobookWaitlist(audiobookId: number): Promise<WaitlistResponse> {
   const token = getAccessToken()
-  return fetchApi<WaitlistResponse>(`/api/v1/indie/audiobooks/waitlist/${audiobookId}`, {
+  return fetchApi<WaitlistResponse>(`${API_BASE}/indie/audiobooks/waitlist/${audiobookId}`, {
     method: 'POST',
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   })
 }
 
 export function streamAudiobook(accessToken: string): string {
-  return `/api/v1/indie/audiobooks/stream/${accessToken}`
+  return `${API_BASE}/indie/audiobooks/stream/${accessToken}`
 }
 
 export function downloadAudiobook(accessToken: string): string {
-  return `/api/v1/indie/audiobooks/download/${accessToken}`
+  return `${API_BASE}/indie/audiobooks/download/${accessToken}`
 }
 
 // ==================== Utility Functions ====================

@@ -1,4 +1,5 @@
 import { fetchApi } from '@/lib/api-client'
+import { API_BASE } from '@/api/types'
 
 /**
  * Annual Reports API Service
@@ -196,7 +197,7 @@ export async function getYoYComparison(token: string, reportId: number): Promise
  * @returns Download blob for Excel file
  */
 export async function exportAsExcel(token: string, reportId: number): Promise<Blob> {
-  const response = await fetch(`/api/v1/annual-reports/${reportId}/export/excel`, {
+  const response = await fetch(`${API_BASE}/annual-reports/${reportId}/export/excel`, {
     method: 'GET',
     headers: { Authorization: `Bearer ${token}` },
   })
@@ -216,7 +217,7 @@ export async function exportAsExcel(token: string, reportId: number): Promise<Bl
  * @returns Download blob for PDF file
  */
 export async function exportAsPdf(token: string, reportId: number): Promise<Blob> {
-  const response = await fetch(`/api/v1/annual-reports/${reportId}/export/pdf`, {
+  const response = await fetch(`${API_BASE}/annual-reports/${reportId}/export/pdf`, {
     method: 'GET',
     headers: { Authorization: `Bearer ${token}` },
   })
@@ -236,7 +237,7 @@ export async function exportAsPdf(token: string, reportId: number): Promise<Blob
  * @returns Download blob for XML file
  */
 export async function exportAsXml(token: string, reportId: number): Promise<Blob> {
-  const response = await fetch(`/api/v1/annual-reports/${reportId}/export/xml`, {
+  const response = await fetch(`${API_BASE}/annual-reports/${reportId}/export/xml`, {
     method: 'GET',
     headers: { Authorization: `Bearer ${token}` },
   })

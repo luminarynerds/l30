@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react'
 import api from '../../api/client'
+import { API_BASE } from '@/api/types'
 
 interface Printer {
   id: number
@@ -21,7 +22,7 @@ export function usePrinters() {
   const fetchPrinters = useCallback(async () => {
     setLoading(true)
     try {
-      const data = await api.get('/api/v1/print/printers')
+      const data = await api.get(`${API_BASE}/print/printers`)
       setPrinters(data.items || data)
     } catch {
       // silent fail for printer list

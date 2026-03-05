@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
+import { API_BASE } from '@/api/types';
 import {
   Code,
   Play,
@@ -59,7 +60,7 @@ LIMIT 10`)
 
   const fetchPrefixes = useCallback(async () => {
     try {
-      const response = await fetch("/api/v1/sparql/prefixes")
+      const response = await fetch(`${API_BASE}/sparql/prefixes`)
       if (!response.ok) throw new Error("Failed to fetch prefixes")
       const data = await response.json()
       setPrefixes(data.prefixes || {})
@@ -70,7 +71,7 @@ LIMIT 10`)
 
   const fetchExamples = useCallback(async () => {
     try {
-      const response = await fetch("/api/v1/sparql/examples")
+      const response = await fetch(`${API_BASE}/sparql/examples`)
       if (!response.ok) throw new Error("Failed to fetch examples")
       const data = await response.json()
       setExamples(data.examples || [])
@@ -97,7 +98,7 @@ LIMIT 10`)
     setResults(null)
 
     try {
-      const response = await fetch("/api/v1/sparql/query?format=json", {
+      const response = await fetch(`${API_BASE}/sparql/query?format=json`, {
         method: "POST",
         headers: {
           "Content-Type": "application/sparql-query",

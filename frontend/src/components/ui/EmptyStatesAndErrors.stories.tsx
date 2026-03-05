@@ -261,8 +261,8 @@ Displays inline error messages with brand-friendly messaging and recovery action
 - Full accessibility support
 
 **Accessibility:**
-- Uses \`role="alert"\` for screen readers
-- \`aria-live="polite"\` for dynamic updates
+- Uses \role="alert"\ for screen readers
+- \aria-live="polite"\ for dynamic updates
         `,
       },
     },
@@ -441,10 +441,10 @@ Displays friendly network connectivity error states with recovery actions.
 - Brand-friendly messaging
 
 **Error Types:**
-- \`offline\`: No internet connection
-- \`timeout\`: Request took too long
-- \`server-error\`: Server is unavailable
-- \`slow\`: Slow connection detected
+- \offline\: No internet connection
+- \timeout\: Request took too long
+- \server-error\: Server is unavailable
+- \slow\: Slow connection detected
         `,
       },
     },

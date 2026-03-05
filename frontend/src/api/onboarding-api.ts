@@ -14,8 +14,9 @@
  */
 
 import { api } from './api';
+import { API_BASE } from '@/api/types'
 
-const BASE_URL = '/api/v1/onboarding';
+const BASE_URL = `${API_BASE}/onboarding`;
 
 // Type definitions
 export interface OnboardingUpdate {

@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react'
 import api from '../../api/client'
 import { getAccessToken } from '../../utils/tokenStore'
+import { API_BASE } from '@/api/types'
 
 interface PrintJob {
   id: number
@@ -53,7 +54,7 @@ export function usePrintJobs() {
     setError(null)
     try {
       const data: PrintJobListResponse = await api.get(
-        `/api/v1/print/jobs?page=${page}&per_page=${perPage}`
+        `${API_BASE}/print/jobs?page=${page}&per_page=${perPage}`
       )
       setJobs(data.items)
       setTotalJobs(data.total)
@@ -84,7 +85,7 @@ export function usePrintJobs() {
       if (jobData.double_sided !== undefined) formData.append('double_sided', String(jobData.double_sided))
 
       const token = getAccessToken()
-      const res = await fetch('/api/v1/print/jobs', {
+      const res = await fetch(`${API_BASE}/print/jobs`, {
         method: 'POST',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         body: formData,
@@ -100,7 +101,7 @@ export function usePrintJobs() {
       return result
     } else {
       // Legacy metadata-only path via /print/submit
-      const result = await api.post('/api/v1/print/submit', {
+      const result = await api.post(`${API_BASE}/print/submit`, {
         job_name: jobData.job_name,
         pages: jobData.pages || 1,
         copies: jobData.copies,
@@ -113,12 +114,12 @@ export function usePrintJobs() {
   }, [fetchJobs])
 
   const cancelJob = useCallback(async (jobId: number) => {
-    await api.delete(`/api/v1/print/jobs/${jobId}`)
+    await api.delete(`${API_BASE}/print/jobs/${jobId}`)
     await fetchJobs()
   }, [fetchJobs])
 
   const releaseJob = useCallback(async (jobId: number, paymentMethod = 'account_balance') => {
-    const result = await api.post(`/api/v1/print/release/${jobId}`, { payment_method: paymentMethod })
+    const result = await api.post(`${API_BASE}/print/release/${jobId}`, { payment_method: paymentMethod })
     await fetchJobs()
     return result
   }, [fetchJobs])
@@ -129,7 +130,7 @@ export function usePrintJobs() {
     color_mode: string
     double_sided: boolean
   }): Promise<CostEstimate> => {
-    return api.post('/api/v1/print/cost-estimate', params)
+    return api.post(`${API_BASE}/print/cost-estimate`, params)
   }, [])
 
   return { jobs, totalJobs, loading, error, fetchJobs, submitJob, cancelJob, releaseJob, getCostEstimate }

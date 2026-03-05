@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
+import { API_BASE } from '@/api/types';
 import {
   Database,
   RefreshCw,
@@ -71,7 +72,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
     if (!token) return
     setIsLoading(true)
     try {
-      const response = await fetch("/api/v1/staff/cache/metrics", {
+      const response = await fetch(`${API_BASE}/staff/cache/metrics`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch cache metrics")
@@ -107,7 +108,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
       if (prefix) params.append("prefix", prefix)
       if (resetMetrics) params.append("reset_metrics", "true")
 
-      const url = `/api/v1/staff/cache/clear${params.toString() ? `?${params.toString()}` : ""}`
+      const url = `${API_BASE}/staff/cache/clear${params.toString() ? `?${params.toString()}` : ""}`
 
       const response = await fetch(url, {
         method: "POST",

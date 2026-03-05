@@ -300,7 +300,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       const url = URL.createObjectURL(blob)
       const a = document.createElement("a")
       a.href = url
-      a.download = `${data.group_name.replace(/\s+/g, "_")}_members.json`
+      a.download = `${data.group_name.replace(/\+/g, "_")}_members.json`
       a.click()
       URL.revokeObjectURL(url)
       toast.success("Members exported successfully")

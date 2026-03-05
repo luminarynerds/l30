@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { type CatalogItem } from '@/api/api'
+import { API_BASE } from '@/api/types'
 
 /**
  * Preferences for similar items display
@@ -39,7 +40,7 @@ export function useItemReviews(item: CatalogItem | undefined) {
         params.append('per_page', '10')
 
         try {
-          const res = await fetch(`/api/v1/catalog?${params}`)
+          const res = await fetch(`${API_BASE}/catalog?${params}`)
           if (res.ok) {
             const data = await res.json()
             return data.items
@@ -116,7 +117,7 @@ export function useItemReviews(item: CatalogItem | undefined) {
         params.set('item_type', item.item_type)
       }
 
-      const res = await fetch(`/api/v1/catalog?${params.toString()}`)
+      const res = await fetch(`${API_BASE}/catalog?${params.toString()}`)
       if (!res.ok) return []
       const data = await res.json()
       return (data.items || []).filter((candidate: CatalogItem) => candidate.id !== item.id).slice(0, 3)

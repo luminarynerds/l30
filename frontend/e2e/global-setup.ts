@@ -1,6 +1,10 @@
 import { type FullConfig } from '@playwright/test'
 import fs from 'fs'
 import path from 'path'
+const API_BASE = process.env.VITE_API_BASE
+if (!API_BASE) {
+  throw new Error('VITE_API_BASE is required for e2e tests')
+}
 
 const TEST_USERS = {
   admin: { email: 'admin@library.test', password: 'Admin123!' },
@@ -16,7 +20,7 @@ async function globalSetup(config: FullConfig) {
 
   for (const [role, creds] of Object.entries(TEST_USERS)) {
     try {
-      const res = await fetch(`${apiBase}/api/v1/auth/login`, {
+      const res = await fetch(`${apiBase}${API_BASE}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: creds.email, password: creds.password }),

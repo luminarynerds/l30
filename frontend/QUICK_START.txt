@@ -233,7 +233,7 @@ VERSION INFO
 
 Implementation Date: 2026-02-04
 Status: Complete and ready for deployment
-Backend: /opt/lsc/backend/app/api/v1/legal.py
+Backend: /opt/lsc/backend/app${API_BASE}/legal.py
 Frontend: /opt/lsc/frontend/src/
 
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { MessageSquare, Bug, Lightbulb, HelpCircle, Heart, Send, CheckCircle } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
+import { API_BASE } from '@/api/types'
 
 const FEEDBACK_TYPES = [
   { value: 'BUG', label: 'Bug Report', icon: Bug, description: 'Something is broken or not working right' },
@@ -26,7 +27,7 @@ export default function BetaFeedbackPage() {
 
     try {
       const token = localStorage.getItem('access_token')
-      const res = await fetch('/api/v1/beta-feedback/', {
+      const res = await fetch(`${API_BASE}/beta-feedback/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

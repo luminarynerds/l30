@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Zap, Filter, X } from 'lucide-react';
 import api from '../../api/api';
 import ExternalResourceCard from './ExternalResourceCard';
+import { API_BASE } from '@/api/types'
 
 interface ExternalResource {
   id: number;
@@ -74,7 +75,7 @@ export default function ExternalResourcesSection({
         }
         params.append('limit', maxResources.toString());
 
-        const response = await api.get(`/api/v1/learning/external-resources?${params}`);
+        const response = await api.get(`${API_BASE}/learning/external-resources?${params}`);
         setResources(response.data || []);
       } catch (_err) {
         console.error('Failed to load external resources:', _err);
@@ -89,7 +90,7 @@ export default function ExternalResourcesSection({
 
   const handleResourceClick = async (resourceId: number) => {
     try {
-      await api.post(`/api/v1/learning/external-resources/${resourceId}/click`);
+      await api.post(`${API_BASE}/learning/external-resources/${resourceId}/click`);
     } catch (_err) {
       console.error('Failed to track resource click:', _err);
     }

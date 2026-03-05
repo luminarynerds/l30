@@ -10,6 +10,7 @@
  */
 
 import { http, HttpResponse, PathParams } from 'msw'
+import { API_BASE } from '@/api/types';
 import {
   mockCatalogItem,
   mockAudiobook,
@@ -17,7 +18,7 @@ import {
   mockUser,
 } from '../utils/mock-helpers'
 
-const API_URL = 'http://localhost:8000/api/v1'
+const API_URL = `http://localhost:8000${API_BASE}`
 
 // ==================== Seeded Data Handlers ====================
 

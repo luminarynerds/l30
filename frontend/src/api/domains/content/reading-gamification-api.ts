@@ -1,5 +1,6 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../../../utils/tokenStore'
+import { API_BASE } from '@/api/types'
 
 // Types
 export interface ReadingBalance {
@@ -188,7 +189,7 @@ export async function exportReadingReport(params: {
   if (params.start_date) searchParams.set('start_date', params.start_date)
   if (params.end_date) searchParams.set('end_date', params.end_date)
 
-  const res = await fetch(`/api/v1/reading/export?${searchParams}`, {
+  const res = await fetch(`${API_BASE}/reading/export?${searchParams}`, {
     method: 'POST',
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   })

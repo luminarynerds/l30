@@ -5,6 +5,7 @@
  */
 
 import { api } from '@/api/client'
+import { API_BASE } from '@/api/types'
 
 // Type definitions for Shift Swap API
 interface QueryParams {
@@ -57,97 +58,97 @@ const buildQueryString = (params?: QueryParams): string => {
 export const shiftSwapApi = {
   // Listings
   async getListings(params?: QueryParams) {
-    return await api.get(`/api/v1/shift-swap/listings${buildQueryString(params)}`)
+    return await api.get(`${API_BASE}/shift-swap/listings${buildQueryString(params)}`)
   },
 
   async getListing(listingId: number) {
-    return await api.get(`/api/v1/shift-swap/listings/${listingId}`)
+    return await api.get(`${API_BASE}/shift-swap/listings/${listingId}`)
   },
 
   async createListing(data: ShiftListing) {
-    return await api.post(`/api/v1/shift-swap/listings`, data)
+    return await api.post(`${API_BASE}/shift-swap/listings`, data)
   },
 
   async updateListing(listingId: number, data: ShiftListingUpdate) {
-    return await api.put(`/api/v1/shift-swap/listings/${listingId}`, data)
+    return await api.put(`${API_BASE}/shift-swap/listings/${listingId}`, data)
   },
 
   async withdrawListing(listingId: number) {
-    return await api.post(`/api/v1/shift-swap/listings/${listingId}/withdraw`)
+    return await api.post(`${API_BASE}/shift-swap/listings/${listingId}/withdraw`)
   },
 
   // Claims
   async claimShift(listingId: number, data: ClaimData) {
-    return await api.post('/api/v1/shift-swap/claims', {
+    return await api.post(`${API_BASE}/shift-swap/claims`, {
       listing_id: listingId,
       ...data,
     })
   },
 
   async getListingClaims(listingId: number) {
-    return await api.get(`/api/v1/shift-swap/listings/${listingId}/claims`)
+    return await api.get(`${API_BASE}/shift-swap/listings/${listingId}/claims`)
   },
 
   async approveClaim(claimId: number, data?: ApprovalData) {
     return await api.post(
-      `/api/v1/shift-swap/claims/${claimId}/approve`,
+      `${API_BASE}/shift-swap/claims/${claimId}/approve`,
       data || {}
     )
   },
 
   async rejectClaim(claimId: number, reason: string) {
-    return await api.post(`/api/v1/shift-swap/claims/${claimId}/reject`, {
+    return await api.post(`${API_BASE}/shift-swap/claims/${claimId}/reject`, {
       rejection_reason: reason,
     })
   },
 
   // Preferences
   async getPreferences() {
-    return await api.get('/api/v1/shift-swap/preferences')
+    return await api.get(`${API_BASE}/shift-swap/preferences`)
   },
 
   async createPreferences(data: SwapPreferences) {
-    return await api.post('/api/v1/shift-swap/preferences', data)
+    return await api.post(`${API_BASE}/shift-swap/preferences`, data)
   },
 
   async updatePreferences(data: Partial<SwapPreferences>) {
-    return await api.put('/api/v1/shift-swap/preferences', data)
+    return await api.put(`${API_BASE}/shift-swap/preferences`, data)
   },
 
   // Reliability Score
   async getReliability(userId?: number) {
-    const endpoint = userId ? `/api/v1/shift-swap/reliability/${userId}` : '/api/v1/shift-swap/reliability'
+    const endpoint = userId ? `${API_BASE}/shift-swap/reliability/${userId}` : `${API_BASE}/shift-swap/reliability`
     return await api.get(endpoint)
   },
 
   // Notifications
   async getNotifications(params?: QueryParams) {
-    return await api.get(`/api/v1/shift-swap/notifications${buildQueryString(params)}`)
+    return await api.get(`${API_BASE}/shift-swap/notifications${buildQueryString(params)}`)
   },
 
   async markNotificationRead(notificationId: number) {
-    return await api.put(`/api/v1/shift-swap/notifications/${notificationId}/read`)
+    return await api.put(`${API_BASE}/shift-swap/notifications/${notificationId}/read`)
   },
 
   // Matches
   async getMatches() {
-    return await api.get('/api/v1/shift-swap/matches')
+    return await api.get(`${API_BASE}/shift-swap/matches`)
   },
 
   async acceptMatch(matchId: number) {
-    return await api.post(`/api/v1/shift-swap/matches/${matchId}/accept`)
+    return await api.post(`${API_BASE}/shift-swap/matches/${matchId}/accept`)
   },
 
   async rejectMatch(matchId: number) {
-    return await api.post(`/api/v1/shift-swap/matches/${matchId}/reject`)
+    return await api.post(`${API_BASE}/shift-swap/matches/${matchId}/reject`)
   },
 
   async runMatching() {
-    return await api.post('/api/v1/shift-swap/matches/run')
+    return await api.post(`${API_BASE}/shift-swap/matches/run`)
   },
 
   // Dashboard
   async getDashboard() {
-    return await api.get('/api/v1/shift-swap/dashboard')
+    return await api.get(`${API_BASE}/shift-swap/dashboard`)
   },
 }

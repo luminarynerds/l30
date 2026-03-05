@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import axios from 'axios'
+import { API_BASE } from '@/api/types';
 import {
   BarChart,
   Bar,
@@ -59,7 +60,7 @@ export const PanicAlertStatisticsPage: React.FC = () => {
       if (selectedBranch !== 'all') {
         params.append('branch_id', selectedBranch)
       }
-      const response = await axios.get(`/api/v1/panic-alerts/stats/overview?${params}`)
+      const response = await axios.get(`${API_BASE}/panic-alerts/stats/overview?${params}`)
       return response.data as PanicAlertStats
     },
   })

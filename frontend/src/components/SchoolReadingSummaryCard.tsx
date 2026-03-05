@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'react'
 import { BookOpen, School, TrendingUp, TrendingDown, Minus } from 'lucide-react'
 import api from '../api/client'
+import { API_BASE } from '@/api/types'
 
 interface StudentReadingSummary {
   school_name: string | null
@@ -37,7 +38,7 @@ export default function SchoolReadingSummaryCard({ userId }: SchoolReadingSummar
     let cancelled = false
     setLoading(true)
 
-    api.get(`/api/v1/school-partnerships/student-summary/${userId}`)
+    api.get(`${API_BASE}/school-partnerships/student-summary/${userId}`)
       .then((data: StudentReadingSummary) => {
         if (!cancelled) {
           setSummary(data.status !== 'no_partnership' ? data : null)

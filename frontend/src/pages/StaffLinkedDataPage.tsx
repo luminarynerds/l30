@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
+import { API_BASE } from '@/api/types';
 import {
   Link2,
   Search,
@@ -76,7 +77,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
   const fetchStats = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/linked-data/stats", {
+      const response = await fetch(`${API_BASE}/linked-data/stats`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch stats")
@@ -97,7 +98,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
       })
       if (searchQuery) params.set("q", searchQuery)
 
-      const response = await fetch(`/api/v1/linked-data/works?${params}`, {
+      const response = await fetch(`${API_BASE}/linked-data/works?${params}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch works")
@@ -116,7 +117,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
       const params = new URLSearchParams({ per_page: "20" })
       if (workId) params.set("work_id", String(workId))
 
-      const response = await fetch(`/api/v1/linked-data/instances?${params}`, {
+      const response = await fetch(`${API_BASE}/linked-data/instances?${params}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch instances")
@@ -153,7 +154,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
   const handleExportRdf = async (format: "jsonld" | "turtle") => {
     if (!token || !selectedWork) return
     try {
-      const response = await fetch(`/api/v1/linked-data/works/${selectedWork.id}`, {
+      const response = await fetch(`${API_BASE}/linked-data/works/${selectedWork.id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: format === "jsonld" ? "application/ld+json" : "text/turtle",

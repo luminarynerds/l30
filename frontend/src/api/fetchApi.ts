@@ -1,6 +1,7 @@
 import { getAccessToken } from '../utils/tokenStore';
+import { API_BASE } from '@/api/types'
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
+const API_BASE = import.meta.env.VITE_API_URL || `${API_BASE}`;
 
 export async function fetchApi(path: string, init?: RequestInit): Promise<any> {
   const token = getAccessToken();

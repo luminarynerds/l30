@@ -6,6 +6,7 @@ import { learningApi, CertificateResponse } from '@/api/learning-api';
 import { Download, Share2, Eye, Copy, CheckCircle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { COPY_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
+import { API_BASE } from '@/api/types'
 
 interface CertificateViewProps {
   courseId: number;
@@ -13,7 +14,7 @@ interface CertificateViewProps {
 }
 
 
-const configuredApiBaseUrl = import.meta.env.VITE_PUBLIC_API_BASE_URL || import.meta.env.VITE_API_BASE || '/api/v1';
+const configuredApiBaseUrl = import.meta.env.VITE_PUBLIC_API_BASE_URL || import.meta.env.VITE_API_BASE || `${API_BASE}`;
 
 const getPublicApiBaseUrl = (): string => {
   if (configuredApiBaseUrl.startsWith('http://') || configuredApiBaseUrl.startsWith('https://')) {

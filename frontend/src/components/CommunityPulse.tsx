@@ -9,6 +9,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { API_BASE } from '@/api/types';
 import {
   Calendar,
   BookOpen,
@@ -386,7 +387,7 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
 
   const { data: pulseData, isLoading } = useQuery<CommunityPulseData | null>({
     queryKey: ['community-pulse'],
-    queryFn: () => api.get('/api/v1/stats/community-pulse').catch((error) => {
+    queryFn: () => api.get(`${API_BASE}/stats/community-pulse`).catch((error) => {
       logger.error('Failed to fetch community pulse data:', error)
       return null
     }) as Promise<CommunityPulseData | null>,

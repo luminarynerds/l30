@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { API_BASE } from '@/api/types';
 import {
   Plus,
   Edit,
@@ -114,7 +115,7 @@ export default function AdminCoursesPage() {
     try {
       setLoading(true);
       // Use admin endpoint to get all courses including unpublished
-      const data = await api.get('/api/v1/learning/admin/courses');
+      const data = await api.get(`${API_BASE}/learning/admin/courses`);
       setCourses(Array.isArray(data) ? data : []);
     } catch (err: unknown) {
       console.error('Error fetching courses:', err);
@@ -132,7 +133,7 @@ export default function AdminCoursesPage() {
   const handleDelete = async (id: number) => {
     setDeleting(true);
     try {
-      await api.delete(`/api/v1/learning/courses/${id}`);
+      await api.delete(`${API_BASE}/learning/courses/${id}`);
       toast.success('Course deleted successfully');
       setDeleteConfirm(null);
       fetchCourses();

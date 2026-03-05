@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
+import { API_BASE } from '@/api/types'
 
 interface ReadingChallenge {
   id: string
@@ -58,7 +59,7 @@ export default function FamilyReadingChallengesPage() {
 
   const fetchSchools = async () => {
     try {
-      const response = await fetch('/api/v1/school-partnerships/schools')
+      const response = await fetch(`${API_BASE}/school-partnerships/schools`)
       if (response.ok) {
         const data = await response.json()
         setSchools(data.schools || [])
@@ -76,7 +77,7 @@ export default function FamilyReadingChallengesPage() {
     if (!selectedSchoolId) return
     setLoading(true)
     try {
-      const response = await fetch(`/api/v1/school-partnerships/family-challenges/${selectedSchoolId}`)
+      const response = await fetch(`${API_BASE}/school-partnerships/family-challenges/${selectedSchoolId}`)
       if (response.ok) {
         const data = await response.json()
         setChallenges(data.challenges || [])
@@ -93,7 +94,7 @@ export default function FamilyReadingChallengesPage() {
     if (!selectedSchoolId) return
     try {
       const response = await fetch(
-        `/api/v1/school-partnerships/family-challenges/${selectedSchoolId}/registrations`
+        `${API_BASE}/school-partnerships/family-challenges/${selectedSchoolId}/registrations`
       )
       if (response.ok) {
         const data = await response.json()
@@ -111,7 +112,7 @@ export default function FamilyReadingChallengesPage() {
     }
 
     try {
-      const response = await fetch(`/api/v1/school-partnerships/family-challenges/${selectedChallenge.id}/register`, {
+      const response = await fetch(`${API_BASE}/school-partnerships/family-challenges/${selectedChallenge.id}/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -139,7 +140,7 @@ export default function FamilyReadingChallengesPage() {
   const handleUpdateProgress = async (regId: string, minutes: number, books: number) => {
     try {
       const response = await fetch(
-        `/api/v1/school-partnerships/family-challenges/registrations/${regId}/update`,
+        `${API_BASE}/school-partnerships/family-challenges/registrations/${regId}/update`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

@@ -6,6 +6,7 @@ import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../api/api';
 import { logger } from '@/utils/logger';
 import { UserStatsCard, GentleProgress, CourseThumbnail } from '../components/training';
+import { API_BASE } from '@/api/types'
 
 interface EnrolledCourse {
   course: { id: number; title: string; description: string; estimated_minutes: number | null; difficulty?: string; };
@@ -49,7 +50,7 @@ interface LastLesson {
 
 // Recently viewed courses and last lesson tracking
 // Uses localStorage as offline cache; will sync to backend when
-// POST /api/v1/learning/courses/{id}/view and GET /api/v1/learning/my-recent-courses
+// POST ${API_BASE}/learning/courses/{id}/view and GET ${API_BASE}/learning/my-recent-courses
 // endpoints are available.
 const RECENTLY_VIEWED_KEY = 'lsc_recently_viewed_courses';
 const LAST_LESSON_KEY = 'lsc_last_lesson';
@@ -63,7 +64,7 @@ const getRecentlyViewedFromStorage = (): RecentlyViewedCourse[] => {
 
 export const getRecentlyViewed = async (): Promise<RecentlyViewedCourse[]> => {
   // TODO: When backend endpoint exists, try API first:
-  // try { return await api.get('/api/v1/learning/my-recent-courses') } catch {}
+  // try { return await api.get('${API_BASE}/learning/my-recent-courses') } catch {}
   return getRecentlyViewedFromStorage();
 };
 
@@ -73,11 +74,11 @@ export const addToRecentlyViewed = async (course: { id: number; title: string })
   recent.unshift({ id: course.id, title: course.title, viewedAt: new Date().toISOString() });
   localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(recent.slice(0, 5)));
   // TODO: When backend endpoint exists, sync to server:
-  // try { await api.post(`/api/v1/learning/courses/${course.id}/view`) } catch {}
+  // try { await api.post(`${API_BASE}/learning/courses/${course.id}/view`) } catch {}
 };
 
 // Last lesson tracking for quick resume
-// TODO: Wire to PUT /api/v1/learning/lessons/{id}/position when available
+// TODO: Wire to PUT ${API_BASE}/learning/lessons/{id}/position when available
 export const getLastLesson = async (): Promise<LastLesson | null> => {
   try {
     const stored = localStorage.getItem(LAST_LESSON_KEY);
@@ -88,7 +89,7 @@ export const getLastLesson = async (): Promise<LastLesson | null> => {
 export const setLastLesson = async (lesson: LastLesson) => {
   localStorage.setItem(LAST_LESSON_KEY, JSON.stringify(lesson));
   // TODO: When backend endpoint exists, sync to server:
-  // try { await api.put(`/api/v1/learning/lessons/${lesson.lessonId}/position`, lesson) } catch {}
+  // try { await api.put(`${API_BASE}/learning/lessons/${lesson.lessonId}/position`, lesson) } catch {}
 };
 
 // Daily learning tips
@@ -139,11 +140,11 @@ export default function LearnPage() {
 
     // Fetch courses and learning paths (public endpoint)
     const fetchPromises: Promise<unknown>[] = [
-      api.get('/api/v1/learning/courses').catch((error) => {
+      api.get(`${API_BASE}/learning/courses`).catch((error) => {
         logger.error('Failed to fetch learning courses:', error);
         return [];
       }),
-      api.get('/api/v1/learning-paths').catch((error) => {
+      api.get(`${API_BASE}/learning-paths`).catch((error) => {
         logger.error('Failed to fetch learning paths:', error);
         return [];
       }),
@@ -151,7 +152,7 @@ export default function LearnPage() {
 
     // Only fetch enrolled courses for authenticated users
     if (isAuthenticated) {
-      fetchPromises.push(api.get('/api/v1/learning/my-courses').catch((error) => {
+      fetchPromises.push(api.get(`${API_BASE}/learning/my-courses`).catch((error) => {
         logger.error('Failed to fetch enrolled courses:', error);
         return [];
       }));

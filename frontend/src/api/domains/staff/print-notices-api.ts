@@ -13,6 +13,7 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { buildQueryString } from '@/lib/api-helpers'
 import { getAccessToken } from '../../../utils/tokenStore'
+import { API_BASE } from '@/api/types'
 
 // ============================================================================
 // Types
@@ -375,7 +376,7 @@ export async function getNotice(noticeId: number): Promise<PrintNotice> {
 }
 
 export function getNoticePdfUrl(noticeId: number): string {
-  return `/api/v1/staff/print-notices/notices/${noticeId}/pdf`
+  return `${API_BASE}/staff/print-notices/notices/${noticeId}/pdf`
 }
 
 // ============================================================================
@@ -528,7 +529,7 @@ export async function generateBatchPdfs(batchId: number): Promise<BatchPDFGenera
 }
 
 export function getBatchManifestUrl(batchId: number): string {
-  return `/api/v1/staff/print-notices/batches/${batchId}/manifest`
+  return `${API_BASE}/staff/print-notices/batches/${batchId}/manifest`
 }
 
 export async function markBatchPrinted(batchId: number): Promise<PrintNoticeBatch> {

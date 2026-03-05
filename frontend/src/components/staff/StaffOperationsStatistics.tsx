@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react"
+import { API_BASE } from '@/api/types';
 import {
   BarChart3,
   TrendingUp,
@@ -69,7 +70,7 @@ export default function StaffOperationsStatistics({
     setIsLoading(true)
     try {
       // Mock data for demonstration - replace with actual API call
-      const response = await fetch("/api/v1/staff/statistics/dashboard")
+      const response = await fetch(`${API_BASE}/staff/statistics/dashboard`)
       if (!response.ok) throw new Error("Failed to fetch statistics")
       const data = await response.json()
       setStats(data)

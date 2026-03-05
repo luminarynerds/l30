@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import api from '../api/client'
 import { useRoomBookings } from '../features/rooms/useRoomBookings'
 import type { Room } from '../features/rooms/useRoomBookings'
+import { API_BASE } from '@/api/types'
 
 interface AvailabilitySlot {
   start_time: string
@@ -68,7 +69,7 @@ export default function RoomBookingPage() {
       setSelectedSlot(null)
       try {
         const data: RoomAvailability = await api.get(
-          `/api/v1/rooms/${selectedRoom}/availability?date=${selectedDate}`
+          `${API_BASE}/rooms/${selectedRoom}/availability?date=${selectedDate}`
         )
         if (!cancelled) setAvailability(data)
       } catch (err: any) {
@@ -102,7 +103,7 @@ export default function RoomBookingPage() {
 
     setSubmitting(true)
     try {
-      const result = await api.post<{ status: string }>(`/api/v1/rooms/${selectedRoom}/reservations`, {
+      const result = await api.post<{ status: string }>(`${API_BASE}/rooms/${selectedRoom}/reservations`, {
         room_id: selectedRoom,
         start_time: selectedSlot.start_time,
         end_time: selectedSlot.end_time,
@@ -127,7 +128,7 @@ export default function RoomBookingPage() {
         // Refresh availability
         try {
           const data: RoomAvailability = await api.get(
-            `/api/v1/rooms/${selectedRoom}/availability?date=${selectedDate}`
+            `${API_BASE}/rooms/${selectedRoom}/availability?date=${selectedDate}`
           )
           setAvailability(data)
           setSelectedSlot(null)

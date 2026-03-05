@@ -7,421 +7,421 @@
   "criticalCoverage": 2,
   "criticalCoveragePercentage": 18.18,
   "calledEndpoints": [
-    "GET /api/v1/catalog",
-    "GET /api/v1/catalog/:id",
-    "GET /api/v1/events",
-    "GET /api/v1/events/audiences",
-    "GET /api/v1/events/categories",
-    "GET /api/v1/events/tags",
-    "GET /api/v1/organization-features",
-    "GET /api/v1/reading-programs/programs",
-    "GET /api/v1/sharing/config",
-    "GET /api/v1/sharing/stats/book/:id",
-    "GET /api/v1/system-status/health-summary",
-    "GET /api/v1/system-status/recent-recoveries",
-    "POST /api/v1/auth/refresh"
+    "GET ${API_BASE}/catalog",
+    "GET ${API_BASE}/catalog/:id",
+    "GET ${API_BASE}/events",
+    "GET ${API_BASE}/events/audiences",
+    "GET ${API_BASE}/events/categories",
+    "GET ${API_BASE}/events/tags",
+    "GET ${API_BASE}/organization-features",
+    "GET ${API_BASE}/reading-programs/programs",
+    "GET ${API_BASE}/sharing/config",
+    "GET ${API_BASE}/sharing/stats/book/:id",
+    "GET ${API_BASE}/system-status/health-summary",
+    "GET ${API_BASE}/system-status/recent-recoveries",
+    "POST ${API_BASE}/auth/refresh"
   ],
   "uncalledKnownEndpoints": [
-    "POST /api/v1/auth/login",
-    "POST /api/v1/auth/register",
-    "POST /api/v1/auth/logout",
-    "POST /api/v1/auth/forgot-password",
-    "POST /api/v1/auth/reset-password",
-    "POST /api/v1/auth/verify-email",
-    "POST /api/v1/auth/resend-verification",
-    "POST /api/v1/auth/change-password",
-    "GET /api/v1/auth/sessions",
-    "DELETE /api/v1/auth/sessions/:id",
-    "GET /api/v1/auth/me",
-    "PUT /api/v1/auth/me",
-    "GET /api/v1/catalog/barcode/:barcode",
-    "GET /api/v1/circulation/checkouts",
-    "GET /api/v1/circulation/holds",
-    "POST /api/v1/circulation/checkout",
-    "POST /api/v1/circulation/holds",
-    "DELETE /api/v1/circulation/holds/:id",
-    "POST /api/v1/circulation/renew/:id",
-    "GET /api/v1/circulation/history",
-    "GET /api/v1/circulation/fines",
-    "GET /api/v1/circulation/fines/summary",
-    "GET /api/v1/reports/analytics/dashboard",
-    "GET /api/v1/reports/analytics/circulation",
-    "GET /api/v1/reports/analytics/collection-health",
-    "GET /api/v1/reports/analytics/drifting-items",
-    "GET /api/v1/reports/analytics/patron-engagement",
-    "GET /api/v1/reports/analytics/top-readers",
-    "GET /api/v1/reports/analytics/reading",
-    "GET /api/v1/reports/analytics/fines",
-    "GET /api/v1/reports/analytics/popular-items",
-    "GET /api/v1/reports/analytics/circulation-trends",
-    "GET /api/v1/events/:id",
-    "POST /api/v1/events/:id/register",
-    "DELETE /api/v1/events/:id/register",
-    "GET /api/v1/reading-programs",
-    "GET /api/v1/reading-programs/:id",
-    "POST /api/v1/reading-programs/:id/enroll",
-    "POST /api/v1/reading-programs/:id/log",
-    "GET /api/v1/reading-programs/:id/logs",
-    "GET /api/v1/reading-programs/:id/leaderboard",
-    "GET /api/v1/favorites",
-    "POST /api/v1/favorites",
-    "DELETE /api/v1/favorites/:id",
-    "GET /api/v1/reading-lists",
-    "POST /api/v1/reading-lists",
-    "GET /api/v1/reading-lists/:id",
-    "PUT /api/v1/reading-lists/:id",
-    "DELETE /api/v1/reading-lists/:id",
-    "POST /api/v1/reading-lists/:id/items",
-    "DELETE /api/v1/reading-lists/:listId/items/:itemId",
-    "GET /api/v1/staff/dashboard",
-    "GET /api/v1/staff/bio",
-    "PUT /api/v1/staff/bio",
-    "POST /api/v1/ai/recommendations",
-    "POST /api/v1/ai/summarize",
-    "GET /api/v1/notifications",
-    "PUT /api/v1/notifications/:id/read",
-    "PUT /api/v1/notifications/read-all"
+    "POST ${API_BASE}/auth/login",
+    "POST ${API_BASE}/auth/register",
+    "POST ${API_BASE}/auth/logout",
+    "POST ${API_BASE}/auth/forgot-password",
+    "POST ${API_BASE}/auth/reset-password",
+    "POST ${API_BASE}/auth/verify-email",
+    "POST ${API_BASE}/auth/resend-verification",
+    "POST ${API_BASE}/auth/change-password",
+    "GET ${API_BASE}/auth/sessions",
+    "DELETE ${API_BASE}/auth/sessions/:id",
+    "GET ${API_BASE}/auth/me",
+    "PUT ${API_BASE}/auth/me",
+    "GET ${API_BASE}/catalog/barcode/:barcode",
+    "GET ${API_BASE}/circulation/checkouts",
+    "GET ${API_BASE}/circulation/holds",
+    "POST ${API_BASE}/circulation/checkout",
+    "POST ${API_BASE}/circulation/holds",
+    "DELETE ${API_BASE}/circulation/holds/:id",
+    "POST ${API_BASE}/circulation/renew/:id",
+    "GET ${API_BASE}/circulation/history",
+    "GET ${API_BASE}/circulation/fines",
+    "GET ${API_BASE}/circulation/fines/summary",
+    "GET ${API_BASE}/reports/analytics/dashboard",
+    "GET ${API_BASE}/reports/analytics/circulation",
+    "GET ${API_BASE}/reports/analytics/collection-health",
+    "GET ${API_BASE}/reports/analytics/drifting-items",
+    "GET ${API_BASE}/reports/analytics/patron-engagement",
+    "GET ${API_BASE}/reports/analytics/top-readers",
+    "GET ${API_BASE}/reports/analytics/reading",
+    "GET ${API_BASE}/reports/analytics/fines",
+    "GET ${API_BASE}/reports/analytics/popular-items",
+    "GET ${API_BASE}/reports/analytics/circulation-trends",
+    "GET ${API_BASE}/events/:id",
+    "POST ${API_BASE}/events/:id/register",
+    "DELETE ${API_BASE}/events/:id/register",
+    "GET ${API_BASE}/reading-programs",
+    "GET ${API_BASE}/reading-programs/:id",
+    "POST ${API_BASE}/reading-programs/:id/enroll",
+    "POST ${API_BASE}/reading-programs/:id/log",
+    "GET ${API_BASE}/reading-programs/:id/logs",
+    "GET ${API_BASE}/reading-programs/:id/leaderboard",
+    "GET ${API_BASE}/favorites",
+    "POST ${API_BASE}/favorites",
+    "DELETE ${API_BASE}/favorites/:id",
+    "GET ${API_BASE}/reading-lists",
+    "POST ${API_BASE}/reading-lists",
+    "GET ${API_BASE}/reading-lists/:id",
+    "PUT ${API_BASE}/reading-lists/:id",
+    "DELETE ${API_BASE}/reading-lists/:id",
+    "POST ${API_BASE}/reading-lists/:id/items",
+    "DELETE ${API_BASE}/reading-lists/:listId/items/:itemId",
+    "GET ${API_BASE}/staff/dashboard",
+    "GET ${API_BASE}/staff/bio",
+    "PUT ${API_BASE}/staff/bio",
+    "POST ${API_BASE}/ai/recommendations",
+    "POST ${API_BASE}/ai/summarize",
+    "GET ${API_BASE}/notifications",
+    "PUT ${API_BASE}/notifications/:id/read",
+    "PUT ${API_BASE}/notifications/read-all"
   ],
   "missingCriticalEndpoints": [
-    "POST /api/v1/auth/login",
-    "POST /api/v1/auth/register",
-    "POST /api/v1/auth/logout",
-    "GET /api/v1/auth/me",
-    "GET /api/v1/circulation/checkouts",
-    "GET /api/v1/circulation/holds",
-    "POST /api/v1/circulation/holds",
-    "POST /api/v1/circulation/checkout",
-    "PUT /api/v1/auth/me"
+    "POST ${API_BASE}/auth/login",
+    "POST ${API_BASE}/auth/register",
+    "POST ${API_BASE}/auth/logout",
+    "GET ${API_BASE}/auth/me",
+    "GET ${API_BASE}/circulation/checkouts",
+    "GET ${API_BASE}/circulation/holds",
+    "POST ${API_BASE}/circulation/holds",
+    "POST ${API_BASE}/circulation/checkout",
+    "PUT ${API_BASE}/auth/me"
   ],
   "allCalls": [
     {
       "method": "GET",
-      "path": "/api/v1/organization-features",
+      "path": "${API_BASE}/organization-features",
       "timestamp": "2026-03-03T16:05:38.760Z"
     },
     {
       "method": "POST",
-      "path": "/api/v1/auth/refresh",
+      "path": "${API_BASE}/auth/refresh",
       "timestamp": "2026-03-03T16:05:38.760Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/health-summary",
+      "path": "${API_BASE}/system-status/health-summary",
       "timestamp": "2026-03-03T16:05:38.788Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/recent-recoveries",
+      "path": "${API_BASE}/system-status/recent-recoveries",
       "timestamp": "2026-03-03T16:05:38.788Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/catalog",
+      "path": "${API_BASE}/catalog",
       "timestamp": "2026-03-03T16:05:38.788Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/catalog",
+      "path": "${API_BASE}/catalog",
       "timestamp": "2026-03-03T16:05:40.524Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/catalog/:id",
+      "path": "${API_BASE}/catalog/:id",
       "timestamp": "2026-03-03T16:05:41.227Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/sharing/config",
+      "path": "${API_BASE}/sharing/config",
       "timestamp": "2026-03-03T16:05:41.250Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/sharing/stats/book/:id",
+      "path": "${API_BASE}/sharing/stats/book/:id",
       "timestamp": "2026-03-03T16:05:41.250Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/catalog",
+      "path": "${API_BASE}/catalog",
       "timestamp": "2026-03-03T16:05:41.250Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/catalog",
+      "path": "${API_BASE}/catalog",
       "timestamp": "2026-03-03T16:05:41.250Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/catalog",
+      "path": "${API_BASE}/catalog",
       "timestamp": "2026-03-03T16:05:41.279Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/catalog",
+      "path": "${API_BASE}/catalog",
       "timestamp": "2026-03-03T16:05:41.300Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/organization-features",
+      "path": "${API_BASE}/organization-features",
       "timestamp": "2026-03-03T16:05:41.781Z"
     },
     {
       "method": "POST",
-      "path": "/api/v1/auth/refresh",
+      "path": "${API_BASE}/auth/refresh",
       "timestamp": "2026-03-03T16:05:41.782Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/organization-features",
+      "path": "${API_BASE}/organization-features",
       "timestamp": "2026-03-03T16:05:42.373Z"
     },
     {
       "method": "POST",
-      "path": "/api/v1/auth/refresh",
+      "path": "${API_BASE}/auth/refresh",
       "timestamp": "2026-03-03T16:05:42.373Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/organization-features",
+      "path": "${API_BASE}/organization-features",
       "timestamp": "2026-03-03T16:05:44.044Z"
     },
     {
       "method": "POST",
-      "path": "/api/v1/auth/refresh",
+      "path": "${API_BASE}/auth/refresh",
       "timestamp": "2026-03-03T16:05:44.044Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/health-summary",
+      "path": "${API_BASE}/system-status/health-summary",
       "timestamp": "2026-03-03T16:05:44.060Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/recent-recoveries",
+      "path": "${API_BASE}/system-status/recent-recoveries",
       "timestamp": "2026-03-03T16:05:44.060Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/health-summary",
+      "path": "${API_BASE}/system-status/health-summary",
       "timestamp": "2026-03-03T16:05:44.577Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/recent-recoveries",
+      "path": "${API_BASE}/system-status/recent-recoveries",
       "timestamp": "2026-03-03T16:05:44.577Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/organization-features",
+      "path": "${API_BASE}/organization-features",
       "timestamp": "2026-03-03T16:05:44.577Z"
     },
     {
       "method": "POST",
-      "path": "/api/v1/auth/refresh",
+      "path": "${API_BASE}/auth/refresh",
       "timestamp": "2026-03-03T16:05:44.577Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/organization-features",
+      "path": "${API_BASE}/organization-features",
       "timestamp": "2026-03-03T16:05:45.102Z"
     },
     {
       "method": "POST",
-      "path": "/api/v1/auth/refresh",
+      "path": "${API_BASE}/auth/refresh",
       "timestamp": "2026-03-03T16:05:45.102Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/health-summary",
+      "path": "${API_BASE}/system-status/health-summary",
       "timestamp": "2026-03-03T16:05:45.116Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/recent-recoveries",
+      "path": "${API_BASE}/system-status/recent-recoveries",
       "timestamp": "2026-03-03T16:05:45.116Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/organization-features",
+      "path": "${API_BASE}/organization-features",
       "timestamp": "2026-03-03T16:05:45.626Z"
     },
     {
       "method": "POST",
-      "path": "/api/v1/auth/refresh",
+      "path": "${API_BASE}/auth/refresh",
       "timestamp": "2026-03-03T16:05:45.626Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/health-summary",
+      "path": "${API_BASE}/system-status/health-summary",
       "timestamp": "2026-03-03T16:05:45.634Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/recent-recoveries",
+      "path": "${API_BASE}/system-status/recent-recoveries",
       "timestamp": "2026-03-03T16:05:45.634Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/organization-features",
+      "path": "${API_BASE}/organization-features",
       "timestamp": "2026-03-03T16:05:46.187Z"
     },
     {
       "method": "POST",
-      "path": "/api/v1/auth/refresh",
+      "path": "${API_BASE}/auth/refresh",
       "timestamp": "2026-03-03T16:05:46.187Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/health-summary",
+      "path": "${API_BASE}/system-status/health-summary",
       "timestamp": "2026-03-03T16:05:46.195Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/recent-recoveries",
+      "path": "${API_BASE}/system-status/recent-recoveries",
       "timestamp": "2026-03-03T16:05:46.195Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/organization-features",
+      "path": "${API_BASE}/organization-features",
       "timestamp": "2026-03-03T16:05:46.700Z"
     },
     {
       "method": "POST",
-      "path": "/api/v1/auth/refresh",
+      "path": "${API_BASE}/auth/refresh",
       "timestamp": "2026-03-03T16:05:46.700Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/health-summary",
+      "path": "${API_BASE}/system-status/health-summary",
       "timestamp": "2026-03-03T16:05:46.711Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/recent-recoveries",
+      "path": "${API_BASE}/system-status/recent-recoveries",
       "timestamp": "2026-03-03T16:05:46.711Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/organization-features",
+      "path": "${API_BASE}/organization-features",
       "timestamp": "2026-03-03T16:05:47.240Z"
     },
     {
       "method": "POST",
-      "path": "/api/v1/auth/refresh",
+      "path": "${API_BASE}/auth/refresh",
       "timestamp": "2026-03-03T16:05:47.240Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/health-summary",
+      "path": "${API_BASE}/system-status/health-summary",
       "timestamp": "2026-03-03T16:05:47.277Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/recent-recoveries",
+      "path": "${API_BASE}/system-status/recent-recoveries",
       "timestamp": "2026-03-03T16:05:47.277Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/events/tags",
+      "path": "${API_BASE}/events/tags",
       "timestamp": "2026-03-03T16:05:47.277Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/events/categories",
+      "path": "${API_BASE}/events/categories",
       "timestamp": "2026-03-03T16:05:47.277Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/events/audiences",
+      "path": "${API_BASE}/events/audiences",
       "timestamp": "2026-03-03T16:05:47.277Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/events",
+      "path": "${API_BASE}/events",
       "timestamp": "2026-03-03T16:05:47.277Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/organization-features",
+      "path": "${API_BASE}/organization-features",
       "timestamp": "2026-03-03T16:05:48.417Z"
     },
     {
       "method": "POST",
-      "path": "/api/v1/auth/refresh",
+      "path": "${API_BASE}/auth/refresh",
       "timestamp": "2026-03-03T16:05:48.417Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/health-summary",
+      "path": "${API_BASE}/system-status/health-summary",
       "timestamp": "2026-03-03T16:05:48.430Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/recent-recoveries",
+      "path": "${API_BASE}/system-status/recent-recoveries",
       "timestamp": "2026-03-03T16:05:48.430Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/reading-programs/programs",
+      "path": "${API_BASE}/reading-programs/programs",
       "timestamp": "2026-03-03T16:05:48.430Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/organization-features",
+      "path": "${API_BASE}/organization-features",
       "timestamp": "2026-03-03T16:05:49.503Z"
     },
     {
       "method": "POST",
-      "path": "/api/v1/auth/refresh",
+      "path": "${API_BASE}/auth/refresh",
       "timestamp": "2026-03-03T16:05:49.503Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/health-summary",
+      "path": "${API_BASE}/system-status/health-summary",
       "timestamp": "2026-03-03T16:05:49.520Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/recent-recoveries",
+      "path": "${API_BASE}/system-status/recent-recoveries",
       "timestamp": "2026-03-03T16:05:49.520Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/organization-features",
+      "path": "${API_BASE}/organization-features",
       "timestamp": "2026-03-03T16:05:50.632Z"
     },
     {
       "method": "POST",
-      "path": "/api/v1/auth/refresh",
+      "path": "${API_BASE}/auth/refresh",
       "timestamp": "2026-03-03T16:05:50.632Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/health-summary",
+      "path": "${API_BASE}/system-status/health-summary",
       "timestamp": "2026-03-03T16:05:50.664Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/recent-recoveries",
+      "path": "${API_BASE}/system-status/recent-recoveries",
       "timestamp": "2026-03-03T16:05:50.664Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/health-summary",
+      "path": "${API_BASE}/system-status/health-summary",
       "timestamp": "2026-03-03T16:05:51.782Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/system-status/recent-recoveries",
+      "path": "${API_BASE}/system-status/recent-recoveries",
       "timestamp": "2026-03-03T16:05:51.783Z"
     },
     {
       "method": "GET",
-      "path": "/api/v1/organization-features",
+      "path": "${API_BASE}/organization-features",
       "timestamp": "2026-03-03T16:05:51.796Z"
     },
     {
       "method": "POST",
-      "path": "/api/v1/auth/refresh",
+      "path": "${API_BASE}/auth/refresh",
       "timestamp": "2026-03-03T16:05:51.796Z"
     }
   ]

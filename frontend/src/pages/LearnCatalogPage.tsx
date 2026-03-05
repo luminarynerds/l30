@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { CourseThumbnail } from '../components/training';
 import api from '../api/api';
 import { ExternalResourcesSection } from '../components/training';
+import { API_BASE } from '@/api/types'
 
 interface Course {
   id: number;
@@ -64,7 +65,7 @@ export default function LearnCatalogPage() {
 
   useEffect(() => {
     // Fetch courses - public endpoint shows patron-level courses for anonymous users
-    api.get('/api/v1/learning/courses').then(setCourses).catch((err) => {
+    api.get(`${API_BASE}/learning/courses`).then(setCourses).catch((err) => {
       console.error('Failed to load courses:', err);
       setError('Unable to load courses. Please try again later.');
     }).finally(() => setLoading(false));

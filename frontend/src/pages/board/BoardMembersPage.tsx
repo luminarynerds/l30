@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { LayoutGrid, List } from "lucide-react";
 import api from "../../api/api";
 import BoardMemberGallery from "../../components/board/BoardMemberGallery";
+import { API_BASE } from '@/api/types'
 
 interface BoardMember {
   id: number;
@@ -51,7 +52,7 @@ export default function BoardMembersPage() {
   useEffect(() => {
     const fetchMembers = async () => {
       try {
-        const response = await api.get("/api/v1/board/members");
+        const response = await api.get(`${API_BASE}/board/members`);
         const sortedMembers = response.sort(
           (a: BoardMember, b: BoardMember) =>
             (positionOrder[a.position] || 99) - (positionOrder[b.position] || 99)

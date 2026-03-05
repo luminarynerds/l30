@@ -45,7 +45,7 @@ Android Phone:
         },
         {
           title: 'Step 2: Confirm You\'re Looking in the Right Place',
-          content: `WiFi networks appear in a list. Make sure you\'re looking at the complete list:
+          content: `WiFi networks appear in a list. Make sure you\re looking at the complete list:
 
 Windows:
 • Click the WiFi icon in the bottom right
@@ -383,15 +383,15 @@ Strength matters:
           content: `If speed is still poor after these steps:
 
 Tell staff:
-• "I\'m getting 2-3 Mbps on the WiFi"
+• "I\m getting 2-3 Mbps on the WiFi"
 • Or "My WiFi keeps dropping when I move around"
-• Or "WiFi works but videos won\'t play"
+• Or "WiFi works but videos won\t play"
 
 What staff can check:
 • Network load (how many people are online)
 • WiFi channel interference
-• Your device\'s compatibility
-• Whether it\'s a device problem or network problem
+• Your device\s compatibility
+• Whether it\s a device problem or network problem
 
 Next steps might be:
 • Use a library computer instead

@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
+import { API_BASE } from '@/api/types';
 import {
   Loader2,
   MessageSquare,
@@ -106,7 +107,7 @@ export default function AdminCourseFeedbackPage() {
       if (filterType) params.set('feedback_type', filterType);
       if (filterStatus) params.set('feedback_status', filterStatus);
 
-      const result = await api.get(`/api/v1/learning/admin/feedback?${params.toString()}`);
+      const result = await api.get(`${API_BASE}/learning/admin/feedback?${params.toString()}`);
       setData(result as FeedbackListResponse);
     } catch (err: unknown) {
       const error = err as { message?: string };
@@ -124,7 +125,7 @@ export default function AdminCourseFeedbackPage() {
     setUpdating(feedbackId);
     try {
       const notes = adminNotes[feedbackId] || '';
-      await api.patch(`/api/v1/learning/admin/feedback/${feedbackId}`, {
+      await api.patch(`${API_BASE}/learning/admin/feedback/${feedbackId}`, {
         status: newStatus,
         admin_notes: notes || undefined,
       });

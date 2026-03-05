@@ -107,7 +107,7 @@ function encodeShareText(text: string): string {
  */
 export function generateBlueskyShareUrl(resource: ShareableResource): string {
   const baseUrl = 'https://bsky.app/intent/compose'
-  const text = `${generateShareText(resource)}\n${resource.url}`
+  const text = `${generateShareText(resource)}\${resource.url}`
   const params = new URLSearchParams({ text })
   return `${baseUrl}?${params.toString()}`
 }
@@ -117,7 +117,7 @@ export function generateBlueskyShareUrl(resource: ShareableResource): string {
  */
 export function generateMastodonShareUrl(resource: ShareableResource): string {
   const baseUrl = 'https://mastodon.social/share'
-  const text = `${generateShareText(resource)}\n${resource.url}`
+  const text = `${generateShareText(resource)}\${resource.url}`
   const params = new URLSearchParams({ text })
   return `${baseUrl}?${params.toString()}`
 }
@@ -139,7 +139,7 @@ export function generateRedditShareUrl(resource: ShareableResource): string {
  */
 export function generateEmailShareUrl(resource: ShareableResource): string {
   const subject = encodeURIComponent(`Check out: ${resource.title}`)
-  const body = encodeURIComponent(`${generateShareText(resource)}\n\n${resource.url}`)
+  const body = encodeURIComponent(`${generateShareText(resource)}\\${resource.url}`)
   return `mailto:?subject=${subject}&body=${body}`
 }
 
@@ -148,7 +148,7 @@ export function generateEmailShareUrl(resource: ShareableResource): string {
  */
 export function generateWhatsAppShareUrl(resource: ShareableResource): string {
   const baseUrl = 'https://wa.me/'
-  const text = encodeURIComponent(`${generateShareText(resource)}\n${resource.url}`)
+  const text = encodeURIComponent(`${generateShareText(resource)}\${resource.url}`)
   return `${baseUrl}?text=${text}`
 }
 

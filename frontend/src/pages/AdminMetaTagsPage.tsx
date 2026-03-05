@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
+import { API_BASE } from '@/api/types';
 import {
   Tag,
   Search,
@@ -92,7 +93,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
     if (!token) return
     setIsLoading(true)
     try {
-      const response = await fetch("/api/v1/meta-tags", {
+      const response = await fetch(`${API_BASE}/meta-tags`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch meta tags")
@@ -155,8 +156,8 @@ export default function AdminMetaTagsPage(): React.ReactElement {
     setIsSaving(true)
     try {
       const url = editingTag
-        ? `/api/v1/meta-tags/${editingTag.id}`
-        : "/api/v1/meta-tags"
+        ? `${API_BASE}/meta-tags/${editingTag.id}`
+        : `${API_BASE}/meta-tags`
       const method = editingTag ? "PUT" : "POST"
 
       const response = await fetch(url, {
@@ -182,7 +183,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
     if (!token) return
     setIsDeleting(true)
     try {
-      const response = await fetch(`/api/v1/meta-tags/${tagId}`, {
+      const response = await fetch(`${API_BASE}/meta-tags/${tagId}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       })

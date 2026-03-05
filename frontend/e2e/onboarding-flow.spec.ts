@@ -1,4 +1,8 @@
 import { test, expect, Page } from '@playwright/test'
+const API_BASE = process.env.VITE_API_BASE
+if (!API_BASE) {
+  throw new Error('VITE_API_BASE is required for e2e tests')
+}
 
 /**
  * Patron Onboarding E2E Tests
@@ -153,45 +157,45 @@ test.describe('Onboarding Flow', () => {
 
 test.describe('Onboarding API Endpoints', () => {
   test('onboarding-status endpoint requires authentication', async ({ request }) => {
-    const response = await request.get('/api/v1/patrons/me/onboarding-status')
+    const response = await request.get(`${API_BASE}/patrons/me/onboarding-status`)
     expect(response.status()).toBe(401)
   })
 
   test('preferences endpoint requires authentication', async ({ request }) => {
-    const response = await request.patch('/api/v1/patrons/me/preferences', {
+    const response = await request.patch(`${API_BASE}/patrons/me/preferences`, {
       data: { preferred_genres: ['fiction', 'mystery', 'sci-fi'], preferred_formats: ['book'], reading_goal: 'casual' },
     })
     expect(response.status()).toBe(401)
   })
 
   test('home-branch endpoint requires authentication', async ({ request }) => {
-    const response = await request.patch('/api/v1/patrons/me/home-branch', {
+    const response = await request.patch(`${API_BASE}/patrons/me/home-branch`, {
       data: { branch_id: 1 },
     })
     expect(response.status()).toBe(401)
   })
 
   test('onboarding step endpoint requires authentication', async ({ request }) => {
-    const response = await request.post('/api/v1/patrons/me/onboarding/step', {
+    const response = await request.post(`${API_BASE}/patrons/me/onboarding/step`, {
       data: { step: 1 },
     })
     expect(response.status()).toBe(401)
   })
 
   test('onboarding skip endpoint requires authentication', async ({ request }) => {
-    const response = await request.post('/api/v1/patrons/me/onboarding/skip', {
+    const response = await request.post(`${API_BASE}/patrons/me/onboarding/skip`, {
       data: { current_step: 1 },
     })
     expect(response.status()).toBe(401)
   })
 
   test('onboarding reset endpoint requires authentication', async ({ request }) => {
-    const response = await request.post('/api/v1/patrons/me/onboarding/reset')
+    const response = await request.post(`${API_BASE}/patrons/me/onboarding/reset`)
     expect(response.status()).toBe(401)
   })
 
   test('onboarding analytics endpoint requires authentication', async ({ request }) => {
-    const response = await request.post('/api/v1/patrons/me/onboarding/analytics', {
+    const response = await request.post(`${API_BASE}/patrons/me/onboarding/analytics`, {
       data: { event_type: 'step_started', step_number: 1, step_name: 'welcome' },
     })
     expect(response.status()).toBe(401)

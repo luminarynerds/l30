@@ -10,6 +10,7 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import { useMutation } from '@tanstack/react-query';
+import { API_BASE } from '@/api/types'
 
 interface UndoAction {
   id: string;
@@ -60,7 +61,7 @@ export function useUndoManager(options: UndoManagerOptions = {}) {
    */
   const undoCheckout = useMutation({
     mutationFn: async (checkoutId: number) => {
-      const response = await fetch(`/api/v1/undo/checkout/${checkoutId}`, {
+      const response = await fetch(`${API_BASE}/undo/checkout/${checkoutId}`, {
         method: 'POST',
       });
       if (!response.ok) {
@@ -79,7 +80,7 @@ export function useUndoManager(options: UndoManagerOptions = {}) {
    */
   const undoReturn = useMutation({
     mutationFn: async (checkoutId: number) => {
-      const response = await fetch(`/api/v1/undo/return/${checkoutId}`, {
+      const response = await fetch(`${API_BASE}/undo/return/${checkoutId}`, {
         method: 'POST',
       });
       if (!response.ok) {
@@ -94,7 +95,7 @@ export function useUndoManager(options: UndoManagerOptions = {}) {
    */
   const undoHold = useMutation({
     mutationFn: async (holdId: number) => {
-      const response = await fetch(`/api/v1/undo/hold/${holdId}`, {
+      const response = await fetch(`${API_BASE}/undo/hold/${holdId}`, {
         method: 'POST',
       });
       if (!response.ok) {
@@ -109,7 +110,7 @@ export function useUndoManager(options: UndoManagerOptions = {}) {
    */
   const undoRenewal = useMutation({
     mutationFn: async (checkoutId: number) => {
-      const response = await fetch(`/api/v1/undo/renewal/${checkoutId}`, {
+      const response = await fetch(`${API_BASE}/undo/renewal/${checkoutId}`, {
         method: 'POST',
       });
       if (!response.ok) {
@@ -124,7 +125,7 @@ export function useUndoManager(options: UndoManagerOptions = {}) {
    */
   const undoFinePayment = useMutation({
     mutationFn: async (fineId: number) => {
-      const response = await fetch(`/api/v1/undo/fine/${fineId}/payment`, {
+      const response = await fetch(`${API_BASE}/undo/fine/${fineId}/payment`, {
         method: 'POST',
       });
       if (!response.ok) {
@@ -139,7 +140,7 @@ export function useUndoManager(options: UndoManagerOptions = {}) {
    */
   const recoverEntity = useMutation({
     mutationFn: async ({ entityType, entityId, reason = 'Recovery requested' }: { entityType: string; entityId: number; reason?: string }) => {
-      const response = await fetch(`/api/v1/undo/recover/${entityType}/${entityId}?reason=${encodeURIComponent(reason)}`, {
+      const response = await fetch(`${API_BASE}/undo/recover/${entityType}/${entityId}?reason=${encodeURIComponent(reason)}`, {
         method: 'POST',
       });
       if (!response.ok) {

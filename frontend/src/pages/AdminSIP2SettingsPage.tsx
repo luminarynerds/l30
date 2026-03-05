@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
 import api from '@/api/client';
 import toast from 'react-hot-toast';
+import { API_BASE } from '@/api/types';
 import {
   Monitor,
   Save,
@@ -83,7 +84,7 @@ export default function AdminSIP2SettingsPage() {
         },
         reason: 'Admin update via SIP2 settings UI',
       };
-      await api.patch('/api/v1/organization-features', payload);
+      await api.patch(`${API_BASE}/organization-features`, payload);
       await refetch();
       toast.success('SIP2 settings updated successfully');
     } catch (error: unknown) {

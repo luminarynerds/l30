@@ -15,6 +15,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, fireEvent, within } from '../utils/test-utils'
 import userEvent from '@testing-library/user-event'
 import RoomBookingPage from '@/pages/RoomBookingPage'
+import { API_BASE } from '@/api/types'
 
 // Mock react-hot-toast
 const mockToastError = vi.fn()
@@ -143,7 +144,7 @@ describe('RoomBookingPage Edge Cases', () => {
     vi.clearAllMocks()
     // Default: rooms load successfully
     mockGet.mockImplementation((url: string) => {
-      if (url.startsWith('/api/v1/rooms?')) return Promise.resolve(MOCK_ROOMS_RESPONSE)
+      if (url.startsWith(`${API_BASE}/rooms?`)) return Promise.resolve(MOCK_ROOMS_RESPONSE)
       if (url.includes('/availability')) return Promise.resolve(MOCK_AVAILABILITY)
       return Promise.resolve({})
     })
@@ -156,7 +157,7 @@ describe('RoomBookingPage Edge Cases', () => {
   describe('Empty and Error States', () => {
     it('shows "no rooms available" when API returns empty list', async () => {
       mockGet.mockImplementation((url: string) => {
-        if (url.startsWith('/api/v1/rooms?')) {
+        if (url.startsWith(`${API_BASE}/rooms?`)) {
           return Promise.resolve({ items: [], total: 0, page: 1, per_page: 20 })
         }
         return Promise.resolve({})
@@ -171,7 +172,7 @@ describe('RoomBookingPage Edge Cases', () => {
 
     it('shows error message when rooms API fails', async () => {
       mockGet.mockImplementation((url: string) => {
-        if (url.startsWith('/api/v1/rooms?')) {
+        if (url.startsWith(`${API_BASE}/rooms?`)) {
           return Promise.reject({ message: 'Server error' })
         }
         return Promise.resolve({})
@@ -241,7 +242,7 @@ describe('RoomBookingPage Edge Cases', () => {
       const user = userEvent.setup()
 
       mockGet.mockImplementation((url: string) => {
-        if (url.startsWith('/api/v1/rooms?')) return Promise.resolve(MOCK_ROOMS_RESPONSE)
+        if (url.startsWith(`${API_BASE}/rooms?`)) return Promise.resolve(MOCK_ROOMS_RESPONSE)
         if (url.includes('/availability')) return Promise.resolve(MOCK_EMPTY_AVAILABILITY)
         return Promise.resolve({})
       })
@@ -263,7 +264,7 @@ describe('RoomBookingPage Edge Cases', () => {
       const user = userEvent.setup()
 
       mockGet.mockImplementation((url: string) => {
-        if (url.startsWith('/api/v1/rooms?')) return Promise.resolve(MOCK_ROOMS_RESPONSE)
+        if (url.startsWith(`${API_BASE}/rooms?`)) return Promise.resolve(MOCK_ROOMS_RESPONSE)
         if (url.includes('/availability')) return Promise.reject({ message: 'Availability service unavailable' })
         return Promise.resolve({})
       })
@@ -481,7 +482,7 @@ describe('RoomBookingPage Edge Cases', () => {
       }
 
       mockGet.mockImplementation((url: string) => {
-        if (url.startsWith('/api/v1/rooms?')) return Promise.resolve(MOCK_ROOMS_RESPONSE)
+        if (url.startsWith(`${API_BASE}/rooms?`)) return Promise.resolve(MOCK_ROOMS_RESPONSE)
         if (url.includes('/availability')) return Promise.resolve(refreshedAvailability)
         return Promise.resolve({})
       })
@@ -567,7 +568,7 @@ describe('RoomBookingPage Edge Cases', () => {
       mockPost.mockResolvedValueOnce({ status: 'pending', id: 124 })
 
       mockGet.mockImplementation((url: string) => {
-        if (url.startsWith('/api/v1/rooms?')) return Promise.resolve(MOCK_ROOMS_RESPONSE)
+        if (url.startsWith(`${API_BASE}/rooms?`)) return Promise.resolve(MOCK_ROOMS_RESPONSE)
         if (url.includes('/availability')) {
           return Promise.resolve({
             room_id: 2,
@@ -740,7 +741,7 @@ describe('RoomBookingPage Edge Cases', () => {
       const user = userEvent.setup()
 
       mockGet.mockImplementation((url: string) => {
-        if (url.startsWith('/api/v1/rooms?')) return Promise.resolve(MOCK_ROOMS_RESPONSE)
+        if (url.startsWith(`${API_BASE}/rooms?`)) return Promise.resolve(MOCK_ROOMS_RESPONSE)
         if (url.includes('/availability')) {
           return Promise.resolve({
             room_id: 2,

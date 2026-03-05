@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
+import { API_BASE } from '@/api/types';
 import {
   Target, TrendingUp, Clock, Plus,
   ChevronDown, ChevronUp,  Trash2, BarChart3
@@ -123,8 +124,8 @@ export default function StrategicPlanPage() {
     setLoading(true);
     try {
       const [dashboardRes, planRes] = await Promise.all([
-        api.get("/api/v1/strategic/dashboard").catch(() => null),
-        api.get("/api/v1/strategic/plans/active").catch(() => null)
+        api.get(`${API_BASE}/strategic/dashboard`).catch(() => null),
+        api.get(`${API_BASE}/strategic/plans/active`).catch(() => null)
       ]);
       setDashboard(dashboardRes);
       setPlan(planRes);
@@ -149,7 +150,7 @@ export default function StrategicPlanPage() {
 
   const submitProgressUpdate = async () => {
     try {
-      await api.post(`/api/v1/strategic/goals/${progressUpdate.goalId}/progress`, {
+      await api.post(`${API_BASE}/strategic/goals/${progressUpdate.goalId}/progress`, {
         progress: progressUpdate.progress,
         note: progressUpdate.note
       });
@@ -164,7 +165,7 @@ export default function StrategicPlanPage() {
   const createGoal = async () => {
     if (!plan) return;
     try {
-      await api.post(`/api/v1/strategic/plans/${plan.id}/goals`, {
+      await api.post(`${API_BASE}/strategic/plans/${plan.id}/goals`, {
         ...newGoal,
         target_date: newGoal.target_date || null
       });
@@ -179,7 +180,7 @@ export default function StrategicPlanPage() {
 
   const updateGoalStatus = async (goalId: number, status: string) => {
     try {
-      await api.put(`/api/v1/strategic/goals/${goalId}`, { status });
+      await api.put(`${API_BASE}/strategic/goals/${goalId}`, { status });
       toast.success("Status updated");
       fetchData();
     } catch (_err) {
@@ -190,7 +191,7 @@ export default function StrategicPlanPage() {
   const deleteGoal = async (goalId: number) => {
     if (!confirm("Delete this goal?")) return;
     try {
-      await api.delete(`/api/v1/strategic/goals/${goalId}`);
+      await api.delete(`${API_BASE}/strategic/goals/${goalId}`);
       toast.success("Goal deleted");
       fetchData();
     } catch (_err) {

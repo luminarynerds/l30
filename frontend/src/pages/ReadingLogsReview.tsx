@@ -3,6 +3,7 @@ import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
 import { Book, CheckCircle, XCircle, Loader2, RefreshCw, Clock, User, Users, Trophy, Calendar } from "lucide-react"
 import toast from "react-hot-toast"
+import { API_BASE } from '@/api/types'
 
 interface ReadingLog {
   id: number
@@ -56,15 +57,15 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
     try {
       const headers = { Authorization: `Bearer ${token}` }
       const [logsRes, statsRes, programsRes] = await Promise.all([
-        fetch("/api/v1/reading/pending", { headers }).then(r => {
+        fetch(`${API_BASE}/reading/pending`, { headers }).then(r => {
           if (!r.ok) throw new Error('Failed to fetch pending logs');
           return r.json();
         }),
-        fetch("/api/v1/reading/stats", { headers }).then(r => {
+        fetch(`${API_BASE}/reading/stats`, { headers }).then(r => {
           if (!r.ok) throw new Error('Failed to fetch stats');
           return r.json();
         }),
-        fetch("/api/v1/reading-programs?active_only=true&limit=20", { headers }).then(r => {
+        fetch(`${API_BASE}/reading-programs?active_only=true&limit=20`, { headers }).then(r => {
           if (!r.ok) return { items: [] };
           return r.json();
         }).catch(() => ({ items: [] })),
@@ -88,7 +89,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
     if (!token) return
     setReviewingId(logId)
     try {
-      const res = await fetch(`/api/v1/reading/${logId}/review`, {
+      const res = await fetch(`${API_BASE}/reading/${logId}/review`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

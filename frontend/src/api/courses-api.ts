@@ -1,5 +1,6 @@
 import { API_BASE } from './types'
 import { getAccessToken } from '../utils/tokenStore'
+import { API_BASE } from '@/api/types'
 
 // Types
 export interface Course {

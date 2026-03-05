@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
+import { API_BASE } from '@/api/types';
 import {
   ChevronLeft,
   Users,
@@ -106,12 +107,12 @@ export default function BoardCommitteeDetail() {
     const fetchData = async () => {
       try {
         // Fetch committee details
-        const committeeData = await api.get(`/api/v1/board/committees/${committeeId}`);
+        const committeeData = await api.get(`${API_BASE}/board/committees/${committeeId}`);
         setCommittee(committeeData);
 
         // Fetch committee members
         try {
-          const membersData = await api.get(`/api/v1/board/committees/${committeeId}/members`);
+          const membersData = await api.get(`${API_BASE}/board/committees/${committeeId}/members`);
           const sortedMembers = (Array.isArray(membersData) ? membersData : []).sort(
             (a: CommitteeMember, b: CommitteeMember) =>
               (roleOrder[a.role] || 99) - (roleOrder[b.role] || 99)
@@ -124,7 +125,7 @@ export default function BoardCommitteeDetail() {
         // Fetch upcoming meetings
         try {
           const meetingsData = await api.get(
-            `/api/v1/board/committees/${committeeId}/meetings?upcoming_only=false&limit=10`
+            `${API_BASE}/board/committees/${committeeId}/meetings?upcoming_only=false&limit=10`
           );
           setMeetings(Array.isArray(meetingsData) ? meetingsData : []);
         } catch {
@@ -133,7 +134,7 @@ export default function BoardCommitteeDetail() {
 
         // Fetch documents
         try {
-          const docsData = await api.get(`/api/v1/board/committees/${committeeId}/documents?limit=20`);
+          const docsData = await api.get(`${API_BASE}/board/committees/${committeeId}/documents?limit=20`);
           setDocuments(Array.isArray(docsData) ? docsData : []);
         } catch {
           // Documents might not be available

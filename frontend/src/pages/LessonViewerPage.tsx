@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import DOMPurify from 'dompurify';
+import { API_BASE } from '@/api/types';
 import {
   ArrowLeft, CheckCircle, Clock, AlertTriangle,
   FileText, Puzzle, Volume2, Eye, Type,
@@ -89,8 +90,8 @@ interface VideoContent {
 
 // Lesson bookmark helpers
 // Uses localStorage as offline cache; will sync to backend when
-// POST/DELETE /api/v1/learning/lessons/{id}/bookmark and
-// GET /api/v1/learning/my-bookmarks endpoints are available.
+// POST/DELETE ${API_BASE}/learning/lessons/{id}/bookmark and
+// GET ${API_BASE}/learning/my-bookmarks endpoints are available.
 const BOOKMARKS_KEY = 'lsc_lesson_bookmarks';
 
 const getBookmarksFromStorage = (): number[] => {
@@ -102,7 +103,7 @@ const getBookmarksFromStorage = (): number[] => {
 
 const getBookmarks = async (): Promise<number[]> => {
   // TODO: When backend endpoint exists, try API first:
-  // try { return await api.get('/api/v1/learning/my-bookmarks') } catch {}
+  // try { return await api.get('${API_BASE}/learning/my-bookmarks') } catch {}
   return getBookmarksFromStorage();
 };
 
@@ -117,8 +118,8 @@ const toggleBookmark = async (lessonId: number): Promise<boolean> => {
   localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks));
   // TODO: When backend endpoint exists, sync to server:
   // try {
-  //   if (index === -1) await api.post(`/api/v1/learning/lessons/${lessonId}/bookmark`)
-  //   else await api.delete(`/api/v1/learning/lessons/${lessonId}/bookmark`)
+  //   if (index === -1) await api.post(`${API_BASE}/learning/lessons/${lessonId}/bookmark`)
+  //   else await api.delete(`${API_BASE}/learning/lessons/${lessonId}/bookmark`)
   // } catch {}
   return index === -1; // returns true if added, false if removed
 };
@@ -467,7 +468,7 @@ export default function LessonViewerPage() {
 
   useEffect(() => {
     if (courseId && isAuthenticated) {
-      api.get(`/api/v1/learning/courses/${courseId}`).then(data => {
+      api.get(`${API_BASE}/learning/courses/${courseId}`).then(data => {
         setCourseStructure(data);
         // Add to recently viewed
         addToRecentlyViewed({ id: data.id, title: data.title });
@@ -493,7 +494,7 @@ export default function LessonViewerPage() {
 
   const fetchLesson = async () => {
     try {
-      const data = await api.get(`/api/v1/learning/lessons/${lessonId}`);
+      const data = await api.get(`${API_BASE}/learning/lessons/${lessonId}`);
       setLesson(data);
       // Set preferred variant if available
       if (preferences?.preferred_content_variant &&
@@ -510,7 +511,7 @@ export default function LessonViewerPage() {
 
   const handleComplete = async () => {
     try {
-      await api.post(`/api/v1/learning/lessons/${lessonId}/complete`);
+      await api.post(`${API_BASE}/learning/lessons/${lessonId}/complete`);
       setCompleted(true);
       toast.success('Lesson marked as complete!');
     } catch {
@@ -528,7 +529,7 @@ export default function LessonViewerPage() {
   const handleFeedback = async (type: 'helpful' | 'not_helpful' | 'content_error' | 'broken_link' | 'accessibility' | 'other') => {
     if (!courseId) return;
     try {
-      await api.post('/api/v1/learning/feedback', {
+      await api.post(`${API_BASE}/learning/feedback`, {
         course_id: Number(courseId),
         lesson_id: lessonId ? Number(lessonId) : undefined,
         feedback_type: type,
@@ -556,7 +557,7 @@ export default function LessonViewerPage() {
     }));
 
     try {
-      const result = await api.post<QuizResult>(`/api/v1/learning/lessons/${lessonId}/quiz/submit`, { answers });
+      const result = await api.post<QuizResult>(`${API_BASE}/learning/lessons/${lessonId}/quiz/submit`, { answers });
       setQuizResult(result);
       setQuizSubmitted(true);
       if (result.passed) {

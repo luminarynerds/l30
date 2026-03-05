@@ -4,6 +4,7 @@ import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/O
 import api from '@/api/api';
 import { AlertCircle, CheckCircle, Loader } from 'lucide-react';
 import { SUCCESS_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
+import { API_BASE } from '@/api/types'
 
 interface StaffFeatureFlagsModalProps {
   isOpen: boolean;
@@ -93,7 +94,7 @@ export const StaffFeatureFlagsModal: React.FC<StaffFeatureFlagsModalProps> = ({
     setSuccess(null);
 
     try {
-      await api.patch('/api/v1/organization-features', {
+      await api.patch(`${API_BASE}/organization-features`, {
         [featureKey]: !currentValue,
       });
 

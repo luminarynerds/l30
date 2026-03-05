@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
+import { API_BASE } from '@/api/types';
 import {
   FileText,
   Search,
@@ -91,7 +92,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
       })
       if (statusFilter) params.set("status", statusFilter)
 
-      const response = await fetch(`/api/v1/public-records/requests?${params}`, {
+      const response = await fetch(`${API_BASE}/public-records/requests?${params}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch requests")
@@ -108,7 +109,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
   const fetchStats = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/public-records/stats", {
+      const response = await fetch(`${API_BASE}/public-records/stats`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch stats")
@@ -132,7 +133,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
       return
     }
     try {
-      const response = await fetch("/api/v1/public-records/requests", {
+      const response = await fetch(`${API_BASE}/public-records/requests`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -168,7 +169,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
   const handleUpdateStatus = async (requestId: number, newStatus: string) => {
     if (!token) return
     try {
-      const response = await fetch(`/api/v1/public-records/requests/${requestId}`, {
+      const response = await fetch(`${API_BASE}/public-records/requests/${requestId}`, {
         method: "PATCH",
         headers: {
           Authorization: `Bearer ${token}`,

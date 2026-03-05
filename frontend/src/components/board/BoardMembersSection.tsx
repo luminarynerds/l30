@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
 import BoardMemberForm from './BoardMemberForm'
 import api from '../../api/api'
+import { API_BASE } from '@/api/types'
 
 export interface BoardMember {
   id: number
@@ -52,7 +53,7 @@ export default function BoardMembersSection({
     try {
       setLoading(true)
       setError(null)
-      const data = await api.get(`/api/v1/board/members`)
+      const data = await api.get(`${API_BASE}/board/members`)
       if (data && typeof data === 'object') {
         const members = Array.isArray(data) ? data : (data.members || [])
         setMembers(members)
@@ -76,7 +77,7 @@ export default function BoardMembersSection({
 
     try {
       setSubmitting(true)
-      await api.post(`/api/v1/board/members`, formData)
+      await api.post(`${API_BASE}/board/members`, formData)
       toast.success('Board member added successfully')
       setShowForm(false)
       await fetchMembers()
@@ -93,7 +94,7 @@ export default function BoardMembersSection({
 
     try {
       setSubmitting(true)
-      await api.put(`/api/v1/board/members/${editingMember.id}`, formData)
+      await api.put(`${API_BASE}/board/members/${editingMember.id}`, formData)
       toast.success('Board member updated successfully')
       setEditingMember(null)
       await fetchMembers()
@@ -110,7 +111,7 @@ export default function BoardMembersSection({
 
     try {
       setSubmitting(true)
-      await api.delete(`/api/v1/board/members/${deleteConfirm.id}`)
+      await api.delete(`${API_BASE}/board/members/${deleteConfirm.id}`)
       toast.success('Board member deleted successfully')
       setDeleteConfirm(null)
       await fetchMembers()

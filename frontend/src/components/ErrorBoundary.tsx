@@ -148,9 +148,9 @@ export class ErrorBoundary extends Component<Props, State> {
                 Refresh Page
               </button>
               <button
-                onClick={() => window.location.href = '/'}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 border-2 border-lsc-orange text-lsc-orange hover:bg-lsc-orange hover:text-white rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
-                aria-label="Go back to homepage"
+                onClick={() => { window.location.href = '/' }}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-lsc-brown text-lsc-brown dark:text-lsc-orange-light dark:border-lsc-orange-light hover:bg-lsc-brown/5 dark:hover:bg-lsc-orange/10 rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-brown"
+                aria-label="Return to home page"
               >
                 <Home className="w-5 h-5" aria-hidden="true" />
                 Go Home

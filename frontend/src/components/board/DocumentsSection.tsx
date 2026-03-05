@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
+import { API_BASE } from '@/api/types';
 import {
   Plus,
   Trash2,
@@ -88,7 +89,7 @@ export default function DocumentsSection({
     try {
       setLoading(true)
       setError(null)
-      const data = await api.get(`/api/v1/board/documents`)
+      const data = await api.get(`${API_BASE}/board/documents`)
       const documentsList = Array.isArray(data) ? data : (data.documents || [])
       documentsList.sort(
         (a: BoardDocument, b: BoardDocument) =>
@@ -114,7 +115,7 @@ export default function DocumentsSection({
 
     try {
       setSubmitting(true)
-      await api.post(`/api/v1/board/documents`, formData)
+      await api.post(`${API_BASE}/board/documents`, formData)
       toast.success('Document created successfully')
       setShowForm(false)
       await fetchDocuments()
@@ -131,7 +132,7 @@ export default function DocumentsSection({
 
     try {
       setSubmitting(true)
-      await api.delete(`/api/v1/board/documents/${deleteConfirm.id}`)
+      await api.delete(`${API_BASE}/board/documents/${deleteConfirm.id}`)
       toast.success('Document deleted successfully')
       setDeleteConfirm(null)
       await fetchDocuments()
@@ -148,7 +149,7 @@ export default function DocumentsSection({
 
     try {
       setSubmitting(true)
-      await api.post(`/api/v1/board/documents/${publishConfirm.id}/publish`, {})
+      await api.post(`${API_BASE}/board/documents/${publishConfirm.id}/publish`, {})
       toast.success('Document published successfully')
       setPublishConfirm(null)
       await fetchDocuments()
@@ -165,7 +166,7 @@ export default function DocumentsSection({
 
     try {
       setSubmitting(true)
-      await api.post(`/api/v1/board/documents/${archiveConfirm.id}/archive`, {})
+      await api.post(`${API_BASE}/board/documents/${archiveConfirm.id}/archive`, {})
       toast.success('Document archived successfully')
       setArchiveConfirm(null)
       await fetchDocuments()

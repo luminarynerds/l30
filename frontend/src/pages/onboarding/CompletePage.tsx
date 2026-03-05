@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { API_BASE } from '@/api/types';
 import {
   PartyPopper, Search, Bookmark, Calendar, CreditCard,
   CheckCircle2, ArrowRight, BookOpen,
@@ -45,7 +46,7 @@ export default function CompletePage(): React.ReactElement {
 
   const { data: status } = useQuery<OnboardingStatus>({
     queryKey: ['onboarding-status'],
-    queryFn: () => api.get('/api/v1/patrons/me/onboarding-status'),
+    queryFn: () => api.get(`${API_BASE}/patrons/me/onboarding-status`),
   })
 
   useEffect(() => {
@@ -53,7 +54,7 @@ export default function CompletePage(): React.ReactElement {
     setCompleted(true)
     const markDone = async () => {
       try {
-        await api.post('/api/v1/patrons/me/onboarding/step', { step: 5 })
+        await api.post(`${API_BASE}/patrons/me/onboarding/step`, { step: 5 })
         completeWelcomeWizard()
       } catch {
         // Non-blocking

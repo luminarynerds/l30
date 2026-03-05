@@ -1,4 +1,5 @@
 import api from '@/api/client'
+import { API_BASE } from '@/api/types'
 
 // ==================== Public Comment Types ====================
 
@@ -127,7 +128,7 @@ export async function getMeetingCommentPeriods(
 ): Promise<CommentPeriod[]> {
   const params = new URLSearchParams()
   params.set('active_only', String(activeOnly))
-  return api.get(`/api/v1/board/meetings/${meetingId}/comment-periods?${params}`)
+  return api.get(`${API_BASE}/board/meetings/${meetingId}/comment-periods?${params}`)
 }
 
 /**
@@ -137,7 +138,7 @@ export async function submitPublicComment(
   meetingId: number,
   comment: PublicCommentSubmit
 ): Promise<PublicComment> {
-  return api.post(`/api/v1/board/meetings/${meetingId}/public-comments/submit`, comment)
+  return api.post(`${API_BASE}/board/meetings/${meetingId}/public-comments/submit`, comment)
 }
 
 // ==================== Staff/Admin Comment Management ====================
@@ -154,14 +155,14 @@ export async function getMeetingComments(
   if (statusFilter) params.set('status_filter', statusFilter)
   if (commentType) params.set('comment_type', commentType)
   const query = params.toString()
-  return api.get(`/api/v1/board/meetings/${meetingId}/public-comments${query ? '?' + query : ''}`)
+  return api.get(`${API_BASE}/board/meetings/${meetingId}/public-comments${query ? '?' + query : ''}`)
 }
 
 /**
  * Get all pending comments across meetings (staff/admin)
  */
 export async function getPendingComments(limit: number = 50): Promise<PublicComment[]> {
-  return api.get(`/api/v1/board/public-comments/pending?limit=${limit}`)
+  return api.get(`${API_BASE}/board/public-comments/pending?limit=${limit}`)
 }
 
 /**
@@ -171,7 +172,7 @@ export async function moderateComment(
   commentId: number,
   moderation: PublicCommentModerate
 ): Promise<PublicComment> {
-  return api.post(`/api/v1/board/public-comments/${commentId}/moderate`, moderation)
+  return api.post(`${API_BASE}/board/public-comments/${commentId}/moderate`, moderation)
 }
 
 /**
@@ -181,7 +182,7 @@ export async function markCommentReadIntoRecord(
   commentId: number,
   reading: PublicCommentReadIntoRecord
 ): Promise<PublicComment> {
-  return api.post(`/api/v1/board/public-comments/${commentId}/read-into-record`, reading)
+  return api.post(`${API_BASE}/board/public-comments/${commentId}/read-into-record`, reading)
 }
 
 /**
@@ -191,7 +192,7 @@ export async function addStaffResponse(
   commentId: number,
   responseData: PublicCommentStaffResponse
 ): Promise<PublicComment> {
-  return api.post(`/api/v1/board/public-comments/${commentId}/staff-response`, responseData)
+  return api.post(`${API_BASE}/board/public-comments/${commentId}/staff-response`, responseData)
 }
 
 /**
@@ -201,14 +202,14 @@ export async function updateComment(
   commentId: number,
   comment: PublicCommentUpdate
 ): Promise<PublicComment> {
-  return api.put(`/api/v1/board/public-comments/${commentId}`, comment)
+  return api.put(`${API_BASE}/board/public-comments/${commentId}`, comment)
 }
 
 /**
  * Delete a public comment (admin only)
  */
 export async function deleteComment(commentId: number): Promise<{ message: string }> {
-  return api.delete(`/api/v1/board/public-comments/${commentId}`)
+  return api.delete(`${API_BASE}/board/public-comments/${commentId}`)
 }
 
 // ==================== In-Person/Virtual Comment Registration ====================
@@ -222,7 +223,7 @@ export async function registerSpeaker(
   commentType: 'in_person' | 'virtual' = 'in_person'
 ): Promise<PublicComment> {
   return api.post(
-    `/api/v1/board/meetings/${meetingId}/public-comments/register-speaker?comment_type=${commentType}`,
+    `${API_BASE}/board/meetings/${meetingId}/public-comments/register-speaker?comment_type=${commentType}`,
     comment
   )
 }
@@ -233,7 +234,7 @@ export async function registerSpeaker(
 export async function startSpeaking(
   commentId: number
 ): Promise<{ message: string; start_time: string }> {
-  return api.post(`/api/v1/board/public-comments/${commentId}/start-speaking`, {})
+  return api.post(`${API_BASE}/board/public-comments/${commentId}/start-speaking`, {})
 }
 
 /**
@@ -242,7 +243,7 @@ export async function startSpeaking(
 export async function stopSpeaking(
   commentId: number
 ): Promise<{ message: string; end_time: string; duration_seconds: number }> {
-  return api.post(`/api/v1/board/public-comments/${commentId}/stop-speaking`, {})
+  return api.post(`${API_BASE}/board/public-comments/${commentId}/stop-speaking`, {})
 }
 
 // ==================== Comment Period Management ====================
@@ -254,7 +255,7 @@ export async function createCommentPeriod(
   meetingId: number,
   period: CommentPeriodCreate
 ): Promise<CommentPeriod> {
-  return api.post(`/api/v1/board/meetings/${meetingId}/comment-periods`, period)
+  return api.post(`${API_BASE}/board/meetings/${meetingId}/comment-periods`, period)
 }
 
 /**
@@ -264,7 +265,7 @@ export async function updateCommentPeriod(
   periodId: number,
   period: CommentPeriodUpdate
 ): Promise<CommentPeriod> {
-  return api.put(`/api/v1/board/comment-periods/${periodId}`, period)
+  return api.put(`${API_BASE}/board/comment-periods/${periodId}`, period)
 }
 
 /**
@@ -273,7 +274,7 @@ export async function updateCommentPeriod(
 export async function startCommentPeriod(
   periodId: number
 ): Promise<{ message: string; start_time: string }> {
-  return api.post(`/api/v1/board/comment-periods/${periodId}/start`, {})
+  return api.post(`${API_BASE}/board/comment-periods/${periodId}/start`, {})
 }
 
 /**
@@ -282,12 +283,12 @@ export async function startCommentPeriod(
 export async function endCommentPeriod(
   periodId: number
 ): Promise<{ message: string; end_time: string }> {
-  return api.post(`/api/v1/board/comment-periods/${periodId}/end`, {})
+  return api.post(`${API_BASE}/board/comment-periods/${periodId}/end`, {})
 }
 
 /**
  * Delete a comment period (admin only)
  */
 export async function deleteCommentPeriod(periodId: number): Promise<{ message: string }> {
-  return api.delete(`/api/v1/board/comment-periods/${periodId}`)
+  return api.delete(`${API_BASE}/board/comment-periods/${periodId}`)
 }

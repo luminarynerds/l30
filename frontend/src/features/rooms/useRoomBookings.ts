@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react'
 import api from '../../api/client'
+import { API_BASE } from '@/api/types'
 
 interface Room {
   id: number
@@ -45,7 +46,7 @@ export function useRoomBookings() {
   const fetchRooms = useCallback(async (filters?: { room_type?: string; min_capacity?: number }) => {
     setLoading(true)
     try {
-      let url = '/api/v1/rooms?'
+      let url = `${API_BASE}/rooms?`
       if (filters?.room_type) url += `room_type=${filters.room_type}&`
       if (filters?.min_capacity) url += `min_capacity=${filters.min_capacity}&`
       const data = await api.get(url)
@@ -59,7 +60,7 @@ export function useRoomBookings() {
 
   const fetchBookings = useCallback(async (page = 1) => {
     try {
-      const data = await api.get(`/api/v1/rooms/bookings?page=${page}`)
+      const data = await api.get(`${API_BASE}/rooms/bookings?page=${page}`)
       setBookings(data.items || [])
     } catch (err: any) {
       setError(err.message || 'Failed to load bookings')
@@ -74,13 +75,13 @@ export function useRoomBookings() {
     attendee_count?: number
     equipment_requested?: string[]
   }) => {
-    const result = await api.post('/api/v1/rooms/bookings', booking)
+    const result = await api.post(`${API_BASE}/rooms/bookings`, booking)
     await fetchBookings()
     return result
   }, [fetchBookings])
 
   const cancelBooking = useCallback(async (bookingId: number) => {
-    await api.delete(`/api/v1/rooms/bookings/${bookingId}`)
+    await api.delete(`${API_BASE}/rooms/bookings/${bookingId}`)
     await fetchBookings()
   }, [fetchBookings])
 

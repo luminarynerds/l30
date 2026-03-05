@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { API_BASE } from '@/api/types';
 import {
   MessageSquare,
   AlertCircle,
@@ -118,7 +119,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
   useEffect(() => {
     const fetchMeetings = async () => {
       try {
-        const data = await api.get('/api/v1/board/meetings?limit=50') as { meetings?: BoardMeeting[] } | BoardMeeting[]
+        const data = await api.get(`${API_BASE}/board/meetings?limit=50`) as { meetings?: BoardMeeting[] } | BoardMeeting[]
         const meetingsList = Array.isArray(data) ? data : (data.meetings || [])
         setMeetings(meetingsList)
       } catch {

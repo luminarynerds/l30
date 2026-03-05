@@ -1,3 +1,4 @@
+import { API_BASE } from '@/api/types'
 /**
  * Frontend Performance Monitoring Utility
  *
@@ -21,7 +22,7 @@ interface PerformanceMetrics {
 export class PerformanceMonitor {
   private static instance: PerformanceMonitor | null = null
   private metrics: PerformanceMetrics = {}
-  private reportingEndpoint: string = '/api/v1/metrics/frontend'
+  private reportingEndpoint: string = `${API_BASE}/metrics/frontend`
 
   private constructor() {
     this.initializeMonitoring()

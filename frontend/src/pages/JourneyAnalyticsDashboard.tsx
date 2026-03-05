@@ -18,6 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { API_BASE } from '@/api/types';
 import {
   Select,
   SelectContent,
@@ -451,7 +452,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
   const { data: dashboardData, isLoading, refetch } = useQuery<DashboardData>({
     queryKey: ['journeyDashboard', timePeriod],
     queryFn: async () => {
-      const response = await fetchApi<unknown>(`/api/v1/analytics/journeys?hours=${timePeriod}`, {
+      const response = await fetchApi<unknown>(`${API_BASE}/analytics/journeys?hours=${timePeriod}`, {
         method: 'GET',
       })
       return response.data

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
+import { API_BASE } from '@/api/types';
 import {
   RotateCcw,
   Search,
@@ -86,7 +87,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       })
       if (entityTypeFilter) params.set("entity_type", entityTypeFilter)
 
-      const response = await fetch(`/api/v1/audit-reversal/entries?${params}`, {
+      const response = await fetch(`${API_BASE}/audit-reversal/entries?${params}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch audit entries")
@@ -103,7 +104,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
   const fetchReversalRequests = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/audit-reversal/requests?status=pending", {
+      const response = await fetch(`${API_BASE}/audit-reversal/requests?status=pending`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch requests")
@@ -130,7 +131,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       return
     }
     try {
-      const response = await fetch("/api/v1/audit-reversal/request", {
+      const response = await fetch(`${API_BASE}/audit-reversal/request`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -155,7 +156,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
   const handleApproveReversal = async (requestId: number) => {
     if (!token) return
     try {
-      const response = await fetch(`/api/v1/audit-reversal/requests/${requestId}/approve`, {
+      const response = await fetch(`${API_BASE}/audit-reversal/requests/${requestId}/approve`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -174,7 +175,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
   const handleRejectReversal = async (requestId: number) => {
     if (!token) return
     try {
-      const response = await fetch(`/api/v1/audit-reversal/requests/${requestId}/reject`, {
+      const response = await fetch(`${API_BASE}/audit-reversal/requests/${requestId}/reject`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,

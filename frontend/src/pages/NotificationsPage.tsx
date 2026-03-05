@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { API_BASE } from '@/api/types';
 import {
   Bell, AlertTriangle, Clock, Award, TrendingUp, MessageCircle,
   Check, Trash2, Filter, ChevronLeft, ChevronRight, Loader2,
@@ -199,7 +200,7 @@ export default function NotificationsPage(): React.ReactElement {
         params.append('is_read', readFilter === 'read' ? 'true' : 'false')
       }
 
-      const data = await api.get(`/api/v1/strategic/notifications?${params.toString()}`)
+      const data = await api.get(`${API_BASE}/strategic/notifications?${params.toString()}`)
       setNotifications(data.notifications || data || [])
       setTotalPages(data.total_pages || 1)
       setTotalCount(data.total || (data.notifications || data || []).length)
@@ -225,7 +226,7 @@ export default function NotificationsPage(): React.ReactElement {
   const handleMarkAsRead = async (notification: Notification) => {
     setProcessingIds(prev => new Set(prev).add(notification.id))
     try {
-      await api.put(`/api/v1/strategic/notifications/${notification.id}/read`, { is_read: !notification.is_read })
+      await api.put(`${API_BASE}/strategic/notifications/${notification.id}/read`, { is_read: !notification.is_read })
       setNotifications(prev =>
         prev.map(n => (n.id === notification.id ? { ...n, is_read: !n.is_read } : n))
       )
@@ -249,7 +250,7 @@ export default function NotificationsPage(): React.ReactElement {
 
     setProcessingIds(prev => new Set(prev).add(notification.id))
     try {
-      await api.delete(`/api/v1/strategic/notifications/${notification.id}`)
+      await api.delete(`${API_BASE}/strategic/notifications/${notification.id}`)
       setNotifications(prev => prev.filter(n => n.id !== notification.id))
       setTotalCount(prev => prev - 1)
       setDeletedNotification(notification)
@@ -307,7 +308,7 @@ export default function NotificationsPage(): React.ReactElement {
   const handleMarkAllRead = async () => {
     setMarkingAllRead(true)
     try {
-      await api.post('/api/v1/strategic/notifications/mark-all-read')
+      await api.post(`${API_BASE}/strategic/notifications/mark-all-read`)
       setNotifications(prev => prev.map(n => ({ ...n, is_read: true })))
       toast.success('All notifications marked as read')
     } catch {

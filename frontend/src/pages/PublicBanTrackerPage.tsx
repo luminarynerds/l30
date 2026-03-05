@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import { API_BASE } from '@/api/types';
 import {
   ShieldAlert,
   BookOpen,
@@ -622,7 +623,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
       setStatsLoading(true)
       setStatsError(null)
       try {
-        const data: BanStats = await api.get('/api/v1/ban-tracker/public/stats')
+        const data: BanStats = await api.get(`${API_BASE}/ban-tracker/public/stats`)
         if (!cancelled) setStats(data)
       } catch (err: unknown) {
         if (!cancelled) {
@@ -651,7 +652,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
       if (searchDebounced.trim()) params.set('search', searchDebounced.trim())
 
       const data: BanReportsResponse = await api.get(
-        `/api/v1/ban-tracker/public/reports?${params.toString()}`
+        `${API_BASE}/ban-tracker/public/reports?${params.toString()}`
       )
       setReports(data.reports)
       setTotalPages(data.total_pages)

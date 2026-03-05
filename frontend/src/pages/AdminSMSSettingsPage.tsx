@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
+import { API_BASE } from '@/api/types';
 import {
   MessageSquare,
   Settings,
@@ -73,7 +74,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
     if (!token) return
     setIsLoading(true)
     try {
-      const response = await fetch("/api/v1/sms/config", {
+      const response = await fetch(`${API_BASE}/sms/config`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch config")
@@ -89,7 +90,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
   const fetchStats = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/sms/stats", {
+      const response = await fetch(`${API_BASE}/sms/stats`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch stats")
@@ -103,7 +104,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
   const fetchTemplates = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/sms/templates", {
+      const response = await fetch(`${API_BASE}/sms/templates`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch templates")
@@ -126,7 +127,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
     if (!token || !config) return
     setIsSaving(true)
     try {
-      const response = await fetch("/api/v1/sms/config", {
+      const response = await fetch(`${API_BASE}/sms/config`, {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -157,7 +158,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
       return
     }
     try {
-      const response = await fetch("/api/v1/sms/test", {
+      const response = await fetch(`${API_BASE}/sms/test`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,

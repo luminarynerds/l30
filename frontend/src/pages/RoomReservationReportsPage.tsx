@@ -296,7 +296,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
     if (!firstRow) return
     const headers = Object.keys(firstRow).join(",")
     const rows = data.map((row) => Object.values(row).join(",")).join("\n")
-    const csv = `${headers}\n${rows}`
+    const csv = `${headers}\${rows}`
     const blob = new Blob([csv], { type: "text/csv" })
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")

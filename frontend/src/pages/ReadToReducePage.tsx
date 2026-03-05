@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
+import { API_BASE } from '@/api/types';
 import {
   Book, Clock, Star, Send, CheckCircle, XCircle, Loader2, Trophy, Sparkles,
   Flame, Zap, Crown, Compass, PenTool, BookMarked, Sword, BookOpen,
@@ -125,7 +126,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
     if (!token) return
     setIsExporting(true)
     try {
-      const res = await fetch("/api/v1/reading/export", {
+      const res = await fetch(`${API_BASE}/reading/export`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ date_from: dateFrom || null, date_to: dateTo || null, teacher_name: teacherName || null, school_name: schoolName || null }),
@@ -218,23 +219,23 @@ export default function ReadToReducePage(): React.ReactElement {
     try {
       const headers = { Authorization: `Bearer ${token}` }
       const [balanceRes, statsRes, achievementsRes, logsRes, communityRes] = await Promise.all([
-        fetch("/api/v1/reading/balance", { headers }).then(r => {
+        fetch(`${API_BASE}/reading/balance`, { headers }).then(r => {
           if (!r.ok) throw new Error('Failed to fetch balance');
           return r.json();
         }),
-        fetch("/api/v1/reading/my-stats", { headers }).then(r => {
+        fetch(`${API_BASE}/reading/my-stats`, { headers }).then(r => {
           if (!r.ok) throw new Error('Failed to fetch stats');
           return r.json();
         }),
-        fetch("/api/v1/reading/achievements", { headers }).then(r => {
+        fetch(`${API_BASE}/reading/achievements`, { headers }).then(r => {
           if (!r.ok) throw new Error('Failed to fetch achievements');
           return r.json();
         }),
-        fetch("/api/v1/reading/logs?limit=10", { headers }).then(r => {
+        fetch(`${API_BASE}/reading/logs?limit=10`, { headers }).then(r => {
           if (!r.ok) throw new Error('Failed to fetch logs');
           return r.json();
         }),
-        fetch("/api/v1/reading/community", { headers }).then(r => {
+        fetch(`${API_BASE}/reading/community`, { headers }).then(r => {
           if (!r.ok) throw new Error('Failed to fetch community data');
           return r.json();
         }),
@@ -261,7 +262,7 @@ export default function ReadToReducePage(): React.ReactElement {
     setIsSubmitting(true)
     try {
       const dateObj = new Date(readingDate + "T12:00:00")
-      const res = await fetch("/api/v1/reading/log", {
+      const res = await fetch(`${API_BASE}/reading/log`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ minutes, book_title: bookTitle || null, book_author: bookAuthor || null, notes: notes || null, reading_date: dateObj.toISOString() }),

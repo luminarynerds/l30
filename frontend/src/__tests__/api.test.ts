@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
+import { API_BASE } from '@/api/types';
 import {
   getMyCheckouts,
   getMyHolds,
@@ -49,7 +50,7 @@ describe("API Service", () => {
       expect(Array.isArray(result)).toBe(true)
       expect(result).toEqual(mockCheckouts)
       expect(global.fetch).toHaveBeenCalledWith(
-        expect.stringContaining("/api/v1/circulation/checkouts"),
+        expect.stringContaining(`${API_BASE}/circulation/checkouts`),
         expect.objectContaining({
           credentials: "include",
           headers: expect.objectContaining({ Authorization: "Bearer test-token-123" }),
@@ -95,7 +96,7 @@ describe("API Service", () => {
       expect(Array.isArray(result)).toBe(true)
       expect(result).toEqual(mockHolds)
       expect(global.fetch).toHaveBeenCalledWith(
-        expect.stringContaining("/api/v1/circulation/holds"),
+        expect.stringContaining(`${API_BASE}/circulation/holds`),
         expect.objectContaining({
           credentials: "include",
           headers: expect.objectContaining({ Authorization: "Bearer test-token-123" }),
@@ -138,7 +139,7 @@ describe("API Service", () => {
 
       expect(result).toEqual(mockRenewedCheckout)
       expect(global.fetch).toHaveBeenCalledWith(
-        expect.stringContaining("/api/v1/circulation/renew/5"),
+        expect.stringContaining(`${API_BASE}/circulation/renew/5`),
         expect.objectContaining({
           method: "POST",
           credentials: "include",
@@ -169,7 +170,7 @@ describe("API Service", () => {
       await cancelHold(mockToken, holdId)
 
       expect(global.fetch).toHaveBeenCalledWith(
-        expect.stringContaining("/api/v1/circulation/holds/3"),
+        expect.stringContaining(`${API_BASE}/circulation/holds/3`),
         expect.objectContaining({
           method: "DELETE",
           credentials: "include",
@@ -205,7 +206,7 @@ describe("API Service", () => {
 
       expect(result).toEqual(mockTokenResponse)
       expect(global.fetch).toHaveBeenCalledWith(
-        expect.stringContaining("/api/v1/auth/login"),
+        expect.stringContaining(`${API_BASE}/auth/login`),
         expect.objectContaining({
           method: "POST",
           credentials: "include",
@@ -245,7 +246,7 @@ describe("API Service", () => {
       expect(result.items).toHaveLength(1)
       expect(result.total).toBe(1)
       expect(global.fetch).toHaveBeenCalledWith(
-        expect.stringContaining("/api/v1/catalog?"),
+        expect.stringContaining(`${API_BASE}/catalog?`),
         expect.objectContaining({ credentials: "include" })
       )
     })

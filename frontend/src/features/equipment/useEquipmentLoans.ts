@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react'
 import api from '../../api/client'
 import { logger } from '@/utils/logger'
+import { API_BASE } from '@/api/types'
 
 interface EquipmentItem {
   id: number
@@ -38,7 +39,7 @@ export function useEquipmentLoans() {
   const fetchEquipment = useCallback(async (type?: string) => {
     setLoading(true)
     try {
-      let url = '/api/v1/equipment?available_only=true'
+      let url = `${API_BASE}/equipment?available_only=true`
       if (type) url += `&equipment_type=${type}`
       const data = await api.get(url)
       setEquipment(data.items || [])
@@ -51,7 +52,7 @@ export function useEquipmentLoans() {
 
   const fetchLoans = useCallback(async () => {
     try {
-      const data = await api.get('/api/v1/equipment/checkouts/mine')
+      const data = await api.get(`${API_BASE}/equipment/checkouts/mine`)
       setLoans(data.items || data || [])
     } catch (err: any) {
       setError(err.message || 'Failed to load loans')
@@ -60,7 +61,7 @@ export function useEquipmentLoans() {
 
   const checkoutEquipment = useCallback(async (equipmentId: number) => {
     try {
-      const result = await api.post('/api/v1/equipment/checkouts', { equipment_id: equipmentId })
+      const result = await api.post(`${API_BASE}/equipment/checkouts`, { equipment_id: equipmentId })
       await fetchLoans()
       return result
     } catch (error) {
@@ -71,7 +72,7 @@ export function useEquipmentLoans() {
 
   const returnEquipment = useCallback(async (loanId: number) => {
     try {
-      await api.post(`/api/v1/equipment/checkouts/${loanId}/return`, {})
+      await api.post(`${API_BASE}/equipment/checkouts/${loanId}/return`, {})
       await fetchLoans()
     } catch (error) {
       logger.error('Failed to return equipment:', error)

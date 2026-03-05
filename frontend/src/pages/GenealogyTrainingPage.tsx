@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import { genealogyEnrollmentApi } from '@/api/genealogy-api'
+import { API_BASE } from '@/api/types'
 
 interface Course {
   id: number
@@ -176,7 +177,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
   useEffect(() => {
     const loadCourses = async () => {
       try {
-        const response = await fetch('/api/v1/genealogy/courses')
+        const response = await fetch(`${API_BASE}/genealogy/courses`)
         if (!response.ok) throw new Error('Failed to load courses')
         const data = await response.json()
         setCourses(data)

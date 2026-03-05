@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback } from 'react'
+import { API_BASE } from '@/api/types';
 import {
   ChevronLeft,
   ChevronRight,
@@ -242,7 +243,7 @@ const CalendarExportMenu = React.memo(function CalendarExportMenu({
 
   const handleCopySubscriptionUrl = () => {
     // In a real app, this would be a URL to an API endpoint that serves the iCal feed
-    const subscriptionUrl = `${window.location.origin}/api/v1/events/calendar.ics`
+    const subscriptionUrl = `${window.location.origin}${API_BASE}/events/calendar.ics`
     navigator.clipboard.writeText(subscriptionUrl)
     onClose()
   }

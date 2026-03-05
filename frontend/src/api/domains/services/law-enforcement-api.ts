@@ -14,6 +14,7 @@
  */
 
 import { fetchApi } from '@/lib/api-client'
+import { API_BASE } from '@/api/types'
 
 // ==================== Enum Types ====================
 
@@ -376,7 +377,7 @@ export interface LawEnforcementRequestFilters {
 
 // ==================== API Functions ====================
 
-const BASE_PATH = '/api/v1/law-enforcement'
+const BASE_PATH = `${API_BASE}/law-enforcement`
 
 /**
  * Create a new law enforcement request

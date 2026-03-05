@@ -6,8 +6,9 @@
  */
 
 import api from './client'
+import { API_BASE } from '@/api/types'
 
-const BASE = '/api/v1/attendance'
+const BASE = `${API_BASE}/attendance`
 
 // ============================================================================
 // Types

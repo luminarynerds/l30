@@ -5,6 +5,7 @@
 
 import { API_BASE_URL } from '../../../constants/api';
 import { getAccessToken } from '../../../utils/tokenStore';
+import { API_BASE } from '@/api/types'
 
 export interface SharedResource {
   resource_id: number;

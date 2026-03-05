@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
 import api from '@/api/client';
 import toast from 'react-hot-toast';
+import { API_BASE } from '@/api/types';
 import {
   Settings,
   Save,
@@ -139,7 +140,7 @@ export default function AdminEmailNotificationConfigPage() {
       setLoading(true);
       // In a real implementation, this would fetch from an actual endpoint
       // For now, we'll use the data already available from organization features
-      const response = await api.get('/api/v1/organization-features');
+      const response = await api.get(`${API_BASE}/organization-features`);
 
       // Extract notification config from organization features if available
       if (response.configuration?.notification_settings) {
@@ -161,7 +162,7 @@ export default function AdminEmailNotificationConfigPage() {
 
   const loadAuditLogs = async () => {
     try {
-      const response = await api.get('/api/v1/admin/audit/staff-activity?page=1&page_size=10');
+      const response = await api.get(`${API_BASE}/admin/audit/staff-activity?page=1&page_size=10`);
       if (response && response.logs) {
         setAuditLogs(response.logs.map((log: { id: number; action?: string; activity_type?: string; changes?: Record<string, { old: string | number | boolean; new: string | number | boolean }>; details?: Record<string, { old: string | number | boolean; new: string | number | boolean }>; changed_by?: string; admin_email?: string; changed_at?: string; created_at?: string }) => ({
           id: log.id,
@@ -204,7 +205,7 @@ export default function AdminEmailNotificationConfigPage() {
         reason: reason || 'Admin update via email notification settings UI',
       };
 
-      await api.patch('/api/v1/organization-features', payload);
+      await api.patch(`${API_BASE}/organization-features`, payload);
       await refetch();
       await loadConfiguration();
       toast.success('Email notification settings updated successfully');
@@ -233,7 +234,7 @@ export default function AdminEmailNotificationConfigPage() {
 
     try {
       setTestingEmail(true);
-      await api.post('/api/v1/notifications/send-test', {
+      await api.post(`${API_BASE}/notifications/send-test`, {
         email: config.test_email_address,
         template_id: 'test_notification',
       });

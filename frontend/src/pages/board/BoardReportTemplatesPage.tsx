@@ -3,6 +3,7 @@ import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionD
 import { Plus, Edit2, Trash2, Star, Loader2 } from "lucide-react";
 import api from "../../api/api";
 import toast from "react-hot-toast";
+import { API_BASE } from '@/api/types'
 
 interface ReportTemplate {
   id: number;
@@ -32,7 +33,7 @@ export default function BoardReportTemplatesPage() {
   const fetchTemplates = async () => {
     try {
       setLoading(true);
-      const response = await api.get("/api/v1/board/reports/templates?active_only=false");
+      const response = await api.get(`${API_BASE}/board/reports/templates?active_only=false`);
       setTemplates(response);
     } catch (error: unknown) {
       console.error("Failed to fetch templates:", error);
@@ -51,7 +52,7 @@ export default function BoardReportTemplatesPage() {
     if (pendingDeleteId === null) return;
     try {
       setDeleting(pendingDeleteId);
-      await api.delete(`/api/v1/board/reports/templates/${pendingDeleteId}`);
+      await api.delete(`${API_BASE}/board/reports/templates/${pendingDeleteId}`);
       toast.success("Template deleted");
       fetchTemplates();
     } catch (error: unknown) {
@@ -245,7 +246,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
 
   const fetchTemplate = async () => {
     try {
-      const response = await api.get(`/api/v1/board/reports/templates/${templateId}`);
+      const response = await api.get(`${API_BASE}/board/reports/templates/${templateId}`);
       setFormData(response);
     } catch (error: unknown) {
       console.error("Failed to fetch template:", error);
@@ -259,10 +260,10 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
       setLoading(true);
 
       if (templateId) {
-        await api.put(`/api/v1/board/reports/templates/${templateId}`, formData);
+        await api.put(`${API_BASE}/board/reports/templates/${templateId}`, formData);
         toast.success("Template updated");
       } else {
-        await api.post("/api/v1/board/reports/templates", formData);
+        await api.post(`${API_BASE}/board/reports/templates`, formData);
         toast.success("Template created");
       }
 

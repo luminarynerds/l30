@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { Calendar, MapPin, Video, Clock, FileText, Sparkles, ChevronLeft, AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import api from "../../api/api";
 import MeetingRecordingPlayer from "../../components/board/MeetingRecordingPlayer";
+import { API_BASE } from '@/api/types'
 
 interface BoardMeeting {
   id: number;
@@ -63,14 +64,14 @@ export default function MeetingDetailPage() {
       try {
         // Check if user is authenticated
         try {
-          await api.get("/api/v1/auth/me");
+          await api.get(`${API_BASE}/auth/me`);
           setIsAuthenticated(true);
         } catch {
           setIsAuthenticated(false);
         }
 
         // Fetch meeting details
-        const data = await api.get("/api/v1/board/meetings?limit=100");
+        const data = await api.get(`${API_BASE}/board/meetings?limit=100`);
         const meetings = Array.isArray(data) ? data : (data.meetings || []);
         const found = meetings.find((m: BoardMeeting) => m.id === parseInt(meetingId || "0"));
         if (!found) {
@@ -82,14 +83,14 @@ export default function MeetingDetailPage() {
         // If authenticated, fetch brief and checklist
         if (isAuthenticated) {
           try {
-            const briefData = await api.get("/api/v1/board/meetings/" + meetingId + "/brief");
+            const briefData = await api.get(`${API_BASE}/board/meetings/` + meetingId + "/brief");
             setBrief(briefData);
           } catch {
             // No brief yet
           }
 
           try {
-            const checklistData = await api.get("/api/v1/board/meetings/" + meetingId + "/checklist");
+            const checklistData = await api.get(`${API_BASE}/board/meetings/` + meetingId + "/checklist");
             setChecklist(checklistData);
           } catch {
             // Checklist not available
@@ -108,7 +109,7 @@ export default function MeetingDetailPage() {
   const generateBrief = async () => {
     setGeneratingBrief(true);
     try {
-      const result = await api.post("/api/v1/board/meetings/" + meetingId + "/brief", {});
+      const result = await api.post(`${API_BASE}/board/meetings/` + meetingId + "/brief", {});
       setBrief(result);
     } catch (err: unknown) {
       const error = err as Record<string, unknown>;

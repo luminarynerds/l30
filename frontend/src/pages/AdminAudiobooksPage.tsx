@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { API_BASE } from '@/api/types';
 import {
   Loader2,
   AlertCircle,
@@ -24,14 +25,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 // Placeholder API functions
 async function getAudiobooksStats() {
-  const response = await fetch('/api/v1/audiobooks/stats')
+  const response = await fetch(`${API_BASE}/audiobooks/stats`)
   if (!response.ok) throw new Error('Failed to fetch stats')
   return response.json()
 }
 
 async function getAudiobooksList(filters?: any) {
   const params = new URLSearchParams(filters)
-  const response = await fetch(`/api/v1/audiobooks?${params}`)
+  const response = await fetch(`${API_BASE}/audiobooks?${params}`)
   if (!response.ok) throw new Error('Failed to fetch audiobooks')
   return response.json()
 }

@@ -14,6 +14,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import api from '../api/api'
+import { API_BASE } from '@/api/types'
 
 // ==================== Types ====================
 
@@ -84,7 +85,7 @@ export function usePrintQueue(options: UsePrintQueueOptions = {}): UsePrintQueue
 
     try {
       const response = await api.get<{ jobs: PrintJob[] }>(
-        '/api/v1/print/queue'
+        `${API_BASE}/print/queue`
       )
 
       setJobs(response.data.jobs || [])
