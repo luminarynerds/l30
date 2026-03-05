@@ -1,11 +1,7 @@
 """
 Indie Admin Settings API
 
-Platform configuration for indie author system:
-- Commission rates and platform fees
-- Stripe Connect status overview
-- Content policies and submission limits
-- Feature toggles
+Platform configuration for indie author system, persisted in indie_platform_config table.
 """
 
 import logging
@@ -14,7 +10,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, update
+from sqlalchemy import select, func, text
 
 from ...core.database import get_db
 from ...models.user import User, UserRole
@@ -49,20 +45,39 @@ class UpdateSettingsRequest(BaseModel):
     max_active_submissions: Optional[int] = None
 
 
-# In-memory settings (would be in DB config table in production)
-_platform_settings = {
-    "commission_rate": 0.30,
-    "min_payout_threshold": 25.00,
-    "max_upload_size_mb": 100,
-    "auto_approve_verified": False,
-    "require_isbn": False,
-    "max_active_submissions": 10,
-}
-
-
 def _require_admin(user: User):
     if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=403, detail="Admin access required")
+
+
+async def _get_config(db: AsyncSession) -> dict:
+    """Get platform config from DB, creating default row if missing."""
+    result = await db.execute(text(
+        "SELECT commission_rate, min_payout_threshold, max_upload_size_mb, "
+        "auto_approve_verified, require_isbn, max_active_submissions "
+        "FROM indie_platform_config WHERE id = 1"
+    ))
+    row = result.first()
+    if row:
+        return {
+            "commission_rate": row[0],
+            "min_payout_threshold": row[1],
+            "max_upload_size_mb": row[2],
+            "auto_approve_verified": row[3],
+            "require_isbn": row[4],
+            "max_active_submissions": row[5],
+        }
+    # Create default row if missing
+    await db.execute(text("INSERT INTO indie_platform_config (id) VALUES (1)"))
+    await db.commit()
+    return {
+        "commission_rate": 0.30,
+        "min_payout_threshold": 25.00,
+        "max_upload_size_mb": 100,
+        "auto_approve_verified": False,
+        "require_isbn": False,
+        "max_active_submissions": 10,
+    }
 
 
 @router.get("", response_model=PlatformSettingsResponse)
@@ -71,6 +86,8 @@ async def get_platform_settings(
     db: AsyncSession = Depends(get_db),
 ):
     _require_admin(current_user)
+
+    config = await _get_config(db)
 
     total = (await db.execute(select(func.count(IndieAuthor.id)))).scalar() or 0
     verified = (await db.execute(
@@ -87,7 +104,7 @@ async def get_platform_settings(
     )).scalar() or 0
 
     return PlatformSettingsResponse(
-        **_platform_settings,
+        **config,
         stripe_connected_count=stripe_connected,
         total_authors=total,
         verified_authors=verified,
@@ -106,5 +123,19 @@ async def update_platform_settings(
     updates = settings.model_dump(exclude_none=True)
     if not updates:
         raise HTTPException(status_code=400, detail="No settings to update")
-    _platform_settings.update(updates)
+
+    # Build SET clause dynamically
+    set_parts = []
+    params = {}
+    for key, value in updates.items():
+        set_parts.append(f"{key} = :{key}")
+        params[key] = value
+    set_parts.append("updated_at = NOW()")
+    set_parts.append(f"updated_by = :user_id")
+    params["user_id"] = current_user.id
+
+    query = text(f"UPDATE indie_platform_config SET {', '.join(set_parts)} WHERE id = 1")
+    await db.execute(query, params)
+    await db.commit()
+
     return {"status": "updated", "updated_fields": list(updates.keys())}
