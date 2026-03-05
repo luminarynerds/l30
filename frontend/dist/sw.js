@@ -1,4 +1,13 @@
-const API_BASE = process.env.VITE_API_BASE || '/api/v1'
+let API_BASE = ''
+
+function setApiBaseFromUrl(url) {
+  if (API_BASE) return API_BASE;
+  const parts = url.pathname.split('/').filter(Boolean);
+  if (parts.length >= 2 && parts[0] === 'api') {
+    API_BASE = `/${parts[0]}/${parts[1]}`;
+  }
+  return API_BASE;
+}
 /**
  * Service Worker for Little Schitt Creek Regional Library
  *
@@ -22,9 +31,9 @@ const API_BASE = process.env.VITE_API_BASE || '/api/v1'
 const CACHE_VERSION = 'v1.1.1';
 
 // Cache names
-const STATIC_CACHE = `lsc-static-${CACHE_VERSIO}N}`;
-const API_CACHE = `lsc-api-${CACHE_VERSIO}N}`;
-const FONT_CACHE = `lsc-fonts-${CACHE_VERSIO}N}`;
+const STATIC_CACHE = `lsc-static-${CACHE_VERSION}`;
+const API_CACHE = `lsc-api-${CACHE_VERSION}`;
+const FONT_CACHE = `lsc-fonts-${CACHE_VERSION}`;
 
 // All cache names for cleanup
 const CACHE_NAMES = [STATIC_CACHE, API_CACHE, FONT_CACHE];
@@ -176,6 +185,10 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
+  if (isAPIRequest(url)) {
+    setApiBaseFromUrl(url);
+  }
+
   // Skip non-GET requests except for circulation operations
   if (request.method !== 'GET') {
     if (isCirculationOperation(request)) {
@@ -237,6 +250,12 @@ self.addEventListener('message', (event) => {
       getQueueStatus().then((status) => {
         event.source.postMessage({ type: 'QUEUE_STATUS', ...status });
       });
+      break;
+
+    case 'SET_API_BASE':
+      if (payload?.apiBase) {
+        API_BASE = payload.apiBase;
+      }
       break;
 
     // SECURITY: Clear all potentially sensitive data from cache on logout
@@ -352,11 +371,14 @@ function isCirculationOperation(request) {
   if (request.method !== 'POST') return false;
 
   const url = new URL(request.url);
+  const apiBase = setApiBaseFromUrl(url);
+  if (!apiBase) return false;
+
   const circulationEndpoints = [
-    'API_BASE + '/staff/checkout'',
-    'API_BASE + '/staff/checkin-barcode'',
-    'API_BASE + '/circulation/checkout'',
-    'API_BASE + '/circulation/checkin'',
+    `${apiBase}/staff/checkout`,
+    `${apiBase}/staff/checkin-barcode`,
+    `${apiBase}/circulation/checkout`,
+    `${apiBase}/circulation/checkin`,
   ];
 
   return circulationEndpoints.some((endpoint) => url.pathname.includes(endpoint));
@@ -679,7 +701,7 @@ async function syncOfflineQueue() {
           });
         });
       } else {
-        throw new Error(`HTTP ${response.statu}s}`);
+        throw new Error(`HTTP ${response.status}`);
       }
     } catch (error) {
       console.error('[SW] Failed to sync operation:', operation.id, error);
@@ -751,7 +773,7 @@ async function getQueueStatus() {
  * Generate unique ID
  */
 function generateId() {
-  return `${Date.now}()}-${Math.random}().toString(36).substr(2, 9)}`;
+  return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 }
 
 /**
@@ -1000,7 +1022,7 @@ async function storePanicAlertLocally(alertData) {
  */
 async function sendPanicAlertToBackend(alertData) {
   try {
-    const response = await fetch('API_BASE + '/panic-alerts'', {
+    const response = await fetch(`${API_BASE}/panic-alerts`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

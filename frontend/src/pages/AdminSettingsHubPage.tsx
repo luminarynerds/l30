@@ -12,6 +12,7 @@ import {
   Building2,
   ChevronRight,
   Globe,
+  Zap,
 } from "lucide-react";
 
 interface SettingsItem {
@@ -42,7 +43,7 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
   },
   {
     title: "Technology & AI",
-    icon: Cpu,
+    icon: Zap,
     items: [
       { label: "AI Settings", path: "/admin/ai", description: "AI features and model configuration" },
       { label: "Library AI Agents", path: "/admin/ai/agents", description: "Manage AI agent behaviors" },
