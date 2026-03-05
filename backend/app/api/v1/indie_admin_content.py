@@ -8,6 +8,7 @@ Content moderation dashboard:
 """
 
 import logging
+from ._core.indie_audit import log_indie_action
 from typing import Optional, List
 from datetime import datetime
 
@@ -162,4 +163,6 @@ async def review_content(
 
     ebook.submission_status = new_status
     await db.commit()
+    action_map = {"approve": "INDIE_CONTENT_APPROVED", "reject": "INDIE_CONTENT_REJECTED", "needs_revision": "INDIE_CONTENT_REVISION_REQUESTED"}
+    await log_indie_action(db, current_user.id, action_map.get(action.decision, "INDIE_CONTENT_APPROVED"), "indie_ebook", ebook_id, {"decision": action.decision, "title": ebook.title})
     return {"status": action.decision, "ebook_id": ebook_id}
