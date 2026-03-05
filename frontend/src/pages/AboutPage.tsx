@@ -94,24 +94,28 @@ function formatAddress(branch: Branch): string {
 }
 
 export default function AboutPage(): React.ReactElement {
-  const { data: staffBios } = useQuery({
+  const { data: staffBios, isLoading: staffLoading } = useQuery({
     queryKey: ['staffBios'],
     queryFn: getStaffBios,
+    staleTime: 10 * 60 * 1000,
   });
 
-  const { data: branches } = useQuery({
+  const { data: branches, isLoading: branchesLoading } = useQuery({
     queryKey: ['branches'],
     queryFn: () => listBranches({ active_only: true }),
+    staleTime: 10 * 60 * 1000,
   });
 
   const { data: challengeStats } = useQuery({
     queryKey: ['publicChallengeStats'],
     queryFn: getPublicStats,
+    staleTime: 5 * 60 * 1000,
   });
 
   const { data: libraryNumbers } = useQuery({
     queryKey: ['libraryNumbers'],
     queryFn: () => fetchApi<LibraryNumbers>('/stats/library-numbers'),
+    staleTime: 5 * 60 * 1000,
   });
 
   const statsDisplay = [
@@ -567,7 +571,18 @@ export default function AboutPage(): React.ReactElement {
             A ragtag band of book lovers, technology enthusiasts, and community champions.
           </p>
 
-          {staffBios && staffBios.length > 0 ? (
+          {staffLoading ? (
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="bg-white dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-500 animate-pulse">
+                  <div className="w-14 h-14 bg-earth-200 dark:bg-earth-600 rounded-full mx-auto mb-3" />
+                  <div className="h-4 bg-earth-200 dark:bg-earth-600 rounded w-2/3 mx-auto mb-2" />
+                  <div className="h-3 bg-earth-200 dark:bg-earth-600 rounded w-1/2 mx-auto mb-2" />
+                  <div className="h-3 bg-earth-200 dark:bg-earth-600 rounded w-3/4 mx-auto" />
+                </div>
+              ))}
+            </div>
+          ) : staffBios && staffBios.length > 0 ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {staffBios.map((member: StaffBio, index: number) => (
                 <div
@@ -579,6 +594,7 @@ export default function AboutPage(): React.ReactElement {
                       src={member.photo_url}
                       alt={member.staff_name}
                       className="w-14 h-14 rounded-full object-cover mx-auto mb-3"
+                      onError={(e) => { const img = e.target as HTMLImageElement; img.style.display = "none"; img.nextElementSibling?.removeAttribute("style"); }}
                     />
                   ) : (
                     <div className={`w-14 h-14 ${STAFF_COLORS[index % STAFF_COLORS.length]} rounded-full flex items-center justify-center mx-auto mb-3`}>
@@ -594,16 +610,7 @@ export default function AboutPage(): React.ReactElement {
               ))}
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="bg-white dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-500 animate-pulse">
-                  <div className="w-14 h-14 bg-earth-200 dark:bg-earth-600 rounded-full mx-auto mb-3" />
-                  <div className="h-4 bg-earth-200 dark:bg-earth-600 rounded w-2/3 mx-auto mb-2" />
-                  <div className="h-3 bg-earth-200 dark:bg-earth-600 rounded w-1/2 mx-auto mb-2" />
-                  <div className="h-3 bg-earth-200 dark:bg-earth-600 rounded w-3/4 mx-auto" />
-                </div>
-              ))}
-            </div>
+            <p className="text-center text-earth-600 dark:text-earth-300">Staff information coming soon.</p>
           )}
         </div>
       </section>
@@ -620,7 +627,16 @@ export default function AboutPage(): React.ReactElement {
             </h2>
           </div>
 
-          {branches && branches.length > 0 ? (
+          {branchesLoading ? (
+            <div className="space-y-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-500 animate-pulse">
+                  <div className="h-5 bg-earth-200 dark:bg-earth-600 rounded w-1/3 mb-2" />
+                  <div className="h-4 bg-earth-200 dark:bg-earth-600 rounded w-2/3" />
+                </div>
+              ))}
+            </div>
+          ) : branches && branches.length > 0 ? (
             <div className="space-y-3">
               {branches.map((branch: Branch) => (
                 <div
@@ -645,14 +661,7 @@ export default function AboutPage(): React.ReactElement {
               ))}
             </div>
           ) : (
-            <div className="space-y-3">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-500 animate-pulse">
-                  <div className="h-5 bg-earth-200 dark:bg-earth-600 rounded w-1/3 mb-2" />
-                  <div className="h-4 bg-earth-200 dark:bg-earth-600 rounded w-2/3" />
-                </div>
-              ))}
-            </div>
+            <p className="text-center text-earth-600 dark:text-earth-300">Branch information coming soon.</p>
           )}
         </div>
       </section>
