@@ -48,6 +48,7 @@ from ....services.bulk_operations_service import (
     bulk_waive_fines as svc_bulk_waive,
     validate_bulk_request,
 )
+from ....services.unified_circulation_service import checkout_item
 from ....services.patron_query_builder import PatronQueryBuilder
 from ..dependencies import require_staff
 from .patrons_schemas import (
@@ -1214,57 +1215,29 @@ async def quick_checkout_for_patron(
     Quick checkout an item for a patron by barcode.
 
     Used from the patron detail view for fast circulation.
+    Delegates to the unified circulation service for consistent validation
+    (checkout limits, hold handling, role-based loan periods, problem resolution).
     """
     patron = await get_or_404(db, User, patron_id, "Patron not found")
-    if not patron.is_active:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Patron account is blocked")
 
+    # Look up item by barcode
     result = await db.execute(select(CatalogItem).where(CatalogItem.barcode == checkout_data.barcode))
     item = result.scalar_one_or_none()
     if not item:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found with that barcode")
 
-    from ....models.catalog import ItemStatus
-    if item.status != ItemStatus.available:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Item is not available (status: {item.status})")
-
-    existing_checkout = await db.execute(
-        select(Checkout).where(
-            Checkout.item_id == item.id,
-            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue])
-        )
-    )
-    if existing_checkout.scalar_one_or_none():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Item is already checked out")
-
-    due_date = datetime.now(timezone.utc) + timedelta(days=14)
-    checkout = Checkout(
-        user_id=patron_id,
+    # Delegate to unified circulation service (handles checkout limits, holds,
+    # card expiration, fine checks, role-based loan periods, and problem resolution)
+    checkout_response, checked_out_item = await checkout_item(
+        patron=patron,
         item_id=item.id,
-        status=CheckoutStatus.active,
-        due_date=due_date,
+        db=db,
+        is_staff_operation=True,
     )
-    db.add(checkout)
-
-    item.status = ItemStatus.checked_out
-
-    await db.commit()
-    await db.refresh(checkout)
 
     return QuickCheckoutResponse(
-        checkout=CheckoutResponse(
-            id=checkout.id,
-            user_id=checkout.user_id,
-            item_id=checkout.item_id,
-            status=checkout.status,
-            checked_out_at=checkout.checked_out_at,
-            due_date=checkout.due_date,
-            returned_at=checkout.returned_at,
-            renewal_count=checkout.renewal_count,
-            item_title=item.title,
-            item_author=item.author,
-        ),
-        message=f"Checked out '{item.title}' to {patron.first_name} {patron.last_name}",
+        checkout=checkout_response,
+        message=f"Checked out '{checked_out_item.title}' to {patron.first_name} {patron.last_name}",
     )
 
 
