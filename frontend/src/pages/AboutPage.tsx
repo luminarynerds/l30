@@ -17,7 +17,12 @@ import {
   Globe,
   Code,
 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query'
 import StandardPageLayout from '@/components/StandardPageLayout'
+import { getStaffBios, type StaffBio } from '@/api/community-api'
+import { listBranches, type Branch } from '@/api/branch-api'
+import { getPublicStats, type BookChallengeStats } from '@/api/book-challenges-api'
+import { fetchApi } from '@/lib/api-client'
 
 interface TimelineEvent {
   year: string;
@@ -25,27 +30,9 @@ interface TimelineEvent {
   description: string;
 }
 
-interface StaffMember {
-  name: string;
-  nickname?: string;
-  role: string;
-  bio: string;
-  email: string;
-  initials: string;
-  color: string;
-}
-
-interface Location {
-  name: string;
-  address: string;
-  city: string;
-  phone: string;
-  hours: string;
-}
-
-interface Stat {
-  value: string;
-  label: string;
+interface LibraryNumbers {
+  total_items: number;
+  total_cardholders: number;
 }
 
 const timelineEvents: TimelineEvent[] = [
@@ -76,113 +63,68 @@ const timelineEvents: TimelineEvent[] = [
   },
 ];
 
-const staffMembers: StaffMember[] = [
-  {
-    name: 'Marlene',
-    role: 'Director',
-    bio: 'Visionary leadership and strategic direction for all library operations.',
-    email: 'marlene@littleschitt.com',
-    initials: 'M',
-    color: 'bg-lsc-orange',
-  },
-  {
-    name: 'Stevie',
-    role: 'Assistant Director',
-    bio: 'Technology initiatives and AI integration projects.',
-    email: 'stevie@littleschitt.com',
-    initials: 'S',
-    color: 'bg-blue-500',
-  },
-  {
-    name: 'Patricia Williams',
-    nickname: 'Pat',
-    role: 'Reference Librarian',
-    bio: 'Local history and genealogy expert with 30+ years of experience.',
-    email: 'patricia@littleschitt.com',
-    initials: 'PW',
-    color: 'bg-amber-600',
-  },
-  {
-    name: 'Sophie Martinez',
-    role: "Children's Librarian",
-    bio: 'Creates magical reading experiences. Fluent in English and Spanish.',
-    email: 'sophie@littleschitt.com',
-    initials: 'SM',
-    color: 'bg-pink-500',
-  },
-  {
-    name: 'Donna Fay Paquette',
-    role: 'Elmdale Branch Manager',
-    bio: 'Ensures excellent service at our Elmdale location.',
-    email: 'donnafay@littleschitt.com',
-    initials: 'DP',
-    color: 'bg-green-600',
-  },
-  {
-    name: 'Twyla Sands',
-    role: 'Youth Services Librarian',
-    bio: 'Sensory-friendly programming and inclusive story times.',
-    email: 'twyla@littleschitt.com',
-    initials: 'TS',
-    color: 'bg-purple-500',
-  },
-  {
-    name: 'Jordan Kim',
-    role: 'Technology Specialist',
-    bio: 'Makerspace coordination and digital literacy programs.',
-    email: 'jordan@littleschitt.com',
-    initials: 'JK',
-    color: 'bg-sky-500',
-  },
-  {
-    name: 'Thel',
-    role: 'Circulation Manager',
-    bio: 'Circulation operations and patron relations expert.',
-    email: 'thel@littleschitt.com',
-    initials: 'T',
-    color: 'bg-rose-500',
-  },
+const STAFF_COLORS = [
+  'bg-lsc-orange',
+  'bg-blue-500',
+  'bg-amber-600',
+  'bg-pink-500',
+  'bg-green-600',
+  'bg-purple-500',
+  'bg-sky-500',
+  'bg-rose-500',
 ];
 
-const locations: Location[] = [
-  {
-    name: 'Main Branch',
-    address: '123 Oak Street',
-    city: 'Little Schitt Creek, SN 12345',
-    phone: '(555) 123-4567',
-    hours: 'Mon-Thu 9-8, Fri 9-6, Sat 10-5, Sun 1-5',
-  },
-  {
-    name: 'Elmdale Branch',
-    address: '456 Maple Avenue',
-    city: 'Elmdale, SN 12346',
-    phone: '(555) 123-5678',
-    hours: 'Mon-Fri 10-6, Sat 10-4',
-  },
-  {
-    name: 'Jamie Chick Community Annex',
-    address: '789 Community Center Drive',
-    city: 'Little Schitt Creek, SN 12345',
-    phone: '(555) 123-9012',
-    hours: 'Tue-Thu 2-7, Sat 10-2',
-  },
-  {
-    name: 'Bookmobile',
-    address: 'Various Stops Throughout the Region',
-    city: 'See schedule for locations',
-    phone: '(555) 123-3456',
-    hours: 'Check our website for weekly schedule',
-  },
-];
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0][0].toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
-const libraryStats: Stat[] = [
-  { value: '67,432', label: 'Total Items' },
-  { value: '847', label: 'Card Holders' },
-  { value: '23', label: 'Loyal Patrons' },
-  { value: '4', label: 'Feline Staff' },
-];
+function formatNumber(n: number): string {
+  return n.toLocaleString();
+}
+
+function formatAddress(branch: Branch): string {
+  const parts = [branch.address_line1, branch.address_line2].filter(Boolean);
+  const cityParts = [branch.city, branch.state].filter(Boolean).join(', ');
+  if (branch.zip_code) {
+    return [...parts, `${cityParts} ${branch.zip_code}`].join(', ');
+  }
+  return [...parts, cityParts].filter(Boolean).join(', ');
+}
 
 export default function AboutPage(): React.ReactElement {
+  const { data: staffBios } = useQuery({
+    queryKey: ['staffBios'],
+    queryFn: getStaffBios,
+  });
+
+  const { data: branches } = useQuery({
+    queryKey: ['branches'],
+    queryFn: () => listBranches({ active_only: true }),
+  });
+
+  const { data: challengeStats } = useQuery({
+    queryKey: ['publicChallengeStats'],
+    queryFn: getPublicStats,
+  });
+
+  const { data: libraryNumbers } = useQuery({
+    queryKey: ['libraryNumbers'],
+    queryFn: () => fetchApi<LibraryNumbers>('/stats/library-numbers'),
+  });
+
+  const statsDisplay = [
+    { value: libraryNumbers ? formatNumber(libraryNumbers.total_items) : '---', label: 'Total Items' },
+    { value: libraryNumbers ? formatNumber(libraryNumbers.total_cardholders) : '---', label: 'Card Holders' },
+  ];
+
+  const totalChallenges = challengeStats?.total_challenges ?? null;
+  const booksRetained = challengeStats?.outcomes
+    ? (challengeStats.outcomes['RETAINED'] ?? 0) + (challengeStats.outcomes['RETAINED_WITH_CHANGES'] ?? 0)
+    : null;
+  const booksRemoved = challengeStats?.outcomes?.['REMOVED'] ?? null;
+
   return (
     <StandardPageLayout
       title="About the Library"
@@ -232,8 +174,8 @@ export default function AboutPage(): React.ReactElement {
       {/* By the Numbers */}
       <section className="py-10 bg-sage-100 dark:bg-sage-900">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
-            {libraryStats.map((stat) => (
+          <div className="grid grid-cols-2 gap-8 max-w-2xl mx-auto">
+            {statsDisplay.map((stat) => (
               <div key={stat.label} className="text-center">
                 <div className="text-3xl md:text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-1">
                   {stat.value}
@@ -583,16 +525,22 @@ export default function AboutPage(): React.ReactElement {
             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Transparency report</h3>
             <div className="grid grid-cols-3 gap-4 text-center mb-4">
               <div>
-                <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">3</div>
-                <p className="text-xs text-earth-600 dark:text-earth-300">Formal challenges received (2025-2026)</p>
+                <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">
+                  {totalChallenges ?? '---'}
+                </div>
+                <p className="text-xs text-earth-600 dark:text-earth-300">Formal challenges received</p>
               </div>
               <div>
-                <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">3</div>
+                <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">
+                  {booksRetained ?? '---'}
+                </div>
                 <p className="text-xs text-earth-600 dark:text-earth-300">Retained on shelf after review</p>
               </div>
               <div>
-                <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">0</div>
-                <p className="text-xs text-earth-600 dark:text-earth-300">Books removed due to a challenge in our history</p>
+                <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">
+                  {booksRemoved ?? '---'}
+                </div>
+                <p className="text-xs text-earth-600 dark:text-earth-300">Books removed due to a challenge</p>
               </div>
             </div>
           </div>
@@ -619,26 +567,44 @@ export default function AboutPage(): React.ReactElement {
             A ragtag band of book lovers, technology enthusiasts, and community champions.
           </p>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {staffMembers.map((member) => (
-              <div
-                key={member.name}
-                className="bg-white dark:bg-earth-700 rounded-xl p-5 text-center border border-lsc-border dark:border-earth-500"
-              >
-                <div className={`w-14 h-14 ${member.color} rounded-full flex items-center justify-center mx-auto mb-3`}>
-                  <span className="text-lg font-bold text-white">{member.initials}</span>
-                </div>
-                <h3 className="font-bold text-lsc-dark dark:text-lsc-cream text-sm">
-                  {member.name}
-                  {member.nickname && (
-                    <span className="text-earth-600 dark:text-earth-300 font-normal"> "{member.nickname}"</span>
+          {staffBios && staffBios.length > 0 ? (
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {staffBios.map((member: StaffBio, index: number) => (
+                <div
+                  key={member.id}
+                  className="bg-white dark:bg-earth-700 rounded-xl p-5 text-center border border-lsc-border dark:border-earth-500"
+                >
+                  {member.photo_url ? (
+                    <img
+                      src={member.photo_url}
+                      alt={member.staff_name}
+                      className="w-14 h-14 rounded-full object-cover mx-auto mb-3"
+                    />
+                  ) : (
+                    <div className={`w-14 h-14 ${STAFF_COLORS[index % STAFF_COLORS.length]} rounded-full flex items-center justify-center mx-auto mb-3`}>
+                      <span className="text-lg font-bold text-white">{getInitials(member.staff_name)}</span>
+                    </div>
                   )}
-                </h3>
-                <p className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium mb-1">{member.role}</p>
-                <p className="text-xs text-earth-600 dark:text-earth-300">{member.bio}</p>
-              </div>
-            ))}
-          </div>
+                  <h3 className="font-bold text-lsc-dark dark:text-lsc-cream text-sm">
+                    {member.staff_name}
+                  </h3>
+                  <p className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium mb-1">{member.role}</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-300">{member.bio}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="bg-white dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-500 animate-pulse">
+                  <div className="w-14 h-14 bg-earth-200 dark:bg-earth-600 rounded-full mx-auto mb-3" />
+                  <div className="h-4 bg-earth-200 dark:bg-earth-600 rounded w-2/3 mx-auto mb-2" />
+                  <div className="h-3 bg-earth-200 dark:bg-earth-600 rounded w-1/2 mx-auto mb-2" />
+                  <div className="h-3 bg-earth-200 dark:bg-earth-600 rounded w-3/4 mx-auto" />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -654,27 +620,40 @@ export default function AboutPage(): React.ReactElement {
             </h2>
           </div>
 
-          <div className="space-y-3">
-            {locations.map((location) => (
-              <div
-                key={location.name}
-                className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-500 hover:shadow-md transition-shadow group cursor-pointer"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-bold text-lsc-dark dark:text-lsc-cream">{location.name}</h3>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">
-                      {location.address}, {location.city}
-                    </p>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">
-                      {location.hours}
-                    </p>
+          {branches && branches.length > 0 ? (
+            <div className="space-y-3">
+              {branches.map((branch: Branch) => (
+                <div
+                  key={branch.id}
+                  className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-500 hover:shadow-md transition-shadow group cursor-pointer"
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-bold text-lsc-dark dark:text-lsc-cream">{branch.name}</h3>
+                      <p className="text-sm text-earth-600 dark:text-earth-300">
+                        {formatAddress(branch)}
+                      </p>
+                      {branch.phone && (
+                        <p className="text-sm text-earth-600 dark:text-earth-300">
+                          {branch.phone}
+                        </p>
+                      )}
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-earth-500 dark:text-earth-300 group-hover:text-lsc-orange transition-colors" />
                   </div>
-                  <ChevronRight className="w-5 h-5 text-earth-500 dark:text-earth-300 group-hover:text-lsc-orange transition-colors" />
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-5 border border-lsc-border dark:border-earth-500 animate-pulse">
+                  <div className="h-5 bg-earth-200 dark:bg-earth-600 rounded w-1/3 mb-2" />
+                  <div className="h-4 bg-earth-200 dark:bg-earth-600 rounded w-2/3" />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
