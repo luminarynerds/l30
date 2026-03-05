@@ -180,7 +180,7 @@ export default function SparqlQueryBuilder({
   }
 
   const insertPrefix = (prefix: string, uri: string) => {
-    const prefixLine = `PREFIX ${prefix}: <${uri}>\`
+    const prefixLine = `PREFIX ${prefix}: <${uri}>\n`
     if (!query.includes(prefixLine)) {
       setQuery(prefixLine + query)
     }
