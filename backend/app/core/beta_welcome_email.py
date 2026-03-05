@@ -17,7 +17,7 @@ async def send_beta_welcome_email(to_email: str, invite_code: str, user_name: st
             Welcome to the Beta, {user_name}!
         </h1>
         <p style="color: #4a4a4a; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
-            You're one of the first people to explore the new Little Schitt Creek Regional Library
+            You're one of the first people to explore the new Bébé Memorial Library
             digital experience. We built this for our community, and your feedback will directly
             shape what it becomes.
         </p>
@@ -82,7 +82,7 @@ async def send_beta_welcome_email(to_email: str, invite_code: str, user_name: st
 
     return await send_email(
         to_email=to_email,
-        subject="Welcome to the Little Schitt Creek Library Beta!",
+        subject="Welcome to the Bébé Memorial Library Beta!",
         html_content=html,
         categories=["beta_welcome"],
     )

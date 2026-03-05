@@ -56,11 +56,11 @@ class SchemaOrgService:
     LIBRARY_INFO = {
         "@type": "Library",
         "@id": f"{BASE_URL}/#library",
-        "name": "Little Schitt Creek Public Library",
+        "name": "Bébé Memorial Public Library",
         "url": BASE_URL,
         "address": {
             "@type": "PostalAddress",
-            "addressLocality": "Little Schitt Creek",
+            "addressLocality": "Bébé Memorial",
             "addressRegion": "State",
             "addressCountry": "US",
         },
@@ -747,7 +747,7 @@ class SchemaOrgService:
             "@context": "https://schema.org",
             "@type": "WebSite",
             "url": self.BASE_URL,
-            "name": "Little Schitt Creek Public Library",
+            "name": "Bébé Memorial Public Library",
             "potentialAction": {
                 "@type": "SearchAction",
                 "target": {
@@ -769,14 +769,14 @@ class SchemaOrgService:
             "@context": "https://schema.org",
             "@type": ["Library", "LocalBusiness"],
             "@id": f"{self.BASE_URL}/#library",
-            "name": "Little Schitt Creek Public Library",
+            "name": "Bébé Memorial Public Library",
             "url": self.BASE_URL,
             "logo": f"{self.BASE_URL}/images/logo.png",
-            "description": "Little Schitt Creek Public Library provides free access to books, media, and digital resources for our community.",
+            "description": "Bébé Memorial Public Library provides free access to books, media, and digital resources for our community.",
             "address": {
                 "@type": "PostalAddress",
                 "streetAddress": "123 Main Street",
-                "addressLocality": "Little Schitt Creek",
+                "addressLocality": "Bébé Memorial",
                 "addressRegion": "State",
                 "postalCode": "12345",
                 "addressCountry": "US",

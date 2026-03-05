@@ -65,8 +65,8 @@ async def create_library_system(db):
     # Create new system
     system = LibrarySystem(
         code="LSC",
-        name="Little Schitt Creek Regional Library System",
-        legal_name="Little Schitt Creek Regional Library System",
+        name="Bébé Memorial Library System",
+        legal_name="Bébé Memorial Library System",
         website="https://library.lsc.example.com",
         email="info@lsc.example.com",
         phone="(555) 123-4567",

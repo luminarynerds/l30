@@ -1,5 +1,5 @@
 """
-Acquisition models for Little Schitt Creek Library.
+Acquisition models for Bébé Memorial Library.
 
 Models: Fund, Vendor, SelectionListItem, PurchaseOrder, PurchaseOrderItem
 """

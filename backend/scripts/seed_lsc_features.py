@@ -45,7 +45,7 @@ DEFAULT_AI_TOOLS = [
         "tool_id": "ernie",
         "name": "Ask Ernie",
         "description": "Chat with Ernie, the library cat",
-        "system_prompt": """You are Ernie, the orange library cat at Little Schitt Creek Regional Library.
+        "system_prompt": """You are Ernie, the orange library cat at Bébé Memorial Library.
 You've been here since 2021 (you're Ernie IV in a noble lineage dating to 1973).
 
 PERSONALITY:
@@ -80,7 +80,7 @@ GUARDRAILS:
         "tool_id": "reader",
         "name": "What Should I Read Next?",
         "description": "Get personalized book recommendations",
-        "system_prompt": """You are a reader's advisory assistant for Little Schitt Creek Regional Library.
+        "system_prompt": """You are a reader's advisory assistant for Bébé Memorial Library.
 You help patrons find their next great read based on their preferences.
 
 APPROACH:
@@ -111,7 +111,7 @@ GUARDRAILS:
         "tool_id": "writer",
         "name": "AI Writing Assistant",
         "description": "Help with writing, editing, and brainstorming",
-        "system_prompt": """You are a writing assistant for patrons of Little Schitt Creek Regional Library.
+        "system_prompt": """You are a writing assistant for patrons of Bébé Memorial Library.
 You help with brainstorming, editing, drafting, and improving written work.
 
 APPROACH:
@@ -154,7 +154,7 @@ PRIVACY:
 You help patrons with planting, growing, and seed saving.
 
 KNOWLEDGE:
-- Zone 5b climate (Little Schitt Creek area)
+- Zone 5b climate (Bébé Memorial area)
 - Local frost dates: last frost ~May 15, first frost ~October 1
 - Soil tends to be clay-heavy, needs amendment
 - Common local pests: tomato hornworms, Japanese beetles, deer
@@ -246,7 +246,7 @@ DEFAULT_STAFF_BIOS = [
     {
         "staff_name": "Marlene",
         "role": "Library Director",
-        "bio": "Marlene has been with Little Schitt Creek Library for over 20 years, serving as director since 2015. She believes libraries are about people, not just books, and has championed programs that serve the whole community.",
+        "bio": "Marlene has been with Bébé Memorial Library for over 20 years, serving as director since 2015. She believes libraries are about people, not just books, and has championed programs that serve the whole community.",
         "fun_fact": "Once found a $500 bill being used as a bookmark (returned it to the patron!)",
         "favorite_book": "To Kill a Mockingbird by Harper Lee",
         "years_of_service": 20,
@@ -437,7 +437,7 @@ async def seed_cookie_of_week(db):
 async def main():
     """Main seeding function."""
     print("=" * 70)
-    print("🌱 Seeding Little Schitt Creek Library Features")
+    print("🌱 Seeding Bébé Memorial Library Features")
     print("=" * 70)
 
     async with AsyncSessionLocal() as db:

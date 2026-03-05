@@ -659,7 +659,7 @@ class BibframeRdfService:
         # Location / holding
         held_by = {
             "@type": "bf:Agent",
-            "rdfs:label": "Little Schitt Creek Public Library"
+            "rdfs:label": "Bébé Memorial Public Library"
         }
         if item.library_branch:
             held_by["bf:place"] = {"rdfs:label": item.library_branch}

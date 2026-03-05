@@ -580,7 +580,7 @@ async def create_library_tour_course():
         # Create the course
         course = Course(
             title="Library Tour: Getting Started",
-            description="A gentle introduction to using the Little Schitt Creek Library. Learn about our services, how to find books, and what resources are available to you.",
+            description="A gentle introduction to using the Bébé Memorial Library. Learn about our services, how to find books, and what resources are available to you.",
             access_level="patron",
             is_published=True,
             estimated_minutes=30,
@@ -603,10 +603,10 @@ async def create_library_tour_course():
 
         lesson1_1 = Lesson(
             module_id=module1.id,
-            title="Welcome to Little Schitt Creek Library",
+            title="Welcome to Bébé Memorial Library",
             lesson_type="article",
             content={
-                "markdown": """# Welcome to Little Schitt Creek Library
+                "markdown": """# Welcome to Bébé Memorial Library
 
 Welcome! We are glad you are here. This course will help you get comfortable using our library.
 
@@ -644,7 +644,7 @@ A library is:
 
 ## Our Values
 
-Little Schitt Creek Library is:
+Bébé Memorial Library is:
 
 ### Neurodivergent-Friendly
 We design our space and services with different needs in mind:
@@ -834,7 +834,7 @@ We can set up cards for your whole family in one visit.
 
 ## Using Your Card at Other Libraries
 
-Your Little Schitt Creek Library card may work at other libraries in our region. Ask staff for details about reciprocal borrowing.
+Your Bébé Memorial Library card may work at other libraries in our region. Ask staff for details about reciprocal borrowing.
 
 ## Questions About Your Card?
 
@@ -1032,7 +1032,7 @@ Books are checked in usually within 24 hours of return.
 
 ---
 
-**Congratulations!** You now know how to use Little Schitt Creek Library. Enjoy exploring!
+**Congratulations!** You now know how to use Bébé Memorial Library. Enjoy exploring!
 """
             },
             estimated_minutes=15,

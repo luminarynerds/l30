@@ -1,5 +1,5 @@
 """
-Comprehensive event seed data for Little Schitt Creek Regional Library.
+Comprehensive event seed data for Bébé Memorial Library.
 
 Covers:
 - Event timing: past, today, this week, this month, future

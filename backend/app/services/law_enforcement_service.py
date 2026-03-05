@@ -1036,7 +1036,7 @@ class LawEnforcementService:
             "patron_name": request.patron_name_on_request or "",
             "request_type": request.request_type.value.replace("_", " ").title(),
             "data_requested": request.data_requested,
-            "library_name": "Little Schitt Creek Library",
+            "library_name": "Bébé Memorial Library",
         }
 
         # Add patron details if available

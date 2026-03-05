@@ -40,7 +40,7 @@ LIBRARY_COLORS = {
 
 # Library configuration (would come from settings in production)
 LIBRARY_CONFIG = {
-    "name": "Little Schitt Creek Library",
+    "name": "Bébé Memorial Library",
     "address": "123 Library Lane",
     "city_state_zip": "Little Schitt, NS 12345",
     "phone": "(555) 123-4567",

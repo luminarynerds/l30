@@ -1,5 +1,5 @@
 """
-Equipment Lending API routes for Little Schitt Creek Library.
+Equipment Lending API routes for Bébé Memorial Library.
 
 Handles equipment CRUD, checkout/return, agreements, maintenance, and reservations.
 """

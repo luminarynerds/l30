@@ -229,7 +229,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
         <div className="mt-8 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800 p-4">
           <h4 className="font-medium text-blue-800 dark:text-blue-200 mb-2">About Certificate Verification</h4>
           <p className="text-sm text-blue-700 dark:text-blue-300">
-            Each certificate issued by Little Schitt Creek Library has a unique certificate number.
+            Each certificate issued by Bébé Memorial Library has a unique certificate number.
             Employers, institutions, or other parties can use this page to verify the authenticity
             of any certificate by entering its unique number.
           </p>

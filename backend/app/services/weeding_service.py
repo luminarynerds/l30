@@ -1,5 +1,5 @@
 """
-Smart Weeding Recommendation Service for Little Schitt Creek Library.
+Smart Weeding Recommendation Service for Bébé Memorial Library.
 
 Implements CREW method (Continuous Review, Evaluation, and Weeding) criteria
 to generate intelligent weeding recommendations that take the guesswork out

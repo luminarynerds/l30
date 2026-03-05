@@ -370,7 +370,7 @@ class MockSIP2Service:
     def __init__(self):
         self.sessions = {}
         self._institution_id = "LSC"
-        self._library_name = "Little Schitt Creek Library"
+        self._library_name = "Bébé Memorial Library"
         self._terminal_password = ""
         self._require_checksum = True
         self._require_login = True

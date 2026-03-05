@@ -1,5 +1,5 @@
 """
-Inventory Scanning Process Tests for Little Schitt Creek Library.
+Inventory Scanning Process Tests for Bébé Memorial Library.
 
 Tests the full inventory audit workflow:
 - Start inventory session for a section

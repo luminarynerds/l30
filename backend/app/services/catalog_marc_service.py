@@ -83,8 +83,8 @@ class CatalogMARCService:
     """Service for generating and exporting MARC records for catalog items."""
 
     # Library identifiers (customize for your library)
-    LIBRARY_CODE = "LSC"  # Little Schitt Creek
-    LIBRARY_NAME = "Little Schitt Creek Public Library"
+    LIBRARY_CODE = "LSC"  # Bébé Memorial
+    LIBRARY_NAME = "Bébé Memorial Public Library"
     CATALOGING_SOURCE = "LSCcat"  # Cataloging source code
 
     def generate_leader(self, item: CatalogItem) -> str:
@@ -668,7 +668,7 @@ class CatalogMARCService:
         # dc:rights
         ET.SubElement(
             dc, "dc:rights"
-        ).text = "Available through Little Schitt Creek Public Library"
+        ).text = "Available through Bébé Memorial Public Library"
 
         return ET.tostring(dc, encoding="unicode", xml_declaration=True)
 

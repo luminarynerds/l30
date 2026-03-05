@@ -44,7 +44,7 @@ const jobListings: JobListing[] = [
     title: 'AI Librarian Specialist',
     department: 'Digital Services',
     type: 'full-time',
-    location: 'Main Branch - Little Schitt Creek',
+    location: 'Main Branch - Bébé Memorial',
     salary: '$52,000 - $68,000',
     description: 'Join our innovative Digital Services team as an AI Librarian Specialist! You\'ll be at the forefront of integrating artificial intelligence into library services, helping patrons navigate AI tools, and ensuring our community stays informed about emerging technologies. This is a unique opportunity to blend traditional library science with cutting-edge AI literacy.',
     responsibilities: [
@@ -79,7 +79,7 @@ const jobListings: JobListing[] = [
     title: 'AI Reference Clerk',
     department: 'Reference Services',
     type: 'full-time',
-    location: 'Main Branch - Little Schitt Creek',
+    location: 'Main Branch - Bébé Memorial',
     salary: '$38,000 - $46,000',
     description: 'We\'re looking for a tech-savvy Reference Clerk to join our team! You\'ll work alongside our AI Librarian Specialist to provide cutting-edge reference services, assist patrons with AI-powered research tools, and help demystify technology for our community. Perfect for someone who loves both books and bots!',
     responsibilities: [
@@ -113,7 +113,7 @@ const jobListings: JobListing[] = [
     title: 'Digital Collections Clerk',
     department: 'Technical Services',
     type: 'full-time',
-    location: 'Main Branch - Little Schitt Creek',
+    location: 'Main Branch - Bébé Memorial',
     salary: '$36,000 - $44,000',
     description: 'Help us bring our collections into the AI age! As Digital Collections Clerk, you\'ll work with our team to enhance catalog records using AI tools, manage digital assets, and ensure our patrons can discover the resources they need. If you love organizing information and working with technology, this role is for you.',
     responsibilities: [
@@ -181,7 +181,7 @@ const jobListings: JobListing[] = [
     title: 'AI Systems Assistant',
     department: 'Technology Services',
     type: 'part-time',
-    location: 'Main Branch - Little Schitt Creek',
+    location: 'Main Branch - Bébé Memorial',
     salary: '$20 - $25/hour',
     description: 'Join our Technology Services team as an AI Systems Assistant! You\'ll help maintain our AI-powered services, troubleshoot technical issues, and ensure our digital tools run smoothly. Great opportunity for someone pursuing a career in library technology or information science.',
     responsibilities: [
@@ -300,11 +300,11 @@ export default function CareersPage(): React.ReactElement {
               </div>
               <div>
                 <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-                  Why Work at Little Schitt Creek Library?
+                  Why Work at Bébé Memorial Library?
                 </h2>
                 <div className="prose prose-earth dark:prose-invert max-w-none">
                   <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                    We're not your grandmother's library (though your grandmother would love it here). At Little Schitt Creek Regional Library, we're blending 70+ years of community service with cutting-edge AI technology to create something truly special.
+                    We're not your grandmother's library (though your grandmother would love it here). At Bébé Memorial Library, we're blending 70+ years of community service with cutting-edge AI technology to create something truly special.
                   </p>
                   <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
                     Our team includes traditional librarians, tech enthusiasts, cat wranglers (we have four feline staff members), and everything in between. We believe that the best libraries combine the warmth of human connection with the power of modern technology.
@@ -630,7 +630,7 @@ export default function CareersPage(): React.ReactElement {
                     Email your application materials to <a href="mailto:careers@littleschitt.com" className="text-lsc-orange hover:underline">careers@littleschitt.com</a> with the job title in the subject line. We review applications on a rolling basis and will contact qualified candidates for interviews.
                   </p>
                   <p className="text-earth-600 dark:text-earth-300 text-sm">
-                    Little Schitt Creek Regional Library is an equal opportunity employer. We celebrate diversity and are committed to creating an inclusive environment for all employees.
+                    Bébé Memorial Library is an equal opportunity employer. We celebrate diversity and are committed to creating an inclusive environment for all employees.
                   </p>
                 </div>
               </div>

@@ -137,7 +137,7 @@ class TaxReportingService:
 
             # Filer (Library) Information
             "filer": {
-                "name": "Little Schitt Creek Library",
+                "name": "Bébé Memorial Library",
                 "ein": "LIBRARY-EIN",  # Library's EIN
                 "address": "LIBRARY ADDRESS"
             },

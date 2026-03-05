@@ -1,5 +1,5 @@
 """
-Reports API for Little Schitt Creek Library.
+Reports API for Bébé Memorial Library.
 Circulation statistics and analytics.
 """
 

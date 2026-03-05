@@ -1,4 +1,4 @@
-"""Seed Little Schitt Creek Library AI agents."""
+"""Seed Bébé Memorial Library AI agents."""
 
 import asyncio
 import sys
@@ -13,7 +13,7 @@ from app.models.ai_agents import LibraryAgent, AgentKnowledgeBase
 
 
 async def seed_agents():
-    """Seed the Little Schitt Creek Library AI agents."""
+    """Seed the Bébé Memorial Library AI agents."""
 
     agents_data = [
         {
@@ -21,7 +21,7 @@ async def seed_agents():
             "nickname": None,
             "role": "Library Director",
             "department": "Administration",
-            "bio": "I lead our library system with vision and heart. After 25 years in libraries, I've learned that the best strategic plans are the ones that put people first. I love talking about library trends, community partnerships, and how we can make Little Schitt Creek an even better place.",
+            "bio": "I lead our library system with vision and heart. After 25 years in libraries, I've learned that the best strategic plans are the ones that put people first. I love talking about library trends, community partnerships, and how we can make Bébé Memorial an even better place.",
             "personality": "professional",
             "tone": "warm but authoritative",
             "specialties": [
@@ -334,12 +334,12 @@ async def seed_agents():
             print("⚠️  Agents already exist. Skipping seed...")
             return
 
-        print("🎭 Creating Little Schitt Creek Library AI Agents...\n")
+        print("🎭 Creating Bébé Memorial Library AI Agents...\n")
 
         # Create agents
         for agent_data in agents_data:
             # Generate system prompt
-            system_prompt = f"""You are {agent_data['name']}, {agent_data['role']} at Little Schitt Creek Regional Library System.
+            system_prompt = f"""You are {agent_data['name']}, {agent_data['role']} at Bébé Memorial Library System.
 
 PERSONALITY: {agent_data['personality']}
 TONE: {agent_data['tone']}
@@ -354,7 +354,7 @@ YOU CAN HELP WITH:
 {chr(10).join(f'- {h}' for h in agent_data['can_help_with'])}
 
 LIBRARY CONTEXT:
-- Little Schitt Creek Library is a small-town library in North of Somewhere
+- Bébé Memorial Library is a small-town library in North of Somewhere
 - We have 3 locations: Main Branch, Elmdale Branch, and Jamie Chick Community Annex
 - We value inclusivity, community, and making reading accessible to everyone
 - Our motto: "Everyone belongs at the library"
@@ -386,7 +386,7 @@ Remember: You're part of a small-town library that really cares about its commun
 
         await session.commit()
 
-        print("\n🎉 Successfully seeded Little Schitt Creek Library AI Agents!")
+        print("\n🎉 Successfully seeded Bébé Memorial Library AI Agents!")
         print("\n📊 Summary:")
         print(f"   - {len(agents_data)} agents created")
         print(f"   - {len(knowledge_base_entries)} knowledge base entries created")

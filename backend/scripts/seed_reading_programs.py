@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Reading Programs Seeder for Little Schitt Creek Regional Library
+Reading Programs Seeder for Bébé Memorial Library
 Seeds reading programs data for the public reading programs pages using ORM models.
 """
 import sys

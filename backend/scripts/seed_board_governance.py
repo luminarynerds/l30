@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Board Governance Seeder for Little Schitt Creek Regional Library
+Board Governance Seeder for Bébé Memorial Library
 
 Seeds comprehensive board governance data:
 - Meeting minutes for past meetings
@@ -897,10 +897,10 @@ async def seed_strategic_plan(session, user_id):
         """),
         {
             "title": "Building Tomorrow's Library: Strategic Plan 2025-2028",
-            "description": "A comprehensive four-year strategic plan focused on expanding community access, embracing technology, and strengthening the library as a community hub for Little Schitt Creek.",
+            "description": "A comprehensive four-year strategic plan focused on expanding community access, embracing technology, and strengthening the library as a community hub for Bébé Memorial.",
             "period_start": datetime(2025, 1, 1, tzinfo=timezone.utc),
             "period_end": datetime(2028, 12, 31, tzinfo=timezone.utc),
-            "mission": "The Little Schitt Creek Regional Library connects our community with the knowledge, resources, and programs they need to learn, grow, and thrive.",
+            "mission": "The Bébé Memorial Library connects our community with the knowledge, resources, and programs they need to learn, grow, and thrive.",
             "vision": "A vibrant, inclusive library that serves as the heart of our community - where everyone can discover, create, and connect.",
             "values": json.dumps([
                 "Equitable Access",
@@ -912,7 +912,7 @@ async def seed_strategic_plan(session, user_id):
             ]),
             "last_reviewed": NOW - timedelta(days=30),
             "next_review": NOW + timedelta(days=60),
-            "story_intro": "Since 1952, the Little Schitt Creek Regional Library has been at the heart of our community. From our humble beginnings in a single room at Town Hall to our current three-branch system, we've grown alongside the people we serve. Our strategic plan charts the course for the next chapter of that story.",
+            "story_intro": "Since 1952, the Bébé Memorial Library has been at the heart of our community. From our humble beginnings in a single room at Town Hall to our current three-branch system, we've grown alongside the people we serve. Our strategic plan charts the course for the next chapter of that story.",
             "history_timeline": json.dumps([
                 {"year": 1952, "title": "Library Founded", "description": "Established with a collection of 500 donated books in a room at Town Hall."},
                 {"year": 1968, "title": "First Permanent Building", "description": "Main Branch opened on Main Street with 5,000 square feet of space."},
@@ -1148,7 +1148,7 @@ async def seed_strategic_plan(session, user_id):
         {
             "goal_index": 3,
             "title": "School District Partnership Signed",
-            "description": "Formal partnership agreement signed with Little Schitt Creek School District.",
+            "description": "Formal partnership agreement signed with Bébé Memorial School District.",
             "achieved_date": datetime(2025, 5, 15, tzinfo=timezone.utc),
             "celebration_text": "Stronger together! Our schools and library are officially partners.",
             "impact_story": "The partnership includes shared programming, school library card program for all students, and coordinated summer learning initiatives.",
