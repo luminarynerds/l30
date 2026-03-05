@@ -421,6 +421,17 @@ class IndieEbookBase(BaseModel):
     publication_year: Optional[int] = Field(None, ge=1900, le=2100)
     content_rating: ContentRating = ContentRating.G
     content_warnings: list[str] = Field(default_factory=list, max_length=20)
+    purchase_url: Optional[str] = Field(None, max_length=500, description="External URL where readers can buy the book")
+
+    @field_validator('purchase_url')
+    @classmethod
+    def validate_purchase_url(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and v.strip():
+            v = v.strip()
+            if not v.startswith(('http://', 'https://')):
+                raise ValueError('Purchase URL must start with http:// or https://')
+            return v
+        return None
 
     @field_validator('isbn')
     @classmethod
@@ -446,6 +457,17 @@ class IndieEbookUpdate(BaseModel):
     publication_year: Optional[int] = Field(None, ge=1900, le=2100)
     content_rating: Optional[ContentRating] = None
     content_warnings: Optional[list[str]] = Field(None, max_length=20)
+    purchase_url: Optional[str] = Field(None, max_length=500, description="External URL where readers can buy the book")
+
+    @field_validator('purchase_url')
+    @classmethod
+    def validate_purchase_url(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and v.strip():
+            v = v.strip()
+            if not v.startswith(('http://', 'https://')):
+                raise ValueError('Purchase URL must start with http:// or https://')
+            return v
+        return None
 
     @field_validator('isbn')
     @classmethod
@@ -466,6 +488,7 @@ class IndieEbookResponse(IndieEbookBase):
     id: int
     author_id: int
     cover_url: Optional[str] = None
+    purchase_url: Optional[str] = None
     file_format: Optional[EbookFormat] = None
     file_size_bytes: Optional[int] = None
     word_count: Optional[int] = None
@@ -505,6 +528,7 @@ class IndieEbookPublicResponse(BaseModel):
     word_count: Optional[int] = None
     content_rating: ContentRating
     content_warnings: list[str] = Field(default_factory=list)
+    purchase_url: Optional[str] = None
 
     author_id: int
     author_pen_name: str
