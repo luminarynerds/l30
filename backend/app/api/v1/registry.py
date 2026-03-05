@@ -319,6 +319,7 @@ def register_indie_platform_routers(app: FastAPI) -> None:
     indie_discovery_collections = _lazy_import('app.api.v1.indie_discovery_collections')
     indie_discovery_search = _lazy_import('app.api.v1.indie_discovery_search')
     indie_analytics = _lazy_import('app.api.v1.indie.analytics')
+    indie_lending = _lazy_import('app.api.v1.indie.lending')
     _indie_deps = [Depends(require_indie_platform_enabled)]
     app.include_router(indie_author_dashboard.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_authors.router, prefix="/api/v1", dependencies=_indie_deps)
@@ -327,6 +328,7 @@ def register_indie_platform_routers(app: FastAPI) -> None:
     app.include_router(indie_discovery_collections.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_discovery_search.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_analytics.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_lending.router, prefix="/api/v1", dependencies=_indie_deps)
 
 
 def register_patron_services_routers(app: FastAPI) -> None:

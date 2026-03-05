@@ -215,7 +215,8 @@ export async function getMyNotificationPreferences(): Promise<PanicAlertNotifica
       },
     )
   } catch (error: unknown) {
-    if (isApiError(error) && error.status === 404) {
+    if (isApiError(error) && (error.status === 404 || error.status === 403)) {
+      // 404 = no preferences set; 403 = non-staff user (preferences are staff-only)
       return null
     }
     throw error
