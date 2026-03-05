@@ -5,6 +5,7 @@
  */
 import { useState, useCallback, useEffect, useRef } from "react";
 import { getAccessToken } from "../../utils/tokenStore";
+import { API_BASE as API_ROOT } from '@/api/types';
 import {
   ChevronLeft, ChevronRight, CheckCircle, XCircle,
   Trophy, RefreshCw, ArrowLeft, Clock, Award
@@ -58,7 +59,7 @@ interface QuizPlayerProps {
   onComplete?: () => void;
 }
 
-const API_BASE = "/api/v1/learning";
+const API_BASE = `${API_ROOT}/learning`;
 
 async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const token = getAccessToken();

@@ -1,5 +1,6 @@
 // Training Skills API for Little Schitt Creek Library
 
+import { API_BASE as API_ROOT } from '@/api/types';
 import type {
   Skill,
   SkillCreatePayload,
@@ -9,8 +10,8 @@ import type {
 } from './types';
 import { getAccessToken } from '../../utils/tokenStore';
 
-const API_BASE = '/api/v1/training';
-const LEARNING_API_BASE = '/api/v1/learning';
+const API_BASE = `${API_ROOT}/training`;
+const LEARNING_API_BASE = `${API_BASE}/learning`;
 
 async function fetchApi<T>(
   endpoint: string,

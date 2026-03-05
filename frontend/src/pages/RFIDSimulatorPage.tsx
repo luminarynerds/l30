@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
+import { API_BASE as API_ROOT } from '@/api/types';
 import {
   Loader2, Radio, Tag, Plus, AlertTriangle, CheckCircle, XCircle,
   Wifi, WifiOff, Settings, Play, Square, RefreshCw, X, Check, Zap,
@@ -10,7 +11,7 @@ import {
 import toast from "react-hot-toast"
 import * as rfidSimulatorApi from "../api/rfid-simulator-api"
 
-const API_BASE = "/api/v1/rfid"
+const API_BASE = `${API_ROOT}/rfid`
 
 // Types for RFID readers and sessions from main RFID API
 interface RFIDReader {

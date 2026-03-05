@@ -1,3 +1,4 @@
+import { API_BASE as API_ROOT } from '@/api/types'
 /**
  * Staff Positivity Hub API Client
  * Handles all positivity entry CRUD operations
@@ -50,7 +51,7 @@ export interface AdvocacyEntriesResponse {
   period_days: number
 }
 
-const API_BASE = `/api/v1/staff/positivity`
+const API_BASE = `${API_ROOT}/staff/positivity`
 
 /**
  * Create a new positivity entry

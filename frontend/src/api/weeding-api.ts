@@ -1,3 +1,4 @@
+import { API_BASE as API_ROOT } from '@/api/types'
 /**
  * Smart Weeding Recommendations API client.
  *
@@ -5,7 +6,7 @@
  * candidate management, and collection health analytics.
  */
 
-const API_BASE = '/api/v1/weeding'
+const API_BASE = `${API_ROOT}/weeding`
 
 // ============ Types ============
 

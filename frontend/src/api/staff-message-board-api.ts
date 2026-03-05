@@ -4,6 +4,7 @@
  */
 
 import { api } from './client'
+import { API_BASE as API_ROOT } from '@/api/types'
 
 export interface Author {
   id: number
@@ -48,7 +49,7 @@ export interface CategoryOption {
   label: string
 }
 
-const API_BASE = '/api/v1/staff/message-board'
+const API_BASE = `${API_ROOT}/staff/message-board`
 
 export async function getCategories(): Promise<CategoryOption[]> {
   return api.get(`${API_BASE}/categories`)
