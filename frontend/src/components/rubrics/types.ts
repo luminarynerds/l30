@@ -1,4 +1,4 @@
-// Rubric Types for Bébé Memorial Library
+// Rubric Types for Little Schitt Creek Library
 
 export interface RubricCriterion {
   id: number;

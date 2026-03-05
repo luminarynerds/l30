@@ -7,6 +7,17 @@
  * Monitoring Checklist Item #15: Frontend error tracking.
  */
 
+// Type definitions for ImportMeta
+interface ImportMetaEnv {
+  VITE_SENTRY_DSN?: string
+  MODE?: string
+  VITE_APP_VERSION?: string
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv
+}
+
 export enum LogLevel {
   DEBUG = 'debug',
   INFO = 'info',
@@ -44,8 +55,8 @@ export async function initErrorReporting(): Promise<void> {
       captureException: (err, ctx) =>
         Sentry.captureException(err, { extra: ctx as Record<string, unknown> }),
       captureMessage: (msg, level) =>
-        Sentry.captureMessage(msg, level as Sentry.SeverityLevel),
-      addBreadcrumb: (crumb) => Sentry.addBreadcrumb(crumb as Sentry.Breadcrumb),
+        Sentry.captureMessage(msg, level as unknown as string),
+      addBreadcrumb: (crumb) => Sentry.addBreadcrumb(crumb as unknown),
     }
     console.info('[Logger] Sentry initialized')
   } catch {

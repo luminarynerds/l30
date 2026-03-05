@@ -281,7 +281,7 @@ export default function StatusPage(): React.ReactElement {
           </h1>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
-          Real-time status of Bébé Memorial Library services.
+          Real-time status of Little Schitt Creek Library services.
           Check here to see if our systems are running smoothly.
         </p>
       </section>

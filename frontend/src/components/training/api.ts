@@ -1,4 +1,4 @@
-// Training Skills API for Bébé Memorial Library
+// Training Skills API for Little Schitt Creek Library
 
 import { API_BASE as API_ROOT } from '@/api/types';
 import type {

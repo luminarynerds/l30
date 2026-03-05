@@ -1,7 +1,7 @@
 /**
  * Brand Messages Constants
  *
- * Standardized loading and empty state messages that reflect the Bébé Memorial
+ * Standardized loading and empty state messages that reflect the Little Schitt Creek
  * Library's brand voice: warm, community-focused, playfully humorous, inclusive,
  * and neurodivergent-aware.
  *
@@ -417,7 +417,7 @@ export const SUCCESS_MESSAGES = {
   deleted: "Done! That's been removed.",
   updated: "Updated! Your changes are now live.",
   loggedIn: "Welcome back! Great to see you.",
-  registered: "Welcome to Bébé Memorial Library! Your account is all set up.",
+  registered: "Welcome to Little Schitt Creek Library! Your account is all set up.",
   passwordReset: "Check your email! We've sent you a link to reset your password.",
   holdPlaced: "Hold placed! We'll let you know when it's ready for pickup.",
   itemReturned: "Thanks for returning that! It's all checked in.",

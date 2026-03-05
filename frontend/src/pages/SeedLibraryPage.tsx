@@ -747,7 +747,7 @@ function SeedLibraryContent(): React.ReactElement {
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">
             "Knowledge is the seed of liberation."
             <br />
-            - Bébé Memorial Library
+            - Little Schitt Creek Library
           </p>
         </section>
       </div>
