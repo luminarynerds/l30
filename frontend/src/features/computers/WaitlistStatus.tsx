@@ -2,12 +2,13 @@ import React, { useState, useEffect } from 'react'
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card'
 import api from '../../api/client'
 import { logger } from '@/utils/logger'
+import { API_BASE } from '@/api/types'
 
 export function WaitlistStatus() {
   const [position, setPosition] = useState<{ queue_position: number; computer_id: number; status: string } | null>(null)
 
   useEffect(() => {
-    api.get('/api/v1/computers/waitlist/position')
+    api.get(`${API_BASE}/computers/waitlist/position`)
       .then(setPosition)
       .catch((error) => {
         logger.error('Failed to fetch waitlist position:', error)

@@ -15,6 +15,7 @@
  */
 
 import { fetchApi } from '@/lib/api-client'
+import { API_BASE } from '@/api/types'
 
 // ==================== Types ====================
 
@@ -227,7 +228,7 @@ export async function executeQueryDirect(
   const params = new URLSearchParams()
   params.set('format', format)
 
-  const response = await fetch(`/api/v1${BASE_PATH}/query?${params}`, {
+  const response = await fetch(`${API_BASE}${BASE_PATH}/query?${params}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/sparql-query',
@@ -260,7 +261,7 @@ export async function executeQueryCsv(query: string): Promise<string> {
   params.set('query', query)
   params.set('format', 'csv')
 
-  const response = await fetch(`/api/v1${BASE_PATH}/query?${params}`)
+  const response = await fetch(`${API_BASE}${BASE_PATH}/query?${params}`)
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ detail: 'Query failed' }))
@@ -287,7 +288,7 @@ export async function executeQueryXml(query: string): Promise<string> {
   params.set('query', query)
   params.set('format', 'xml')
 
-  const response = await fetch(`/api/v1${BASE_PATH}/query?${params}`)
+  const response = await fetch(`${API_BASE}${BASE_PATH}/query?${params}`)
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ detail: 'Query failed' }))
@@ -315,7 +316,7 @@ export async function executeQueryXml(query: string): Promise<string> {
  * ```
  */
 export async function getServiceDescriptionTurtle(): Promise<string> {
-  const response = await fetch(`/api/v1${BASE_PATH}`, {
+  const response = await fetch(`${API_BASE}${BASE_PATH}`, {
     headers: {
       Accept: 'text/turtle',
     },
@@ -340,7 +341,7 @@ export async function getServiceDescriptionTurtle(): Promise<string> {
  * ```
  */
 export async function getServiceDescriptionJsonLd(): Promise<SparqlServiceDescription> {
-  const response = await fetch(`/api/v1${BASE_PATH}`, {
+  const response = await fetch(`${API_BASE}${BASE_PATH}`, {
     headers: {
       Accept: 'application/ld+json',
     },
@@ -446,7 +447,7 @@ export function buildQueryWithPrefixes(
   const prefixDeclarations = Object.entries(prefixes)
     .map(([prefix, uri]) => `PREFIX ${prefix}: <${uri}>`)
     .join('\n')
-  return `${prefixDeclarations}\n\n${queryBody}`
+  return `${prefixDeclarations}\\${queryBody}`
 }
 
 /**

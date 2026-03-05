@@ -197,7 +197,7 @@ export function transformToPlainLanguage(
   // Replace jargon with plain language
   if (replaceJargon) {
     Object.entries(PLAIN_LANGUAGE_DICTIONARY).forEach(([jargon, plain]) => {
-      const regex = new RegExp(`\\b${jargon}\\b`, preserveCase ? 'gi' : 'g');
+      const regex = new RegExp(`\b${jargon}\b`, preserveCase ? 'gi' : 'g');
       transformed = transformed.replace(regex, (match) => {
         // Preserve original capitalization
         if (preserveCase) {
@@ -222,7 +222,7 @@ export function transformToPlainLanguage(
   if (expandAcronyms) {
     Object.entries(ACRONYM_EXPANSIONS).forEach(([acronym, expansion]) => {
       // Only expand if acronym is standalone (not part of a word)
-      const regex = new RegExp(`\\b${acronym}\\b`, 'g');
+      const regex = new RegExp(`\b${acronym}\b`, 'g');
       transformed = transformed.replace(regex, expansion);
     });
   }

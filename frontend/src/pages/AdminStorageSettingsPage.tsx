@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
 import api from '@/api/client';
 import toast from 'react-hot-toast';
+import { API_BASE } from '@/api/types';
 import {
   HardDrive,
   Save,
@@ -67,7 +68,7 @@ export default function AdminStorageSettingsPage() {
         },
         reason: 'Admin update via storage settings UI',
       };
-      await api.patch('/api/v1/organization-features', payload);
+      await api.patch(`${API_BASE}/organization-features`, payload);
       await refetch();
       toast.success('Storage settings updated successfully');
     } catch (error: unknown) {

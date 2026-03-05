@@ -34,7 +34,7 @@ Generated on: ${new Date().toLocaleDateString()}
 
     const element = document.createElement('a')
     element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(content))
-    element.setAttribute('download', `${title.replace(/\s+/g, '_')}.txt`)
+    element.setAttribute('download', `${title.replace(/\+/g, '_')}.txt`)
     element.style.display = 'none'
     document.body.appendChild(element)
     element.click()

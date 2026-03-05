@@ -4,6 +4,7 @@ import api from '@/api/api';
 import { AlertCircle, CheckCircle, Loader, ToggleLeft, ToggleRight, RefreshCw } from 'lucide-react';
 import { AdminLayout } from '../admin/AdminLayout';
 import { SUCCESS_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
+import { API_BASE } from '@/api/types'
 
 export const StaffFeatureFlagsPage: React.FC = () => {
   const { features, refetch, loading: featuresLoading } = useOrganizationFeatures();
@@ -106,7 +107,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
     setSuccess(null);
 
     try {
-      await api.patch('/api/v1/organization-features', {
+      await api.patch(`${API_BASE}/organization-features`, {
         [featureKey]: !currentValue,
       });
 

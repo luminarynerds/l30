@@ -230,14 +230,14 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
             <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded p-4 max-h-40 overflow-y-auto text-sm">
               <p className="font-medium text-earth-900 dark:text-earth-50 mb-2">Subject: Event Cancelled</p>
               <p className="text-earth-700 dark:text-earth-200 whitespace-pre-wrap">
-                {`Dear Attendee,\n\nWe regret to inform you that the following event has been cancelled:\n\n${selectedEvents
+                {`Dear Attendee,\\We regret to inform you that the following event has been cancelled:\\${selectedEvents
                   .map((id) => {
                     const event = remainingEvents.find(
                       (e) => e.event_id === id
                     )
                     return event?.title
                   })
-                  .join(', ')}\n\n${cancellationMessage}\n\nThank you for your understanding.\n\nBest regards,\nYour Library Team`}
+                  .join(', ')}\\${cancellationMessage}\\Thank you for your understanding.\\Best regards,\Your Library Team`}
               </p>
             </div>
           </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { API_BASE } from '@/api/types';
 import {
   BookOpen,
   Search,
@@ -130,7 +131,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
       }
       params.append('limit', '50')
 
-      const response = await fetch(`/api/v1/learning/external-resources?${params.toString()}`)
+      const response = await fetch(`${API_BASE}/learning/external-resources?${params.toString()}`)
       if (!response.ok) {
         throw new Error('Failed to fetch resources')
       }

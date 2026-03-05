@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
 import { lookupISBN } from '@/api/acquisition-api'
 import { validatePOBudget } from '@/api/domains/admin/acquisition-po-api'
+import { API_BASE } from '@/api/types'
 
 interface PurchaseOrderItem {
   id: number
@@ -171,7 +172,7 @@ export default function EditPurchaseOrderModal({
   const handleSavePOMetadata = async () => {
     setLoading(true)
     try {
-      const res = await fetch(`/api/v1/acquisition/purchase-orders/${purchaseOrder.id}`, {
+      const res = await fetch(`${API_BASE}/acquisition/purchase-orders/${purchaseOrder.id}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -205,7 +206,7 @@ export default function EditPurchaseOrderModal({
 
     setLoading(true)
     try {
-      const res = await fetch(`/api/v1/acquisition/purchase-orders/${purchaseOrder.id}/items`, {
+      const res = await fetch(`${API_BASE}/acquisition/purchase-orders/${purchaseOrder.id}/items`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -234,7 +235,7 @@ export default function EditPurchaseOrderModal({
   const handleUpdateLineItem = async (itemId: number) => {
     setLoading(true)
     try {
-      const res = await fetch(`/api/v1/acquisition/purchase-orders/${purchaseOrder.id}/items/${itemId}`, {
+      const res = await fetch(`${API_BASE}/acquisition/purchase-orders/${purchaseOrder.id}/items/${itemId}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -263,7 +264,7 @@ export default function EditPurchaseOrderModal({
   const handleDeleteLineItem = async (itemId: number) => {
     setLoading(true)
     try {
-      const res = await fetch(`/api/v1/acquisition/purchase-orders/${purchaseOrder.id}/items/${itemId}`, {
+      const res = await fetch(`${API_BASE}/acquisition/purchase-orders/${purchaseOrder.id}/items/${itemId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`

@@ -55,7 +55,7 @@ export default function AdminCourseTemplatesPage() {
           await api.post(`/learning/modules/${moduleId}/lessons`, {
             title: lessonTemplate.title,
             lesson_type: lessonTemplate.type,
-            content: { body: `# ${lessonTemplate.title}\n\nAdd your content here...` },
+            content: { body: `# ${lessonTemplate.title}\\Add your content here...` },
             estimated_minutes: lessonTemplate.estimatedMinutes,
             xp_reward: Math.round(lessonTemplate.estimatedMinutes * 0.5),
             sort_order: j,

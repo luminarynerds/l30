@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Users, Calendar, ChevronRight, Filter } from "lucide-react";
 import api from "../../api/api";
+import { API_BASE } from '@/api/types'
 
 interface Committee {
   id: number;
@@ -47,7 +48,7 @@ export default function BoardCommittees() {
     const fetchCommittees = async () => {
       setLoading(true);
       try {
-        let url = `/api/v1/board/committees?include_inactive=${includeInactive}`;
+        let url = `${API_BASE}/board/committees?include_inactive=${includeInactive}`;
         if (filterType) {
           url += `&committee_type=${encodeURIComponent(filterType)}`;
         }

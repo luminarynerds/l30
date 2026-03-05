@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { API_BASE } from '@/api/types';
 import {
   BookOpen, Wand2, Rocket, Heart, User, History,
   Baby, Palette, Globe, FlaskConical, Swords, Music,
@@ -61,7 +62,7 @@ export default function PreferencesPage(): React.ReactElement {
     if (!canContinue) return
     setSaving(true)
     try {
-      await api.patch('/api/v1/patrons/me/preferences', {
+      await api.patch(`${API_BASE}/patrons/me/preferences`, {
         preferred_genres: selectedGenres,
         preferred_formats: selectedFormats,
         reading_goal: readingGoal,
@@ -75,7 +76,7 @@ export default function PreferencesPage(): React.ReactElement {
 
   const handleSkip = async () => {
     try {
-      await api.post('/api/v1/patrons/me/onboarding/skip', { current_step: 2 })
+      await api.post(`${API_BASE}/patrons/me/onboarding/skip`, { current_step: 2 })
     } catch {
       // ignore
     }

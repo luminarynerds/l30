@@ -1,0 +1,2 @@
+const API_BASE = process.env.VITE_API_BASE || '/api/v1'
+import{g as t}from"./index-DTKJb_UX.js";async function a(a,e){const s=t(),i={"Content-Type":"application/json",...s?{Authorization:`Bearer ${s}`}:{},...(null==e?void 0:e.headers)||{}},o=await fetch(`${API_BASE}${a}`,{...e,headers:i});if(!o.ok){const t=await o.json().catch(()=>({detail:"Request failed"}));throw{status:o.status,message:t.detail||"Request failed"}}return o.json()}export{a as f};

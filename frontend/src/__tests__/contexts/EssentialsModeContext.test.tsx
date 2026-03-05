@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { EssentialsModeProvider, useEssentialsMode } from '../../contexts/EssentialsModeContext'
+import { API_BASE } from '@/api/types'
 
 const mockUseAuth = vi.fn()
 const mockApiPatch = vi.fn()
@@ -74,7 +75,7 @@ describe('EssentialsModeContext', () => {
     await user.click(screen.getByRole('button', { name: /toggle/i }))
 
     await waitFor(() => {
-      expect(mockApiPatch).toHaveBeenCalledWith('/api/v1/auth/me/ui-mode', { ui_mode: 'full' })
+      expect(mockApiPatch).toHaveBeenCalledWith(`${API_BASE}/auth/me/ui-mode`, { ui_mode: 'full' })
     })
 
     expect(screen.getByTestId('mode')).toHaveTextContent('full')

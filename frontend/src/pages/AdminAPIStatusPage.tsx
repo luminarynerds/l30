@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
+import { API_BASE } from '@/api/types';
 import {
   Activity,
   Server,
@@ -99,7 +100,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
     if (!token) return
     setIsLoading(true)
     try {
-      const response = await fetch("/api/v1/api-status/services", {
+      const response = await fetch(`${API_BASE}/api-status/services`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch services")
@@ -115,7 +116,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
   const fetchIncidents = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/api-status/incidents?active_only=false&limit=20", {
+      const response = await fetch(`${API_BASE}/api-status/incidents?active_only=false&limit=20`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch incidents")
@@ -129,7 +130,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
   const fetchSummary = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/api-status/summary", {
+      const response = await fetch(`${API_BASE}/api-status/summary`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch summary")
@@ -155,8 +156,8 @@ export default function AdminAPIStatusPage(): React.ReactElement {
     }
     try {
       const url = editingService
-        ? `/api/v1/api-stat../api/${editingService.id}`
-        : "/api/v1/api-status/services"
+        ? `${API_BASE}/api-stat../api/${editingService.id}`
+        : `${API_BASE}/api-status/services`
       const method = editingService ? "PUT" : "POST"
 
       const response = await fetch(url, {
@@ -182,7 +183,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
   const handleUpdateServiceStatus = async (serviceId: number, status: string) => {
     if (!token) return
     try {
-      const response = await fetch(`/api/v1/api-stat../api/${serviceId}/status`, {
+      const response = await fetch(`${API_BASE}/api-stat../api/${serviceId}/status`, {
         method: "PATCH",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -202,7 +203,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
   const handleDeleteService = async (serviceId: number) => {
     if (!token || !confirm("Delete this service?")) return
     try {
-      const response = await fetch(`/api/v1/api-stat../api/${serviceId}`, {
+      const response = await fetch(`${API_BASE}/api-stat../api/${serviceId}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       })
@@ -221,7 +222,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       return
     }
     try {
-      const response = await fetch("/api/v1/api-status/incidents", {
+      const response = await fetch(`${API_BASE}/api-status/incidents`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -243,7 +244,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
   const handleResolveIncident = async (incidentId: number) => {
     if (!token) return
     try {
-      const response = await fetch(`/api/v1/api-status/incidents/${incidentId}/resolve`, {
+      const response = await fetch(`${API_BASE}/api-status/incidents/${incidentId}/resolve`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,

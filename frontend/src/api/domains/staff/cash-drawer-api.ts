@@ -5,6 +5,7 @@
 
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../../../utils/tokenStore'
+import { API_BASE } from '@/api/types'
 
 // ==================== Types ====================
 
@@ -234,7 +235,7 @@ export async function getSessionHistory(
 
 export async function getReconciliationReport(sessionId: number): Promise<Blob> {
   const token = getAccessToken()
-  const response = await fetch(`/api/v1${BASE}/sessions/${sessionId}/reconciliation-report`, {
+  const response = await fetch(`${API_BASE}${BASE}/sessions/${sessionId}/reconciliation-report`, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
@@ -245,7 +246,7 @@ export async function getReconciliationReport(sessionId: number): Promise<Blob> 
 
 export async function getDepositSlip(sessionId: number): Promise<Blob> {
   const token = getAccessToken()
-  const response = await fetch(`/api/v1${BASE}/sessions/${sessionId}/deposit-slip`, {
+  const response = await fetch(`${API_BASE}${BASE}/sessions/${sessionId}/deposit-slip`, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },

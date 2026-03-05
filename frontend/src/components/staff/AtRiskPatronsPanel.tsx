@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react"
+import { API_BASE } from '@/api/types';
 import {
   AlertTriangle,
   Mail,
@@ -63,7 +64,7 @@ export default function AtRiskPatronsPanel({
   const fetchAtRiskPatrons = useCallback(async () => {
     setIsLoading(true)
     try {
-      const response = await fetch("/api/v1/reports/at-risk-patrons")
+      const response = await fetch(`${API_BASE}/reports/at-risk-patrons`)
       if (!response.ok) throw new Error("Failed to fetch at-risk patrons")
       const data = await response.json()
       setPatrons(Array.isArray(data) ? data : (Array.isArray(data?.patrons) ? data.patrons : []))
@@ -157,7 +158,7 @@ export default function AtRiskPatronsPanel({
 
     setIsProcessing(true)
     try {
-      const response = await fetch("/api/v1/patrons/bulk/send-notice", {
+      const response = await fetch(`${API_BASE}/patrons/bulk/send-notice`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -189,7 +190,7 @@ export default function AtRiskPatronsPanel({
 
     setIsProcessing(true)
     try {
-      const response = await fetch("/api/v1/fines/bulk/waive", {
+      const response = await fetch(`${API_BASE}/fines/bulk/waive`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

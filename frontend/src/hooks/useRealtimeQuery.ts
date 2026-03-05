@@ -15,6 +15,7 @@
 import { useEffect, useCallback, useRef } from 'react'
 import { useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { useReconnectingWebSocket, type WebSocketMessage } from './useReconnectingWebSocket'
+import { API_BASE } from '@/api/types'
 
 // ==================== Types ====================
 
@@ -55,7 +56,7 @@ export interface UseRealtimeQueryReturn {
 
 function getDefaultWsUrl(): string {
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-  return `${protocol}//${window.location.host}/api/v1/ws`
+  return `${protocol}//${window.location.host}${API_BASE}/ws`
 }
 
 // ==================== Hook ====================

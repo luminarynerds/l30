@@ -367,7 +367,7 @@ Explore Settings to customize!`,
   {
     id: 'tips-tricks',
     title: 'Helpful Tips & Tricks',
-    content: `Now that you\'re set up, here are some useful features:
+    content: `Now that you\re set up, here are some useful features:
 
 Using Multiple Email Accounts:
 

@@ -5,8 +5,9 @@
  */
 
 import { api } from '@/api/client';
+import { API_BASE } from '@/api/types'
 
-const BASE_URL = '/api/v1/volunteers';
+const BASE_URL = `${API_BASE}/volunteers`;
 
 // ========================================================================
 // Type Definitions

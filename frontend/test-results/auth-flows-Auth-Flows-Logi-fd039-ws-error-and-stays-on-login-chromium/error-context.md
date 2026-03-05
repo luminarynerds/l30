@@ -1,0 +1,49 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e2]:
+  - status [ref=e3]: Navigated to Welcome Back
+  - generic [ref=e5]:
+    - generic [ref=e6]:
+      - heading "Welcome Back" [level=1] [ref=e7]
+      - paragraph [ref=e8]: Sign in to your Little Schitt Creek Library account
+    - generic [ref=e10]:
+      - tablist "Select login method" [ref=e11]:
+        - tab "Email" [selected] [ref=e12] [cursor=pointer]:
+          - img [ref=e13]
+          - text: Email
+        - tab "Library Card" [ref=e16] [cursor=pointer]:
+          - img [ref=e17]
+          - text: Library Card
+        - tab "Magic Link" [ref=e19] [cursor=pointer]:
+          - img [ref=e20]
+          - text: Magic Link
+      - tabpanel "Email" [ref=e23]:
+        - generic [ref=e24]:
+          - generic [ref=e25]: Email Address *
+          - textbox "Email Address required" [ref=e26]:
+            - /placeholder: your.email@example.com
+            - text: wrong@example.com
+        - generic [ref=e27]:
+          - generic [ref=e28]: Password *
+          - generic [ref=e29]:
+            - textbox "Password required" [ref=e30]:
+              - /placeholder: Enter your password
+              - text: WrongPassword!
+            - button "Show password" [ref=e31] [cursor=pointer]:
+              - img [ref=e32]
+      - alert [ref=e35]:
+        - paragraph [ref=e36]: Add a number to your password (0-9) to make it stronger
+      - button "Sign In" [active] [ref=e37] [cursor=pointer]
+      - generic [ref=e38]:
+        - paragraph [ref=e39]:
+          - text: Don't have an account?
+          - link "Create one now" [ref=e40] [cursor=pointer]:
+            - /url: /register
+        - link "Forgot Password?" [ref=e41] [cursor=pointer]:
+          - /url: /forgot-password
+    - paragraph [ref=e42]:
+      - text: Need help?
+      - link "Contact us" [ref=e43] [cursor=pointer]:
+        - /url: /contact
+```

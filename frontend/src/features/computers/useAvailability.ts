@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react'
 import api from '../../api/client'
+import { API_BASE } from '@/api/types'
 
 interface AvailabilitySlot {
   start_time: string
@@ -16,7 +17,7 @@ export function useAvailability() {
   const fetchAvailability = useCallback(async (date: string, computerId?: number) => {
     setLoading(true)
     try {
-      let url = `/api/v1/computers/availability?date=${date}`
+      let url = `${API_BASE}/computers/availability?date=${date}`
       if (computerId) url += `&computer_id=${computerId}`
       const data = await api.get(url)
       setSlots(data.slots || [])

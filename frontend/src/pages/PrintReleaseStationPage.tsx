@@ -17,6 +17,7 @@ import { usePrintQueue } from '../hooks/usePrintQueue'
 import { PrintJobQueue, PrintJobDetailPanel } from '../components/print'
 import PrintJobStatusBadge from '../components/print/PrintJobStatusBadge'
 import type { PrintJob } from '../hooks/usePrintQueue'
+import { API_BASE } from '@/api/types'
 
 // ==================== Component ====================
 
@@ -53,7 +54,7 @@ export default function PrintReleaseStationPage() {
         throw new Error('Please enter a release code or scan your library card')
       }
 
-      const response = await api.post<{ job: PrintJob }>('/api/v1/print/lookup', {
+      const response = await api.post<{ job: PrintJob }>(`${API_BASE}/print/lookup`, {
         release_code: releaseCode || undefined,
         card_number: cardNumber || undefined,
       })

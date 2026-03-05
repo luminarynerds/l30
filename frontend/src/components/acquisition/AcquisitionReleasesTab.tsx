@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react"
+import { API_BASE } from '@/api/types';
 import {
   Calendar,
   TrendingUp,
@@ -16,7 +17,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 
-const RELEASES_API = "/api/v1/releases"
+const RELEASES_API = `${API_BASE}/releases`
 
 interface ReleaseBook {
   id: string

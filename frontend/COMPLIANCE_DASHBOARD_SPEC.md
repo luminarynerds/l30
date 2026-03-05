@@ -447,17 +447,17 @@ Store in PostgreSQL:
 ### API Endpoints Needed
 
 ```
-GET /api/v1/admin/compliance/dashboard
-GET /api/v1/admin/compliance/wcag
-GET /api/v1/admin/compliance/keyboard
-GET /api/v1/admin/compliance/coppa
-GET /api/v1/admin/compliance/can-spam
-GET /api/v1/admin/compliance/audit-logging
-GET /api/v1/admin/compliance/law-enforcement
-GET /api/v1/admin/compliance/issues
-GET /api/v1/admin/compliance/reports
-POST /api/v1/admin/compliance/run-tests
-POST /api/v1/admin/compliance/reports/generate
+GET ${API_BASE}/admin/compliance/dashboard
+GET ${API_BASE}/admin/compliance/wcag
+GET ${API_BASE}/admin/compliance/keyboard
+GET ${API_BASE}/admin/compliance/coppa
+GET ${API_BASE}/admin/compliance/can-spam
+GET ${API_BASE}/admin/compliance/audit-logging
+GET ${API_BASE}/admin/compliance/law-enforcement
+GET ${API_BASE}/admin/compliance/issues
+GET ${API_BASE}/admin/compliance/reports
+POST ${API_BASE}/admin/compliance/run-tests
+POST ${API_BASE}/admin/compliance/reports/generate
 ```
 
 ---

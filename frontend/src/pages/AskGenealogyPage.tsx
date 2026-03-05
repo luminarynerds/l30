@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { MessageCircle, CheckCircle2, AlertCircle, User, Mail, Phone, Loader } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
+import { API_BASE } from '@/api/types'
 
 export default function AskGenealogyPage(): React.ReactElement {
   const [formData, setFormData] = useState({
@@ -30,7 +31,7 @@ export default function AskGenealogyPage(): React.ReactElement {
     setIsSubmitting(true)
 
     try {
-      const response = await fetch('/api/v1/genealogy/inquiries', {
+      const response = await fetch(`${API_BASE}/genealogy/inquiries`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -9,8 +9,8 @@ Production-ready components for staff and administrative operations in the LSC (
 **Purpose**: Display key operational metrics and statistics for library operations
 
 **Connected Endpoints**:
-- GET /api/v1/staff/statistics/dashboard - Get dashboard statistics
-- GET /api/v1/reports/monthly-summary - Monthly overview data
+- GET ${API_BASE}/staff/statistics/dashboard - Get dashboard statistics
+- GET ${API_BASE}/reports/monthly-summary - Monthly overview data
 
 **Features**:
 - Real-time statistics dashboard with 8 key metrics
@@ -57,9 +57,9 @@ interface StaffOperationsStatisticsProps {
 **Purpose**: Display and manage at-risk patrons with bulk operations capabilities
 
 **Connected Endpoints**:
-- GET /api/v1/reports/at-risk-patrons - Get list of at-risk patrons
-- POST /api/v1/patrons/bulk/send-notice - Send notices to multiple patrons
-- POST /api/v1/fines/bulk/waive - Waive fines for multiple patrons
+- GET ${API_BASE}/reports/at-risk-patrons - Get list of at-risk patrons
+- POST ${API_BASE}/patrons/bulk/send-notice - Send notices to multiple patrons
+- POST ${API_BASE}/fines/bulk/waive - Waive fines for multiple patrons
 
 **Features**:
 - Display patrons sorted by risk level (high/medium/low)

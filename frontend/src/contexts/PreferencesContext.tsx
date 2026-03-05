@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useCallback, useRef, Re
 import { useAuth } from './AuthContext';
 import { useAccessibility } from '../features/accessibility/hooks/useAccessibility';
 import api from '../api/api';
+import { API_BASE } from '@/api/types'
 
 export interface UserPreferences {
   id: number;
@@ -121,7 +122,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
     setLoading(true);
     try {
-      const data = await api.get('/api/v1/learning/preferences');
+      const data = await api.get(`${API_BASE}/learning/preferences`);
       setPreferences(data);
     } catch {
       // Keep current preferences if API fails
@@ -204,7 +205,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
     if (isAuthenticated) {
       try {
-        const data = await api.put('/api/v1/learning/preferences', updates);
+        const data = await api.put(`${API_BASE}/learning/preferences`, updates);
         setPreferences(data);
       } catch (error: unknown) {
         // Rollback on error

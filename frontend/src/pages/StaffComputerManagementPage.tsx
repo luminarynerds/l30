@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { GuestPassForm, GuestPassFormData } from "../components/GuestPassForm";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { Activity, Users, Clock, TrendingUp, Ticket } from "lucide-react";
+import { API_BASE } from '@/api/types'
 
 export function StaffComputerManagementPage() {
   const [activeTab, setActiveTab] = useState<"overview" | "guest-passes" | "statistics">("overview");
@@ -14,14 +15,14 @@ export function StaffComputerManagementPage() {
   const { data: statsData } = useQuery({
     queryKey: ["computer-stats", selectedDays],
     queryFn: async () => {
-      const response = await fetch(`/api/v1/stats/system?days=${selectedDays}`);
+      const response = await fetch(`${API_BASE}/stats/system?days=${selectedDays}`);
       return response.json();
     },
   });
 
   const handleCreateGuestPass = async (data: GuestPassFormData) => {
     try {
-      const response = await fetch("/api/v1/computers/guest-passes", {
+      const response = await fetch(`${API_BASE}/computers/guest-passes`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),

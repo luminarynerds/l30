@@ -2,6 +2,7 @@ import { useState, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
+import { API_BASE } from '@/api/types';
 import {
   Tag,
   Search,
@@ -53,7 +54,7 @@ export default function StaffLCSHPage(): React.ReactElement {
 
     try {
       const response = await fetch(
-        `/api/v1/lcsh/search?q=${encodeURIComponent(searchQuery)}&limit=20`
+        `${API_BASE}/lcsh/search?q=${encodeURIComponent(searchQuery)}&limit=20`
       )
       if (!response.ok) throw new Error("Search failed")
       const data = await response.json()
@@ -73,7 +74,7 @@ export default function StaffLCSHPage(): React.ReactElement {
     try {
       // Try to get detailed info from LCSH API
       const authorityId = subject.uri.split("/").pop()
-      const response = await fetch(`/api/v1/lcsh/subject/${authorityId}`)
+      const response = await fetch(`${API_BASE}/lcsh/subject/${authorityId}`)
       if (response.ok) {
         const data = await response.json()
         setSelectedSubject(data)

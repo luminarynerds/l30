@@ -31,11 +31,11 @@ return (
 
 ### Backend Endpoints
 
-- `GET /api/v1/patrons/search` - Patron search
-- `POST /api/v1/checkouts` - Item checkout
-- `GET /api/v1/patrons/{id}/checkouts` - Patron's checkouts
-- `GET /api/v1/patrons/{id}/fines` - Patron's fines
-- `POST /api/v1/holds` - Place hold
+- `GET ${API_BASE}/patrons/search` - Patron search
+- `POST ${API_BASE}/checkouts` - Item checkout
+- `GET ${API_BASE}/patrons/{id}/checkouts` - Patron's checkouts
+- `GET ${API_BASE}/patrons/{id}/fines` - Patron's fines
+- `POST ${API_BASE}/holds` - Place hold
 
 ### Key Props
 

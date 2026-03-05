@@ -12,6 +12,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import toast from 'react-hot-toast'
+import { API_BASE } from '@/api/types'
 
 // ==================== Dark Mode Helper ====================
 
@@ -132,6 +133,7 @@ export function useServiceWorker() {
         }))
         requestVersion()
         requestQueueStatus()
+        sendApiBaseToServiceWorker()
       }
 
       // Handle installing worker
@@ -195,6 +197,7 @@ export function useServiceWorker() {
         }))
         requestVersion()
         requestQueueStatus()
+        sendApiBaseToServiceWorker()
       }
     })
   }, [])
@@ -290,6 +293,14 @@ export function useServiceWorker() {
     navigator.serviceWorker.controller?.postMessage({ type: 'GET_QUEUE_STATUS' })
   }, [])
 
+  const sendApiBaseToServiceWorker = useCallback(() => {
+    if (!navigator.serviceWorker.controller || !API_BASE) return
+    navigator.serviceWorker.controller.postMessage({
+      type: 'SET_API_BASE',
+      payload: { apiBase: API_BASE },
+    })
+  }, [])
+
   /**
    * Handle messages from service worker
    */
@@ -305,6 +316,7 @@ export function useServiceWorker() {
           version: event.data.version || null,
         }))
         requestQueueStatus()
+        sendApiBaseToServiceWorker()
         break
 
       case 'VERSION':
@@ -380,6 +392,7 @@ export function useServiceWorker() {
           })
         }
         requestQueueStatus()
+        sendApiBaseToServiceWorker()
         break
 
       default:

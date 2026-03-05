@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card'
 import api from '../../api/client'
+import { API_BASE } from '@/api/types'
 
 interface PendingBooking {
   id: number
@@ -22,7 +23,7 @@ export function RoomApprovalQueue() {
   const fetchPending = async () => {
     setLoading(true)
     try {
-      const data = await api.get('/api/v1/staff/rooms/bookings/pending')
+      const data = await api.get(`${API_BASE}/staff/rooms/bookings/pending`)
       setBookings(data.items || [])
     } catch { /* ignore */ } finally { setLoading(false) }
   }
@@ -30,14 +31,14 @@ export function RoomApprovalQueue() {
   useEffect(() => { fetchPending() }, [])
 
   const handleApprove = async (id: number) => {
-    await api.post(`/api/v1/staff/rooms/bookings/${id}/approve`, {})
+    await api.post(`${API_BASE}/staff/rooms/bookings/${id}/approve`, {})
     await fetchPending()
   }
 
   const handleDeny = async (id: number) => {
     const reason = prompt('Denial reason:')
     if (!reason) return
-    await api.post(`/api/v1/staff/rooms/bookings/${id}/deny`, { reason })
+    await api.post(`${API_BASE}/staff/rooms/bookings/${id}/deny`, { reason })
     await fetchPending()
   }
 

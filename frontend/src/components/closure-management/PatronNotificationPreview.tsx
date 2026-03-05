@@ -58,7 +58,7 @@ ${affectedPatrons
     (p) =>
       `• "${p.item_title}" (Held for: ${p.patron_name})`
   )
-  .join('\n')}
+  .join('\')}
 
 When we reopen on ${endDateObj.toLocaleDateString()}, your items will continue to be held for you. You can pick them up during regular business hours.
 

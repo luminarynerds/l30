@@ -6,6 +6,7 @@
  */
 
 import { fetchApi } from '@/lib/api-client'
+import { API_BASE } from '@/api/types'
 
 // ==================== BIBFRAME Types ====================
 
@@ -434,7 +435,7 @@ export async function getWork(
 }
 
 export async function getWorkJsonLd(id: number): Promise<Record<string, unknown>> {
-  const response = await fetch(`/api/v1${BASE_PATH}/works/${id}`, {
+  const response = await fetch(`${API_BASE}${BASE_PATH}/works/${id}`, {
     headers: { Accept: 'application/ld+json' },
   })
   if (!response.ok) throw new Error('Failed to fetch JSON-LD')
@@ -442,7 +443,7 @@ export async function getWorkJsonLd(id: number): Promise<Record<string, unknown>
 }
 
 export async function getWorkTurtle(id: number): Promise<string> {
-  const response = await fetch(`/api/v1${BASE_PATH}/works/${id}`, {
+  const response = await fetch(`${API_BASE}${BASE_PATH}/works/${id}`, {
     headers: { Accept: 'text/turtle' },
   })
   if (!response.ok) throw new Error('Failed to fetch Turtle')
@@ -683,7 +684,7 @@ export async function executeSparql(
   query: string,
   format: 'json' | 'xml' | 'csv' = 'json'
 ): Promise<SparqlResults> {
-  const response = await fetch(`/api/v1/sparql/query?format=${format}`, {
+  const response = await fetch(`${API_BASE}/sparql/query?format=${format}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/sparql-query' },
     body: query,
@@ -777,7 +778,7 @@ export async function exportRdf(
   },
   token: string
 ): Promise<Blob> {
-  const response = await fetch(`/api/v1${BASE_PATH}/export/rdf`, {
+  const response = await fetch(`${API_BASE}${BASE_PATH}/export/rdf`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

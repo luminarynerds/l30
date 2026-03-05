@@ -139,7 +139,7 @@ Both routes require STAFF or ADMIN role authentication.
 
 ### API Endpoints Used
 
-All endpoints from `/api/v1/outreach/*`:
+All endpoints from `${API_BASE}/outreach/*`:
 
 **Partners:**
 - `GET /outreach/partners` - List partners (with filters)

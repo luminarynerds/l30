@@ -1,6 +1,7 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { buildQueryString } from '@/lib/api-helpers'
 import { getAccessToken } from '../../../utils/tokenStore'
+import { API_BASE } from '@/api/types'
 
 // ==================== Catalog Types ====================
 
@@ -627,7 +628,7 @@ export async function uploadCatalogImage(
   const formData = new FormData()
   formData.append('file', file)
 
-  const API_BASE = import.meta.env.VITE_API_URL || '/api/v1'
+  const API_BASE = import.meta.env.VITE_API_URL || `${API_BASE}`
   const response = await fetch(`${API_BASE}/catalog/${itemId}/images${qs}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },

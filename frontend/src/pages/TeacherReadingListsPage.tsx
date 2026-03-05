@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
+import { API_BASE } from '@/api/types'
 
 interface ReadingList {
   id: string
@@ -65,7 +66,7 @@ export default function TeacherReadingListsPage() {
 
   const fetchSchools = async () => {
     try {
-      const response = await fetch('/api/v1/school-partnerships/schools')
+      const response = await fetch(`${API_BASE}/school-partnerships/schools`)
       if (response.ok) {
         const data = await response.json()
         setSchools(data.schools || [])
@@ -83,7 +84,7 @@ export default function TeacherReadingListsPage() {
     if (!selectedSchoolId) return
     setLoading(true)
     try {
-      const response = await fetch(`/api/v1/school-partnerships/schools/${selectedSchoolId}/reading-lists`)
+      const response = await fetch(`${API_BASE}/school-partnerships/schools/${selectedSchoolId}/reading-lists`)
       if (response.ok) {
         const data = await response.json()
         setLists(data.lists || [])
@@ -98,7 +99,7 @@ export default function TeacherReadingListsPage() {
 
   const fetchListItems = async (listId: string) => {
     try {
-      const response = await fetch(`/api/v1/school-partnerships/reading-lists/${listId}`)
+      const response = await fetch(`${API_BASE}/school-partnerships/reading-lists/${listId}`)
       if (response.ok) {
         const data = await response.json()
         setListItems(data.items || [])
@@ -112,7 +113,7 @@ export default function TeacherReadingListsPage() {
   const fetchListRequests = async () => {
     if (!selectedSchoolId) return
     try {
-      const response = await fetch(`/api/v1/school-partnerships/schools/${selectedSchoolId}/reading-list-requests`)
+      const response = await fetch(`${API_BASE}/school-partnerships/schools/${selectedSchoolId}/reading-list-requests`)
       if (response.ok) {
         const data = await response.json()
         setListRequests(data.requests || [])
@@ -132,7 +133,7 @@ export default function TeacherReadingListsPage() {
     if (!selectedList || !selectedSchoolId) return
 
     try {
-      const response = await fetch(`/api/v1/school-partnerships/schools/${selectedSchoolId}/reading-lists/${selectedList.id}/request`, {
+      const response = await fetch(`${API_BASE}/school-partnerships/schools/${selectedSchoolId}/reading-lists/${selectedList.id}/request`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -102,7 +102,7 @@ function getEncouragement(pct: number, section: string): string | null {
 // ==================== Persistence Helpers ====================
 
 function getStorageKey(auditId: number, section: string): string {
-  return `${STORAGE_KEY_PREFIX}${auditId}_${section.replace(/\s+/g, '_')}`
+  return `${STORAGE_KEY_PREFIX}${auditId}_${section.replace(/\+/g, '_')}`
 }
 
 function saveSession(session: ScanSessionState): void {

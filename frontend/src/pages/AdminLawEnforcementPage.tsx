@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
+import { API_BASE } from '@/api/types';
 import {
   Shield,
   FileText,
@@ -151,7 +152,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       })
       if (statusFilter) params.set("workflow_status", statusFilter)
 
-      const response = await fetch(`/api/v1/law-enforcement/requests?${params}`, {
+      const response = await fetch(`${API_BASE}/law-enforcement/requests?${params}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch requests")
@@ -168,7 +169,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
   const fetchStats = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/law-enforcement/stats", {
+      const response = await fetch(`${API_BASE}/law-enforcement/stats`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch stats")
@@ -186,7 +187,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       if (!token) return
       setDetailLoading(true)
       try {
-        const response = await fetch(`/api/v1/law-enforcement/requests/${requestId}`, {
+        const response = await fetch(`${API_BASE}/law-enforcement/requests/${requestId}`, {
           headers: { Authorization: `Bearer ${token}` },
         })
         if (!response.ok) throw new Error("Failed to fetch request details")
@@ -205,7 +206,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
     async (requestId: number) => {
       if (!token) return
       try {
-        const response = await fetch(`/api/v1/law-enforcement/requests/${requestId}/checklist`, {
+        const response = await fetch(`${API_BASE}/law-enforcement/requests/${requestId}/checklist`, {
           headers: { Authorization: `Bearer ${token}` },
         })
         if (!response.ok) throw new Error("Failed to fetch checklist")
@@ -222,7 +223,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
     async (requestId: number) => {
       if (!token) return
       try {
-        const response = await fetch(`/api/v1/law-enforcement/requests/${requestId}/audit`, {
+        const response = await fetch(`${API_BASE}/law-enforcement/requests/${requestId}/audit`, {
           headers: { Authorization: `Bearer ${token}` },
         })
         if (!response.ok) throw new Error("Failed to fetch audit log")
@@ -250,7 +251,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       return
     }
     try {
-      const response = await fetch("/api/v1/law-enforcement/requests", {
+      const response = await fetch(`${API_BASE}/law-enforcement/requests`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -299,7 +300,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
   const handleEditRequest = async (updates: Partial<LawEnforcementRequest>) => {
     if (!token || !selectedRequest) return
     try {
-      const response = await fetch(`/api/v1/law-enforcement/requests/${selectedRequest.id}`, {
+      const response = await fetch(`${API_BASE}/law-enforcement/requests/${selectedRequest.id}`, {
         method: "PATCH",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -324,7 +325,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
   ) => {
     if (!token || !selectedRequest) return
     try {
-      const endpoint = `/api/v1/law-enforcement/requests/${selectedRequest.id}/${action}`
+      const endpoint = `${API_BASE}/law-enforcement/requests/${selectedRequest.id}/${action}`
       const response = await fetch(endpoint, {
         method: "POST",
         headers: {
@@ -351,7 +352,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
     if (!token || !selectedRequest) return
     try {
       const response = await fetch(
-        `/api/v1/law-enforcement/requests/${selectedRequest.id}/checklist/${itemId}`,
+        `${API_BASE}/law-enforcement/requests/${selectedRequest.id}/checklist/${itemId}`,
         {
           method: "PATCH",
           headers: {
@@ -378,7 +379,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
     }
     try {
       const response = await fetch(
-        `/api/v1/law-enforcement/requests/${selectedRequest.id}/notes`,
+        `${API_BASE}/law-enforcement/requests/${selectedRequest.id}/notes`,
         {
           method: "POST",
           headers: {

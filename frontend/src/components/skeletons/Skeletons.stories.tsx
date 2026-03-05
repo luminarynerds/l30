@@ -40,9 +40,9 @@ Skeleton loading component for tables. Provides visual feedback while table data
 - Optional header and action column
 
 **Accessibility:**
-- Uses \`role="status"\` for loading state
+- Uses \role="status"\ for loading state
 - Includes screen reader text "Loading..."
-- Respects \`prefers-reduced-motion\`
+- Respects \prefers-reduced-motion\
         `,
       },
     },

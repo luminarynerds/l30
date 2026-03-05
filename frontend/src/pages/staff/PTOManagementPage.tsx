@@ -3,6 +3,7 @@ import { Calendar, Clock, AlertCircle, CheckCircle, Plus } from 'lucide-react';
 import { PTORequestForm, PTORequestData } from '../../components/pto/PTORequestForm';
 import { PTOBalanceCard } from '../../components/pto/PTOBalanceCard';
 import { PTOCalendarView } from '../../components/pto/PTOCalendarView';
+import { API_BASE } from '@/api/types'
 
 interface PTOBalance {
   vacation: number;
@@ -50,9 +51,9 @@ export const PTOManagementPage: React.FC = () => {
     setLoading(true);
     try {
       const [balanceRes, requestsRes, coverageRes] = await Promise.all([
-        fetch('/api/v1/pto/balance'),
-        fetch('/api/v1/pto/requests'),
-        fetch(`/api/v1/pto/team-coverage?start_date=${new Date().toISOString().split('T')[0]}&end_date=${getDateStr(90)}`),
+        fetch(`${API_BASE}/pto/balance`),
+        fetch(`${API_BASE}/pto/requests`),
+        fetch(`${API_BASE}/pto/team-coverage?start_date=${new Date().toISOString().split('T')[0]}&end_date=${getDateStr(90)}`),
       ]);
 
       if (balanceRes.ok) {
@@ -95,7 +96,7 @@ export const PTOManagementPage: React.FC = () => {
     setLoading(true);
     setError('');
     try {
-      const response = await fetch('/api/v1/pto/requests', {
+      const response = await fetch(`${API_BASE}/pto/requests`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
@@ -119,7 +120,7 @@ export const PTOManagementPage: React.FC = () => {
     if (!confirm('Are you sure you want to cancel this request?')) return;
 
     try {
-      const response = await fetch(`/api/v1/pto/requests/${requestId}`, {
+      const response = await fetch(`${API_BASE}/pto/requests/${requestId}`, {
         method: 'DELETE',
       });
 

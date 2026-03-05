@@ -7,6 +7,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { useAuth } from '../contexts/AuthContext'
+import { API_BASE } from '@/api/types'
 
 export interface NavigationItem {
   id: string
@@ -59,7 +60,7 @@ export function useNavigation() {
     setError(null)
 
     try {
-      const response = await fetch('/api/v1/navigation', {
+      const response = await fetch(`${API_BASE}/navigation`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -94,7 +95,7 @@ export function useNavigation() {
       }
 
       try {
-        const response = await fetch(`/api/v1/navigation/check-access/${path}`, {
+        const response = await fetch(`${API_BASE}/navigation/check-access/${path}`, {
           headers: {
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json',

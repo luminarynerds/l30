@@ -14,6 +14,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { getAccessToken } from '../utils/tokenStore'
 import { TOAST_DURATION_MS, WS_MAX_RECONNECT_DELAY_MS } from '@/constants/timeouts'
+import { API_BASE } from '@/api/types'
 
 // ==================== Types ====================
 
@@ -273,7 +274,7 @@ export function useLibraryEvents(
     // Rebuild URL with current token
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
     const channelParam = channels.join(',')
-    const url = `${protocol}//${window.location.host}/api/v1/ws/patron?token=${encodeURIComponent(token)}&channels=${channelParam}`
+    const url = `${protocol}//${window.location.host}${API_BASE}/ws/patron?token=${encodeURIComponent(token)}&channels=${channelParam}`
 
     try {
       const ws = new WebSocket(url)

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
+import { API_BASE } from '@/api/types';
 import {
   Activity,
   AlertTriangle,
@@ -98,7 +99,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
     if (!token) return
     setIsLoading(true)
     try {
-      const response = await fetch("/api/v1/admin/monitoring/system-health", {
+      const response = await fetch(`${API_BASE}/admin/monitoring/system-health`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch system health")
@@ -114,7 +115,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
   const fetchPrivacyAlerts = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/admin/monitoring/privacy-alerts?hours=24", {
+      const response = await fetch(`${API_BASE}/admin/monitoring/privacy-alerts?hours=24`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch privacy alerts")
@@ -128,7 +129,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
   const fetchModerationStatus = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/admin/monitoring/moderation-queue-status", {
+      const response = await fetch(`${API_BASE}/admin/monitoring/moderation-queue-status`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch moderation status")
@@ -142,7 +143,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
   const fetchThresholds = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/admin/monitoring/thresholds", {
+      const response = await fetch(`${API_BASE}/admin/monitoring/thresholds`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch thresholds")
@@ -165,7 +166,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
   const handleAcknowledgePrivacyAlert = async (alertId: number) => {
     if (!token) return
     try {
-      const response = await fetch(`/api/v1/admin/monitoring/privacy-alerts/${alertId}/acknowledge`, {
+      const response = await fetch(`${API_BASE}/admin/monitoring/privacy-alerts/${alertId}/acknowledge`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,

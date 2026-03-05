@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/Button';
 import api from '@/api/api';
 import { Heart, Star, Users, TrendingUp } from 'lucide-react';
+import { API_BASE } from '@/api/types'
 
 interface IndieAuthor {
   id: number;
@@ -40,7 +41,7 @@ export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
   const fetchAuthorProfile = async () => {
     try {
       setLoading(true);
-      const response = await api.get(`/api/v1/indie/authors/${authorId}`);
+      const response = await api.get(`${API_BASE}/indie/authors/${authorId}`);
       setAuthor(response);
       setIsFollowing(response.is_followed || false);
       setError(null);
@@ -61,11 +62,11 @@ export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
     setIsFollowLoading(true);
     try {
       if (isFollowing) {
-        await api.delete(`/api/v1/indie/authors/${author.id}/follow`);
+        await api.delete(`${API_BASE}/indie/authors/${author.id}/follow`);
         setIsFollowing(false);
         onFollowChange?.(false);
       } else {
-        await api.post(`/api/v1/indie/authors/${author.id}/follow`, {});
+        await api.post(`${API_BASE}/indie/authors/${author.id}/follow`, {});
         setIsFollowing(true);
         onFollowChange?.(true);
       }

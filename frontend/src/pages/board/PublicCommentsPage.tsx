@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
+import { API_BASE } from '@/api/types';
 import {
   MessageSquare,
   Calendar,
@@ -59,7 +60,7 @@ export default function PublicCommentsPage() {
 
       try {
         // Fetch meeting details
-        const meetingsData = await api.get('/api/v1/board/meetings?limit=100') as { meetings?: BoardMeeting[] } | BoardMeeting[]
+        const meetingsData = await api.get(`${API_BASE}/board/meetings?limit=100`) as { meetings?: BoardMeeting[] } | BoardMeeting[]
         const meetings = Array.isArray(meetingsData) ? meetingsData : (meetingsData.meetings || [])
         const found = meetings.find((m) => m.id === parseInt(meetingId))
 
@@ -77,7 +78,7 @@ export default function PublicCommentsPage() {
 
         // Fetch agenda items (currently unused but may be needed later)
         try {
-          await api.get(`/api/v1/board/meetings/${meetingId}/agenda`)
+          await api.get(`${API_BASE}/board/meetings/${meetingId}/agenda`)
         } catch {
           // Agenda items may not be available
         }

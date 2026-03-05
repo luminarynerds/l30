@@ -25,10 +25,10 @@ const buttonMeta: Meta<typeof Button> = {
 Button component with clear visual hierarchy and accessibility.
 
 **Variants:**
-- \`primary\`: Main call-to-action (orange)
-- \`secondary\`: Secondary actions (cream/brown)
-- \`tertiary\`: Subtle actions (transparent)
-- \`danger\`: Destructive actions (red)
+- \primary\: Main call-to-action (orange)
+- \secondary\: Secondary actions (cream/brown)
+- \tertiary\: Subtle actions (transparent)
+- \danger\: Destructive actions (red)
 
 **Features:**
 - Touch target compliant (minimum 44px height)
@@ -40,7 +40,7 @@ Button component with clear visual hierarchy and accessibility.
 - Dark mode support
 
 **Loading Actions:**
-- \`save\`, \`submit\`, \`register\`, \`login\`, \`checkout\`, \`delete\`, \`upload\`, \`download\`, \`send\`, \`reserve\`
+- \save\, \submit\, \register\, \login\, \checkout\, \delete\, \upload\, \download\, \send\, \reserve\
         `,
       },
     },
@@ -266,7 +266,7 @@ const iconButtonMeta: Meta<typeof IconButton> = {
 Icon-only button with required ARIA labels for accessibility.
 
 **Features:**
-- Required \`ariaLabel\` for screen readers
+- Required \ariaLabel\ for screen readers
 - Touch target compliant (minimum 44x44px)
 - Multiple variants (default, danger, success, info)
 - Optional hover background
@@ -274,8 +274,8 @@ Icon-only button with required ARIA labels for accessibility.
 - Dark mode support
 
 **Accessibility:**
-- Requires \`ariaLabel\` prop (enforced by TypeScript)
-- Auto-adds \`title\` attribute for tooltips
+- Requires \ariaLabel\ prop (enforced by TypeScript)
+- Auto-adds \title\ attribute for tooltips
 - WCAG AA compliant focus indicators
         `,
       },

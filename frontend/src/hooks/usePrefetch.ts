@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLocation } from 'react-router-dom'
+import { API_BASE } from '@/api/types'
 
 // Route chunk import map - maps routes to their dynamic import functions
 const ROUTE_CHUNKS: Record<string, () => Promise<unknown>> = {
@@ -43,13 +44,13 @@ const PREDICTIVE_ROUTES: Record<string, string[]> = {
 // API prefetch map - which API queries to warm for each route
 const API_PREFETCH: Record<string, Array<{ queryKey: readonly unknown[]; url: string }>> = {
   '/catalog': [
-    { queryKey: ['catalog', 'search', ''] as const, url: '/api/v1/catalog/search?q=&limit=20' },
+    { queryKey: ['catalog', 'search', ''] as const, url: `${API_BASE}/catalog/search?q=&limit=20` },
   ],
   '/events': [
-    { queryKey: ['events'] as const, url: '/api/v1/events' },
+    { queryKey: ['events'] as const, url: `${API_BASE}/events` },
   ],
   '/staff/holds/shelf': [
-    { queryKey: ['holds', 'shelf'] as const, url: '/api/v1/staff/holds/shelf' },
+    { queryKey: ['holds', 'shelf'] as const, url: `${API_BASE}/staff/holds/shelf` },
   ],
 }
 
@@ -186,7 +187,7 @@ export function useCatalogPrefetch(): {
           page: String(page),
           limit: '20',
         })
-        const response = await fetch(`/api/v1/catalog/search?${params}`)
+        const response = await fetch(`${API_BASE}/catalog/search?${params}`)
         if (!response.ok) throw new Error('Prefetch failed')
         return response.json()
       },
@@ -198,7 +199,7 @@ export function useCatalogPrefetch(): {
     queryClient.prefetchQuery({
       queryKey: ['catalog', 'item', itemId],
       queryFn: async () => {
-        const response = await fetch(`/api/v1/catalog/${itemId}`)
+        const response = await fetch(`${API_BASE}/catalog/${itemId}`)
         if (!response.ok) throw new Error('Prefetch failed')
         return response.json()
       },

@@ -11,6 +11,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
+import { API_BASE } from '@/api/types';
 import {
   BarChart, Bar, LineChart, Line, XAxis, YAxis,
   CartesianGrid, Tooltip, ResponsiveContainer
@@ -66,7 +67,7 @@ export const LearnerDashboardPage: React.FC = () => {
     const fetchDashboardData = async () => {
       try {
         // Fetch learner progress
-        const progressRes = await fetch(`/api/v1/literacy/learners/${learnerId}/progress`);
+        const progressRes = await fetch(`${API_BASE}/literacy/learners/${learnerId}/progress`);
         const progress = await progressRes.json();
         setLearnerData(progress);
 
@@ -89,12 +90,12 @@ export const LearnerDashboardPage: React.FC = () => {
         ]);
 
         // Fetch active goals
-        const goalsRes = await fetch(`/api/v1/literacy/learners/${learnerId}/goals`);
+        const goalsRes = await fetch(`${API_BASE}/literacy/learners/${learnerId}/goals`);
         const goals = await goalsRes.json();
         setActiveGoals(goals.filter((g: any) => g.status === 'active').slice(0, 3));
 
         // Fetch recommendations
-        const recsRes = await fetch(`/api/v1/literacy/learners/${learnerId}/recommendations`);
+        const recsRes = await fetch(`${API_BASE}/literacy/learners/${learnerId}/recommendations`);
         const recs = await recsRes.json();
         setRecommendations(recs.slice(0, 5));
 

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
 import api from '@/api/client';
 import toast from 'react-hot-toast';
+import { API_BASE } from '@/api/types';
 import {
   Wallet,
   Save,
@@ -350,7 +351,7 @@ export default function AdminFinancialConfigPage() {
         reason: reason || 'Admin update via financial configuration UI',
       };
 
-      await api.patch('/api/v1/organization-features', payload);
+      await api.patch(`${API_BASE}/organization-features`, payload);
       await refetch();
 
       // Update before config

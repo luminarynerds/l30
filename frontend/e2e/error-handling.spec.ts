@@ -1,4 +1,8 @@
 import { test, expect } from '@playwright/test'
+const API_BASE = process.env.VITE_API_BASE
+if (!API_BASE) {
+  throw new Error('VITE_API_BASE is required for e2e tests')
+}
 
 test.describe('Error Handling & Resilience', () => {
   test('404 page renders for nonexistent routes', async ({ page }) => {
@@ -11,7 +15,7 @@ test.describe('Error Handling & Resilience', () => {
   })
 
   test('API 500 shows error state not blank page', async ({ page }) => {
-    await page.route('**/api/v1/catalog/items**', route =>
+    await page.route(`**${API_BASE}/catalog/items**`, route =>
       route.fulfill({
         status: 500,
         contentType: 'application/json',
@@ -28,7 +32,7 @@ test.describe('Error Handling & Resilience', () => {
   })
 
   test('slow API shows loading state', async ({ page }) => {
-    await page.route('**/api/v1/catalog/items**', async route => {
+    await page.route(`**${API_BASE}/catalog/items**`, async route => {
       await new Promise(resolve => setTimeout(resolve, 3000))
       await route.continue()
     })
@@ -39,7 +43,7 @@ test.describe('Error Handling & Resilience', () => {
   })
 
   test('auth expiry redirects to login', async ({ page }) => {
-    await page.route('**/api/v1/auth/refresh**', route =>
+    await page.route(`**${API_BASE}/auth/refresh**`, route =>
       route.fulfill({
         status: 401,
         contentType: 'application/json',

@@ -13,6 +13,7 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from 'react'
+import { API_BASE } from '@/api/types'
 
 export interface WebVitalsMetrics {
   fcp: number | null     // First Contentful Paint (ms)
@@ -182,7 +183,7 @@ export function useWebVitals(): {
  * Report Web Vitals to an analytics endpoint
  */
 export function reportWebVitals(metrics: WebVitalsMetrics, endpoint?: string): void {
-  const url = endpoint || '/api/v1/analytics/web-vitals'
+  const url = endpoint || `${API_BASE}/analytics/web-vitals`
 
   // Use sendBeacon for reliable delivery (even during page unload)
   if (navigator.sendBeacon) {

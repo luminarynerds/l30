@@ -7,6 +7,7 @@ import React, { useState, FC } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Loader2, AlertCircle, Music, Star, X } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { API_BASE } from '@/api/types';
 import {
   getActiveAudiobookBorrows,
   returnAudiobook,
@@ -191,7 +192,7 @@ const BorrowCard: FC<BorrowCardProps> = ({
       <div className="border-t border-lsc-border dark:border-earth-700 p-6 bg-lsc-cream/30 dark:bg-earth-800/50">
         <AudiobookPlayerComponent
           borrowId={borrow.id}
-          streamUrl={`/api/v1/indie/audiobooks/stream/${borrow.access_token}`}
+          streamUrl={`${API_BASE}/indie/audiobooks/stream/${borrow.access_token}`}
           initialPosition={borrow.playback_position_seconds}
           duration={borrow.audiobook_duration_seconds}
           onComplete={() => {

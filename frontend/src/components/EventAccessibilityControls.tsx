@@ -116,13 +116,13 @@ export default function EventAccessibilityControls({
         }
 
         .events-high-contrast .text-lsc-dark,
-        .events-high-contrast .text-lsc-dark\\/60,
-        .events-high-contrast .text-lsc-dark\\/70 {
+        .events-high-contrast .text-lsc-dark\/60,
+        .events-high-contrast .text-lsc-dark\/70 {
           color: #000000 !important;
         }
 
         .dark .events-high-contrast .text-lsc-cream,
-        .dark .events-high-contrast .text-lsc-cream\\/80 {
+        .dark .events-high-contrast .text-lsc-cream\/80 {
           color: #ffffff !important;
         }
 

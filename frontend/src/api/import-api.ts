@@ -2,8 +2,9 @@
  * Bulk Import API client.
  */
 import { getAccessToken } from '../utils/tokenStore'
+import { API_BASE } from '@/api/types'
 
-const BASE = '/api/v1/import'
+const BASE = `${API_BASE}/import`
 
 export interface ImportJob {
   id: number

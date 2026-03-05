@@ -1,4 +1,5 @@
 import { fetchApi } from '@/lib/api-client'
+import { API_BASE } from '@/api/types'
 
 // ==================== Types ====================
 
@@ -223,7 +224,7 @@ export interface SuccessMetricsResponse {
 
 // ==================== API Functions ====================
 
-const BASE = '/api/v1/program-planning'
+const BASE = `${API_BASE}/program-planning`
 
 export async function listTemplates(params?: {
   category?: string

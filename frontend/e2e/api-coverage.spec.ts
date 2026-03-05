@@ -1,6 +1,10 @@
 import { test, expect } from "@playwright/test"
 import * as fs from "fs"
 import * as path from "path"
+const API_BASE = process.env.VITE_API_BASE
+if (!API_BASE) {
+  throw new Error('VITE_API_BASE is required for e2e tests')
+}
 
 /**
  * API Coverage E2E Tests
@@ -9,7 +13,7 @@ import * as path from "path"
  * It validates that all critical endpoints are covered through user workflows.
  *
  * Coverage tracking:
- * - Intercepts all network requests to /api/v1/
+ * - Intercepts all network requests to API_BASE/
  * - Tracks called endpoints (method + path)
  * - Validates critical endpoints are covered
  * - Generates JSON report with coverage metrics
@@ -22,109 +26,109 @@ const COVERAGE_REPORT_PATH = path.join(process.cwd(), "e2e-api-coverage.json")
 // Critical endpoints that MUST be covered by E2E tests
 const CRITICAL_ENDPOINTS = [
   // Authentication
-  "POST /api/v1/auth/login",
-  "POST /api/v1/auth/register",
-  "POST /api/v1/auth/logout",
-  "GET /api/v1/auth/me",
+  `POST ${API_BASE}/auth/login`,
+  `POST ${API_BASE}/auth/register`,
+  `POST ${API_BASE}/auth/logout`,
+  `GET ${API_BASE}/auth/me`,
 
   // Catalog
-  "GET /api/v1/catalog",
-  "GET /api/v1/catalog/:id",
+  `GET ${API_BASE}/catalog`,
+  `GET ${API_BASE}/catalog/:id`,
 
   // Circulation
-  "GET /api/v1/circulation/checkouts",
-  "GET /api/v1/circulation/holds",
-  "POST /api/v1/circulation/holds",
-  "POST /api/v1/circulation/checkout",
+  `GET ${API_BASE}/circulation/checkouts`,
+  `GET ${API_BASE}/circulation/holds`,
+  `POST ${API_BASE}/circulation/holds`,
+  `POST ${API_BASE}/circulation/checkout`,
 
   // User Profile
-  "PUT /api/v1/auth/me",
+  `PUT ${API_BASE}/auth/me`,
 ]
 
 // All known endpoints (comprehensive list for coverage tracking)
 const KNOWN_ENDPOINTS = [
   // Auth domain
-  "POST /api/v1/auth/login",
-  "POST /api/v1/auth/register",
-  "POST /api/v1/auth/logout",
-  "POST /api/v1/auth/refresh",
-  "POST /api/v1/auth/forgot-password",
-  "POST /api/v1/auth/reset-password",
-  "POST /api/v1/auth/verify-email",
-  "POST /api/v1/auth/resend-verification",
-  "POST /api/v1/auth/change-password",
-  "GET /api/v1/auth/sessions",
-  "DELETE /api/v1/auth/sessions/:id",
-  "GET /api/v1/auth/me",
-  "PUT /api/v1/auth/me",
+  `POST ${API_BASE}/auth/login`,
+  `POST ${API_BASE}/auth/register`,
+  `POST ${API_BASE}/auth/logout`,
+  `POST ${API_BASE}/auth/refresh`,
+  `POST ${API_BASE}/auth/forgot-password`,
+  `POST ${API_BASE}/auth/reset-password`,
+  `POST ${API_BASE}/auth/verify-email`,
+  `POST ${API_BASE}/auth/resend-verification`,
+  `POST ${API_BASE}/auth/change-password`,
+  `GET ${API_BASE}/auth/sessions`,
+  `DELETE ${API_BASE}/auth/sessions/:id`,
+  `GET ${API_BASE}/auth/me`,
+  `PUT ${API_BASE}/auth/me`,
 
   // Catalog domain
-  "GET /api/v1/catalog",
-  "GET /api/v1/catalog/:id",
-  "GET /api/v1/catalog/barcode/:barcode",
+  `GET ${API_BASE}/catalog`,
+  `GET ${API_BASE}/catalog/:id`,
+  `GET ${API_BASE}/catalog/barcode/:barcode`,
 
   // Circulation domain
-  "GET /api/v1/circulation/checkouts",
-  "GET /api/v1/circulation/holds",
-  "POST /api/v1/circulation/checkout",
-  "POST /api/v1/circulation/holds",
-  "DELETE /api/v1/circulation/holds/:id",
-  "POST /api/v1/circulation/renew/:id",
-  "GET /api/v1/circulation/history",
-  "GET /api/v1/circulation/fines",
-  "GET /api/v1/circulation/fines/summary",
+  `GET ${API_BASE}/circulation/checkouts`,
+  `GET ${API_BASE}/circulation/holds`,
+  `POST ${API_BASE}/circulation/checkout`,
+  `POST ${API_BASE}/circulation/holds`,
+  `DELETE ${API_BASE}/circulation/holds/:id`,
+  `POST ${API_BASE}/circulation/renew/:id`,
+  `GET ${API_BASE}/circulation/history`,
+  `GET ${API_BASE}/circulation/fines`,
+  `GET ${API_BASE}/circulation/fines/summary`,
 
   // Analytics/Reports domain
-  "GET /api/v1/reports/analytics/dashboard",
-  "GET /api/v1/reports/analytics/circulation",
-  "GET /api/v1/reports/analytics/collection-health",
-  "GET /api/v1/reports/analytics/drifting-items",
-  "GET /api/v1/reports/analytics/patron-engagement",
-  "GET /api/v1/reports/analytics/top-readers",
-  "GET /api/v1/reports/analytics/reading",
-  "GET /api/v1/reports/analytics/fines",
-  "GET /api/v1/reports/analytics/popular-items",
-  "GET /api/v1/reports/analytics/circulation-trends",
+  `GET ${API_BASE}/reports/analytics/dashboard`,
+  `GET ${API_BASE}/reports/analytics/circulation`,
+  `GET ${API_BASE}/reports/analytics/collection-health`,
+  `GET ${API_BASE}/reports/analytics/drifting-items`,
+  `GET ${API_BASE}/reports/analytics/patron-engagement`,
+  `GET ${API_BASE}/reports/analytics/top-readers`,
+  `GET ${API_BASE}/reports/analytics/reading`,
+  `GET ${API_BASE}/reports/analytics/fines`,
+  `GET ${API_BASE}/reports/analytics/popular-items`,
+  `GET ${API_BASE}/reports/analytics/circulation-trends`,
 
   // Events domain
-  "GET /api/v1/events",
-  "GET /api/v1/events/:id",
-  "POST /api/v1/events/:id/register",
-  "DELETE /api/v1/events/:id/register",
+  `GET ${API_BASE}/events`,
+  `GET ${API_BASE}/events/:id`,
+  `POST ${API_BASE}/events/:id/register`,
+  `DELETE ${API_BASE}/events/:id/register`,
 
   // Reading Programs domain
-  "GET /api/v1/reading-programs",
-  "GET /api/v1/reading-programs/:id",
-  "POST /api/v1/reading-programs/:id/enroll",
-  "POST /api/v1/reading-programs/:id/log",
-  "GET /api/v1/reading-programs/:id/logs",
-  "GET /api/v1/reading-programs/:id/leaderboard",
+  `GET ${API_BASE}/reading-programs`,
+  `GET ${API_BASE}/reading-programs/:id`,
+  `POST ${API_BASE}/reading-programs/:id/enroll`,
+  `POST ${API_BASE}/reading-programs/:id/log`,
+  `GET ${API_BASE}/reading-programs/:id/logs`,
+  `GET ${API_BASE}/reading-programs/:id/leaderboard`,
 
   // Collections domain (favorites, lists)
-  "GET /api/v1/favorites",
-  "POST /api/v1/favorites",
-  "DELETE /api/v1/favorites/:id",
-  "GET /api/v1/reading-lists",
-  "POST /api/v1/reading-lists",
-  "GET /api/v1/reading-lists/:id",
-  "PUT /api/v1/reading-lists/:id",
-  "DELETE /api/v1/reading-lists/:id",
-  "POST /api/v1/reading-lists/:id/items",
-  "DELETE /api/v1/reading-lists/:listId/items/:itemId",
+  `GET ${API_BASE}/favorites`,
+  `POST ${API_BASE}/favorites`,
+  `DELETE ${API_BASE}/favorites/:id`,
+  `GET ${API_BASE}/reading-lists`,
+  `POST ${API_BASE}/reading-lists`,
+  `GET ${API_BASE}/reading-lists/:id`,
+  `PUT ${API_BASE}/reading-lists/:id`,
+  `DELETE ${API_BASE}/reading-lists/:id`,
+  `POST ${API_BASE}/reading-lists/:id/items`,
+  `DELETE ${API_BASE}/reading-lists/:listId/items/:itemId`,
 
   // Staff domain
-  "GET /api/v1/staff/dashboard",
-  "GET /api/v1/staff/bio",
-  "PUT /api/v1/staff/bio",
+  `GET ${API_BASE}/staff/dashboard`,
+  `GET ${API_BASE}/staff/bio`,
+  `PUT ${API_BASE}/staff/bio`,
 
   // AI Tools domain
-  "POST /api/v1/ai/recommendations",
-  "POST /api/v1/ai/summarize",
+  `POST ${API_BASE}/ai/recommendations`,
+  `POST ${API_BASE}/ai/summarize`,
 
   // Notifications domain
-  "GET /api/v1/notifications",
-  "PUT /api/v1/notifications/:id/read",
-  "PUT /api/v1/notifications/read-all",
+  `GET ${API_BASE}/notifications`,
+  `PUT ${API_BASE}/notifications/:id/read`,
+  `PUT ${API_BASE}/notifications/read-all`,
 ]
 
 // ==================== Helper Functions ====================
@@ -207,7 +211,7 @@ function generateCoverageReport(apiCalls: Set<string>, allCalls: ApiCall[]): Cov
  */
 function saveCoverageReport(report: CoverageReport): void {
   fs.writeFileSync(COVERAGE_REPORT_PATH, JSON.stringify(report, null, 2))
-  console.log(`\nCoverage report saved to: ${COVERAGE_REPORT_PATH}`)
+  console.log(`\Coverage report saved to: ${COVERAGE_REPORT_PATH}`)
 }
 
 /**
@@ -273,7 +277,7 @@ test.describe("API Coverage Tests", () => {
       const url = request.url()
 
       // Only track API calls
-      if (url.includes("/api/v1/")) {
+      if (url.includes(`${API_BASE}/`)) {
         const method = request.method()
         const normalizedPath = normalizeApiPath(url)
         const endpoint = `${method} ${normalizedPath}`
@@ -433,7 +437,7 @@ test.describe("API Coverage Tests", () => {
     // Assert critical endpoints coverage
     if (report.missingCriticalEndpoints.length > 0) {
       console.warn(
-        `\nWARNING: ${report.missingCriticalEndpoints.length} critical endpoints were not covered!`
+        `\WARNING: ${report.missingCriticalEndpoints.length} critical endpoints were not covered!`
       )
       // Note: We don't fail the test here to allow viewing the report
       // Uncomment the line below to make this a hard requirement:
@@ -454,7 +458,7 @@ test.describe("API Coverage - Authenticated Workflows", () => {
 
     page.on("request", (request) => {
       const url = request.url()
-      if (url.includes("/api/v1/")) {
+      if (url.includes(`${API_BASE}/`)) {
         const method = request.method()
         const normalizedPath = normalizeApiPath(url)
         const endpoint = `${method} ${normalizedPath}`
@@ -493,7 +497,7 @@ test.describe("API Coverage - Authenticated Workflows", () => {
     await page.waitForTimeout(500)
 
     // Log what we captured
-    console.log(`\nCaptured ${apiCalls.size} unique API endpoints from authenticated flows`)
+    console.log(`\Captured ${apiCalls.size} unique API endpoints from authenticated flows`)
   })
 
   test.afterAll(() => {

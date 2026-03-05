@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
 import api from '@/api/client';
 import toast from 'react-hot-toast';
+import { API_BASE } from '@/api/types';
 import {
   Mail,
   Save,
@@ -72,7 +73,7 @@ export default function AdminMailchimpSettingsPage() {
         },
         reason: 'Admin update via email marketing settings UI',
       };
-      await api.patch('/api/v1/organization-features', payload);
+      await api.patch(`${API_BASE}/organization-features`, payload);
       await refetch();
       toast.success('Email marketing settings updated successfully');
     } catch (error: unknown) {

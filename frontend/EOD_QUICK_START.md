@@ -165,7 +165,7 @@ Navigate to: `http://localhost:5173/eod/statistics`
 
 ### Create Session
 ```bash
-curl -X POST http://localhost:8000/api/v1/eod/sessions \
+curl -X POST http://localhost:8000${API_BASE}/eod/sessions \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -176,13 +176,13 @@ curl -X POST http://localhost:8000/api/v1/eod/sessions \
 
 ### Execute Task
 ```bash
-curl -X POST http://localhost:8000/api/v1/eod/tasks/1/execute \
+curl -X POST http://localhost:8000${API_BASE}/eod/tasks/1/execute \
   -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
 ### Quick Close
 ```bash
-curl -X POST "http://localhost:8000/api/v1/eod/quick-close?branch_location=Main" \
+curl -X POST "http://localhost:8000${API_BASE}/eod/quick-close?branch_location=Main" \
   -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
@@ -306,7 +306,7 @@ Test all features before QA:
 - Routes: `/src/components/AppRoutes.tsx`
 
 **Backend Endpoints:**
-- Base URL: `http://localhost:8000/api/v1/eod/`
+- Base URL: `http://localhost:8000${API_BASE}/eod/`
 - Docs: `http://localhost:8000/docs`
 
 ---

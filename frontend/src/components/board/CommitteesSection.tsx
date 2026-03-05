@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
+import { API_BASE } from '@/api/types';
 import {
   Plus,
   Edit2,
@@ -74,7 +75,7 @@ export default function CommitteesSection({
     try {
       setLoading(true)
       setError(null)
-      const data = await api.get(`/api/v1/board/committees?include_inactive=true`)
+      const data = await api.get(`${API_BASE}/board/committees?include_inactive=true`)
       if (data && typeof data === 'object') {
         const committees = Array.isArray(data) ? data : (data.committees || [])
         setCommittees(committees)
@@ -98,7 +99,7 @@ export default function CommitteesSection({
 
     try {
       setSubmitting(true)
-      await api.post(`/api/v1/board/committees`, formData)
+      await api.post(`${API_BASE}/board/committees`, formData)
       toast.success('Committee created successfully')
       setShowForm(false)
       await fetchCommittees()
@@ -115,7 +116,7 @@ export default function CommitteesSection({
 
     try {
       setSubmitting(true)
-      await api.put(`/api/v1/board/committees/${editingCommittee.id}`, formData)
+      await api.put(`${API_BASE}/board/committees/${editingCommittee.id}`, formData)
       toast.success('Committee updated successfully')
       setEditingCommittee(null)
       await fetchCommittees()
@@ -132,7 +133,7 @@ export default function CommitteesSection({
 
     try {
       setSubmitting(true)
-      await api.delete(`/api/v1/board/committees/${deleteConfirm.id}`)
+      await api.delete(`${API_BASE}/board/committees/${deleteConfirm.id}`)
       toast.success('Committee deleted successfully')
       setDeleteConfirm(null)
       await fetchCommittees()
@@ -149,7 +150,7 @@ export default function CommitteesSection({
 
     try {
       setSubmitting(true)
-      await api.post(`/api/v1/board/committees/${dissolveConfirm.id}/dissolve?reason=Committee dissolved by administrator`)
+      await api.post(`${API_BASE}/board/committees/${dissolveConfirm.id}/dissolve?reason=Committee dissolved by administrator`)
       toast.success('Committee dissolved successfully')
       setDissolveConfirm(null)
       await fetchCommittees()

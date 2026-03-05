@@ -3,6 +3,7 @@ import { Upload, BookOpen, CheckCircle2, AlertCircle, ChevronDown, ChevronUp, He
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { Button } from '@/components/ui/Button'
+import { API_BASE } from '@/api/types'
 
 interface PublishedSubmission {
   id: number
@@ -145,7 +146,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
     const loadData = async () => {
       try {
         // Load dashboard stats
-        const dashResponse = await fetch('/api/v1/genealogy/dashboard')
+        const dashResponse = await fetch(`${API_BASE}/genealogy/dashboard`)
         if (dashResponse.ok) {
           const dashData = await dashResponse.json()
           setStats({
@@ -156,7 +157,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
         }
 
         // Load published submissions
-        const submissionsResponse = await fetch('/api/v1/genealogy/archives/public?limit=10')
+        const submissionsResponse = await fetch(`${API_BASE}/genealogy/archives/public?limit=10`)
         if (submissionsResponse.ok) {
           const submissionsData = await submissionsResponse.json()
           setSubmissions(submissionsData)

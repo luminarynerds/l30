@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 import toast from 'react-hot-toast'
+import { API_BASE } from '@/api/types'
 
 function useDarkMode() {
   const [isDark, setIsDark] = useState(() =>
@@ -89,7 +90,7 @@ export default function SchoolImpactReportingPage() {
 
   const fetchSchools = async () => {
     try {
-      const response = await fetch('/api/v1/school-partnerships/schools')
+      const response = await fetch(`${API_BASE}/school-partnerships/schools`)
       if (response.ok) {
         const data = await response.json()
         setSchools(data.schools || [])
@@ -107,7 +108,7 @@ export default function SchoolImpactReportingPage() {
     if (!selectedSchoolId) return
     setLoading(true)
     try {
-      const response = await fetch(`/api/v1/school-partnerships/reports/school-program-impact/${selectedSchoolId}`)
+      const response = await fetch(`${API_BASE}/school-partnerships/reports/school-program-impact/${selectedSchoolId}`)
       if (response.ok) {
         const data = await response.json()
         setImpactData(data)
@@ -123,7 +124,7 @@ export default function SchoolImpactReportingPage() {
   const fetchComparisonReport = async () => {
     setLoading(true)
     try {
-      const response = await fetch('/api/v1/school-partnerships/reports/school-comparison')
+      const response = await fetch(`${API_BASE}/school-partnerships/reports/school-comparison`)
       if (response.ok) {
         const data = await response.json()
         setComparisonData(data)
@@ -140,7 +141,7 @@ export default function SchoolImpactReportingPage() {
   const handleExport = async () => {
     if (!selectedSchoolId) return
     try {
-      const endpoint = `/api/v1/school-partnerships/reports/school-program-impact/${selectedSchoolId}/export?format=${exportFormat}`
+      const endpoint = `${API_BASE}/school-partnerships/reports/school-program-impact/${selectedSchoolId}/export?format=${exportFormat}`
       const response = await fetch(endpoint)
       if (response.ok) {
         const blob = await response.blob()

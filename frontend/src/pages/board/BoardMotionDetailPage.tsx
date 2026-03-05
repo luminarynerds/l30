@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
+import { API_BASE } from '@/api/types';
 import {
   Gavel,
   ChevronLeft,
@@ -143,7 +144,7 @@ export default function BoardMotionDetailPage() {
     const fetchData = async () => {
       try {
         // Fetch meetings to find the motion
-        const meetingsData = await api.get("/api/v1/board/meetings?limit=100");
+        const meetingsData = await api.get(`${API_BASE}/board/meetings?limit=100`);
         const meetingsList = Array.isArray(meetingsData) ? meetingsData : (meetingsData.meetings || []);
 
         // Search for the motion across all meetings
@@ -152,7 +153,7 @@ export default function BoardMotionDetailPage() {
 
         for (const mtg of meetingsList) {
           try {
-            const motionsData = await api.get(`/api/v1/board/meetings/${mtg.id}/motions`);
+            const motionsData = await api.get(`${API_BASE}/board/meetings/${mtg.id}/motions`);
             const motionsList = Array.isArray(motionsData) ? motionsData : [];
             const match = motionsList.find((m: BoardMotion) => m.id === parseInt(motionId || "0"));
             if (match) {

@@ -173,11 +173,11 @@ February 14, 2026
 - `getRegistrationDetails(token, registrationId)` - Get single registration
 
 **API Endpoints Used**:
-- `GET /api/v1/reading-programs/registrations/{id}/streak`
-- `GET /api/v1/reading-programs/registrations/{id}/badges`
-- `GET /api/v1/reading-programs/programs/{id}/leaderboard`
-- `GET /api/v1/reading-programs/statistics/{id}`
-- `GET /api/v1/reading-programs/log-entries/my`
+- `GET ${API_BASE}/reading-programs/registrations/{id}/streak`
+- `GET ${API_BASE}/reading-programs/registrations/{id}/badges`
+- `GET ${API_BASE}/reading-programs/programs/{id}/leaderboard`
+- `GET ${API_BASE}/reading-programs/statistics/{id}`
+- `GET ${API_BASE}/reading-programs/log-entries/my`
 
 ### 4. Routing Configuration
 
@@ -315,16 +315,16 @@ The implementation is complete and ready to use. No additional setup is required
 ### 3. Backend Requirements
 
 **Ensure these API endpoints are functional**:
-- ✅ `GET /api/v1/reading-programs/programs` (implemented)
-- ✅ `GET /api/v1/reading-programs/programs/{id}` (implemented)
-- ✅ `POST /api/v1/reading-programs/join` (implemented)
-- ✅ `GET /api/v1/reading-programs/my-programs` (implemented)
-- ✅ `POST /api/v1/reading-programs/log-reading` (implemented)
-- ✅ `GET /api/v1/reading-programs/progress/{id}` (implemented)
-- ✅ `GET /api/v1/reading-programs/registrations/{id}/streak` (implemented)
-- ✅ `GET /api/v1/reading-programs/registrations/{id}/badges` (implemented)
-- ✅ `GET /api/v1/reading-programs/programs/{id}/leaderboard` (implemented)
-- ✅ `GET /api/v1/reading-programs/statistics/{id}` (implemented)
+- ✅ `GET ${API_BASE}/reading-programs/programs` (implemented)
+- ✅ `GET ${API_BASE}/reading-programs/programs/{id}` (implemented)
+- ✅ `POST ${API_BASE}/reading-programs/join` (implemented)
+- ✅ `GET ${API_BASE}/reading-programs/my-programs` (implemented)
+- ✅ `POST ${API_BASE}/reading-programs/log-reading` (implemented)
+- ✅ `GET ${API_BASE}/reading-programs/progress/{id}` (implemented)
+- ✅ `GET ${API_BASE}/reading-programs/registrations/{id}/streak` (implemented)
+- ✅ `GET ${API_BASE}/reading-programs/registrations/{id}/badges` (implemented)
+- ✅ `GET ${API_BASE}/reading-programs/programs/{id}/leaderboard` (implemented)
+- ✅ `GET ${API_BASE}/reading-programs/statistics/{id}` (implemented)
 
 ## Design System Compliance
 

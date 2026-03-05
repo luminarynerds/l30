@@ -133,7 +133,7 @@ import {
 } from '@/api'
 
 // Get data
-const patron = await api.get('/api/v1/patrons/123')
+const patron = await api.get('${API_BASE}/patrons/123')
 ```
 
 ### Also Available: Legacy Re-export Pattern
@@ -275,26 +275,26 @@ All API files import from a centralized `client.ts` which provides HTTP methods:
 import { api } from '@/api'
 
 // GET
-const data = await api.get('/api/v1/patrons/123')
+const data = await api.get('${API_BASE}/patrons/123')
 
 // POST
-const created = await api.post('/api/v1/patrons', {
+const created = await api.post('${API_BASE}/patrons', {
   first_name: 'John',
   last_name: 'Doe',
 })
 
 // PUT
-const updated = await api.put('/api/v1/patrons/123', {
+const updated = await api.put('${API_BASE}/patrons/123', {
   first_name: 'Jane',
 })
 
 // PATCH
-const patched = await api.patch('/api/v1/patrons/123', {
+const patched = await api.patch('${API_BASE}/patrons/123', {
   first_name: 'Jan',
 })
 
 // DELETE
-await api.delete('/api/v1/patrons/123')
+await api.delete('${API_BASE}/patrons/123')
 ```
 
 The `api` helper automatically:

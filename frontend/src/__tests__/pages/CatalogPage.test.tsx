@@ -15,6 +15,7 @@ import userEvent from '@testing-library/user-event'
 import CatalogPage from '@/pages/CatalogPage'
 import { mockCatalogItem, mockAudiobook, mockDVD } from '../utils/mock-helpers'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { API_BASE } from '@/api/types'
 
 // Mock useAccessibility hook
 const mockAccessibility = {
@@ -120,7 +121,7 @@ describe('CatalogPage', () => {
 
       await waitFor(() => {
         expect(mockFetch).toHaveBeenCalledWith(
-          expect.stringContaining('/api/v1/catalog?q=test+book')
+          expect.stringContaining(`${API_BASE}/catalog?q=test+book`)
         )
       })
     })

@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react'
 import api from '../../api/client'
+import { API_BASE } from '@/api/types'
 
 interface ComputerStation {
   id: number
@@ -44,7 +45,7 @@ export function useComputerSessions() {
   const fetchStations = useCallback(async () => {
     setLoading(true)
     try {
-      const data = await api.get('/api/v1/computers/stations')
+      const data = await api.get(`${API_BASE}/computers/stations`)
       setStations(data.items || [])
     } catch (err: any) {
       setError(err.message || 'Failed to load stations')
@@ -55,7 +56,7 @@ export function useComputerSessions() {
 
   const fetchReservations = useCallback(async () => {
     try {
-      const data = await api.get('/api/v1/computers/reservations/mine')
+      const data = await api.get(`${API_BASE}/computers/reservations/mine`)
       setReservations(data.items || [])
     } catch (err: any) {
       setError(err.message || 'Failed to load reservations')
@@ -64,7 +65,7 @@ export function useComputerSessions() {
 
   const fetchCurrentSession = useCallback(async () => {
     try {
-      const data = await api.get('/api/v1/computers/sessions/current')
+      const data = await api.get(`${API_BASE}/computers/sessions/current`)
       setCurrentSession(data)
     } catch {
       setCurrentSession(null)
@@ -72,7 +73,7 @@ export function useComputerSessions() {
   }, [])
 
   const createReservation = useCallback(async (computerId: number, startTime: string, durationMinutes: number) => {
-    return api.post('/api/v1/computers/reservations/book', {
+    return api.post(`${API_BASE}/computers/reservations/book`, {
       computer_id: computerId,
       start_time: startTime,
       duration_minutes: durationMinutes,
@@ -80,12 +81,12 @@ export function useComputerSessions() {
   }, [])
 
   const cancelReservation = useCallback(async (reservationId: number) => {
-    await api.delete(`/api/v1/computers/reservations/${reservationId}`)
+    await api.delete(`${API_BASE}/computers/reservations/${reservationId}`)
     await fetchReservations()
   }, [fetchReservations])
 
   const startSession = useCallback(async (computerId: number, durationMinutes = 60) => {
-    const result = await api.post('/api/v1/computers/sessions/start', {
+    const result = await api.post(`${API_BASE}/computers/sessions/start`, {
       computer_id: computerId,
       duration_minutes: durationMinutes,
     })
@@ -94,13 +95,13 @@ export function useComputerSessions() {
   }, [])
 
   const extendSession = useCallback(async (extraMinutes = 30) => {
-    const result = await api.post('/api/v1/computers/sessions/extend', { extra_minutes: extraMinutes })
+    const result = await api.post(`${API_BASE}/computers/sessions/extend`, { extra_minutes: extraMinutes })
     setCurrentSession(result)
     return result
   }, [])
 
   const endSession = useCallback(async () => {
-    await api.post('/api/v1/computers/sessions/end', {})
+    await api.post(`${API_BASE}/computers/sessions/end`, {})
     setCurrentSession(null)
   }, [])
 

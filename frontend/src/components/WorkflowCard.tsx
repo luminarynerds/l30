@@ -77,7 +77,7 @@ function WorkflowHeader({
           : 'border-b border-lsc-border dark:border-lsc-brown/50'
       )}
       aria-expanded={isExpanded}
-      aria-controls={`workflow-steps-${title.replace(/\s+/g, '-').toLowerCase()}`}
+      aria-controls={`workflow-steps-${title.replace(/\+/g, '-').toLowerCase()}`}
     >
       <div className="flex items-start justify-between gap-4">
         {/* Header content */}

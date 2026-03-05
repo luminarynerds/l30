@@ -9,6 +9,7 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import AtRiskPatronsPanel from '../../../components/staff/AtRiskPatronsPanel'
+import { API_BASE } from '@/api/types'
 
 // Mock toast notifications
 vi.mock('react-hot-toast', () => ({
@@ -330,7 +331,7 @@ describe('AtRiskPatronsPanel', () => {
 
         await waitFor(() => {
           expect(global.fetch).toHaveBeenCalledWith(
-            '/api/v1/patrons/bulk/send-notice',
+            `${API_BASE}/patrons/bulk/send-notice`,
             expect.objectContaining({
               method: 'POST',
             })
@@ -421,7 +422,7 @@ describe('AtRiskPatronsPanel', () => {
 
         await waitFor(() => {
           expect(global.fetch).toHaveBeenCalledWith(
-            '/api/v1/fines/bulk/waive',
+            `${API_BASE}/fines/bulk/waive`,
             expect.objectContaining({
               method: 'POST',
             })
@@ -492,7 +493,7 @@ describe('AtRiskPatronsPanel', () => {
 
       await waitFor(() => {
         expect(global.fetch).toHaveBeenCalledWith(
-          '/api/v1/reports/at-risk-patrons'
+          `${API_BASE}/reports/at-risk-patrons`
         )
       })
     })

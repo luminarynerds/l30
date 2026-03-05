@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
 import api from '@/api/client';
 import toast from 'react-hot-toast';
+import { API_BASE } from '@/api/types';
 import {
   ShieldCheck,
   Save,
@@ -67,7 +68,7 @@ export default function AdminVirusScanSettingsPage() {
         },
         reason: 'Admin update via virus scanning settings UI',
       };
-      await api.patch('/api/v1/organization-features', payload);
+      await api.patch(`${API_BASE}/organization-features`, payload);
       await refetch();
       toast.success('Virus scanning settings updated successfully');
     } catch (error: unknown) {

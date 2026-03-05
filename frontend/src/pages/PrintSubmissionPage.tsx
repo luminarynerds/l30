@@ -5,6 +5,7 @@ import { getAccessToken } from '../utils/tokenStore';
 import PrintCostConfirmation from '../components/print/PrintCostConfirmation';
 import PrintPreviewModal from '../components/print/PrintPreviewModal';
 import api from '../api/api';
+import { API_BASE } from '@/api/types'
 
 const ALLOWED_EXTENSIONS = ['.pdf', '.png', '.jpg', '.jpeg', '.gif', '.webp'];
 const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB
@@ -153,7 +154,7 @@ export default function PrintSubmissionPage() {
         fd.append('double_sided', String(formData.double_sided));
 
         const accessToken = getAccessToken();
-        const res = await fetch('/api/v1/print/jobs', {
+        const res = await fetch(`${API_BASE}/print/jobs`, {
           method: 'POST',
           headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
           body: fd,
@@ -241,7 +242,7 @@ export default function PrintSubmissionPage() {
                 <p className="text-blue-600 dark:text-blue-400 font-medium">{file.name}</p>
                 <p className="text-sm text-earth-500 dark:text-earth-400">
                   {formatFileSize(file.size)}
-                  {serverPages && ` \u00b7 ${serverPages} page${serverPages !== 1 ? 's' : ''}`}
+                  {serverPages && ` \00b7 ${serverPages} page${serverPages !== 1 ? 's' : ''}`}
                 </p>
                 <button
                   type="button"

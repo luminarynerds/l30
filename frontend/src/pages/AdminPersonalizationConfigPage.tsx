@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
 import api from '@/api/client';
 import toast from 'react-hot-toast';
+import { API_BASE } from '@/api/types';
 import {
   Settings,
   Save,
@@ -325,7 +326,7 @@ export default function AdminPersonalizationConfigPage() {
         reason: reason || 'Admin update via personalization settings UI',
       };
 
-      await api.patch('/api/v1/organization-features', payload);
+      await api.patch(`${API_BASE}/organization-features`, payload);
       await refetch();
       toast.success('Personalization settings updated successfully');
       setReason('');

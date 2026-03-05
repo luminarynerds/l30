@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useStrategicStatusColors } from "../hooks/useChartColors";
+import { API_BASE } from '@/api/types';
 import {
   BarChart3,
   Target,
@@ -562,8 +563,8 @@ export default function StrategicAnalyticsPage() {
     try {
       setError(null);
       const [analyticsRes, planRes] = await Promise.all([
-        api.get(`/api/v1/strategic/analytics${dateRange !== "all" ? `?range=${dateRange}` : ""}`),
-        api.get("/api/v1/strategic/plans/active").catch(() => null),
+        api.get(`${API_BASE}/strategic/analytics${dateRange !== "all" ? `?range=${dateRange}` : ""}`),
+        api.get(`${API_BASE}/strategic/plans/active`).catch(() => null),
       ]);
       setAnalytics(analyticsRes);
       setActivePlan(planRes);

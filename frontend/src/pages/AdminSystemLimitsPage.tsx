@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import api from '@/api/client';
 import toast from 'react-hot-toast';
+import { API_BASE } from '@/api/types';
 import {
   Settings, Save, RefreshCw, AlertTriangle, Check, ChevronDown, ChevronUp,
   Users, BookOpen, Clock, Shield, Loader2, Info
@@ -163,7 +164,7 @@ export default function AdminSystemLimitsPage() {
     setLoading(true);
     try {
       // Fetch from organization features endpoint
-      const response = await api.get('/api/v1/organization-features');
+      const response = await api.get(`${API_BASE}/organization-features`);
 
       // Extract the limits from the response
       const data = response.data || response;
@@ -239,7 +240,7 @@ export default function AdminSystemLimitsPage() {
 
     setSaving(true);
     try {
-      await api.patch('/api/v1/organization-features', limits);
+      await api.patch(`${API_BASE}/organization-features`, limits);
       toast.success('System limits updated successfully');
       await fetchLimits();
     } catch (error: unknown) {

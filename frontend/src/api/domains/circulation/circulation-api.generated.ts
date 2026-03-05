@@ -16,6 +16,7 @@
 
 import { api } from '@/api/generated/client'
 import type { components } from '@/api/generated/schema'
+import { API_BASE } from '@/api/types'
 
 // ---------------------------------------------------------------------------
 // Types — derived from the OpenAPI spec (single source of truth)
@@ -83,7 +84,7 @@ function unwrap<T>(
 
 export async function getMyCheckouts(): Promise<Checkout[]> {
   const response = unwrap<PaginatedResponse<Checkout>>(
-    await api.GET('/api/v1/circulation/checkouts'),
+    await api.GET(`${API_BASE}/circulation/checkouts`),
     'Failed to fetch checkouts',
   )
   return response.data
@@ -91,7 +92,7 @@ export async function getMyCheckouts(): Promise<Checkout[]> {
 
 export async function renewCheckout(checkoutId: number): Promise<Checkout> {
   return unwrap(
-    await api.POST('/api/v1/circulation/renew/{checkout_id}', {
+    await api.POST(`${API_BASE}/circulation/renew/{checkout_id}`, {
       params: { path: { checkout_id: checkoutId } },
     }),
     'Renewal failed',
@@ -100,7 +101,7 @@ export async function renewCheckout(checkoutId: number): Promise<Checkout> {
 
 export async function selfCheckoutItem(itemId: number): Promise<Checkout> {
   return unwrap(
-    await api.POST('/api/v1/circulation/checkout', {
+    await api.POST(`${API_BASE}/circulation/checkout`, {
       body: { item_id: itemId },
     }),
     'Checkout failed',
@@ -109,7 +110,7 @@ export async function selfCheckoutItem(itemId: number): Promise<Checkout> {
 
 export async function getMyHistory(): Promise<Checkout[]> {
   const response = unwrap<PaginatedResponse<Checkout>>(
-    await api.GET('/api/v1/circulation/history'),
+    await api.GET(`${API_BASE}/circulation/history`),
     'Failed to fetch history',
   )
   return response.data
@@ -121,7 +122,7 @@ export async function getMyHistory(): Promise<Checkout[]> {
 
 export async function getMyHolds(): Promise<Hold[]> {
   const response = unwrap<PaginatedResponse<Hold>>(
-    await api.GET('/api/v1/circulation/holds'),
+    await api.GET(`${API_BASE}/circulation/holds`),
     'Failed to fetch your holds',
     { 401: 'You must be signed in to view your holds.' },
   )
@@ -130,7 +131,7 @@ export async function getMyHolds(): Promise<Hold[]> {
 
 export async function placeHold(itemId: number): Promise<Hold> {
   return unwrap(
-    await api.POST('/api/v1/circulation/holds', {
+    await api.POST(`${API_BASE}/circulation/holds`, {
       body: { item_id: itemId },
     }),
     'Failed to place hold. Please try again.',
@@ -144,7 +145,7 @@ export async function placeHold(itemId: number): Promise<Hold> {
 
 export async function processExpiredHolds(): Promise<JobResponse> {
   return unwrap(
-    await api.POST('/api/v1/circulation/holds/process-expired'),
+    await api.POST(`${API_BASE}/circulation/holds/process-expired`),
     'Failed to process expired holds',
     {
       401: 'You must be signed in to perform this action.',
@@ -159,7 +160,7 @@ export async function processExpiredHolds(): Promise<JobResponse> {
 
 export async function getMyFines(): Promise<Fine[]> {
   const response = unwrap<PaginatedResponse<Fine>>(
-    await api.GET('/api/v1/circulation/fines'),
+    await api.GET(`${API_BASE}/circulation/fines`),
     'Failed to fetch fines',
   )
   return response.data
@@ -167,7 +168,7 @@ export async function getMyFines(): Promise<Fine[]> {
 
 export async function getMyFinesSummary(): Promise<FinesSummary> {
   return unwrap(
-    await api.GET('/api/v1/circulation/fines/summary'),
+    await api.GET(`${API_BASE}/circulation/fines/summary`),
     'Failed to fetch fines summary',
   )
 }
@@ -178,7 +179,7 @@ export async function getMyFinesSummary(): Promise<FinesSummary> {
 
 export async function checkinItem(checkoutId: number): Promise<Checkout> {
   return unwrap(
-    await api.POST('/api/v1/circulation/checkin', {
+    await api.POST(`${API_BASE}/circulation/checkin`, {
       params: { query: { checkout_id: checkoutId } },
     }),
     'Checkin failed',
@@ -191,7 +192,7 @@ export async function checkinItem(checkoutId: number): Promise<Checkout> {
 
 export async function returnItem(checkoutId: number): Promise<Checkout> {
   return unwrap(
-    await api.POST('/api/v1/circulation/return/{checkout_id}', {
+    await api.POST(`${API_BASE}/circulation/return/{checkout_id}`, {
       params: { path: { checkout_id: checkoutId } },
     }),
     'Return failed',
@@ -208,7 +209,7 @@ export async function returnItem(checkoutId: number): Promise<Checkout> {
 
 export async function jobProcessExpiredHolds(): Promise<unknown> {
   return unwrap(
-    await api.POST('/api/v1/circulation/jobs/process-expired-holds'),
+    await api.POST(`${API_BASE}/circulation/jobs/process-expired-holds`),
     'Failed to run expired holds job',
     {
       401: 'You must be signed in to run this job.',
@@ -219,7 +220,7 @@ export async function jobProcessExpiredHolds(): Promise<unknown> {
 
 export async function jobProcessOverdueFines(): Promise<unknown> {
   return unwrap(
-    await api.POST('/api/v1/circulation/jobs/process-overdue-fines'),
+    await api.POST(`${API_BASE}/circulation/jobs/process-overdue-fines`),
     'Failed to run overdue fines job',
     {
       401: 'You must be signed in to run this job.',

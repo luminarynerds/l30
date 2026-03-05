@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage, formatRelativeTime } from "../i18n";
+import { API_BASE } from '@/api/types';
 import {
   MessageCircle,
   Reply,
@@ -54,7 +55,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
   const fetchComments = async () => {
     setLoading(true);
     try {
-      const res = await api.get(`/api/v1/strategic/goals/${goalId}/comments`);
+      const res = await api.get(`${API_BASE}/strategic/goals/${goalId}/comments`);
       setComments(res || []);
     } catch (_err) {
       console.error("Failed to load comments:", _err);
@@ -69,7 +70,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
 
     setSubmitting(true);
     try {
-      await api.post(`/api/v1/strategic/goals/${goalId}/comments`, {
+      await api.post(`${API_BASE}/strategic/goals/${goalId}/comments`, {
         content: newComment.trim(),
       });
       toast.success("Comment added successfully");
@@ -87,7 +88,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
 
     setSubmitting(true);
     try {
-      await api.post(`/api/v1/strategic/goals/${goalId}/comments`, {
+      await api.post(`${API_BASE}/strategic/goals/${goalId}/comments`, {
         content: replyContent.trim(),
         parent_id: parentId,
       });
@@ -109,7 +110,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
 
     setSubmitting(true);
     try {
-      await api.put(`/api/v1/strategic/comments/${commentId}`, {
+      await api.put(`${API_BASE}/strategic/comments/${commentId}`, {
         content: editContent.trim(),
       });
       toast.success("Comment updated successfully");
@@ -125,7 +126,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
 
   const handleDeleteComment = async (commentId: number) => {
     try {
-      await api.delete(`/api/v1/strategic/comments/${commentId}`);
+      await api.delete(`${API_BASE}/strategic/comments/${commentId}`);
       toast.success("Comment deleted successfully");
       setDeleteConfirm(null);
       fetchComments();

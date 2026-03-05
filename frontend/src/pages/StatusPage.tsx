@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
+import { API_BASE } from '@/api/types';
 import {
   Activity,
   CheckCircle2,
@@ -169,7 +170,7 @@ export default function StatusPage(): React.ReactElement {
   const fetchStatus = useCallback(async () => {
     try {
       // Fetch system status (public endpoint)
-      const statusData = await api.get('/api/v1/system-status')
+      const statusData = await api.get(`${API_BASE}/system-status`)
       const now = new Date()
 
       // Map active issues to affected components
@@ -208,7 +209,7 @@ export default function StatusPage(): React.ReactElement {
     } catch {
       // If API call fails, also check basic health endpoint
       try {
-        const health = await api.get('/api/v1/health/ready')
+        const health = await api.get(`${API_BASE}/health/ready`)
         const now = new Date()
         const dbHealthy = health.checks?.database?.status === 'healthy'
         const redisHealthy = health.checks?.redis?.status === 'healthy'

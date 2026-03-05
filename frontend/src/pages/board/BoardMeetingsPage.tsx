@@ -3,6 +3,7 @@ import { Calendar, MapPin, Video, Clock, Search, X, Filter } from "lucide-react"
 import api from "../../api/api";
 import { searchMeetings } from "../../api/board-api";
 import type { MeetingSearchParams } from "../../api/board-api";
+import { API_BASE } from '@/api/types'
 
 interface BoardMeeting {
   id: number;
@@ -101,7 +102,7 @@ export default function BoardMeetingsPage() {
 
     const fetchMeetings = async () => {
       try {
-        const data = await api.get("/api/v1/board/meetings?limit=50") as MeetingListResponse;
+        const data = await api.get(`${API_BASE}/board/meetings?limit=50`) as MeetingListResponse;
         const meetings = extractMeetings(data);
         const now = new Date();
         const upcoming = meetings.filter(

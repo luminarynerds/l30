@@ -5,6 +5,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { API_BASE } from '@/api/types'
 
 export interface WebSocketMessage {
   type: string;
@@ -57,7 +58,7 @@ export const useDashboardWebSocket = (options: UseDashboardWebSocketOptions = {}
     try {
       // Determine WebSocket URL based on current location
       const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
-      const wsUrl = `${protocol}://${window.location.host}/api/v1/staff/dashboard/ws`;
+      const wsUrl = `${protocol}://${window.location.host}${API_BASE}/staff/dashboard/ws`;
 
       const ws = new WebSocket(wsUrl);
 

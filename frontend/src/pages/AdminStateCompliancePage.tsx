@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffSidebar } from "./StaffDashboardPage"
+import { API_BASE } from '@/api/types';
 import {
   Building2,
   FileText,
@@ -80,7 +81,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
     if (!token) return
     setIsLoading(true)
     try {
-      const response = await fetch("/api/v1/state-compliance/states", {
+      const response = await fetch(`${API_BASE}/state-compliance/states`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch states")
@@ -96,7 +97,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
   const fetchDeadlines = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/state-compliance/deadlines?days_ahead=90", {
+      const response = await fetch(`${API_BASE}/state-compliance/deadlines?days_ahead=90`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch deadlines")
@@ -110,7 +111,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
   const fetchAlerts = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/state-compliance/alerts", {
+      const response = await fetch(`${API_BASE}/state-compliance/alerts`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch alerts")
@@ -124,7 +125,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
   const fetchStateDetails = useCallback(async (stateCode: string) => {
     if (!token) return
     try {
-      const response = await fetch(`/api/v1/state-compliance/states/${stateCode}`, {
+      const response = await fetch(`${API_BASE}/state-compliance/states/${stateCode}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch state details")
@@ -152,7 +153,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
   const handleResolveAlert = async (alertId: number) => {
     if (!token) return
     try {
-      const response = await fetch(`/api/v1/state-compliance/alerts/${alertId}/resolve`, {
+      const response = await fetch(`${API_BASE}/state-compliance/alerts/${alertId}/resolve`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,

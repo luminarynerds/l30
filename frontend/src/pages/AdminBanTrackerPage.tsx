@@ -11,6 +11,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react'
+import { API_BASE } from '@/api/types';
 import {
   ShieldAlert,
   BookOpen,
@@ -285,7 +286,7 @@ export default function AdminBanTrackerPage() {
   const fetchStats = useCallback(async () => {
     setStatsLoading(true)
     try {
-      const data = await api.get('/api/v1/ban-tracker/reports/stats')
+      const data = await api.get(`${API_BASE}/ban-tracker/reports/stats`)
       setStats(data as BanStats)
     } catch {
       // Stats are non-critical; silently fail
@@ -297,7 +298,7 @@ export default function AdminBanTrackerPage() {
 
   const fetchAlertCount = useCallback(async () => {
     try {
-      const data = (await api.get('/api/v1/ban-tracker/alerts/count')) as AlertCount
+      const data = (await api.get(`${API_BASE}/ban-tracker/alerts/count`)) as AlertCount
       setAlertCount(data.unseen_count)
     } catch {
       setAlertCount(0)
@@ -307,7 +308,7 @@ export default function AdminBanTrackerPage() {
   const fetchMatches = useCallback(async () => {
     setMatchesLoading(true)
     try {
-      const data = (await api.get('/api/v1/ban-tracker/reports/matches')) as BanReportMatch[]
+      const data = (await api.get(`${API_BASE}/ban-tracker/reports/matches`)) as BanReportMatch[]
       setMatches(data)
     } catch (err: unknown) {
       const message = (err as { message?: string })?.message || 'Failed to load matches'
@@ -327,7 +328,7 @@ export default function AdminBanTrackerPage() {
       if (reportStateFilter) params.set('state', reportStateFilter)
       if (reportTypeFilter) params.set('ban_type', reportTypeFilter)
       const data = (await api.get(
-        `/api/v1/ban-tracker/reports?${params.toString()}`
+        `${API_BASE}/ban-tracker/reports?${params.toString()}`
       )) as PaginatedResponse<BanReport>
       setReports(data.items)
       setReportTotalPages(data.pages)
@@ -343,7 +344,7 @@ export default function AdminBanTrackerPage() {
   const fetchTemplates = useCallback(async () => {
     setTemplatesLoading(true)
     try {
-      const data = (await api.get('/api/v1/advocacy/letter-templates')) as LetterTemplate[]
+      const data = (await api.get(`${API_BASE}/advocacy/letter-templates`)) as LetterTemplate[]
       setTemplates(data)
     } catch (err: unknown) {
       const message = (err as { message?: string })?.message || 'Failed to load templates'
@@ -355,7 +356,7 @@ export default function AdminBanTrackerPage() {
 
   const fetchSyncStatus = useCallback(async () => {
     try {
-      const data = (await api.get('/api/v1/ban-tracker/sync/status')) as SyncStatus
+      const data = (await api.get(`${API_BASE}/ban-tracker/sync/status`)) as SyncStatus
       setSyncStatus(data)
     } catch {
       setSyncStatus(null)
@@ -382,7 +383,7 @@ export default function AdminBanTrackerPage() {
 
   const handleMarkAllSeen = async () => {
     try {
-      await api.post('/api/v1/ban-tracker/alerts/mark-all-seen')
+      await api.post(`${API_BASE}/ban-tracker/alerts/mark-all-seen`)
       setAlertCount(0)
       toast.success('All alerts marked as seen')
     } catch (err: unknown) {
@@ -399,7 +400,7 @@ export default function AdminBanTrackerPage() {
     }
     setReportSubmitting(true)
     try {
-      await api.post('/api/v1/ban-tracker/reports', reportForm)
+      await api.post(`${API_BASE}/ban-tracker/reports`, reportForm)
       toast.success('Report added successfully')
       setShowReportForm(false)
       setReportForm(EMPTY_REPORT_FORM)
@@ -422,10 +423,10 @@ export default function AdminBanTrackerPage() {
     setTemplateSubmitting(true)
     try {
       if (editingTemplateId) {
-        await api.put(`/api/v1/advocacy/letter-templates/${editingTemplateId}`, templateForm)
+        await api.put(`${API_BASE}/advocacy/letter-templates/${editingTemplateId}`, templateForm)
         toast.success('Template updated')
       } else {
-        await api.post('/api/v1/advocacy/letter-templates', templateForm)
+        await api.post(`${API_BASE}/advocacy/letter-templates`, templateForm)
         toast.success('Template created')
       }
       setShowTemplateForm(false)
@@ -443,7 +444,7 @@ export default function AdminBanTrackerPage() {
   const handleDeleteTemplate = async (id: number) => {
     if (!confirm('Delete this letter template? This cannot be undone.')) return
     try {
-      await api.delete(`/api/v1/advocacy/letter-templates/${id}`)
+      await api.delete(`${API_BASE}/advocacy/letter-templates/${id}`)
       toast.success('Template deleted')
       fetchTemplates()
     } catch (err: unknown) {
@@ -454,7 +455,7 @@ export default function AdminBanTrackerPage() {
 
   const handleToggleTemplateActive = async (template: LetterTemplate) => {
     try {
-      await api.put(`/api/v1/advocacy/letter-templates/${template.id}`, {
+      await api.put(`${API_BASE}/advocacy/letter-templates/${template.id}`, {
         ...template,
         is_active: !template.is_active,
       })
@@ -481,7 +482,7 @@ export default function AdminBanTrackerPage() {
   const handleSync = async () => {
     setSyncing(true)
     try {
-      await api.post('/api/v1/ban-tracker/sync')
+      await api.post(`${API_BASE}/ban-tracker/sync`)
       toast.success('Sync started')
       // Poll for completion
       setTimeout(async () => {

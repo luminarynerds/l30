@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
+import { API_BASE } from '@/api/types';
 import {
   Plus,
   Edit2,
@@ -88,8 +89,8 @@ export default function MotionsSection({
       setLoading(true)
       setError(null)
       const [motionsData, resolutionsData] = await Promise.all([
-        api.get(`/api/v1/board/motions?include_all=true`),
-        api.get(`/api/v1/board/resolutions`),
+        api.get(`${API_BASE}/board/motions?include_all=true`),
+        api.get(`${API_BASE}/board/resolutions`),
       ])
 
       if (motionsData && typeof motionsData === 'object') {
@@ -124,7 +125,7 @@ export default function MotionsSection({
 
     try {
       setSubmitting(true)
-      await api.post(`/api/v1/board/motions`, formData)
+      await api.post(`${API_BASE}/board/motions`, formData)
       toast.success('Motion submitted successfully')
       setShowForm(false)
       await fetchMotions()
@@ -141,7 +142,7 @@ export default function MotionsSection({
 
     try {
       setSubmitting(true)
-      await api.put(`/api/v1/board/motions/${editingMotion.id}`, formData)
+      await api.put(`${API_BASE}/board/motions/${editingMotion.id}`, formData)
       toast.success('Motion updated successfully')
       setEditingMotion(null)
       await fetchMotions()
@@ -158,7 +159,7 @@ export default function MotionsSection({
 
     try {
       setSubmitting(true)
-      await api.post(`/api/v1/board/motions/${actionConfirm.motion.id}/second`)
+      await api.post(`${API_BASE}/board/motions/${actionConfirm.motion.id}/second`)
       toast.success('Motion seconded successfully')
       setActionConfirm(null)
       await fetchMotions()
@@ -175,7 +176,7 @@ export default function MotionsSection({
 
     try {
       setSubmitting(true)
-      await api.post(`/api/v1/board/motions/${actionConfirm.motion.id}/withdraw`)
+      await api.post(`${API_BASE}/board/motions/${actionConfirm.motion.id}/withdraw`)
       toast.success('Motion withdrawn')
       setActionConfirm(null)
       await fetchMotions()
@@ -192,7 +193,7 @@ export default function MotionsSection({
 
     try {
       setSubmitting(true)
-      await api.post(`/api/v1/board/motions/${actionConfirm.motion.id}/table`)
+      await api.post(`${API_BASE}/board/motions/${actionConfirm.motion.id}/table`)
       toast.success('Motion tabled')
       setActionConfirm(null)
       await fetchMotions()

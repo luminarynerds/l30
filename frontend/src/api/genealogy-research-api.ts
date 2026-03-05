@@ -2,8 +2,9 @@
 // API client for the collaborative genealogy research platform
 
 import { api } from './client'
+import { API_BASE } from '@/api/types'
 
-const BASE = '/api/v1/genealogy/research'
+const BASE = `${API_BASE}/genealogy/research`
 
 // ============================================================================
 // Types

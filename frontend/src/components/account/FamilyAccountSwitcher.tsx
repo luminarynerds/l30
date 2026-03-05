@@ -7,6 +7,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Users, ChevronDown, Loader } from 'lucide-react';
+import { API_BASE } from '@/api/types'
 
 interface LinkedAccount {
   id: number;
@@ -40,7 +41,7 @@ export const FamilyAccountSwitcher: React.FC<FamilyAccountSwitcherProps> = ({
     setError(null);
 
     try {
-      const response = await fetch('/api/v1/households/me');
+      const response = await fetch(`${API_BASE}/households/me`);
 
       if (!response.ok) {
         throw new Error('Failed to load household information');

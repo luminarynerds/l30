@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { API_BASE } from '@/api/types';
 import {
   BarChart3, TrendingUp, Clock, BookOpen, Award, Calendar,
   ChevronRight, Target, Zap, CheckCircle, ArrowLeft, Info
@@ -64,10 +65,10 @@ export default function LearningAnalyticsPage() {
   useEffect(() => {
     if (isAuthenticated) {
       Promise.all([
-        api.get('/api/v1/learning/my-courses').catch(() => []),
-        api.get('/api/v1/learning/gamification/stats').catch(() => null),
-        api.get('/api/v1/learning/gamification/weekly-activity').catch(() => null),
-        api.get('/api/v1/learning/gamification/analytics').catch(() => null),
+        api.get(`${API_BASE}/learning/my-courses`).catch(() => []),
+        api.get(`${API_BASE}/learning/gamification/stats`).catch(() => null),
+        api.get(`${API_BASE}/learning/gamification/weekly-activity`).catch(() => null),
+        api.get(`${API_BASE}/learning/gamification/analytics`).catch(() => null),
       ]).then(([courses, stats, weekly, analytics]) => {
         setEnrolledCourses(courses);
         setUserStats(stats);
