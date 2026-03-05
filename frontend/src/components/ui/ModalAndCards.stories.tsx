@@ -37,18 +37,18 @@ Accessible modal dialog component with focus management.
 - Accessible with ARIA attributes
 
 **Accessibility:**
-- \role="dialog"\ and \aria-modal="true"\
+- role="dialog" and aria-modal="true"
 - Focus trap using focus-trap-react
 - Returns focus to trigger element on close
 - Supports screen readers
 - Keyboard navigation (Escape, Tab)
 
 **Sizes:**
-- \sm\: 384px (24rem)
-- \md\: 448px (28rem)
-- \lg\: 512px (32rem)
-- \xl\: 576px (36rem)
-- \2xl\: 672px (42rem)
+- sm: 384px (24rem)
+- md: 448px (28rem)
+- lg: 512px (32rem)
+- xl: 576px (36rem)
+- 2xl: 672px (42rem)
         `,
       },
     },

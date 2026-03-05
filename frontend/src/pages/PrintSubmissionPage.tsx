@@ -242,7 +242,7 @@ export default function PrintSubmissionPage() {
                 <p className="text-blue-600 dark:text-blue-400 font-medium">{file.name}</p>
                 <p className="text-sm text-earth-500 dark:text-earth-400">
                   {formatFileSize(file.size)}
-                  {serverPages && ` \00b7 ${serverPages} page${serverPages !== 1 ? 's' : ''}`}
+                  {serverPages && ` \u00b7 ${serverPages} page${serverPages !== 1 ? 's' : ''}`}
                 </p>
                 <button
                   type="button"
