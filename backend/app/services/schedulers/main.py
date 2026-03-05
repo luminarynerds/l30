@@ -91,6 +91,7 @@ from .indie_payout_jobs import (
     process_monthly_payouts,
     process_quarterly_payouts,
 )
+from .release_ingestion_jobs import process_release_ingestion
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -628,6 +629,18 @@ def init_scheduler() -> None:
         CronTrigger(month="3,6,9,12", day="last", hour=3, minute=30),
         id="indie_quarterly_payouts",
         name="Indie Author Quarterly Payouts",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # === RELEASE INGESTION JOBS ===
+
+    # Daily release ingestion at 4:30 AM
+    scheduler.add_job(
+        process_release_ingestion,
+        CronTrigger(hour=4, minute=30),
+        id="daily_release_ingestion",
+        name="Daily Release Ingestion",
         replace_existing=True,
         misfire_grace_time=3600,
     )
