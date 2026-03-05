@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BookOpen } from 'lucide-react'
 import { type CatalogItem } from '@/api/api'
+import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
 import { clsx } from '@/utils/helpers'
 import CatalogItemThumbnail from './CatalogItemThumbnail'
 import {
@@ -15,11 +16,22 @@ import {
 // CatalogGridCard
 // ---------------------------------------------------------------------------
 
-interface CatalogGridCardProps {
-  item: CatalogItem
+/** Background colors for source badges (mirrors CatalogListCard). */
+const SOURCE_BADGE_COLORS: Record<string, string> = {
+  local: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
+  overdrive: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300',
+  indie: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+  hoopla: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+  kanopy: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
 }
 
-export default function CatalogGridCard({ item }: CatalogGridCardProps) {
+interface CatalogGridCardProps {
+  item: CatalogItem
+  /** Content source identifier (e.g. 'local', 'indie', 'overdrive'). */
+  source?: string
+}
+
+export default function CatalogGridCard({ item, source }: CatalogGridCardProps) {
   const [imageError, setImageError] = useState(false)
   // Prefer primary uploaded image, then first uploaded image, then cover_url
   const primaryImage = item.images?.find((img) => img.is_primary) ?? item.images?.[0]
@@ -67,6 +79,18 @@ export default function CatalogGridCard({ item }: CatalogGridCardProps) {
           <span className="w-2 h-2 rounded-full bg-white flex-shrink-0" />
           {badgeLabel}
         </span>
+
+        {/* Source badge for non-local items */}
+        {source && source !== 'local' && (
+          <span
+            className={clsx(
+              'absolute top-2 right-2 px-2 py-[2px] rounded-md text-[10px] font-bold backdrop-blur-sm',
+              SOURCE_BADGE_COLORS[source] || 'bg-gray-100 text-gray-800 dark:bg-gray-800/40 dark:text-gray-300',
+            )}
+          >
+            {getSourceLabel(source)}
+          </span>
+        )}
       </div>
 
       {/* Title & author */}
