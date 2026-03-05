@@ -66,6 +66,7 @@ export interface IndieEbook {
   publication_year: number | null
   content_rating: ContentRating
   content_warnings: string[]
+  purchase_url: string | null
   submission_status: EbookSubmissionStatus
   submitted_at: string | null
   ai_quality_score: number | null
@@ -355,6 +356,7 @@ export async function createEbook(data: {
   publication_year?: number
   content_rating?: ContentRating
   content_warnings?: string[]
+  purchase_url?: string
 }): Promise<IndieEbook> {
   const token = getAccessToken()
   try {
@@ -407,6 +409,7 @@ export async function updateMyEbook(ebookId: number, data: {
   publication_year?: number
   content_rating?: ContentRating
   content_warnings?: string[]
+  purchase_url?: string
 }): Promise<IndieEbook> {
   const token = getAccessToken()
   try {
@@ -816,6 +819,7 @@ export interface BookDetailPublic {
   author_bio: string | null
   author_profile_image: string | null
   author_verified: boolean
+  purchase_url: string | null
   available_copies: number
   total_copies: number
   borrow_duration_days: number

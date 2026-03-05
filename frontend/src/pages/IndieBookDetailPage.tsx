@@ -24,6 +24,7 @@ import {
   Copy,
   Code,
   Rss,
+  ShoppingCart,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
@@ -321,6 +322,19 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 >
                   Sign in to Borrow
                 </Link>
+              )}
+
+              {book.purchase_url && (
+                <a
+                  href={book.purchase_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full mt-3 py-3 border-2 border-green-600 text-green-700 dark:border-green-500 dark:text-green-400 rounded-xl font-medium hover:bg-green-50 dark:hover:bg-green-900/20 flex items-center justify-center gap-2"
+                >
+                  <ShoppingCart className="w-5 h-5" />
+                  Buy Now
+                  <ExternalLink className="w-4 h-4" />
+                </a>
               )}
             </div>
 
