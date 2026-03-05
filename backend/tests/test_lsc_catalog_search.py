@@ -1142,3 +1142,331 @@ class TestSearchDeduplication:
         # Should have result with good relevance score
         if len(result.results) > 0:
             assert result.results[0].relevance_score >= 0.5
+
+
+class TestIndieEbooksInUnifiedSearch:
+    """Test indie ebooks appearing in unified search results"""
+
+    @pytest.mark.asyncio
+    async def test_indie_ebook_found_by_title(self, test_db: AsyncSession):
+        """Test that an approved indie ebook appears when title matches"""
+        author = IndieAuthor(
+            pen_name="Indie Writer",
+            verification_status=AuthorVerificationStatus.VERIFIED
+        )
+        test_db.add(author)
+        await test_db.flush()
+
+        ebook = IndieEbook(
+            title="Quantum Gardens",
+            description="A sci-fi novel about quantum physics",
+            author_id=author.id,
+            submission_status=EbookSubmissionStatus.APPROVED,
+            lending_enabled=True,
+            average_rating=4.0,
+            rating_count=5,
+            total_borrows=20,
+            ai_quality_score=80,
+            language="en"
+        )
+        test_db.add(ebook)
+        await test_db.commit()
+
+        from app.services.unified_search_service import UnifiedSearchService, ContentSource
+        service = UnifiedSearchService(test_db)
+
+        result = await service.search(
+            query="Quantum Gardens",
+            sources=[ContentSource.INDIE],
+            limit=10
+        )
+
+        assert len(result.results) >= 1
+        assert result.results[0].title == "Quantum Gardens"
+        assert result.results[0].source == ContentSource.INDIE
+        assert result.results[0].author == "Indie Writer"
+
+    @pytest.mark.asyncio
+    async def test_indie_ebook_found_by_author_pen_name(self, test_db: AsyncSession):
+        """Test that an indie ebook appears when searching by author pen_name"""
+        author = IndieAuthor(
+            pen_name="Zelda Nightingale",
+            verification_status=AuthorVerificationStatus.VERIFIED
+        )
+        test_db.add(author)
+        await test_db.flush()
+
+        ebook = IndieEbook(
+            title="Midnight Roses",
+            description="A romance novel",
+            author_id=author.id,
+            submission_status=EbookSubmissionStatus.APPROVED,
+            lending_enabled=True,
+            average_rating=3.8,
+            rating_count=3,
+            total_borrows=15,
+            ai_quality_score=75,
+            language="en"
+        )
+        test_db.add(ebook)
+        await test_db.commit()
+
+        from app.services.unified_search_service import UnifiedSearchService, ContentSource
+        service = UnifiedSearchService(test_db)
+
+        result = await service.search(
+            query="Zelda Nightingale",
+            sources=[ContentSource.INDIE],
+            limit=10
+        )
+
+        assert len(result.results) >= 1
+        assert result.results[0].title == "Midnight Roses"
+        assert result.results[0].author == "Zelda Nightingale"
+
+    @pytest.mark.asyncio
+    async def test_indie_ebook_excluded_when_not_approved(self, test_db: AsyncSession):
+        """Test that indie ebooks with non-APPROVED status do not appear"""
+        author = IndieAuthor(
+            pen_name="Pending Author",
+            verification_status=AuthorVerificationStatus.VERIFIED
+        )
+        test_db.add(author)
+        await test_db.flush()
+
+        statuses = [
+            EbookSubmissionStatus.DRAFT,
+            EbookSubmissionStatus.SUBMITTED,
+            EbookSubmissionStatus.AI_REVIEW,
+            EbookSubmissionStatus.STAFF_REVIEW,
+            EbookSubmissionStatus.REJECTED,
+        ]
+        for status in statuses:
+            ebook = IndieEbook(
+                title=f"Unapproved Book {status.value}",
+                description="Should not appear in search",
+                author_id=author.id,
+                submission_status=status,
+                lending_enabled=True,
+                average_rating=4.0,
+                rating_count=5,
+                total_borrows=10,
+                ai_quality_score=80,
+                language="en"
+            )
+            test_db.add(ebook)
+
+        await test_db.commit()
+
+        from app.services.unified_search_service import UnifiedSearchService, ContentSource
+        service = UnifiedSearchService(test_db)
+
+        result = await service.search(
+            query="Unapproved Book",
+            sources=[ContentSource.INDIE],
+            limit=10
+        )
+
+        assert len(result.results) == 0
+
+    @pytest.mark.asyncio
+    async def test_indie_ebook_excluded_when_lending_disabled(self, test_db: AsyncSession):
+        """Test that indie ebooks with lending_enabled=False do not appear"""
+        author = IndieAuthor(
+            pen_name="No Lending Author",
+            verification_status=AuthorVerificationStatus.VERIFIED
+        )
+        test_db.add(author)
+        await test_db.flush()
+
+        ebook = IndieEbook(
+            title="No Lending Book",
+            description="Lending is disabled for this book",
+            author_id=author.id,
+            submission_status=EbookSubmissionStatus.APPROVED,
+            lending_enabled=False,
+            average_rating=4.5,
+            rating_count=10,
+            total_borrows=50,
+            ai_quality_score=90,
+            language="en"
+        )
+        test_db.add(ebook)
+        await test_db.commit()
+
+        from app.services.unified_search_service import UnifiedSearchService, ContentSource
+        service = UnifiedSearchService(test_db)
+
+        result = await service.search(
+            query="No Lending Book",
+            sources=[ContentSource.INDIE],
+            limit=10
+        )
+
+        assert len(result.results) == 0
+
+    @pytest.mark.asyncio
+    async def test_indie_ebook_deduplicated_by_isbn(self, test_db: AsyncSession):
+        """Test that indie ebook with same ISBN as local catalog item is deduplicated"""
+        shared_isbn = "978-1-234567-89-0"
+
+        # Create local catalog item with same ISBN
+        local_item = CatalogItem(
+            title="Shared Title",
+            author="Shared Author",
+            isbn=shared_isbn,
+            status=ItemStatus.available,
+        )
+        test_db.add(local_item)
+
+        # Create indie ebook with same ISBN
+        author = IndieAuthor(
+            pen_name="Shared Author",
+            verification_status=AuthorVerificationStatus.VERIFIED
+        )
+        test_db.add(author)
+        await test_db.flush()
+
+        ebook = IndieEbook(
+            title="Shared Title",
+            description="Same book as the local catalog",
+            author_id=author.id,
+            isbn=shared_isbn,
+            submission_status=EbookSubmissionStatus.APPROVED,
+            lending_enabled=True,
+            average_rating=4.0,
+            rating_count=5,
+            total_borrows=20,
+            ai_quality_score=80,
+            language="en"
+        )
+        test_db.add(ebook)
+        await test_db.commit()
+
+        from app.services.unified_search_service import UnifiedSearchService, ContentSource
+        service = UnifiedSearchService(test_db)
+
+        result_dedup = await service.search(
+            query="Shared Title",
+            sources=[ContentSource.LOCAL, ContentSource.INDIE],
+            deduplicate=True,
+            limit=10
+        )
+
+        result_no_dedup = await service.search(
+            query="Shared Title",
+            sources=[ContentSource.LOCAL, ContentSource.INDIE],
+            deduplicate=False,
+            limit=10
+        )
+
+        # Without dedup, should have results from both sources
+        assert len(result_no_dedup.results) >= 2
+        # With dedup, should merge into fewer results
+        assert len(result_dedup.results) < len(result_no_dedup.results)
+        # Deduplicated result should have related sources
+        assert len(result_dedup.results[0].related_sources) > 0
+
+    @pytest.mark.asyncio
+    async def test_indie_excluded_when_format_filter_not_ebook(self, test_db: AsyncSession):
+        """Test that indie results are excluded when filtering for non-ebook formats"""
+        author = IndieAuthor(
+            pen_name="Format Filter Author",
+            verification_status=AuthorVerificationStatus.VERIFIED
+        )
+        test_db.add(author)
+        await test_db.flush()
+
+        ebook = IndieEbook(
+            title="Format Filter Book",
+            description="This is an ebook only",
+            author_id=author.id,
+            submission_status=EbookSubmissionStatus.APPROVED,
+            lending_enabled=True,
+            average_rating=4.0,
+            rating_count=5,
+            total_borrows=20,
+            ai_quality_score=80,
+            language="en"
+        )
+        test_db.add(ebook)
+        await test_db.commit()
+
+        from app.services.unified_search_service import UnifiedSearchService, ContentSource, ContentFormat
+        service = UnifiedSearchService(test_db)
+
+        # Filter for physical books only
+        result = await service.search(
+            query="Format Filter Book",
+            sources=[ContentSource.INDIE],
+            formats=[ContentFormat.BOOK],
+            limit=10
+        )
+
+        # Indie ebooks should be excluded when format is book
+        assert len(result.results) == 0
+
+        # Filter for audiobooks only
+        result_audio = await service.search(
+            query="Format Filter Book",
+            sources=[ContentSource.INDIE],
+            formats=[ContentFormat.AUDIOBOOK],
+            limit=10
+        )
+
+        assert len(result_audio.results) == 0
+
+    @pytest.mark.asyncio
+    async def test_mixed_results_local_and_indie(self, test_db: AsyncSession):
+        """Test that indie + local results appear together in mixed search"""
+        # Create local catalog item
+        local_item = CatalogItem(
+            title="Mixed Search Adventure",
+            author="Local Author",
+            item_type=ItemType.book,
+            status=ItemStatus.available,
+        )
+        test_db.add(local_item)
+
+        # Create indie ebook
+        author = IndieAuthor(
+            pen_name="Indie Author",
+            verification_status=AuthorVerificationStatus.VERIFIED
+        )
+        test_db.add(author)
+        await test_db.flush()
+
+        ebook = IndieEbook(
+            title="Mixed Search Adventure Ebook",
+            description="An indie ebook about adventures",
+            author_id=author.id,
+            submission_status=EbookSubmissionStatus.APPROVED,
+            lending_enabled=True,
+            average_rating=4.2,
+            rating_count=8,
+            total_borrows=30,
+            ai_quality_score=85,
+            language="en"
+        )
+        test_db.add(ebook)
+        await test_db.commit()
+
+        from app.services.unified_search_service import UnifiedSearchService, ContentSource
+        service = UnifiedSearchService(test_db)
+
+        result = await service.search(
+            query="Mixed Search Adventure",
+            sources=[ContentSource.LOCAL, ContentSource.INDIE],
+            deduplicate=False,
+            limit=10
+        )
+
+        # Should have results from both sources
+        sources_found = {r.source for r in result.results}
+        assert ContentSource.LOCAL in sources_found
+        assert ContentSource.INDIE in sources_found
+        assert len(result.results) >= 2
+
+        # Source counts should reflect both
+        assert result.source_counts.get("local", 0) >= 1
+        assert result.source_counts.get("indie", 0) >= 1
