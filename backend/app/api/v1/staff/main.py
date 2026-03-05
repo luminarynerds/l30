@@ -48,6 +48,7 @@ from ....services.bulk_operations_service import (
     bulk_waive_fines as svc_bulk_waive,
     validate_bulk_request,
 )
+from ....services.unified_circulation_service import checkout_item
 from ....services.patron_query_builder import PatronQueryBuilder
 from ..dependencies import require_staff
 from .patrons_schemas import (
@@ -1217,8 +1218,6 @@ async def quick_checkout_for_patron(
     Delegates to the unified circulation service for consistent validation
     (checkout limits, hold handling, role-based loan periods, problem resolution).
     """
-    from ....services.unified_circulation_service import checkout_item
-
     patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     # Look up item by barcode
