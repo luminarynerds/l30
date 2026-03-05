@@ -144,7 +144,7 @@ function parseICUMessage(message: string, params: Record<string, unknown> = {}):
 
   // Handle simple variables
   Object.entries(params).forEach(([key, value]) => {
-    message = message.replace(new RegExp(`\\{${key}\\}`, 'g'), String(value))
+    message = message.replaceAll("{" + key + "}", String(value))
   })
 
   return message
