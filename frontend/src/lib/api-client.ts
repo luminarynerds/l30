@@ -13,6 +13,7 @@ export interface ApiError extends Error {
   status: number
   statusText: string
   detail?: string
+  details?: any[] // Structured error details (e.g. problem resolution data)
   userMessage?: string // Brand-friendly message for display to users
   isNetworkError?: boolean
   isAuthError?: boolean
@@ -98,7 +99,7 @@ function getUserFriendlyMessage(status: number, detail?: string): string {
   }
 }
 
-function createApiError(status: number, statusText: string, detail?: string): ApiError {
+function createApiError(status: number, statusText: string, detail?: string, details?: any[]): ApiError {
   const message = detail || statusText || `Request failed with status ${status}`
   const userMessage = getUserFriendlyMessage(status, detail)
 
@@ -107,6 +108,7 @@ function createApiError(status: number, statusText: string, detail?: string): Ap
   error.status = status
   error.statusText = statusText
   error.detail = detail
+  error.details = details
   error.userMessage = userMessage
 
   // Categorize error type for easier handling
@@ -117,25 +119,38 @@ function createApiError(status: number, statusText: string, detail?: string): Ap
   return error
 }
 
-async function parseErrorResponse(res: Response): Promise<string | undefined> {
+interface ParsedError {
+  detail?: string
+  details?: any[]
+}
+
+async function parseErrorResponse(res: Response): Promise<ParsedError> {
   try {
     const data = await res.json()
-    // Backend may return { error: { code, message } } for structured errors
-    if (data.detail && typeof data.detail === 'string') return data.detail
-    if (data.message && typeof data.message === 'string') return data.message
-    if (data.error) {
-      if (typeof data.error === 'string') return data.error
-      if (typeof data.error === 'object' && typeof data.error.message === 'string') return data.error.message
-    }
-    if (data.detail && typeof data.detail === 'object') {
+    const parsed: ParsedError = {}
+
+    // Backend may return { error: { code, message, details } } for structured errors
+    if (data.detail && typeof data.detail === 'string') {
+      parsed.detail = data.detail
+    } else if (data.message && typeof data.message === 'string') {
+      parsed.detail = data.message
+    } else if (data.error) {
+      if (typeof data.error === 'string') {
+        parsed.detail = data.error
+      } else if (typeof data.error === 'object') {
+        if (typeof data.error.message === 'string') parsed.detail = data.error.message
+        if (Array.isArray(data.error.details)) parsed.details = data.error.details
+      }
+    } else if (data.detail && typeof data.detail === 'object') {
       // FastAPI validation errors: { detail: [{ msg, loc, type }] }
       if (Array.isArray(data.detail)) {
-        return data.detail.map((d: { msg?: string }) => d.msg || String(d)).join('; ')
+        parsed.detail = data.detail.map((d: { msg?: string }) => d.msg || String(d)).join('; ')
       }
     }
-    return undefined
+
+    return parsed
   } catch {
-    return undefined
+    return {}
   }
 }
 
@@ -284,8 +299,8 @@ export async function fetchApi<T>(
 
   // Handle errors
   if (!res.ok) {
-    const detail = await parseErrorResponse(res)
-    throw createApiError(res.status, res.statusText, detail)
+    const parsed = await parseErrorResponse(res)
+    throw createApiError(res.status, res.statusText, parsed.detail, parsed.details)
   }
 
   // Parse response
