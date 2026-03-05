@@ -10,7 +10,7 @@ import { clsx } from '@/utils/helpers'
 import { Loader2 } from 'lucide-react'
 import { BUTTON_LOADING_MESSAGES } from '@/constants/brandMessages'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger'
+export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger' | 'default' | 'outline' | 'ghost'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 /** Action types for contextual loading messages */
@@ -35,6 +35,10 @@ const variantStyles = {
   secondary: 'bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream border-2 border-lsc-border dark:border-lsc-brown rounded-xl font-medium shadow-sm hover:shadow disabled:opacity-50 disabled:cursor-not-allowed',
   tertiary: 'bg-transparent hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 text-lsc-dark dark:text-lsc-cream border-2 border-transparent rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed',
   danger: 'bg-red-600 hover:bg-red-700 text-white shadow-md hover:shadow-lg active:shadow-sm rounded-xl font-semibold border-2 border-transparent focus:ring-offset-2 disabled:bg-earth-500 disabled:opacity-100 disabled:cursor-not-allowed disabled:shadow-none',
+  // Additional variants for compatibility
+  default: 'bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream border-2 border-lsc-border dark:border-lsc-brown rounded-xl font-medium shadow-sm hover:shadow disabled:opacity-50 disabled:cursor-not-allowed',
+  outline: 'bg-transparent border-2 border-lsc-border dark:border-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed',
+  ghost: 'bg-transparent text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30 border-none rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed',
 }
 
 const sizeStyles = {
