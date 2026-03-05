@@ -8,6 +8,7 @@ import {
   ArrowRight, ArrowLeft, Check,
 } from 'lucide-react'
 import api from '@/api/client'
+import { useOnboarding } from '@/contexts/OnboardingContext'
 
 const GENRES = [
   { id: 'fiction', label: 'Fiction', icon: BookOpen },
@@ -39,6 +40,7 @@ const GOALS = [
 
 export default function PreferencesPage(): React.ReactElement {
   const navigate = useNavigate()
+  const { skipWelcomeWizard } = useOnboarding()
   const [selectedGenres, setSelectedGenres] = useState<string[]>([])
   const [selectedFormats, setSelectedFormats] = useState<string[]>([])
   const [readingGoal, setReadingGoal] = useState<string>('')
@@ -80,6 +82,7 @@ export default function PreferencesPage(): React.ReactElement {
     } catch {
       // ignore
     }
+    skipWelcomeWizard()
     navigate('/')
   }
 

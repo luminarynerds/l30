@@ -6,6 +6,7 @@ import {
   ArrowRight, ArrowLeft, ExternalLink,
 } from 'lucide-react'
 import api from '@/api/client'
+import { useOnboarding } from '@/contexts/OnboardingContext'
 
 const TOUR_PANELS = [
   {
@@ -52,6 +53,7 @@ const TOUR_PANELS = [
 
 export default function TourPage(): React.ReactElement {
   const navigate = useNavigate()
+  const { skipWelcomeWizard } = useOnboarding()
   const [activePanel, setActivePanel] = useState(0)
 
   const handleContinue = async () => {
@@ -69,6 +71,7 @@ export default function TourPage(): React.ReactElement {
     } catch {
       // ignore
     }
+    skipWelcomeWizard()
     navigate('/')
   }
 
