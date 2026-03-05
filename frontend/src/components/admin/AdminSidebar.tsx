@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Settings, Users, ToggleRight, Zap, BookOpen, Database, BarChart3, Shield, ShieldAlert, Building2, Wallet, FileText, ShoppingCart, Palette, Target, Mail, Home, ChevronDown, ChevronRight, Activity, Server, MessageSquare, Share2, Route, DollarSign, PieChart, Clock, Lock, Monitor, Truck, Search, HardDrive, ShieldCheck, Upload } from 'lucide-react';
+import { Settings, Users, ToggleRight, Zap, BookOpen, Database, BarChart3, Shield, ShieldAlert, Building2, Wallet, FileText, ShoppingCart, Palette, Target, Mail, Home, ChevronDown, ChevronRight, Activity, Server, MessageSquare, Route, DollarSign, Clock, Lock, Monitor, Truck, Search, HardDrive, ShieldCheck, Upload, Plug } from 'lucide-react';
 import { useOrganizationFeatures } from '../../contexts/OrganizationFeaturesContext';
 import { clsx } from '../../utils/helpers';
 
@@ -31,21 +31,13 @@ const adminMenuGroups: AdminMenuGroup[] = [
     label: 'Configuration',
     icon: Settings,
     items: [
-      { to: '/admin/features', label: 'Feature Flags', icon: ToggleRight },
-      { to: '/admin/personalization', label: 'Personalization Config', icon: Palette },
-      { to: '/admin/email-notifications', label: 'Email Settings', icon: Mail },
-      { to: '/admin/financial-config', label: 'Financial Config', icon: Wallet },
       { to: '/admin/site-settings', label: 'Site Settings', icon: Settings },
+      { to: '/admin/features', label: 'Feature Flags', icon: ToggleRight },
+      { to: '/admin/personalization', label: 'Personalization', icon: Palette },
+      { to: '/admin/email-notifications', label: 'Email & Communications', icon: Mail },
+      { to: '/admin/financial-config', label: 'Financial Config', icon: Wallet },
       { to: '/admin/system-limits', label: 'System Limits', icon: Target },
       { to: '/admin/security', label: 'Security', icon: Lock },
-      { to: '/admin/scheduler', label: 'Scheduler', icon: Clock },
-      { to: '/admin/email-marketing', label: 'Email Marketing', icon: Mail },
-      { to: '/admin/sip2', label: 'SIP2 Self-Checkout', icon: Monitor },
-      { to: '/admin/home-delivery-settings', label: 'Home Delivery', icon: Truck },
-      { to: '/admin/virus-scan', label: 'Virus Scanning', icon: ShieldCheck },
-      { to: '/admin/search-engine', label: 'Search Engine', icon: Search },
-      { to: '/admin/storage', label: 'Storage', icon: HardDrive },
-      { to: '/admin/about', label: 'About Us', icon: Building2 },
     ],
   },
   {
@@ -67,11 +59,22 @@ const adminMenuGroups: AdminMenuGroup[] = [
       { to: '/admin/migration', label: 'Data Migration', icon: Upload },
       { to: '/admin/learning-paths', label: 'Learning Paths', icon: BookOpen },
       { to: '/admin/courses', label: 'Courses', icon: BookOpen },
-      { to: '/admin/courses/feedback', label: 'Course Feedback', icon: MessageSquare },
       { to: '/admin/databases', label: 'Databases', icon: Database },
       { to: '/admin/events', label: 'Events', icon: Settings },
       { to: '/admin/acquisition', label: 'Acquisition', icon: ShoppingCart },
-      { to: '/staff/feature-flags', label: 'Feature Flags (Staff)', icon: ToggleRight },
+      { to: '/admin/about', label: 'About Us', icon: Building2 },
+    ],
+  },
+  {
+    id: 'integrations',
+    label: 'Integrations',
+    icon: Plug,
+    items: [
+      { to: '/admin/sip2', label: 'SIP2 Self-Checkout', icon: Monitor },
+      { to: '/admin/home-delivery-settings', label: 'Home Delivery', icon: Truck },
+      { to: '/admin/search-engine', label: 'Search Engine', icon: Search },
+      { to: '/admin/storage', label: 'Storage', icon: HardDrive },
+      { to: '/admin/scheduler', label: 'Scheduler', icon: Clock },
     ],
   },
   {
@@ -82,11 +85,8 @@ const adminMenuGroups: AdminMenuGroup[] = [
       { to: '/admin/financial', label: 'Financial Reports', icon: Wallet },
       { to: '/admin/annual-reports', label: 'Annual Reports', icon: FileText },
       { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
-      { to: '/admin/analytics/sharing', label: 'Sharing Analytics', icon: Share2 },
-      { to: '/admin/analytics/journeys', label: 'Journey Analytics', icon: Route },
-      { to: '/admin/treasurer', label: 'Treasurer Dashboard', icon: DollarSign },
-      { to: '/admin/board-treasurer', label: 'Board Treasurer', icon: PieChart },
-      { to: '/admin/strategic', label: 'Strategic Planning', icon: ToggleRight },
+      { to: '/admin/treasurer', label: 'Treasury', icon: DollarSign },
+      { to: '/admin/strategic', label: 'Strategic Planning', icon: Route },
       { to: '/admin/ban-tracker', label: 'Ban Tracker', icon: ShieldAlert },
     ],
   },
@@ -99,6 +99,7 @@ const adminMenuGroups: AdminMenuGroup[] = [
       { to: '/admin/monitoring', label: 'Monitoring', icon: BarChart3 },
       { to: '/admin/api-status', label: 'API Status', icon: Server },
       { to: '/admin/cache', label: 'Cache Metrics', icon: Database },
+      { to: '/admin/virus-scan', label: 'Virus Scanning', icon: ShieldCheck },
     ],
   },
 ];
@@ -118,16 +119,13 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen = true, onClo
     const featureFlagMap: Record<string, string> = {
       '/admin/ai': 'ai_tools_enabled',
       '/admin/events': 'events_enabled',
-      '/admin/email-marketing': 'events_enabled',
       '/admin/learning-paths': 'learning_platform_enabled',
       '/admin/courses': 'learning_platform_enabled',
-      '/admin/courses/feedback': 'learning_platform_enabled',
       '/admin/board': 'board_features_enabled',
       '/admin/strategic': 'board_features_enabled',
       '/admin/financial': 'board_features_enabled',
       '/admin/financial-config': 'board_features_enabled',
       '/admin/treasurer': 'board_features_enabled',
-      '/admin/board-treasurer': 'board_features_enabled',
       '/admin/annual-reports': 'board_features_enabled',
       '/admin/acquisition': 'acquisition_enabled',
       '/admin/email-notifications': 'email_notifications_enabled',
