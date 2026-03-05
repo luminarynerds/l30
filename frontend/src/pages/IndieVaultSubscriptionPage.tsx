@@ -2,7 +2,7 @@
  * Indie Vault Subscription Purchase
  * Purchase flow for ebook access cards
  */
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import {
@@ -132,10 +132,15 @@ function TierCard({
   )
 }
 
-export default function IndieVaultSubscriptionPage() {
+export default function IndieVaultSubscriptionPage(): React.ReactElement {
   const navigate = useNavigate()
   const { user } = useAuth()
   const [selectedTier, setSelectedTier] = useState<string>('standard')
+
+  // Debug: Log component mount
+  useEffect(() => {
+    console.log('IndieVaultSubscriptionPage mounted', { user })
+  }, [user])
 
   const purchaseMutation = useMutation({
     mutationFn: async (tierId: string) => {

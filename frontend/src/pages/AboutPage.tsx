@@ -252,6 +252,10 @@ export default function AboutPage(): React.ReactElement {
                   </li>
                   <li className="flex gap-2">
                     <span className="text-lsc-orange font-bold">→</span>
+                    <span>Offering <strong>Indie Vault Access Cards</strong> so patrons can support authors while expanding their reading</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-lsc-orange font-bold">→</span>
                     <span>Keeping our physical collection as the foundation</span>
                   </li>
                 </ul>
@@ -283,7 +287,7 @@ export default function AboutPage(): React.ReactElement {
           <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-5 border border-amber-200 dark:border-amber-800 mt-6">
             <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Why indie authors?</h4>
             <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">
-              The Big Five publishers set the terms that make digital lending so expensive. Independent authors, on the other hand, are often thrilled to work with libraries directly. We can negotiate fair prices, get DRM-free files we truly own, and introduce our patrons to voices they won't find on bestseller lists. It's better for authors (who get a real partnership instead of pennies from Amazon), better for patrons (who get a more diverse catalog), and better for our budget.
+              The Big Five publishers set the terms that make digital lending so expensive. Independent authors, on the other hand, are often thrilled to work with libraries directly. We can negotiate fair prices, get DRM-free files we truly own, and introduce our patrons to voices they won't find on bestseller lists. It's better for authors (who get a real partnership instead of pennies from Amazon), better for patrons (who get a more diverse catalog), and better for our budget. Every submission goes through automated quality checks and staff review before it reaches the catalog, so the collection stays curated without gatekeeping based on viewpoint or genre.
             </p>
           </div>
 

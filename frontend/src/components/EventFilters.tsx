@@ -77,7 +77,6 @@ function FilterSection({ title, icon, children, isExpanded, onToggle, hasActiveF
           {children}
         </div>
       )}
-    </div>)}
     </div>
   )
 }
