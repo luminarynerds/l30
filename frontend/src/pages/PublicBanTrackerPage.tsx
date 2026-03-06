@@ -69,6 +69,27 @@ interface BanStats {
   by_reason: ReasonCount[]
 }
 
+// The API returns dicts, but the UI needs arrays of objects
+interface BanStatsRaw {
+  total_reports: number
+  total_states: number
+  total_catalog_matches: number
+  by_state: Record<string, number>
+  by_type: Record<string, number>
+  by_reason: Record<string, number>
+}
+
+function normalizeStats(raw: BanStatsRaw): BanStats {
+  return {
+    total_reports: raw.total_reports,
+    total_states: raw.total_states,
+    total_catalog_matches: raw.total_catalog_matches,
+    by_state: Object.entries(raw.by_state ?? {}).map(([state, count]) => ({ state, count })),
+    by_type: Object.entries(raw.by_type ?? {}).map(([ban_type, count]) => ({ ban_type, count })),
+    by_reason: Object.entries(raw.by_reason ?? {}).map(([reason_category, count]) => ({ reason_category, count })),
+  }
+}
+
 // ==================== Constants ====================
 
 const PER_PAGE = 20
@@ -623,8 +644,8 @@ export default function PublicBanTrackerPage(): React.ReactElement {
       setStatsLoading(true)
       setStatsError(null)
       try {
-        const data: BanStats = await api.get(`${API_BASE}/ban-tracker/public/stats`)
-        if (!cancelled) setStats(data)
+        const raw: BanStatsRaw = await api.get(`${API_BASE}/ban-tracker/public/stats`)
+        if (!cancelled) setStats(normalizeStats(raw))
       } catch (err: unknown) {
         if (!cancelled) {
           const e = err as { message?: string }
