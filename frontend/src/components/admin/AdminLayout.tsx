@@ -41,7 +41,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title }) => 
           </h2>
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-2 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg"
+            className="p-2 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg focus-visible:ring-2 focus-visible:ring-lsc-orange"
           >
             {sidebarOpen ? (
               <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
