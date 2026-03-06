@@ -98,7 +98,7 @@ export default function CatalogItemThumbnail({
   const theme = getTheme(title, itemType)
   const Icon = theme.icon
   const s = SIZES[size]
-  const initial = title.trim().charAt(0).toUpperCase()
+  const initial = title?.trim()?.charAt(0)?.toUpperCase() ?? '?'
 
   return (
     <div

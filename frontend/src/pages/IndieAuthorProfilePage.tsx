@@ -190,7 +190,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-4xl font-serif font-bold text-lsc-orange">
-                  {author.pen_name.charAt(0)}
+                  {author.pen_name?.charAt(0) ?? '?'}
                 </div>
               )}
             </div>

@@ -85,6 +85,14 @@ export function capitalize(str: string): string {
 }
 
 /**
+ * Safely capitalize first letter of a string that may be null/undefined
+ */
+export function capitalizeFirst(str: string | null | undefined, fallback = ''): string {
+  if (!str || typeof str !== 'string') return fallback
+  return str.charAt(0).toUpperCase() + str.slice(1)
+}
+
+/**
  * Check if a value is empty (null, undefined, empty string, or empty array)
  */
 export function isEmpty(value: unknown): boolean {

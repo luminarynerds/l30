@@ -1,5 +1,5 @@
 """
-Branding configuration for Bébé Memorial Library.
+Branding configuration for Little Schitt Creek Library.
 Allows libraries to rebrand via environment variables without code changes.
 """
 
@@ -15,13 +15,13 @@ class BrandingSettings(BaseSettings):
     """
 
     # Product naming
-    PRODUCT_NAME: str = "Bébé Memorial Library"
-    PRODUCT_SLUG: str = "bebe-memorial-library"
-    PRODUCT_FULL_NAME: str = "Bébé Memorial Library System"
+    PRODUCT_NAME: str = "Little Schitt Creek Library"
+    PRODUCT_SLUG: str = "little-schitt-creek-library"
+    PRODUCT_FULL_NAME: str = "Little Schitt Creek Library System"
     PRODUCT_TAGLINE: str = "Community Library Management Made Simple"
 
     # Organization (for multi-tenant deployments)
-    ORG_NAME: str = "Bébé Memorial Library"
+    ORG_NAME: str = "Little Schitt Creek Library"
     ORG_SLUG: str = "lsc"
 
     # URLs and identifiers
@@ -30,7 +30,7 @@ class BrandingSettings(BaseSettings):
     DOCS_URL: str = "https://littleschitt.com/docs"
 
     # API metadata
-    API_TITLE: str = "Bébé Memorial Library API"
+    API_TITLE: str = "Little Schitt Creek Library API"
     API_DESCRIPTION: str = "Community library management system"
     API_VERSION: str = "1.0.0"
 

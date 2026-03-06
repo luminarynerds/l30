@@ -155,7 +155,7 @@ async def return_ebook(
     lending_service = get_lending_service()
 
     try:
-        borrow = await lending_service.return_ebook(borrow, return_data.rating, db)
+        borrow = await lending_service.return_ebook(borrow, return_data.rating, db, review_text=return_data.review_text)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 

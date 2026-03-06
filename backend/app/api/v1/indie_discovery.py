@@ -41,6 +41,29 @@ from pydantic import BaseModel, Field
 from typing import List
 
 
+class AuthorRegistrationInfoResponse(BaseModel):
+    """Public registration info for prospective authors"""
+    can_register: bool
+    agreement_version: str
+    tiers: List[dict] = Field(default_factory=list)
+    benefits: List[str] = Field(default_factory=list)
+
+    class Config:
+        from_attributes = True
+
+
+class RegistrationBookResponse(BaseModel):
+    """Lightweight book for registration selection"""
+    id: int
+    title: str
+    genre: Optional[str] = None
+    status: str  # DRAFT, SUBMITTED, APPROVED, etc.
+    submission_status: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
 class BookDetailResponse(BaseModel):
     """Full book detail for public SEO page"""
     id: int
@@ -315,6 +338,87 @@ async def get_book_recommendations(
 
     recommendations = result.scalars().all()
     return [ebook_to_card(e) for e in recommendations]
+
+
+# ============================================================================
+# Public Author Registration Endpoints (must come before /author/{slug})
+# ============================================================================
+
+@router.get("/author/register", response_model=AuthorRegistrationInfoResponse)
+async def get_author_registration_info():
+    """
+    Get public author registration information (unauthenticated).
+
+    Returns registration requirements, tiers, and benefits for prospective authors.
+    """
+    return AuthorRegistrationInfoResponse(
+        can_register=True,
+        agreement_version="1.0",
+        tiers=[
+            {
+                "name": "Standard",
+                "description": "Perfect for independent authors",
+                "features": [
+                    "Unlimited book uploads",
+                    "Full lending system integration",
+                    "Analytics dashboard",
+                    "Email support"
+                ]
+            },
+            {
+                "name": "Premium",
+                "description": "For prolific or professional authors",
+                "features": [
+                    "All Standard features",
+                    "Priority support",
+                    "Marketing tools",
+                    "Revenue insights",
+                    "Author verification badge"
+                ]
+            }
+        ],
+        benefits=[
+            "Reach thousands of library patrons",
+            "Free lending platform",
+            "No publishing fees",
+            "Full author control",
+            "Real-time analytics",
+            "Community of indie authors"
+        ]
+    )
+
+
+@router.get("/author/register/books", response_model=List[RegistrationBookResponse])
+async def get_registration_books(
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Get list of available books for registration selection (unauthenticated).
+
+    Returns lightweight book info showing current lending titles available in the system.
+    This helps prospective authors see what kinds of books are already in the catalog.
+    """
+    result = await db.execute(
+        select(IndieEbook)
+        .where(
+            IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+            IndieEbook.lending_enabled == True
+        )
+        .order_by(desc(IndieEbook.created_at))
+        .limit(50)
+    )
+    ebooks = result.scalars().all()
+
+    return [
+        RegistrationBookResponse(
+            id=e.id,
+            title=e.title,
+            genre=e.genre,
+            status="APPROVED",
+            submission_status=e.submission_status.value if e.submission_status else None
+        )
+        for e in ebooks
+    ]
 
 
 # ============================================================================

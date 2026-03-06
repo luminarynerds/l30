@@ -139,6 +139,5 @@ async def update_platform_settings(
     await db.execute(query, params)
     await db.commit()
     await log_indie_action(db, current_user.id, "INDIE_SETTINGS_UPDATED", "indie_platform_config", 1, {"updated_fields": list(updates.keys()), **updates})
->>>>>>> ec4a77ac5 (feat: add audit logging for indie admin actions)
 
     return {"status": "updated", "updated_fields": list(updates.keys())}
