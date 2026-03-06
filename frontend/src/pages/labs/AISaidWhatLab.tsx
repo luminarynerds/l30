@@ -278,8 +278,8 @@ export default function AISaidWhatLab() {
                               isSelected
                                 ? option === 'real' ? 'bg-green-500 text-white' :
                                   option === 'fake' ? 'bg-red-500 text-white' :
-                                  'bg-lsc-cream0 text-white'
-                                : 'bg-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-border hover:bg-lsc-cream dark:hover:bg-lsc-cream0'
+                                  'bg-lsc-orange text-white'
+                                : 'bg-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-border hover:bg-lsc-cream dark:hover:bg-lsc-orange'
                             )}
                           >
                             {label}

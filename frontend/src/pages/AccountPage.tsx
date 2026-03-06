@@ -666,7 +666,7 @@ export default function AccountPage(): React.ReactElement {
                               toast.error('Failed to update privacy settings')
                             }
                           }}
-                          className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-cream0"
+                          className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
                         />
                         <div>
                           <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Track My Reading History</div>

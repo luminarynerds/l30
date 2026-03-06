@@ -217,7 +217,7 @@ export default function OurStoryPage() {
                     }`}
                   >
                     {/* Timeline dot */}
-                    <div className="absolute left-8 md:left-1/2 w-4 h-4 bg-lsc-cream0 rounded-full border-4 border-white dark:border-earth-800 transform -translate-x-1/2 z-10" />
+                    <div className="absolute left-8 md:left-1/2 w-4 h-4 bg-lsc-orange rounded-full border-4 border-white dark:border-earth-800 transform -translate-x-1/2 z-10" />
 
                     {/* Year badge */}
                     <div className={`hidden md:block w-1/2 ${i % 2 === 0 ? "text-right pr-12" : "text-left pl-12"}`}>
@@ -401,7 +401,7 @@ export default function OurStoryPage() {
               <div className="mt-10">
                 <a
                   href="/contact"
-                  className="inline-flex items-center gap-2 px-8 py-4 bg-lsc-cream0 hover:bg-lsc-orange text-white rounded-xl font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 px-8 py-4 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl font-semibold transition-colors"
                 >
                   Join Our Journey
                   <ArrowRight className="h-5 w-5" />

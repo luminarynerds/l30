@@ -302,7 +302,7 @@ export default function AchievementsPage() {
                           
                           {earned && (
                             <div className="absolute -top-2 -right-2">
-                              <span className="flex items-center justify-center w-6 h-6 bg-lsc-cream0 text-white rounded-full">
+                              <span className="flex items-center justify-center w-6 h-6 bg-lsc-orange text-white rounded-full">
                                 <Star aria-hidden="true" className="w-3 h-3" />
                               </span>
                             </div>
