@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
+import { Link } from 'react-router-dom'
 import {
   BookOpen, Shield, Scale, ExternalLink, FileText,
   AlertTriangle, CheckCircle, XCircle, Clock, TrendingUp,
-  Send, Loader2, ChevronDown, ChevronUp
+  Send, Loader2, ChevronDown, ChevronUp, ShieldAlert, Megaphone, ChevronRight
 } from 'lucide-react'
 import {
   getPublicChallenges,
@@ -575,6 +576,49 @@ export default function BannedBooksPage() {
           >
             Learn more about Banned Books Week <ExternalLink className="w-4 h-4" />
           </a>
+        </div>
+      </section>
+
+      {/* Related Pages */}
+      <section>
+        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          Explore More
+        </h2>
+        <div className="grid md:grid-cols-2 gap-4">
+          <Link
+            to="/ban-tracker"
+            className="group flex items-center gap-4 p-5 bg-white/60 dark:bg-lsc-dark/40 rounded-xl border border-lsc-brown/10 dark:border-lsc-cream/10 hover:border-lsc-orange/30 dark:hover:border-lsc-orange/30 transition-all hover:shadow-md"
+          >
+            <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+              <ShieldAlert className="w-6 h-6 text-red-600 dark:text-red-400" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+                National Ban Tracker
+              </h3>
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                Track book bans and challenges happening across the country in real time.
+              </p>
+            </div>
+            <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange transition-colors" />
+          </Link>
+          <Link
+            to="/advocacy"
+            className="group flex items-center gap-4 p-5 bg-white/60 dark:bg-lsc-dark/40 rounded-xl border border-lsc-brown/10 dark:border-lsc-cream/10 hover:border-lsc-orange/30 dark:hover:border-lsc-orange/30 transition-all hover:shadow-md"
+          >
+            <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+              <Megaphone className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+                Take Action
+              </h3>
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                Find your representatives and use letter templates to advocate against book bans.
+              </p>
+            </div>
+            <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange transition-colors" />
+          </Link>
         </div>
       </section>
     </div>
