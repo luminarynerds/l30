@@ -224,15 +224,22 @@ export default function CommunityResourcesPage(): React.ReactElement {
 
         {/* Tabs */}
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
-          <nav className="flex gap-6">
+          <nav className="flex gap-1 -mb-px" role="tablist">
             {tabs.map((tab) => (
-              <Button variant="secondary"
+              <button
                 key={tab.id}
+                role="tab"
+                aria-selected={activeTab === tab.id}
                 onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+                  activeTab === tab.id
+                    ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
+                    : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border dark:hover:border-earth-600'
+                }`}
               >
                 {tab.icon}
                 <span>{tab.label}</span>
-              </Button>
+              </button>
             ))}
           </nav>
         </div>
