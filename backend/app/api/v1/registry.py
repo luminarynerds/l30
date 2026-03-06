@@ -163,6 +163,7 @@ def register_staff_routers(app: FastAPI) -> None:
     staff_tech_booking = _lazy_import('app.api.v1.staff_tech_booking')
     staff_search = _lazy_import('app.api.v1.staff.staff_search')
     staff_positivity = _lazy_import('app.api.v1.staff_positivity')
+    staff_rooms = _lazy_import('app.api.v1.staff.rooms')
     # Register specific /staff/* routers BEFORE the catch-all /staff/{staff_id} router
     app.include_router(staff_positivity.router, prefix="/api/v1")
     app.include_router(staff_catalog.router, prefix="/api/v1")
@@ -171,6 +172,7 @@ def register_staff_routers(app: FastAPI) -> None:
     app.include_router(staff_makerspace.router, prefix="/api/v1", dependencies=[Depends(require_makerspace_enabled)])
     app.include_router(staff_tech_booking.router, prefix="/api/v1")
     app.include_router(staff_search.router, prefix="/api/v1")
+    app.include_router(staff_rooms.router, prefix="/api/v1", dependencies=[Depends(require_meeting_rooms_enabled)])
     app.include_router(staff.router, prefix="/api/v1")
 
 
@@ -320,6 +322,8 @@ def register_indie_platform_routers(app: FastAPI) -> None:
     indie_discovery_search = _lazy_import('app.api.v1.indie_discovery_search')
     indie_analytics = _lazy_import('app.api.v1.indie.analytics')
     indie_lending = _lazy_import('app.api.v1.indie.lending')
+    indie_ebooks = _lazy_import('app.api.v1.indie.ebooks')
+    indie_audiobooks = _lazy_import('app.api.v1.indie.audiobooks')
     _indie_deps = [Depends(require_indie_platform_enabled)]
     app.include_router(indie_author_dashboard.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_authors.router, prefix="/api/v1", dependencies=_indie_deps)
@@ -329,6 +333,9 @@ def register_indie_platform_routers(app: FastAPI) -> None:
     app.include_router(indie_discovery_search.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_analytics.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_lending.router, prefix="/api/v1", dependencies=_indie_deps)
+    # Ebook/audiobook wrappers - no extra guard since they delegate to lending
+    app.include_router(indie_ebooks.router, prefix="/api/v1")
+    app.include_router(indie_audiobooks.router, prefix="/api/v1")
 
 
 def register_patron_services_routers(app: FastAPI) -> None:
@@ -453,6 +460,7 @@ def register_indie_admin_routers(app: FastAPI) -> None:
     indie_admin_advanced = _lazy_import('app.api.v1.indie_admin_advanced')
     indie_stripe_connect = _lazy_import('app.api.v1.indie_stripe_connect')
     indie_admin_audit = _lazy_import("app.api.v1.indie_admin_audit")
+    indie_vault = _lazy_import('app.api.v1.indie.vault')
     _indie_deps = [Depends(require_indie_platform_enabled)]
     app.include_router(indie_admin_settings.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_admin_authors.router, prefix="/api/v1", dependencies=_indie_deps)
@@ -462,6 +470,7 @@ def register_indie_admin_routers(app: FastAPI) -> None:
     app.include_router(indie_admin_advanced.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_stripe_connect.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_admin_audit.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_vault.router, prefix="/api/v1", dependencies=_indie_deps)
 
 
 def register_governance_extended_routers(app: FastAPI) -> None:

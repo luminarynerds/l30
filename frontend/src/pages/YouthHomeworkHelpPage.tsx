@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { API_BASE } from '@/api/types';
+import { API_BASE } from '@/api/types'
+import { capitalizeFirst } from '@/utils/helpers';
 import {
   BookOpen,
   Search,
@@ -325,14 +326,14 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
                       <div className="flex-1">
                         <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">{resource.title}</h3>
                         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-                          {resource.source_organization || resource.provider} • {resource.resource_type.charAt(0).toUpperCase() + resource.resource_type.slice(1)}
+                          {resource.source_organization || resource.provider} • {capitalizeFirst(resource.resource_type)}
                         </p>
                       </div>
                     </div>
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{resource.description}</p>
                     <div className="flex flex-wrap gap-4 text-sm">
                       <span className={`px-3 py-1 rounded-full font-medium ${getDifficultyColor(resource.difficulty)}`}>
-                        {resource.difficulty.charAt(0).toUpperCase() + resource.difficulty.slice(1)}
+                        {capitalizeFirst(resource.difficulty)}
                       </span>
                       {resource.estimated_minutes && (
                         <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/80">

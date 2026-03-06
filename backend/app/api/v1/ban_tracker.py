@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from math import ceil
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -29,6 +29,7 @@ from ...schemas.ban_tracker import (
 )
 from ...services.ban_tracker_service import BanAlertService, BanTrackerService
 from ...services.civic_api_service import CivicApiService
+from ...services.pen_america_sync_service import PenAmericaSyncService
 from .auth import get_current_user
 
 logger = logging.getLogger(__name__)
@@ -305,6 +306,29 @@ async def trigger_sync(
             detail="Admin access required",
         )
     result = await BanTrackerService.trigger_pen_america_sync(db)
+    return result
+
+
+@router.post("/sync/csv")
+async def upload_csv_sync(
+    file: UploadFile = File(..., description="CSV file exported from PEN America's index"),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Upload a PEN America CSV file to import ban reports (admin only)."""
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required",
+        )
+    if not file.filename or not file.filename.lower().endswith(".csv"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only CSV files are accepted",
+        )
+    contents = await file.read()
+    csv_text = contents.decode("utf-8-sig")
+    result = await PenAmericaSyncService.sync_from_csv(db, csv_text)
     return result
 
 

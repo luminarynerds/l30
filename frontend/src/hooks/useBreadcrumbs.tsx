@@ -33,7 +33,7 @@ export function useBreadcrumbs(): Breadcrumb[] {
       const isLast = i === pathSegments.length - 1
 
       // Map routes to readable labels
-      let label = segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' ')
+      let label = segment ? segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' ') : ''
 
       // Special cases for common routes
       switch (segment) {

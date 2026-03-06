@@ -91,7 +91,8 @@ class IndieLendingService:
         self,
         borrow: IndieEbookBorrow,
         rating: Optional[int],
-        db: AsyncSession
+        db: AsyncSession,
+        review_text: Optional[str] = None,
     ) -> IndieEbookBorrow:
         """
         Return a borrowed ebook.
@@ -102,6 +103,7 @@ class IndieLendingService:
         borrow.status = BorrowStatus.RETURNED
         borrow.returned_at = datetime.now(timezone.utc)
         borrow.rating = rating
+        borrow.review_text = review_text
 
         # Update ebook stats
         ebook = await db.get(IndieEbook, borrow.ebook_id)
@@ -117,8 +119,9 @@ class IndieLendingService:
         await db.commit()
         await db.refresh(borrow)
 
-        # Check waitlist
-        await self._process_waitlist(ebook.id, db)
+        # Check waitlist — only if ebook was found
+        if ebook:
+            await self._process_waitlist(ebook.id, db)
 
         return borrow
 

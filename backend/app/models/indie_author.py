@@ -125,7 +125,7 @@ class IndieAuthor(Base):
         nullable=False,
         index=True
     )
-    verification_score = Column(Float, default=0.0)  # AI-computed 0-100
+    verification_score = Column(Float, default=0.0, server_default="0.0", nullable=False)  # AI-computed 0-100
     verification_notes = Column(Text, nullable=True)  # Internal notes
     verified_at = Column(DateTime(timezone=True), nullable=True)
     verified_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
@@ -249,6 +249,8 @@ class IndieEbook(Base):
 
     # Purchase Link (external URL where readers can buy the book)
     purchase_url = Column(String(500), nullable=True)
+    ai_assisted = Column(Boolean, default=False, server_default="false")
+    ai_disclosure_note = Column(Text, nullable=True)
 
     # Lending Configuration
     lending_enabled = Column(Boolean, default=True, nullable=False)

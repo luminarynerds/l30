@@ -483,7 +483,7 @@ function AgentsTab({
             'w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-lg',
             'bg-lsc-cream dark:bg-lsc-brown text-lsc-orange dark:text-lsc-orange-light'
           )}>
-            {agent.emoji || agent.initials || agent.name.charAt(0)}
+            {agent.emoji || agent.initials || agent.name?.charAt(0) || '?'}
           </div>
 
           <div className="flex-1 min-w-0">
