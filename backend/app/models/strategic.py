@@ -4,7 +4,7 @@ from app.models.mixins import TimestampMixin
 import enum
 from datetime import datetime
 
-from sqlalchemy import (Boolean, Column, DateTime, Float, ForeignKey, Integer,
+from sqlalchemy import (Boolean, Column, DateTime, Float, ForeignKey, Index, Integer,
                         String, Text, Numeric, Date)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
@@ -1090,10 +1090,13 @@ class StrategicNotification(Base):
     """In-app notifications for strategic planning activities."""
 
     __tablename__ = "strategic_notifications"
+    __table_args__ = (
+        Index('idx_user_unread', 'user_id', 'is_read'),  # Fast unread count queries
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
     # Notification content
@@ -1113,7 +1116,7 @@ class StrategicNotification(Base):
     )
 
     # Status
-    is_read = Column(Boolean, default=False, nullable=False)
+    is_read = Column(Boolean, default=False, nullable=False, index=True)
 
     # Audit, server_default=func.now())
 

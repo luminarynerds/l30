@@ -40,8 +40,9 @@ class CivicApiService:
                 return results, False
 
         settings = get_settings()
-        api_key: str = getattr(settings, "google_civic_api_key", "") or getattr(
-            settings, "google_maps_api_key", ""
+        api_key: str = (
+            getattr(settings, "google_civic_api_key", "")
+            or getattr(settings, "google_maps_api_key", "")
         )
         if not api_key:
             logger.warning(

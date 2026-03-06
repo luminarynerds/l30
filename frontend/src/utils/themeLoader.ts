@@ -11,8 +11,8 @@ const loadingThemes = new Map<string, Promise<void>>();
 
 // Theme file mappings
 const THEME_FILES: Record<string, string> = {
-  'neuro-inclusive': '/src/styles/neuro-inclusive.css',
-  'colorblind': '/src/styles/colorblind.css',
+  'neuro-inclusive': new URL('../styles/neuro-inclusive.css', import.meta.url).href,
+  'colorblind': new URL('../styles/colorblind.css', import.meta.url).href,
 };
 
 /**

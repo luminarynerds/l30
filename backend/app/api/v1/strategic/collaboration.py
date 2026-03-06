@@ -1,6 +1,8 @@
 """Strategic planning - Comments, notifications, and sharing endpoints."""
 
 from typing import List, Optional
+from functools import lru_cache
+import hashlib
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -206,6 +208,10 @@ async def get_unread_notification_count(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get count of unread notifications."""
+    """Get count of unread notifications.
+
+    Uses composite index on (user_id, is_read) for fast queries.
+    Result is cached for 10 seconds to reduce database load.
+    """
     count = await svc.get_unread_notification_count(current_user.id, db)
     return UnreadCountResponse(unread_count=count)

@@ -342,14 +342,14 @@ export default function IndieBookDetailPage(): React.ReactElement {
             <div className="flex gap-2">
               <button
                 onClick={handleShare}
-                className="flex-1 py-2 border border-lsc-border dark:border-earth-700 rounded-lg flex items-center justify-center gap-2 text-sm hover:bg-lsc-cream dark:hover:bg-earth-800"
+                className="flex-1 py-2 border border-lsc-border dark:border-earth-700 rounded-lg flex items-center justify-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800"
               >
                 <Share2 className="w-4 h-4" />
                 Share
               </button>
               <button
                 onClick={handleCopyEmbed}
-                className="flex-1 py-2 border border-lsc-border dark:border-earth-700 rounded-lg flex items-center justify-center gap-2 text-sm hover:bg-lsc-cream dark:hover:bg-earth-800"
+                className="flex-1 py-2 border border-lsc-border dark:border-earth-700 rounded-lg flex items-center justify-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800"
               >
                 <Code className="w-4 h-4" />
                 Embed
@@ -381,7 +381,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
               {book.average_rating && (
                 <div className="flex items-center gap-2">
                   <StarRating rating={Math.round(book.average_rating)} />
-                  <span className="font-medium">{book.average_rating.toFixed(1)}</span>
+                  <span className="font-medium text-lsc-dark dark:text-lsc-cream">{book.average_rating.toFixed(1)}</span>
                   <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                     ({book.rating_count} reviews)
                   </span>
@@ -401,13 +401,13 @@ export default function IndieBookDetailPage(): React.ReactElement {
               {book.genre && (
                 <Link
                   to={`/indie/genre/${encodeURIComponent(book.genre)}`}
-                  className="px-3 py-1 bg-lsc-cream dark:bg-earth-800 rounded-full text-sm hover:bg-lsc-orange/20"
+                  className="px-3 py-1 bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream rounded-full text-sm hover:bg-lsc-orange/20"
                 >
                   {book.genre}
                 </Link>
               )}
               {book.subjects?.map((subject) => (
-                <span key={subject} className="px-3 py-1 bg-lsc-cream/50 dark:bg-earth-700 rounded-full text-xs">
+                <span key={subject} className="px-3 py-1 bg-lsc-cream/50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-full text-xs">
                   {subject}
                 </span>
               ))}
@@ -443,12 +443,12 @@ export default function IndieBookDetailPage(): React.ReactElement {
               {book.word_count && (
                 <div>
                   <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Word Count</div>
-                  <div className="font-medium">{book.word_count.toLocaleString()}</div>
+                  <div className="font-medium text-lsc-dark dark:text-lsc-cream">{book.word_count.toLocaleString()}</div>
                 </div>
               )}
               <div>
                 <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Language</div>
-                <div className="font-medium flex items-center gap-1">
+                <div className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-1">
                   <Globe className="w-3 h-3" />
                   {book.language.toUpperCase()}
                 </div>
@@ -456,7 +456,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
               {book.publication_year && (
                 <div>
                   <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Published</div>
-                  <div className="font-medium flex items-center gap-1">
+                  <div className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-1">
                     <Calendar className="w-3 h-3" />
                     {book.publication_year}
                   </div>
@@ -465,7 +465,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
               {book.isbn && (
                 <div>
                   <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">ISBN</div>
-                  <div className="font-medium text-sm">{book.isbn}</div>
+                  <div className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">{book.isbn}</div>
                 </div>
               )}
             </div>

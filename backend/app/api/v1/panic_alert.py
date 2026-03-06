@@ -222,7 +222,7 @@ async def resolve_panic_alert(
 )
 async def get_my_notification_preferences(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(get_current_user),
 ):
     """
     Get notification preferences for the current user.
@@ -243,7 +243,7 @@ async def get_my_notification_preferences(
 async def set_my_notification_preferences(
     preferences: PanicAlertNotificationPreferencesCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(get_current_user),
 ):
     """
     Set or update notification preferences for the current user.

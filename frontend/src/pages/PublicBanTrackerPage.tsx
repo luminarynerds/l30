@@ -73,7 +73,8 @@ interface BanStats {
 interface BanStatsRaw {
   total_reports: number
   total_states: number
-  total_has_in_cataloges: number
+  total_catalog_matches?: number
+  total_has_in_cataloges?: number
   by_state: Record<string, number>
   by_type: Record<string, number>
   by_reason: Record<string, number>
@@ -81,9 +82,9 @@ interface BanStatsRaw {
 
 function normalizeStats(raw: BanStatsRaw): BanStats {
   return {
-    total_reports: raw.total_reports,
-    total_states: raw.total_states,
-    total_has_in_cataloges: raw.total_has_in_cataloges,
+    total_reports: raw.total_reports ?? 0,
+    total_states: raw.total_states ?? 0,
+    total_has_in_cataloges: raw.total_catalog_matches ?? raw.total_has_in_cataloges ?? 0,
     by_state: Object.entries(raw.by_state ?? {}).map(([state, count]) => ({ state, count })),
     by_type: Object.entries(raw.by_type ?? {}).map(([ban_type, count]) => ({ ban_type, count })),
     by_reason: Object.entries(raw.by_reason ?? {}).map(([reason_category, count]) => ({ reason_category, count })),

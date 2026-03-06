@@ -235,7 +235,10 @@ export async function fetchApi<T>(
   }
 
   // Build request
-  const url = endpoint.startsWith('http') ? endpoint : `${API_BASE}${endpoint}`
+  // Guard against double-prefixing: some callers already prepend API_BASE themselves
+  const url = endpoint.startsWith('http') || endpoint.startsWith(API_BASE)
+    ? endpoint
+    : `${API_BASE}${endpoint}`
   const request: RequestInit = {
     ...fetchOptions,
     headers,
