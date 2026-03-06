@@ -324,7 +324,7 @@ function TreeVisualization({
 
   return (
     <div className="overflow-x-auto min-h-[300px]">
-      <div className="space-y-8 min-w-[600px] py-4">
+      <div className="space-y-8 min-w-full md:min-w-[600px] py-4">
         {generations.map((gen, genIdx) => (
           <div key={genIdx}>
             <div className="text-xs text-earth-500 dark:text-earth-300 mb-2 font-medium">

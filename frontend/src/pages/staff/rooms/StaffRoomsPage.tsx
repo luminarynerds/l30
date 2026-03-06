@@ -69,10 +69,11 @@ function EquipmentFormModal({
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="equipment-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Equipment Name *
             </label>
             <input
+              id="equipment-name"
               type="text"
               value={formData.name}
               onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
@@ -83,10 +84,11 @@ function EquipmentFormModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="equipment-code" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Equipment Code *
             </label>
             <input
+              id="equipment-code"
               type="text"
               value={formData.equipment_code}
               onChange={(e) => setFormData((prev) => ({ ...prev, equipment_code: e.target.value }))}
@@ -97,10 +99,11 @@ function EquipmentFormModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="equipment-category" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Category
             </label>
             <input
+              id="equipment-category"
               type="text"
               value={formData.category}
               onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value }))}
@@ -110,10 +113,11 @@ function EquipmentFormModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="equipment-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Description
             </label>
             <textarea
+              id="equipment-description"
               value={formData.description}
               onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
               rows={2}

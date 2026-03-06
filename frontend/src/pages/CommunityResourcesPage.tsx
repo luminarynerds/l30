@@ -224,7 +224,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
 
         {/* Tabs */}
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
-          <nav className="flex gap-1 -mb-px" role="tablist">
+          <nav className="flex gap-1 -mb-px overflow-x-auto" role="tablist">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
