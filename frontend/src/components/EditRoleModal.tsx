@@ -126,7 +126,7 @@ export default function EditRoleModal({
                   aria-required="true"
                   aria-invalid={!!form.errors.name}
                   aria-describedby={form.errors.name ? 'edit-role-name-error' : undefined}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 ${
+                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream ${
                     form.errors.name
                       ? 'border-red-500 dark:border-red-500'
                       : 'border-earth-300 dark:border-earth-500'
@@ -152,7 +152,7 @@ export default function EditRoleModal({
                   rows={4}
                   aria-invalid={!!form.errors.description}
                   aria-describedby={form.errors.description ? 'edit-role-desc-error' : 'edit-role-desc-count'}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 resize-none ${
+                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream resize-none ${
                     form.errors.description
                       ? 'border-red-500 dark:border-red-500'
                       : 'border-earth-300 dark:border-earth-500'

@@ -349,7 +349,7 @@ export default function StrategicPlanPage() {
                       <div className="flex items-center gap-3">
                         <div className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
                           <div
-                            className={`h-full transition-all ${goal.progress >= 100 ? "bg-blue-500" : goal.progress >= 50 ? "bg-green-500" : "bg-lsc-cream0"}`}
+                            className={`h-full transition-all ${goal.progress >= 100 ? "bg-blue-500" : goal.progress >= 50 ? "bg-green-500" : "bg-lsc-orange/30"}`}
                             style={{ width: `${goal.progress}%` }}
                           />
                         </div>
@@ -398,7 +398,7 @@ export default function StrategicPlanPage() {
                                 </div>
                                 <div className="h-1.5 bg-lsc-cream dark:bg-lsc-brown rounded-full mt-1">
                                   <div
-                                    className="h-full bg-lsc-cream0 rounded-full"
+                                    className="h-full bg-lsc-orange/30 rounded-full"
                                     style={{ width: `${Math.min(100, (metric.current / metric.target) * 100)}%` }}
                                   />
                                 </div>

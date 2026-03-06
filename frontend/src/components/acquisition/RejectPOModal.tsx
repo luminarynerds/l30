@@ -79,7 +79,7 @@ export default function RejectPOModal({
         <div className="bg-lsc-cream dark:bg-lsc-dark/30 p-6 flex items-center justify-end gap-3 rounded-b-2xl">
           <button
             onClick={handleClose}
-            className="px-6 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-cream0 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
+            className="px-6 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
           >
             Cancel
           </button>

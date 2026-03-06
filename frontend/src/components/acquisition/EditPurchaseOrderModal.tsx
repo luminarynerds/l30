@@ -523,7 +523,7 @@ export default function EditPurchaseOrderModal({
                   </button>
                   <button
                     onClick={() => { setShowAddItem(false); resetItemForm(); }}
-                    className="px-4 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-cream0 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium text-sm"
+                    className="px-4 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium text-sm"
                   >
                     Cancel
                   </button>
@@ -605,7 +605,7 @@ export default function EditPurchaseOrderModal({
                             </button>
                             <button
                               onClick={cancelEditingItem}
-                              className="px-4 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-cream0 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium text-sm"
+                              className="px-4 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium text-sm"
                             >
                               Cancel
                             </button>
@@ -669,7 +669,7 @@ export default function EditPurchaseOrderModal({
         <div className="sticky bottom-0 bg-lsc-white dark:bg-earth-800 border-t border-lsc-border dark:border-earth-700 p-6 flex justify-end">
           <button
             onClick={onClose}
-            className="px-6 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-cream0 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium"
+            className="px-6 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium"
           >
             Close
           </button>
