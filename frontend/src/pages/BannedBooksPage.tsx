@@ -159,7 +159,7 @@ export default function BannedBooksPage() {
               Challenge Statistics
             </h2>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 text-center">
               <div className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                 {stats.total_challenges}
@@ -228,7 +228,7 @@ export default function BannedBooksPage() {
                       <BookOpen className="w-5 h-5 text-lsc-orange" />
                     )}
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
                       {resource.title}
                     </h3>
@@ -316,7 +316,7 @@ export default function BannedBooksPage() {
                 className="bg-lsc-white dark:bg-earth-800 rounded-lg p-5 border border-lsc-border dark:border-earth-700"
               >
                 <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-2">
                       {getOutcomeIcon(challenge.outcome)}
                       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -569,7 +569,7 @@ export default function BannedBooksPage() {
             special displays, discussions, and events highlighting challenged and banned books.
           </p>
           <a
-            href="https://www.ala.org/advocacy/bbooks/bannedbooksweek"
+            href="https://bannedbooksweek.org"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-lsc-orange hover:text-lsc-orange/80 font-medium"

@@ -240,7 +240,7 @@ function StateGrid({
         <span>More</span>
       </div>
 
-      <div className="grid grid-cols-6 sm:grid-cols-9 md:grid-cols-12 lg:grid-cols-17 gap-1.5">
+      <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-9 lg:grid-cols-12 gap-1.5">
         {sortedAbbrevs.map((abbrev) => {
           const count = stateMap.get(abbrev) ?? 0
           const heatColor = getStateHeatColor(count, maxCount)
@@ -308,7 +308,7 @@ function FilterBar({
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
         {/* Search */}
         <div className="relative">
           <Search

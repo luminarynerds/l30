@@ -32,7 +32,7 @@ export function BranchesPage() {
         <div className="flex gap-2">
           <button
             onClick={() => setSelectedFilter('all')}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors min-h-[44px] ${
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 ${
               selectedFilter === 'all'
                 ? 'bg-blue-600 text-white'
                 : 'bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-earth-300 dark:border-earth-500 hover:bg-earth-50 dark:hover:bg-earth-800'
@@ -42,7 +42,7 @@ export function BranchesPage() {
           </button>
           <button
             onClick={() => setSelectedFilter('bookmobile')}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors min-h-[44px] ${
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 ${
               selectedFilter === 'bookmobile'
                 ? 'bg-purple-600 text-white'
                 : 'bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-earth-300 dark:border-earth-500 hover:bg-earth-50 dark:hover:bg-earth-800'
