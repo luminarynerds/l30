@@ -298,7 +298,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                   </div>
                 ) : (
                   <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <CheckCircle aria-hidden="true" className="w-12 h-12 mx-auto mb-2 text-lsc-cream0" />
+                    <CheckCircle aria-hidden="true" className="w-12 h-12 mx-auto mb-2 text-lsc-orange" />
                     <p className="font-medium">All caught up!</p>
                     <p className="text-sm">No pending reading logs to review.</p>
                   </div>

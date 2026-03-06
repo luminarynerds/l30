@@ -49,7 +49,7 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
     const [charCount, setCharCount] = React.useState(0)
 
     const baseInputClass =
-      'w-full px-4 py-2 rounded-lg border bg-white dark:bg-earth-700 text-earth-700 dark:text-cream-100 placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors'
+      'w-full px-4 py-2 rounded-lg border bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors'
 
     const errorInputClass = error
       ? 'border-red-500 dark:border-red-400'

@@ -673,7 +673,7 @@ export default function StrategicAdminPage() {
               />
               <button
                 onClick={addValue}
-                className="px-4 py-2 bg-lsc-cream dark:bg-lsc-brown rounded-xl hover:bg-lsc-border dark:hover:bg-lsc-cream0"
+                className="px-4 py-2 bg-lsc-cream dark:bg-lsc-brown rounded-xl hover:bg-lsc-border dark:hover:bg-earth-600"
               >
                 Add
               </button>

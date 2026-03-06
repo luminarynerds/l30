@@ -412,19 +412,19 @@ export default function ContactPage(): React.ReactElement {
             </div>
             <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80">
               <li className="flex items-start gap-2">
-                <span className="w-2 h-2 rounded-full bg-lsc-cream0 mt-2 flex-shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-lsc-orange mt-2 flex-shrink-0" />
                 <span><strong>Free parking lot</strong> behind the library (enter via Library Lane) - 45 spaces including 4 accessible spots</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="w-2 h-2 rounded-full bg-lsc-cream0 mt-2 flex-shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-lsc-orange mt-2 flex-shrink-0" />
                 <span><strong>Street parking</strong> on Main Street - 2-hour limit, free</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="w-2 h-2 rounded-full bg-lsc-cream0 mt-2 flex-shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-lsc-orange mt-2 flex-shrink-0" />
                 <span><strong>Bike racks</strong> available at the front entrance</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="w-2 h-2 rounded-full bg-lsc-cream0 mt-2 flex-shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-lsc-orange mt-2 flex-shrink-0" />
                 <span><strong>Bus Stop</strong> - Route 12 stops directly in front of the library</span>
               </li>
             </ul>
