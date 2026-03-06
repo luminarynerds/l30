@@ -33,16 +33,16 @@ interface BanReport {
   reason_category: string
   district?: string
   date_reported?: string
-  catalog_match?: boolean
+  has_in_catalog?: boolean
   catalog_item_id?: number
 }
 
 interface BanReportsResponse {
-  reports: BanReport[]
+  items: BanReport[]
   total: number
   page: number
   per_page: number
-  total_pages: number
+  pages: number
 }
 
 interface StateCount {
@@ -63,7 +63,7 @@ interface ReasonCount {
 interface BanStats {
   total_reports: number
   total_states: number
-  total_catalog_matches: number
+  total_has_in_cataloges: number
   by_state: StateCount[]
   by_type: TypeCount[]
   by_reason: ReasonCount[]
@@ -73,7 +73,7 @@ interface BanStats {
 interface BanStatsRaw {
   total_reports: number
   total_states: number
-  total_catalog_matches: number
+  total_has_in_cataloges: number
   by_state: Record<string, number>
   by_type: Record<string, number>
   by_reason: Record<string, number>
@@ -83,7 +83,7 @@ function normalizeStats(raw: BanStatsRaw): BanStats {
   return {
     total_reports: raw.total_reports,
     total_states: raw.total_states,
-    total_catalog_matches: raw.total_catalog_matches,
+    total_has_in_cataloges: raw.total_has_in_cataloges,
     by_state: Object.entries(raw.by_state ?? {}).map(([state, count]) => ({ state, count })),
     by_type: Object.entries(raw.by_type ?? {}).map(([ban_type, count]) => ({ ban_type, count })),
     by_reason: Object.entries(raw.by_reason ?? {}).map(([reason_category, count]) => ({ reason_category, count })),
@@ -393,7 +393,7 @@ function ReportCard({ report }: { report: BanReport }): React.ReactElement {
             by {report.author}
           </p>
         </div>
-        {report.catalog_match && (
+        {report.has_in_catalog && (
           <span
             className="flex-shrink-0 inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
             title="Available in our catalog"
@@ -535,7 +535,7 @@ function CatalogMatchesSection({
 }: {
   reports: BanReport[]
 }): React.ReactElement | null {
-  const matched = reports.filter((r) => r.catalog_match)
+  const matched = reports.filter((r) => r.has_in_catalog)
   if (matched.length === 0) return null
 
   return (
@@ -675,8 +675,8 @@ export default function PublicBanTrackerPage(): React.ReactElement {
       const data: BanReportsResponse = await api.get(
         `${API_BASE}/ban-tracker/public/reports?${params.toString()}`
       )
-      setReports(data.reports)
-      setTotalPages(data.total_pages)
+      setReports(data.items)
+      setTotalPages(data.pages)
       setTotalReports(data.total)
     } catch (err: unknown) {
       const e = err as { message?: string }
@@ -707,7 +707,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
 
   // Collect all catalog-matched reports across all pages from the current result set
   const catalogMatchedReports = useMemo(
-    () => reports.filter((r) => r.catalog_match),
+    () => reports.filter((r) => r.has_in_catalog),
     [reports]
   )
 
@@ -770,7 +770,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               colorClass="bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400"
             />
             <StatCard
-              value={stats.total_catalog_matches}
+              value={stats.total_has_in_cataloges}
               label="Banned Books in Our Catalog"
               icon={Library}
               colorClass="bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400"
