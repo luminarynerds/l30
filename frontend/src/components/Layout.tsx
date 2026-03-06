@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Library, Database, Compass, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, Users, BookMarked, Feather, BookOpenCheck, GitBranch, Search, Bookmark, Gavel, Laptop } from 'lucide-react'
+import { BookOpen, Calendar, Home, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Library, Database, Compass, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, Users, BookMarked, Feather, BookOpenCheck, GitBranch, Search, Bookmark, Gavel, Laptop, ShieldAlert, Megaphone } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -129,6 +129,10 @@ export default function Layout(): React.ReactElement {
           { to: '/catalog/search', label: t('navigation.discoverBooks'), icon: Search, description: t('navigation.discoverBooksDesc') },
           { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: BookMarked, description: t('navigation.publicReadingListsDesc') },
           { to: '/banned-books', label: t('navigation.bannedBooks'), icon: Scale, description: t('navigation.bannedBooksDesc') },
+          ...(isFeatureEnabled('banned_books_tracking_enabled') ? [
+            { to: '/ban-tracker', label: 'Ban Tracker', icon: ShieldAlert, description: 'Track book bans and challenges happening across the country.' },
+            { to: '/advocacy', label: 'Take Action', icon: Megaphone, description: 'Find your representatives and advocate against book bans.' },
+          ] : []),
           ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather, description: t('navigation.localAuthorsDesc') }] : []),
         ],
       },
