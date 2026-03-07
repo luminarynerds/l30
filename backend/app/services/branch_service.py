@@ -31,6 +31,10 @@ from app.models.multi_branch import (
     DayOfWeek,
     FloatingCollectionType,
     LibrarySystem,
+    TransitPriority,
+    TransitReason,
+    TransitRequest,
+    TransitStatus,
     Region,
     SettingDefinition,
     SettingOverride,
@@ -786,11 +790,26 @@ class BranchService:
 
         # Handle floating collections
         if assignment.is_floating:
-            # For floating items, don't return to home
-            pass
-        elif assignment.float_scope == FloatingCollectionType.NO_FLOAT:
-            # Non-floating items should eventually return home
-            pass
+            # Floating items stay at whatever branch they're checked in at.
+            # Update home branch to current branch so shelving is local.
+            assignment.home_branch_id = current_branch_id
+        elif (
+            assignment.float_scope == FloatingCollectionType.NO_FLOAT
+            and assignment.home_branch_id
+            and assignment.home_branch_id != current_branch_id
+        ):
+            # Non-floating items checked in at wrong branch need transit home.
+            # Create a transit request to route the item back.
+            transit = TransitRequest(
+                item_copy_id=item_copy_id,
+                from_branch_id=current_branch_id,
+                to_branch_id=assignment.home_branch_id,
+                reason=TransitReason.RETURN_TO_HOME,
+                priority=TransitPriority.NORMAL,
+                status=TransitStatus.REQUESTED,
+                requested_by_id=1,  # system-generated
+            )
+            self.db.add(transit)
 
         await self.db.commit()
         await self.db.refresh(assignment)
