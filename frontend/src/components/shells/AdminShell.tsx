@@ -1,6 +1,6 @@
 import React from 'react'
 import { Loader2, AlertCircle } from 'lucide-react'
-import { AdminLayout } from '../admin/AdminLayout'
+import { StaffLayout } from '../staff/StaffLayout'
 
 interface AdminShellProps {
   title: string
@@ -25,16 +25,16 @@ export function AdminShell({
 }: AdminShellProps) {
   if (loading) {
     return (
-      <AdminLayout title={title}>
+      <StaffLayout title={title}>
         <div className="flex items-center justify-center h-64">
           <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-orange" />
         </div>
-      </AdminLayout>
+      </StaffLayout>
     )
   }
 
   return (
-    <AdminLayout title={title}>
+    <StaffLayout title={title}>
       <div className={`${maxWidth} mx-auto px-4 sm:px-6 lg:px-8 py-6`}>
         {(icon || subtitle || actions) && (
           <div className="mb-8">
@@ -65,6 +65,6 @@ export function AdminShell({
           children
         )}
       </div>
-    </AdminLayout>
+    </StaffLayout>
   )
 }

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext';
 import api from '@/api/api';
 import { AlertCircle, CheckCircle, Loader, ToggleLeft, ToggleRight, RefreshCw } from 'lucide-react';
-import { AdminLayout } from '../admin/AdminLayout';
+import { StaffLayout } from './StaffLayout'
 import { SUCCESS_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
 import { API_BASE } from '@/api/types'
 
@@ -160,7 +160,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
   }
 
   return (
-    <AdminLayout title="Feature Flags">
+    <StaffLayout title="Feature Flags">
       <div className="min-h-screen bg-lsc-cream dark:bg-earth-900 p-4 sm:p-6 lg:p-8">
         <div className="max-w-6xl mx-auto space-y-6">
         {/* Page Header */}
@@ -331,7 +331,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
         </div>
         </div>
       </div>
-    </AdminLayout>
+    </StaffLayout>
   );
 };
 

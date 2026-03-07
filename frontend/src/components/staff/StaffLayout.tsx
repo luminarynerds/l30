@@ -1,0 +1,122 @@
+import React, { useState } from 'react'
+import { Menu, X, Loader2 } from 'lucide-react'
+import { useAuth } from '../../contexts/AuthContext'
+import { UnifiedStaffSidebar } from './UnifiedStaffSidebar'
+import { clsx } from '../../utils/helpers'
+
+interface StaffLayoutProps {
+  children: React.ReactNode
+  title?: string
+  subtitle?: string
+  actions?: React.ReactNode
+  loading?: boolean
+}
+
+export const StaffLayout: React.FC<StaffLayoutProps> = ({
+  children,
+  title,
+  subtitle,
+  actions,
+  loading = false,
+}) => {
+  const { user, isLoading: authLoading } = useAuth()
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  if (authLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+      </div>
+    )
+  }
+
+  if (!user || user.role === 'PATRON') {
+    return null
+  }
+
+  return (
+    <div className="flex h-full min-h-screen overflow-hidden">
+      {/* Mobile sidebar overlay backdrop */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Desktop sidebar - fixed left */}
+      <div className="hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:self-start lg:max-h-screen lg:overflow-y-auto">
+        <UnifiedStaffSidebar />
+      </div>
+
+      {/* Mobile sidebar - overlay */}
+      <UnifiedStaffSidebar
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        isMobile={true}
+      />
+
+      {/* Main content area */}
+      <div className="flex-1 min-w-0 overflow-auto">
+        {/* Mobile header with hamburger toggle */}
+        <div className="lg:hidden sticky top-0 z-20 bg-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-4 py-3 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+            {title || 'Staff Portal'}
+          </h2>
+          <button
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            className="p-2 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg focus-visible:ring-2 focus-visible:ring-lsc-orange transition-colors"
+            aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
+          >
+            {sidebarOpen ? (
+              <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+            ) : (
+              <Menu className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+            )}
+          </button>
+        </div>
+
+        {/* Page content */}
+        <div className="p-4 lg:p-6 space-y-6">
+          {/* Page header (desktop - mobile uses sticky bar above) */}
+          {(title || actions) && (
+            <div className="hidden lg:flex items-center justify-between">
+              <div>
+                {title && (
+                  <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                    {title}
+                  </h1>
+                )}
+                {subtitle && (
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{subtitle}</p>
+                )}
+              </div>
+              {actions && <div className="flex items-center gap-2">{actions}</div>}
+            </div>
+          )}
+
+          {/* Mobile subtitle + actions (below sticky bar) */}
+          {(subtitle || actions) && (
+            <div className="lg:hidden space-y-2">
+              {subtitle && (
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{subtitle}</p>
+              )}
+              {actions && <div className="flex items-center gap-2">{actions}</div>}
+            </div>
+          )}
+
+          {loading ? (
+            <div className="flex items-center justify-center min-h-[400px]">
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+            </div>
+          ) : (
+            children
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default StaffLayout

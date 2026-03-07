@@ -233,7 +233,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
         type: 'event',
         title: event.title,
         subtitle: `${event.category ?? 'General'} • ${event.location ?? (event.is_virtual ? 'Virtual' : 'TBD')}`,
-        route: '/admin/events',
+        route: '/staff/admin/events',
         searchableText: `${event.description ?? ''} ${event.tags?.join(' ') ?? ''}`,
       }))
 
