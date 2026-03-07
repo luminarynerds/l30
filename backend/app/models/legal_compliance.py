@@ -211,7 +211,7 @@ class LegalDocument(Base):
     # Versioning
     current_version_id = Column(
         Integer,
-        ForeignKey("document_versions.id", ondelete="SET NULL"),
+        ForeignKey("document_versions.id", ondelete="SET NULL", use_alter=True),
         nullable=True
     )
 

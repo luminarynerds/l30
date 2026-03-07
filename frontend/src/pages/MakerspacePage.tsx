@@ -440,10 +440,10 @@ export default function MakerspacePage(): React.ReactElement {
             </div>
             <div>
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
-                Makerspace
+                The Workshop
               </h1>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-                Create, innovate, and learn with our maker equipment and workshops
+                3D printers, laser cutters, sewing machines, recording studios, and electronics labs. All free. All yours.
               </p>
             </div>
           </div>
@@ -456,7 +456,7 @@ export default function MakerspacePage(): React.ReactElement {
           <div className="flex items-center gap-2 mb-6">
             <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
-              Quick Access to Maker Resources
+              Jump Right In
             </h2>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">

@@ -164,7 +164,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
           <div className="print:p-0">
             <div className="p-6 print:p-8" id="reading-report">
               <div className="text-center mb-6 print:mb-8">
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-earth-800/30 rounded-full mb-2 print:bg-transparent"><Book className="w-5 h-5 text-lsc-orange" /><span className="font-medium text-lsc-orange dark:text-lsc-cream/70">Little Schitt Creek Library</span></div>
+                <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-earth-800/30 rounded-full mb-2 print:bg-transparent"><Book className="w-5 h-5 text-lsc-orange" /><span className="font-medium text-lsc-orange dark:text-lsc-cream/70">Library 2030</span></div>
                 <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Reading Progress Report</h1>
               </div>
               <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-4 mb-6 print:border print:border-lsc-border">
@@ -183,7 +183,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
               {exportData.badges_earned && exportData.badges_earned.length > 0 && <div className="mb-6"><h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Badges Earned</h3><div className="flex flex-wrap gap-2">{exportData.badges_earned.map((b) => <span key={b.slug} className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-cream text-lsc-orange rounded-full text-sm">{b.name}</span>)}</div></div>}
               <div className="flex items-center justify-between border-t border-lsc-border dark:border-earth-700 pt-4">
                 <div><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Verification Code</p><p className="font-mono font-bold text-lsc-orange">{exportData.verification_code}</p></div>
-                <div className="text-right"><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Scan to verify</p><div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70"><QrCode className="w-4 h-4" /><span className="text-xs">littleschitt.com/reading/verify/{exportData.verification_code}</span></div></div>
+                <div className="text-right"><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Scan to verify</p><div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70"><QrCode className="w-4 h-4" /><span className="text-xs">library2030.org/reading/verify/{exportData.verification_code}</span></div></div>
               </div>
             </div>
             <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-2 print:hidden">

@@ -48,7 +48,7 @@ export default function FAQPage(): React.ReactElement {
   return (
     <StandardPageLayout
       title="Frequently Asked Questions"
-      subtitle="Find answers to common questions about the Little Schitt Creek Regional Library, Somewhere North."
+      subtitle="Find answers to common questions about the Library 2030, Somewhere North."
       icon={HelpCircle}
     >
 

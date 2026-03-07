@@ -138,7 +138,7 @@ export default function AccessibilityQuickControls(): React.ReactElement {
       <button
         onClick={() => setIsOpen((prev) => !prev)}
         ref={toggleRef}
-        className="rounded-full bg-lsc-brown dark:bg-earth-800 text-lsc-cream shadow-soft-lg p-3.5 hover:bg-lsc-dark dark:hover:bg-earth-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+        className="rounded-full bg-[#111111] dark:bg-[#2A2A28] text-[#F5F5F0] shadow-lg p-3.5 hover:bg-[#333] dark:hover:bg-[#444] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C44D2B]"
         aria-expanded={isOpen}
         aria-controls="accessibility-quick-panel"
         aria-label={isOpen ? 'Close accessibility quick controls' : 'Open accessibility quick controls'}

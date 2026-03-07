@@ -69,7 +69,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
       label: 'Social Media',
       description: 'Post on Bluesky, Mastodon',
       icon: <MessageSquare className="w-6 h-6" />,
-      link: 'https://bsky.app/profile/littleschitt.com',
+      link: 'https://bsky.app/profile/library2030.org',
       linkLabel: 'Post Update',
     },
     {

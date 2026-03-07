@@ -89,8 +89,8 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
           </p>
           <p className="text-blue-600 dark:text-blue-400 text-sm">
             Want to share your book with us? Email{' '}
-            <a href="mailto:indie@littleschitt.com" className="underline hover:no-underline font-medium">
-              indie@littleschitt.com
+            <a href="mailto:indie@library2030.org" className="underline hover:no-underline font-medium">
+              indie@library2030.org
             </a>{' '}
             and we'll help you get started.
           </p>

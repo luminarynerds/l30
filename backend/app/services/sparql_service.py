@@ -164,7 +164,7 @@ class SparqlService:
     }
 
     # Base URI for local resources
-    BASE_URI = "https://library.littleschittcreek.gov"
+    BASE_URI = "https://library.library2030.org"
 
     def __init__(self):
         """Initialize the SPARQL service."""

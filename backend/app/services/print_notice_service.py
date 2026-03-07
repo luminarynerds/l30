@@ -296,7 +296,7 @@ class PrintNoticeService:
                 "pickup_by": pickup_by,
             }],
             "pickup_location": "Main Library",
-            "pickup_address": "123 Library Lane, Little Schitt, NS 12345",
+            "pickup_address": "123 Library Lane, Library 2030, NS 12345",
             "pickup_hours": "Mon-Thu 9AM-8PM, Fri-Sat 9AM-5PM, Sun 1PM-5PM",
             "final_pickup_date": pickup_by,
             "hold_id": hold_id,

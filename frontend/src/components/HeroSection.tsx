@@ -34,10 +34,10 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   }
 
   const highlights = [
-    { icon: IdCard, label: 'Get a Library Card', link: '/guides/library-card' },
-    { icon: Printer, label: 'Printing', link: '/guides/wireless-printing' },
-    { icon: DoorOpen, label: 'Book a Room', link: '/rooms' },
-    { icon: Wifi, label: 'Free WiFi', link: '/wifi' },
+    { icon: IdCard, label: 'Get Your Card', link: '/card-application' },
+    { icon: DoorOpen, label: 'Book a Space', link: '/rooms' },
+    { icon: Wifi, label: 'Borrow a Hotspot', link: '/digital' },
+    { icon: Printer, label: 'Print & Scan', link: '/guides/wireless-printing' },
   ]
 
   // Quick chips that navigate directly to relevant pages
@@ -52,7 +52,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       {/* Small-town flair badge */}
       <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light text-xs font-semibold tracking-wide uppercase mb-5">
         <span className="w-1.5 h-1.5 rounded-full bg-lsc-orange dark:bg-lsc-orange-light animate-pulse" />
-        Celebrating Women's History Month
+        Free for everyone. Open to all.
       </div>
 
       <h1 className="text-4xl md:text-5xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 font-serif leading-tight">
@@ -140,7 +140,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             <button
               key={chip.key}
               onClick={() => navigate(chip.link)}
-              className="text-xs font-medium px-3 py-1.5 rounded-full bg-lsc-border dark:bg-earth-700 hover:bg-lsc-border/80 dark:hover:bg-earth-600 text-lsc-brown dark:text-lsc-cream transition"
+              className="text-xs font-medium px-3 py-1.5 rounded-full bg-[#C44D2B]/10 dark:bg-[#C44D2B]/20 hover:bg-[#C44D2B]/20 dark:hover:bg-[#C44D2B]/30 text-[#C44D2B] dark:text-[#D4623F] transition"
             >
               {chip.label}
             </button>

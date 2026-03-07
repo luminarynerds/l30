@@ -102,7 +102,7 @@ async def seed_proxy_configs(session: AsyncSession):
         {
             "name": "EZproxy - Main",
             "proxy_type": "ezproxy",
-            "ezproxy_base_url": "https://proxy.littleschitt.com",
+            "ezproxy_base_url": "https://proxy.library2030.org",
             "ezproxy_login_path": "/login",
             "ezproxy_url_param": "url",
             "is_active": True,
@@ -110,8 +110,8 @@ async def seed_proxy_configs(session: AsyncSession):
         {
             "name": "OpenAthens - Main",
             "proxy_type": "openathens",
-            "openathens_org_id": "littleschitt",
-            "openathens_entity_id": "https://littleschitt.com/sp",
+            "openathens_org_id": "library2030",
+            "openathens_entity_id": "https://library2030.org/sp",
             "is_active": False,
         },
     ]

@@ -39,7 +39,7 @@ async def extract_sql_from_models():
     import app.models  # noqa: F401
     from app.core.database import Base
     from sqlalchemy import create_mock_engine
-    from sqlalchemy.schema import CreateTable, CreateIndex
+    from sqlalchemy.schema import CreateTable, CreateIndex, AddConstraint
 
     sync_url = DATABASE_URL.replace("postgresql+asyncpg://", "postgresql://")
     engine = create_mock_engine(sync_url, lambda sql, *a, **kw: None)
@@ -47,6 +47,7 @@ async def extract_sql_from_models():
     enum_stmts = []
     table_stmts = []  # list of (table_name, sql)
     index_stmts = []  # list of (table_name, sql)
+    alter_stmts = []  # list of (table_name, sql) for deferred FK constraints
 
     # Collect ENUMs and per-table DDL (tolerant of broken FKs)
     seen_enums = set()
@@ -72,11 +73,19 @@ async def extract_sql_from_models():
                 index_stmts.append((name, sql))
             except Exception:
                 pass
+        # Deferred FK constraints (use_alter=True)
+        for fk_constraint in table.foreign_key_constraints:
+            if fk_constraint.use_alter:
+                try:
+                    sql = str(AddConstraint(fk_constraint).compile(dialect=engine.dialect))
+                    alter_stmts.append((name, sql))
+                except Exception:
+                    pass
 
-    return enum_stmts, table_stmts, index_stmts
+    return enum_stmts, table_stmts, index_stmts, alter_stmts
 
 
-async def execute_sql_async(enum_stmts, table_stmts, index_stmts):
+async def execute_sql_async(enum_stmts, table_stmts, index_stmts, alter_stmts=None):
     """Execute DDL incrementally — only creates what's missing."""
     import asyncpg
 
@@ -134,7 +143,16 @@ async def execute_sql_async(enum_stmts, table_stmts, index_stmts):
         if not remaining:
             break
 
-    # 3. Create indexes for newly-created tables
+    # 3. Add deferred FK constraints (use_alter=True)
+    if alter_stmts:
+        for name, sql in alter_stmts:
+            if name in missing:
+                try:
+                    await conn.execute(sql)
+                except Exception:
+                    pass  # "already exists" is fine
+
+    # 4. Create indexes for newly-created tables
     idx_created = 0
     for name, sql in index_stmts:
         if name in missing:
@@ -161,11 +179,11 @@ async def execute_sql_async(enum_stmts, table_stmts, index_stmts):
 async def main():
     try:
         print("Generating SQL from SQLAlchemy models...")
-        enum_stmts, table_stmts, index_stmts = await extract_sql_from_models()
+        enum_stmts, table_stmts, index_stmts, alter_stmts = await extract_sql_from_models()
         print(f"✅ Generated DDL for {len(table_stmts)} tables, {len(enum_stmts)} enums, {len(index_stmts)} indexes")
 
         print("\nSyncing schema (creating missing tables)...")
-        success = await execute_sql_async(enum_stmts, table_stmts, index_stmts)
+        success = await execute_sql_async(enum_stmts, table_stmts, index_stmts, alter_stmts)
 
         return 0 if success else 1
     except Exception as e:

@@ -17,14 +17,13 @@ import { useTranslation } from '../i18n/I18nContext'
 
 // Library hours configuration
 const LIBRARY_HOURS = {
-  // 0 = Sunday, 1 = Monday, etc.
-  0: { open: 13, close: 17 }, // Sunday: 1 PM - 5 PM
-  1: { open: 9, close: 20 },  // Monday: 9 AM - 8 PM
-  2: { open: 9, close: 20 },  // Tuesday: 9 AM - 8 PM
-  3: { open: 9, close: 20 },  // Wednesday: 9 AM - 8 PM
-  4: { open: 9, close: 20 },  // Thursday: 9 AM - 8 PM
-  5: { open: 10, close: 18 }, // Friday: 10 AM - 6 PM
-  6: { open: 10, close: 18 }, // Saturday: 10 AM - 6 PM
+  0: { open: 13, close: 17 },
+  1: { open: 9, close: 20 },
+  2: { open: 9, close: 20 },
+  3: { open: 9, close: 20 },
+  4: { open: 9, close: 20 },
+  5: { open: 10, close: 18 },
+  6: { open: 10, close: 18 },
 }
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -43,59 +42,27 @@ function getLibraryStatus(): { isOpen: boolean; statusText: string; statusKey: s
 
   if (hour >= hours.open && hour < hours.close) {
     const time = formatTime(hours.close)
-    return {
-      isOpen: true,
-      statusText: `Open until ${time}`,
-      statusKey: 'footer.openUntil',
-      statusParams: { time },
-    }
+    return { isOpen: true, statusText: `Open until ${time}`, statusKey: 'footer.openUntil', statusParams: { time } }
   } else {
-    // Check if library opens later today
     if (hour < hours.open) {
       const time = formatTime(hours.open)
-      return {
-        isOpen: false,
-        statusText: `Opens at ${time}`,
-        statusKey: 'footer.opensAt',
-        statusParams: { time },
-      }
+      return { isOpen: false, statusText: `Opens at ${time}`, statusKey: 'footer.opensAt', statusParams: { time } }
     }
-
-    // Find next day library is open
     const nextDay = (day + 1) % 7
     const nextHours = LIBRARY_HOURS[nextDay as keyof typeof LIBRARY_HOURS]
     const time = formatTime(nextHours.open)
-
     if (nextDay === (day + 1) % 7) {
-      return {
-        isOpen: false,
-        statusText: `Opens tomorrow at ${time}`,
-        statusKey: 'footer.opensTomorrow',
-        statusParams: { time },
-      }
+      return { isOpen: false, statusText: `Opens tomorrow at ${time}`, statusKey: 'footer.opensTomorrow', statusParams: { time } }
     }
-
-    return {
-      isOpen: false,
-      statusText: `Opens ${DAY_NAMES[nextDay]} at ${time}`,
-      statusKey: 'footer.opensOnDay',
-      statusParams: { day: DAY_NAMES[nextDay], time },
-    }
+    return { isOpen: false, statusText: `Opens ${DAY_NAMES[nextDay]} at ${time}`, statusKey: 'footer.opensOnDay', statusParams: { day: DAY_NAMES[nextDay], time } }
   }
 }
 
-// Enhanced focus ring style for better visibility (4px ring)
-const focusRingClass = 'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lsc-orange focus-visible:ring-offset-4 focus-visible:ring-offset-lsc-cream dark:focus-visible:ring-offset-lsc-brown'
-
 export default function Footer() {
   const { t } = useTranslation()
-
   const [showBackToTop, setShowBackToTop] = useState(false)
-
-  // Get current library status
   const libraryStatus = useMemo(() => getLibraryStatus(), [])
 
-  // Show back to top button when scrolled down
   useEffect(() => {
     const handleScroll = () => {
       setShowBackToTop(window.scrollY > 400)
@@ -105,129 +72,148 @@ export default function Footer() {
   }, [])
 
   const scrollToTop = useCallback(() => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
 
-  const navLinks = [
+  const mainLinks = [
     { to: '/catalog', label: t('navigation.catalog') },
     { to: '/events', label: t('navigation.events') },
     { to: '/digital', label: t('navigation.digitalResources') },
-    { to: '/about', label: t('common.about') },
-    { to: '/faq', label: t('navigation.faq') },
+    { to: '/rooms', label: 'Rooms' },
     { to: '/ask-librarian', label: t('navigation.askALibrarian') },
-    { to: '/donate', label: t('footer.donate') },
+  ]
+
+  const aboutLinks = [
+    { to: '/about', label: t('common.about') },
+    { to: '/branches', label: 'Hours & Locations' },
+    { to: '/faq', label: t('navigation.faq') },
+    { to: '/careers', label: 'Careers' },
     { to: '/board/meetings', label: t('footer.boardMeetings') },
+  ]
+
+  const legalLinks = [
     { to: '/privacy', label: t('footer.privacy') },
+    { to: '/terms', label: 'Terms' },
+    { to: '/accessibility', label: 'Accessibility' },
     { to: '/status', label: t('footer.status') },
+    { to: '/donate', label: t('footer.donate') },
   ]
 
   const socialLinks = [
-    { href: 'https://bsky.app/profile/littleschitt.com', label: 'Bluesky', icon: BlueskyIcon },
-    { href: 'https://mastodon.social/@littleschitt', label: 'Mastodon', icon: MastodonIcon },
-    { href: 'mailto:howdy@littleschitt.com', label: t('footer.emailUs'), icon: Mail },
+    { href: 'https://bsky.app/profile/library2030.org', label: 'Bluesky', icon: BlueskyIcon },
+    { href: 'https://mastodon.social/@library2030', label: 'Mastodon', icon: MastodonIcon },
+    { href: 'mailto:hello@library2030.org', label: t('footer.emailUs'), icon: Mail },
   ]
 
   return (
     <>
       <footer
         id="footer"
-        className="bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream py-6"
+        className="bg-[#111111] text-[#A8A8A2] border-t border-[#E2E2DE] dark:border-[#333330]"
         role="contentinfo"
         aria-label={t('footer.footerNavigation')}
       >
-        <div className="max-w-7xl mx-auto px-4 space-y-4">
-          {/* Row 1: Status badge + contact + social icons */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3">
-              {/* Status badge */}
-              <span
-                className={`inline-flex items-center gap-1.5 text-sm font-medium px-2.5 py-1 rounded-full ${
-                  libraryStatus.isOpen
-                    ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
-                    : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
-                }`}
-                aria-label={libraryStatus.isOpen ? t('footer.libraryOpen') : t('footer.libraryClosed')}
-              >
+        <div className="max-w-7xl mx-auto px-4 py-10 sm:py-12">
+          {/* Top row: branding + status */}
+          <div className="flex flex-wrap items-start justify-between gap-6 mb-10">
+            <div>
+              <span className="text-white font-semibold text-base tracking-tight">Library 2030</span>
+              <div className="flex items-center gap-2 mt-2">
                 <span
-                  className={`w-2 h-2 rounded-full ${
-                    libraryStatus.isOpen ? 'bg-green-500' : 'bg-red-500'
+                  className={`inline-flex items-center gap-1.5 text-xs font-mono ${
+                    libraryStatus.isOpen ? 'text-[#4ADE80]' : 'text-[#E07254]'
                   }`}
-                  aria-hidden="true"
-                />
-                {t(libraryStatus.statusKey, libraryStatus.statusParams) || libraryStatus.statusText}
-              </span>
-
-              {/* Phone */}
-              <a
-                href="tel:5551234567"
-                className={`text-sm text-lsc-dark/80 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange motion-safe:transition-colors ${focusRingClass}`}
-              >
-                (555) 123-4567
-              </a>
-
-              {/* Email */}
-              <a
-                href="mailto:howdy@littleschitt.com"
-                className={`text-sm text-lsc-dark/80 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange motion-safe:transition-colors ${focusRingClass}`}
-              >
-                howdy@littleschitt.com
-              </a>
+                  role="status"
+                  aria-live="polite"
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${libraryStatus.isOpen ? 'bg-[#4ADE80]' : 'bg-[#E07254]'}`}
+                    aria-hidden="true"
+                  />
+                  {t(libraryStatus.statusKey, libraryStatus.statusParams) || libraryStatus.statusText}
+                </span>
+              </div>
+              <p className="text-xs text-[#6B6B66] mt-1 font-mono">(555) 123-4567</p>
             </div>
 
-            {/* Social icons */}
             <div className="flex items-center gap-1">
               {socialLinks.map(({ href, label, icon: SocialIcon }) => (
                 <a
                   key={href}
                   href={href}
-                  className={`p-2.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange motion-safe:transition-colors rounded-lg ${focusRingClass}`}
+                  className="p-2 text-[#6B6B66] hover:text-white transition-colors"
                   aria-label={label}
                   target={href.startsWith('mailto:') ? undefined : '_blank'}
                   rel={href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
                 >
-                  <SocialIcon aria-hidden="true" className="w-5 h-5" />
+                  <SocialIcon aria-hidden="true" className="w-4 h-4" />
                 </a>
               ))}
             </div>
           </div>
 
-          {/* Row 2: Horizontal nav links */}
+          {/* Link columns */}
           <nav aria-label={t('footer.footerNavigation')}>
-            <ul className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5">
-              {navLinks.map(({ to, label }) => (
-                <li key={to}>
-                  <Link
-                    to={to}
-                    className={`inline-block text-sm px-2 py-2.5 text-lsc-dark/80 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange motion-safe:transition-colors rounded-lg ${focusRingClass}`}
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-8 mb-10">
+              <div>
+                <h3 className="text-xs font-medium uppercase tracking-wider text-[#6B6B66] mb-3">Services</h3>
+                <ul className="space-y-2">
+                  {mainLinks.map(({ to, label }) => (
+                    <li key={to}>
+                      <Link to={to} className="text-sm text-[#A8A8A2] hover:text-white transition-colors">
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="text-xs font-medium uppercase tracking-wider text-[#6B6B66] mb-3">About</h3>
+                <ul className="space-y-2">
+                  {aboutLinks.map(({ to, label }) => (
+                    <li key={to}>
+                      <Link to={to} className="text-sm text-[#A8A8A2] hover:text-white transition-colors">
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="text-xs font-medium uppercase tracking-wider text-[#6B6B66] mb-3">Legal</h3>
+                <ul className="space-y-2">
+                  {legalLinks.map(({ to, label }) => (
+                    <li key={to}>
+                      <Link to={to} className="text-sm text-[#A8A8A2] hover:text-white transition-colors">
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </nav>
 
-          {/* Row 3: Copyright */}
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center">
-            {t('footer.copyright')}
-          </p>
+          {/* Copyright */}
+          <div className="border-t border-[#2A2A28] pt-6">
+            <p className="text-xs text-[#4D4D4A] font-mono">
+              {t('footer.copyright')}
+            </p>
+          </div>
         </div>
       </footer>
 
-      {/* Back to Top Button */}
+      {/* Back to Top */}
       <button
         onClick={scrollToTop}
-        className={`fixed bottom-20 right-4 p-3 rounded-full bg-lsc-orange text-white shadow-lg z-30 ${focusRingClass} transition-all duration-300 ${
+        className={`fixed bottom-20 right-4 p-2.5 bg-[#111111] text-white border border-[#333330] hover:border-[#C44D2B] z-30 transition-all duration-200 ${
           showBackToTop
             ? 'opacity-100 translate-y-0'
             : 'opacity-0 translate-y-4 pointer-events-none'
         }`}
         aria-label={t('footer.backToTop')}
       >
-        <ChevronUp aria-hidden="true" className="w-5 h-5" />
+        <ChevronUp aria-hidden="true" className="w-4 h-4" />
       </button>
     </>
   )

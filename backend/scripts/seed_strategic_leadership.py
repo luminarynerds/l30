@@ -44,7 +44,7 @@ async def seed_all_phases(db: AsyncSession):
     if not admin_user:
         print("No admin user found. Creating one...")
         admin_user = User(
-            email="admin@littleschittcreek.ca",
+            email="admin@library2030.org",
             password_hash=hash_password("Admin123!"),
             role="ADMIN"
         )
@@ -883,7 +883,7 @@ async def seed_executive_dashboards(db: AsyncSession, plan_id: int, user_id: int
         time_of_day="09:00",
         is_active=True,
         next_run=datetime(2025, 7, 5, 9, 0),
-        recipients=["board@littleschittcreek.ca", "director@littleschittcreek.ca"],
+        recipients=["board@library2030.org", "director@library2030.org"],
         email_subject="Quarterly Strategic Plan Executive Report",
         email_body_template="Please find attached the quarterly executive report for strategic plan progress review."
     )

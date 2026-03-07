@@ -297,10 +297,10 @@ export default function DatabasesPage(): React.ReactElement {
             <strong>Questions?</strong> Contact the Reference Desk at (555)
             123-4567 or{' '}
             <a
-              href="mailto:reference@littleschitt.com"
+              href="mailto:hello@library2030.org"
               className="underline hover:no-underline"
             >
-              reference@littleschitt.com
+              hello@library2030.org
             </a>
           </p>
         </div>

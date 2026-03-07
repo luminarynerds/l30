@@ -49,8 +49,8 @@ LIBRARY_CONFIG = {
     "address": "123 Library Lane",
     "city_state_zip": "Bébé Memorial, NS 12345",
     "phone": "(555) 123-4567",
-    "email": "board@littleschittcreek.gov",
-    "website": "www.littleschittcreeklibrary.org",
+    "email": "board@library2030.org",
+    "website": "www.library2030.org",
 }
 
 

@@ -40,7 +40,7 @@ async def seed_proxy_config(session: AsyncSession):
     proxy_config = ProxyConfiguration(
         name="Primary EZproxy",
         proxy_type=ProxyType.EZPROXY.value,
-        ezproxy_base_url="https://proxy.littleschitt.com",
+        ezproxy_base_url="https://proxy.library2030.org",
         ezproxy_login_path="/login",
         ezproxy_url_param="url",
         requires_library_card=True,

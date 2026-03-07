@@ -50,7 +50,7 @@ class SchemaOrgService:
     """
 
     # Base URL for the library
-    BASE_URL = "https://library.littleschittcreek.gov"
+    BASE_URL = "https://library.library2030.org"
 
     # Library organization info
     LIBRARY_INFO = {
@@ -787,7 +787,7 @@ class SchemaOrgService:
                 "longitude": -74.0060,
             },
             "telephone": "+1-555-123-4567",
-            "email": "info@library.littleschittcreek.gov",
+            "email": "info@library.library2030.org",
             "openingHoursSpecification": [
                 {
                     "@type": "OpeningHoursSpecification",

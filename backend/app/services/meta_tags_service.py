@@ -23,7 +23,7 @@ class MetaTagsService:
     """Service for generating dynamic meta tags for social sharing."""
 
     DEFAULT_SITE_NAME = "Bébé Memorial Library"
-    DEFAULT_TWITTER_SITE = "@littleschitt"
+    DEFAULT_TWITTER_SITE = "@library2030"
     DEFAULT_OG_IMAGE = "https://library.example.com/default-og-image.jpg"
     DEFAULT_DESCRIPTION = "Discover books, events, and more at Bébé Memorial Library"
 

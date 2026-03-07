@@ -86,7 +86,7 @@ def render_vendor_email(po: PurchaseOrder) -> str:
     <p>If you have any questions regarding this order, please contact:</p>
     <p style="margin-left: 20px;">
         <strong>Bébé Memorial Library</strong><br>
-        Email: library@littleschitt.com<br>
+        Email: library@library2030.org<br>
         Phone: (555) 123-4567
     </p>
     
