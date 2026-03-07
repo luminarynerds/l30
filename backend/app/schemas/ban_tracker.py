@@ -92,6 +92,8 @@ class BanReportPublicResponse(BaseModel):
     date_reported: date | None = None
     date_enacted: date | None = None
     has_in_catalog: bool
+    catalog_item_id: int | None = None
+    cover_url: str | None = None
 
     class Config:
         from_attributes = True
@@ -123,6 +125,15 @@ class PaginatedPublicBanReports(BaseModel):
     page: int
     per_page: int
     pages: int
+
+
+class MostBannedBook(BaseModel):
+    """A book aggregated by title+author with report count."""
+    title: str
+    author: str
+    report_count: int
+    state_count: int
+    states: list[str] = []
 
 
 # ============================================================================

@@ -52,7 +52,8 @@ class BanTrackerService:
 
         offset = (page - 1) * per_page
         rows_result = await db.execute(
-            base_query.order_by(BanReport.created_at.desc())
+            base_query.options(selectinload(BanReport.catalog_match))
+            .order_by(BanReport.created_at.desc(), BanReport.id.desc())
             .offset(offset)
             .limit(per_page)
         )
@@ -165,6 +166,17 @@ class BanTrackerService:
         }
 
     @staticmethod
+    async def get_all_catalog_matches(db: AsyncSession) -> list[BanReport]:
+        """Return all reports matched to a catalog item (no pagination)."""
+        result = await db.execute(
+            select(BanReport)
+            .options(selectinload(BanReport.catalog_match))
+            .where(BanReport.catalog_match_id.is_not(None))
+            .order_by(BanReport.title)
+        )
+        return list(result.scalars().all())
+
+    @staticmethod
     async def get_catalog_matches(
         db: AsyncSession, page: int = 1, per_page: int = 20
     ) -> tuple[list[BanReport], int]:
@@ -187,6 +199,32 @@ class BanTrackerService:
         reports = list(rows_result.scalars().all())
 
         return reports, total
+
+    @staticmethod
+    async def get_most_banned(db: AsyncSession, limit: int = 10) -> list[dict]:
+        """Return top banned books by report count."""
+        result = await db.execute(
+            select(
+                BanReport.title,
+                BanReport.author,
+                func.count(BanReport.id).label("report_count"),
+                func.count(BanReport.state.distinct()).label("state_count"),
+            )
+            .group_by(BanReport.title, BanReport.author)
+            .order_by(func.count(BanReport.id).desc())
+            .limit(limit)
+        )
+        rows = result.all()
+        return [
+            {
+                "title": row.title,
+                "author": row.author,
+                "report_count": row.report_count,
+                "state_count": row.state_count,
+                "states": [],
+            }
+            for row in rows
+        ]
 
     @staticmethod
     async def _check_catalog_match(db: AsyncSession, report: BanReport) -> None:
