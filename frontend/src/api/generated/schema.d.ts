@@ -52061,7 +52061,7 @@ export interface components {
             latest_submissions: components["schemas"]["CommunityArchiveSubmissionPublic"][];
             /**
              * Genealogist Contact Email
-             * @default patricia@littleschitt.com
+             * @default hello@library2030.org
              */
             genealogist_contact_email: string;
         };
@@ -60215,7 +60215,7 @@ export interface components {
             has_plan: boolean;
             /**
              * Library Name
-             * @default Little Schitt Creek Library
+             * @default Library 2030
              */
             library_name: string;
             /** Mission */

@@ -73,8 +73,8 @@ vi.mock("../../i18n/I18nContext", () => ({
         "navigation.askALibrarian": "Ask a Librarian",
         "navigation.techSupport": "Tech Support",
         "navigation.legalHelp": "Legal Help",
-        "header.libraryName": "Little Schitt Creek",
-        "header.libraryFullName": "Little Schitt Creek Library",
+        "header.libraryName": "Library 2030",
+        "header.libraryFullName": "Library 2030",
         "header.librarySubtitle": "Regional Library",
         "header.switchToLightMode": "Switch to light mode",
         "header.switchToDarkMode": "Switch to dark mode",
@@ -136,9 +136,9 @@ vi.mock("../../components/Footer", () => ({
   default: () => (
     <footer id="footer" role="contentinfo">
       <div>(555) 123-4567</div>
-      <div>howdy@littleschitt.com</div>
+      <div>hello@library2030.org</div>
       <a href="/catalog">Catalog</a>
-      <div>2026 Little Schitt Creek Library</div>
+      <div>2026 Library 2030</div>
     </footer>
   ),
 }))
@@ -230,7 +230,7 @@ describe("Layout Component", () => {
 
       const footer = screen.getByRole("contentinfo")
       expect(within(footer).getByText(/123-4567/i)).toBeInTheDocument()
-      expect(within(footer).getByText(/howdy@littleschitt.com/i)).toBeInTheDocument()
+      expect(within(footer).getByText(/hello@library2030.org/i)).toBeInTheDocument()
     })
 
     it("should render footer explore links section", () => {

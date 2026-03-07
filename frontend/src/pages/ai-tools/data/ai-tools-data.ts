@@ -49,7 +49,7 @@ export const aiTools: AITool[] = [
   {
     name: 'AR Local History Tours',
     tagline: 'See the past come alive.',
-    description: 'Augmented reality walking tours of Little Schitt Creek. Point your device at buildings and landmarks to see how they looked in the past.',
+    description: 'Augmented reality walking tours of Library 2030. Point your device at buildings and landmarks to see how they looked in the past.',
     icon: MapPin,
     status: 'available',
     iconColor: 'text-purple-500 dark:text-purple-400',

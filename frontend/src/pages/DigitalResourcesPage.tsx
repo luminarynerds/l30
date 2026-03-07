@@ -485,15 +485,15 @@ export default function DigitalResourcesPage(): React.ReactElement {
 
   return (
     <StandardPageLayout
-      title="Digital Resources"
-      subtitle="eBooks, audiobooks, movies, music, and learning tools. All free with your library card."
+      title="Digital Access for Everyone"
+      subtitle="Every resource on this page is free. Every one works with just a library card. No subscriptions. No trials. No tricks."
       icon={Monitor}
     >
 
       {/* Use-case guide - replaces the old single-option decision helper */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5">
         <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 text-center">
-          Not sure where to start? Find what fits.
+          What do you need? We'll point you there.
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {useCaseGuide.map(item => (
@@ -509,7 +509,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
           ))}
         </div>
         <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center mt-4">
-          No single vendor. No single point of failure. That's the point.
+          No single vendor. No single point of failure. No one between you and what you need.
         </p>
       </div>
 
@@ -539,11 +539,11 @@ export default function DigitalResourcesPage(): React.ReactElement {
         <div className="flex items-center gap-2 mb-4">
           <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            Start Here
+            The Essentials
           </h2>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-          Four services that cover most of what people want. Click to expand for honest details.
+          Four services that replace the subscriptions people can't afford. Click any card for the honest details.
         </p>
         <div className="space-y-3">
           {startHereResources.map(resource => (
@@ -560,10 +560,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
       {/* Everything Else */}
       <section>
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          Everything Else
+          Go Deeper
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-          Music, magazines, product reviews, genealogy, language learning, professional development, and more.
+          Music you keep forever. Languages you actually learn. Professional skills that get you hired. All free.
         </p>
         <div className="space-y-3">
           {otherResources.length > 0 ? (
@@ -586,8 +586,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       {/* Reassurance for overwhelmed users */}
       <div className="text-center py-4">
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">
-          Feeling overwhelmed? You don't need to use all of these. You don't need to use any of them.
-          Your library card works on regular books too. (Remember books? They're still great.)
+          You don't need to use all of these. Start with one. Or start with a book — they're still the best technology we've ever invented.
         </p>
       </div>
 
@@ -656,10 +655,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
             <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div className="flex-1">
               <h2 className="text-2xl sm:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-                Don't Like the Subscription Model? Build Your Own Tools
+                Stop Renting. Start Building.
               </h2>
               <p className="text-base text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-                Rather than renting access to AI writing assistants or professional development tools, learn to build custom tools tailored to your specific needs. Our hands-on class teaches you how to create ChatGPT-powered assistants, automate workflows, and solve real problems with code.
+                Why pay monthly for tools you could own? Our hands-on workshops teach you to build custom AI assistants, automate your workflow, and solve real problems with code. No experience needed.
               </p>
               <div className="flex flex-col sm:flex-row gap-3">
                 <a
@@ -686,11 +685,11 @@ export default function DigitalResourcesPage(): React.ReactElement {
         <div className="flex items-center justify-center gap-2 mb-2">
           <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            Honest Answers
+            The Questions Nobody Asks
           </h2>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-          The questions everyone has but nobody asks
+          We answer them anyway
         </p>
         <div className="grid md:grid-cols-2 gap-4">
           {faqs.map(faq => (

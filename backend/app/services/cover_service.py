@@ -309,7 +309,7 @@ async def fetch_musicbrainz_cover(
                 "limit": 1,
             }
             headers = {
-                "User-Agent": "LittleSchittCreekLibrary/1.0 (library@littleschittcreek.gov)",
+                "User-Agent": "Library2030/1.0 (library@library2030.org)",
             }
 
             response = await client.get(

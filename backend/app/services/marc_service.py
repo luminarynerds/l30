@@ -492,7 +492,7 @@ class MARCRecordService:
             tag="856",
             indicators=["4", "0"],  # HTTP, resource
             subfields=[
-                Subfield(code="u", value=f"https://library.littleschittcreek.gov/indie/ebook/{ebook.id}"),
+                Subfield(code="u", value=f"https://library.library2030.org/indie/ebook/{ebook.id}"),
                 Subfield(code="y", value="Access ebook"),
                 Subfield(code="z", value="Library card required"),
             ]

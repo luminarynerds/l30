@@ -561,7 +561,7 @@ class CatalogMARCService:
                     subfields=[
                         Subfield(
                             code="u",
-                            value=f"https://library.littleschittcreek.gov/catalog/{item.id}",
+                            value=f"https://library.library2030.org/catalog/{item.id}",
                         ),
                         Subfield(code="y", value="Access online"),
                         Subfield(code="z", value="Library card required"),

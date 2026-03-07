@@ -195,7 +195,7 @@ async def get_status_dashboard_html():
     <!DOCTYPE html>
     <html>
     <head>
-        <title>Little Schitt System Status</title>
+        <title>Library 2030 System Status</title>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <style>
@@ -734,7 +734,7 @@ async def get_status_dashboard_html():
 
         <div class="header">
             <div class="header-content">
-                <div class="logo">Little Schitt System Status</div>
+                <div class="logo">Library 2030 System Status</div>
                 <div class="status-badge operational">
                     <span class="status-dot operational"></span>
                     All Systems Operational

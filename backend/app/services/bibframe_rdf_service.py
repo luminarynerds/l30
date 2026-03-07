@@ -57,7 +57,7 @@ class BibframeRdfService:
     """
 
     # Base URIs
-    BASE_URI = "https://library.littleschittcreek.gov"
+    BASE_URI = "https://library.library2030.org"
 
     # Namespace prefixes
     NAMESPACES = {

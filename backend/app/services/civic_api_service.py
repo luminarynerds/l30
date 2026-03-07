@@ -219,7 +219,7 @@ class CivicApiService:
                 response = await client.get(
                     _NOMINATIM_URL,
                     params=nom_params,
-                    headers={"User-Agent": "LSCLibrary/1.0 (littleschitt.com)"},
+                    headers={"User-Agent": "LSCLibrary/1.0 (library2030.org)"},
                 )
                 response.raise_for_status()
                 results = response.json()

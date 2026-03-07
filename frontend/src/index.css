@@ -5,115 +5,247 @@
 @tailwind utilities;
 
 :root {
-  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  color-scheme: light dark;
+  color-scheme: light;
 
-  /* Clean Heritage Palette - WCAG AA Compliant, reduced visual noise */
+  /* L/30 — Warm neutral + terra cotta */
   --bg-cream: #FAFAF8;
-  --text-dark: #2D2D2A;
-  --brown-header: #3A3835;
-  --accent-orange: #7C6545;        /* Muted warm accent - 5.3:1 on white */
-  --accent-orange-light: #BFA67D;  /* Softer gold for dark mode - 7:1 on dark bg */
+  --text-dark: #111111;
+  --brown-header: #FFFFFF;
+  --accent-orange: #C44D2B;
+  --accent-orange-light: #D4623F;
   --card-white: #FFFFFF;
-  --border-light: #EDECEB;
-  --ai-blue: #4A6FA5;
-  --foundation-green: #4A7A57;
+  --border-light: #E2E2DE;
+  --ai-blue: #2B7A5F;
+  --foundation-green: #2B7A5F;
 
-  /* Muted text - WCAG AA compliant */
-  --text-muted: #5D5B57;           /* 6.8:1 on off-white */
-  --text-muted-light: #6B6762;     /* 4.7:1 on white */
+  /* Text */
+  --text-muted: #6B6B66;
+  --text-muted-light: #8A8A85;
 
   /* Header & navigation */
-  --header-blur: 12px;
-  --shadow-soft: 0 10px 15px -3px rgba(45, 45, 42, 0.06), 0 4px 6px -4px rgba(45, 45, 42, 0.03);
+  --shadow-soft: 0 1px 0 0 rgba(0, 0, 0, 0.06);
 
   /* Component tokens */
-  --border-medium: #E2E0DD;
-  --border-subtle: #ECEAE8;
-  --text-heading: #3D3B38;
-  --accent-amber: #A88B50;
-  --bg-subtle: #F8F7F6;
-  --bg-muted: #F0EFED;
-  --dark-card-bg: #2F2E2C;
-  --dark-border: #7B7874;
-  --dark-text-light: #F8F7F6;
+  --border-medium: #C8C8C2;
+  --border-subtle: #E2E2DE;
+  --text-heading: #111111;
+  --accent-amber: #C44D2B;
+  --bg-subtle: #F5F5F0;
+  --bg-muted: #EBEBDF;
+  --dark-card-bg: #1E1E1C;
+  --dark-border: #333330;
+  --dark-text-light: #F5F5F0;
 
-  /* Legacy variables for compatibility */
-  --focus-bg: #FAFAF9;
-  --bg-paper: #F0EFED;
-  --bg-dark: #232221;
-  --bg-purple: #1a1220;
-  --accent-green: #4A6B5A;
-  --accent-purple: #8B6EA8;
-  --text-primary-light: #3D3B38;
-  --text-primary-dark: #ffffff;
-  --focus-bg-dark: #232221;
-  --highlight-bg: #FEFBF6;
+  /* Legacy variables */
+  --focus-bg: #FEF7F5;
+  --bg-paper: #FFFFFF;
+  --bg-dark: #111111;
+  --bg-purple: #FEF7F5;
+  --accent-green: #2B7A5F;
+  --accent-purple: #C44D2B;
+  --text-primary-light: #111111;
+  --text-primary-dark: #F5F5F0;
+  --focus-bg-dark: #1E1E1C;
+  --highlight-bg: #FEF7F5;
+  --focus-ring-color: #C44D2B;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
   background-color: #FAFAF8;
-  color: #2D2D2A;
+  color: #111111;
+}
+
+/* ============================================================================
+   Dark mode support
+   ============================================================================ */
+
+.dark {
+  color-scheme: dark;
+  --bg-cream: #111111;
+  --text-dark: #F5F5F0;
+  --brown-header: #1A1A18;
+  --accent-orange: #D4623F;
+  --accent-orange-light: #E07254;
+  --card-white: #1E1E1C;
+  --border-light: #333330;
+  --text-muted: #A8A8A2;
+  --text-muted-light: #8A8A85;
+  --bg-subtle: #1E1E1C;
+  --bg-muted: #2A2A28;
+  --text-heading: #F5F5F0;
+  --border-medium: #444440;
+  --border-subtle: #333330;
+  --focus-ring-color: #D4623F;
 }
 
 .dark body,
 .dark #root {
-  background-color: #232221;
+  background-color: #111111;
+  color: #F5F5F0;
 }
 
-.dark {
-  color-scheme: dark;
-  background-color: #232221;       /* Dark mode background - cooler, less brown */
-  color: #ffffff;
-  --accent-orange: #BFA67D;        /* Softer gold for dark mode: 7:1 on dark bg */
-  --text-muted: #D5D3D0;           /* Lighter muted text for dark mode - 10:1 on dark bg */
-  --focus-ring-color: #BFA67D;     /* Match dark mode accent */
+/* ============================================================================
+   Dark mode class overrides
+   Force Tailwind light-mode utilities to render dark when .dark is active.
+   ============================================================================ */
+
+.dark .bg-white,
+.dark .bg-white\/80,
+.dark .bg-white\/90,
+.dark .bg-white\/95 {
+  background-color: #1E1E1C !important;
 }
 
-/* Global form field theming - ensures proper light/dark backgrounds site-wide */
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="color"]),
-select,
-textarea {
-  background-color: #FFFFFF;
-  color: #2D2D2A;
-  border-color: #EDECEB;
+.dark .bg-gray-50,
+.dark .bg-gray-100,
+.dark .bg-slate-50,
+.dark .bg-slate-100,
+.dark .bg-neutral-50,
+.dark .bg-neutral-100 {
+  background-color: #111111 !important;
 }
 
+.dark .bg-gray-200,
+.dark .bg-slate-200,
+.dark .bg-neutral-200 {
+  background-color: #1E1E1C !important;
+}
+
+.dark .text-gray-900,
+.dark .text-gray-800,
+.dark .text-slate-900,
+.dark .text-slate-800,
+.dark .text-neutral-900,
+.dark .text-neutral-800,
+.dark .text-black {
+  color: #F5F5F0 !important;
+}
+
+.dark .text-gray-700,
+.dark .text-gray-600,
+.dark .text-slate-700,
+.dark .text-slate-600,
+.dark .text-neutral-700,
+.dark .text-neutral-600 {
+  color: #C8C8C2 !important;
+}
+
+.dark .text-gray-500,
+.dark .text-gray-400,
+.dark .text-slate-500,
+.dark .text-slate-400,
+.dark .text-neutral-500,
+.dark .text-neutral-400 {
+  color: #A8A8A2 !important;
+}
+
+.dark .border-gray-100,
+.dark .border-gray-200,
+.dark .border-gray-300,
+.dark .border-slate-100,
+.dark .border-slate-200,
+.dark .border-slate-300,
+.dark .border-neutral-100,
+.dark .border-neutral-200,
+.dark .border-neutral-300 {
+  border-color: #333330 !important;
+}
+
+.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+.dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]),
+.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #333330 !important;
+}
+
+.dark .ring-gray-200,
+.dark .ring-gray-300,
+.dark .ring-slate-200,
+.dark .ring-slate-300 {
+  --tw-ring-color: #444440 !important;
+}
+
+.dark .shadow-sm,
+.dark .shadow-md,
+.dark .shadow-lg,
+.dark .shadow-xl {
+  --tw-shadow-color: rgba(0, 0, 0, 0.4) !important;
+}
+
+.dark .to-white,
+.dark .to-gray-50,
+.dark .to-slate-50 {
+  --tw-gradient-to: #111111 !important;
+}
+
+.dark .from-white,
+.dark .from-gray-50,
+.dark .from-slate-50 {
+  --tw-gradient-from: #111111 !important;
+}
+
+.dark [class*="bg-white/"] {
+  background-color: rgba(30, 30, 28, var(--tw-bg-opacity, 0.95)) !important;
+}
+
+/* Status badges in dark mode */
+.dark .bg-green-100 { background-color: rgba(43, 122, 95, 0.15) !important; }
+.dark .bg-red-100 { background-color: rgba(196, 77, 43, 0.15) !important; }
+.dark .text-green-800 { color: #4ADE80 !important; }
+.dark .text-red-800 { color: #FCA5A5 !important; }
+
+.dark .hover\:bg-gray-50:hover,
+.dark .hover\:bg-slate-50:hover,
+.dark .hover\:bg-gray-100:hover {
+  background-color: #2A2A28 !important;
+}
+
+/* Dark mode form fields */
 .dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="color"]),
 .dark select,
 .dark textarea {
-  background-color: #2F2E2C;       /* earth-800 / dark-card */
-  color: #F8F7F6;                  /* cream-100 */
-  border-color: #7B7874;           /* earth-500 / dark-border */
+  background-color: #1E1E1C;
+  color: #F5F5F0;
+  border-color: #444440;
 }
 
 .dark select option {
-  background-color: #2F2E2C;
-  color: #F8F7F6;
+  background-color: #1E1E1C;
+  color: #F5F5F0;
 }
 
-/* Accessibility: Global focus-visible styles - Double ring pattern */
+/* ============================================================================
+   Placeholder text
+   ============================================================================ */
+
+::placeholder {
+  color: #8A8A85;
+}
+
+.dark ::placeholder {
+  color: #6B6B66;
+}
+
+/* ============================================================================
+   Accessibility: Focus styles
+   High contrast, visible on both light and dark backgrounds.
+   Uses outline (not box-shadow) for better forced-colors support.
+   ============================================================================ */
+
 *:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px #FAFAF8, 0 0 0 4px #7C6545;
-  border-radius: 4px;
+  outline: 2px solid var(--focus-ring-color, #C44D2B);
+  outline-offset: 2px;
   z-index: 50;
 }
 
-.dark *:focus-visible {
-  box-shadow: 0 0 0 2px #232221, 0 0 0 4px #BFA67D;
-}
-
-/* Remove default focus outline since we use focus-visible */
 *:focus:not(:focus-visible) {
   outline: none;
 }
 
-/* Enhanced focus styles for interactive elements */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -123,82 +255,33 @@ textarea:focus-visible,
 [role="link"]:focus-visible,
 [role="tab"]:focus-visible,
 [tabindex]:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px #FAFAF8, 0 0 0 4px #7C6545;
-  border-radius: 4px;
-  z-index: 50;
+  outline: 2px solid var(--focus-ring-color, #C44D2B);
+  outline-offset: 2px;
 }
 
-.dark a:focus-visible,
-.dark button:focus-visible,
-.dark input:focus-visible,
-.dark select:focus-visible,
-.dark textarea:focus-visible,
-.dark [role="button"]:focus-visible,
-.dark [role="link"]:focus-visible,
-.dark [role="tab"]:focus-visible,
-.dark [tabindex]:focus-visible {
-  box-shadow: 0 0 0 2px #232221, 0 0 0 4px #BFA67D;
-}
+/* ============================================================================
+   High contrast mode support
+   ============================================================================ */
 
-/* High contrast focus for dark backgrounds */
-.bg-forest-700 *:focus-visible,
-.bg-earth-800 *:focus-visible,
-.bg-earth-900 *:focus-visible {
-  outline-color: #fff;
-}
+@media (prefers-contrast: more) {
+  :root {
+    --bg-cream: #FFFFFF;
+    --text-dark: #000000;
+    --border-light: #000000;
+    --accent-orange: #B03820;
+    --text-muted: #333333;
+  }
 
-/* Skip link styling */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
-}
-
-.sr-only.focus\:not-sr-only:focus {
-  position: absolute;
-  width: auto;
-  height: auto;
-  padding: 0;
-  margin: 0;
-  overflow: visible;
-  clip: auto;
-  white-space: normal;
-}
-
-/* Global smooth transitions for interactive elements (motion-safe only) */
-@media (prefers-reduced-motion: no-preference) {
-  a, button, [role="button"] {
-    transition: color var(--transition-fast, 150ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)),
-                background-color var(--transition-fast, 150ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)),
-                box-shadow var(--transition-fast, 150ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
+  *:focus-visible {
+    outline: 3px solid #000000;
+    outline-offset: 2px;
   }
 }
 
-/* Ensure minimum touch target size for mobile accessibility */
-@media (pointer: coarse) {
-  button,
-  a,
-  input,
-  select,
-  textarea {
-    min-height: 44px;
-    min-width: 44px;
-  }
-}
+/* ============================================================================
+   Reduced motion
+   ============================================================================ */
 
-/* ===============================================
-   REDUCED MOTION SUPPORT
-   Respects prefers-reduced-motion media query
-   =============================================== */
-
-/* Global reduced motion - disables all animations and transitions */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -208,1543 +291,345 @@ textarea:focus-visible,
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
 
-  /* Disable specific Tailwind animations */
-  .animate-spin,
-  .animate-pulse,
-  .animate-bounce,
-  .animate-ping {
-    animation: none !important;
-  }
+/* ============================================================================
+   Forced colors (Windows High Contrast Mode)
+   ============================================================================ */
 
-  /* Make loading spinners static but visible */
-  .animate-spin {
-    opacity: 1;
-  }
-
-  /* Replace pulse animation with static background */
-  .animate-pulse {
-    animation: none !important;
-    opacity: 0.7;
-  }
-
-  /* Disable transform transitions on interactive elements */
-  button,
-  a,
-  [role="button"] {
-    transition: none !important;
-  }
-
-  /* Keep hover state changes instant but visible */
-  button:hover,
-  a:hover,
-  [role="button"]:hover {
-    transition: none !important;
-  }
-
-  /* Disable modal/dialog slide animations */
-  [role="dialog"],
-  [role="alertdialog"],
-  .modal {
-    animation: none !important;
-    transition: none !important;
-  }
-
-  /* Disable dropdown/menu animations */
-  [role="menu"],
-  [role="listbox"],
-  .dropdown {
-    animation: none !important;
-    transition: none !important;
-  }
-
-  /* Ensure focus rings are still visible but instant */
+@media (forced-colors: active) {
   *:focus-visible {
+    outline: 2px solid LinkText;
+    outline-offset: 2px;
+  }
+
+  a {
+    color: LinkText;
+  }
+
+  button {
+    border: 1px solid ButtonText;
+  }
+}
+
+/* ============================================================================
+   Scrollbar styling (subtle)
+   ============================================================================ */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C8C8C2;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #A8A8A2;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #444440;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #6B6B66;
+}
+
+/* ============================================================================
+   Selection
+   ============================================================================ */
+
+::selection {
+  background-color: #C44D2B;
+  color: #FFFFFF;
+}
+
+.dark ::selection {
+  background-color: #D4623F;
+  color: #FFFFFF;
+}
+
+/* ============================================================================
+   L/30 Identity Overrides
+   Remap blue/violet/purple/indigo/cyan to terra cotta palette.
+   This avoids editing 300+ page components individually.
+   ============================================================================ */
+
+/* --- Background colors: blue/violet/purple/indigo → terra cotta --- */
+.bg-blue-500, .bg-blue-600, .bg-indigo-500, .bg-indigo-600,
+.bg-violet-500, .bg-violet-600, .bg-purple-500, .bg-purple-600 {
+  background-color: #C44D2B !important;
+}
+.bg-blue-400, .bg-indigo-400, .bg-violet-400, .bg-purple-400 {
+  background-color: #D4623F !important;
+}
+.bg-blue-700, .bg-indigo-700, .bg-violet-700, .bg-purple-700 {
+  background-color: #A53D22 !important;
+}
+.bg-blue-50, .bg-indigo-50, .bg-violet-50, .bg-purple-50 {
+  background-color: #FEF7F5 !important;
+}
+.bg-blue-100, .bg-indigo-100, .bg-violet-100, .bg-purple-100 {
+  background-color: #FDEAE4 !important;
+}
+.bg-cyan-500, .bg-cyan-600, .bg-teal-500, .bg-teal-600 {
+  background-color: #2B7A5F !important;
+}
+.bg-cyan-50, .bg-teal-50 {
+  background-color: #F0FAF6 !important;
+}
+
+/* Hover variants */
+.hover\:bg-blue-600:hover, .hover\:bg-blue-700:hover,
+.hover\:bg-indigo-600:hover, .hover\:bg-indigo-700:hover,
+.hover\:bg-violet-600:hover, .hover\:bg-violet-700:hover,
+.hover\:bg-purple-600:hover, .hover\:bg-purple-700:hover {
+  background-color: #A53D22 !important;
+}
+.hover\:bg-blue-50:hover, .hover\:bg-indigo-50:hover,
+.hover\:bg-violet-50:hover, .hover\:bg-purple-50:hover {
+  background-color: #FEF7F5 !important;
+}
+
+/* --- Text colors: blue/violet/purple/indigo → terra cotta --- */
+.text-blue-500, .text-blue-600, .text-indigo-500, .text-indigo-600,
+.text-violet-500, .text-violet-600, .text-purple-500, .text-purple-600,
+.text-violet-300, .text-violet-400, .text-cyan-400, .text-cyan-500 {
+  color: #C44D2B !important;
+}
+.text-blue-700, .text-indigo-700, .text-violet-700, .text-purple-700 {
+  color: #A53D22 !important;
+}
+.text-blue-400, .text-indigo-400, .text-violet-400, .text-purple-400 {
+  color: #D4623F !important;
+}
+.text-cyan-600, .text-teal-500, .text-teal-600 {
+  color: #2B7A5F !important;
+}
+
+/* Hover text variants */
+.hover\:text-blue-600:hover, .hover\:text-blue-700:hover,
+.hover\:text-indigo-600:hover, .hover\:text-violet-600:hover,
+.hover\:text-purple-600:hover {
+  color: #A53D22 !important;
+}
+.hover\:text-blue-500:hover, .hover\:text-indigo-500:hover,
+.hover\:text-violet-500:hover, .hover\:text-violet-400:hover,
+.hover\:text-violet-300:hover {
+  color: #C44D2B !important;
+}
+
+/* --- Border colors --- */
+.border-blue-500, .border-blue-600, .border-indigo-500, .border-indigo-600,
+.border-violet-500, .border-violet-600, .border-purple-500, .border-purple-600,
+.border-violet-400, .border-violet-300 {
+  border-color: #C44D2B !important;
+}
+.border-blue-200, .border-blue-300, .border-indigo-200, .border-indigo-300,
+.border-violet-200, .border-violet-300, .border-purple-200, .border-purple-300 {
+  border-color: #F9C9BC !important;
+}
+.hover\:border-violet-400:hover, .hover\:border-blue-500:hover {
+  border-color: #C44D2B !important;
+}
+
+/* --- Ring colors --- */
+.ring-blue-500, .ring-blue-600, .ring-indigo-500,
+.ring-violet-400, .ring-violet-500, .ring-purple-500 {
+  --tw-ring-color: #C44D2B !important;
+}
+
+/* --- Focus ring colors --- */
+.focus\:ring-blue-500:focus, .focus\:ring-indigo-500:focus,
+.focus\:ring-violet-400:focus, .focus\:ring-violet-500:focus,
+.focus-visible\:ring-blue-500:focus-visible,
+.focus-visible\:ring-violet-400:focus-visible {
+  --tw-ring-color: #C44D2B !important;
+}
+
+/* --- Gradient stops --- */
+.from-violet-400, .from-violet-500, .from-violet-600,
+.from-blue-500, .from-blue-600, .from-indigo-500, .from-indigo-600 {
+  --tw-gradient-from: #C44D2B !important;
+}
+.to-violet-400, .to-cyan-400, .to-cyan-500, .to-cyan-600,
+.to-blue-500, .to-blue-600, .to-indigo-500 {
+  --tw-gradient-to: #D4623F !important;
+}
+.via-violet-200, .via-violet-300 {
+  --tw-gradient-via: #F9C9BC !important;
+}
+
+/* --- Shadow colors (glow effects → subtle) --- */
+.shadow-violet-500\/20, .shadow-violet-500\/30,
+.shadow-blue-500\/20, .shadow-blue-500\/30 {
+  --tw-shadow-color: rgba(196, 77, 43, 0.12) !important;
+}
+
+/* --- Dark mode variants for the above --- */
+.dark .bg-blue-500, .dark .bg-blue-600, .dark .bg-indigo-500, .dark .bg-indigo-600,
+.dark .bg-violet-500, .dark .bg-violet-600, .dark .bg-purple-500, .dark .bg-purple-600 {
+  background-color: #D4623F !important;
+}
+.dark .bg-blue-50, .dark .bg-indigo-50, .dark .bg-violet-50, .dark .bg-purple-50 {
+  background-color: #2A1A15 !important;
+}
+.dark .bg-blue-100, .dark .bg-indigo-100, .dark .bg-violet-100, .dark .bg-purple-100 {
+  background-color: #3A2218 !important;
+}
+
+.dark .text-blue-500, .dark .text-blue-600, .dark .text-indigo-500, .dark .text-indigo-600,
+.dark .text-violet-500, .dark .text-violet-600, .dark .text-purple-500, .dark .text-purple-600,
+.dark .text-violet-300, .dark .text-violet-400, .dark .text-cyan-400, .dark .text-cyan-500 {
+  color: #E07254 !important;
+}
+.dark .text-cyan-600, .dark .text-teal-500, .dark .text-teal-600 {
+  color: #4ADE80 !important;
+}
+
+.dark .border-blue-500, .dark .border-violet-400, .dark .border-violet-500 {
+  border-color: #D4623F !important;
+}
+.dark .border-blue-200, .dark .border-violet-200, .dark .border-violet-300 {
+  border-color: #4D2D22 !important;
+}
+
+/* --- Rounded pill buttons → sharp edges --- */
+.rounded-full:not(span):not([class*="w-1"]):not([class*="w-2"]):not([class*="h-1"]):not([class*="h-2"]) {
+  border-radius: 3px !important;
+}
+/* Keep small dots/indicators circular */
+span.rounded-full, .rounded-full[aria-hidden="true"] {
+  border-radius: 9999px !important;
+}
+
+/* --- Large rounded corners → subtle --- */
+.rounded-xl, .rounded-2xl, .rounded-3xl {
+  border-radius: 4px !important;
+}
+.rounded-lg {
+  border-radius: 3px !important;
+}
+
+/* hero shimmer — keep animation name so existing code doesn't break */
+@keyframes hero-shimmer {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.85; }
+}
+.animate-hero-shimmer {
+  animation: hero-shimmer 3s ease-in-out infinite;
+}
+
+/* ============================================================================
+   Scroll-reveal animations (Greenshift-inspired)
+   ============================================================================ */
+
+/* Base state: hidden, shifted down */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+}
+
+/* Revealed state */
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Staggered children — each child delays 60ms more.
+   Inherits visibility from parent .scroll-reveal.is-visible */
+.scroll-reveal-stagger > * {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+}
+.scroll-reveal-stagger.is-visible > *,
+.is-visible .scroll-reveal-stagger > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+.scroll-reveal-stagger.is-visible > *:nth-child(1),
+.is-visible .scroll-reveal-stagger > *:nth-child(1) { transition-delay: 0ms; }
+.scroll-reveal-stagger.is-visible > *:nth-child(2),
+.is-visible .scroll-reveal-stagger > *:nth-child(2) { transition-delay: 60ms; }
+.scroll-reveal-stagger.is-visible > *:nth-child(3),
+.is-visible .scroll-reveal-stagger > *:nth-child(3) { transition-delay: 120ms; }
+.scroll-reveal-stagger.is-visible > *:nth-child(4),
+.is-visible .scroll-reveal-stagger > *:nth-child(4) { transition-delay: 180ms; }
+.scroll-reveal-stagger.is-visible > *:nth-child(5),
+.is-visible .scroll-reveal-stagger > *:nth-child(5) { transition-delay: 240ms; }
+.scroll-reveal-stagger.is-visible > *:nth-child(6),
+.is-visible .scroll-reveal-stagger > *:nth-child(6) { transition-delay: 300ms; }
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal,
+  .scroll-reveal-stagger > * {
+    opacity: 1 !important;
+    transform: none !important;
     transition: none !important;
   }
 }
 
-/* ===============================================
-   NEURODIVERGENT-FRIENDLY STYLES
-   =============================================== */
-
-/* Dyslexia-friendly font */
-@font-face {
-  font-family: 'OpenDyslexic';
-  src: url('https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/woff/OpenDyslexic-Regular.woff') format('woff');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'OpenDyslexic';
-  src: url('https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/woff/OpenDyslexic-Bold.woff') format('woff');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-.dyslexia-font,
-.dyslexia-font *,
-[data-dyslexia-font="true"],
-[data-dyslexia-font="true"] * {
-  font-family: 'OpenDyslexic', 'Comic Sans MS', 'Atkinson Hyperlegible', sans-serif !important;
-  letter-spacing: 0.05em;
-  word-spacing: 0.1em;
-  line-height: 1.8;
-}
-
-/* Reduced motion class - applies when user enables it in accessibility settings */
-.reduce-motion,
-.reduce-motion * {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
-  scroll-behavior: auto !important;
-}
-
-.reduce-motion .animate-pulse,
-.reduce-motion .animate-spin,
-.reduce-motion .animate-bounce,
-.reduce-motion .animate-ping {
-  animation: none !important;
-}
-
-/* Make loading spinners static but visible when reduced motion is active */
-.reduce-motion .animate-spin {
-  opacity: 1;
-}
-
-/* Replace pulse animation with static background when reduced motion is active */
-.reduce-motion .animate-pulse {
-  opacity: 0.7;
-}
-
-/* Disable transitions on interactive elements when reduced motion is active */
-.reduce-motion button,
-.reduce-motion a,
-.reduce-motion [role="button"],
-.reduce-motion [role="dialog"],
-.reduce-motion [role="menu"],
-.reduce-motion .modal,
-.reduce-motion .dropdown {
-  transition: none !important;
-}
-
-/* High contrast mode */
-.high-contrast {
-  --contrast-multiplier: 1.2;
-}
-
-.high-contrast body {
-  background: #ffffff;
-  color: #000000;
-}
-
-.dark.high-contrast body {
-  background: #000000;
-  color: #ffffff;
-}
-
-.high-contrast a {
-  text-decoration: underline;
-}
-
-.high-contrast button,
-.high-contrast a,
-.high-contrast .card {
-  border: 2px solid currentColor !important;
-}
-
-.high-contrast .bg-earth-50,
-.high-contrast .bg-cream-50 {
-  background-color: #ffffff !important;
-}
-
-.dark.high-contrast .bg-earth-800,
-.dark.high-contrast .bg-earth-900 {
-  background-color: #000000 !important;
-}
-
-.high-contrast .text-earth-500,
-.high-contrast .text-earth-600 {
-  color: #000000 !important;
-}
-
-.dark.high-contrast .text-earth-300,
-.dark.high-contrast .text-earth-400,
-.dark.high-contrast .text-earth-200 {
-  color: #ffffff !important;
-}
-
-/* Focus mode - quick scan (simplified content) */
-.focus-quick-scan .lesson-detail,
-.focus-quick-scan .lesson-aside {
-  display: none;
-}
-
-.focus-quick-scan .lesson-summary {
-  display: block;
-  font-weight: 600;
-  background: var(--highlight-bg);
-  padding: 1rem;
-  border-radius: 0.5rem;
-}
-
-/* Focus mode - deep dive (minimal distractions) */
-.focus-deep-dive .sidebar,
-.focus-deep-dive .nav-secondary,
-.focus-deep-dive .progress-indicators {
-  opacity: 0.3;
-  transition: opacity 0.2s;
-}
-
-.focus-deep-dive .sidebar:hover,
-.focus-deep-dive .sidebar:focus-within,
-.focus-deep-dive .nav-secondary:hover,
-.focus-deep-dive .progress-indicators:hover {
-  opacity: 1;
-}
-
-/* Sensory warning styles */
-.sensory-warning {
-  border-left: 3px solid #C9A86E;
-  background: #FEFBF6;
-  padding: 0.75rem 1rem;
-  border-radius: 0 0.5rem 0.5rem 0;
-  margin: 1rem 0;
-}
-
-.dark .sensory-warning {
-  background: rgba(191, 166, 125, 0.08);
-}
-
-/* WCAG 2.1 SC 1.4.1 - Links must be distinguishable by more than color alone */
-/* Ensure inline links in text blocks have underlines */
-p a:not([class*="btn"]):not([class*="button"]),
-.prose a {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
-}
-
-p a:not([class*="btn"]):not([class*="button"]):hover,
-.prose a:hover {
-  text-decoration-thickness: 2px;
-}
-
-/* Prose styling for lesson content */
-.prose {
-  max-width: 65ch;
-}
-
-.prose h1, .prose h2, .prose h3 {
-  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
-  margin-top: 1.5em;
-  margin-bottom: 0.5em;
-}
-
-.prose p {
-  margin-bottom: 1em;
-  line-height: 1.75;
-}
-
-.prose ul, .prose ol {
-  padding-left: 1.5em;
-  margin-bottom: 1em;
-}
-
-.prose li {
-  margin-bottom: 0.5em;
-}
-
-.prose code {
-  background: #F0EFED;
-  padding: 0.125rem 0.25rem;
-  border-radius: 0.25rem;
-  font-size: 0.875em;
-  color: #3D3B38;
-}
-
-.dark .prose code {
-  background: #3A3937;
-  color: #F8F7F6;
-}
-
-.prose pre {
-  background: #2D2D2A;
-  color: #F8F7F6;
-  padding: 1rem;
-  border-radius: 0.5rem;
-  overflow-x: auto;
-  margin: 1rem 0;
-}
-
-.prose blockquote {
-  border-left: 3px solid #C9A86E;
-  padding-left: 1rem;
-  font-style: italic;
-  color: #6B6762;
-  margin: 1rem 0;
-}
-
-.dark .prose blockquote {
-  color: #C5C2BD;
-}
-
-/* Line clamp utility */
-.line-clamp-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Override Chrome autofill styling */
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus,
-input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 30px #ffffff inset !important;
-  -webkit-text-fill-color: #3D3B38 !important;
-  caret-color: #3D3B38 !important;
-}
-
-.dark input:-webkit-autofill,
-.dark input:-webkit-autofill:hover,
-.dark input:-webkit-autofill:focus,
-.dark input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 30px #2F2E2C inset !important;
-  -webkit-text-fill-color: #F8F7F6 !important;
-  caret-color: #F8F7F6 !important;
-}
-
-/* ===== HIGH-RADIUS BUTTON & CARD UTILITIES ===== */
-
-/* Primary CTA Button - Pill shape with rounded curves */
-.btn-primary {
-  @apply rounded-[2.5rem] px-8 py-3 bg-amber-500 hover:bg-amber-600 text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed;
-  /* Only animate when motion is safe - interactive press feedback */
-  @apply motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.97];
-}
-
-.btn-primary:focus-visible {
-  @apply outline-2 outline-offset-2 outline-amber-600;
-}
-
-/* Secondary Button - Outlined variant */
-.btn-secondary {
-  border-radius: 2.5rem;
-  padding: 0.75rem 2rem;
-  border: 2px solid var(--border-medium);
-  color: var(--text-heading);
-  /* Only animate when motion is safe */
-  @apply motion-safe:transition-all motion-safe:duration-300;
-}
-
-.btn-secondary:hover {
-  border-color: var(--accent-amber);
-  color: var(--accent-amber);
-}
-
-.btn-secondary:focus-visible {
-  @apply outline-2 outline-offset-2 outline-amber-600;
-}
-
-/* Tertiary Button - Ghost variant */
-.btn-tertiary {
-  border-radius: 2.5rem;
-  padding: 0.75rem 2rem;
-  color: var(--text-muted-light);
-  /* Only animate when motion is safe */
-  @apply motion-safe:transition-all motion-safe:duration-300;
-}
-
-.btn-tertiary:hover {
-  background-color: var(--bg-subtle);
-}
-
-/* Card - Standard container (lighter, less visual weight) */
-.card {
-  border-radius: 1rem;
-  background-color: var(--card-white);
-  border: 1px solid var(--border-subtle);
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  padding: 1.5rem;
-  /* Only animate when motion is safe */
-  @apply motion-safe:transition-shadow motion-safe:duration-200;
-}
-
-.card:hover {
-  @apply shadow-md;
-}
-
-/* Card hover lift - subtle elevation on hover (motion-safe only) */
-@media (prefers-reduced-motion: no-preference) {
-  .card {
-    transition: box-shadow var(--transition-fast) var(--ease-out);
-  }
-}
-
-/* Card - Elevated variant */
-.card-elevated {
-  @apply rounded-2xl bg-white shadow-md p-8;
-}
-
-/* Card - Dark mode */
-.dark .card {
-  background-color: var(--dark-card-bg);
-  border-color: var(--dark-border);
-}
-
-.dark .card-elevated {
-  background-color: var(--dark-card-bg);
-}
-
-/* Input field styles */
-.input-field {
-  border-radius: 1rem;
-  background-color: var(--card-white);
-  border: 1px solid var(--border-medium);
-  padding: 0.75rem 1rem;
-  color: var(--bg-dark);
-  /* Only animate when motion is safe */
-  @apply motion-safe:transition-colors motion-safe:duration-200;
-}
-
-.input-field:focus {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--accent-amber);
-  border-color: transparent;
-}
-
-.dark .input-field {
-  background-color: var(--dark-card-bg);
-  border-color: var(--dark-border);
-  color: var(--dark-text-light);
-}
-
-/* Modal/Dialog */
-.modal {
-  border-radius: 1.5rem;
-  background-color: var(--card-white);
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-}
-
-.dark .modal {
-  background-color: var(--dark-card-bg);
-}
-
-/* Dropdown/Popover */
-.dropdown {
-  border-radius: 1rem;
-  background-color: var(--card-white);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-  border: 1px solid var(--border-subtle);
-}
-
-.dark .dropdown {
-  background-color: var(--dark-card-bg);
-  border-color: var(--dark-border);
-}
-
-/* Badge */
-.badge {
-  @apply rounded-full px-3 py-1 text-xs font-semibold;
-}
-
-/* Chip/Tag */
-.chip {
-  @apply rounded-[2rem] px-4 py-2 text-sm font-medium;
-}
-
-/* ===== CONTEXTUAL SECTION THEME VARIABLES ===== */
-
-/* Base theme - General/Adult sections */
-.theme-general {
-  --section-primary: #A88B50;
-  --section-accent: #8B7240;
-  --section-bg: #FAFAF9;
-}
-
-/* Kids Section - Softened warmth */
-.theme-kids {
-  --section-primary: #C97B5A;
-  --section-accent: #D4A84E;
-  --section-bg: #FBF8F6;
-}
-
-.theme-kids .btn-primary {
-  @apply bg-[#C97B5A] hover:bg-[#A86040];
-}
-
-.theme-kids .card {
-  @apply bg-white;
-}
-
-.dark .theme-kids .card {
-  background-color: var(--dark-card-bg);
-}
-
-/* Teen/YA Section - Muted cool */
-.theme-teen {
-  --section-primary: #6889B0;
-  --section-accent: #8B6EA8;
-  --section-bg: #F7F8FA;
-}
-
-.theme-teen .btn-primary {
-  @apply bg-[#6889B0] hover:bg-[#5270A0];
-}
-
-.theme-teen .card {
-  @apply bg-white;
-}
-
-.dark .theme-teen .card {
-  background-color: var(--dark-card-bg);
-}
-
-/* Staff/Admin Section - Professional, quiet */
-.theme-staff {
-  --section-primary: #4A6B5A;
-  --section-accent: #6E8A80;
-  --section-bg: #F7F9F8;
-}
-
-.theme-staff .btn-primary {
-  @apply bg-[#4A6B5A] hover:bg-[#3A5A48];
-}
-
-.theme-staff .card {
-  @apply bg-white;
-}
-
-.dark .theme-staff .card {
-  background-color: var(--dark-card-bg);
-}
-
-/* Resources/Learning Section - Quiet warmth */
-.theme-resources {
-  --section-primary: #7B6545;
-  --section-accent: #A08A60;
-  --section-bg: #FAF9F7;
+/* ============================================================================
+   Gradient text — warm terra cotta to amber
+   ============================================================================ */
+.text-gradient-warm {
+  background: linear-gradient(135deg, #C44D2B 0%, #D4623F 40%, #B8860B 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.dark .text-gradient-warm {
+  background: linear-gradient(135deg, #E07254 0%, #F2A08A 40%, #DAA520 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ============================================================================
+   Card lift — subtle scale + shadow on hover
+   ============================================================================ */
+.card-lift {
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+.card-lift:hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
 }
-
-.theme-resources .btn-primary {
-  @apply bg-[#7B6545] hover:bg-[#634F30];
-}
-
-.theme-resources .card {
-  @apply bg-white;
-}
-
-.dark .theme-resources .card {
-  background-color: var(--dark-card-bg);
-}
-
-/* ===============================================
-   SENSORY QUIET MODE
-   High contrast black and white, minimal visual noise
-   =============================================== */
-body.sensory-quiet-mode {
-  background-color: #ffffff !important;
-  color: #000000 !important;
-}
-
-/* Dark variant of sensory quiet mode */
-body.dark.sensory-quiet-mode {
-  background-color: #000000 !important;
-  color: #ffffff !important;
-}
-
-body.sensory-quiet-mode header,
-body.sensory-quiet-mode footer {
-  background-color: #ffffff !important;
-  border-bottom: 2px solid #000000;
-  border-top: 2px solid #000000;
-  color: #000000 !important;
-}
-
-body.sensory-quiet-mode header a,
-body.sensory-quiet-mode header div,
-body.sensory-quiet-mode footer div,
-body.sensory-quiet-mode footer h3 {
-  color: #000000 !important;
-}
-
-body.sensory-quiet-mode .bg-white,
-body.sensory-quiet-mode [class*="bg-lsc"],
-body.sensory-quiet-mode [class*="bg-earth"],
-body.sensory-quiet-mode [class*="bg-sage"],
-body.sensory-quiet-mode [class*="bg-cream"],
-body.sensory-quiet-mode [class*="bg-amber"],
-body.sensory-quiet-mode [class*="bg-forest"] {
-  background-color: #ffffff !important;
-  border: 1px solid #000000 !important;
-  box-shadow: none !important;
-}
-
-body.sensory-quiet-mode .book-cover {
-  background-color: #ffffff !important;
-  border: 2px solid #000000 !important;
-  color: #000000 !important;
-}
-
-body.sensory-quiet-mode .book-cover div {
-  color: #000000 !important;
-}
-
-body.sensory-quiet-mode [class*="gradient"],
-body.sensory-quiet-mode [class*="shadow"] {
-  box-shadow: none !important;
-  background-image: none !important;
-}
-
-/* Maintain focus ring visibility in quiet mode */
-body.sensory-quiet-mode *:focus-visible {
-  outline: 3px solid #000000 !important;
-  box-shadow: none !important;
-  outline-offset: 2px;
-}
-
-/* ===============================================
-   MODERN HERITAGE DESIGN SYSTEM UTILITIES
-   =============================================== */
-
-/* Book spine effect */
-.book-spine {
-  background: linear-gradient(90deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 20%, rgba(0,0,0,0.1) 100%);
-}
-
-/* Book cover styling */
-.book-cover {
-  border-radius: 0.5rem;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-/* Horizontal scroll container for book carousel */
-.scroll-snap-x {
-  scroll-snap-type: x mandatory;
-}
-
-.snap-start {
-  scroll-snap-align: start;
-}
-
-/* Hide scrollbar but keep scrollable */
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-
-/* ===============================================
-   CATALOG ACCESSIBILITY ENHANCEMENTS
-   =============================================== */
-
-/* Filter chips - removable active filters */
-.filter-chip {
-  @apply inline-flex items-center gap-1 px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-sm;
-}
-
-.dark .filter-chip {
-  @apply bg-amber-900/30 text-amber-200;
-}
-
-/* Complexity rating badges */
-.complexity-easy {
-  @apply bg-green-50 text-green-600;
-}
-.complexity-medium {
-  @apply bg-yellow-50 text-yellow-600;
-}
-.complexity-complex {
-  @apply bg-purple-50 text-purple-600;
-}
-
-.dark .complexity-easy {
-  @apply bg-green-900/30 text-green-300;
-}
-.dark .complexity-medium {
-  @apply bg-yellow-900/30 text-yellow-300;
-}
-.dark .complexity-complex {
-  @apply bg-purple-900/30 text-purple-300;
-}
-
-/* Sensory warning box */
-.sensory-info-box {
-  @apply p-3 bg-amber-50 border border-amber-200 rounded-lg;
-}
-
-.dark .sensory-info-box {
-  @apply bg-amber-900/20 border-amber-800;
-}
-
-/* Reading time badge */
-.reading-time-badge {
-  @apply text-xs px-2 py-1 bg-blue-50 text-blue-600 rounded flex items-center gap-1;
-}
-
-.dark .reading-time-badge {
-  @apply bg-blue-900/30 text-blue-300;
-}
-
-/* Keyboard shortcut hints */
-kbd {
-  padding: 0.125rem 0.375rem;
-  background-color: var(--bg-muted);
-  border-radius: 0.25rem;
-  font-size: 0.75rem;
-  font-family: ui-monospace, monospace;
-}
-
-.dark kbd {
-  background-color: var(--dark-border);
-}
-
-/* Text-to-speech button states */
-.tts-button {
-  @apply inline-flex items-center gap-2 text-xs hover:underline;
-}
-
-.tts-button.speaking {
-  @apply text-amber-600;
-}
-
-/* Quiet mode - hide FOMO elements */
-.quiet-mode .new-badge,
-.quiet-mode .trending-badge,
-.quiet-mode .popular-badge {
-  display: none !important;
-}
-
-/* Simplified view mode */
-.simplified-view .item-description,
-.simplified-view .item-cover,
-.simplified-view .reading-time,
-.simplified-view .complexity-badge,
-.simplified-view .sensory-warning {
-  display: none !important;
-}
-
-/* Focus mode - dim non-essential elements */
-.focus-mode .filter-panel {
-  @apply opacity-60 transition-opacity;
-}
-
-.focus-mode .filter-panel:hover,
-.focus-mode .filter-panel:focus-within {
-  @apply opacity-100;
-}
-
-/* Gentle progress indicator */
-.gentle-progress {
-  position: relative;
-  overflow: hidden;
-  border-radius: 9999px;
-  background-color: var(--bg-muted);
-}
-
-.gentle-progress-bar {
-  @apply h-full bg-gradient-to-r from-amber-400 to-amber-500 transition-all duration-500 ease-out;
-}
-
-.dark .gentle-progress {
-  background-color: var(--dark-border);
-}
-
-/* Status descriptions - neurodivergent friendly */
-.status-description {
-  @apply text-sm p-3 rounded-lg;
-}
-
-.status-available .status-description {
-  @apply bg-green-50 text-green-700;
-}
-
-.status-unavailable .status-description {
-  @apply bg-amber-50 text-amber-700;
-}
-
-.dark .status-available .status-description {
-  @apply bg-green-900/20 text-green-300;
-}
-
-.dark .status-unavailable .status-description {
-  @apply bg-amber-900/20 text-amber-300;
-}
-
-/* ===============================================
-   WCAG 2.2 COMPLIANCE ENHANCEMENTS
-   =============================================== */
-
-/* WCAG 2.2 SC 2.5.8 - Target Size (Minimum) - 24x24px for all interactive elements */
-button,
-a,
-[role="button"],
-[role="link"],
-[role="tab"],
-[role="menuitem"],
-[role="option"],
-input[type="checkbox"],
-input[type="radio"],
-select,
-[tabindex]:not([tabindex="-1"]) {
-  min-height: 24px;
-  min-width: 24px;
-}
-
-/* Larger touch targets for touch devices (44x44px recommended) */
-@media (pointer: coarse) {
-  button,
-  a,
-  [role="button"],
-  [role="link"],
-  [role="tab"],
-  [role="menuitem"],
-  [role="option"],
-  input[type="checkbox"],
-  input[type="radio"],
-  select {
-    min-height: 44px;
-    min-width: 44px;
-  }
-
-  /* Ensure adequate spacing between touch targets */
-  nav a,
-  nav button,
-  .button-group > *,
-  .action-group > * {
-    margin: 4px;
-  }
-}
-
-/* WCAG 2.2 SC 2.4.11 - Focus Appearance (Minimum) */
-/* Focus indicator must be at least 2px thick and have 3:1 contrast */
-*:focus-visible {
-  outline: none !important;
-  box-shadow:
-    0 0 0 2px var(--bg-cream, #FAFAF8),
-    0 0 0 4px var(--focus-ring-color, #7C6545) !important;
-  border-radius: 4px;
-}
-
-/* High contrast focus for users who need it */
-.high-contrast *:focus-visible {
-  box-shadow:
-    0 0 0 2px #ffffff,
-    0 0 0 5px #000000 !important;
-}
-
-.dark.high-contrast *:focus-visible {
-  box-shadow:
-    0 0 0 2px #000000,
-    0 0 0 5px #ffffff !important;
-}
-
-/* WCAG 2.2 SC 2.4.12 - Focus Not Obscured (Minimum) */
-/* Ensure focused elements are not hidden by sticky headers/footers */
-*:focus-visible {
-  scroll-margin-top: 100px;
-  scroll-margin-bottom: 100px;
-  z-index: 1;
-  position: relative;
-}
-
-/* WCAG 2.2 SC 3.2.6 - Consistent Help */
-/* Help elements should be in consistent locations */
-.help-trigger,
-[aria-label*="help" i],
-[aria-label*="support" i] {
-  /* Ensure help is always accessible */
-  position: relative;
-  z-index: 10;
-}
-
-/* WCAG 2.2 SC 3.3.7 - Redundant Entry */
-/* Visual indication that form data is being reused */
-input[data-autofilled="true"],
-input:-webkit-autofill {
-  background-color: rgba(124, 101, 69, 0.08) !important;
-}
-
-/* WCAG 2.2 SC 3.3.8 - Accessible Authentication */
-/* Support for password managers and authentication */
-input[type="password"],
-input[autocomplete="current-password"],
-input[autocomplete="new-password"],
-input[autocomplete="one-time-code"] {
-  /* Ensure password fields are identifiable */
-  border-left: 3px solid var(--accent-orange, #7C6545);
-}
-
-/* ===============================================
-   CONSISTENT ANIMATION TIMING
-   Predictable transitions for neurodivergent users
-   =============================================== */
-
-:root {
-  /* Standard animation durations */
-  --transition-instant: 0ms;
-  --transition-fast: 150ms;
-  --transition-normal: 250ms;
-  --transition-slow: 400ms;
-
-  /* Standard easing - use consistent curves */
-  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --ease-out: cubic-bezier(0, 0, 0.2, 1);
-  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-/* Apply consistent timing to all transitions */
-button,
-a,
-input,
-select,
-textarea,
-.card,
-.modal,
-.dropdown {
-  transition-timing-function: var(--ease-standard);
-  transition-duration: var(--transition-normal);
-}
-
-/* Fast transitions for micro-interactions */
-*:hover,
-*:focus {
-  transition-duration: var(--transition-fast);
-}
-
-/* Slow transitions for modals/large elements */
-.modal,
-[role="dialog"],
-.dropdown,
-[role="menu"] {
-  transition-duration: var(--transition-slow);
-}
-
-/* ===============================================
-   PAGE TRANSITION ANIMATIONS
-   Fade + slide-up entrance for route changes.
-   Motion-safe only - no animation when reduced.
-   =============================================== */
-
-@keyframes page-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.page-enter {
-  animation: none; /* Default: no animation (reduced motion safe) */
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .page-enter {
-    animation: page-fade-in var(--transition-normal) var(--ease-out) both;
-  }
-}
-
-/* Respect app-level reduce-motion class */
-.reduce-motion .page-enter {
-  animation: none !important;
-}
-
-/* ===============================================
-   INTERACTIVE FEEDBACK ANIMATIONS
-   Micro-interactions for buttons, cards, and links.
-   All gated behind motion-safe / prefers-reduced-motion.
-   =============================================== */
-
-/* Button press feedback - subtle scale-down on active */
-@media (prefers-reduced-motion: no-preference) {
-  .interactive-press {
-    transition: transform var(--transition-fast) var(--ease-standard);
-  }
-  .interactive-press:active {
-    transform: scale(0.97);
-  }
-}
-
-/* Card hover lift - subtle elevation on hover */
-@media (prefers-reduced-motion: no-preference) {
-  .hover-lift {
-    transition: transform var(--transition-fast) var(--ease-out),
-                box-shadow var(--transition-fast) var(--ease-out);
-  }
-  .hover-lift:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 10px -5px rgba(0, 0, 0, 0.05);
-  }
-  .hover-lift:active {
-    transform: translateY(0);
-  }
-}
-
-/* Focus ring glow - animated ring expansion on focus */
-@keyframes focus-ring-appear {
-  from {
-    box-shadow: 0 0 0 0px rgba(124, 101, 69, 0.35);
-  }
-  to {
-    box-shadow: 0 0 0 3px rgba(124, 101, 69, 0.35);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .focus-glow:focus-visible {
-    animation: focus-ring-appear var(--transition-fast) var(--ease-out) forwards;
-  }
-}
-
-/* Staggered fade-in for lists/grids of items */
-@keyframes stagger-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .stagger-children > * {
-    animation: stagger-fade-in var(--transition-normal) var(--ease-out) both;
-  }
-  .stagger-children > *:nth-child(1) { animation-delay: 0ms; }
-  .stagger-children > *:nth-child(2) { animation-delay: 50ms; }
-  .stagger-children > *:nth-child(3) { animation-delay: 100ms; }
-  .stagger-children > *:nth-child(4) { animation-delay: 150ms; }
-  .stagger-children > *:nth-child(5) { animation-delay: 200ms; }
-  .stagger-children > *:nth-child(6) { animation-delay: 250ms; }
-  .stagger-children > *:nth-child(n+7) { animation-delay: 300ms; }
-}
-
-/* Reduce-motion class override for interactive feedback */
-.reduce-motion .interactive-press,
-.reduce-motion .hover-lift,
-.reduce-motion .focus-glow,
-.reduce-motion .stagger-children > * {
-  animation: none !important;
-  transition: none !important;
-  transform: none !important;
-}
-
-/* Skeleton shimmer - directional loading animation (replaces plain pulse) */
-@keyframes skeleton-shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .skeleton-shimmer {
-    background: linear-gradient(
-      90deg,
-      rgb(236 234 232 / 0.6) 0%,
-      rgb(236 234 232 / 0.9) 40%,
-      rgb(236 234 232 / 0.6) 80%
-    );
-    background-size: 200% 100%;
-    animation: skeleton-shimmer 1.5s var(--ease-standard) infinite;
-  }
-
-  .dark .skeleton-shimmer {
-    background: linear-gradient(
-      90deg,
-      rgb(58 57 55 / 0.6) 0%,
-      rgb(58 57 55 / 0.9) 40%,
-      rgb(58 57 55 / 0.6) 80%
-    );
-    background-size: 200% 100%;
-  }
-}
-
-/* Fallback for reduced motion - static skeleton */
 @media (prefers-reduced-motion: reduce) {
-  .skeleton-shimmer {
-    background: rgb(236 234 232 / 0.7);
-    animation: none;
-  }
-  .dark .skeleton-shimmer {
-    background: rgb(58 57 55 / 0.7);
+  .card-lift:hover {
+    transform: none;
   }
 }
 
-.reduce-motion .skeleton-shimmer {
-  animation: none !important;
-  background: rgb(236 234 232 / 0.7);
-}
-
-.dark .reduce-motion .skeleton-shimmer {
-  background: rgb(58 57 55 / 0.7);
-}
-
-/* ===============================================
-   CUSTOMIZABLE FOCUS RING COLORS
-   =============================================== */
-
-:root {
-  --focus-ring-color: var(--accent-orange);
-  --focus-ring-width: 3px;
-  --focus-ring-offset: 2px;
-}
-
-/* Focus ring color variants */
-.focus-ring-orange { --focus-ring-color: var(--accent-orange); }
-.focus-ring-blue { --focus-ring-color: #3b82f6; }
-.focus-ring-green { --focus-ring-color: #22c55e; }
-.focus-ring-purple { --focus-ring-color: #a855f7; }
-.focus-ring-pink { --focus-ring-color: #ec4899; }
-.focus-ring-cyan { --focus-ring-color: #06b6d4; }
-.focus-ring-yellow { --focus-ring-color: #eab308; }
-
-/* ===============================================
-   CONTENT DENSITY MODES
-   Allows users to control spacing and information density
-   =============================================== */
-
-/* Spacious Mode - Extra breathing room */
-[data-content-density="spacious"] .card,
-[data-content-density="spacious"] .modal,
-[data-content-density="spacious"] .dropdown {
-  padding: 2rem;
-}
-
-[data-content-density="spacious"] .btn-primary,
-[data-content-density="spacious"] .btn-secondary,
-[data-content-density="spacious"] .btn-tertiary {
-  padding: 1rem 2rem;
-}
-
-[data-content-density="spacious"] .space-y-4 > * + * {
-  margin-top: 1.5rem;
-}
-
-[data-content-density="spacious"] .space-y-6 > * + * {
-  margin-top: 2rem;
-}
-
-[data-content-density="spacious"] .gap-4 {
-  gap: 1.5rem;
-}
-
-[data-content-density="spacious"] .gap-6 {
-  gap: 2rem;
-}
-
-/* Comfortable Mode - Default balanced spacing */
-[data-content-density="comfortable"] .card,
-[data-content-density="comfortable"] .modal,
-[data-content-density="comfortable"] .dropdown {
-  padding: 1.5rem;
-}
-
-[data-content-density="comfortable"] .btn-primary,
-[data-content-density="comfortable"] .btn-secondary,
-[data-content-density="comfortable"] .btn-tertiary {
-  padding: 0.75rem 2rem;
-}
-
-/* Compact Mode - More information on screen */
-[data-content-density="compact"] .card,
-[data-content-density="compact"] .modal,
-[data-content-density="compact"] .dropdown {
-  padding: 1rem;
-}
-
-[data-content-density="compact"] .btn-primary,
-[data-content-density="compact"] .btn-secondary,
-[data-content-density="compact"] .btn-tertiary {
-  padding: 0.5rem 1.5rem;
-}
-
-[data-content-density="compact"] .space-y-4 > * + * {
-  margin-top: 0.75rem;
-}
-
-[data-content-density="compact"] .space-y-6 > * + * {
-  margin-top: 1rem;
-}
-
-[data-content-density="compact"] .gap-4 {
-  gap: 0.75rem;
-}
-
-[data-content-density="compact"] .gap-6 {
-  gap: 1rem;
-}
-
-[data-content-density="compact"] p {
-  line-height: 1.5;
-}
-
-/* Ensure cards respect content density */
-[data-content-density="spacious"] [class*="rounded-"],
-[data-content-density="comfortable"] [class*="rounded-"],
-[data-content-density="compact"] [class*="rounded-"] {
-  transition: padding 0.2s ease;
-}
-
-/* ===============================================
-   IMPORT NEURO-INCLUSIVE STYLES
-   =============================================== */
-
-/* Note: These styles are imported in the main app entry point */
-/* @import './styles/neuro-inclusive.css'; */
-/* @import './styles/colorblind.css'; */
-/* Dyslexia-friendly styles are imported at the top of this file */
-
-/* ===============================================
-   RTL (Right-to-Left) LANGUAGE SUPPORT
-   Support for Arabic and other RTL languages
-   =============================================== */
-
-/* Base RTL support - automatically applied when dir="rtl" */
-[dir="rtl"] {
-  direction: rtl;
-  text-align: right;
-}
-
-/* Flip flex direction for RTL */
-[dir="rtl"] .flex {
-  flex-direction: row-reverse;
-}
-
-[dir="rtl"] .flex-col {
-  flex-direction: column;
-}
-
-/* Flip margins and padding for RTL */
-[dir="rtl"] .ml-1 { margin-left: 0; margin-right: 0.25rem; }
-[dir="rtl"] .ml-2 { margin-left: 0; margin-right: 0.5rem; }
-[dir="rtl"] .ml-3 { margin-left: 0; margin-right: 0.75rem; }
-[dir="rtl"] .ml-4 { margin-left: 0; margin-right: 1rem; }
-[dir="rtl"] .ml-6 { margin-left: 0; margin-right: 1.5rem; }
-[dir="rtl"] .ml-8 { margin-left: 0; margin-right: 2rem; }
-[dir="rtl"] .ml-auto { margin-left: 0; margin-right: auto; }
-
-[dir="rtl"] .mr-1 { margin-right: 0; margin-left: 0.25rem; }
-[dir="rtl"] .mr-2 { margin-right: 0; margin-left: 0.5rem; }
-[dir="rtl"] .mr-3 { margin-right: 0; margin-left: 0.75rem; }
-[dir="rtl"] .mr-4 { margin-right: 0; margin-left: 1rem; }
-[dir="rtl"] .mr-6 { margin-right: 0; margin-left: 1.5rem; }
-[dir="rtl"] .mr-8 { margin-right: 0; margin-left: 2rem; }
-[dir="rtl"] .mr-auto { margin-right: 0; margin-left: auto; }
-
-[dir="rtl"] .pl-1 { padding-left: 0; padding-right: 0.25rem; }
-[dir="rtl"] .pl-2 { padding-left: 0; padding-right: 0.5rem; }
-[dir="rtl"] .pl-3 { padding-left: 0; padding-right: 0.75rem; }
-[dir="rtl"] .pl-4 { padding-left: 0; padding-right: 1rem; }
-[dir="rtl"] .pl-6 { padding-left: 0; padding-right: 1.5rem; }
-[dir="rtl"] .pl-8 { padding-left: 0; padding-right: 2rem; }
-
-[dir="rtl"] .pr-1 { padding-right: 0; padding-left: 0.25rem; }
-[dir="rtl"] .pr-2 { padding-right: 0; padding-left: 0.5rem; }
-[dir="rtl"] .pr-3 { padding-right: 0; padding-left: 0.75rem; }
-[dir="rtl"] .pr-4 { padding-right: 0; padding-left: 1rem; }
-[dir="rtl"] .pr-6 { padding-right: 0; padding-left: 1.5rem; }
-[dir="rtl"] .pr-8 { padding-right: 0; padding-left: 2rem; }
-
-/* Flip border radius for RTL */
-[dir="rtl"] .rounded-l { border-radius: 0 0.25rem 0.25rem 0; }
-[dir="rtl"] .rounded-r { border-radius: 0.25rem 0 0 0.25rem; }
-[dir="rtl"] .rounded-tl { border-top-left-radius: 0; border-top-right-radius: 0.25rem; }
-[dir="rtl"] .rounded-tr { border-top-right-radius: 0; border-top-left-radius: 0.25rem; }
-[dir="rtl"] .rounded-bl { border-bottom-left-radius: 0; border-bottom-right-radius: 0.25rem; }
-[dir="rtl"] .rounded-br { border-bottom-right-radius: 0; border-bottom-left-radius: 0.25rem; }
-
-/* Flip positioning for RTL */
-[dir="rtl"] .left-0 { left: auto; right: 0; }
-[dir="rtl"] .left-4 { left: auto; right: 1rem; }
-[dir="rtl"] .right-0 { right: auto; left: 0; }
-[dir="rtl"] .right-4 { right: auto; left: 1rem; }
-
-/* Flip text alignment utilities */
-[dir="rtl"] .text-left { text-align: right; }
-[dir="rtl"] .text-right { text-align: left; }
-
-/* Icons and arrows should flip for RTL */
-[dir="rtl"] .rtl-flip {
-  transform: scaleX(-1);
-}
-
-/* Preserve certain elements in LTR mode even in RTL context */
-[dir="rtl"] .ltr-preserve {
-  direction: ltr;
-  text-align: left;
-}
-
-/* RTL-specific dropdown positioning */
-[dir="rtl"] .dropdown-menu {
-  left: auto;
-  right: 0;
-}
-
-/* RTL-specific navigation adjustments */
-[dir="rtl"] nav .flex {
-  flex-direction: row-reverse;
-}
-
-/* Ensure form inputs maintain proper RTL alignment */
-[dir="rtl"] input,
-[dir="rtl"] textarea,
-[dir="rtl"] select {
-  text-align: right;
-}
-
-/* Number inputs and email inputs should remain LTR */
-[dir="rtl"] input[type="number"],
-[dir="rtl"] input[type="email"],
-[dir="rtl"] input[type="url"] {
-  direction: ltr;
-  text-align: left;
-}
-
-/* ===============================================
-   DYSLEXIC-FRIENDLY DESIGN SYSTEM
-   Beyond WCAG 2.1 AA - Research-backed patterns
-   British Dyslexia Association (BDA) recommended
-   =============================================== */
-
-/* Dyslexic text container - optimal line length */
-.dyslexic-text {
-  max-width: var(--dyslexic-max-width, 66ch);
-  margin-left: auto;
-  margin-right: auto;
-}
-
-/* Enhanced word spacing (BDA: 35% wider than default) */
-.dyslexic-word-spacing p,
-.dyslexic-word-spacing li,
-.dyslexic-word-spacing td,
-.dyslexic-word-spacing label,
-.dyslexic-word-spacing span:not([aria-hidden]) {
-  word-spacing: var(--dyslexic-word-spacing, 0.16em);
-}
-
-/* Reduced contrast background tint - reduces visual stress */
-.dyslexic-reduced-contrast {
-  background-color: var(--dyslexic-bg-tint, #FDF8F0) !important;
-}
-
-.dyslexic-reduced-contrast .bg-lsc-white,
-.dyslexic-reduced-contrast .bg-white {
-  background-color: var(--dyslexic-bg-tint, #FDF8F0) !important;
-}
-
-/* Alternating line tinting for line tracking */
-.dyslexic-line-tint p {
-  background: repeating-linear-gradient(
-    to bottom,
-    var(--dyslexic-line-tint-odd, transparent) 0,
-    var(--dyslexic-line-tint-odd, transparent) 1.8em,
-    var(--dyslexic-line-tint-even, rgba(0, 0, 0, 0.02)) 1.8em,
-    var(--dyslexic-line-tint-even, rgba(0, 0, 0, 0.02)) 3.6em
-  );
-  line-height: 1.8;
-  padding: 0.2em 0.5em;
-  border-radius: 4px;
-}
-
-/* Reading ruler - follows mouse position via JS */
-.dyslexic-reading-ruler body::after {
-  content: '';
-  position: fixed;
-  left: 0;
-  right: 0;
-  height: var(--dyslexic-ruler-height, 40px);
-  top: var(--ruler-y, 50%);
-  transform: translateY(-50%);
-  pointer-events: none;
-  z-index: 9999;
-  box-shadow:
-    0 calc(var(--dyslexic-ruler-height, 40px) / 2 * -1 - 2000px) 0 2000px rgba(0, 0, 0, 0.15),
-    0 calc(var(--dyslexic-ruler-height, 40px) / 2 + 2000px) 0 2000px rgba(0, 0, 0, 0.15);
-}
-
-.dark .dyslexic-reading-ruler body::after {
-  box-shadow:
-    0 calc(var(--dyslexic-ruler-height, 40px) / 2 * -1 - 2000px) 0 2000px rgba(0, 0, 0, 0.4),
-    0 calc(var(--dyslexic-ruler-height, 40px) / 2 + 2000px) 0 2000px rgba(0, 0, 0, 0.4);
-}
-
-/* Paragraph numbering for place-keeping */
-.dyslexic-paragraph-numbers main p {
-  counter-increment: paragraph;
+/* ============================================================================
+   Section divider — soft SVG-like curve via CSS
+   ============================================================================ */
+.section-curve {
   position: relative;
-  padding-left: 2.5em;
 }
-
-.dyslexic-paragraph-numbers main p::before {
-  content: counter(paragraph);
+.section-curve::after {
+  content: '';
   position: absolute;
+  bottom: -24px;
   left: 0;
-  top: 0;
-  width: 1.8em;
-  text-align: right;
-  color: var(--accent-orange);
-  opacity: 0.4;
-  font-size: 0.85em;
-  font-variant-numeric: tabular-nums;
+  right: 0;
+  height: 24px;
+  background: inherit;
+  clip-path: ellipse(55% 100% at 50% 0%);
+  z-index: 1;
 }
-
-.dyslexic-paragraph-numbers main {
-  counter-reset: paragraph;
-}
-
-/* Syllable highlight on hover (applied via JS) */
-.syllable-highlight [data-syllable]:hover {
-  background: rgba(124, 101, 69, 0.1);
-  border-radius: 2px;
-  transition: background 0.15s ease;
-}
-
-/* OpenDyslexic specific enhancements */
-.dyslexia-font p,
-.dyslexia-font li,
-[data-dyslexia-font="true"] p,
-[data-dyslexia-font="true"] li {
-  /* BDA recommended: wider spacing with OpenDyslexic */
-  letter-spacing: 0.07em;
-  word-spacing: 0.2em;
-  line-height: 2.0;
-}
-
-/* Left-aligned text only for dyslexic mode (no justification) */
-.dyslexia-font *,
-[data-dyslexia-font="true"] * {
-  text-align: left !important;
-  hyphens: none !important;
-}
-
-/* Ensure adequate spacing between paragraphs */
-.dyslexia-font p + p,
-[data-dyslexia-font="true"] p + p {
-  margin-top: 1.5em;
-}
-
-/* Enhanced link visibility for dyslexic users */
-.dyslexia-font a,
-[data-dyslexia-font="true"] a {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-  text-decoration-color: var(--accent-orange);
-}
-
-/* Bold first few words of paragraphs for scanning (bionic-like) */
-.dyslexic-scan-assist p::first-line {
-  font-weight: 600;
-}
-
-/* Clear heading hierarchy with visual weight */
-.dyslexia-font h1,
-.dyslexia-font h2,
-.dyslexia-font h3,
-[data-dyslexia-font="true"] h1,
-[data-dyslexia-font="true"] h2,
-[data-dyslexia-font="true"] h3 {
-  border-bottom: 2px solid var(--accent-orange);
-  padding-bottom: 0.3em;
-  margin-bottom: 0.8em;
-}
-
-/* Background tint variants */
-.dyslexic-bg-tint-cream { background-color: #FDF8F0 !important; }
-.dyslexic-bg-tint-blue { background-color: #F0F4FA !important; }
-.dyslexic-bg-tint-yellow { background-color: #FEFCE8 !important; }
-.dyslexic-bg-tint-green { background-color: #F0FDF4 !important; }
-.dyslexic-bg-tint-rose { background-color: #FFF1F2 !important; }
-
-.dark .dyslexic-bg-tint-cream { background-color: #262524 !important; }
-.dark .dyslexic-bg-tint-blue { background-color: #1E293B !important; }
-.dark .dyslexic-bg-tint-yellow { background-color: #262524 !important; }
-.dark .dyslexic-bg-tint-green { background-color: #1A2E1F !important; }
-.dark .dyslexic-bg-tint-rose { background-color: #2A1F20 !important; }
-
-/* ===============================================
-   ACCESSIBILITY SCORE IMPROVEMENT UTILITIES
-   Target: WCAG 2.1 AA -> WCAG 2.2 AAA where feasible
-   =============================================== */
-
-/* Enhanced skip navigation link */
-.skip-to-main {
-  position: absolute;
-  top: -100%;
-  left: 16px;
-  z-index: 10000;
-  padding: 12px 24px;
-  background: var(--accent-orange);
-  color: white;
-  font-weight: 600;
-  border-radius: 0 0 8px 8px;
-  text-decoration: none;
-  transition: top 0.2s ease;
-}
-
-.skip-to-main:focus {
-  top: 0;
-}
-
-/* Visible focus order indicator */
-[data-focus-order]::after {
-  content: attr(data-focus-order);
-  position: absolute;
-  top: -8px;
-  right: -8px;
-  background: var(--accent-orange);
-  color: white;
-  font-size: 10px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Show focus order in debug mode */
-.a11y-debug [data-focus-order]::after {
-  opacity: 1;
-}
-
-/* Minimum tap targets for touch devices (WCAG 2.5.8) */
-@media (pointer: coarse) {
-  button,
-  [role="button"],
-  a,
-  input[type="checkbox"],
-  input[type="radio"],
-  select,
-  .cursor-pointer {
-    min-height: 44px;
-    min-width: 44px;
-  }
-
-  /* Ensure inline links in prose don't get oversized */
-  p a, li a, td a, span a {
-    min-height: auto;
-    min-width: auto;
-    padding-block: 0.25rem;
+@media (prefers-reduced-motion: reduce) {
+  .section-curve::after {
+    display: none;
   }
 }

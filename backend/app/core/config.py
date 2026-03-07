@@ -10,9 +10,9 @@ class Settings(BaseSettings):
     # App
     app_name: str = "LSC Library"
     debug: bool = Field(default=False, alias="DEBUG")
-    frontend_url: str = Field(default="https://littleschitt.com", alias="FRONTEND_URL")
+    frontend_url: str = Field(default="https://library2030.org", alias="FRONTEND_URL")
     public_api_base_url: str = Field(
-        default="https://littleschitt.com", alias="PUBLIC_API_BASE_URL"
+        default="https://library2030.org", alias="PUBLIC_API_BASE_URL"
     )
     environment: str = Field(default="development", alias="ENVIRONMENT")
     app_version: str = Field(default="0.1.0", alias="APP_VERSION")
@@ -128,7 +128,7 @@ class Settings(BaseSettings):
 
     # Email (SendGrid)
     sendgrid_api_key: str = Field(default="", alias="SENDGRID_API_KEY")
-    from_email: str = Field(default="noreply@littleschitt.com", alias="FROM_EMAIL")
+    from_email: str = Field(default="noreply@library2030.org", alias="FROM_EMAIL")
 
     # Email safeguards (notification storm prevention)
     email_daily_send_cap: int = Field(default=500, alias="EMAIL_DAILY_SEND_CAP")
@@ -160,7 +160,7 @@ class Settings(BaseSettings):
     mailchimp_list_id: str = Field(default="", alias="MAILCHIMP_LIST_ID")
 
     # Email Marketing
-    email_domain: str = Field(default="littleschitt.com", alias="EMAIL_DOMAIN")
+    email_domain: str = Field(default="library2030.org", alias="EMAIL_DOMAIN")
 
     # Monitoring & Logging
     sentry_dsn: str = Field(default="", alias="SENTRY_DSN")
@@ -173,7 +173,7 @@ class Settings(BaseSettings):
 
     # CORS
     cors_origins: str = Field(
-        default="http://localhost:5173,http://localhost:3000,https://littleschitt.com",
+        default="http://localhost:5173,http://localhost:3000,https://library2030.org",
         alias="CORS_ORIGINS",
     )
 

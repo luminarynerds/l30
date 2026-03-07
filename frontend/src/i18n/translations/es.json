@@ -124,9 +124,9 @@
     "seedLibraryDesc": "Pedir prestadas y compartir semillas de jardín"
   },
   "header": {
-    "libraryName": "Little Schitt Creek",
+    "libraryName": "Library 2030",
     "librarySubtitle": "Biblioteca Regional",
-    "libraryFullName": "Biblioteca Regional de Little Schitt Creek",
+    "libraryFullName": "Biblioteca Regional de Library 2030",
     "switchToLightMode": "Cambiar a modo claro",
     "switchToDarkMode": "Cambiar a modo oscuro",
     "darkMode": "Modo oscuro",
@@ -143,16 +143,16 @@
     "hours": "Horario",
     "explore": "Explorar",
     "address": "123 Main Street",
-    "city": "Little Schitt Creek, SN 12345",
+    "city": "Library 2030, SN 12345",
     "phone": "(555) 123-4567",
-    "email": "howdy@littleschitt.com",
+    "email": "hello@library2030.org",
     "hoursMonThu": "Lun–Jue",
     "hoursFriSat": "Vie–Sáb",
     "hoursSunday": "Domingo",
     "timesMonThu": "9 AM – 8 PM",
     "timesFriSat": "10 AM – 6 PM",
     "timesSunday": "1 PM – 5 PM",
-    "copyright": "© 2026 Biblioteca Regional de Little Schitt Creek",
+    "copyright": "© 2026 Biblioteca Regional de Library 2030",
     "stayUpdated": "Mantente informado",
     "newsletterDesc": "Recibe noticias de la biblioteca, eventos y recomendaciones de lectura.",
     "newsletterOptional": "Sin presión - cancela cuando quieras",
@@ -596,7 +596,7 @@
     "accountLocked": "Su cuenta ha sido bloqueada. Contacte a la biblioteca.",
     "sessionExpired": "Su sesión ha expirado. Por favor inicie sesión nuevamente.",
     "welcomeBack": "Bienvenido de nuevo",
-    "signInToAccount": "Inicia sesión en tu cuenta de la Biblioteca de Little Schitt Creek",
+    "signInToAccount": "Inicia sesión en tu cuenta de la Biblioteca de Library 2030",
     "emailPlaceholder": "tu.correo@ejemplo.com",
     "enterPassword": "Ingresa tu contraseña",
     "showPassword": "Mostrar contraseña",
@@ -632,7 +632,7 @@
     "phoneNumberHint": "(opcional - solo usamos esto para enviarte un mensaje cuando tus reservas estén listas)",
     "address": "Dirección",
     "addressHint": "(opcional - nos ayuda a verificar que vives en nuestra área de servicio)",
-    "addressPlaceholder": "123 Main St, Little Schitt Creek",
+    "addressPlaceholder": "123 Main St, Library 2030",
     "creatingAccount": "Creando tu cuenta...",
     "byCreatingAccount": "Al crear una cuenta, aceptas nuestra",
     "privacyPolicy": "Política de privacidad",
@@ -658,7 +658,7 @@
     "confirmPasswordPlaceholder": "Confirma tu contraseña",
     "resetting": "Restableciendo...",
     "invalidResetLink": "Este enlace de restablecimiento no funciona. Por favor solicita uno nuevo.",
-    "welcomeToLibrary": "¡Bienvenido a la Biblioteca de Little Schitt Creek!",
+    "welcomeToLibrary": "¡Bienvenido a la Biblioteca de Library 2030!",
     "createYourAccount": "Crea tu cuenta",
     "yourName": "Tu nombre",
     "signedInStartExploring": "Ya has iniciado sesión. ¡Comienza a explorar!",
@@ -787,7 +787,7 @@
     "title": "Eventos",
     "pageTitle": "Eventos y programas",
     "pastEventsArchive": "Archivo de eventos pasados",
-    "pageSubtitle": "Próximos eventos en la Biblioteca Regional de Little Schitt Creek",
+    "pageSubtitle": "Próximos eventos en la Biblioteca Regional de Library 2030",
     "pageSubtitlePast": "Explora eventos históricos del archivo de la biblioteca",
     "upcomingEvents": "Próximos eventos",
     "pastEvents": "Eventos pasados",
@@ -1020,7 +1020,7 @@
     "processing": "Procesando..."
   },
   "aboutUs": {
-    "pageTitle": "Acerca de la Biblioteca de Little Schitt Creek",
+    "pageTitle": "Acerca de la Biblioteca de Library 2030",
     "pageSubtitle": "¡Conoce a nuestro equipo, rastrea a Ernie y descubre la galleta de la semana!",
     "cookieOfWeek": "Galleta de la semana",
     "loadingCookie": "Cargando la galleta de la semana...",
@@ -1052,7 +1052,7 @@
     "email": "Correo electrónico",
     "address": "Dirección",
     "addressLine1": "123 Main Street",
-    "addressLine2": "Little Schitt Creek, SN",
+    "addressLine2": "Library 2030, SN",
     "addressLine3": "12345",
     "map": "Mapa",
     "hoursOfOperation": "Horario de atención",
@@ -1090,8 +1090,8 @@
     "viewAllFaqs": "Ver todas las preguntas frecuentes",
     "gettingHere": "Cómo llegar",
     "directions": "Indicaciones",
-    "directionsText": "La biblioteca está ubicada en el centro de Little Schitt Creek, en la esquina de Main Street y Library Lane, directamente frente al Ayuntamiento. Busca el edificio histórico de ladrillo con el toldo verde.",
-    "fromHighway": "Desde la autopista 7: Toma la salida 42 hacia Little Schitt Creek. Continúa por el camino rural 15 por 3 km, luego gira a la izquierda en Main Street. La biblioteca está a 200 metros a tu derecha.",
+    "directionsText": "La biblioteca está ubicada en el centro de Library 2030, en la esquina de Main Street y Library Lane, directamente frente al Ayuntamiento. Busca el edificio histórico de ladrillo con el toldo verde.",
+    "fromHighway": "Desde la autopista 7: Toma la salida 42 hacia Library 2030. Continúa por el camino rural 15 por 3 km, luego gira a la izquierda en Main Street. La biblioteca está a 200 metros a tu derecha.",
     "parking": "Estacionamiento",
     "parkingLot": "Estacionamiento gratuito detrás de la biblioteca (entrada por Library Lane) - 45 espacios incluyendo 4 accesibles",
     "streetParking": "Estacionamiento en la calle en Main Street - límite de 2 horas, gratuito",
@@ -1100,7 +1100,7 @@
   },
   "faq": {
     "pageTitle": "Preguntas frecuentes",
-    "pageSubtitle": "Encuentra respuestas a las preguntas más comunes sobre la Biblioteca Regional de Little Schitt Creek.",
+    "pageSubtitle": "Encuentra respuestas a las preguntas más comunes sobre la Biblioteca Regional de Library 2030.",
     "cantFindAnswer": "¿No encuentras lo que buscas?",
     "contactUs": "Contáctanos",
     "andWeWillHelp": "y con gusto te ayudaremos.",
@@ -1134,7 +1134,7 @@
   "privacy": {
     "pageTitle": "Política de privacidad",
     "lastUpdated": "Última actualización: enero 2026",
-    "headerDescription": "La Biblioteca Regional de Little Schitt Creek se compromete a proteger tu privacidad y garantizar la confidencialidad de tu información personal.",
+    "headerDescription": "La Biblioteca Regional de Library 2030 se compromete a proteger tu privacidad y garantizar la confidencialidad de tu información personal.",
     "commitmentTitle": "Nuestro compromiso con la privacidad",
     "commitmentDescription": "Creemos que la privacidad es un derecho fundamental. Esta política explica cómo recopilamos, usamos y protegemos tu información personal cuando utilizas nuestros servicios de biblioteca, sitio web y recursos digitales.",
     "infoWeCollect": "Información que recopilamos",
@@ -1170,7 +1170,7 @@
     "thirdPartyParagraph2": "Nuestro sitio web puede contener enlaces a sitios externos. No somos responsables de las prácticas de privacidad de estos sitios y te animamos a revisar sus políticas.",
     "questionsTitle": "¿Preguntas o inquietudes?",
     "questionsDescription": "Si tienes preguntas sobre esta política de privacidad o cómo manejamos tu información, por favor contáctanos:",
-    "privacyEmail": "privacy@littleschitt.com"
+    "privacyEmail": "privacy@library2030.org"
   },
   "home": {
     "hero": {
@@ -1206,9 +1206,9 @@
     "location": {
       "title": "Dónde encontrarnos",
       "address": "123 Main Street",
-      "cityState": "Little Schitt Creek, SN 12345",
+      "cityState": "Library 2030, SN 12345",
       "phone": "(555) 123-4567",
-      "email": "howdy@littleschitt.com",
+      "email": "hello@library2030.org",
       "parkingNote": "Estacionamiento en la parte trasera. Entrada accesible en Main St."
     },
     "quickLinks": {
@@ -1339,7 +1339,7 @@
     },
     "about": {
       "title": "Tu biblioteca comunitaria",
-      "mission": "La Biblioteca Regional de Little Schitt Creek conecta a nuestra comunidad con el conocimiento, las oportunidades y entre sí. Gratuita y abierta para todos — siempre.",
+      "mission": "La Biblioteca Regional de Library 2030 conecta a nuestra comunidad con el conocimiento, las oportunidades y entre sí. Gratuita y abierta para todos — siempre.",
       "learnMore": "Sobre nosotros",
       "boardMeetings": "Reuniones de la junta"
     },

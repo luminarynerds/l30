@@ -5,128 +5,122 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Clean Heritage palette - WCAG AA compliant, reduced visual noise
-        'lsc-cream': '#FAFAF8',        // Cleaner off-white (less yellow than before)
-        'lsc-dark': '#2D2D2A',         // Warm charcoal (less brown, more neutral)
-        'lsc-brown': '#3A3835',        // Warm charcoal header
-        'lsc-orange': '#7C6545',       // Muted warm accent - 5.3:1 on white
-        'lsc-orange-light': '#BFA67D', // Softer gold for dark mode - 7:1 on dark bg
-        'lsc-white': '#FFFFFF',
-        'lsc-border': '#EDECEB',       // Barely-there border (less yellow)
-        // Warm neutral palette - desaturated for less visual noise
+        // L/30 — High contrast, utility-first palette
+        // Light base with one accent color (terra cotta)
+        'lsc-cream': '#FAFAF8',           // Warm off-white base
+        'lsc-dark': '#111111',             // Near-black text
+        'lsc-brown': '#FFFFFF',            // Header bg (white)
+        'lsc-orange': '#C44D2B',           // Terra cotta accent
+        'lsc-orange-light': '#D4623F',     // Lighter terra cotta
+        'lsc-white': '#FFFFFF',            // Card surface
+        'lsc-border': '#E2E2DE',           // Warm gray border
         sage: {
-          DEFAULT: '#5C6B5E',
-          50: '#F7F8F7',
-          100: '#E9ECE9',
-          200: '#D2D8D3',
-          300: '#B0BBB1',
-          400: '#8B988C',
-          500: '#6B7B6D',
-          600: '#5C6B5E',
-          700: '#4A564B',
-          800: '#3D473E',
-          900: '#333B34',
+          DEFAULT: '#C44D2B',
+          50: '#FEF7F5',
+          100: '#FDEAE4',
+          200: '#F9C9BC',
+          300: '#F2A08A',
+          400: '#E07254',
+          500: '#C44D2B',
+          600: '#A53D22',
+          700: '#832F1A',
+          800: '#622315',
+          900: '#411811',
         },
         earth: {
-          DEFAULT: '#6B6763',
-          // Light mode: warm grays instead of heavy browns
-          50: '#FAFAF9',      // Page background - clean off-white
-          100: '#F5F4F3',     // Subtle section fills
-          200: '#ECEAE8',     // Card borders, dividers
-          300: '#D5D3D0',     // Muted elements
-          400: '#A19D98',     // Decorative icons only (2.6:1) - NOT for text
-          500: '#7B7874',     // Icons, UI elements (4.2:1) - NOT for body text
-          600: '#5D5B57',     // Body text, captions (6.8:1) - min for readable text
-          700: '#3D3B38',     // Headings (11.4:1) - strong emphasis
-          800: '#2F2E2C',     // Dark mode cards
-          900: '#232221',     // Dark mode background
-          950: '#1A1919',     // Deepest dark
+          DEFAULT: '#8A8A85',
+          50: '#FAFAF8',
+          100: '#F0F0EC',
+          200: '#E2E2DE',
+          300: '#C8C8C2',
+          400: '#A8A8A2',
+          500: '#8A8A85',
+          600: '#6B6B66',
+          700: '#4D4D4A',
+          800: '#2E2E2C',
+          900: '#111111',
+          950: '#080808',
         },
         cream: {
-          50: '#FDFCFB',
-          100: '#F8F7F6',
-          200: '#F0EFED',
-          300: '#E2E0DD',
-          400: '#C5C2BD',
-          500: '#A09C96',
-          600: '#6B6762',
-          700: '#3D3B38',
-          800: '#302F2D',
-          900: '#232221',
+          50: '#FAFAF8',
+          100: '#F5F5F0',
+          200: '#EBEBDF',
+          300: '#DDDDD0',
+          400: '#C8C8BA',
+          500: '#A8A8A2',
+          600: '#8A8A85',
+          700: '#6B6B66',
+          800: '#4D4D4A',
+          900: '#2E2E2C',
         },
-        // Amber - softened to warm gold, less aggressive
         amber: {
-          DEFAULT: '#C9A86E',
-          50: '#FEFBF6',
-          100: '#FDF6EC',
-          200: '#F9EDDA',
-          300: '#F3E1C4',
-          400: '#E5CFA5',
-          500: '#C9A86E',     // Softer golden default
-          600: '#A88B50',     // Buttons, links - muted warmth
-          700: '#8B7240',
-          800: '#6E5A32',
-          900: '#574726',
+          DEFAULT: '#C44D2B',
+          50: '#FEF7F5',
+          100: '#FDEAE4',
+          200: '#F9C9BC',
+          300: '#F2A08A',
+          400: '#E07254',
+          500: '#C44D2B',
+          600: '#A53D22',
+          700: '#832F1A',
+          800: '#622315',
+          900: '#411811',
         },
         forest: {
-          500: '#4A7A57',     // Slightly softened
-          600: '#3B6345',
-          700: '#2D4E33',
-          800: '#213B26',
-          900: '#182D1D',
+          500: '#2B7A5F',
+          600: '#236B52',
+          700: '#1C5C45',
+          800: '#154D38',
+          900: '#0E3E2B',
         },
-        // Education/school partnership colors
         education: {
-          primary: '#4A7A57',    // Muted forest green - 4.6:1 on white
-          secondary: '#6889B0',  // Muted steel blue - complements earth tones
+          primary: '#2B7A5F',
+          secondary: '#C44D2B',
         },
-        // Section themes - subtle tinting, less visual competition
         kids: {
-          DEFAULT: '#C97B5A',  // Softer, muted warm
-          light: '#FBF8F6',    // Barely tinted
-          accent: '#D4A84E',
-          dark: '#A86040',
+          DEFAULT: '#E07254',
+          light: '#FEF7F5',
+          accent: '#F2A08A',
+          dark: '#A53D22',
         },
         teen: {
-          DEFAULT: '#6889B0',  // Slightly muted blue
-          light: '#F7F8FA',    // Barely tinted
-          accent: '#8B6EA8',
-          dark: '#5270A0',
+          DEFAULT: '#C44D2B',
+          light: '#FEF7F5',
+          accent: '#2B7A5F',
+          dark: '#832F1A',
         },
         staff: {
-          DEFAULT: '#4A6B5A',
-          light: '#F7F9F8',    // Barely tinted
-          accent: '#6E8A80',
-          dark: '#3A5A48',
+          DEFAULT: '#2B7A5F',
+          light: '#F0FAF6',
+          accent: '#236B52',
+          dark: '#1C5C45',
         },
         resources: {
-          DEFAULT: '#7B6545',
-          light: '#FAF9F7',    // Barely tinted
-          accent: '#A08A60',
-          dark: '#634F30',
+          DEFAULT: '#C44D2B',
+          light: '#FEF7F5',
+          accent: '#D4623F',
+          dark: '#A53D22',
         },
       },
       fontFamily: {
-        'sans': ['Atkinson Hyperlegible', 'system-ui', 'sans-serif'],
-        // Keep serif mapped to a readable fallback stack for legacy components,
-        // while preserving the ND-first typography baseline.
-        'serif': ['Atkinson Hyperlegible', 'Georgia', 'serif'],
-      },
-      backgroundColor: {
-        // Semantic dark mode helpers - cooler, less brown
-        'dark-page': '#232221',
-        'dark-card': '#2F2E2C',
-        'dark-elevated': '#3A3937',
+        'sans': ['"Instrument Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        'serif': ['"Instrument Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
       },
       borderRadius: {
-        '2xl': '16px',
-        '3xl': '20px',
+        'sm': '2px',
+        DEFAULT: '3px',
+        'md': '4px',
+        'lg': '6px',
+        'xl': '8px',
+        '2xl': '8px',
+        '3xl': '8px',
       },
       boxShadow: {
-        'soft-sm': '0 1px 3px 0 rgba(45, 45, 42, 0.04), 0 1px 2px -1px rgba(45, 45, 42, 0.03)',
-        'soft-md': '0 4px 6px -1px rgba(45, 45, 42, 0.06), 0 2px 4px -2px rgba(45, 45, 42, 0.04)',
-        'soft-lg': '0 10px 15px -3px rgba(45, 45, 42, 0.06), 0 4px 6px -4px rgba(45, 45, 42, 0.03)',
-        'soft-xl': '0 20px 25px -5px rgba(45, 45, 42, 0.07), 0 8px 10px -6px rgba(45, 45, 42, 0.04)',
+        'soft-sm': '0 1px 2px 0 rgba(0, 0, 0, 0.04)',
+        'soft-md': '0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+        'soft-lg': '0 4px 8px -2px rgba(0, 0, 0, 0.08)',
+        'soft-xl': '0 8px 16px -4px rgba(0, 0, 0, 0.1)',
       },
       keyframes: {
         'slide-up': {
@@ -139,7 +133,7 @@ export default {
         },
         'slide-down': {
           '0%': { transform: 'translateY(0)', opacity: '1' },
-          '100%': { transform: 'translateY(100%)', opacity: '0' },
+          '100%': { transform: 'translateY(100)', opacity: '0' },
         },
         'backdrop-fade': {
           '0%': { opacity: '0' },
@@ -154,64 +148,68 @@ export default {
           '100%': { opacity: '1' },
         },
         'scale-in': {
-          '0%': { transform: 'scale(0.95)', opacity: '0' },
+          '0%': { transform: 'scale(0.98)', opacity: '0' },
           '100%': { transform: 'scale(1)', opacity: '1' },
         },
         'hero-fade-up': {
-          '0%': { transform: 'translateY(10px)', opacity: '0' },
+          '0%': { transform: 'translateY(6px)', opacity: '0' },
           '100%': { transform: 'translateY(0)', opacity: '1' },
+        },
+        'scroll-fade-up': {
+          '0%': { transform: 'translateY(20px)', opacity: '0' },
+          '100%': { transform: 'translateY(0)', opacity: '1' },
+        },
+        'hero-shimmer': {
+          '0%, 100%': { backgroundPosition: '0% 50%' },
+          '50%': { backgroundPosition: '100% 50%' },
         },
       },
       animation: {
-        'slide-up': 'slide-up 0.3s ease-out',
-        'slide-up-half': 'slide-up-half 0.3s cubic-bezier(0, 0, 0.2, 1)',
-        'slide-down': 'slide-down 0.3s ease-in',
-        'backdrop-fade': 'backdrop-fade 0.2s ease-out',
-        'menu-enter': 'menu-enter 0.15s ease-out',
-        'fade-in': 'fade-in 0.2s ease-out',
-        'scale-in': 'scale-in 0.2s ease-out',
-        'hero-fade-up-0': 'hero-fade-up 0.8s ease-out 0s',
-        'hero-fade-up-1': 'hero-fade-up 0.8s ease-out 0.3s both',
-        'hero-fade-up-2': 'hero-fade-up 0.6s ease-out 0.6s both',
+        'slide-up': 'slide-up 0.25s ease-out',
+        'slide-up-half': 'slide-up-half 0.25s cubic-bezier(0, 0, 0.2, 1)',
+        'slide-down': 'slide-down 0.25s ease-in',
+        'backdrop-fade': 'backdrop-fade 0.15s ease-out',
+        'menu-enter': 'menu-enter 0.12s ease-out',
+        'fade-in': 'fade-in 0.15s ease-out',
+        'scale-in': 'scale-in 0.15s ease-out',
+        'hero-fade-up-0': 'hero-fade-up 0.4s ease-out 0s',
+        'hero-fade-up-1': 'hero-fade-up 0.4s ease-out 0.15s both',
+        'hero-fade-up-2': 'hero-fade-up 0.4s ease-out 0.3s both',
+        'hero-shimmer': 'hero-shimmer 6s ease-in-out infinite',
+        'scroll-fade-up': 'scroll-fade-up 0.5s ease-out both',
       },
     },
   },
   plugins: [
-    // Focus-visible plugin for better keyboard navigation UX
     function ({ addUtilities }) {
       const focusUtilities = {
-        // Standard focus ring - WCAG 2.2 compliant
         '.focus-ring': {
           '&:focus-visible': {
-            outline: 'none',
-            'box-shadow': '0 0 0 2px var(--bg-cream, #FAFAF8), 0 0 0 4px var(--focus-ring-color, #7C6545)',
-            'border-radius': '4px',
+            outline: '2px solid #C44D2B',
+            'outline-offset': '2px',
           },
         },
-        // Strong focus ring - 3px for better visibility
         '.focus-ring-strong': {
           '&:focus-visible': {
-            outline: 'none',
-            'box-shadow': '0 0 0 2px var(--bg-cream, #FAFAF8), 0 0 0 5px var(--focus-ring-color, #7C6545)',
-            'border-radius': '4px',
+            outline: '3px solid #C44D2B',
+            'outline-offset': '2px',
           },
         },
-        // Inset focus ring - for buttons
         '.focus-ring-inset': {
           '&:focus-visible': {
-            outline: 'none',
-            'box-shadow': 'inset 0 0 0 2px var(--focus-ring-color, #7C6545)',
-            'border-radius': '4px',
+            outline: '2px solid #C44D2B',
+            'outline-offset': '-2px',
           },
         },
-        // Focus ring for dark backgrounds
         '.focus-ring-dark': {
           '&:focus-visible': {
-            outline: 'none',
-            'box-shadow': '0 0 0 2px #232221, 0 0 0 5px #BFA67D',
-            'border-radius': '4px',
+            outline: '3px solid #C44D2B',
+            'outline-offset': '2px',
           },
         },
+        // Keep glass classes as no-ops so existing code doesn't break
+        '.glass': {},
+        '.glass-strong': {},
       }
       addUtilities(focusUtilities)
     },

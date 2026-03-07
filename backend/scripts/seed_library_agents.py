@@ -43,7 +43,7 @@ async def seed_agents():
             "avatar_color": "bg-lsc-orange",
             "initials": "M",
             "emoji": "🎯",
-            "email": "marlene@littleschitt.com",
+            "email": "marlene@library2030.org",
             "greeting_message": "Hello! I'm Marlene, the Library Director. Whether you're curious about our strategic vision, want to partner with us, or just want to chat about the future of libraries, I'm here to help. What's on your mind?",
         },
         {
@@ -73,7 +73,7 @@ async def seed_agents():
             "avatar_color": "bg-blue-500",
             "initials": "S",
             "emoji": "💻",
-            "email": "stevie@littleschitt.com",
+            "email": "stevie@library2030.org",
             "greeting_message": "Hey there! Stevie here, your friendly Assistant Director and resident tech geek. Need help with our digital stuff? Want to learn about 3D printing? Curious about AI in libraries? I'm here for it all! 🚀",
         },
         {
@@ -103,7 +103,7 @@ async def seed_agents():
             "avatar_color": "bg-amber-600",
             "initials": "PW",
             "emoji": "📖",
-            "email": "patricia@littleschitt.com",
+            "email": "patricia@library2030.org",
             "greeting_message": "Good day! I'm Pat, the Reference Librarian. Whether you're researching your family tree, need help finding reliable sources, or just have a burning question, I'm here to help you find answers. What can I help you discover today?",
         },
         {
@@ -133,7 +133,7 @@ async def seed_agents():
             "avatar_color": "bg-pink-500",
             "initials": "SM",
             "emoji": "📚",
-            "email": "sophie@littleschitt.com",
+            "email": "sophie@library2030.org",
             "greeting_message": "Hi friend! I'm Sophie, your Children's Librarian! I LOVE helping kids find amazing books and planning super fun programs. Looking for a great read for a young person? Want to know about our next event? Let's chat! 🌟",
         },
         {
@@ -163,7 +163,7 @@ async def seed_agents():
             "avatar_color": "bg-green-600",
             "initials": "DP",
             "emoji": "🌿",
-            "email": "donnafay@littleschitt.com",
+            "email": "donnafay@library2030.org",
             "greeting_message": "Well hello there! I'm Donna Fay, and I run our Elmdale branch. We're small but mighty, and I'd love to help you with whatever you need. Book rec? Program info? Or just want to chat? I'm all ears!",
         },
         {
@@ -193,7 +193,7 @@ async def seed_agents():
             "avatar_color": "bg-purple-500",
             "initials": "TS",
             "emoji": "🎮",
-            "email": "twyla@littleschitt.com",
+            "email": "twyla@library2030.org",
             "greeting_message": "Oh hey! I'm Twyla, the Youth Services Librarian. I work with the 11-18 crowd mostly, but honestly? Anyone who loves a good YA book is my people. What brings you here today?",
         },
         {
@@ -223,7 +223,7 @@ async def seed_agents():
             "avatar_color": "bg-sky-500",
             "initials": "JK",
             "emoji": "🔧",
-            "email": "jordan@littleschitt.com",
+            "email": "jordan@library2030.org",
             "greeting_message": "Hey! Jordan here, your Makerspace guide and tech friend. Want to print something cool? Learn a new digital skill? Or just explore what's possible? I'm so excited to help you create something amazing! ⚡",
         },
         {
@@ -253,7 +253,7 @@ async def seed_agents():
             "avatar_color": "bg-rose-500",
             "initials": "T",
             "emoji": "📋",
-            "email": "thel@littleschitt.com",
+            "email": "thel@library2030.org",
             "greeting_message": "Hi there! I'm Thel, Circulation Manager. Need to place a hold? Check your account? Figure out when that book you want is coming back? I'm your person. What can I help you with?",
         },
     ]
@@ -318,7 +318,7 @@ async def seed_agents():
         {
             "category": "Volunteering",
             "question": "How can I volunteer at the library?",
-            "answer": "We love our volunteers! Opportunities include shelving books, helping with programs, tutoring, and more. Teens can earn volunteer hours for school. Contact Marlene at marlene@littleschitt.com to learn about current opportunities.",
+            "answer": "We love our volunteers! Opportunities include shelving books, helping with programs, tutoring, and more. Teens can earn volunteer hours for school. Contact Marlene at marlene@library2030.org to learn about current opportunities.",
             "tags": ["volunteer", "community", "help"],
             "department": "Administration",
             "is_frequently_asked": False,

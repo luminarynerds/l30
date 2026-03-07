@@ -492,7 +492,7 @@ class InstitutionalCard(Base):
     # Deposit requirement
     deposit_required = Column(Boolean, default=False)
     deposit_amount = Column(Float, default=0.0)
-    current_deposit_id = Column(Integer, ForeignKey("outreach_deposits.id", ondelete="SET NULL"))
+    current_deposit_id = Column(Integer, ForeignKey("outreach_deposits.id", ondelete="SET NULL", use_alter=True))
 
     # Validity period
     issued_date = Column(Date, nullable=False)

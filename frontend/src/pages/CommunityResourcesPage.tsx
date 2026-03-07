@@ -75,7 +75,7 @@ const quickAccessSections: QuickAccessSection[] = [
 
 const communityServices = [
   {
-    name: 'Little Schitt Creek Food Bank',
+    name: 'Library 2030 Food Bank',
     description: 'Emergency food assistance for families in need',
     address: '500 Helping Hand Way',
     phone: '(555) 123-6789',
@@ -182,8 +182,8 @@ export default function CommunityResourcesPage(): React.ReactElement {
 
   return (
     <StandardPageLayout
-      title="Community Resource Center"
-      subtitle="Connecting you with local services, support programs, and volunteer opportunities"
+      title="The Safety Net That Actually Works"
+      subtitle="Food, housing, health, legal help, financial coaching, and crisis support — all in one place, all free, no judgment."
       icon={Heart}
     >
         {/* Quick Access */}
@@ -191,7 +191,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
           <div className="flex items-center gap-2 mb-6">
             <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
-              Quick Access to Community Support
+              Start Here — Get Help Now
             </h2>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -268,7 +268,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 mb-8">
               <h3 className="font-semibold text-red-800 dark:text-red-200 mb-2">Need Immediate Help?</h3>
               <p className="text-red-700 dark:text-red-300 text-sm mb-4">
-                If you're in crisis or need urgent assistance:
+                You don't need to explain. You don't need an appointment. Just call.
               </p>
               <div className="flex flex-wrap gap-4">
                 <a
@@ -292,10 +292,10 @@ export default function CommunityResourcesPage(): React.ReactElement {
             <div className="text-center py-16">
               <Users aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
               <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
-                No community resources found
+                We're building this resource directory
               </h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-                Try adjusting your search or filters, or check back soon for new resources.
+                Community resources are being added. In the meantime, call us at (555) 123-4567 or stop by — we can connect you with what you need right now.
               </p>
             </div>
           </div>
@@ -346,10 +346,9 @@ export default function CommunityResourcesPage(): React.ReactElement {
         {activeTab === 'financial' && (
           <div>
             <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6 mb-8">
-              <h3 className="font-semibold text-green-800 dark:text-green-200 mb-2">Free Financial Coaching</h3>
+              <h3 className="font-semibold text-green-800 dark:text-green-200 mb-2">Free One-on-One Financial Coaching</h3>
               <p className="text-green-700 dark:text-green-300 text-sm">
-                One-on-one financial coaching available by appointment. Call (555) 123-4567 to schedule a session
-                with a trained volunteer counselor.
+                Budgets, debt, credit repair, taxes, benefits enrollment — a trained volunteer walks you through it. No sales pitch. No products. Just help. Call (555) 123-4567 to schedule.
               </p>
             </div>
 
@@ -387,10 +386,9 @@ export default function CommunityResourcesPage(): React.ReactElement {
         {activeTab === 'volunteer' && (
           <div>
             <div className="bg-lsc-cream dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Make a Difference</h3>
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Your Time Changes Things</h3>
               <p className="text-lsc-orange dark:text-lsc-orange-light text-sm">
-                Volunteering is a great way to give back to your community, meet new people, and develop new skills.
-                Check out these opportunities to get involved!
+                Every volunteer hour here goes directly to someone who needs it. No galas. No overhead. Just people helping people.
               </p>
             </div>
 

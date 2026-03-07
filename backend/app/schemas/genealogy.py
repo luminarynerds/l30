@@ -240,7 +240,7 @@ class GenealogyDashboard(BaseModel):
     published_submissions: int
     latest_courses: List[GenealogyTrainingCoursePublic]
     latest_submissions: List[CommunityArchiveSubmissionPublic]
-    genealogist_contact_email: str = "patricia@littleschitt.com"
+    genealogist_contact_email: str = "patricia@library2030.org"
 
     class Config:
         from_attributes = True

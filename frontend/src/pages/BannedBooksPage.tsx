@@ -141,7 +141,7 @@ export default function BannedBooksPage() {
               Our Commitment
             </h2>
             <p className="text-lsc-dark/80 dark:text-lsc-cream/90">
-              Little Schitt Creek Library is committed to providing materials that represent
+              Library 2030 is committed to providing materials that represent
               diverse viewpoints on a wide range of topics. We support the freedom to read and
               oppose censorship. When materials are challenged, we follow a fair and transparent
               review process guided by the American Library Association's Library Bill of Rights.

@@ -23,7 +23,7 @@ async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False
 BOARD_MEMBERS = [
     {
         "full_name": "Margaret 'Peggy' Thompson",
-        "email": "pthompson@littleschitt.gov",
+        "email": "pthompson@library2030.org",
         "position": "president",
         "term_start_date": datetime(2023, 1, 1, tzinfo=timezone.utc),
         "term_end_date": datetime(2027, 12, 31, tzinfo=timezone.utc),
@@ -56,7 +56,7 @@ BOARD_MEMBERS = [
     },
     {
         "full_name": "William 'Bill' Okonkwo",
-        "email": "bill.okonkwo@littleschittschools.edu",
+        "email": "bill.okonkwo@library2030.org",
         "position": "vice_president",
         "term_start_date": datetime(2021, 1, 1, tzinfo=timezone.utc),
         "term_end_date": datetime(2025, 12, 31, tzinfo=timezone.utc),

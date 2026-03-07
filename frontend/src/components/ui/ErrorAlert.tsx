@@ -77,7 +77,7 @@ export function ErrorAlert({
   onAction,
   actionText = 'Go back',
   showSupport = false,
-  supportLink = 'mailto:howdy@littleschitt.com',
+  supportLink = 'mailto:hello@library2030.org',
   errorCode,
   dismissible = false,
   onDismiss,

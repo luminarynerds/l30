@@ -60,9 +60,9 @@
     "skipToNavigation": "Перейти к навигации"
   },
   "header": {
-    "libraryName": "Little Schitt Creek",
+    "libraryName": "Library 2030",
     "librarySubtitle": "Региональная библиотека",
-    "libraryFullName": "Региональная библиотека Little Schitt Creek"
+    "libraryFullName": "Региональная библиотека Library 2030"
   },
   "catalog": {
     "title": "Каталог",
@@ -102,7 +102,7 @@
     "theme": "Тема"
   },
   "footer": {
-    "copyright": "© 2026 Региональная библиотека Little Schitt Creek",
+    "copyright": "© 2026 Региональная библиотека Library 2030",
     "privacy": "Политика конфиденциальности",
     "status": "Статус",
     "terms": "Условия использования",

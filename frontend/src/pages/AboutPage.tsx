@@ -57,9 +57,9 @@ const timelineEvents: TimelineEvent[] = [
     description: 'Curbside pickup, virtual story times, and WiFi hotspot lending keep us connected.',
   },
   {
-    year: '2025',
-    title: 'AI Soft Launch',
-    description: 'Community-designed AI system goes live in November. Privacy-first, built on a server in our back closet.',
+    year: '2026',
+    title: 'The Platform',
+    description: 'Tool lending, legal clinics, workforce development, maker spaces, and community-built AI go live. The library becomes the most useful building in town.',
   },
 ];
 
@@ -131,8 +131,8 @@ export default function AboutPage(): React.ReactElement {
 
   return (
     <StandardPageLayout
-      title="About the Library"
-      subtitle="A small-town library that puts community first, not just the collection."
+      title="The Most Useful Place in Town"
+      subtitle="Not a museum for books. A platform for people."
       icon={BookOpen}
     >
 
@@ -146,14 +146,14 @@ export default function AboutPage(): React.ReactElement {
                   <Sparkles className="w-5 h-5 text-sage-600 dark:text-sage-400" />
                 </div>
                 <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                  Our Story
+                  How We Got Here
                 </h2>
               </div>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                In 1952, a group of book lovers pooled their personal collections, convinced a storefront owner to let them use his empty shop rent-free, and opened their doors with 500 books and boundless optimism. Seventy-plus years later, we've grown into a multi-branch system serving thousands of patrons, but we've never lost the scrappy, figure-it-out spirit of that first lending library.
+                In 1952, a group of book lovers pooled their personal collections and opened in a donated storefront with 500 books. Seventy years later, we've become something they never imagined — a place where you can borrow a laptop, consult a lawyer, fix your bike, learn to weld, get your taxes done, print a resume, record a podcast, and yes, still check out a book. But we never lost the spirit of that first lending library: figure it out, make it work, help everyone.
               </p>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
-                We're still a place where everyone belongs and questions are welcome. A living room for democracy, a launchpad for immigrants building new lives, a quiet refuge for neurodivergent minds, and a maker space where teenagers discover what they're capable of. We're also honest about what we're getting right and what we're still figuring out.
+                Today we're a living room for democracy, a launchpad for people building new lives, a quiet refuge for minds that work differently, and a workshop where teenagers discover what they're capable of. We're also honest about what we're still figuring out.
               </p>
             </div>
             <div className="space-y-4">
@@ -199,7 +199,7 @@ export default function AboutPage(): React.ReactElement {
               <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             </div>
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              Why We're Moving Away from OverDrive and Hoopla
+              Why We Own Our Digital Collection
             </h2>
           </div>
 
@@ -305,11 +305,11 @@ export default function AboutPage(): React.ReactElement {
               <Sparkles className="w-5 h-5 text-sage-600 dark:text-sage-400" />
             </div>
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              Why We Built Our Own AI
+              Why We Built Our Own Tools
             </h2>
           </div>
           <p className="text-earth-600 dark:text-earth-300 mb-8 ml-[52px]">
-            And what keeps us up at night about it
+            And why we're honest about what they can't do
           </p>
 
           {/* The Problem */}
@@ -433,7 +433,7 @@ export default function AboutPage(): React.ReactElement {
             </h2>
           </div>
           <p className="text-earth-600 dark:text-earth-300 mb-8 ml-[52px]">
-            Equity built into the architecture, not bolted on as an afterthought
+            Not an add-on. Not an afterthought. The foundation.
           </p>
 
           <div className="grid md:grid-cols-2 gap-6 mb-6">
@@ -555,7 +555,7 @@ export default function AboutPage(): React.ReactElement {
 
           <p className="text-earth-600 dark:text-earth-300 text-sm leading-relaxed max-w-3xl">
             We subscribe to the American Library Association's <em>Library Bill of Rights</em> and the <em>Freedom to Read Statement</em>. These aren't just posters on our wall. They're how we operate. If you have concerns about something in our collection, we genuinely want to hear from you. Start the conversation at the front desk or email us at{' '}
-            <a href="mailto:howdy@littleschitt.com" className="text-lsc-orange hover:underline">howdy@littleschitt.com</a>.
+            <a href="mailto:hello@library2030.org" className="text-lsc-orange hover:underline">hello@library2030.org</a>.
           </p>
         </div>
       </section>
@@ -674,10 +674,10 @@ export default function AboutPage(): React.ReactElement {
       <section className="py-12 bg-lsc-cream dark:bg-lsc-dark">
         <div className="container mx-auto px-4 max-w-2xl text-center">
           <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-            Come Say Hi
+            This Is Your Library
           </h2>
           <p className="text-earth-600 dark:text-earth-300 mb-8">
-            Stop by, call, or email. We're happy to answer questions, recommend books, or just talk about what you're reading.
+            Stop by. Bring a question. Bring a project. Bring nothing at all. We're here.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
@@ -697,9 +697,9 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           <div className="flex items-center justify-center gap-6 text-sm text-earth-600 dark:text-earth-300">
-            <a href="mailto:howdy@littleschitt.com" className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
+            <a href="mailto:hello@library2030.org" className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
               <Mail className="w-4 h-4" />
-              howdy@littleschitt.com
+              hello@library2030.org
             </a>
             <a href="tel:5551234567" className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
               <Phone className="w-4 h-4" />

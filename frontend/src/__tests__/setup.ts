@@ -15,6 +15,23 @@ Object.defineProperty(window, "matchMedia", {
   })),
 })
 
+// Mock IntersectionObserver (not available in jsdom)
+class MockIntersectionObserver {
+  observe = vi.fn()
+  unobserve = vi.fn()
+  disconnect = vi.fn()
+  constructor(callback: IntersectionObserverCallback) {
+    // Immediately trigger with isIntersecting: true so elements become visible
+    setTimeout(() => {
+      callback(
+        [{ isIntersecting: true, target: document.createElement('div') } as IntersectionObserverEntry],
+        this as unknown as IntersectionObserver,
+      )
+    }, 0)
+  }
+}
+Object.defineProperty(window, 'IntersectionObserver', { value: MockIntersectionObserver })
+
 // Mock localStorage before other imports
 const localStorageMock = {
   getItem: vi.fn(),
