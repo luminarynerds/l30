@@ -115,5 +115,89 @@ export const indieCatalogCategory: FAQCategory = {
         </div>
       ),
     },
+    {
+      question: 'How are indie books vetted before they go live?',
+      quickAnswer: 'Automated quality checks plus staff review. Nothing goes live without human approval.',
+      answer: (
+        <div className="space-y-3">
+          <p>Every submission goes through a multi-step review before it appears in the catalog:</p>
+          <ol className="list-decimal list-inside space-y-2 ml-2">
+            <li><strong>Automated quality check</strong> — File format validation, metadata completeness, and basic content screening</li>
+            <li><strong>Staff review</strong> — A librarian reads the submission to check for spam, plagiarism, and suitability for public library audiences</li>
+            <li><strong>Decision</strong> — Approved, revision requested (with specific feedback), or rejected</li>
+          </ol>
+          <p className="font-medium mt-4">What we look for:</p>
+          <ul className="list-disc list-inside space-y-1 ml-2">
+            <li>Original work (no plagiarism or AI-generated spam)</li>
+            <li>Complete, readable file with proper formatting</li>
+            <li>Appropriate for public library audiences</li>
+            <li>Accurate metadata (title, description, genre)</li>
+          </ul>
+          <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
+            <strong>What we don't do:</strong> We don't reject books based on viewpoint, genre, or literary style. Our criteria focus on quality and authenticity, not personal taste. We follow ALA intellectual freedom principles.
+          </p>
+        </div>
+      ),
+    },
+    {
+      question: 'What are Indie Vault Access Cards?',
+      quickAnswer: 'Subscription cards that give you expanded access to our indie eBook collection.',
+      answer: (
+        <div className="space-y-3">
+          <p><strong>Indie Vault Access Cards</strong> are optional subscription cards that expand your borrowing access to our indie eBook collection.</p>
+          <p className="font-medium mt-4">Three tiers available:</p>
+          <div className="grid gap-2 text-sm mt-2">
+            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+              <strong>Basic ($25/yr)</strong> – 5 borrows/month, 2 concurrent
+            </div>
+            <div className="p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
+              <strong>Standard ($35/yr)</strong> – 15 borrows/month, 5 concurrent, monthly reading digest
+            </div>
+            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+              <strong>Unlimited ($50/yr)</strong> – Unlimited borrows, 10 concurrent, early access to new books
+            </div>
+          </div>
+          <p className="mt-4 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200 text-sm">
+            <strong>Note:</strong> Many indie eBooks are still free with your library card. Vault cards are for patrons who want expanded access and want to directly support indie authors.
+          </p>
+          <p className="mt-3 text-sm">
+            <Link to="/indie/vault/subscribe" className="text-lsc-orange hover:underline">View Vault Access Cards</Link>
+          </p>
+        </div>
+      ),
+    },
+    {
+      question: 'Do I need a Vault card to read indie eBooks?',
+      quickAnswer: 'No! Many indie eBooks are free. Vault cards expand your access.',
+      answer: (
+        <div className="space-y-3">
+          <p><strong>No.</strong> Our indie catalog includes free titles available to all cardholders. Vault Access Cards are optional and give you:</p>
+          <ul className="list-disc list-inside space-y-1 ml-2">
+            <li>Higher monthly borrow limits</li>
+            <li>More concurrent borrows</li>
+            <li>Priority access to popular titles</li>
+            <li>Early access to new releases (Unlimited tier)</li>
+          </ul>
+          <p className="mt-3 text-sm">Think of it like the difference between free Spotify and Spotify Premium: the free version works great, the paid version removes limits.</p>
+        </div>
+      ),
+    },
+    {
+      question: 'Where does the money from Vault cards go?',
+      quickAnswer: 'Revenue is split between author royalties and library collection development.',
+      answer: (
+        <div className="space-y-3">
+          <p>Vault Access Card revenue is split transparently:</p>
+          <ul className="list-disc list-inside space-y-2 ml-2">
+            <li><strong>Author royalties</strong> – A portion goes directly to indie authors based on borrows</li>
+            <li><strong>Collection development</strong> – Funds new indie acquisitions and platform maintenance</li>
+            <li><strong>Library operations</strong> – Supports the staff and infrastructure that make it all work</li>
+          </ul>
+          <p className="mt-3 text-sm">
+            We publish financial breakdowns on our <Link to="/transparency/material-costs" className="text-lsc-orange hover:underline">transparency page</Link>.
+          </p>
+        </div>
+      ),
+    },
   ],
 }
