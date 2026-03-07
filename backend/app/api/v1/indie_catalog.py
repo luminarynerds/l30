@@ -14,6 +14,7 @@ from sqlalchemy import select, func, or_, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ...core.config import get_settings
 from ...core.database import get_db
 from ...models.indie_author import (
     IndieAuthor, IndieEbook,
@@ -22,6 +23,8 @@ from ...models.indie_author import (
 from ...schemas.indie_author import (
     IndieAuthorPublicResponse, IndieEbookPublicResponse, IndieEbookListResponse
 )
+from ...services.metislib_client import get_metislib_client
+from ...services.metislib_errors import MetisLibError, MetisLibNotFound, MetisLibUnavailable
 from ...services.recommendation_service import get_recommendation_service
 from ...services.trending_service import get_trending_service
 
@@ -45,6 +48,30 @@ async def browse_indie_catalog(
     db: AsyncSession = Depends(get_db)
 ):
     """Browse the indie ebook catalog."""
+    settings = get_settings()
+    if settings.metislib_enabled:
+        client = get_metislib_client()
+        try:
+            filters = {"source_type": "indie"}
+            if genre:
+                filters["genre"] = genre
+            if content_rating:
+                filters["content_rating"] = content_rating.value
+            if author_id:
+                filters["author_id"] = author_id
+            result = await client.search_catalog(q=q, filters=filters, page=page, per_page=per_page)
+            logger.info(f"MetisLib catalog returned {result.get('total', '?')} items")
+            return result
+        except MetisLibNotFound:
+            raise HTTPException(status_code=404, detail="Not found")
+        except MetisLibUnavailable as e:
+            logger.warning(f"MetisLib unavailable, falling back to local: {e}")
+        except MetisLibError as e:
+            logger.warning(f"MetisLib error, falling back to local: {e}")
+        except Exception as e:
+            logger.warning(f"Unexpected MetisLib error, falling back to local: {type(e).__name__}: {e}")
+
+    # --- Local DB fallback ---
     # Base query - only approved, lending-enabled books
     base_filter = and_(
         IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
@@ -133,6 +160,16 @@ async def get_catalog_ebook(
     db: AsyncSession = Depends(get_db)
 ):
     """Get details of a specific ebook in the catalog."""
+    settings = get_settings()
+    if settings.metislib_enabled:
+        client = get_metislib_client()
+        try:
+            return await client.get_ebook(ebook_id)
+        except MetisLibNotFound:
+            pass  # Fall through to local DB
+        except (MetisLibUnavailable, MetisLibError) as e:
+            logger.warning(f"MetisLib error for ebook {ebook_id}, falling back to local: {e}")
+
     result = await db.execute(
         select(IndieEbook)
         .options(selectinload(IndieEbook.author))
