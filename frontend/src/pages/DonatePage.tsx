@@ -13,7 +13,8 @@ import {
   CreditCard,
   Banknote,
   CircleDollarSign,
-  CheckCircle2
+  CheckCircle2,
+  Feather
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 
@@ -79,6 +80,11 @@ interface ImpactArea {
 }
 
 const impactAreas: ImpactArea[] = [
+  {
+    title: 'Indie Vault Access Cards',
+    description: 'Fund access cards that let patrons borrow DRM-free eBooks from independent authors. Every card supports local writers and expands our indie collection.',
+    icon: <Feather className="w-6 h-6" />,
+  },
   {
     title: 'Children\'s Programs',
     description: 'Fund storytime sessions, summer reading programs, and early literacy initiatives that help kids develop a love for reading.',
@@ -303,6 +309,28 @@ export default function DonatePage(): React.ReactElement {
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
               Give the gift of time! Help with shelving, programs, events, or special projects. Your time makes a real difference.
             </p>
+          </div>
+        </div>
+
+        {/* Indie Vault Callout */}
+        <div className="mt-6 bg-gradient-to-r from-amber-50 to-lsc-cream dark:from-amber-900/20 dark:to-earth-700 rounded-xl p-5 border border-amber-200 dark:border-amber-800">
+          <div className="flex items-start gap-4">
+            <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0">
+              <Feather aria-hidden="true" className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+            </div>
+            <div>
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">Gift an Indie Vault Access Card</h3>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+                Know a reader who loves discovering new voices? Indie Vault cards give patrons access to our growing collection of DRM-free eBooks from independent authors. Cards start at $25 and directly support both the library and local writers.
+              </p>
+              <Link
+                to="/indie/vault/subscribe"
+                className="inline-flex items-center gap-2 text-sm text-lsc-orange hover:text-lsc-orange/80 dark:text-lsc-orange-light dark:hover:text-lsc-orange font-medium"
+              >
+                Learn about Vault Access Cards
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>

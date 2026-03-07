@@ -22,6 +22,7 @@ const IndieAudiobookCatalogPage = lazy(() => import('../pages/IndieAudiobookCata
 const IndieAudiobookDetailPage = lazy(() => import('../pages/IndieAudiobookDetailPage'))
 const IndieAudiobookBorrowsPage = lazy(() => import('../pages/IndieAudiobookBorrowsPage'))
 const IndieAudiobookFormPage = lazy(() => import('../pages/IndieAudiobookFormPage'))
+const IndieVaultSubscriptionPage = lazy(() => import('../pages/IndieVaultSubscriptionPage'))
 
 export default function IndieRoutes(): React.ReactElement {
   return (
@@ -48,6 +49,7 @@ export default function IndieRoutes(): React.ReactElement {
       <Route path="audiobooks/upload" element={<RequireAuth><IndieAudiobookFormPage /></RequireAuth>} />
       <Route path="audiobooks/new" element={<RequireAuth><IndieAudiobookFormPage /></RequireAuth>} />
       <Route path="audiobooks/:id" element={<IndieAudiobookDetailPage />} />
+      <Route path="vault/subscribe" element={<IndieVaultSubscriptionPage />} />
     </Routes>
   )
 }

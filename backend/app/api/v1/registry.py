@@ -336,6 +336,9 @@ def register_indie_platform_routers(app: FastAPI) -> None:
     # Ebook/audiobook wrappers - no extra guard since they delegate to lending
     app.include_router(indie_ebooks.router, prefix="/api/v1")
     app.include_router(indie_audiobooks.router, prefix="/api/v1")
+    ebook_access_cards = _lazy_import('app.api.v1.ebook_access_cards')
+    app.include_router(ebook_access_cards.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(ebook_access_cards.admin_router, prefix="/api/v1", dependencies=_indie_deps)
 
 
 def register_patron_services_routers(app: FastAPI) -> None:
