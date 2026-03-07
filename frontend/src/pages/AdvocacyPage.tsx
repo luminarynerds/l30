@@ -817,7 +817,10 @@ export default function AdvocacyPage(): React.ReactElement {
               {templates.map((tpl) => (
                 <button
                   key={tpl.id}
-                  onClick={() => setSelectedTemplate(tpl)}
+                  onClick={() => {
+                    setSelectedTemplate(tpl)
+                    setTimeout(() => document.getElementById('letter-body')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100)
+                  }}
                   className={`px-4 py-3 rounded-xl border text-left transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
                     selectedTemplate?.id === tpl.id
                       ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
