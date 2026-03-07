@@ -15,6 +15,7 @@ from typing import List, Optional, Dict, Any
 from datetime import datetime, date, timedelta, timezone
 from pydantic import BaseModel, Field
 
+from ....core.config import get_settings
 from ....core.database import get_db
 from ..auth import get_current_user
 from ....models.user import User
@@ -27,6 +28,11 @@ from ....models.indie_analytics import (
     ReportFormat, ReportStatus, RecommendationType
 )
 from ....services.indie_analytics_service import IndieAnalyticsService
+from ....services.metislib_client import get_metislib_client
+from ....services.metislib_errors import (
+    MetisLibError, MetisLibUnavailable, MetisLibNotFound
+)
+from ....utils.patron_hash import generate_patron_hash
 
 router = APIRouter(prefix="/indie/analytics", tags=["Indie Analytics"])
 
@@ -262,21 +268,32 @@ async def get_author_dashboard(
     Get author's complete dashboard with current metrics and configuration.
     Returns dashboard config, latest metrics, and quick stats.
     """
-    author = await get_author_or_404(current_user, db)
-    service = IndieAnalyticsService(db)
+    settings = get_settings()
+    if settings.metislib_enabled:
+        client = get_metislib_client()
+        patron_hash = generate_patron_hash(current_user.id)
+        try:
+            return await client._request("GET", "/analytics/dashboard", patron_hash=patron_hash)
+        except MetisLibUnavailable:
+            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+        except MetisLibError as e:
+            raise HTTPException(status_code=502, detail=str(e))
+    else:
+        author = await get_author_or_404(current_user, db)
+        service = IndieAnalyticsService(db)
 
-    dashboard_data = await service.get_dashboard_overview(author.id)
+        dashboard_data = await service.get_dashboard_overview(author.id)
 
-    # Update last viewed timestamp
-    query = select(AuthorDashboard).where(AuthorDashboard.author_id == author.id)
-    result = await db.execute(query)
-    dashboard = result.scalar_one_or_none()
+        # Update last viewed timestamp
+        query = select(AuthorDashboard).where(AuthorDashboard.author_id == author.id)
+        result = await db.execute(query)
+        dashboard = result.scalar_one_or_none()
 
-    if dashboard:
-        dashboard.last_viewed_at = datetime.now(timezone.utc)
-        await db.commit()
+        if dashboard:
+            dashboard.last_viewed_at = datetime.now(timezone.utc)
+            await db.commit()
 
-    return dashboard_data
+        return dashboard_data
 
 
 @router.put("/dashboard/config", response_model=Dict[str, Any])
@@ -323,25 +340,43 @@ async def get_author_metrics(
     Get author's aggregated metrics over time.
     Filter by period and date range. Returns historical metrics data.
     """
-    author = await get_author_or_404(current_user, db)
+    settings = get_settings()
+    if settings.metislib_enabled:
+        client = get_metislib_client()
+        patron_hash = generate_patron_hash(current_user.id)
+        params = {"limit": limit}
+        if period:
+            params["period"] = period.value if hasattr(period, 'value') else str(period)
+        if start_date:
+            params["start_date"] = str(start_date)
+        if end_date:
+            params["end_date"] = str(end_date)
+        try:
+            return await client._request("GET", "/analytics/metrics", params=params, patron_hash=patron_hash)
+        except MetisLibUnavailable:
+            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+        except MetisLibError as e:
+            raise HTTPException(status_code=502, detail=str(e))
+    else:
+        author = await get_author_or_404(current_user, db)
 
-    query = select(AuthorMetrics).where(AuthorMetrics.author_id == author.id)
+        query = select(AuthorMetrics).where(AuthorMetrics.author_id == author.id)
 
-    if period:
-        query = query.where(AuthorMetrics.period == period)
+        if period:
+            query = query.where(AuthorMetrics.period == period)
 
-    if start_date:
-        query = query.where(AuthorMetrics.start_date >= start_date)
+        if start_date:
+            query = query.where(AuthorMetrics.start_date >= start_date)
 
-    if end_date:
-        query = query.where(AuthorMetrics.end_date <= end_date)
+        if end_date:
+            query = query.where(AuthorMetrics.end_date <= end_date)
 
-    query = query.order_by(desc(AuthorMetrics.start_date)).limit(limit)
+        query = query.order_by(desc(AuthorMetrics.start_date)).limit(limit)
 
-    result = await db.execute(query)
-    metrics = result.scalars().all()
+        result = await db.execute(query)
+        metrics = result.scalars().all()
 
-    return [MetricsResponse.model_validate(m) for m in metrics]
+        return [MetricsResponse.model_validate(m) for m in metrics]
 
 
 @router.get("/books/{ebook_id}/analytics", response_model=List[BookAnalyticsResponse])
@@ -356,20 +391,39 @@ async def get_book_analytics(
     Get analytics for a specific book.
     Shows performance metrics, engagement, and discovery data.
     """
-    author = await get_author_or_404(current_user, db)
-    await verify_book_ownership(ebook_id, author.id, db)
+    settings = get_settings()
+    if settings.metislib_enabled:
+        client = get_metislib_client()
+        patron_hash = generate_patron_hash(current_user.id)
+        params = {"limit": limit}
+        if period:
+            params["period"] = period.value if hasattr(period, 'value') else str(period)
+        try:
+            return await client._request(
+                "GET", f"/analytics/books/{ebook_id}",
+                params=params, patron_hash=patron_hash,
+            )
+        except MetisLibNotFound:
+            raise HTTPException(status_code=404, detail="Ebook not found or not owned by author")
+        except MetisLibUnavailable:
+            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+        except MetisLibError as e:
+            raise HTTPException(status_code=502, detail=str(e))
+    else:
+        author = await get_author_or_404(current_user, db)
+        await verify_book_ownership(ebook_id, author.id, db)
 
-    query = select(BookAnalytics).where(BookAnalytics.ebook_id == ebook_id)
+        query = select(BookAnalytics).where(BookAnalytics.ebook_id == ebook_id)
 
-    if period:
-        query = query.where(BookAnalytics.period == period)
+        if period:
+            query = query.where(BookAnalytics.period == period)
 
-    query = query.order_by(desc(BookAnalytics.start_date)).limit(limit)
+        query = query.order_by(desc(BookAnalytics.start_date)).limit(limit)
 
-    result = await db.execute(query)
-    analytics = result.scalars().all()
+        result = await db.execute(query)
+        analytics = result.scalars().all()
 
-    return [BookAnalyticsResponse.model_validate(a) for a in analytics]
+        return [BookAnalyticsResponse.model_validate(a) for a in analytics]
 
 
 @router.get("/books/compare", response_model=Dict[str, Any])
@@ -530,12 +584,27 @@ async def get_trending_insights(
     Get trending insights for author's content.
     Shows what's hot and what's cooling off.
     """
-    author = await get_author_or_404(current_user, db)
+    settings = get_settings()
+    if settings.metislib_enabled:
+        client = get_metislib_client()
+        patron_hash = generate_patron_hash(current_user.id)
+        try:
+            return await client._request(
+                "GET", "/analytics/trending",
+                params={"days": days},
+                patron_hash=patron_hash,
+            )
+        except MetisLibUnavailable:
+            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+        except MetisLibError as e:
+            raise HTTPException(status_code=502, detail=str(e))
+    else:
+        author = await get_author_or_404(current_user, db)
 
-    service = IndieAnalyticsService(db)
-    trending = await service.get_trending_insights(author.id, days)
+        service = IndieAnalyticsService(db)
+        trending = await service.get_trending_insights(author.id, days)
 
-    return trending
+        return trending
 
 
 # ============================================================================

@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import RequireAuth from '../components/RequireAuth'
 
 const IndieCatalogPage = lazy(() => import('../pages/IndieCatalogPage'))
@@ -49,6 +49,7 @@ export default function IndieRoutes(): React.ReactElement {
       <Route path="audiobooks/upload" element={<RequireAuth><IndieAudiobookFormPage /></RequireAuth>} />
       <Route path="audiobooks/new" element={<RequireAuth><IndieAudiobookFormPage /></RequireAuth>} />
       <Route path="audiobooks/:id" element={<IndieAudiobookDetailPage />} />
+      <Route path="vault" element={<Navigate to="/indie/vault/subscribe" replace />} />
       <Route path="vault/subscribe" element={<IndieVaultSubscriptionPage />} />
     </Routes>
   )

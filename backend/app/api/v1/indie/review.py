@@ -15,6 +15,7 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ....core.config import get_settings
 from ....core.database import get_db
 from ....core.exceptions import InternalServerError
 from ....core.error_codes import ErrorCode
@@ -28,6 +29,10 @@ from ....schemas.indie_author import (
     StaffReviewRequest, StaffReviewQueueItem, StaffReviewQueueResponse
 )
 from ....services.indie_ebook_service import get_file_service, get_ai_review_service
+from ....services.metislib_client import get_metislib_client
+from ....services.metislib_errors import (
+    MetisLibError, MetisLibUnavailable, MetisLibNotFound, MetisLibValidationError
+)
 from ....core.email import (
     send_indie_review_notification,
     send_indie_author_verification_notification,
@@ -63,48 +68,58 @@ async def get_staff_review_queue(
     db: AsyncSession = Depends(get_db)
 ):
     """Get queue of ebooks awaiting staff review."""
-    # Count total
-    count_query = select(func.count(IndieEbook.id)).where(
-        IndieEbook.submission_status == EbookSubmissionStatus.STAFF_REVIEW
-    )
-    total_result = await db.execute(count_query)
-    total = total_result.scalar() or 0
-
-    # Get items with author info
-    query = (
-        select(IndieEbook)
-        .options(selectinload(IndieEbook.author))
-        .where(IndieEbook.submission_status == EbookSubmissionStatus.STAFF_REVIEW)
-        .order_by(IndieEbook.submitted_at.asc())
-        .offset((page - 1) * per_page)
-        .limit(per_page)
-    )
-
-    result = await db.execute(query)
-    ebooks = result.scalars().all()
-
-    items = [
-        StaffReviewQueueItem(
-            ebook_id=e.id,
-            title=e.title,
-            author_pen_name=e.author.pen_name,
-            author_trust_level=e.author.trust_level,
-            submitted_at=e.submitted_at,
-            ai_quality_score=e.ai_quality_score,
-            ai_flagged_issues=e.ai_flagged_issues or [],
-            content_rating=e.content_rating,
-            file_format=e.file_format,
-            word_count=e.word_count
+    settings = get_settings()
+    if settings.metislib_enabled:
+        client = get_metislib_client()
+        try:
+            return await client.get_pending_reviews(page=page, per_page=per_page)
+        except MetisLibUnavailable:
+            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+        except MetisLibError as e:
+            raise HTTPException(status_code=502, detail=str(e))
+    else:
+        # Count total
+        count_query = select(func.count(IndieEbook.id)).where(
+            IndieEbook.submission_status == EbookSubmissionStatus.STAFF_REVIEW
         )
-        for e in ebooks
-    ]
+        total_result = await db.execute(count_query)
+        total = total_result.scalar() or 0
 
-    return StaffReviewQueueResponse(
-        items=items,
-        total=total,
-        page=page,
-        per_page=per_page
-    )
+        # Get items with author info
+        query = (
+            select(IndieEbook)
+            .options(selectinload(IndieEbook.author))
+            .where(IndieEbook.submission_status == EbookSubmissionStatus.STAFF_REVIEW)
+            .order_by(IndieEbook.submitted_at.asc())
+            .offset((page - 1) * per_page)
+            .limit(per_page)
+        )
+
+        result = await db.execute(query)
+        ebooks = result.scalars().all()
+
+        items = [
+            StaffReviewQueueItem(
+                ebook_id=e.id,
+                title=e.title,
+                author_pen_name=e.author.pen_name,
+                author_trust_level=e.author.trust_level,
+                submitted_at=e.submitted_at,
+                ai_quality_score=e.ai_quality_score,
+                ai_flagged_issues=e.ai_flagged_issues or [],
+                content_rating=e.content_rating,
+                file_format=e.file_format,
+                word_count=e.word_count
+            )
+            for e in ebooks
+        ]
+
+        return StaffReviewQueueResponse(
+            items=items,
+            total=total,
+            page=page,
+            per_page=per_page
+        )
 
 
 @router.get("/staff/ebooks/{ebook_id}", response_model=IndieEbookResponse)
@@ -136,76 +151,94 @@ async def submit_staff_review(
     db: AsyncSession = Depends(get_db)
 ):
     """Submit staff review decision for an ebook."""
-    result = await db.execute(
-        select(IndieEbook)
-        .options(selectinload(IndieEbook.author).selectinload(IndieAuthor.user))
-        .where(IndieEbook.id == ebook_id)
-    )
-    ebook = result.scalar_one_or_none()
-    if not ebook:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+    settings = get_settings()
+    if settings.metislib_enabled:
+        client = get_metislib_client()
+        try:
+            return await client.review_submission(
+                ebook_id,
+                decision=review.decision.value if hasattr(review.decision, 'value') else str(review.decision),
+                notes=review.notes or "",
+            )
+        except MetisLibNotFound:
+            raise HTTPException(status_code=404, detail="Ebook not found")
+        except MetisLibValidationError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+        except MetisLibUnavailable:
+            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+        except MetisLibError as e:
+            raise HTTPException(status_code=502, detail=str(e))
+    else:
+        result = await db.execute(
+            select(IndieEbook)
+            .options(selectinload(IndieEbook.author).selectinload(IndieAuthor.user))
+            .where(IndieEbook.id == ebook_id)
+        )
+        ebook = result.scalar_one_or_none()
+        if not ebook:
+            raise HTTPException(status_code=404, detail="Ebook not found")
 
-    # Create review record
-    review_record = EbookSubmissionReview(
-        ebook_id=ebook.id,
-        review_type=ReviewType.STAFF_MANUAL,
-        reviewer_id=staff_user.id,
-        decision=review.decision,
-        notes=review.notes
-    )
-    db.add(review_record)
+        # Create review record
+        review_record = EbookSubmissionReview(
+            ebook_id=ebook.id,
+            review_type=ReviewType.STAFF_MANUAL,
+            reviewer_id=staff_user.id,
+            decision=review.decision,
+            notes=review.notes
+        )
+        db.add(review_record)
 
-    # Update ebook based on decision
-    ebook.staff_reviewer_id = staff_user.id
-    ebook.staff_review_notes = review.notes
-    ebook.staff_reviewed_at = datetime.now(timezone.utc)
+        # Update ebook based on decision
+        ebook.staff_reviewer_id = staff_user.id
+        ebook.staff_review_notes = review.notes
+        ebook.staff_reviewed_at = datetime.now(timezone.utc)
 
-    if review.decision == ReviewDecision.APPROVE:
-        ebook.submission_status = EbookSubmissionStatus.APPROVED
-        ebook.approved_at = datetime.now(timezone.utc)
-        ebook.author.approved_books += 1
+        if review.decision == ReviewDecision.APPROVE:
+            ebook.submission_status = EbookSubmissionStatus.APPROVED
+            ebook.approved_at = datetime.now(timezone.utc)
+            ebook.author.approved_books += 1
 
-        # Increase trust level for consistent approvals
-        if ebook.author.approved_books >= 10:
-            ebook.author.trust_level = 2
-        elif ebook.author.approved_books >= 3:
-            ebook.author.trust_level = 1
+            # Increase trust level for consistent approvals
+            if ebook.author.approved_books >= 10:
+                ebook.author.trust_level = 2
+            elif ebook.author.approved_books >= 3:
+                ebook.author.trust_level = 1
 
-    elif review.decision == ReviewDecision.REJECT:
-        ebook.submission_status = EbookSubmissionStatus.REJECTED
-        ebook.rejected_at = datetime.now(timezone.utc)
-        ebook.rejection_reason = review.rejection_reason
-        ebook.author.rejected_books += 1
+        elif review.decision == ReviewDecision.REJECT:
+            ebook.submission_status = EbookSubmissionStatus.REJECTED
+            ebook.rejected_at = datetime.now(timezone.utc)
+            ebook.rejection_reason = review.rejection_reason
+            ebook.author.rejected_books += 1
 
-    elif review.decision == ReviewDecision.NEEDS_REVISION:
-        ebook.submission_status = EbookSubmissionStatus.REVISION_REQUESTED
-        ebook.rejection_reason = review.rejection_reason
+        elif review.decision == ReviewDecision.NEEDS_REVISION:
+            ebook.submission_status = EbookSubmissionStatus.REVISION_REQUESTED
+            ebook.rejection_reason = review.rejection_reason
 
-    try:
-        await db.commit()
-        await db.refresh(ebook)
-    except Exception:
-        await db.rollback()
-        logger.exception(f"Failed to save staff review for ebook {ebook_id}")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        try:
+            await db.commit()
+            await db.refresh(ebook)
+        except Exception:
+            await db.rollback()
+            logger.exception(f"Failed to save staff review for ebook {ebook_id}")
+            raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
-    logger.info(
-        f"Staff review: ebook={ebook_id}, decision={review.decision}, reviewer={staff_user.id}"
-    )
-
-    author_user = ebook.author.user if ebook.author else None
-    if author_user and author_user.email:
-        background_tasks.add_task(
-            send_indie_review_notification,
-            to_email=author_user.email,
-            first_name=author_user.first_name,
-            book_title=ebook.title,
-            decision=ebook.submission_status.value,
-            notes=review.notes,
-            rejection_reason=ebook.rejection_reason,
+        logger.info(
+            f"Staff review: ebook={ebook_id}, decision={review.decision}, reviewer={staff_user.id}"
         )
 
-    return ebook
+        author_user = ebook.author.user if ebook.author else None
+        if author_user and author_user.email:
+            background_tasks.add_task(
+                send_indie_review_notification,
+                to_email=author_user.email,
+                first_name=author_user.first_name,
+                book_title=ebook.title,
+                decision=ebook.submission_status.value,
+                notes=review.notes,
+                rejection_reason=ebook.rejection_reason,
+            )
+
+        return ebook
 
 
 # ============================================================================

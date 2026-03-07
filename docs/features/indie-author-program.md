@@ -886,8 +886,8 @@ Access control is "DRM-lite" (access tokens, download limits). Determined users 
 ### Limitation 2: No Print Books
 Indie program only supports ebooks. No POD or physical indie books.
 
-### Limitation 3: No Revenue Sharing
-Authors not compensated for borrows. Purely exposure/promotion platform.
+### ~~Limitation 3: No Revenue Sharing~~
+**RESOLVED** - The Digital Access Card system (Indie Vault) now provides revenue sharing. See [Digital Access Card System](#digital-access-card-system-indie-vault) below.
 
 ### Limitation 4: No Author-to-Reader Messaging
 No built-in messaging between authors and readers. Communication via reviews only.
@@ -926,6 +926,100 @@ All submissions require some staff review. No fully automated approval (intentio
 4. **Public Domain Check**: Hash-based detection prevents plagiarism
 5. **Content Moderation**: AI and staff review for inappropriate content
 6. **Age Gating**: Mature content restricted to adult accounts
+
+## Digital Access Card System (Indie Vault)
+
+The Indie Vault allows patrons to purchase digital access cards for individual indie ebooks, with revenue shared between the author and the library.
+
+### Revenue Model
+
+- **Card price**: $20.00 (fixed)
+- **Stripe fee**: 3.5% ($0.70)
+- **Net revenue**: $19.30
+- **Author share**: 50% ($9.65)
+- **Library share**: 50% ($9.65)
+
+Revenue split constants are in `app/services/digital_access_service.py`.
+
+### Database Models
+
+#### DigitalAccessOrder
+**Table**: `digital_access_orders`
+
+Key fields:
+- `order_number`: Unique identifier (format: `DAC-YYYYMMDD-XXXX`)
+- `user_id`: Patron placing the order
+- `ebook_id`: The indie ebook being purchased
+- `amount`: Price ($20.00 default)
+- `status`: pending, approved, completed, failed, cancelled, refunded
+- `stripe_payment_intent_id`: For future Stripe integration (nullable)
+- `stripe_fee`, `author_share`, `library_share`: Revenue breakdown
+- `approved_by_id`, `approved_at`: Manual approval tracking
+
+#### DigitalAccessCard
+**Table**: `digital_access_cards`
+
+Key fields:
+- `card_number`: Unique card identifier (format: `CARD-YYYYMMDD-XXXX`)
+- `order_id`: One-to-one link to the order
+- `user_id`, `ebook_id`: Card holder and ebook
+- `status`: active, expired, revoked, suspended
+- `access_count`: Number of times the card has been used
+- `expires_at`: Optional expiration (null = no expiry)
+
+#### IndieEbookCopyLimit
+**Table**: `indie_ebook_copy_limits`
+
+Tracks maximum digital copies per ebook and how many have been sold.
+
+### API Endpoints
+
+#### Patron Endpoints (authenticated)
+
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/indie/vault/orders` | Create a new order (body: `{ "ebook_id": 1 }`) |
+| GET | `/indie/vault/orders` | List patron's orders (paginated) |
+| GET | `/indie/vault/orders/{id}` | Get order details |
+| GET | `/indie/vault/cards` | List patron's active cards (paginated) |
+| GET | `/indie/vault/cards/{id}` | Get card details |
+
+#### Test/Demo Endpoint (authenticated)
+
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/indie/vault/test/orders/{id}/approve` | Approve order without Stripe payment |
+
+This endpoint simulates what the Stripe webhook will do once payment credentials are configured. It approves the order, calculates the revenue split, and issues a digital access card.
+
+#### Admin Endpoints (admin role required)
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/indie/vault/admin/orders` | List all orders (with optional status filter) |
+| GET | `/indie/vault/admin/revenue` | Revenue summary dashboard |
+
+### Order Workflow
+
+1. Patron creates order → status: `pending`
+2. Payment processed (or test-approved) → status: `completed`
+3. Digital access card issued automatically
+4. Patron can view card and access ebook
+
+### Future: Stripe Integration
+
+When Stripe credentials are available:
+1. Add payment intent creation to `create_order`
+2. Add webhook handler for `payment_intent.succeeded`
+3. Webhook calls `approve_order` to issue card automatically
+4. Add `payment_intent.payment_failed` handler to mark order as failed
+
+### Seed Data
+
+`scripts/seed_digital_access.py` creates 5 test orders:
+- 2 completed orders with active cards (users 2 and 8)
+- 2 pending orders awaiting approval (users 9 and 10)
+- 1 failed order (user 8)
 
 ## Related Features
 
