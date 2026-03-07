@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   AlertTriangle, Loader2, RefreshCw, MessageSquare, CheckCircle,
   Filter, ChevronDown, ChevronUp, Search, X, FileText, XCircle,
@@ -226,10 +226,7 @@ export default function ItemIssuesUnifiedPage(): React.ReactElement {
   const totalCount = issuesData?.total || 0
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
-      <StaffSidebar />
-
-      <div className="pl-64 p-6 space-y-6">
+    <StaffLayout title="Item Issues Operations">
         {/* Header */}
         <div>
           <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -507,7 +504,6 @@ export default function ItemIssuesUnifiedPage(): React.ReactElement {
             </div>
           </div>
         )}
-      </div>
 
       {/* Status Update Modal */}
       {showStatusModal && statusUpdateForm && (
@@ -626,6 +622,6 @@ export default function ItemIssuesUnifiedPage(): React.ReactElement {
           </div>
         </Modal>
       )}
-    </div>
+    </StaffLayout>
   )
 }

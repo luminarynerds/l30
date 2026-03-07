@@ -5,7 +5,7 @@ import {
   FileText, Building2, MapPin, Coffee, Lightbulb, GraduationCap,
   ChevronLeft, ChevronRight,
 } from 'lucide-react'
-import { StaffSidebar } from './StaffDashboardPage'
+import { StaffLayout } from '../components/staff/StaffLayout'
 import { useAuth } from '../contexts/AuthContext'
 import {
   listPosts, getPost, createPost, updatePost, deletePost,
@@ -239,8 +239,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
   // ---- RENDER ----
 
   return (
-    <div className="min-h-screen bg-lsc-cream/30 dark:bg-earth-900">
-      <div className="max-w-7xl mx-auto px-4 py-6 lg:py-8">
+    <StaffLayout title="Staff Message Board">
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
             <Coffee className="w-8 h-8 text-amber-600" />
@@ -251,10 +250,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[256px_1fr] gap-6">
-          <StaffSidebar activeTab="message-board" />
-
-          <main className="space-y-6">
+        <div className="space-y-6">
             {error && (
               <div className="bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 p-3 rounded-lg text-sm">
                 {error}
@@ -553,9 +549,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                 )}
               </>
             )}
-          </main>
         </div>
-      </div>
-    </div>
+    </StaffLayout>
   )
 }

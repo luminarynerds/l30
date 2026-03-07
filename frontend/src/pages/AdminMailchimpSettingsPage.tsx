@@ -12,8 +12,7 @@ import {
   Info,
   Send,
 } from 'lucide-react';
-import { AdminLayout } from '../components/admin/AdminLayout';
-
+import { StaffLayout } from '../components/staff/StaffLayout'
 interface MailchimpConfig {
   mailchimp_api_key: string;
   mailchimp_server_prefix: string;
@@ -86,16 +85,16 @@ export default function AdminMailchimpSettingsPage() {
 
   if (contextLoading || !features) {
     return (
-      <AdminLayout title="Email Marketing Settings">
+      <StaffLayout title="Email Marketing Settings">
         <div className="flex items-center justify-center h-64">
           <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
         </div>
-      </AdminLayout>
+      </StaffLayout>
     );
   }
 
   return (
-    <AdminLayout title="Email Marketing Settings">
+    <StaffLayout title="Email Marketing Settings">
       <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex items-center gap-3 mb-6">
           <Mail className="w-8 h-8 text-yellow-600" />
@@ -283,6 +282,6 @@ export default function AdminMailchimpSettingsPage() {
           </button>
         </div>
       </div>
-    </AdminLayout>
+    </StaffLayout>
   );
 }

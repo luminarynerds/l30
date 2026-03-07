@@ -11,8 +11,7 @@ import {
   FolderOpen,
   Info,
 } from 'lucide-react';
-import { AdminLayout } from '../components/admin/AdminLayout';
-
+import { StaffLayout } from '../components/staff/StaffLayout'
 interface StorageConfig {
   storage_backend: string;
   storage_local_path: string;
@@ -81,16 +80,16 @@ export default function AdminStorageSettingsPage() {
 
   if (contextLoading || !features) {
     return (
-      <AdminLayout title="Storage Settings">
+      <StaffLayout title="Storage Settings">
         <div className="flex items-center justify-center h-64">
           <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
         </div>
-      </AdminLayout>
+      </StaffLayout>
     );
   }
 
   return (
-    <AdminLayout title="Storage Settings">
+    <StaffLayout title="Storage Settings">
       <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex items-center gap-3 mb-6">
           <HardDrive className="w-8 h-8 text-yellow-600" />
@@ -229,6 +228,6 @@ export default function AdminStorageSettingsPage() {
           </button>
         </div>
       </div>
-    </AdminLayout>
+    </StaffLayout>
   );
 }

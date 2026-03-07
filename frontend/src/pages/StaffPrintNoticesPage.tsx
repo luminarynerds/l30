@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   Mail, Loader2, Plus, Clock, Users,
   Package, Printer, RefreshCw, FileText, DollarSign, Send,
@@ -366,10 +366,8 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
   if (!user || user.role === "PATRON") return <></>
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab={"dashboard" as const} />
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Print Notices">
+      <div>
           {/* Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -891,8 +889,6 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
               )}
             </div>
           )}
-        </section>
-      </div>
 
       {/* Create Batch Modal */}
       {showBatchModal && (
@@ -1275,8 +1271,9 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
               </div>
             </div>
           </div>
-        </div>
+      </div>
       )}
-    </div>
+      </div>
+    </StaffLayout>
   )
 }

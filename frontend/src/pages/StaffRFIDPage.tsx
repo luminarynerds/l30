@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import { API_BASE as API_ROOT } from '@/api/types';
 import {
   Loader2, Radio, Tag, ShoppingCart, RotateCcw, Shield, Search, Plus,
@@ -509,10 +509,7 @@ export default function StaffRFIDPage(): React.ReactElement {
   if (!user || user.role === "PATRON") return <></>
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="rfid" />
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="RFID Operations">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
@@ -912,9 +909,6 @@ export default function StaffRFIDPage(): React.ReactElement {
                 )}
               </div>
             ) : null}
-          </div>
-        </section>
-      </div>
 
       {/* Add Reader Modal */}
       {showReaderForm && (
@@ -1033,6 +1027,7 @@ export default function StaffRFIDPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </StaffLayout>
   )
 }

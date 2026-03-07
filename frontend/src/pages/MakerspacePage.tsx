@@ -19,6 +19,7 @@ import {
   DollarSign,
   CheckCircle,
   AlertCircle,
+  ArrowRight,
   Award,
 } from 'lucide-react'
 import { getEvents, type Event } from '@/api/api'

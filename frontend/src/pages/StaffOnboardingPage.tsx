@@ -121,7 +121,7 @@ export default function StaffOnboardingPage() {
   };
 
   const handleCreateNew = () => {
-    navigate('/admin/staff-onboarding/create');
+    navigate('/staff/admin/staff-onboarding/create');
   };
 
   const isLoading = summaryLoading || onboardingsLoading;

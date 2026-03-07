@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { StaffSidebar } from './StaffDashboardPage'
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   Printer,
   Loader2,
@@ -113,11 +113,8 @@ export default function StaffPrintManagementPage() {
   const onlinePrinters = printers.filter((p) => p.status === 'online').length
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="print" />
-
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Print Management">
+      <div>
           {/* Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -336,14 +333,13 @@ export default function StaffPrintManagementPage() {
                           ))}
                         </tbody>
                       </table>
-                    </div>
+      </div>
                   )}
-                </div>
+      </div>
               )}
             </>
           )}
-        </section>
       </div>
-    </div>
+    </StaffLayout>
   )
 }

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   Loader2, Leaf, BarChart3, Check, X, Trash2,
   Copy, Clock, AlertTriangle, ArrowUpDown, Gift, Recycle,
@@ -761,9 +761,7 @@ export default function StaffWeedingPage(): React.ReactElement {
   }
 
   return (
-    <div className="flex min-h-screen bg-earth-50 dark:bg-earth-900">
-      <StaffSidebar />
-      <main className="flex-1 p-4 md:p-6 lg:p-8 max-w-7xl">
+    <StaffLayout title="Smart Weeding">
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-1">
@@ -810,7 +808,7 @@ export default function StaffWeedingPage(): React.ReactElement {
         {activeTab === "sections" && <SectionPressureTab token={token} />}
         {activeTab === "duplicates" && <DuplicatesTab token={token} />}
         {activeTab === "superseded" && <SupersededTab token={token} />}
-      </main>
-    </div>
+
+    </StaffLayout>
   )
 }

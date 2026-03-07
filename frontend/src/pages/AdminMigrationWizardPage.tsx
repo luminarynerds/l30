@@ -5,7 +5,7 @@
  */
 import React, { useEffect, useState } from 'react'
 import { Plus, RefreshCw } from 'lucide-react'
-import { AdminLayout } from '../components/admin/AdminLayout'
+import { StaffLayout } from '../components/staff/StaffLayout';
 import { migrationApi, type MigrationHistoryResponse } from '../api/migration-api'
 
 export default function AdminMigrationWizardPage() {
@@ -47,7 +47,7 @@ export default function AdminMigrationWizardPage() {
   }
 
   return (
-    <AdminLayout title="Data Migration">
+    <StaffLayout title="Data Migration">
       <div className="space-y-6">
         {/* Header */}
         <div className="flex justify-between items-center">
@@ -177,6 +177,6 @@ export default function AdminMigrationWizardPage() {
           </ul>
         </div>
       </div>
-    </AdminLayout>
+    </StaffLayout>
   )
 }

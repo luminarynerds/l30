@@ -71,10 +71,10 @@ export default function AdminSiteSettingsPage() {
 
   const loadSystems = async () => {
     try {
-      const response = await api.get(`${API_BASE}/branches/systems`);
-      setSystems(response.data);
-      if (response.data.length > 0) {
-        setSelectedSystemId(response.data[0].id);
+      const data = await api.get<LibrarySystem[]>(`${API_BASE}/branches/systems`);
+      setSystems(data);
+      if (data.length > 0) {
+        setSelectedSystemId(data[0].id);
       }
     } catch (error: unknown) {
       console.error('Failed to load library systems:', error);
@@ -85,10 +85,10 @@ export default function AdminSiteSettingsPage() {
   const loadSettings = async (systemId: number) => {
     try {
       setLoading(true);
-      const response = await api.get(`${API_BASE}/branches/systems/${systemId}/settings`);
-      setSettings(response.data);
+      const data = await api.get<SystemSettings>(`${API_BASE}/branches/systems/${systemId}/settings`);
+      setSettings(data);
       setOverdueNoticeDaysInput(
-        response.data.overdue_notice_days?.join(', ') || '1, 7, 14, 21'
+        data.overdue_notice_days?.join(', ') || '1, 7, 14, 21'
       );
     } catch (error: unknown) {
       console.error('Failed to load settings:', error);

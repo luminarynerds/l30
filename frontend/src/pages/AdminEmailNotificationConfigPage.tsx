@@ -15,8 +15,7 @@ import {
   Clock,
   Bell,
 } from 'lucide-react';
-import { AdminLayout } from '../components/admin/AdminLayout';
-
+import { StaffLayout } from '../components/staff/StaffLayout'
 interface NotificationConfig {
   notifications_enabled: boolean;
   courtesy_notice_enabled: boolean;
@@ -250,16 +249,16 @@ export default function AdminEmailNotificationConfigPage() {
 
   if (contextLoading || loading) {
     return (
-      <AdminLayout title="Email & Notification Configuration">
+      <StaffLayout title="Email & Notification Configuration">
         <div className="flex items-center justify-center h-64">
           <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
         </div>
-      </AdminLayout>
+      </StaffLayout>
     );
   }
 
   return (
-    <AdminLayout title="Email & Notification Configuration">
+    <StaffLayout title="Email & Notification Configuration">
       <div className="max-w-6xl mx-auto p-6 space-y-6">
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
@@ -898,6 +897,6 @@ export default function AdminEmailNotificationConfigPage() {
           </button>
         </div>
       </div>
-    </AdminLayout>
+    </StaffLayout>
   );
 }

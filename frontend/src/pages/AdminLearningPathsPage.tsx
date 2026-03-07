@@ -45,7 +45,7 @@ export default function AdminLearningPathsPage() {
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Manage Learning Paths</h1>
         <Link
-          to="/admin/learning-paths/new"
+          to="/staff/admin/learning-paths/new"
           className="bg-lsc-orange text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-lsc-orange/90"
         >
           <Plus className="w-5 h-5" />

@@ -10,8 +10,7 @@ import {
   Zap,
   Info,
 } from 'lucide-react';
-import { AdminLayout } from '../components/admin/AdminLayout';
-
+import { StaffLayout } from '../components/staff/StaffLayout'
 interface SearchEngineConfig {
   search_engine: string;
   elasticsearch_url: string;
@@ -84,16 +83,16 @@ export default function AdminSearchEngineSettingsPage() {
 
   if (contextLoading || !features) {
     return (
-      <AdminLayout title="Search Engine Settings">
+      <StaffLayout title="Search Engine Settings">
         <div className="flex items-center justify-center h-64">
           <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
         </div>
-      </AdminLayout>
+      </StaffLayout>
     );
   }
 
   return (
-    <AdminLayout title="Search Engine Settings">
+    <StaffLayout title="Search Engine Settings">
       <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex items-center gap-3 mb-6">
           <Search className="w-8 h-8 text-yellow-600" />
@@ -249,6 +248,6 @@ export default function AdminSearchEngineSettingsPage() {
           </button>
         </div>
       </div>
-    </AdminLayout>
+    </StaffLayout>
   );
 }
