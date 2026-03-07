@@ -524,6 +524,27 @@ async def register_for_event(
         except ValueError:
             waitlist_position = len(waitlist_ids)
 
+    # Send event registration confirmation email
+    if reg_status != RegistrationStatus.WAITLISTED.value and normalized_email:
+        try:
+            from app.services.notifications.email_sender import EmailSenderService
+            from app.services.notifications.types import NotificationType as NType
+            email_service = EmailSenderService()
+            await email_service.send_templated(
+                notification_type=NType.EVENT_REGISTRATION_CONFIRMATION,
+                recipient_email=normalized_email,
+                context_data={
+                    "patron_name": registration.patron_name,
+                    "event_title": event.title,
+                    "event_date": event.start_time.strftime("%B %d, %Y"),
+                    "event_time": event.start_time.strftime("%I:%M %p"),
+                    "event_location": event.location or "See event details",
+                },
+                db=db,
+            )
+        except Exception as e:
+            logger.warning(f"Failed to send event registration confirmation: {e}")
+
     # Build response with waitlist_position
     response_dict = RegistrationResponse.model_validate(new_registration).model_dump()
     response_dict["waitlist_position"] = waitlist_position

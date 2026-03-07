@@ -296,6 +296,27 @@ async def create_fine(
         logger.exception("Failed to create fine")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
+    # Send fine assessment notification
+    try:
+        from app.services.notifications.email_sender import EmailSenderService
+        from app.services.notifications.types import NotificationType as NType
+        email_service = EmailSenderService()
+        await email_service.send_templated(
+            notification_type=NType.FINE_ASSESSMENT_NOTICE,
+            recipient_email=patron.email,
+            context_data={
+                "patron_name": patron.first_name,
+                "fine_type": fine.fine_type.value if hasattr(fine.fine_type, 'value') else str(fine.fine_type),
+                "fine_amount": float(fine.amount),
+                "item_title": fine.description or "Library item",
+                "fine_reason": fine.notes or fine.description or "See your account for details",
+            },
+            user_id=patron.id,
+            db=db,
+        )
+    except Exception as e:
+        logger.warning(f"Failed to send fine assessment notification: {e}")
+
     return FineResponse(
         id=fine.id,
         user_id=fine.user_id,

@@ -724,9 +724,69 @@ class FinancialReportsService:
         - Spending to date
         - Remaining balance
         """
-        raise NotImplementedError(
-            "Fund overview not yet implemented — requires integration with accounting system"
-        )
+        from ..models.acquisition import Fund, FundStatus
+
+        try:
+            current_year = datetime.now().year
+
+            result = await self.db.execute(
+                select(Fund)
+                .where(Fund.fiscal_year == current_year)
+                .order_by(Fund.name)
+            )
+            funds = result.scalars().all()
+
+            fund_list = []
+            total_allocated = Decimal("0")
+            total_spent = Decimal("0")
+            total_encumbered = Decimal("0")
+
+            for f in funds:
+                allocated = Decimal(str(f.allocated_amount or 0))
+                spent = Decimal(str(f.spent_amount or 0))
+                encumbered = Decimal(str(f.encumbered_amount or 0))
+                available = allocated - spent - encumbered
+
+                total_allocated += allocated
+                total_spent += spent
+                total_encumbered += encumbered
+
+                fund_list.append({
+                    "id": f.id,
+                    "code": f.code,
+                    "name": f.name,
+                    "description": f.description,
+                    "fiscal_year": f.fiscal_year,
+                    "allocated_amount": float(allocated),
+                    "spent_amount": float(spent),
+                    "encumbered_amount": float(encumbered),
+                    "available_amount": float(available),
+                    "utilization_percentage": float(
+                        ((spent + encumbered) / allocated * 100) if allocated > 0 else 0
+                    ),
+                    "status": f.status.value if f.status else "active",
+                })
+
+            total_available = total_allocated - total_spent - total_encumbered
+
+            return {
+                "fiscal_year": current_year,
+                "funds": fund_list,
+                "summary": {
+                    "total_funds": len(fund_list),
+                    "total_allocated": float(total_allocated),
+                    "total_spent": float(total_spent),
+                    "total_encumbered": float(total_encumbered),
+                    "total_available": float(total_available),
+                    "overall_utilization": float(
+                        ((total_spent + total_encumbered) / total_allocated * 100)
+                        if total_allocated > 0 else 0
+                    ),
+                },
+            }
+        except Exception as e:
+            logger.error(f"Error getting fund overview: {e}")
+            raise
 
     async def get_acquisition_spending(self, year: Optional[int] = None) -> Dict[str, Any]:
         """Get acquisition spending analysis by category and vendor.
@@ -737,9 +797,121 @@ class FinancialReportsService:
         - Monthly trends
         - Budget utilization
         """
-        raise NotImplementedError(
-            "Acquisition spending not yet implemented — requires Acquisition and PurchaseOrder models"
+        from ..models.acquisition import (
+            Fund, PurchaseOrder, PurchaseOrderItem, Vendor, PurchaseOrderStatus
         )
+
+        try:
+            target_year = year or datetime.now().year
+
+            # Top vendors by spending
+            vendor_query = (
+                select(
+                    Vendor.name,
+                    func.sum(PurchaseOrder.total_amount).label("total_spent"),
+                    func.count(PurchaseOrder.id).label("order_count"),
+                )
+                .join(PurchaseOrder, PurchaseOrder.vendor_id == Vendor.id)
+                .where(extract("year", PurchaseOrder.order_date) == target_year)
+                .where(PurchaseOrder.status.notin_([
+                    PurchaseOrderStatus.DRAFT,
+                    PurchaseOrderStatus.REJECTED,
+                    PurchaseOrderStatus.CANCELLED,
+                ]))
+                .group_by(Vendor.name)
+                .order_by(func.sum(PurchaseOrder.total_amount).desc())
+                .limit(10)
+            )
+            vendor_result = await self.db.execute(vendor_query)
+            top_vendors = [
+                {
+                    "vendor_name": row.name,
+                    "total_spent": float(row.total_spent or 0),
+                    "order_count": row.order_count,
+                }
+                for row in vendor_result
+            ]
+
+            # Monthly spending trends
+            monthly_query = (
+                select(
+                    extract("month", PurchaseOrder.order_date).label("month"),
+                    func.sum(PurchaseOrder.total_amount).label("total_spent"),
+                    func.count(PurchaseOrder.id).label("order_count"),
+                )
+                .where(extract("year", PurchaseOrder.order_date) == target_year)
+                .where(PurchaseOrder.status.notin_([
+                    PurchaseOrderStatus.DRAFT,
+                    PurchaseOrderStatus.REJECTED,
+                    PurchaseOrderStatus.CANCELLED,
+                ]))
+                .group_by(extract("month", PurchaseOrder.order_date))
+                .order_by(extract("month", PurchaseOrder.order_date))
+            )
+            monthly_result = await self.db.execute(monthly_query)
+            monthly_trends = [
+                {
+                    "month": int(row.month),
+                    "total_spent": float(row.total_spent or 0),
+                    "order_count": row.order_count,
+                }
+                for row in monthly_result
+            ]
+
+            # Spending by fund (as proxy for category)
+            fund_query = (
+                select(
+                    Fund.name,
+                    Fund.allocated_amount,
+                    func.sum(PurchaseOrder.total_amount).label("total_spent"),
+                    func.count(PurchaseOrder.id).label("order_count"),
+                )
+                .join(PurchaseOrder, PurchaseOrder.fund_id == Fund.id)
+                .where(extract("year", PurchaseOrder.order_date) == target_year)
+                .where(PurchaseOrder.status.notin_([
+                    PurchaseOrderStatus.DRAFT,
+                    PurchaseOrderStatus.REJECTED,
+                    PurchaseOrderStatus.CANCELLED,
+                ]))
+                .group_by(Fund.name, Fund.allocated_amount)
+                .order_by(func.sum(PurchaseOrder.total_amount).desc())
+            )
+            fund_result = await self.db.execute(fund_query)
+            spending_by_fund = [
+                {
+                    "fund_name": row.name,
+                    "allocated": float(row.allocated_amount or 0),
+                    "spent": float(row.total_spent or 0),
+                    "order_count": row.order_count,
+                    "utilization_percentage": float(
+                        (row.total_spent / row.allocated_amount * 100)
+                        if row.allocated_amount and row.allocated_amount > 0
+                        else 0
+                    ),
+                }
+                for row in fund_result
+            ]
+
+            # Overall totals
+            total_spent = sum(v["total_spent"] for v in top_vendors)
+            total_orders = sum(v["order_count"] for v in top_vendors)
+
+            return {
+                "year": target_year,
+                "top_vendors": top_vendors,
+                "monthly_trends": monthly_trends,
+                "spending_by_fund": spending_by_fund,
+                "summary": {
+                    "total_spent": total_spent,
+                    "total_orders": total_orders,
+                    "average_order_value": (
+                        total_spent / total_orders if total_orders > 0 else 0
+                    ),
+                },
+            }
+        except Exception as e:
+            logger.error(f"Error getting acquisition spending: {e}")
+            raise
 
     async def get_financial_health_metrics(self) -> Dict[str, Any]:
         """Get overall financial health metrics and indicators.
@@ -862,10 +1034,60 @@ class FinancialReportsService:
         """List available monthly reports.
 
         Returns list of previously generated reports with metadata.
+        Checks both the in-memory cache and the BoardReport database table.
         """
-        raise NotImplementedError(
-            "Monthly report listing not yet implemented — requires report storage in database"
-        )
+        reports = []
+
+        # Gather reports from in-memory cache (generated via generate_monthly_report)
+        for key, (value, timestamp) in list(_financial_cache._cache.items()):
+            if not key.startswith("report_"):
+                continue
+            report_data = value
+            if not isinstance(report_data, dict):
+                continue
+            report_year = report_data.get("year")
+            if year is not None and report_year != year:
+                continue
+            reports.append({
+                "report_id": report_data.get("report_id", key.replace("report_", "")),
+                "year": report_year,
+                "month": report_data.get("month"),
+                "generated_date": report_data.get("generated_date"),
+                "source": "cache",
+            })
+
+        # Also check BoardReport table for persisted reports
+        try:
+            from ..models.board.report import BoardReport
+
+            query = select(BoardReport).where(
+                BoardReport.frequency == "monthly"
+            )
+            if year is not None:
+                query = query.where(
+                    extract("year", BoardReport.report_period_start) == year
+                )
+            query = query.order_by(BoardReport.report_period_start.desc())
+
+            result = await self.db.execute(query)
+            db_reports = result.scalars().all()
+
+            for r in db_reports:
+                reports.append({
+                    "report_id": str(r.id),
+                    "year": r.report_period_start.year if r.report_period_start else None,
+                    "month": r.report_period_start.month if r.report_period_start else None,
+                    "generated_date": r.generated_at.isoformat() if r.generated_at else None,
+                    "title": r.title,
+                    "status": r.status,
+                    "source": "database",
+                })
+        except Exception as e:
+            logger.warning(f"Could not query BoardReport table: {e}")
+
+        # Sort by generated_date descending, apply pagination
+        reports.sort(key=lambda r: r.get("generated_date") or "", reverse=True)
+        return reports[offset:offset + limit]
 
     async def get_monthly_report(self, report_id: str, format: str = "pdf") -> Any:
         """Get a monthly report in specified format.
