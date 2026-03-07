@@ -157,6 +157,13 @@ services:
       # Database pool settings for horizontal scaling
       - DB_POOL_SIZE=${DB_POOL_SIZE:-10}
       - DB_MAX_OVERFLOW=${DB_MAX_OVERFLOW:-15}
+      # MetisLib Integration
+      - METISLIB_ENABLED=${METISLIB_ENABLED:-false}
+      - METISLIB_BASE_URL=${METISLIB_BASE_URL:-http://metislib-backend:8000/api/v1}
+      - METISLIB_API_KEY=${METISLIB_API_KEY}
+      - METISLIB_LIBRARY_ID=${METISLIB_LIBRARY_ID:-lsc}
+      - METISLIB_TIMEOUT_SECONDS=${METISLIB_TIMEOUT_SECONDS:-10}
+      - METISLIB_PATRON_HASH_SECRET=${METISLIB_PATRON_HASH_SECRET}
     volumes:
       # Persistent upload storage - REQUIRED for horizontal scaling with local backend
       # For multi-instance deployments, use S3 or mount a shared NFS volume

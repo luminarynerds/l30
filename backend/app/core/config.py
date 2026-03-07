@@ -339,6 +339,14 @@ class Settings(BaseSettings):
     hoopla_enabled: bool = Field(default=False, alias="HOOPLA_ENABLED")
     kanopy_enabled: bool = Field(default=False, alias="KANOPY_ENABLED")
 
+    # MetisLib Platform Integration
+    metislib_enabled: bool = Field(default=False, alias="METISLIB_ENABLED")
+    metislib_base_url: str = Field(default="https://api.metislib.io/v1", alias="METISLIB_BASE_URL")
+    metislib_api_key: str = Field(default="", alias="METISLIB_API_KEY")
+    metislib_library_id: str = Field(default="lsc", alias="METISLIB_LIBRARY_ID")
+    metislib_timeout_seconds: int = Field(default=10, alias="METISLIB_TIMEOUT_SECONDS")
+    metislib_patron_hash_secret: str = Field(default="change-me-in-production", alias="METISLIB_PATRON_HASH_SECRET")
+
     class Config:
         env_file = ".env"
         extra = "ignore"

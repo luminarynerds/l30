@@ -70,6 +70,7 @@ class User(Base):
     last_name = Column(String(100), nullable=False)
 
     role = Column(SQLEnum(UserRole), default=UserRole.PATRON, nullable=False)
+    staff_role = Column(String(50), nullable=True)  # 'front_desk', 'cataloger', 'youth_services', 'manager'
     is_active = Column(Boolean, default=True, nullable=False)
 
     # Patron status for lifecycle management (keeps is_active for backwards compatibility)

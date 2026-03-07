@@ -126,6 +126,7 @@ class UserResponse(BaseModel):
     first_name: str
     last_name: str
     role: UserRole
+    staff_role: str | None = None  # Staff specialization role if applicable
     is_active: bool
     library_card: str | None
     phone: str | None

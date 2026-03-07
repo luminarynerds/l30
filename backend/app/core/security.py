@@ -370,6 +370,8 @@ def create_access_token(
     subject: str | Any,
     expires_delta: timedelta | None = None,
     email: str | None = None,
+    role: str | None = None,
+    staff_role: str | None = None,
     **kwargs,
 ) -> str:
     """Create a JWT access token with required claims.
@@ -380,7 +382,9 @@ def create_access_token(
                  Otherwise will be converted to string.
         expires_delta: Optional custom expiry duration. Defaults to configured access_token_expire_minutes
         email: Optional email address. If not provided, a placeholder will be used
-        **kwargs: Additional claims to include in the token (e.g., role, permissions)
+        role: Optional user role (e.g., 'ADMIN', 'STAFF', 'PATRON')
+        staff_role: Optional staff specialization role (e.g., 'front_desk', 'cataloger', 'youth_services', 'manager')
+        **kwargs: Additional claims to include in the token (e.g., permissions)
 
     Returns:
         str: Encoded JWT token
@@ -391,6 +395,8 @@ def create_access_token(
         - exp: expiry timestamp
         - email: user email (required by verify_token)
         - type: "access" to indicate this is an access token
+        - role: user role (if provided)
+        - staff_role: staff specialization (if provided)
     """
     if expires_delta:
         expire = datetime.now(timezone.utc) + expires_delta
@@ -421,8 +427,19 @@ def create_access_token(
         "exp": expire,
         "email": email_value,
         "type": "access",
-        **kwargs,  # Include any additional claims
     }
+
+    # Add role if provided
+    if role is not None:
+        to_encode["role"] = role
+
+    # Add staff_role if provided
+    if staff_role is not None:
+        to_encode["staff_role"] = staff_role
+
+    # Include any additional claims
+    to_encode.update(kwargs)
+
     return jwt.encode(to_encode, settings.secret_key, algorithm=settings.algorithm)
 
 
