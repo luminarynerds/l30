@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Shield, Loader2, ChevronLeft, ChevronRight } from 'lucide-react'
-import { AdminLayout } from '../components/admin/AdminLayout'
+import { StaffLayout } from '../components/staff/StaffLayout';
 import api from '@/api/client'
 import { API_BASE } from '@/api/types'
 
@@ -45,7 +45,7 @@ export default function AdminIndieAuditPage() {
   const totalPages = data ? Math.ceil(data.total / 25) : 0
 
   return (
-    <AdminLayout>
+    <StaffLayout>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
@@ -125,8 +125,8 @@ export default function AdminIndieAuditPage() {
               )}
             </>
           )}
-        </div>
       </div>
-    </AdminLayout>
+      </div>
+    </StaffLayout>
   )
 }

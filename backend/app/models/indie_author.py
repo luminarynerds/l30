@@ -316,6 +316,30 @@ class IndieEbook(Base):
             self.available_copies > 0
         )
 
+    def to_dict(self) -> dict:
+        """Convert to dictionary matching IndieEbookPublicResponse schema."""
+        return {
+            "id": self.id,
+            "title": self.title,
+            "description": self.description,
+            "cover_url": self.cover_url,
+            "genre": self.genre,
+            "subjects": self.subjects or [],
+            "language": self.language,
+            "word_count": self.word_count,
+            "content_rating": self.content_rating,
+            "content_warnings": self.content_warnings or [],
+            "purchase_url": self.purchase_url,
+            "author_id": self.author_id,
+            "author_pen_name": self.author.pen_name if self.author else "Unknown",
+            "available_copies": self.available_copies,
+            "total_copies": self.total_copies,
+            "borrow_duration_days": self.borrow_duration_days,
+            "average_rating": self.average_rating,
+            "rating_count": self.rating_count,
+            "total_borrows": self.total_borrows,
+        }
+
 
 class EbookSubmissionReview(Base):
     """

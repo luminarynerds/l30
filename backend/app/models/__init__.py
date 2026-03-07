@@ -22,6 +22,10 @@ from .indie_author import (
 from .ebook_access_card import (
     EbookAccessCard, EbookCardStatus, EbookCardTier, EbookCardTierConfig
 )
+from .digital_access import (
+    DigitalAccessOrder, DigitalAccessCard, IndieEbookCopyLimit,
+    OrderStatus, CardStatus,
+)
 from .circulation import Checkout, Hold, CheckoutStatus, HoldStatus
 from .fine import Fine, FineStatus, FineType
 from .favorite import Favorite
@@ -1044,6 +1048,9 @@ __all__ = [
     'AuthorVerificationStatus', 'EbookSubmissionStatus', 'EbookFormat',
     'ContentRating', 'ReviewDecision', 'ReviewType', 'BorrowStatus',
     'FieldOrigin', 'RoyaltyTransactionStatus', 'PayoutFrequency',
+    # Digital Access Cards (Indie Vault)
+    'DigitalAccessOrder', 'DigitalAccessCard', 'IndieEbookCopyLimit',
+    'OrderStatus', 'CardStatus',
     # Social Sharing
     'ShareEvent', 'ShareableResourceType', 'SharePlatform', 'ShareStatistics', 'SocialSharingConfig',
     # Indie Reading Lists
