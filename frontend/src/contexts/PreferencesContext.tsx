@@ -195,12 +195,15 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   }, [preferences]);
 
+  const preferencesRef = useRef(preferences);
+  preferencesRef.current = preferences;
+
   const updatePreferences = useCallback(async (updates: Partial<UserPreferences>) => {
-    // Save previous state for rollback
-    const previousPrefs = preferences;
+    // Save previous state for rollback (use ref to avoid stale closure)
+    const previousPrefs = preferencesRef.current;
 
     // Optimistically update local state
-    const newPrefs = { ...preferences, ...updates };
+    const newPrefs = { ...previousPrefs, ...updates };
     setPreferences(newPrefs);
 
     if (isAuthenticated) {
@@ -213,7 +216,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         throw error;
       }
     }
-  }, [isAuthenticated, preferences]);
+  }, [isAuthenticated]);
 
   return (
     <PreferencesContext.Provider value={{ preferences, loading, updatePreferences, refreshPreferences }}>

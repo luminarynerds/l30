@@ -84,7 +84,7 @@ export const EventMarketingDashboard: React.FC = () => {
             Event Marketing Automation
           </h1>
           <a
-            href="/admin/events/new?marketing=true"
+            href="/staff/admin/events/new?marketing=true"
             className="inline-flex items-center gap-2 rounded-lg bg-lsc-orange px-4 py-2 text-sm font-medium text-white hover:bg-lsc-orange/90 dark:bg-lsc-orange-light dark:text-earth-900 dark:hover:bg-lsc-orange-light/90 transition-colors focus-ring"
           >
             <Plus className="w-4 h-4" />
