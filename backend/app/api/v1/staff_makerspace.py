@@ -642,6 +642,17 @@ async def review_job(
             f"Job {job.job_number} {'approved' if review.approved else 'rejected'} "
             f"by user {current_user.id}"
         )
+
+        # Send approval/rejection notification
+        try:
+            from ...services.makerspace_notification_service import MakerspaceNotificationService
+            if review.approved:
+                await MakerspaceNotificationService.notify_job_approved(db, job)
+            else:
+                await MakerspaceNotificationService.notify_job_rejected(db, job)
+        except Exception as e:
+            logger.warning(f"Failed to send job review notification: {e}")
+
         return JobResponse.model_validate(job)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
@@ -717,6 +728,14 @@ async def mark_ready_pickup(
     try:
         job = await JobQueueService.mark_ready_for_pickup(db, job)
         logger.info(f"Job {job.job_number} marked ready for pickup by user {current_user.id}")
+
+        # Send ready-for-pickup notification
+        try:
+            from ...services.makerspace_notification_service import MakerspaceNotificationService
+            await MakerspaceNotificationService.notify_job_ready_pickup(db, job)
+        except Exception as e:
+            logger.warning(f"Failed to send ready-for-pickup notification: {e}")
+
         return JobResponse.model_validate(job)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
