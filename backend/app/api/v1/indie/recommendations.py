@@ -3,17 +3,25 @@ Indie Book Recommendations API
 
 Provides personalized book recommendations based on reading history,
 followed authors, and ratings.
+
+Supports MetisLib platform backend (when metislib_enabled=True)
+with automatic fallback to local database queries.
 """
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, desc
+from sqlalchemy.orm import selectinload
 from typing import List, Optional
+from ....core.config import get_settings
 from ....core.database import get_db
 from ..auth import get_current_user
 from ....models.user import User
 from ....models.indie_author import IndieAuthor, IndieEbook
 from ....models.indie_features import IndieBorrowHistory, IndieAuthorFollow
 from ....schemas.indie_author import IndieEbookPublicResponse
+from ....services.metislib_client import get_metislib_client
+from ....services.metislib_errors import MetisLibError, MetisLibNotFound, MetisLibUnavailable
+from ....utils.patron_hash import generate_patron_hash
 
 router = APIRouter(prefix="/api/v1/indie", tags=["indie-recommendations"])
 
@@ -33,6 +41,10 @@ async def get_personalized_recommendations(
     1. Books by followed authors
     2. Books with similar genres to user's borrow history
     3. Highly rated books user hasn't borrowed
+
+    Note: This endpoint always uses local DB because it requires
+    user-specific data (borrow history, follows) that MetisLib
+    does not have access to.
     """
     # Get user's borrow history
     borrow_result = await db.execute(
@@ -50,8 +62,10 @@ async def get_personalized_recommendations(
     )
     followed_author_ids = follow_result.scalars().all()
 
-    # Base query for approved ebooks
-    base_query = select(IndieEbook).where(
+    # Base query for approved ebooks (eager-load author for to_dict)
+    base_query = select(IndieEbook).options(
+        selectinload(IndieEbook.author)
+    ).where(
         IndieEbook.submission_status == "approved",
         IndieEbook.lending_enabled == True,
         IndieEbook.id.notin_(borrowed_ebook_ids) if borrowed_ebook_ids else True,
@@ -96,8 +110,22 @@ async def get_trending_indie_books(
     """
     Get trending indie books based on recent borrows and ratings
     """
+    settings = get_settings()
+    if settings.metislib_enabled:
+        client = get_metislib_client()
+        try:
+            result = await client.get_trending(limit=limit)
+            return result.get("items", [])
+        except MetisLibUnavailable:
+            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+        except MetisLibError as e:
+            raise HTTPException(status_code=502, detail=str(e))
+
+    # --- Local DB fallback ---
     result = await db.execute(
-        select(IndieEbook).where(
+        select(IndieEbook).options(
+            selectinload(IndieEbook.author)
+        ).where(
             IndieEbook.submission_status == "approved",
             IndieEbook.lending_enabled == True,
         ).order_by(
@@ -118,8 +146,22 @@ async def get_top_rated_indie_books(
     """
     Get top-rated indie books (with minimum rating count to ensure quality)
     """
+    settings = get_settings()
+    if settings.metislib_enabled:
+        client = get_metislib_client()
+        try:
+            result = await client.get_popular_ebooks(limit=limit)
+            return result.get("items", [])
+        except MetisLibUnavailable:
+            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+        except MetisLibError as e:
+            raise HTTPException(status_code=502, detail=str(e))
+
+    # --- Local DB fallback ---
     result = await db.execute(
-        select(IndieEbook).where(
+        select(IndieEbook).options(
+            selectinload(IndieEbook.author)
+        ).where(
             IndieEbook.submission_status == "approved",
             IndieEbook.lending_enabled == True,
             IndieEbook.rating_count >= min_ratings,
@@ -142,7 +184,21 @@ async def get_indie_books_by_genre(
     """
     Get indie books filtered by genre
     """
-    query = select(IndieEbook).where(
+    settings = get_settings()
+    if settings.metislib_enabled:
+        client = get_metislib_client()
+        try:
+            result = await client.search_catalog(filters={"genre": genre}, per_page=limit)
+            return result.get("items", [])
+        except MetisLibUnavailable:
+            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+        except MetisLibError as e:
+            raise HTTPException(status_code=502, detail=str(e))
+
+    # --- Local DB fallback ---
+    query = select(IndieEbook).options(
+        selectinload(IndieEbook.author)
+    ).where(
         IndieEbook.submission_status == "approved",
         IndieEbook.lending_enabled == True,
         IndieEbook.genre.ilike(f"%{genre}%"),
@@ -169,9 +225,33 @@ async def get_similar_books(
     """
     Get books similar to a specified ebook (same genre/author)
     """
+    settings = get_settings()
+    if settings.metislib_enabled:
+        client = get_metislib_client()
+        try:
+            # Get the reference ebook to find its genre
+            ebook_data = await client.get_ebook(ebook_id)
+            genre = ebook_data.get("genre")
+            filters = {}
+            if genre:
+                filters["genre"] = genre
+            result = await client.search_catalog(filters=filters, per_page=limit + 1)
+            # Filter out the source ebook
+            items = [item for item in result.get("items", []) if item.get("id") != ebook_id][:limit]
+            return items
+        except MetisLibNotFound:
+            raise HTTPException(status_code=404, detail="Book not found")
+        except MetisLibUnavailable:
+            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+        except MetisLibError as e:
+            raise HTTPException(status_code=502, detail=str(e))
+
+    # --- Local DB fallback ---
     # Get the reference ebook
     ebook_result = await db.execute(
-        select(IndieEbook).where(IndieEbook.id == ebook_id)
+        select(IndieEbook).options(
+            selectinload(IndieEbook.author)
+        ).where(IndieEbook.id == ebook_id)
     )
     ebook = ebook_result.scalars().first()
 
@@ -180,7 +260,9 @@ async def get_similar_books(
 
     # Find similar books (same genre or author, excluding current book)
     result = await db.execute(
-        select(IndieEbook).where(
+        select(IndieEbook).options(
+            selectinload(IndieEbook.author)
+        ).where(
             IndieEbook.id != ebook_id,
             IndieEbook.submission_status == "approved",
             IndieEbook.lending_enabled == True,

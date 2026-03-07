@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { BarChart3, Users, BookOpen, TrendingUp, Loader2 } from 'lucide-react'
-import { AdminLayout } from '../components/admin/AdminLayout'
+import { StaffLayout } from '../components/staff/StaffLayout';
 import api from '@/api/client'
 import { API_BASE } from '@/api/types'
 
@@ -53,7 +53,7 @@ export default function AdminIndieAnalyticsPage() {
   ]
 
   return (
-    <AdminLayout>
+    <StaffLayout>
       <div className="space-y-6">
         <h1 className="text-2xl font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
           <BarChart3 className="h-6 w-6" /> Indie Platform Analytics
@@ -133,6 +133,6 @@ export default function AdminIndieAnalyticsPage() {
           </>
         )}
       </div>
-    </AdminLayout>
+    </StaffLayout>
   )
 }

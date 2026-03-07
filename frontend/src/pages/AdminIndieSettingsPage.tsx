@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Settings, Save, DollarSign, Users, Shield, Upload } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { AdminLayout } from '../components/admin/AdminLayout'
+import { StaffLayout } from '../components/staff/StaffLayout';
 import api from '@/api/client'
 import { API_BASE } from '@/api/types'
 
@@ -69,7 +69,7 @@ export default function AdminIndieSettingsPage() {
   ]
 
   return (
-    <AdminLayout>
+    <StaffLayout>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
@@ -183,6 +183,6 @@ export default function AdminIndieSettingsPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </StaffLayout>
   )
 }

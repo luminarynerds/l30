@@ -5,6 +5,9 @@ Provides endpoints for:
 - Public catalog browsing
 - Ebook details for patrons
 - Recommendations and trending
+
+Supports MetisLib platform backend (when metislib_enabled=True)
+with automatic fallback to local database queries.
 """
 import logging
 from typing import Optional
@@ -14,6 +17,7 @@ from sqlalchemy import select, func, or_, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ....core.config import get_settings
 from ....core.database import get_db
 from ....models.indie_author import (
     IndieAuthor, IndieEbook,
@@ -22,6 +26,8 @@ from ....models.indie_author import (
 from ....schemas.indie_author import (
     IndieAuthorPublicResponse, IndieEbookPublicResponse, IndieEbookListResponse
 )
+from ....services.metislib_client import get_metislib_client
+from ....services.metislib_errors import MetisLibError, MetisLibNotFound, MetisLibUnavailable
 from ....services.recommendation_service import get_recommendation_service
 from ....services.trending_service import get_trending_service
 
@@ -45,6 +51,26 @@ async def browse_indie_catalog(
     db: AsyncSession = Depends(get_db)
 ):
     """Browse the indie ebook catalog."""
+    settings = get_settings()
+    if settings.metislib_enabled:
+        client = get_metislib_client()
+        try:
+            filters = {"source_type": "indie"}
+            if genre:
+                filters["genre"] = genre
+            if content_rating:
+                filters["content_rating"] = content_rating.value
+            if author_id:
+                filters["author_id"] = author_id
+            return await client.search_catalog(q=q, filters=filters, page=page, per_page=per_page)
+        except MetisLibNotFound:
+            raise HTTPException(status_code=404, detail="Not found")
+        except MetisLibUnavailable:
+            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+        except MetisLibError as e:
+            raise HTTPException(status_code=502, detail=str(e))
+
+    # --- Local DB fallback ---
     # Base query - only approved, lending-enabled books
     base_filter = and_(
         IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
@@ -133,6 +159,19 @@ async def get_catalog_ebook(
     db: AsyncSession = Depends(get_db)
 ):
     """Get details of a specific ebook in the catalog."""
+    settings = get_settings()
+    if settings.metislib_enabled:
+        client = get_metislib_client()
+        try:
+            return await client.get_ebook(ebook_id)
+        except MetisLibNotFound:
+            raise HTTPException(status_code=404, detail="Ebook not found")
+        except MetisLibUnavailable:
+            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+        except MetisLibError as e:
+            raise HTTPException(status_code=502, detail=str(e))
+
+    # --- Local DB fallback ---
     result = await db.execute(
         select(IndieEbook)
         .options(selectinload(IndieEbook.author))
@@ -173,6 +212,19 @@ async def get_author_public_profile(
     db: AsyncSession = Depends(get_db)
 ):
     """Get public profile of an author."""
+    settings = get_settings()
+    if settings.metislib_enabled:
+        client = get_metislib_client()
+        try:
+            return await client.get_author(author_id)
+        except MetisLibNotFound:
+            raise HTTPException(status_code=404, detail="Author not found")
+        except MetisLibUnavailable:
+            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+        except MetisLibError as e:
+            raise HTTPException(status_code=502, detail=str(e))
+
+    # --- Local DB fallback ---
     result = await db.execute(
         select(IndieAuthor).where(
             IndieAuthor.id == author_id,
@@ -202,6 +254,34 @@ async def get_ebook_recommendations(
     Returns similar books based on collaborative filtering (what other readers borrowed)
     with a genre-based fallback for newer books with less data.
     """
+    settings = get_settings()
+    if settings.metislib_enabled:
+        client = get_metislib_client()
+        try:
+            # Get the ebook first to know its genre for similarity search
+            ebook_data = await client.get_ebook(ebook_id)
+            genre = ebook_data.get("genre")
+            filters = {}
+            if genre:
+                filters["genre"] = genre
+            result = await client.search_catalog(filters=filters, per_page=limit)
+            # Filter out the source ebook from results
+            items = result.get("items", [])
+            items = [item for item in items if item.get("id") != ebook_id][:limit]
+            return {
+                "ebook_id": ebook_id,
+                "recommendation_type": "metislib_genre",
+                "count": len(items),
+                "recommendations": items
+            }
+        except MetisLibNotFound:
+            raise HTTPException(status_code=404, detail="Ebook not found")
+        except MetisLibUnavailable:
+            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+        except MetisLibError as e:
+            raise HTTPException(status_code=502, detail=str(e))
+
+    # --- Local DB fallback ---
     recommendation_service = get_recommendation_service()
 
     recommendations, recommendation_type = await recommendation_service.get_recommendations_for_ebook(
@@ -253,6 +333,26 @@ async def get_trending_ebooks(
 
     Optionally filter by genre.
     """
+    settings = get_settings()
+    if settings.metislib_enabled:
+        client = get_metislib_client()
+        try:
+            # Map period format: "7d" -> "week", "30d" -> "month", "90d" -> "quarter"
+            period_map = {"7d": "week", "30d": "month", "90d": "quarter"}
+            metislib_period = period_map.get(period, "week")
+            result = await client.get_trending(genre=genre, period=metislib_period, limit=limit)
+            return {
+                "genre": genre,
+                "period": period,
+                "count": len(result.get("items", [])),
+                "trending": result.get("items", [])
+            }
+        except MetisLibUnavailable:
+            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+        except MetisLibError as e:
+            raise HTTPException(status_code=502, detail=str(e))
+
+    # --- Local DB fallback ---
     trending_service = get_trending_service()
 
     trending_books = await trending_service.get_trending_books(
@@ -277,6 +377,7 @@ async def get_cache_metrics():
     Get cache hit/miss metrics for recommendations and trending services.
 
     This endpoint is useful for monitoring cache effectiveness.
+    Note: This endpoint always uses local services (no MetisLib path).
     """
     recommendation_service = get_recommendation_service()
     trending_service = get_trending_service()
