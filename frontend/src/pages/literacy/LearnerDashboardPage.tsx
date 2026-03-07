@@ -71,23 +71,24 @@ export const LearnerDashboardPage: React.FC = () => {
         const progress = await progressRes.json();
         setLearnerData(progress);
 
-        // Fetch upcoming sessions (placeholder - would come from actual API)
-        setUpcomingSessions([
-          {
-            id: 1,
-            scheduledDate: '2026-02-27',
-            startTime: '10:00',
-            tutorName: 'Sarah Johnson',
-            location: 'Main Library - Room 202'
-          },
-          {
-            id: 2,
-            scheduledDate: '2026-03-01',
-            startTime: '14:00',
-            tutorName: 'Sarah Johnson',
-            location: 'Remote (Zoom)'
-          }
-        ]);
+        // Fetch upcoming sessions from API
+        const sessionsRes = await fetch(
+          `${API_BASE}/literacy/sessions?learner_id=${learnerId}&status=scheduled&limit=10`
+        );
+        if (sessionsRes.ok) {
+          const sessions = await sessionsRes.json();
+          setUpcomingSessions(
+            sessions.map((s: any) => ({
+              id: s.id,
+              scheduledDate: s.scheduled_date,
+              startTime: s.start_time,
+              tutorName: s.tutor_name || 'Your Tutor',
+              location: s.is_remote ? `Remote${s.meeting_url ? ' (Zoom)' : ''}` : (s.location || 'Library')
+            }))
+          );
+        } else {
+          setUpcomingSessions([]);
+        }
 
         // Fetch active goals
         const goalsRes = await fetch(`${API_BASE}/literacy/learners/${learnerId}/goals`);
@@ -194,13 +195,11 @@ export const LearnerDashboardPage: React.FC = () => {
           <div className="lg:col-span-2 bg-white dark:bg-earth-800 rounded-lg shadow p-6">
             <h2 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4">Progress Over Time</h2>
             <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={[
-                { month: 'Jan', score: 45 },
-                { month: 'Feb', score: 52 },
-                { month: 'Mar', score: 61 },
-                { month: 'Apr', score: 68 },
-                { month: 'May', score: 75 }
-              ]}>
+              <LineChart data={
+                learnerData?.latestScore != null
+                  ? [{ month: 'Current', score: learnerData.latestScore }]
+                  : []
+              }>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="month" />
                 <YAxis />
