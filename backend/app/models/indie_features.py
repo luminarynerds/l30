@@ -32,7 +32,7 @@ class IndieAuthorFollow(Base, TimestampMixin):
     author = relationship('IndieAuthor', backref='followers', lazy='select')
 
     __table_args__ = (
-        UniqueConstraint('user_id', 'author_id', name='uq_user_author_follow'),
+        UniqueConstraint('user_id', 'author_id', name='uq_indie_user_author_follow'),
     )
 
     def __repr__(self):

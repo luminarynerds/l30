@@ -280,8 +280,8 @@ export default function NavDropdown({
           'flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium motion-safe:transition-all',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
           hasActiveChild
-            ? 'bg-white/20 dark:bg-earth-800/20 text-lsc-cream border-b-2 border-lsc-orange shadow-soft-sm'
-            : 'text-lsc-cream hover:bg-white/15 dark:hover:bg-earth-800/15 hover:text-white'
+            ? 'bg-[#FEF7F5] dark:bg-earth-800/20 text-[#C44D2B] dark:text-[#D4623F] border-b-2 border-[#C44D2B]'
+            : 'text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]'
         )}
         aria-expanded={isOpen}
         aria-haspopup="menu"

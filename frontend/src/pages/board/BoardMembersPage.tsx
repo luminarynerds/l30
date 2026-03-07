@@ -90,7 +90,7 @@ export default function BoardMembersPage() {
         <div>
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board of Trustees</h1>
           <p className="text-earth-600 dark:text-earth-200 mt-2 max-w-2xl">
-            The Little Schitt Creek Library is governed by a Board of Trustees who
+            The Library 2030 is governed by a Board of Trustees who
             volunteer their time to oversee library operations and ensure the
             library serves our community effectively.
           </p>
@@ -207,10 +207,10 @@ export default function BoardMembersPage() {
         <p className="text-earth-600 dark:text-earth-200">
           If you have questions or would like to contact the board, please email{" "}
           <a
-            href="mailto:board@littleschitt.com"
+            href="mailto:hello@library2030.org"
             className="text-lsc-orange hover:underline"
           >
-            board@littleschitt.com
+            hello@library2030.org
           </a>
           .
         </p>

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Little Schitt Library - Error Analysis Script
+Library 2030 Library - Error Analysis Script
 Analyzes Docker container logs to find 404s and 500-level HTTP errors
 """
 
@@ -114,7 +114,7 @@ class ErrorAnalyzer:
 
     def analyze(self):
         """Run complete analysis"""
-        print("🔍 Analyzing Little Schitt Library error logs...")
+        print("🔍 Analyzing Library 2030 Library error logs...")
         print(f"📊 Scanning last {self.tail_lines} log lines from all containers\n")
 
         # Get logs from different sources
@@ -270,7 +270,7 @@ def main():
     import argparse
 
     parser = argparse.ArgumentParser(
-        description='Analyze HTTP errors in Little Schitt Library logs'
+        description='Analyze HTTP errors in Library 2030 Library logs'
     )
     parser.add_argument(
         '--tail',

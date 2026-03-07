@@ -9,20 +9,19 @@ import { API_BASE } from '@/api/types';
 import {
   BookOpen, Calendar, Monitor,
   CreditCard, Heart, Baby, BookMarked,
-  Cpu, Building2, Scale, Laptop, MessageCircle, Bookmark, Globe, Package, PenTool,
-  ClipboardList, RefreshCw, AlertCircle, Info, X
+  Cpu, Building2, MessageCircle, Bookmark, Globe, Package, PenTool,
+  ClipboardList, RefreshCw, AlertCircle, Info, X,
+  ArrowRight, GraduationCap, Gavel, Phone,
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import InfoCard from '../components/InfoCard'
-import HomePageSection from '../components/HomePageSection'
-import HomePageCard from '../components/HomePageCard'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
-import { HOMEPAGE_SECTIONS } from '@/config/homepage-config'
 import { useEssentialsMode } from '@/contexts/EssentialsModeContext'
 import EssentialsHomePage from '@/components/EssentialsHomePage'
 import CommunityPulse from '@/components/CommunityPulse'
+import { useScrollReveal } from '@/hooks/useScrollReveal'
 
 // Genre labels for personalization display
 const GENRE_LABELS: Record<string, string> = {
@@ -113,103 +112,51 @@ export default function HomePage(): React.ReactElement {
     } catch { return [] }
   })
 
+  // Scroll-reveal refs for Greenshift-inspired animations
+  // IMPORTANT: All hooks must be called before any early return (Rules of Hooks)
+  const intentsRef = useScrollReveal<HTMLDivElement>()
+  const thingsRef = useScrollReveal<HTMLDivElement>()
+  const lifelineRef = useScrollReveal<HTMLElement>()
+  const discoveryRef = useScrollReveal<HTMLElement>()
+  const closingRef = useScrollReveal<HTMLElement>()
+
   // Return essentials mode homepage if enabled
   if (isEssentialsMode) {
     return <EssentialsHomePage />
   }
 
-  // Primary quick links - most used/discoverable services
-  const quickLinks = [
+  // Intent-based service groups — organized by what people are trying to do
+  const intentGroups = [
     {
-      icon: BookOpen,
-      titleKey: 'home.quickLinks.browseCatalog.title',
-      descKey: 'home.quickLinks.browseCatalog.description',
-      link: '/catalog',
+      key: 'readDiscover',
+      titleKey: 'home.intents.readDiscover.title',
+      items: [
+        { icon: BookOpen, titleKey: 'home.quickLinks.browseCatalog.title', descKey: 'home.quickLinks.browseCatalog.description', link: '/catalog' },
+        { icon: Monitor, titleKey: 'home.quickLinks.digitalResources.title', descKey: 'home.quickLinks.digitalResources.description', link: '/digital' },
+        { icon: Bookmark, titleKey: 'home.quickLinks.readingPrograms.title', descKey: 'home.quickLinks.readingPrograms.description', link: '/programs' },
+        { icon: BookMarked, titleKey: 'home.quickLinks.bookClubs.title', descKey: 'home.quickLinks.bookClubs.description', link: '/book-clubs' },
+        { icon: PenTool, titleKey: 'home.quickLinks.indieAuthors.title', descKey: 'home.quickLinks.indieAuthors.description', link: '/indie' },
+      ],
     },
     {
-      icon: CreditCard,
-      titleKey: 'home.quickLinks.libraryCard.title',
-      descKey: 'home.quickLinks.libraryCard.description',
-      link: '/card-application',
+      key: 'learnCreate',
+      titleKey: 'home.intents.learnCreate.title',
+      items: [
+        { icon: Calendar, titleKey: 'home.quickLinks.eventsPrograms.title', descKey: 'home.quickLinks.eventsPrograms.description', link: '/events' },
+        { icon: Cpu, titleKey: 'home.quickLinks.makerspace.title', descKey: 'home.quickLinks.makerspace.description', link: '/makerspace' },
+        { icon: Baby, titleKey: 'home.quickLinks.kidsAndTeens.title', descKey: 'home.quickLinks.kidsAndTeens.description', link: '/youth' },
+        { icon: GraduationCap, titleKey: 'home.intents.learnCreate.techHelp.title', descKey: 'home.intents.learnCreate.techHelp.description', link: '/tech' },
+      ],
     },
     {
-      icon: Calendar,
-      titleKey: 'home.quickLinks.eventsPrograms.title',
-      descKey: 'home.quickLinks.eventsPrograms.description',
-      link: '/events',
-    },
-    {
-      icon: Baby,
-      titleKey: 'home.quickLinks.kidsAndTeens.title',
-      descKey: 'home.quickLinks.kidsAndTeens.description',
-      link: '/youth',
-    },
-    {
-      icon: Bookmark,
-      titleKey: 'home.quickLinks.readingPrograms.title',
-      descKey: 'home.quickLinks.readingPrograms.description',
-      link: '/programs',
-    },
-    {
-      icon: BookMarked,
-      titleKey: 'home.quickLinks.bookClubs.title',
-      descKey: 'home.quickLinks.bookClubs.description',
-      link: '/book-clubs',
-    },
-    {
-      icon: MessageCircle,
-      titleKey: 'home.quickLinks.askLibrarian.title',
-      descKey: 'home.quickLinks.askLibrarian.description',
-      link: '/ask-librarian',
-    },
-    {
-      icon: Monitor,
-      titleKey: 'home.quickLinks.digitalResources.title',
-      descKey: 'home.quickLinks.digitalResources.description',
-      link: '/digital',
-    },
-    {
-      icon: Cpu,
-      titleKey: 'home.quickLinks.makerspace.title',
-      descKey: 'home.quickLinks.makerspace.description',
-      link: '/makerspace',
-    },
-    {
-      icon: PenTool,
-      titleKey: 'home.quickLinks.indieAuthors.title',
-      descKey: 'home.quickLinks.indieAuthors.description',
-      link: '/indie',
-    },
-  ]
-
-  const resourceCenters = [
-    {
-      icon: Building2,
-      titleKey: 'home.resourceCenters.business.title',
-      descKey: 'home.resourceCenters.business.description',
-      link: '/business',
-      bgColor: 'bg-lsc-cream dark:bg-lsc-brown/20',
-    },
-    {
-      icon: Scale,
-      titleKey: 'home.resourceCenters.legal.title',
-      descKey: 'home.resourceCenters.legal.description',
-      link: '/legal',
-      bgColor: 'bg-lsc-cream dark:bg-lsc-brown/20',
-    },
-    {
-      icon: Laptop,
-      titleKey: 'home.resourceCenters.tech.title',
-      descKey: 'home.resourceCenters.tech.description',
-      link: '/tech',
-      bgColor: 'bg-lsc-cream dark:bg-lsc-brown/20',
-    },
-    {
-      icon: Globe,
-      titleKey: 'home.resourceCenters.community.title',
-      descKey: 'home.resourceCenters.community.description',
-      link: '/community',
-      bgColor: 'bg-lsc-cream dark:bg-lsc-brown/20',
+      key: 'getHelp',
+      titleKey: 'home.intents.getHelp.title',
+      items: [
+        { icon: Gavel, titleKey: 'home.resourceCenters.legal.title', descKey: 'home.resourceCenters.legal.description', link: '/legal' },
+        { icon: Building2, titleKey: 'home.resourceCenters.business.title', descKey: 'home.resourceCenters.business.description', link: '/business' },
+        { icon: Globe, titleKey: 'home.resourceCenters.community.title', descKey: 'home.resourceCenters.community.description', link: '/community' },
+        { icon: MessageCircle, titleKey: 'home.quickLinks.askLibrarian.title', descKey: 'home.quickLinks.askLibrarian.description', link: '/ask-librarian' },
+      ],
     },
   ]
 
@@ -345,22 +292,110 @@ export default function HomePage(): React.ReactElement {
         <InfoCard type="location" />
       </section>
 
-      {/* Quick Links - Primary discovery section */}
-      <HomePageSection sectionKey="quickLinks" showViewAll={false}>
-        {quickLinks.map((item) => (
-          <HomePageCard
-            key={item.titleKey}
-            cardType="browse"
-            icon={item.icon}
-            title={t(item.titleKey)}
-            description={t(item.descKey)}
-            href={item.link}
-          />
-        ))}
-      </HomePageSection>
+      {/* Section break — visual rhythm divider */}
+      <div className="flex items-center justify-center gap-3 py-2" aria-hidden="true">
+        <div className="h-px w-12 bg-lsc-orange/20 dark:bg-lsc-orange/10" />
+        <div className="w-1.5 h-1.5 rounded-full bg-lsc-orange/30 dark:bg-lsc-orange/20" />
+        <div className="h-px w-12 bg-lsc-orange/20 dark:bg-lsc-orange/10" />
+      </div>
+
+      {/* Intent-based service discovery */}
+      <section>
+        <div className="mb-8">
+          <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
+            {t('home.quickLinks.title')}
+          </h2>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+            {t('home.quickLinks.subtitle')}
+          </p>
+        </div>
+
+        {/* Get Your Card — standalone CTA */}
+        <Link
+          to="/card-application"
+          className="flex items-center justify-between gap-4 p-5 mb-6 rounded-xl bg-lsc-orange text-white hover:bg-lsc-dark motion-safe:transition-colors shadow-sm group"
+        >
+          <div className="flex items-center gap-4">
+            <CreditCard className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
+            <div>
+              <span className="font-serif font-bold text-lg">{t('home.quickLinks.libraryCard.title')}</span>
+              <p className="text-white/80 text-sm mt-0.5">{t('home.quickLinks.libraryCard.description')}</p>
+            </div>
+          </div>
+          <ArrowRight className="w-5 h-5 flex-shrink-0 group-hover:translate-x-1 motion-safe:transition-transform" aria-hidden="true" />
+        </Link>
+
+        {/* Grouped intent sections — scroll-reveal with staggered cards */}
+        <div ref={intentsRef} className="space-y-8">
+          {intentGroups.map((group) => (
+            <div key={group.key}>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-lsc-dark/50 dark:text-lsc-cream/50 mb-3 pl-1">
+                {t(group.titleKey)}
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                {group.items.map((item) => (
+                  <Link
+                    key={item.titleKey}
+                    to={item.link}
+                    className="card-lift group flex flex-col p-4 rounded-xl bg-lsc-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange shadow-sm"
+                  >
+                    <item.icon className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mb-2" aria-hidden="true" />
+                    <span className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange motion-safe:transition-colors">
+                      {t(item.titleKey)}
+                    </span>
+                    <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1 line-clamp-2">
+                      {t(item.descKey)}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Not sure where to start + quiet lifeline */}
+      <section ref={lifelineRef} className="grid md:grid-cols-2 gap-4 scroll-reveal">
+        {/* Not sure where to start */}
+        <Link
+          to="/ask-librarian"
+          className="flex items-center gap-4 p-5 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all group"
+        >
+          <MessageCircle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
+          <div>
+            <span className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange motion-safe:transition-colors">
+              {t('home.notSure.title')}
+            </span>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+              {t('home.notSure.description')}
+            </p>
+          </div>
+        </Link>
+
+        {/* Quiet lifeline */}
+        <div className="flex items-center gap-4 p-5 rounded-xl bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-700">
+          <Phone className="w-5 h-5 text-earth-500 dark:text-earth-400 flex-shrink-0" aria-hidden="true" />
+          <div className="text-sm">
+            <p className="text-lsc-dark/80 dark:text-lsc-cream/80">
+              {t('home.lifeline.text')}
+            </p>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5">
+              <a href="tel:211" className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange motion-safe:transition-colors font-medium">
+                211
+              </a>
+              <a href="tel:988" className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange motion-safe:transition-colors font-medium">
+                988 Crisis Line
+              </a>
+              <Link to="/community" className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange motion-safe:transition-colors font-medium">
+                {t('home.lifeline.moreHelp')}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Library of Things - Compact summary card */}
-      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-orange/30 dark:border-lsc-orange/20 shadow-sm">
+      <section ref={thingsRef} className="card-lift bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-orange/30 dark:border-lsc-orange/20 shadow-sm scroll-reveal">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
@@ -388,7 +423,7 @@ export default function HomePage(): React.ReactElement {
       </section>
 
       {/* Discovery Section - What's happening now */}
-      <section className={`grid ${upcomingEvent ? 'md:grid-cols-2' : 'md:grid-cols-1'} gap-6`}>
+      <section ref={discoveryRef} className={`grid ${upcomingEvent ? 'md:grid-cols-2' : 'md:grid-cols-1'} gap-6 scroll-reveal`}>
         {/* Upcoming Event - Hero card styling (hidden when no events) */}
         {upcomingEvent && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-2 border-lsc-orange dark:border-lsc-orange shadow-md hover:shadow-lg motion-safe:transition-all">
@@ -451,69 +486,33 @@ export default function HomePage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Resource Centers - Specialty collections with visual distinction */}
-      <HomePageSection
-        sectionKey="resourceCenters"
-        backgroundColor={HOMEPAGE_SECTIONS.resourceCenters.backgroundColor}
-      >
-        {resourceCenters.map((item) => (
-          <HomePageCard
-            key={item.titleKey}
-            cardType="specialty"
-            icon={item.icon}
-            title={t(item.titleKey)}
-            description={t(item.descKey)}
-            href={item.link}
-          />
-        ))}
-      </HomePageSection>
-
-      {/* About & Support - Mission presence and donate CTA */}
-      <section className="grid md:grid-cols-2 gap-6">
-        {/* About the Library */}
-        <div className="bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-2">
-            {t('home.about.title')}
-          </h2>
-          <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mb-4">
-            {t('home.about.mission')}
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              to="/about"
-              className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded"
-            >
-              {t('home.about.learnMore')} →
-            </Link>
-            <Link
-              to="/board/meetings"
-              className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 font-medium hover:text-lsc-orange dark:hover:text-lsc-orange-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded motion-safe:transition-colors"
-            >
-              {t('home.about.boardMeetings')} →
-            </Link>
-          </div>
-        </div>
-
-        {/* Support the Library */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-2 border-lsc-orange/30 dark:border-lsc-orange/20">
-          <div className="flex items-start gap-3 mb-3">
-            <div className="w-10 h-10 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-              <Heart className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-            </div>
-            <div>
-              <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
-                {t('home.support.title')}
-              </h2>
-              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1">
-                {t('home.support.description')}
-              </p>
-            </div>
-          </div>
+      {/* Bottom — the feeling you leave with */}
+      <section ref={closingRef} className="text-center py-4 scroll-reveal">
+        <p className="font-serif text-xl md:text-2xl font-bold text-gradient-warm max-w-2xl mx-auto leading-snug">
+          {t('home.closing.statement')}
+        </p>
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-3 max-w-lg mx-auto">
+          {t('home.closing.subtext')}
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-4 mt-6">
+          <Link
+            to="/about"
+            className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline"
+          >
+            {t('home.about.learnMore')} →
+          </Link>
           <Link
             to="/donate"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white text-sm font-semibold hover:bg-lsc-brown motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lsc-orange text-white text-sm font-semibold hover:bg-lsc-dark motion-safe:transition-colors"
           >
+            <Heart className="w-4 h-4" aria-hidden="true" />
             {t('home.support.donateButton')}
+          </Link>
+          <Link
+            to="/board/meetings"
+            className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 font-medium hover:text-lsc-orange motion-safe:transition-colors"
+          >
+            {t('home.about.boardMeetings')} →
           </Link>
         </div>
       </section>

@@ -1,4 +1,4 @@
-// Rubric Types for Little Schitt Creek Library
+// Rubric Types for Library 2030
 
 export interface RubricCriterion {
   id: number;

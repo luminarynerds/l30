@@ -319,7 +319,7 @@ const technology = [
 
 const localPartners = [
   {
-    name: 'Little Schitt Creek Chamber of Commerce',
+    name: 'Library 2030 Chamber of Commerce',
     description: 'Local business networking, advocacy, and community events',
     address: '456 Commerce Way',
     phone: '(555) 123-2345',

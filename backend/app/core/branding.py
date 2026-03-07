@@ -1,5 +1,5 @@
 """
-Branding configuration for Little Schitt Creek Library.
+Branding configuration for Library 2030.
 Allows libraries to rebrand via environment variables without code changes.
 """
 
@@ -15,31 +15,31 @@ class BrandingSettings(BaseSettings):
     """
 
     # Product naming
-    PRODUCT_NAME: str = "Little Schitt Creek Library"
-    PRODUCT_SLUG: str = "little-schitt-creek-library"
-    PRODUCT_FULL_NAME: str = "Little Schitt Creek Library System"
-    PRODUCT_TAGLINE: str = "Community Library Management Made Simple"
+    PRODUCT_NAME: str = "Library 2030"
+    PRODUCT_SLUG: str = "library-2030"
+    PRODUCT_FULL_NAME: str = "Library 2030 System"
+    PRODUCT_TAGLINE: str = "Your library, reimagined"
 
     # Organization (for multi-tenant deployments)
-    ORG_NAME: str = "Little Schitt Creek Library"
-    ORG_SLUG: str = "lsc"
+    ORG_NAME: str = "Library 2030"
+    ORG_SLUG: str = "l30"
 
     # URLs and identifiers
-    PRODUCT_URL: str = "https://littleschitt.com"
-    SUPPORT_EMAIL: str = "admin@littleschitt.com"
-    DOCS_URL: str = "https://littleschitt.com/docs"
+    PRODUCT_URL: str = "https://library2030.org"
+    SUPPORT_EMAIL: str = "hello@library2030.org"
+    DOCS_URL: str = "https://library2030.org/docs"
 
     # API metadata
-    API_TITLE: str = "Little Schitt Creek Library API"
-    API_DESCRIPTION: str = "Community library management system"
+    API_TITLE: str = "Library 2030 API"
+    API_DESCRIPTION: str = "Next-generation library platform"
     API_VERSION: str = "1.0.0"
 
     # System identifiers (used in card numbers, MARC records, cache keys, metrics)
-    CARD_PREFIX: str = "LSC"
-    MARC_PREFIX: str = "LSC"
-    CACHE_NAMESPACE: str = "lsc"
-    METRICS_PREFIX: str = "lsc"
-    USER_AGENT: str = "LSC-Library-System/1.0"
+    CARD_PREFIX: str = "L30"
+    MARC_PREFIX: str = "L30"
+    CACHE_NAMESPACE: str = "l30"
+    METRICS_PREFIX: str = "l30"
+    USER_AGENT: str = "Library-2030/1.0"
 
     class Config:
         env_prefix = ""

@@ -658,7 +658,7 @@ export default function CatalogPage(): React.ReactElement {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               maxLength={1000}
-              placeholder="Search by title, author, or topic..."
+              placeholder="Search books, audiobooks, movies, tools, kits, and more..."
               aria-label="Search for books, audiobooks, and more"
               className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-600 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
@@ -909,8 +909,8 @@ export default function CatalogPage(): React.ReactElement {
           {!activeQuery && !hasActiveFilters && !isLoading && (!data || items.length === 0) && (
             <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
               <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
-              <p className="mb-2 text-lg">Ready when you are</p>
-              <p className="text-sm">Start by searching for a title or author, or use the filters to explore by type.</p>
+              <p className="mb-2 text-lg">Everything we have. All in one place.</p>
+              <p className="text-sm">Search by title, author, or topic — or browse by format to see what's available right now.</p>
             </div>
           )}
         </main>

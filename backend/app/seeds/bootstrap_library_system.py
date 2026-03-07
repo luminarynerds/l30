@@ -84,7 +84,7 @@ class LibrarySystemBootstrap:
     async def system_exists(self) -> bool:
         """Check if the library system already exists."""
         result = await self.session.execute(
-            select(LibrarySystem).where(LibrarySystem.code == "LSCRL")
+            select(LibrarySystem).where(LibrarySystem.code == "L30")
         )
         return result.scalar_one_or_none() is not None
 
@@ -98,18 +98,18 @@ class LibrarySystemBootstrap:
         if await self.system_exists():
             logger.info("Library system 'Bébé Memorial Library' already exists")
             result = await self.session.execute(
-                select(LibrarySystem).where(LibrarySystem.code == "LSCRL")
+                select(LibrarySystem).where(LibrarySystem.code == "L30")
             )
             return result.scalar_one()
 
         logger.info("Creating library system 'Bébé Memorial Library'")
 
         system = LibrarySystem(
-            code="LSCRL",
+            code="L30",
             name="Bébé Memorial Library",
             legal_name="Bébé Memorial Library System, Inc.",
-            website="https://www.littleschittcreeklibrary.org",
-            email="info@littleschittcreeklibrary.org",
+            website="https://www.library2030.org",
+            email="info@library2030.org",
             phone="(555) 123-4567",
             fax="(555) 123-4568",
             address_line1="42 Main Street",
@@ -271,8 +271,8 @@ class LibrarySystemBootstrap:
                 "state": "ON",
                 "zip_code": "L1R 1R3",
                 "phone": "(555) 123-4560",
-                "email": "main@littleschittcreeklibrary.org",
-                "website": "https://www.littleschittcreeklibrary.org",
+                "email": "main@library2030.org",
+                "website": "https://www.library2030.org",
                 "latitude": 43.5890,
                 "longitude": -79.6441,
                 "square_footage": 12000,
@@ -307,7 +307,7 @@ class LibrarySystemBootstrap:
                 "state": "ON",
                 "zip_code": "L2M 2M2",
                 "phone": "(555) 234-5671",
-                "email": "north@littleschittcreeklibrary.org",
+                "email": "north@library2030.org",
                 "latitude": 43.6890,
                 "longitude": -79.5441,
                 "square_footage": 8500,
@@ -342,7 +342,7 @@ class LibrarySystemBootstrap:
                 "state": "ON",
                 "zip_code": "L3N 3N3",
                 "phone": "(555) 345-6782",
-                "email": "south@littleschittcreeklibrary.org",
+                "email": "south@library2030.org",
                 "latitude": 43.4890,
                 "longitude": -79.7441,
                 "square_footage": 6500,
@@ -377,7 +377,7 @@ class LibrarySystemBootstrap:
                 "state": "ON",
                 "zip_code": "L4P 4P4",
                 "phone": "(555) 456-7893",
-                "email": "northeast@littleschittcreeklibrary.org",
+                "email": "northeast@library2030.org",
                 "latitude": 43.7290,
                 "longitude": -79.4441,
                 "square_footage": 5500,

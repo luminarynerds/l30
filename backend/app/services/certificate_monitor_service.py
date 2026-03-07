@@ -24,7 +24,7 @@ settings = get_settings()
 logger = get_logger(__name__)
 
 # Certificate paths to monitor
-LETSENCRYPT_CERT_PATH = "/etc/letsencrypt/live/littleschitt.com/fullchain.pem"
+LETSENCRYPT_CERT_PATH = "/etc/letsencrypt/live/library2030.org/fullchain.pem"
 
 # Warning thresholds in days
 EXPIRY_WARNING_DAYS = 14
@@ -220,8 +220,8 @@ async def check_all_certificates() -> list[CertificateInfo]:
             )
 
     # Check external domain (verify our own site)
-    logger.info("Checking external certificate for littleschitt.com")
-    external_info = check_remote_certificate("littleschitt.com")
+    logger.info("Checking external certificate for library2030.org")
+    external_info = check_remote_certificate("library2030.org")
     results.append(external_info)
 
     return results

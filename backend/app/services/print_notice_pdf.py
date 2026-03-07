@@ -42,10 +42,10 @@ LIBRARY_COLORS = {
 LIBRARY_CONFIG = {
     "name": "Bébé Memorial Library",
     "address": "123 Library Lane",
-    "city_state_zip": "Little Schitt, NS 12345",
+    "city_state_zip": "Library 2030, NS 12345",
     "phone": "(555) 123-4567",
-    "email": "library@littleschittcreek.gov",
-    "website": "www.littleschittcreeklibrary.org",
+    "email": "library@library2030.org",
+    "website": "www.library2030.org",
     "hours": "Mon-Thu 9AM-8PM, Fri-Sat 9AM-5PM, Sun 1PM-5PM",
     "since": "1952",
     "service_area": "Schitt County",

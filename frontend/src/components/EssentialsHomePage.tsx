@@ -1,7 +1,7 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { BookOpen, Calendar, MessageCircle, User } from 'lucide-react'
+import { Search } from 'lucide-react'
 
 // Library hours configuration (matches LibraryStatusBanner)
 const LIBRARY_HOURS: Record<number, { open: number; close: number }> = {
@@ -14,6 +14,8 @@ const LIBRARY_HOURS: Record<number, { open: number; close: number }> = {
   6: { open: 10, close: 18 },  // Saturday: 10 AM - 6 PM
 }
 
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
 function formatTime(hour: number): string {
   const h = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour
   const period = hour >= 12 ? 'PM' : 'AM'
@@ -23,104 +25,220 @@ function formatTime(hour: number): string {
 export default function EssentialsHomePage() {
   const navigate = useNavigate()
   const { isAuthenticated } = useAuth()
+  const [searchQuery, setSearchQuery] = useState('')
 
-  const hoursText = useMemo(() => {
-    const now = new Date()
-    const hours = LIBRARY_HOURS[now.getDay()]
+  const now = useMemo(() => new Date(), [])
+  const today = now.getDay()
+
+  const { isOpen, statusText } = useMemo(() => {
+    const hours = LIBRARY_HOURS[today]
     const currentTime = now.getHours() + now.getMinutes() / 60
-    const isOpen = currentTime >= hours.open && currentTime < hours.close
-    if (isOpen) {
-      return `Open until ${formatTime(hours.close)}`
+    const open = currentTime >= hours.open && currentTime < hours.close
+    if (open) {
+      return { isOpen: true, statusText: `Open until ${formatTime(hours.close)}` }
     }
     if (currentTime < hours.open) {
-      return `Opens at ${formatTime(hours.open)}`
+      return { isOpen: false, statusText: `Opens at ${formatTime(hours.open)}` }
     }
-    const nextDay = (now.getDay() + 1) % 7
+    const nextDay = (today + 1) % 7
     const nextHours = LIBRARY_HOURS[nextDay]
-    return `Opens tomorrow at ${formatTime(nextHours.open)}`
-  }, [])
+    return { isOpen: false, statusText: `Opens ${DAY_NAMES[nextDay]} at ${formatTime(nextHours.open)}` }
+  }, [now, today])
 
-  const essentialTasks = [
-    {
-      icon: BookOpen,
-      title: 'Search Catalog',
-      description: 'Find books, media, and resources',
-      action: () => navigate('/catalog'),
-    },
-    {
-      icon: User,
-      title: 'My Account',
-      description: isAuthenticated ? 'Checkouts, holds, and fines' : 'View your account',
-      action: () => navigate('/account'),
-    },
-    {
-      icon: Calendar,
-      title: 'Events & Programs',
-      description: 'Upcoming library activities',
-      action: () => navigate('/events'),
-    },
-    {
-      icon: MessageCircle,
-      title: 'Ask a Librarian',
-      description: 'Get help from our staff',
-      action: () => navigate('/ask-librarian'),
-    },
-  ]
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (searchQuery.trim()) {
+      navigate(`/catalog?q=${encodeURIComponent(searchQuery.trim())}`)
+    }
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-lsc-cream to-white dark:from-lsc-brown/30 dark:to-gray-900">
-      {/* Hero Section */}
-      <div className="bg-lsc-brown text-white py-8 px-4 sm:py-10 md:py-12">
-        <div className="max-w-6xl mx-auto">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2">Little Schitt Creek Library</h1>
-          <p className="text-base sm:text-lg text-lsc-cream">What would you like to do today?</p>
+    <main className="min-h-screen bg-[#FAFAF8] dark:bg-[#111111]">
+      {/* Search-first header area */}
+      <div className="border-b border-[#E2E2DE] dark:border-[#333330] bg-white dark:bg-[#1A1A18]">
+        <div className="max-w-3xl mx-auto px-4 py-12 sm:py-16">
+          <h1 className="sr-only">Library 2030</h1>
+          {/* Status line */}
+          <div className="flex items-center gap-3 mb-8 font-mono text-sm">
+            <span
+              className={`inline-flex items-center gap-2 px-2 py-0.5 text-xs font-medium tracking-wide uppercase ${
+                isOpen
+                  ? 'text-[#2B7A5F] dark:text-[#4ADE80]'
+                  : 'text-[#C44D2B] dark:text-[#E07254]'
+              }`}
+              role="status"
+              aria-live="polite"
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  isOpen ? 'bg-[#2B7A5F] dark:bg-[#4ADE80]' : 'bg-[#C44D2B] dark:bg-[#E07254]'
+                }`}
+                aria-hidden="true"
+              />
+              {statusText}
+            </span>
+            <span className="text-[#8A8A85]" aria-hidden="true">|</span>
+            <time className="text-[#8A8A85]" dateTime={now.toISOString()}>
+              {now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+            </time>
+          </div>
+
+          {/* Search */}
+          <form onSubmit={handleSearch} role="search" aria-label="Search the library catalog">
+            <label htmlFor="home-search" className="block text-[15px] text-[#6B6B66] dark:text-[#A8A8A2] mb-3">
+              Search books, media, and resources
+            </label>
+            <div className="flex gap-0">
+              <input
+                id="home-search"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Title, author, subject, ISBN..."
+                className="flex-1 px-4 py-3 text-base bg-white dark:bg-[#1E1E1C] border border-[#C8C8C2] dark:border-[#444440] border-r-0 text-[#111111] dark:text-[#F5F5F0] placeholder:text-[#A8A8A2] dark:placeholder:text-[#6B6B66] focus:outline-none focus:border-[#C44D2B] dark:focus:border-[#D4623F] focus:ring-1 focus:ring-[#C44D2B] dark:focus:ring-[#D4623F]"
+                autoComplete="off"
+              />
+              <button
+                type="submit"
+                className="px-5 py-3 bg-[#C44D2B] hover:bg-[#A53D22] text-white font-medium text-sm transition-colors focus-visible:outline-2 focus-visible:outline-[#C44D2B] focus-visible:outline-offset-2"
+                aria-label="Search"
+              >
+                <Search className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
+          </form>
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10 md:py-12">
-        {/* Essential Tasks Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 md:gap-6 mb-8 sm:mb-10 md:mb-12">
-          {essentialTasks.map((task) => {
-            const Icon = task.icon
-            return (
-              <button
-                key={task.title}
-                onClick={task.action}
-                className="p-5 sm:p-6 md:p-8 min-h-[140px] sm:min-h-[150px] bg-white/95 dark:bg-earth-800/95 rounded-xl shadow-md hover:shadow-lg transition-shadow text-left border border-earth-200 dark:border-white/10 active:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-900"
-              >
-                <Icon className="w-6 sm:w-7 md:w-8 h-6 sm:h-7 md:h-8 text-lsc-orange dark:text-lsc-orange-light mb-3 sm:mb-4" />
-                <h2 className="text-lg sm:text-xl font-bold text-earth-900 dark:text-white mb-1 sm:mb-2">
-                  {task.title}
-                </h2>
-                <p className="text-sm sm:text-base text-earth-700 dark:text-earth-300">{task.description}</p>
-              </button>
-            )
-          })}
+      {/* Main content: dense, useful links */}
+      <div className="max-w-3xl mx-auto px-4 py-8 sm:py-12">
+        {/* Quick actions as a simple list with borders */}
+        <nav aria-label="Quick actions">
+          <div className="border border-[#E2E2DE] dark:border-[#333330] divide-y divide-[#E2E2DE] dark:divide-[#333330]">
+            <a
+              href="/catalog"
+              onClick={(e) => { e.preventDefault(); navigate('/catalog') }}
+              className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
+            >
+              <div>
+                <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Browse Full Catalog</span>
+                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">Books, audiobooks, DVDs, games, digital media</span>
+              </div>
+              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#C44D2B] dark:group-hover:text-[#D4623F] transition-colors" aria-hidden="true">&rarr;</span>
+            </a>
+
+            <a
+              href="/account"
+              onClick={(e) => { e.preventDefault(); navigate('/account') }}
+              className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
+            >
+              <div>
+                <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">My Account</span>
+                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">
+                  {isAuthenticated ? 'Checkouts, holds, fines, reading history' : 'Sign in to view your account'}
+                </span>
+              </div>
+              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#C44D2B] dark:group-hover:text-[#D4623F] transition-colors" aria-hidden="true">&rarr;</span>
+            </a>
+
+            <a
+              href="/events"
+              onClick={(e) => { e.preventDefault(); navigate('/events') }}
+              className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
+            >
+              <div>
+                <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Events &amp; Programs</span>
+                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">Classes, readings, kids' programs, community events</span>
+              </div>
+              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#C44D2B] dark:group-hover:text-[#D4623F] transition-colors" aria-hidden="true">&rarr;</span>
+            </a>
+
+            <a
+              href="/rooms"
+              onClick={(e) => { e.preventDefault(); navigate('/rooms') }}
+              className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
+            >
+              <div>
+                <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Reserve a Room</span>
+                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">Study rooms, meeting spaces, recording studio</span>
+              </div>
+              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#C44D2B] dark:group-hover:text-[#D4623F] transition-colors" aria-hidden="true">&rarr;</span>
+            </a>
+
+            <a
+              href="/digital"
+              onClick={(e) => { e.preventDefault(); navigate('/digital') }}
+              className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
+            >
+              <div>
+                <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Online Resources</span>
+                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">Databases, streaming, e-books, research tools</span>
+              </div>
+              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#C44D2B] dark:group-hover:text-[#D4623F] transition-colors" aria-hidden="true">&rarr;</span>
+            </a>
+
+            <a
+              href="/ask-librarian"
+              onClick={(e) => { e.preventDefault(); navigate('/ask-librarian') }}
+              className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
+            >
+              <div>
+                <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Ask a Librarian</span>
+                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">Chat, email, or call for research help</span>
+              </div>
+              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#C44D2B] dark:group-hover:text-[#D4623F] transition-colors" aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </nav>
+
+        {/* Hours table */}
+        <div className="mt-10">
+          <h2 className="text-xs font-medium uppercase tracking-wider text-[#8A8A85] dark:text-[#6B6B66] mb-3">
+            This week's hours
+          </h2>
+          <div className="border border-[#E2E2DE] dark:border-[#333330]">
+            <table className="w-full text-sm" role="table">
+              <tbody>
+                {[0, 1, 2, 3, 4, 5, 6].map((day) => {
+                  const hours = LIBRARY_HOURS[day]
+                  const isToday = day === today
+                  return (
+                    <tr
+                      key={day}
+                      className={`border-b border-[#E2E2DE] dark:border-[#333330] last:border-b-0 ${
+                        isToday ? 'bg-[#FEF7F5] dark:bg-[#2A1A15]' : ''
+                      }`}
+                    >
+                      <td className={`px-4 py-2 font-mono text-xs ${isToday ? 'font-semibold text-[#C44D2B] dark:text-[#D4623F]' : 'text-[#6B6B66] dark:text-[#A8A8A2]'}`}>
+                        {DAY_NAMES[day]}
+                      </td>
+                      <td className={`px-4 py-2 text-right font-mono text-xs ${isToday ? 'font-semibold text-[#111111] dark:text-[#F5F5F0]' : 'text-[#4D4D4A] dark:text-[#C8C8C2]'}`}>
+                        {formatTime(hours.open)} &ndash; {formatTime(hours.close)}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        {/* Library Status */}
-        <div className="bg-lsc-cream dark:bg-earth-800 rounded-lg p-4 sm:p-5 md:p-6 mb-8 sm:mb-10 md:mb-12">
-          <p className="text-sm sm:text-base text-earth-700 dark:text-earth-300">
-            <span className="font-bold">Library hours today:</span> {hoursText}
-          </p>
-        </div>
-
-        {/* Call to Action for Guests */}
+        {/* Card signup CTA */}
         {!isAuthenticated && (
-          <div className="text-center">
-            <p className="text-sm sm:text-base text-earth-600 dark:text-earth-300 mb-3 sm:mb-4">
-              Don't have a library card?
-            </p>
+          <div className="mt-10 border border-[#E2E2DE] dark:border-[#333330] px-4 py-4 flex items-center justify-between gap-4 flex-wrap">
+            <div>
+              <p className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Get a library card</p>
+              <p className="text-sm text-[#8A8A85] dark:text-[#6B6B66]">Free for all residents. Apply online or visit any branch.</p>
+            </div>
             <button
               onClick={() => navigate('/card-application')}
-              className="px-6 sm:px-8 py-3 min-h-[44px] inline-flex items-center justify-center bg-lsc-brown text-white rounded-lg font-bold hover:bg-lsc-brown/90 active:bg-lsc-brown/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+              className="px-4 py-2 bg-[#C44D2B] hover:bg-[#A53D22] text-white text-sm font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#C44D2B] focus-visible:outline-offset-2"
             >
-              Apply for a Card
+              Apply now
             </button>
           </div>
         )}
       </div>
-    </div>
+    </main>
   )
 }

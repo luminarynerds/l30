@@ -427,7 +427,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
           Questions?
         </h3>
         <p className="text-blue-900 dark:text-blue-100">
-          Contact Patricia Williams at <strong>patricia@littleschitt.com</strong> or call the library with questions about submitting items.
+          Contact Patricia Williams at <strong>hello@library2030.org</strong> or call the library with questions about submitting items.
         </p>
       </div>
     </div>
