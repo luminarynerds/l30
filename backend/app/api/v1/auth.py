@@ -408,7 +408,12 @@ async def login(
     user.last_login = datetime.now(timezone.utc)
 
     # Create tokens
-    access_token = create_access_token(subject=user.id, email=user.email)
+    access_token = create_access_token(
+        subject=user.id,
+        email=user.email,
+        role=user.role.value,
+        staff_role=user.staff_role
+    )
     refresh_token_str = create_refresh_token()
 
     # Store refresh token in database
@@ -580,7 +585,12 @@ async def refresh_token(
     db.add(new_refresh_token)
 
     # Create new access token with user's email
-    access_token = create_access_token(subject=user.id, email=user.email)
+    access_token = create_access_token(
+        subject=user.id,
+        email=user.email,
+        role=user.role.value,
+        staff_role=user.staff_role
+    )
 
     await db.commit()
 
@@ -919,7 +929,12 @@ async def verify_magic_link(
     user.last_login = datetime.now(timezone.utc)
 
     # Create tokens (same flow as password login)
-    access_token = create_access_token(subject=user.id, email=user.email)
+    access_token = create_access_token(
+        subject=user.id,
+        email=user.email,
+        role=user.role.value,
+        staff_role=user.staff_role
+    )
     refresh_token_str = create_refresh_token()
 
     # Store refresh token in database
