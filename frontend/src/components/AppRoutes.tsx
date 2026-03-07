@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { useTranslation } from '../i18n/I18nContext'
 import ErrorBoundary from './ErrorBoundary'
@@ -13,10 +13,15 @@ import { legalRoutes } from '../routes/legal'
 import RequireFeature from './RequireFeature'
 
 const StaffRoutes = lazy(() => import('../routes/StaffRoutes'))
-const AdminRoutes = lazy(() => import('../routes/AdminRoutes'))
 const BoardRoutes = lazy(() => import('../routes/BoardRoutes'))
 const IndieRoutes = lazy(() => import('../routes/IndieRoutes'))
 const LearnRoutes = lazy(() => import('../routes/LearnRoutes'))
+
+function AdminRedirect() {
+  const location = useLocation()
+  const newPath = location.pathname.replace(/^\/admin/, '/staff/admin')
+  return <Navigate to={newPath + location.search + location.hash} replace />
+}
 
 function RouteLoadingFallback() {
   const { t } = useTranslation()
@@ -51,7 +56,7 @@ export default function AppRoutes(): React.ReactElement {
 
             <Route element={<Layout />}>
               <Route path="staff/*" element={<StaffRoutes />} />
-              <Route path="admin/*" element={<AdminRoutes />} />
+              <Route path="admin/*" element={<AdminRedirect />} />
               <Route path="board/*" element={<RequireFeature feature="board_features_enabled"><BoardRoutes /></RequireFeature>} />
               <Route path="indie/*" element={<RequireFeature feature="indie_platform_enabled"><IndieRoutes /></RequireFeature>} />
               <Route path="learn/*" element={<RequireFeature feature="learning_platform_enabled"><LearnRoutes /></RequireFeature>} />

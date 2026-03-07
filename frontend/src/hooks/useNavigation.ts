@@ -200,7 +200,7 @@ export function useRouteProtection() {
       const item = nav.findItemByPath(path)
       if (!item) {
         // Path not in navigation, check if it requires admin/staff access
-        if (path.startsWith('/admin')) {
+        if (path.startsWith('/admin') || path.startsWith('/staff/admin')) {
           return nav.canAccessAdmin
         }
         if (path.startsWith('/staff')) {

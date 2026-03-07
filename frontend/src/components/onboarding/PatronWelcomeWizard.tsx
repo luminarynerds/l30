@@ -15,6 +15,7 @@ import {
   X,
   ChevronRight,
   ChevronLeft,
+  ArrowRight,
   Book,
   Search,
   Bell,
