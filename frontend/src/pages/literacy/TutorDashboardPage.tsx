@@ -11,6 +11,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
+import { API_BASE } from '@/api/types';
 import { Users, Clock, TrendingUp, Star, Plus } from 'lucide-react';
 
 interface TutorStats {
@@ -46,89 +47,79 @@ export const TutorDashboardPage: React.FC = () => {
   const [assignedLearners, setAssignedLearners] = useState<AssignedLearner[]>([]);
   const [upcomingSessions, setUpcomingSessions] = useState<UpcomingSession[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        // Fetch tutor profile (placeholder data for demo)
+        // Fetch tutor profile from API
+        const tutorRes = await fetch(`${API_BASE}/literacy/tutors/${tutorId}`);
+        if (!tutorRes.ok) throw new Error('Failed to load tutor profile');
+        const tutorProfile = await tutorRes.json();
+
         setTutorStats({
-          tutorId: parseInt(tutorId || '1'),
-          totalLearnersAssigned: 4,
-          totalHoursTaught: 64.5,
-          averageRating: 4.8,
-          completedSessions: 32
+          tutorId: tutorProfile.id,
+          totalLearnersAssigned: tutorProfile.total_learners_taught ?? 0,
+          totalHoursTaught: tutorProfile.total_hours_taught ?? 0,
+          averageRating: tutorProfile.average_learner_satisfaction
+            ? parseFloat(tutorProfile.average_learner_satisfaction)
+            : 0,
+          completedSessions: tutorProfile.completed_sessions ?? 0
         });
 
-        // Fetch assigned learners
-        setAssignedLearners([
-          {
-            id: 1,
-            name: 'Maria Garcia',
-            currentLevel: 'Beginning',
-            nextSessionDate: '2026-02-27',
-            nextSessionTime: '10:00',
-            hoursWithTutor: 12.5
-          },
-          {
-            id: 2,
-            name: 'John Smith',
-            currentLevel: 'Intermediate',
-            nextSessionDate: '2026-02-28',
-            nextSessionTime: '14:00',
-            hoursWithTutor: 18.0
-          },
-          {
-            id: 3,
-            name: 'Lisa Chen',
-            currentLevel: 'Emergent',
-            nextSessionDate: '2026-03-01',
-            nextSessionTime: '10:30',
-            hoursWithTutor: 8.5
-          },
-          {
-            id: 4,
-            name: 'David Johnson',
-            currentLevel: 'Beginning',
-            nextSessionDate: '2026-03-02',
-            nextSessionTime: '15:00',
-            hoursWithTutor: 25.5
-          }
-        ]);
+        // Fetch matches to find assigned learners
+        const matchesRes = await fetch(
+          `${API_BASE}/literacy/sessions?tutor_id=${tutorId}&limit=50`
+        );
+        if (matchesRes.ok) {
+          const sessions = await matchesRes.json();
 
-        // Fetch upcoming sessions
-        setUpcomingSessions([
-          {
-            id: 1,
-            learnerName: 'Maria Garcia',
-            scheduledDate: '2026-02-27',
-            startTime: '10:00',
-            duration: 60,
-            location: 'Main Library - Room 202',
-            learnerLevel: 'Beginning'
-          },
-          {
-            id: 2,
-            learnerName: 'John Smith',
-            scheduledDate: '2026-02-28',
-            startTime: '14:00',
-            duration: 60,
-            location: 'Remote (Zoom)',
-            learnerLevel: 'Intermediate'
-          },
-          {
-            id: 3,
-            learnerName: 'Lisa Chen',
-            scheduledDate: '2026-03-01',
-            startTime: '10:30',
-            duration: 60,
-            location: 'Main Library - Room 202',
-            learnerLevel: 'Emergent'
+          // Build upcoming sessions from API data
+          const now = new Date().toISOString().split('T')[0];
+          const upcoming = sessions
+            .filter((s: any) => s.scheduled_date >= now && s.status !== 'cancelled')
+            .slice(0, 10)
+            .map((s: any) => ({
+              id: s.id,
+              learnerName: s.learner_name || `Learner`,
+              scheduledDate: s.scheduled_date,
+              startTime: s.start_time,
+              duration: s.duration_minutes || 60,
+              location: s.is_remote ? `Remote${s.meeting_url ? ' (Zoom)' : ''}` : (s.location || 'Library'),
+              learnerLevel: s.learner_level || ''
+            }));
+          setUpcomingSessions(upcoming);
+        }
+
+        // Fetch learners linked to this tutor via the search/listing endpoints
+        // The matches endpoint links tutors to learners
+        const learnersRes = await fetch(
+          `${API_BASE}/literacy/sessions?tutor_id=${tutorId}&status=scheduled&limit=20`
+        );
+        if (learnersRes.ok) {
+          const learnerSessions = await learnersRes.json();
+
+          // Group by unique learner to build assigned learner list
+          const learnerMap = new Map<number, AssignedLearner>();
+          for (const s of learnerSessions) {
+            if (s.match_id && !learnerMap.has(s.match_id)) {
+              learnerMap.set(s.match_id, {
+                id: s.match_id,
+                name: s.learner_name || `Learner ${s.match_id}`,
+                currentLevel: s.learner_level || 'Unknown',
+                nextSessionDate: s.scheduled_date,
+                nextSessionTime: s.start_time,
+                hoursWithTutor: 0
+              });
+            }
           }
-        ]);
+          setAssignedLearners(Array.from(learnerMap.values()));
+        }
 
         setLoading(false);
-      } catch (error) {
-        console.error('Failed to fetch tutor dashboard data:', error);
+      } catch (err) {
+        console.error('Failed to fetch tutor dashboard data:', err);
+        setError(err instanceof Error ? err.message : 'Failed to load dashboard');
         setLoading(false);
       }
     };
@@ -144,6 +135,17 @@ export const TutorDashboardPage: React.FC = () => {
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className="text-earth-600 dark:text-earth-300">Loading your dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center">
+          <p className="text-red-600 dark:text-red-400 mb-2">Unable to load dashboard</p>
+          <p className="text-earth-600 dark:text-earth-300 text-sm">{error}</p>
         </div>
       </div>
     );
