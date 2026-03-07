@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import { API_BASE } from '@/api/types';
 import {
   Tag,
@@ -117,11 +117,7 @@ export default function StaffLCSHPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="lcsh" />
-
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="LCSH Subject Heading Lookup">
           {/* Header */}
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -379,10 +375,8 @@ export default function StaffLCSHPage(): React.ReactElement {
                   )}
                 </div>
               )}
-            </div>
           </div>
-        </section>
       </div>
-    </div>
+    </StaffLayout>
   )
 }

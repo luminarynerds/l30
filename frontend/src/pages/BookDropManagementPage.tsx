@@ -22,7 +22,7 @@
 import { useEffect, useState, useCallback, useMemo } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   Package,
   Loader2,
@@ -204,11 +204,8 @@ export default function BookDropManagementPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="book-drop" />
-
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Book Drop Operations">
+      <div>
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -474,7 +471,7 @@ export default function BookDropManagementPage(): React.ReactElement {
                     </table>
                   </div>
                 )}
-              </div>
+      </div>
             </>
           )}
 
@@ -521,8 +518,6 @@ export default function BookDropManagementPage(): React.ReactElement {
               onUpdate={() => statsHook.fetchStatistics(token!)}
             />
           )}
-        </section>
-      </div>
 
       {/* Modals */}
       {modalType === "bookdrop" && (
@@ -573,6 +568,7 @@ export default function BookDropManagementPage(): React.ReactElement {
           }}
         />
       )}
-    </div>
+      </div>
+    </StaffLayout>
   )
 }

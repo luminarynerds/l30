@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   Building2,
   ChevronLeft,
@@ -168,10 +168,9 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
   }
 
   return (
-    <div className="flex min-h-screen bg-earth-50 dark:bg-earth-900">
-      <StaffSidebar />
-
-      <div className="flex-1 p-8">
+    <StaffLayout title="Building Closure Management">
+      <div>
+      <div>
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -378,7 +377,6 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
             </div>
           </div>
         )}
-      </div>
 
       {/* Create Closure Modal */}
       {showCreateModal && (
@@ -507,6 +505,8 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
           </div>
         </div>
       )}
-    </div>
+      </div>
+      </div>
+    </StaffLayout>
   )
 }

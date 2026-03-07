@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
+import { StaffLayout } from "../components/staff/StaffLayout"
 import { getStaffDashboardStats, getStaffActivityFeed, StaffDashboardStats, ActivityItem } from "../api/api"
 import { getEnhancedDashboardStats } from "@/api/reports-api"
 import { EnhancedStatsPanel } from "../components/staff/EnhancedStatsPanel"
@@ -107,7 +108,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
       items: [
         { id: "marketing-hub", label: "Marketing Hub", icon: <Sparkles aria-hidden="true" className="w-5 h-5" />, path: "/staff/marketing-hub" },
         { id: "campaigns", label: "Campaigns", icon: <Mail aria-hidden="true" className="w-5 h-5" />, path: "/staff/marketing" },
-        { id: "sharing-analytics", label: "Social Sharing", icon: <Share2 aria-hidden="true" className="w-5 h-5" />, path: "/admin/analytics/sharing" },
+        { id: "sharing-analytics", label: "Social Sharing", icon: <Share2 aria-hidden="true" className="w-5 h-5" />, path: "/staff/admin/analytics/sharing" },
       ]
     },
     {
@@ -242,14 +243,14 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
                 <span className="font-medium text-sm">SIP2 Terminals</span>
               </button>
               <button
-                onClick={() => navigate("/admin/users")}
+                onClick={() => navigate("/staff/admin/users")}
                 className="w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
               >
                 <ShieldCheck aria-hidden="true" className="w-5 h-5" />
                 <span className="font-medium text-sm">User Management</span>
               </button>
               <button
-                onClick={() => navigate("/admin/board")}
+                onClick={() => navigate("/staff/admin/board")}
                 className="w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
               >
                 <UserCog aria-hidden="true" className="w-5 h-5" />
@@ -483,12 +484,9 @@ export default function StaffDashboardPage(): React.ReactElement {
   if (!user || user.role === "PATRON") return <></>
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="dashboard" />
-        <section className="flex-1 min-w-0 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div><h1 className="text-xl sm:text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff Dashboard</h1><p className="text-lsc-dark/70 dark:text-lsc-cream/80">Welcome back, {user.first_name}!</p></div>
+    <StaffLayout title="Staff Dashboard" subtitle={`Welcome back, ${user.first_name}!`}>
+        <div className="space-y-6">
+          <div className="flex items-center gap-2 flex-wrap justify-end">
             <div className="flex items-center gap-2 flex-wrap">
               {lastUpdated && (
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -759,8 +757,7 @@ export default function StaffDashboardPage(): React.ReactElement {
               </div>
             </div>
           </div>
-        </section>
       </div>
-    </div>
+    </StaffLayout>
   )
 }

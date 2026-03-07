@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MapPin } from 'lucide-react'
+import { ArrowRight, MapPin } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { Button } from '@/components/ui/Button'
 import type { CatalogItem } from '@/api/api'

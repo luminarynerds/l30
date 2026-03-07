@@ -4,7 +4,7 @@ import { useAuth } from "../contexts/AuthContext"
 import toast from "react-hot-toast"
 import { Loader2, Barcode } from "lucide-react"
 
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   searchPatrons,
   getPatron,
@@ -109,11 +109,7 @@ function StaffPatronsPageContent() {
     new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="patrons" />
-
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Patron Management">
           {/* Page Header */}
           <div className="flex items-center justify-between">
             <div>
@@ -218,9 +214,6 @@ function StaffPatronsPageContent() {
               )}
             </div>
           </div>
-        </section>
-      </div>
-
       {/* Card Scan Modal */}
       {isCardScanOpen && (
         <CardScanModal
@@ -228,7 +221,7 @@ function StaffPatronsPageContent() {
           onClose={() => setIsCardScanOpen(false)}
         />
       )}
-    </div>
+    </StaffLayout>
   )
 }
 

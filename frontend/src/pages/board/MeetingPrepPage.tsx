@@ -66,7 +66,7 @@ export default function MeetingPrepPage(): React.ReactElement {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Back Link */}
         <Link
-          to="/admin/board"
+          to="/staff/admin/board"
           className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors mb-6"
         >
           <ArrowLeft className="w-4 h-4" />

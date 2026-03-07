@@ -13,7 +13,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
-import { StaffSidebar } from './StaffDashboardPage';
+import { StaffLayout } from '../components/staff/StaffLayout';
 import toast from 'react-hot-toast';
 import {
   AlertTriangle,
@@ -842,10 +842,7 @@ export default function StaffMedicalEmergencyPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-earth-50 dark:bg-earth-900">
-      <StaffSidebar activeTab="dashboard" />
-
-      <div className="flex-1 p-6">
+    <StaffLayout title="Medical Emergency Response System">
         <div className="max-w-6xl mx-auto">
           <div className="mb-6">
             <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-2">Medical Emergency Response System</h1>
@@ -1046,7 +1043,7 @@ export default function StaffMedicalEmergencyPage() {
             </div>
           )}
         </div>
-      </div>
-    </div>
+
+    </StaffLayout>
   );
 }

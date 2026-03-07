@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   listComicSeries,
   createComicSeries,
@@ -1352,9 +1352,9 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <StaffLayout title="Comic &amp; Graphic Novel Cataloging">
         <Loader2 className="w-6 h-6 animate-spin" />
-      </div>
+      </StaffLayout>
     )
   }
 
@@ -1367,9 +1367,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
   ]
 
   return (
-    <div className="flex min-h-screen bg-earth-50 dark:bg-earth-900">
-      <StaffSidebar />
-      <main className="flex-1 p-6">
+    <StaffLayout title="Comic & Graphic Novel Cataloging">
         <div className="max-w-6xl mx-auto">
           {/* Header */}
           <div className="mb-6">
@@ -1418,7 +1416,6 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
             <CreatorsTab series={series} />
           )}
         </div>
-      </main>
-    </div>
+    </StaffLayout>
   )
 }

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   DollarSign,
   ChevronLeft,
@@ -112,10 +112,9 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
   }
 
   return (
-    <div className="flex min-h-screen bg-earth-50 dark:bg-earth-900">
-      <StaffSidebar />
-
-      <div className="flex-1 p-8">
+    <StaffLayout title="Insurance Documentation">
+      <div>
+      <div>
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -334,7 +333,6 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
             )}
           </div>
         ))}
-      </div>
 
       {/* Create Claim Modal */}
       {showCreateModal && (
@@ -480,8 +478,10 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
               </div>
             </div>
           </div>
-        </div>
+      </div>
       )}
-    </div>
+      </div>
+      </div>
+    </StaffLayout>
   )
 }

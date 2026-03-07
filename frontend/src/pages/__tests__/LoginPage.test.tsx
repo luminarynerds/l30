@@ -153,7 +153,7 @@ describe('LoginPage redirect behavior', () => {
       '/staff',
       '/staff/patrons',
       '/staff/circulation',
-      '/admin/users',
+      '/staff/admin/users',
     ]
 
     staffRoutes.forEach(route => {

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import { Book, CheckCircle, XCircle, Loader2, RefreshCw, Clock, User, Users, Trophy, Calendar } from "lucide-react"
 import toast from "react-hot-toast"
 import { API_BASE } from '@/api/types'
@@ -125,10 +125,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
   if (!isAuthenticated) return <></>
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="reading" />
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Reading Review">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
@@ -415,8 +412,6 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               </div>
             </>
           )}
-        </section>
-      </div>
 
       {/* Reject Modal */}
       {showRejectModal && (
@@ -456,6 +451,6 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </div>
+    </StaffLayout>
   )
 }

@@ -13,7 +13,7 @@ import {
   Download,
   Info,
 } from 'lucide-react';
-import { AdminLayout } from '../components/admin/AdminLayout';
+import { StaffLayout } from '../components/staff/StaffLayout'
 import z3950AdminApi, {
   type Z3950Source,
   type Z3950SourceCreate,
@@ -172,16 +172,16 @@ export default function AdminZ3950SettingsPage() {
 
   if (loading) {
     return (
-      <AdminLayout title="Z39.50 Sources">
+      <StaffLayout title="Z39.50 Sources">
         <div className="flex items-center justify-center h-64">
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
         </div>
-      </AdminLayout>
+      </StaffLayout>
     );
   }
 
   return (
-    <AdminLayout title="Z39.50 Sources">
+    <StaffLayout title="Z39.50 Sources">
       <div className="max-w-5xl mx-auto p-6 space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -521,6 +521,6 @@ export default function AdminZ3950SettingsPage() {
           </div>
         </div>
       )}
-    </AdminLayout>
+    </StaffLayout>
   );
 }

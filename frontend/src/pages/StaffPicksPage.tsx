@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   getStaffPicksLists,
   createStaffPicksList,
@@ -375,11 +375,7 @@ export default function StaffPicksPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="staff-picks" />
-
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Staff Picks">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -763,9 +759,6 @@ export default function StaffPicksPage(): React.ReactElement {
               )}
             </div>
           )}
-        </section>
-      </div>
-
       {/* Create/Edit List Modal */}
       {showListModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
@@ -1123,6 +1116,6 @@ export default function StaffPicksPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </div>
+    </StaffLayout>
   )
 }

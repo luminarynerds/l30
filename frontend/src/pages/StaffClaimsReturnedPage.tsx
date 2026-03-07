@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   AlertCircle, Loader2, Clock, Users, Search, Eye,
   CheckCircle, XCircle, Filter, RefreshCw, MessageSquare,
@@ -666,10 +666,7 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
     : false
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="lost-damaged" />
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Claims Returned">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -1166,8 +1163,6 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
               </div>
             </div>
           )}
-        </section>
-      </div>
 
       {/* Claim Detail Modal */}
       {selectedClaim && (
@@ -1201,6 +1196,6 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-white" />
         </div>
       )}
-    </div>
+    </StaffLayout>
   )
 }

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   AlertTriangle,
   Loader2,
@@ -440,8 +440,8 @@ export default function StaffHoldShelfPage(): React.ReactElement {
 
   if (authLoading) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 motion-safe:animate-spin" />
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-orange" />
       </div>
     )
   }
@@ -461,10 +461,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
     : 0
 
   return (
-    <div className="flex h-screen bg-earth-50 dark:bg-earth-900">
-      <StaffSidebar />
-
-      <div className="flex-1 overflow-auto">
+    <StaffLayout title="Smart Hold Shelf">
         <div className="p-8">
           <div className="mb-8 flex items-start justify-between">
             <div>
@@ -950,8 +947,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
               </p>
             </div>
           )}
-        </div>
       </div>
-    </div>
+    </StaffLayout>
   )
 }

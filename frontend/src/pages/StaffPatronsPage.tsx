@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import { useBulkSelection, type BulkAction } from "../components/staff"
 import { PatronStatisticsDashboard, PatronFinesTab, PatronHistoryTab } from "../components/staff/patrons"
 import { CardScanModal } from "../components/staff/patrons/CardScanModal"
@@ -35,7 +35,6 @@ import {
   DeletionManagementPanel,
   PatronAccountSettingsModal,
 } from "./staff/patrons/components"
-
 
 export default function StaffPatronsPage(): React.ReactElement {
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
@@ -196,11 +195,7 @@ export default function StaffPatronsPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="patrons" />
-
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Patron Management">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Patron Management</h1>
@@ -377,9 +372,6 @@ export default function StaffPatronsPage(): React.ReactElement {
                 </div>
               )}
             </div>
-          </div>
-        </section>
-      </div>
 
       {/* Modals */}
       <CardScanModal
@@ -419,6 +411,7 @@ export default function StaffPatronsPage(): React.ReactElement {
         onClose={() => setShowSettingsPanel(false)}
         patronId={selectedPatron?.id || 0}
       />
-    </div>
+      </div>
+    </StaffLayout>
   )
 }

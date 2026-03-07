@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   Package,
   ChevronLeft,
@@ -149,10 +149,8 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
   const salvageRate = totalItems > 0 ? ((totalSalvaged / totalItems) * 100).toFixed(1) : 0
 
   return (
-    <div className="flex min-h-screen bg-earth-50 dark:bg-earth-900">
-      <StaffSidebar />
-
-      <div className="flex-1 p-8">
+    <StaffLayout title="Collection Recovery Projects">
+      <div>
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -357,7 +355,6 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
             <p className="text-earth-600 dark:text-earth-300 text-sm">Create a project to begin tracking collection recovery efforts</p>
           </div>
         )}
-      </div>
 
       {/* Create Project Modal */}
       {showCreateModal && (
@@ -489,6 +486,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </StaffLayout>
   )
 }

@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { Settings, Save, RefreshCw, ChevronDown } from 'lucide-react';
 import type { AgeGroupLimits, AgeGroupLimitConfig } from '../api/organization-features-api';
 import { applyFeaturePreset } from '../api/organization-features-api';
-import { AdminLayout } from '../components/admin/AdminLayout';
+import { StaffLayout } from '../components/staff/StaffLayout';
 import { API_BASE } from '@/api/types'
 
 export default function AdminOrganizationFeaturesPage() {
@@ -118,7 +118,7 @@ export default function AdminOrganizationFeaturesPage() {
   ];
 
   return (
-    <AdminLayout title="Organization Features">
+    <StaffLayout title="Organization Features">
       <div className="max-w-4xl mx-auto p-6 space-y-6">
         <div className="flex items-center gap-3 mb-6">
           <Settings className="w-8 h-8 text-yellow-600" />
@@ -356,6 +356,6 @@ export default function AdminOrganizationFeaturesPage() {
         </button>
       </div>
       </div>
-    </AdminLayout>
+    </StaffLayout>
   );
 }

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   Loader2, Package, Tag, Wifi, BookOpen, ArrowRight,
   CheckCircle, RefreshCw, BarChart3, User, Clock, Barcode,
@@ -132,9 +132,7 @@ export default function StaffProcessingQueuePage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-earth-50 dark:bg-earth-900">
-      <StaffSidebar />
-      <main className="flex-1 p-6">
+    <StaffLayout title="Processing Queue">
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center justify-between">
@@ -338,7 +336,6 @@ export default function StaffProcessingQueuePage() {
             })}
           </div>
         )}
-      </main>
-    </div>
+    </StaffLayout>
   )
 }

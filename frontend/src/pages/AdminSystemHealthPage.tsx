@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { AdminLayout } from '../components/admin/AdminLayout';
+import { StaffLayout } from '../components/staff/StaffLayout';
 import api from '@/api/client';
 import { API_BASE } from '@/api/types';
 import {
@@ -213,7 +213,7 @@ export default function AdminSystemHealthPage() {
   };
 
   return (
-    <AdminLayout title="System Health">
+    <StaffLayout title="System Health">
       <div className="min-h-screen bg-white dark:bg-earth-900">
         {/* Header */}
         <div className={`bg-gradient-to-r ${data ? (overallColor[data.status] || overallColor.degraded) : 'from-gray-500 to-gray-600'} text-white`}>
@@ -459,8 +459,8 @@ export default function AdminSystemHealthPage() {
               <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
             </div>
           )}
-        </div>
       </div>
-    </AdminLayout>
+      </div>
+    </StaffLayout>
   );
 }

@@ -11,8 +11,7 @@ import {
   AlertTriangle,
   Info,
 } from 'lucide-react';
-import { AdminLayout } from '../components/admin/AdminLayout';
-
+import { StaffLayout } from '../components/staff/StaffLayout'
 interface VirusScanConfig {
   virus_scan_enabled: boolean;
   virus_scan_fail_on_error: boolean;
@@ -81,16 +80,16 @@ export default function AdminVirusScanSettingsPage() {
 
   if (contextLoading || !features) {
     return (
-      <AdminLayout title="Virus Scanning Settings">
+      <StaffLayout title="Virus Scanning Settings">
         <div className="flex items-center justify-center h-64">
           <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
         </div>
-      </AdminLayout>
+      </StaffLayout>
     );
   }
 
   return (
-    <AdminLayout title="Virus Scanning Settings">
+    <StaffLayout title="Virus Scanning Settings">
       <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex items-center gap-3 mb-6">
           <ShieldCheck className="w-8 h-8 text-yellow-600" />
@@ -231,6 +230,6 @@ export default function AdminVirusScanSettingsPage() {
           </button>
         </div>
       </div>
-    </AdminLayout>
+    </StaffLayout>
   );
 }

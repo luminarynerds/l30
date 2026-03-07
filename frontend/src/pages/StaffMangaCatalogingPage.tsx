@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   listMangaTemplates,
   createMangaTemplate,
@@ -318,9 +318,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
   ]
 
   return (
-    <div className="flex min-h-screen bg-earth-50 dark:bg-earth-900">
-      <StaffSidebar />
-      <main className="flex-1 p-6">
+    <StaffLayout title="Manga Cataloging">
         <div className="max-w-6xl mx-auto">
           <div className="mb-6">
             <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">Manga Cataloging</h1>
@@ -863,7 +861,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
             </div>
           )}
         </div>
-      </main>
-    </div>
+
+    </StaffLayout>
   )
 }

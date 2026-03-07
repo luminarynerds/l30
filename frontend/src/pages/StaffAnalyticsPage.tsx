@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffShell } from "../components/shells"
+import { StaffLayout } from "../components/staff/StaffLayout"
 import {
   Loader2,
   BarChart3,
@@ -1289,14 +1289,13 @@ export default function StaffAnalyticsPage(): React.ReactElement {
   ]
 
   return (
-    <StaffShell
-      activeTab="reports"
+    <StaffLayout
       title="Analytics Dashboard"
       subtitle="Comprehensive library analytics and reporting"
       actions={
         <>
           <button
-            onClick={() => navigate("/admin/analytics/sharing")}
+            onClick={() => navigate("/staff/admin/analytics/sharing")}
             className="flex items-center gap-2 px-4 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
             title="View Social Sharing Analytics"
           >
@@ -1417,6 +1416,6 @@ export default function StaffAnalyticsPage(): React.ReactElement {
               <CollectionTab token={token} dateRange={dateRange} />
             )}
           </div>
-    </StaffShell>
+    </StaffLayout>
   )
 }

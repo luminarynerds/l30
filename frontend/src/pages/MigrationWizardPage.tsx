@@ -405,7 +405,7 @@ export default function MigrationWizardPage() {
           </div>
 
           <button
-            onClick={() => window.location.href = '/admin'}
+            onClick={() => window.location.href = '/staff/admin'}
             className="w-full bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600"
           >
             Return to Admin Dashboard

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "../contexts/AuthContext"
 import { EntityStatus, WorkflowStatus } from "@/constants/statuses"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   Cpu, Loader2, Search, Plus, Clock, Calendar, Users,
   AlertTriangle, Wrench, Package, BarChart3, FileCheck,
@@ -273,10 +273,8 @@ export default function StaffMakerspacePage(): React.ReactElement {
   if (!user || user.role === "PATRON") return <></>
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="makerspace" />
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Makerspace Management">
+      <div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
@@ -819,11 +817,10 @@ export default function StaffMakerspacePage(): React.ReactElement {
                     <ChevronRight className="w-5 h-5 text-lsc-dark/40" />
                   </button>
                 </div>
-              </div>
-            </div>
-          )}
-        </section>
       </div>
-    </div>
+      </div>
+          )}
+      </div>
+    </StaffLayout>
   )
 }

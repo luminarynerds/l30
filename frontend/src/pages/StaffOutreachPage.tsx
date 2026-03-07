@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useQuery, useMutation } from "@tanstack/react-query"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   Users, Loader2, Search, Plus, Calendar, AlertTriangle,
   Building2, BarChart3, RefreshCw, CreditCard, DollarSign, Clock,
@@ -364,10 +364,7 @@ export default function StaffOutreachPage(): React.ReactElement {
   if (!user || user.role === "PATRON") return <></>
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="dashboard" />
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Outreach Management">
           {/* Header */}
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div className="flex items-center gap-3">
@@ -1149,8 +1146,6 @@ export default function StaffOutreachPage(): React.ReactElement {
               </div>
             </div>
           )}
-        </section>
-      </div>
 
       {/* Bulk Action Modal */}
       {showBulkActionModal && (
@@ -1492,6 +1487,6 @@ export default function StaffOutreachPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </div>
+    </StaffLayout>
   )
 }

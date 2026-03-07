@@ -1376,7 +1376,7 @@ export default function SemanticSearchPage() {
             Powered by pgvector semantic embeddings (text-embedding-3-small)
           </p>
           <Link
-            to="/admin/semantic-search"
+            to="/staff/admin/semantic-search"
             className="inline-flex items-center gap-1 text-xs text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
           >
             <Settings className="w-3 h-3" />
