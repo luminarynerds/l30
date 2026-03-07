@@ -1,23 +1,91 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import {
   Users, BookOpen, Calendar, MessageCircle, MapPin,
-  ArrowLeft, Clock, UserPlus, UserMinus
+  ArrowLeft, Clock, UserPlus, UserMinus, Loader2
 } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Button } from '@/components/ui/Button'
+import { getBookClub, joinBookClub, leaveBookClub, type BookClubDetail } from '../api/book-clubs-api'
 
 type DetailTab = 'about' | 'discussions' | 'meetings'
 
 export default function BookClubDetailPage(): React.ReactElement {
   const { id } = useParams<{ id: string }>()
   const [activeTab, setActiveTab] = useState<DetailTab>('about')
+  const [club, setClub] = useState<BookClubDetail | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [joining, setJoining] = useState(false)
+
+  useEffect(() => {
+    if (!id) return
+    setLoading(true)
+    getBookClub(Number(id))
+      .then((data) => {
+        setClub(data)
+        setLoading(false)
+      })
+      .catch((err) => {
+        setError(err?.message || 'Failed to load book club')
+        setLoading(false)
+      })
+  }, [id])
+
+  const handleJoinLeave = async () => {
+    if (!club || !id) return
+    setJoining(true)
+    try {
+      if (club.is_member) {
+        await leaveBookClub(Number(id))
+        setClub({ ...club, is_member: false, member_count: club.member_count - 1 })
+      } else {
+        const res = await joinBookClub(Number(id))
+        if (res.success) {
+          setClub({ ...club, is_member: true, member_count: club.member_count + 1 })
+        }
+      }
+    } catch {
+      // silently fail - user can retry
+    } finally {
+      setJoining(false)
+    }
+  }
 
   const tabs = [
     { id: 'about' as const, label: 'About', icon: BookOpen },
     { id: 'discussions' as const, label: 'Discussions', icon: MessageCircle },
     { id: 'meetings' as const, label: 'Meetings', icon: Calendar },
   ]
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+      </div>
+    )
+  }
+
+  if (error || !club) {
+    return (
+      <div className="space-y-6">
+        <Link
+          to="/book-clubs"
+          className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to Book Clubs
+        </Link>
+        <EmptyState
+          icon={BookOpen}
+          title="Book club not found"
+          description={error || 'This book club may have been removed or is no longer available.'}
+          primaryAction={{ label: 'Browse Book Clubs', href: '/book-clubs' }}
+          size="lg"
+        />
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -35,26 +103,39 @@ export default function BookClubDetailPage(): React.ReactElement {
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
-              Book Club #{id}
+              {club.name}
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-              This book club's details will load when clubs are populated.
-            </p>
+            {club.description && (
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 max-w-2xl">
+                {club.description}
+              </p>
+            )}
             <div className="flex flex-wrap items-center gap-3 mt-3">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded-full text-sm">
                 <Users className="w-4 h-4" />
-                0 members
+                {club.member_count}{club.max_members ? `/${club.max_members}` : ''} members
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded-full text-sm">
-                <Calendar className="w-4 h-4" />
-                Monthly meetings
-              </span>
+              {club.meeting_frequency && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded-full text-sm">
+                  <Calendar className="w-4 h-4" />
+                  {club.meeting_frequency} meetings
+                </span>
+              )}
             </div>
           </div>
-          <Button variant="primary"
+          <Button
+            variant="primary"
+            onClick={handleJoinLeave}
+            disabled={joining}
           >
-            <UserPlus />
-            Join Club
+            {joining ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : club.is_member ? (
+              <UserMinus />
+            ) : (
+              <UserPlus />
+            )}
+            {club.is_member ? 'Leave Club' : 'Join Club'}
           </Button>
         </div>
       </div>
@@ -65,13 +146,18 @@ export default function BookClubDetailPage(): React.ReactElement {
           const Icon = tab.icon
           const isActive = activeTab === tab.id
           return (
-            <Button variant="secondary"
+            <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-lsc-orange text-white'
+                  : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-earth-700'
+              }`}
             >
-              <Icon />
+              <Icon className="w-4 h-4" />
               {tab.label}
-            </Button>
+            </button>
           )
         })}
       </div>
@@ -79,13 +165,45 @@ export default function BookClubDetailPage(): React.ReactElement {
       {/* Tab Content */}
       <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         {activeTab === 'about' && (
-          <EmptyState
-            icon={BookOpen}
-            title="Club details coming soon"
-            description="This club's information, current book, and member list will appear here."
-            size="md"
-          />
+          <div className="space-y-6">
+            {/* Members */}
+            <div>
+              <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-3">
+                Members ({club.members.length})
+              </h3>
+              {club.members.length > 0 ? (
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {club.members.map((member) => {
+                    const name = member.display_name || `Member #${member.user_id}`
+                    return (
+                      <div
+                        key={member.id}
+                        className="flex items-center gap-3 p-3 rounded-lg bg-lsc-cream/50 dark:bg-earth-700/50"
+                      >
+                        <div className="w-9 h-9 rounded-full bg-lsc-orange/20 flex items-center justify-center text-lsc-orange font-bold text-sm">
+                          {name.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                          <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
+                            {name}
+                          </p>
+                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 capitalize">
+                            {member.role}
+                          </p>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              ) : (
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                  No members yet. Be the first to join!
+                </p>
+              )}
+            </div>
+          </div>
         )}
+
         {activeTab === 'discussions' && (
           <EmptyState
             icon={MessageCircle}
@@ -94,14 +212,80 @@ export default function BookClubDetailPage(): React.ReactElement {
             size="md"
           />
         )}
-        {activeTab === 'meetings' && (
-          <EmptyState
-            icon={Calendar}
-            title="No upcoming meetings"
-            description="Meeting schedules will appear here once they're set up."
-            size="md"
-          />
-        )}
+
+        {activeTab === 'meetings' && (() => {
+          // Handle both patron (upcoming_meetings) and admin (meetings) response shapes
+          const meetingsList = (club.upcoming_meetings || []).map((m) => ({
+            id: m.id,
+            title: m.title,
+            date: m.scheduled_at,
+            location: m.location,
+          }))
+          // Also include raw meetings from admin shape if upcoming_meetings is empty
+          const rawMeetings = (!meetingsList.length && club.meetings)
+            ? club.meetings
+                .filter((m) => m.status !== 'cancelled' && new Date(m.meeting_date) > new Date())
+                .map((m) => ({
+                  id: m.id,
+                  title: m.title,
+                  date: m.meeting_date,
+                  location: m.location,
+                }))
+            : []
+          const allMeetings = meetingsList.length ? meetingsList : rawMeetings
+          allMeetings.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+
+          return (
+          <div>
+            {allMeetings.length > 0 ? (
+              <div className="space-y-3">
+                {allMeetings.map((mtg) => (
+                  <div
+                    key={mtg.id}
+                    className="flex items-start gap-4 p-4 rounded-lg bg-lsc-cream/50 dark:bg-earth-700/50"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-lsc-orange/10 flex flex-col items-center justify-center text-lsc-orange shrink-0">
+                      <span className="text-xs font-medium">
+                        {new Date(mtg.date).toLocaleDateString('en-US', { month: 'short' })}
+                      </span>
+                      <span className="text-lg font-bold leading-tight">
+                        {new Date(mtg.date).getDate()}
+                      </span>
+                    </div>
+                    <div>
+                      <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                        {mtg.title || 'Book Club Meeting'}
+                      </h4>
+                      <div className="flex flex-wrap items-center gap-3 mt-1">
+                        <span className="inline-flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <Clock className="w-3.5 h-3.5" />
+                          {new Date(mtg.date).toLocaleTimeString('en-US', {
+                            hour: 'numeric',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                        {mtg.location && (
+                          <span className="inline-flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                            <MapPin className="w-3.5 h-3.5" />
+                            {mtg.location}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <EmptyState
+                icon={Calendar}
+                title="No upcoming meetings"
+                description="Meeting schedules will appear here once they're set up."
+                size="md"
+              />
+            )}
+          </div>
+          )
+        })()}
       </div>
     </div>
   )

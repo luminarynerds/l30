@@ -102,8 +102,10 @@ const getBookmarksFromStorage = (): number[] => {
 };
 
 const getBookmarks = async (): Promise<number[]> => {
-  // TODO: When backend endpoint exists, try API first:
-  // try { return await api.get('${API_BASE}/learning/my-bookmarks') } catch {}
+  try {
+    const data = await api.get(`${API_BASE}/learning/my-bookmarks`);
+    if (Array.isArray(data) && data.length > 0) return data;
+  } catch { /* fall back to localStorage */ }
   return getBookmarksFromStorage();
 };
 
@@ -116,11 +118,10 @@ const toggleBookmark = async (lessonId: number): Promise<boolean> => {
     bookmarks.push(lessonId);
   }
   localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks));
-  // TODO: When backend endpoint exists, sync to server:
-  // try {
-  //   if (index === -1) await api.post(`${API_BASE}/learning/lessons/${lessonId}/bookmark`)
-  //   else await api.delete(`${API_BASE}/learning/lessons/${lessonId}/bookmark`)
-  // } catch {}
+  try {
+    if (index === -1) await api.post(`${API_BASE}/learning/lessons/${lessonId}/bookmark`);
+    else await api.delete(`${API_BASE}/learning/lessons/${lessonId}/bookmark`);
+  } catch { /* server sync optional */ }
   return index === -1; // returns true if added, false if removed
 };
 

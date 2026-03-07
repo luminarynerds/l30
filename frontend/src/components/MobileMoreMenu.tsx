@@ -8,25 +8,22 @@ import {
   Sun,
   Moon,
   Settings,
-  Sparkles,
-  GraduationCap,
   LogIn,
   LogOut,
   Monitor,
   MessageCircle,
-  Heart,
-  Database,
-  BookOpen,
   Laptop,
   Globe,
   CreditCard,
   ShoppingCart,
-  Users,
-  BookMarked,
   Feather,
-  BookOpenCheck,
+  Scale,
+  Bookmark,
+  GraduationCap,
+  DoorOpen,
+  Wrench,
   Gavel,
-  CircleUser,
+  Truck,
 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -112,34 +109,38 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   const isStaffUser = Boolean(user && ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role))
 
   // ─────────────────────────────────────────────────────────
-  // 3 consolidated sections matching desktop navigation
-  // Neurodivergent-friendly: ~8 items across 3 task-based groups
-  // Items already in bottom nav (Home, Catalog, Events) are excluded
+  // 3 sections matching desktop: Services, Explore, Visit
+  // Items in bottom nav (Catalog, Events, Hours, Account) excluded
+  // Max 5 items per section for cognitive load management
   // ─────────────────────────────────────────────────────────
 
-  const eventsProgramsItems = useMemo(
+  const servicesItems = useMemo(
     () => [
-      { to: '/programs', label: t('navigation.readingPrograms'), icon: BookOpen },
-      { to: '/learn', label: t('navigation.learn'), icon: BookOpenCheck },
-      { to: '/ai', label: t('navigation.aiTools'), icon: Sparkles },
-    ],
-    [t]
-  )
-
-  const resourcesItems = useMemo(
-    () => [
-      { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
-      { to: '/databases', label: t('navigation.databases'), icon: Database },
-      { to: '/board/meetings', label: 'Board Meetings', icon: Gavel },
-      { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: BookMarked },
-    ],
-    [t]
-  )
-
-  const getHelpItems = useMemo(
-    () => [
-      { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle },
+      { to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen },
       { to: '/tech', label: t('navigation.techSupport'), icon: Laptop },
+      { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle },
+      { to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck },
+      { to: '/register', label: t('navigation.getALibraryCard'), icon: CreditCard },
+    ],
+    [t]
+  )
+
+  const exploreItems = useMemo(
+    () => [
+      { to: '/digital', label: t('navigation.onlineResources'), icon: Monitor },
+      { to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark },
+      { to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap },
+      { to: '/indie', label: t('navigation.localAuthors'), icon: Feather },
+      { to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale },
+    ],
+    [t]
+  )
+
+  const visitItems = useMemo(
+    () => [
+      { to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench },
+      { to: '/rooms', label: t('navigation.meetingRooms'), icon: DoorOpen },
+      { to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel },
     ],
     [t]
   )
@@ -178,12 +179,12 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
             ? 'text-lsc-orange dark:text-lsc-orange-light'
             : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange'
         )}
-        aria-label={t('common.more')}
+        aria-label={t('navigation.menu')}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
       >
         <MoreHorizontal aria-hidden="true" className="w-6 h-6" />
-        <span className="text-xs whitespace-nowrap leading-tight">{t('common.more')}</span>
+        <span className="text-xs whitespace-nowrap leading-tight">{t('navigation.menu')}</span>
       </button>
 
       {/* Half-sheet navigation overlay */}
@@ -215,7 +216,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
             {/* Half-sheet panel */}
             <div
               role="dialog"
-              aria-label={t('common.more')}
+              aria-label={t('navigation.menu')}
               aria-modal="true"
               className="relative bg-lsc-cream dark:bg-lsc-brown rounded-t-3xl max-h-[70vh] flex flex-col motion-safe:animate-slide-up-half shadow-soft-xl"
               style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
@@ -231,7 +232,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                 </div>
                 <div className="flex items-center justify-between px-4 py-2">
                   <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-                    {t('common.more')}
+                    {t('navigation.menu')}
                   </h2>
                   <button
                     ref={closeButtonRef}
@@ -248,30 +249,28 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
               </div>
 
               {/* Quick-action tiles */}
-              <div className="flex gap-2 px-4 pb-3 flex-shrink-0">
+              <div className="flex flex-wrap gap-2 px-4 pb-3 flex-shrink-0">
                 <Link
                   to="/ask-librarian"
                   className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange dark:text-lsc-orange-light rounded-full text-sm font-medium transition-colors hover:bg-lsc-orange/15 dark:hover:bg-lsc-orange/20 touch-manipulation"
                 >
                   <MessageCircle aria-hidden="true" className="w-4 h-4" />
-                  {t('navigation.askALibrarian')}
+                  {t('navigation.getHelp')}
+                </Link>
+                <Link
+                  to="/rooms"
+                  className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-border/50 dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-cream rounded-full text-sm font-medium transition-colors hover:bg-lsc-border dark:hover:bg-lsc-dark/40 touch-manipulation"
+                >
+                  <DoorOpen aria-hidden="true" className="w-4 h-4" />
+                  {t('navigation.reserveARoom')}
                 </Link>
                 <Link
                   to="/digital"
                   className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-border/50 dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-cream rounded-full text-sm font-medium transition-colors hover:bg-lsc-border dark:hover:bg-lsc-dark/40 touch-manipulation"
                 >
                   <Monitor aria-hidden="true" className="w-4 h-4" />
-                  {t('navigation.digitalResources')}
+                  {t('navigation.onlineResources')}
                 </Link>
-                {isAuthenticated && (
-                  <Link
-                    to="/account"
-                    className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-border/50 dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-cream rounded-full text-sm font-medium transition-colors hover:bg-lsc-border dark:hover:bg-lsc-dark/40 touch-manipulation"
-                  >
-                    <CircleUser aria-hidden="true" className="w-4 h-4" />
-                    {t('navigation.myAccount')}
-                  </Link>
-                )}
               </div>
 
               {/* Scrollable content */}
@@ -292,12 +291,12 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   </div>
                 )}
 
-                {/* Programs */}
+                {/* Services */}
                 <div>
                   <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
-                    {t('navigation.programs') || 'Programs'}
+                    {t('navigation.services')}
                   </h3>
-                  {eventsProgramsItems.map(({ to, label, icon: Icon }) => (
+                  {servicesItems.map(({ to, label, icon: Icon }) => (
                     <Link
                       key={to}
                       to={to}
@@ -310,12 +309,12 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   ))}
                 </div>
 
-                {/* Resources */}
+                {/* Explore */}
                 <div>
                   <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
-                    {t('navigation.resources')}
+                    {t('navigation.explore')}
                   </h3>
-                  {resourcesItems.map(({ to, label, icon: Icon }) => (
+                  {exploreItems.map(({ to, label, icon: Icon }) => (
                     <Link
                       key={to}
                       to={to}
@@ -328,12 +327,12 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   ))}
                 </div>
 
-                {/* Get Help */}
+                {/* Visit */}
                 <div>
                   <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
-                    {t('navigation.getHelp')}
+                    {t('navigation.visit')}
                   </h3>
-                  {getHelpItems.map(({ to, label, icon: Icon }) => (
+                  {visitItems.map(({ to, label, icon: Icon }) => (
                     <Link
                       key={to}
                       to={to}

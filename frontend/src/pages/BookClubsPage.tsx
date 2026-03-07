@@ -1,16 +1,50 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Users, BookOpen, Calendar, Search, Filter, MessageCircle,
-  ArrowRight, MapPin
+  ArrowRight, MapPin, Loader2
 } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
+import { listBookClubs, type BookClubListItem } from '../api/book-clubs-api'
 
 const SAMPLE_GENRES = ['Fiction', 'Mystery', 'Sci-Fi', 'Non-Fiction', 'Biography', 'History']
 
 export default function BookClubsPage(): React.ReactElement {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null)
+  const [clubs, setClubs] = useState<BookClubListItem[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    setError(null)
+
+    const timeout = setTimeout(() => {
+      listBookClubs({
+        search: searchQuery || undefined,
+        genre: selectedGenre || undefined,
+      })
+        .then((res) => {
+          if (!cancelled) {
+            setClubs(res.clubs)
+            setLoading(false)
+          }
+        })
+        .catch((err) => {
+          if (!cancelled) {
+            setError(err?.message || 'Failed to load book clubs')
+            setLoading(false)
+          }
+        })
+    }, 300) // debounce search
+
+    return () => {
+      cancelled = true
+      clearTimeout(timeout)
+    }
+  }, [searchQuery, selectedGenre])
 
   return (
     <div className="space-y-6">
@@ -65,15 +99,74 @@ export default function BookClubsPage(): React.ReactElement {
         </div>
       </div>
 
+      {/* Loading State */}
+      {loading && (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        </div>
+      )}
+
+      {/* Error State */}
+      {error && !loading && (
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 text-red-700 dark:text-red-300">
+          {error}
+        </div>
+      )}
+
+      {/* Club Cards */}
+      {!loading && !error && clubs.length > 0 && (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {clubs.map((club) => (
+            <Link
+              key={club.id}
+              to={`/book-clubs/${club.id}`}
+              className="group bg-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors"
+            >
+              <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+                {club.name}
+              </h3>
+              {club.description && (
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+                  {club.description}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center gap-3 mt-4">
+                <span className="inline-flex items-center gap-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <Users className="w-3.5 h-3.5" />
+                  {club.member_count}{club.max_members ? `/${club.max_members}` : ''} members
+                </span>
+                {club.meeting_frequency && (
+                  <span className="inline-flex items-center gap-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <Calendar className="w-3.5 h-3.5" />
+                    {club.meeting_frequency}
+                  </span>
+                )}
+                {club.next_meeting_date && (
+                  <span className="inline-flex items-center gap-1.5 text-xs text-lsc-orange font-medium">
+                    <BookOpen className="w-3.5 h-3.5" />
+                    Next: {new Date(club.next_meeting_date).toLocaleDateString()}
+                  </span>
+                )}
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+
       {/* Empty State */}
-      <EmptyState
-        icon={Users}
-        title="Book clubs are coming soon"
-        description="We're setting up book club spaces where you can join discussions, share thoughts, and connect with fellow readers."
-        primaryAction={{ label: 'Browse Catalog', href: '/catalog' }}
-        secondaryAction={{ label: 'View Events', href: '/events' }}
-        size="lg"
-      />
+      {!loading && !error && clubs.length === 0 && (
+        <EmptyState
+          icon={Users}
+          title={searchQuery ? 'No clubs match your search' : 'No book clubs yet'}
+          description={searchQuery
+            ? 'Try a different search term or clear your filters.'
+            : 'Book clubs will appear here once they are created. Check back soon!'
+          }
+          primaryAction={{ label: 'Browse Catalog', href: '/catalog' }}
+          secondaryAction={{ label: 'View Events', href: '/events' }}
+          size="lg"
+        />
+      )}
 
       {/* How It Works */}
       <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">

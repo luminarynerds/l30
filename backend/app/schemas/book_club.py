@@ -56,6 +56,7 @@ class BookClubResponse(BaseModel):
     updated_at: datetime
     created_by_id: Optional[int]
     members: Optional[List[BookClubMemberResponse]] = []
+    meetings: Optional[List["BookClubMeetingResponse"]] = []
 
     class Config:
         from_attributes = True

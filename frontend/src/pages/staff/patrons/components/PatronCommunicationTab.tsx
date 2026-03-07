@@ -1,17 +1,471 @@
-import { MessageSquare } from "lucide-react"
+import { useEffect, useState } from "react"
+import {
+  MessageSquare,
+  StickyNote,
+  Send,
+  Plus,
+  Pencil,
+  Trash2,
+  X,
+  Mail,
+  Phone,
+  Clock,
+  ChevronDown,
+  ChevronUp,
+  Loader2,
+  AlertCircle,
+  CheckCircle2,
+  XCircle,
+} from "lucide-react"
+import { useAuth } from "../../../../contexts/AuthContext"
+import { useCommunication } from "../hooks/useCommunication"
+import {
+  getNoteCategoryLabel,
+  getNoteCategoryColor,
+  getNoteCategories,
+  getMessageTypeLabel,
+  getMessageTypeColor,
+  getMessageChannelLabel,
+  getMessageTypes,
+  getMessageChannels,
+  type NoteCategory,
+  type PatronMessage,
+} from "../../../../api/patron-communication-api"
+import type { CommunicationSubTab } from "../types"
 
 interface PatronCommunicationTabProps {
   patronId: number
 }
 
 export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps) {
-  return (
-    <div className="space-y-6">
+  const { token } = useAuth()
+  const comm = useCommunication()
+  const [expandedMessageId, setExpandedMessageId] = useState<number | null>(null)
+
+  // Load data on mount
+  useEffect(() => {
+    if (token && patronId) {
+      comm.loadCommunicationData(token, patronId)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, patronId])
+
+  if (!token) {
+    return (
       <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
-        <MessageSquare className="w-12 h-12 mx-auto mb-3 opacity-50" />
-        <p>Communication features coming soon</p>
-        <p className="text-sm mt-2">Patron ID: {patronId}</p>
+        <AlertCircle className="w-12 h-12 mx-auto mb-3 opacity-50" />
+        <p>Authentication required</p>
       </div>
+    )
+  }
+
+  if (comm.isLoadingCommunication) {
+    return (
+      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
+        <Loader2 className="w-8 h-8 mx-auto mb-3 animate-spin opacity-50" />
+        <p>Loading communication data...</p>
+      </div>
+    )
+  }
+
+  const subTabs: { id: CommunicationSubTab; label: string; icon: React.ReactNode; count?: number }[] = [
+    { id: "notes", label: "Staff Notes", icon: <StickyNote className="w-4 h-4" />, count: comm.patronNotes.length },
+    { id: "messages", label: "Messages", icon: <MessageSquare className="w-4 h-4" />, count: comm.patronMessages.length },
+    { id: "compose", label: "Compose", icon: <Send className="w-4 h-4" /> },
+  ]
+
+  return (
+    <div className="space-y-4">
+      {/* Sub-tab navigation */}
+      <div className="flex gap-1 bg-earth-100 dark:bg-earth-800 rounded-lg p-1">
+        {subTabs.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => comm.setCommunicationSubTab(tab.id)}
+            className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors flex-1 justify-center ${
+              comm.communicationSubTab === tab.id
+                ? "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
+                : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
+            }`}
+          >
+            {tab.icon}
+            {tab.label}
+            {tab.count !== undefined && tab.count > 0 && (
+              <span className="ml-1 text-xs bg-lsc-accent/20 text-lsc-accent dark:bg-lsc-accent/30 dark:text-lsc-accent px-1.5 py-0.5 rounded-full">
+                {tab.count}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {/* Notes sub-tab */}
+      {comm.communicationSubTab === "notes" && (
+        <div className="space-y-4">
+          {/* Add note button */}
+          {!comm.showNoteForm && (
+            <button
+              onClick={() => {
+                comm.setEditingNote(null)
+                comm.setNoteContent("")
+                comm.setNoteCategory("general")
+                comm.setShowNoteForm(true)
+              }}
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-accent text-white rounded-lg hover:bg-lsc-accent/90 transition-colors text-sm font-medium"
+            >
+              <Plus className="w-4 h-4" />
+              Add Note
+            </button>
+          )}
+
+          {/* Note form */}
+          {comm.showNoteForm && (
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                  {comm.editingNote ? "Edit Note" : "New Note"}
+                </h4>
+                <button
+                  onClick={() => {
+                    comm.setShowNoteForm(false)
+                    comm.setEditingNote(null)
+                  }}
+                  className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Category selector */}
+              <div>
+                <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  Category
+                </label>
+                <select
+                  value={comm.noteCategory}
+                  onChange={(e) => comm.setNoteCategory(e.target.value as NoteCategory)}
+                  className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-accent focus:border-transparent"
+                >
+                  {getNoteCategories().map((cat) => (
+                    <option key={cat.value} value={cat.value}>
+                      {cat.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Content */}
+              <textarea
+                value={comm.noteContent}
+                onChange={(e) => comm.setNoteContent(e.target.value)}
+                placeholder="Enter note content..."
+                rows={4}
+                className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-accent focus:border-transparent resize-none"
+              />
+
+              {/* Actions */}
+              <div className="flex gap-2 justify-end">
+                <button
+                  onClick={() => {
+                    comm.setShowNoteForm(false)
+                    comm.setEditingNote(null)
+                  }}
+                  className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => comm.handleSaveNote(token, patronId)}
+                  disabled={comm.isSavingNote || !comm.noteContent.trim()}
+                  className="flex items-center gap-2 px-4 py-2 bg-lsc-accent text-white rounded-lg hover:bg-lsc-accent/90 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {comm.isSavingNote && <Loader2 className="w-3 h-3 animate-spin" />}
+                  {comm.editingNote ? "Update" : "Save"}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Notes list */}
+          {comm.patronNotes.length === 0 ? (
+            <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50">
+              <StickyNote className="w-10 h-10 mx-auto mb-2 opacity-40" />
+              <p className="text-sm">No staff notes for this patron</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {comm.patronNotes.map((note) => (
+                <div
+                  key={note.id}
+                  className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-2 flex-wrap">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getNoteCategoryColor(note.category)}`}
+                        >
+                          {getNoteCategoryLabel(note.category)}
+                        </span>
+                        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {new Date(note.created_at).toLocaleString()}
+                        </span>
+                        {note.author_name && (
+                          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                            by {note.author_name}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-sm text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">
+                        {note.content}
+                      </p>
+                      {note.updated_at && (
+                        <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-2 italic">
+                          Updated: {new Date(note.updated_at).toLocaleString()}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        onClick={() => comm.handleEditNote(note)}
+                        title="Edit note"
+                        className="p-1.5 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-accent transition-colors rounded-md hover:bg-earth-100 dark:hover:bg-earth-700"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (confirm("Delete this note?")) {
+                            comm.handleDeleteNote(token, patronId, note.id)
+                          }
+                        }}
+                        title="Delete note"
+                        className="p-1.5 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-red-500 transition-colors rounded-md hover:bg-earth-100 dark:hover:bg-earth-700"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Messages sub-tab */}
+      {comm.communicationSubTab === "messages" && (
+        <div className="space-y-3">
+          {comm.patronMessages.length === 0 ? (
+            <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50">
+              <MessageSquare className="w-10 h-10 mx-auto mb-2 opacity-40" />
+              <p className="text-sm">No messages sent to this patron</p>
+            </div>
+          ) : (
+            comm.patronMessages.map((msg: PatronMessage) => {
+              const isExpanded = expandedMessageId === msg.id
+              return (
+                <div
+                  key={msg.id}
+                  className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden"
+                >
+                  {/* Message header - always visible */}
+                  <button
+                    onClick={() => setExpandedMessageId(isExpanded ? null : msg.id)}
+                    className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-earth-50 dark:hover:bg-earth-700/50 transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="shrink-0">
+                        {msg.channel === "email" ? (
+                          <Mail className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                        ) : (
+                          <Phone className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                            {msg.subject}
+                          </span>
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium shrink-0 ${getMessageTypeColor(msg.message_type)}`}
+                          >
+                            {getMessageTypeLabel(msg.message_type)}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                            {new Date(msg.sent_at).toLocaleString()}
+                          </span>
+                          {msg.sender_name && (
+                            <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                              by {msg.sender_name}
+                            </span>
+                          )}
+                          <span className="shrink-0">
+                            {msg.delivered ? (
+                              <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />
+                            ) : (
+                              <XCircle className="w-3.5 h-3.5 text-red-500" />
+                            )}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    {isExpanded ? (
+                      <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 shrink-0" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 shrink-0" />
+                    )}
+                  </button>
+
+                  {/* Expanded message body */}
+                  {isExpanded && (
+                    <div className="px-4 pb-4 border-t border-lsc-border dark:border-earth-700">
+                      <div className="mt-3 space-y-2">
+                        <div className="flex gap-4 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                          <span>Channel: {getMessageChannelLabel(msg.channel)}</span>
+                          {msg.recipient_email && <span>To: {msg.recipient_email}</span>}
+                          {msg.recipient_phone && <span>To: {msg.recipient_phone}</span>}
+                        </div>
+                        <div className="bg-earth-50 dark:bg-earth-900 rounded-lg p-3 text-sm text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">
+                          {msg.body}
+                        </div>
+                        {msg.delivery_error && (
+                          <div className="flex items-center gap-2 text-xs text-red-600 dark:text-red-400">
+                            <AlertCircle className="w-3.5 h-3.5" />
+                            Delivery error: {msg.delivery_error}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )
+            })
+          )}
+        </div>
+      )}
+
+      {/* Compose sub-tab */}
+      {comm.communicationSubTab === "compose" && (
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 space-y-4">
+          <h4 className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+            <Send className="w-4 h-4" />
+            Send Message to Patron
+          </h4>
+
+          {/* Message template selector */}
+          <div>
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              Template (optional)
+            </label>
+            <select
+              value={comm.selectedTemplate?.id ?? ""}
+              onChange={(e) => {
+                if (e.target.value === "") {
+                  comm.handleTemplateSelect(null)
+                } else {
+                  const template = comm.messageTemplates.find((t) => t.id === e.target.value)
+                  if (template) comm.handleTemplateSelect(template)
+                }
+              }}
+              className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-accent focus:border-transparent"
+            >
+              <option value="">-- No template (custom message) --</option>
+              {comm.messageTemplates.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Channel and type row */}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                Channel
+              </label>
+              <select
+                value={comm.messageChannel}
+                onChange={(e) => comm.setMessageChannel(e.target.value as "email" | "sms")}
+                className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-accent focus:border-transparent"
+              >
+                {getMessageChannels().map((ch) => (
+                  <option key={ch.value} value={ch.value}>
+                    {ch.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                Type
+              </label>
+              <select
+                value={comm.messageType}
+                onChange={(e) => comm.setMessageType(e.target.value as any)}
+                className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-accent focus:border-transparent"
+              >
+                {getMessageTypes().map((mt) => (
+                  <option key={mt.value} value={mt.value}>
+                    {mt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Subject */}
+          <div>
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              Subject
+            </label>
+            <input
+              type="text"
+              value={comm.messageSubject}
+              onChange={(e) => comm.setMessageSubject(e.target.value)}
+              placeholder="Message subject..."
+              className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-accent focus:border-transparent"
+            />
+          </div>
+
+          {/* Body */}
+          <div>
+            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              Message Body
+            </label>
+            <textarea
+              value={comm.messageBody}
+              onChange={(e) => comm.setMessageBody(e.target.value)}
+              placeholder="Type your message..."
+              rows={6}
+              className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-accent focus:border-transparent resize-none"
+            />
+            <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-1">
+              Use {"{patron_name}"} to insert the patron's name automatically.
+            </p>
+          </div>
+
+          {/* Send button */}
+          <div className="flex justify-end">
+            <button
+              onClick={() => comm.handleSendMessage(token, patronId)}
+              disabled={comm.isSendingMessage || !comm.messageSubject.trim() || !comm.messageBody.trim()}
+              className="flex items-center gap-2 px-5 py-2.5 bg-lsc-accent text-white rounded-lg hover:bg-lsc-accent/90 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {comm.isSendingMessage ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Send className="w-4 h-4" />
+              )}
+              Send Message
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
