@@ -26,6 +26,7 @@ from app.models.strategic import (
     ExecutiveDashboard, DashboardWidget, ExecutiveReport, ReportSchedule,
 )
 from app.models.user import User
+from app.core.security import hash_password
 from sqlalchemy import select
 
 
@@ -44,7 +45,7 @@ async def seed_all_phases(db: AsyncSession):
         print("No admin user found. Creating one...")
         admin_user = User(
             email="admin@littleschittcreek.ca",
-            password_hash="hashed_password",
+            password_hash=hash_password("Admin123!"),
             role="ADMIN"
         )
         db.add(admin_user)
