@@ -24,6 +24,7 @@ from ...models.indie_author import (
     IndieEbook, IndieEbookBorrow, IndieEbookWaitlist,
     EbookSubmissionStatus, EbookFormat, BorrowStatus
 )
+from ...models.ebook_access_card import EbookAccessCard, EbookCardStatus
 from ...schemas.indie_author import (
     BorrowRequest, BorrowResponse, ActiveBorrowResponse,
     ReturnRequest, WaitlistResponse, ReviewDeleteRequest, ReviewRestoreRequest
@@ -35,6 +36,61 @@ from .auth import get_current_user
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/indie/lending", tags=["indie-lending"])
+
+
+async def _check_ebook_access(user: User, db: AsyncSession) -> None:
+    """
+    Verify user has indie ebook borrowing access.
+
+    In-district patrons (those with a library card) borrow for free.
+    Out-of-district patrons need an active EbookAccessCard subscription.
+    Raises HTTPException if the user has neither.
+    """
+    # In-district patrons with a library card always have access
+    if user.library_card:
+        return
+
+    # Out-of-district: check for an active ebook access card
+    result = await db.execute(
+        select(EbookAccessCard).where(
+            EbookAccessCard.user_id == user.id,
+            EbookAccessCard.status == EbookCardStatus.ACTIVE,
+        )
+    )
+    card = result.scalar_one_or_none()
+    if card and card.is_active:
+        if not card.can_borrow:
+            raise HTTPException(
+                status_code=403,
+                detail="Monthly borrow limit reached on your ebook access card.",
+            )
+        return
+
+    raise HTTPException(
+        status_code=403,
+        detail=(
+            "Indie ebook borrowing requires either a library card (in-district residents) "
+            "or an Ebook Access Card subscription. Visit /api/v1/ebook-access-cards/tiers "
+            "to see subscription options."
+        ),
+    )
+
+
+async def _increment_ebook_card_usage(user: User, db: AsyncSession) -> None:
+    """Increment borrow counters on the user's ebook access card, if applicable."""
+    if user.library_card:
+        return  # In-district, no card to track
+
+    result = await db.execute(
+        select(EbookAccessCard).where(
+            EbookAccessCard.user_id == user.id,
+            EbookAccessCard.status == EbookCardStatus.ACTIVE,
+        )
+    )
+    card = result.scalar_one_or_none()
+    if card:
+        card.borrows_this_month += 1
+        card.total_borrows += 1
 
 
 # ============================================================================
@@ -63,6 +119,9 @@ async def borrow_ebook(
     db: AsyncSession = Depends(get_db)
 ):
     """Borrow an ebook from the indie catalog."""
+    # Verify borrowing access (library card or ebook access card)
+    await _check_ebook_access(current_user, db)
+
     result = await db.execute(
         select(IndieEbook)
         .options(selectinload(IndieEbook.author))
@@ -81,6 +140,9 @@ async def borrow_ebook(
         borrow = await lending_service.borrow_ebook(ebook, current_user.id, db)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+    # Track usage on ebook access card (no-op for in-district patrons)
+    await _increment_ebook_card_usage(current_user, db)
 
     return BorrowResponse(
         id=borrow.id,
