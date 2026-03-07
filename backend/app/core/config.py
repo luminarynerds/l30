@@ -346,6 +346,7 @@ class Settings(BaseSettings):
     metislib_library_id: str = Field(default="lsc", alias="METISLIB_LIBRARY_ID")
     metislib_timeout_seconds: int = Field(default=10, alias="METISLIB_TIMEOUT_SECONDS")
     metislib_patron_hash_secret: str = Field(default="change-me-in-production", alias="METISLIB_PATRON_HASH_SECRET")
+    metislib_mock: bool = Field(default=False, alias="METISLIB_MOCK")
 
     class Config:
         env_file = ".env"

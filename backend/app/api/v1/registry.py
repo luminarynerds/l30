@@ -316,7 +316,7 @@ def register_indie_platform_routers(app: FastAPI) -> None:
     """Register indie author platform routers."""
     indie_author_dashboard = _lazy_import('app.api.v1.indie_author_dashboard')
     indie_authors = _lazy_import('app.api.v1.indie_authors')
-    indie_catalog = _lazy_import('app.api.v1.indie_catalog')
+    indie_catalog = _lazy_import('app.api.v1.indie.catalog')
     indie_discovery = _lazy_import('app.api.v1.indie_discovery')
     indie_discovery_collections = _lazy_import('app.api.v1.indie_discovery_collections')
     indie_discovery_search = _lazy_import('app.api.v1.indie_discovery_search')

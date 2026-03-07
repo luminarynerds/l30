@@ -173,7 +173,8 @@ class MetisLibClient:
 
     # ---- Catalog & Discovery ----
 
-    async def search_catalog(self, query: str | None = None, filters: dict | None = None, page: int = 1, per_page: int = 20) -> dict:
+    async def search_catalog(self, query: str | None = None, filters: dict | None = None, page: int = 1, per_page: int = 20, q: str | None = None) -> dict:
+        query = query or q
         params = {"page": page, "limit": per_page}
         if query:
             params["q"] = query
@@ -334,9 +335,20 @@ class MetisLibClient:
 
 # Singleton
 _client: MetisLibClient | None = None
+_mock_client = None
 
 
-def get_metislib_client() -> MetisLibClient:
+def get_metislib_client():
+    """Return MetisLib client - mock or real based on config."""
+    settings = get_settings()
+    if settings.metislib_mock:
+        global _mock_client
+        if _mock_client is None:
+            from .metislib_mock import MetisLibMockClient
+            _mock_client = MetisLibMockClient()
+            logger.info("Using MetisLib MOCK client (demo mode)")
+        return _mock_client
+
     global _client
     if _client is None:
         _client = MetisLibClient()
