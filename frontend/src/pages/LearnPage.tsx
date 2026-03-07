@@ -63,8 +63,10 @@ const getRecentlyViewedFromStorage = (): RecentlyViewedCourse[] => {
 };
 
 export const getRecentlyViewed = async (): Promise<RecentlyViewedCourse[]> => {
-  // TODO: When backend endpoint exists, try API first:
-  // try { return await api.get('${API_BASE}/learning/my-recent-courses') } catch {}
+  try {
+    const data = await api.get(`${API_BASE}/learning/my-recent-courses`);
+    if (Array.isArray(data) && data.length > 0) return data;
+  } catch { /* fall back to localStorage */ }
   return getRecentlyViewedFromStorage();
 };
 
@@ -73,12 +75,10 @@ export const addToRecentlyViewed = async (course: { id: number; title: string })
   const recent = getRecentlyViewedFromStorage().filter(c => c.id !== course.id);
   recent.unshift({ id: course.id, title: course.title, viewedAt: new Date().toISOString() });
   localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(recent.slice(0, 5)));
-  // TODO: When backend endpoint exists, sync to server:
-  // try { await api.post(`${API_BASE}/learning/courses/${course.id}/view`) } catch {}
+  try { await api.post(`${API_BASE}/learning/courses/${course.id}/view`); } catch { /* server sync optional */ }
 };
 
 // Last lesson tracking for quick resume
-// TODO: Wire to PUT ${API_BASE}/learning/lessons/{id}/position when available
 export const getLastLesson = async (): Promise<LastLesson | null> => {
   try {
     const stored = localStorage.getItem(LAST_LESSON_KEY);
@@ -88,8 +88,7 @@ export const getLastLesson = async (): Promise<LastLesson | null> => {
 
 export const setLastLesson = async (lesson: LastLesson) => {
   localStorage.setItem(LAST_LESSON_KEY, JSON.stringify(lesson));
-  // TODO: When backend endpoint exists, sync to server:
-  // try { await api.put(`${API_BASE}/learning/lessons/${lesson.lessonId}/position`, lesson) } catch {}
+  try { await api.put(`${API_BASE}/learning/lessons/${lesson.lessonId}/position`, lesson); } catch { /* server sync optional */ }
 };
 
 // Daily learning tips

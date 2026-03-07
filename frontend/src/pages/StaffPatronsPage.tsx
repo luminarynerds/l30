@@ -111,6 +111,18 @@ export default function StaffPatronsPage(): React.ReactElement {
   const {
     showDuplicatesModal,
     setShowDuplicatesModal,
+    duplicates,
+    isLoadingDuplicates,
+    selectedDuplicate,
+    showMergePreviewModal,
+    mergePreview,
+    isLoadingMergePreview,
+    isMerging,
+    mergeOptions,
+    setShowMergePreviewModal,
+    setMergeOptions,
+    handleSelectDuplicateForMerge,
+    handleExecuteMerge,
   } = usePatronMerge()
 
   const {
@@ -378,6 +390,22 @@ export default function StaffPatronsPage(): React.ReactElement {
       <PatronMergeDialogs
         showDuplicatesModal={showDuplicatesModal}
         onClose={() => setShowDuplicatesModal(false)}
+        duplicates={duplicates}
+        isLoadingDuplicates={isLoadingDuplicates}
+        selectedDuplicate={selectedDuplicate}
+        showMergePreviewModal={showMergePreviewModal}
+        mergePreview={mergePreview}
+        isLoadingMergePreview={isLoadingMergePreview}
+        isMerging={isMerging}
+        mergeOptions={mergeOptions}
+        onSelectDuplicate={(dup) => token && handleSelectDuplicateForMerge(token, dup)}
+        onExecuteMerge={() => {
+          if (token && mergePreview) {
+            handleExecuteMerge(token, mergePreview.primary_patron.id, mergePreview.secondary_patron.id)
+          }
+        }}
+        onCloseMergePreview={() => setShowMergePreviewModal(false)}
+        onSetMergeOptions={setMergeOptions}
       />
 
       <LibraryCardPrintModal

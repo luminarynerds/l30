@@ -52,7 +52,7 @@ interface UseCommunicationReturn {
   setViewingMessage: (message: PatronMessage | null) => void
   loadCommunicationData: (token: string, patronId: number) => Promise<void>
   handleSaveNote: (token: string, patronId: number) => Promise<void>
-  handleDeleteNote: (token: string, noteId: number) => Promise<void>
+  handleDeleteNote: (token: string, patronId: number, noteId: number) => Promise<void>
   handleEditNote: (note: PatronNote) => void
   handleTemplateSelect: (template: MessageTemplate | null) => void
   handleSendMessage: (token: string, patronId: number) => Promise<void>
@@ -107,7 +107,7 @@ export function useCommunication(): UseCommunicationReturn {
       setIsSavingNote(true)
       try {
         if (editingNote) {
-          await updatePatronNote(token, editingNote.id, {
+          await updatePatronNote(token, patronId, editingNote.id, {
             content: noteContent,
             category: noteCategory,
           })
@@ -134,10 +134,10 @@ export function useCommunication(): UseCommunicationReturn {
   )
 
   const handleDeleteNote = useCallback(
-    async (token: string, noteId: number) => {
+    async (token: string, patronId: number, noteId: number) => {
       setIsSavingNote(true)
       try {
-        await deletePatronNote(token, noteId)
+        await deletePatronNote(token, patronId, noteId)
         toast.success("Note deleted")
         setPatronNotes((notes) => notes.filter((n) => n.id !== noteId))
       } catch (_err) {

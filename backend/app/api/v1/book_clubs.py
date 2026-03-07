@@ -124,7 +124,7 @@ async def get_book_club(
     result = await db.execute(
         select(BookClub)
         .where(BookClub.id == club_id)
-        .options(selectinload(BookClub.members))
+        .options(selectinload(BookClub.members), selectinload(BookClub.meetings))
     )
     club = result.scalar_one_or_none()
 
