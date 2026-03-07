@@ -260,6 +260,25 @@ async def register(
     except Exception as e:
         logger.warning(f"Failed to send verification email to {user.email}: {e}")
 
+    # Send welcome email
+    try:
+        from app.services.notifications.email_sender import EmailSenderService
+        from app.services.notifications.types import NotificationType as NType
+        email_service = EmailSenderService()
+        await email_service.send_templated(
+            notification_type=NType.WELCOME_EMAIL,
+            recipient_email=user.email,
+            context_data={
+                "patron_name": user.first_name,
+                "library_name": "Bébé Memorial Library",
+                "card_number": user.library_card or "",
+            },
+            user_id=user.id,
+            db=db,
+        )
+    except Exception as e:
+        logger.warning(f"Failed to send welcome email to {user.email}: {e}")
+
     return user
 
 

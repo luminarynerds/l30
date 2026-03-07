@@ -870,4 +870,85 @@ class DomainTemplateProvider:
                 subject="Your {period} Royalty Earnings Summary",
                 body="Total earnings: ${total_earnings:.2f} from {total_checkouts} checkouts"
             ),
+
+            # ==================================================================
+            # ACCOUNT LIFECYCLE
+            # ==================================================================
+            NotificationType.WELCOME_EMAIL: NotificationTemplate(
+                subject="Welcome to {library_name}!",
+                body="Welcome {patron_name}! Your library account has been created. Your library card number is {card_number}. Visit us to explore our collections, programs, and services.",
+                html_body=(
+                    '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">'
+                    '<h2 style="color: #2563eb;">Welcome to {library_name}!</h2>'
+                    '<p>Hello {patron_name},</p>'
+                    '<p>Your library account has been created successfully.</p>'
+                    '<p><strong>Library Card Number:</strong> {card_number}</p>'
+                    '<p>Here are some things you can do:</p>'
+                    '<ul>'
+                    '<li>Browse and check out books, DVDs, and more</li>'
+                    '<li>Place holds on popular items</li>'
+                    '<li>Access digital resources and e-books</li>'
+                    '<li>Register for events and programs</li>'
+                    '</ul>'
+                    '<p>Visit us anytime — we are excited to have you!</p>'
+                    '</div>'
+                ),
+            ),
+
+            NotificationType.FINE_ASSESSMENT_NOTICE: NotificationTemplate(
+                subject="Fine Notice: {fine_type} - ${fine_amount:.2f}",
+                body="A fine of ${fine_amount:.2f} has been added to your account for: {fine_reason}. Item: {item_title}.",
+                html_body=(
+                    '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">'
+                    '<h2 style="color: #dc2626;">Fine Notice</h2>'
+                    '<p>Hello {patron_name},</p>'
+                    '<p>A fine has been assessed on your library account:</p>'
+                    '<table style="width: 100%; border-collapse: collapse; margin: 16px 0;">'
+                    '<tr><td style="padding: 8px; border: 1px solid #e5e7eb;"><strong>Type</strong></td>'
+                    '<td style="padding: 8px; border: 1px solid #e5e7eb;">{fine_type}</td></tr>'
+                    '<tr><td style="padding: 8px; border: 1px solid #e5e7eb;"><strong>Amount</strong></td>'
+                    '<td style="padding: 8px; border: 1px solid #e5e7eb;">${fine_amount:.2f}</td></tr>'
+                    '<tr><td style="padding: 8px; border: 1px solid #e5e7eb;"><strong>Item</strong></td>'
+                    '<td style="padding: 8px; border: 1px solid #e5e7eb;">{item_title}</td></tr>'
+                    '<tr><td style="padding: 8px; border: 1px solid #e5e7eb;"><strong>Reason</strong></td>'
+                    '<td style="padding: 8px; border: 1px solid #e5e7eb;">{fine_reason}</td></tr>'
+                    '</table>'
+                    '<p>You can pay this fine online or at any library branch.</p>'
+                    '</div>'
+                ),
+            ),
+
+            NotificationType.FINE_PAYMENT_CONFIRMATION: NotificationTemplate(
+                subject="Payment Confirmation - ${amount_paid:.2f}",
+                body="Payment of ${amount_paid:.2f} received. Receipt #{receipt_number}. Remaining balance: ${remaining_balance:.2f}.",
+            ),
+
+            NotificationType.EVENT_REGISTRATION_CONFIRMATION: NotificationTemplate(
+                subject="Registration Confirmed: {event_title}",
+                body="You're registered for {event_title} on {event_date} at {event_time}. Location: {event_location}.",
+                html_body=(
+                    '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">'
+                    '<h2 style="color: #16a34a;">Registration Confirmed!</h2>'
+                    '<p>Hello {patron_name},</p>'
+                    '<p>You are registered for the following event:</p>'
+                    '<div style="background: #f0fdf4; padding: 16px; border-radius: 8px; margin: 16px 0;">'
+                    '<h3 style="margin: 0 0 8px;">{event_title}</h3>'
+                    '<p style="margin: 4px 0;">Date: {event_date}</p>'
+                    '<p style="margin: 4px 0;">Time: {event_time}</p>'
+                    '<p style="margin: 4px 0;">Location: {event_location}</p>'
+                    '</div>'
+                    '<p>We look forward to seeing you there!</p>'
+                    '</div>'
+                ),
+            ),
+
+            NotificationType.EVENT_REMINDER: NotificationTemplate(
+                subject="Reminder: {event_title} is Tomorrow!",
+                body="Reminder: {event_title} is tomorrow, {event_date} at {event_time}. Location: {event_location}.",
+            ),
+
+            NotificationType.EVENT_CANCELLED: NotificationTemplate(
+                subject="Event Cancelled: {event_title}",
+                body="We're sorry, {event_title} scheduled for {event_date} has been cancelled. {cancellation_reason}",
+            ),
         }
