@@ -246,7 +246,7 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
       <button
         ref={buttonRef}
         onClick={toggleDropdown}
-        className="relative p-2 rounded-full hover:bg-white dark:bg-earth-800/10 text-lsc-cream transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+        className="relative p-2 rounded-full text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 hover:text-[#111111] dark:hover:text-[#F5F5F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
