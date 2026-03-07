@@ -277,3 +277,44 @@ These should be cleaned up by the June 2026 deadline.
 | **P3 — Lower** | Training notifications | Implement all 8 training notification types |
 | **P3 — Lower** | Placeholder URLs | Replace `#` links on Business/Community Resources pages |
 | **P3 — Lower** | API shims | Remove by 2026-06-30 deadline |
+
+---
+
+## 8. Backend Modules Not Registered in Router — Frontend Gets 404s
+
+**Severity: HIGH**
+
+The backend router registry (`backend/app/api/v1/registry.py`) uses feature guards and lazy-loading to control which modules are active. Several modules have backend code **and** frontend API clients, but the routers are **not registered**, causing 404 errors when the frontend calls them.
+
+### Modules With Backend Code But No Router Registration
+
+| Module | Frontend API Calls | Impact |
+|--------|-------------------|--------|
+| **Cannabis service** | 31 calls in `cannabis-api.ts` | Strains, age verification, consumption logs — all 404 |
+| **Print notices** | 20 calls in `print-notices-api.ts` | Staff batch printing, cost config, address validation — all 404 |
+
+### Feature-Gated Modules (Work Only When Flag Enabled)
+
+These modules are conditionally registered. If the feature flag is disabled (which appears to be the default), the frontend gets 404s:
+
+| Module | Feature Guard | Frontend API Calls |
+|--------|--------------|-------------------|
+| **Indie/self-publishing** | Not in registry at all | 72 calls across 10+ API files |
+| **Board & strategic planning** | `require_board_features_enabled` | 57 calls |
+| **Acquisition/collection dev** | `require_acquisition_enabled` | 39 calls |
+| **Makerspace** | `require_makerspace_enabled` | 42 calls |
+
+### Frontend Calls to Completely Missing Endpoints (~112 orphaned)
+
+These frontend API calls reference endpoints with no matching backend route:
+- EDI services: `/edi/invoices/batch-reconcile`, `/edi/process-inbound`, `/edi/send-order`
+- External catalog services: `/feedbooks/*`, `/gutenberg/*`, `/librivox/*`, `/open-library/*`
+- Staff features: `/staff/command-search`, `/staff/patron-groups`, `/staff/patrons/{id}/notes`
+- Other: `/equipment`, `/card-applications`, `/shift-swap`, `/volunteers`, `/task-batching`
+
+### Recommendation
+
+1. Register cannabis and print-notices routers if these features are intended to be active
+2. Ensure feature flags are properly configured in deployment so gated modules load when expected
+3. Clean up frontend API clients for truly removed features to avoid silent 404 failures
+4. Add frontend error boundaries or feature checks before calling gated endpoints
