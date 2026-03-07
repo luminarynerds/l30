@@ -8,6 +8,15 @@ discussion threads, replies, and chat message management.
 from typing import List, Optional
 from datetime import datetime, timezone
 
+from sqlalchemy import and_, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
+
+from app.models.book_club import (
+    BookClub, BookClubMember, BookClubMeeting, BookClubRole, BookClubStatus,
+    DiscussionStatus,
+)
+from app.models.user import User
 from app.schemas.book_club_patron import (
     BookClubListItem,
     BookClubDetail,
@@ -26,33 +35,211 @@ class BookClubPatronService:
     @staticmethod
     async def list_clubs(
         genre: Optional[str] = None,
+        search: Optional[str] = None,
         page: int = 1,
         per_page: int = 20,
-        db=None,
+        user_id: Optional[int] = None,
+        db: Optional[AsyncSession] = None,
     ) -> BookClubListResponse:
-        """List public book clubs with optional genre filter."""
-        return BookClubListResponse(clubs=[], total=0, page=page, per_page=per_page)
+        """List public book clubs with optional genre/search filter."""
+        if db is None:
+            return BookClubListResponse(clubs=[], total=0, page=page, per_page=per_page)
+
+        query = (
+            select(BookClub)
+            .where(
+                and_(
+                    BookClub.is_public == True,
+                    BookClub.status == BookClubStatus.active,
+                )
+            )
+            .options(joinedload(BookClub.members), joinedload(BookClub.meetings))
+        )
+
+        if search:
+            query = query.where(
+                BookClub.name.ilike(f"%{search}%")
+                | BookClub.description.ilike(f"%{search}%")
+            )
+
+        # Count total before pagination
+        count_query = select(func.count(BookClub.id)).where(
+            and_(
+                BookClub.is_public == True,
+                BookClub.status == BookClubStatus.active,
+            )
+        )
+        if search:
+            count_query = count_query.where(
+                BookClub.name.ilike(f"%{search}%")
+                | BookClub.description.ilike(f"%{search}%")
+            )
+        total_result = await db.execute(count_query)
+        total = total_result.scalar() or 0
+
+        # Paginate
+        offset = (page - 1) * per_page
+        query = query.order_by(BookClub.name).offset(offset).limit(per_page)
+
+        result = await db.execute(query)
+        clubs = result.unique().scalars().all()
+
+        items = []
+        for club in clubs:
+            member_count = len(club.members) if club.members else 0
+            is_member = False
+            if user_id and club.members:
+                is_member = any(m.user_id == user_id for m in club.members)
+
+            # Find next upcoming meeting
+            now = datetime.now(timezone.utc)
+            upcoming = [
+                m for m in (club.meetings or [])
+                if m.meeting_date and m.meeting_date > now
+                and m.status in (DiscussionStatus.planned, DiscussionStatus.in_progress)
+            ]
+            upcoming.sort(key=lambda m: m.meeting_date)
+            next_meeting = upcoming[0] if upcoming else None
+
+            items.append(BookClubListItem(
+                id=club.id,
+                name=club.name,
+                description=club.description,
+                meeting_frequency=club.meeting_frequency,
+                member_count=member_count,
+                max_members=club.max_members,
+                is_member=is_member,
+                next_meeting_date=next_meeting.meeting_date if next_meeting else None,
+            ))
+
+        return BookClubListResponse(clubs=items, total=total, page=page, per_page=per_page)
 
     @staticmethod
-    async def get_club_detail(club_id: int, user_id: int, db=None) -> Optional[BookClubDetail]:
+    async def get_club_detail(club_id: int, user_id: int, db: Optional[AsyncSession] = None) -> Optional[BookClubDetail]:
         """Get detailed info for a book club."""
-        return None
+        if db is None:
+            return None
+
+        query = (
+            select(BookClub)
+            .where(BookClub.id == club_id)
+            .options(
+                joinedload(BookClub.members).joinedload(BookClubMember.user),
+                joinedload(BookClub.meetings),
+            )
+        )
+        result = await db.execute(query)
+        club = result.unique().scalars().first()
+
+        if not club:
+            return None
+
+        member_count = len(club.members) if club.members else 0
+        is_member = any(m.user_id == user_id for m in (club.members or []))
+
+        # Build member list
+        members = []
+        for m in (club.members or []):
+            display_name = "Member"
+            if m.user:
+                display_name = f"{m.user.first_name or ''} {m.user.last_name or ''}".strip() or m.user.email
+            members.append(BookClubMemberInfo(
+                id=m.id,
+                user_id=m.user_id,
+                display_name=display_name,
+                joined_at=m.joined_at,
+                role=m.role.value if m.role else "member",
+            ))
+
+        # Build upcoming meetings
+        now = datetime.now(timezone.utc)
+        upcoming_meetings = []
+        for mtg in (club.meetings or []):
+            if mtg.meeting_date and mtg.meeting_date > now and mtg.status != DiscussionStatus.cancelled:
+                upcoming_meetings.append(BookClubMeetingInfo(
+                    id=mtg.id,
+                    title=mtg.title,
+                    scheduled_at=mtg.meeting_date,
+                    location=mtg.location,
+                ))
+        upcoming_meetings.sort(key=lambda m: m.scheduled_at)
+
+        return BookClubDetail(
+            id=club.id,
+            name=club.name,
+            description=club.description,
+            meeting_frequency=club.meeting_frequency,
+            member_count=member_count,
+            max_members=club.max_members,
+            is_member=is_member,
+            created_at=club.created_at,
+            members=members,
+            upcoming_meetings=upcoming_meetings[:10],
+        )
 
     @staticmethod
-    async def join_club(club_id: int, user_id: int, db=None) -> bool:
-        """Join a book club. Returns False if full."""
+    async def join_club(club_id: int, user_id: int, db: Optional[AsyncSession] = None) -> bool:
+        """Join a book club. Returns False if full or already a member."""
+        if db is None:
+            return False
+
+        # Check club exists and is active
+        club_result = await db.execute(
+            select(BookClub)
+            .where(and_(BookClub.id == club_id, BookClub.status == BookClubStatus.active))
+            .options(joinedload(BookClub.members))
+        )
+        club = club_result.unique().scalars().first()
+        if not club:
+            return False
+
+        # Check already a member
+        if any(m.user_id == user_id for m in (club.members or [])):
+            return False
+
+        # Check max members
+        if club.max_members and len(club.members or []) >= club.max_members:
+            return False
+
+        member = BookClubMember(
+            book_club_id=club_id,
+            user_id=user_id,
+            role=BookClubRole.member,
+        )
+        db.add(member)
+        await db.commit()
         return True
 
     @staticmethod
-    async def leave_club(club_id: int, user_id: int, db=None) -> bool:
+    async def leave_club(club_id: int, user_id: int, db: Optional[AsyncSession] = None) -> bool:
         """Leave a book club."""
+        if db is None:
+            return False
+
+        result = await db.execute(
+            select(BookClubMember).where(
+                and_(
+                    BookClubMember.book_club_id == club_id,
+                    BookClubMember.user_id == user_id,
+                )
+            )
+        )
+        member = result.scalars().first()
+        if not member:
+            return False
+
+        await db.delete(member)
+        await db.commit()
         return True
 
     @staticmethod
     async def list_discussions(
-        club_id: int, meeting_id: int, db=None
+        club_id: int, meeting_id: int, db: Optional[AsyncSession] = None
     ) -> List[DiscussionThread]:
         """List discussion threads for a meeting."""
+        # Discussion threads aren't stored in a separate table yet.
+        # Return empty list - threads will be added when the discussion
+        # model is created in a future iteration.
         return []
 
     @staticmethod
@@ -62,7 +249,7 @@ class BookClubPatronService:
         user_id: int,
         title: str,
         content: str,
-        db=None,
+        db: Optional[AsyncSession] = None,
     ) -> DiscussionThread:
         """Create a new discussion thread."""
         return DiscussionThread(
@@ -77,7 +264,7 @@ class BookClubPatronService:
 
     @staticmethod
     async def list_replies(
-        discussion_id: int, db=None
+        discussion_id: int, db: Optional[AsyncSession] = None
     ) -> List[DiscussionReply]:
         """List replies for a discussion thread."""
         return []
@@ -87,7 +274,7 @@ class BookClubPatronService:
         discussion_id: int,
         user_id: int,
         content: str,
-        db=None,
+        db: Optional[AsyncSession] = None,
     ) -> DiscussionReply:
         """Post a reply to a discussion thread."""
         return DiscussionReply(
@@ -101,7 +288,7 @@ class BookClubPatronService:
 
     @staticmethod
     async def list_chat_messages(
-        meeting_id: int, limit: int = 50, db=None
+        meeting_id: int, limit: int = 50, db: Optional[AsyncSession] = None
     ) -> List[ChatMessage]:
         """Get recent chat messages for a meeting."""
         return []

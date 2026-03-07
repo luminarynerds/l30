@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, Home, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Library, Database, Compass, Leaf, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, Users, BookMarked, Feather, BookOpenCheck, GitBranch, Search, Bookmark, Gavel, Laptop, ShieldAlert, Megaphone } from 'lucide-react'
+import { BookOpen, Calendar, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Compass, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -90,73 +90,71 @@ export default function Layout(): React.ReactElement {
   }, [location.pathname])
 
   // ─────────────────────────────────────────────────────────
-  // CONSOLIDATED NAVIGATION STRUCTURE - ALTERNATIVE B
-  // Reduced from 10 items → 4 (3 menus + 1 direct link)
-  // Neurodivergent-friendly simplification:
-  // - Task-based grouping (activities vs. resources vs. help)
-  // - "Get Help" as direct link (one click, no dropdown)
-  // - Cognitive load reduced from 7/10 → 4/10
+  // NAVIGATION STRUCTURE — 5 top-level items
+  // Based on accessibility & library UX research:
+  // - Task-based grouping (what can I DO?)
+  // - Max 5 items per dropdown (cognitive load research)
+  // - Hours/Locations + Room Reservations now discoverable
+  // - "Get Help" always visible (never breakpoint-gated)
+  // - Essentials Mode shows 4 direct links, no dropdowns
   // ─────────────────────────────────────────────────────────
 
-  // 1. "Programs" mega-menu - Learning and reading programs (Events promoted to top-level)
-  const programsSections = useMemo(
+  // 1. "Services" dropdown - What can the library do for me?
+  const servicesSections = useMemo(
     () => [
       {
-        heading: t('navigation.happeningNow'),
+        heading: t('navigation.services'),
         items: [
-          ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') }] : []),
-          ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learn'), icon: BookOpenCheck, description: t('navigation.learnDesc') }] : []),
-        ],
-      },
-      {
-        heading: t('navigation.learningOpportunities'),
-        items: [
-          ...(isFeatureEnabled('ai_tools_enabled') ? [{ to: '/ai', label: t('navigation.aiTools'), icon: Sparkles, description: t('navigation.aiToolsDesc') }] : []),
-          ...(isFeatureEnabled('genealogy_enabled') ? [{ to: '/genealogy/training', label: t('navigation.genealogyResearch'), icon: GitBranch, description: t('navigation.genealogyResearchDesc') }] : []),
-        ],
-      },
-    ],
-    [t, isFeatureEnabled]
-  )
-
-  // 2. "Resources" mega-menu - Curated collections and community (Digital promoted to top-level)
-  const resourcesSections = useMemo(
-    () => [
-      {
-        heading: t('navigation.curatedCollections'),
-        items: [
-          { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: t('navigation.digitalResourcesDesc') },
-          { to: '/catalog/search', label: t('navigation.discoverBooks'), icon: Search, description: t('navigation.discoverBooksDesc') },
-          { to: '/public-reading-lists', label: t('navigation.publicReadingLists'), icon: BookMarked, description: t('navigation.publicReadingListsDesc') },
-          { to: '/banned-books', label: t('navigation.bannedBooks'), icon: Scale, description: t('navigation.bannedBooksDesc') },
-          ...(isFeatureEnabled('banned_books_tracking_enabled') ? [
-            { to: '/ban-tracker', label: 'Ban Tracker', icon: ShieldAlert, description: 'Track book bans and challenges happening across the country.' },
-            { to: '/advocacy', label: 'Take Action', icon: Megaphone, description: 'Find your representatives and advocate against book bans.' },
-          ] : []),
-          ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather, description: t('navigation.localAuthorsDesc') }] : []),
-        ],
-      },
-      {
-        heading: t('navigation.community'),
-        items: [
+          { to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen, description: t('navigation.reserveARoomDesc') },
           { to: '/tech', label: t('navigation.techSupport'), icon: Laptop, description: t('navigation.techSupportDesc') },
-          { to: '/databases', label: t('navigation.databases'), icon: Database, description: t('navigation.databasesDesc') },
-          ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: 'Board Meetings', icon: Gavel, description: 'View upcoming and past trustee meetings, agendas, and details.' }] : []),
-          ...(isFeatureEnabled('free_ebooks_enabled') ? [{ to: '/gutenberg', label: t('navigation.freeEbooks'), icon: Library, description: t('navigation.freeEbooksDesc') }] : []),
-          ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/community', label: t('navigation.communityResources'), icon: Users, description: t('navigation.communityResourcesDesc') }] : []),
-          ...(isFeatureEnabled('seed_library_enabled') ? [{ to: '/seed-library', label: t('navigation.seedLibrary'), icon: Leaf, description: t('navigation.seedLibraryDesc') }] : []),
+          { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle, description: 'Chat, email, or call for research help' },
+          ...(isFeatureEnabled('home_delivery_enabled') ? [{ to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck, description: t('navigation.homeDeliveryDesc') }] : []),
+          { to: '/register', label: t('navigation.getALibraryCard'), icon: CreditCard, description: t('navigation.getALibraryCardDesc') },
         ],
       },
     ],
     [t, isFeatureEnabled]
   )
 
-  // Mobile bottom nav - Account always visible; Staff accessible via More menu
+  // 2. "Explore" dropdown - Browse, discover, learn
+  const exploreSections = useMemo(
+    () => [
+      {
+        heading: t('navigation.explore'),
+        items: [
+          { to: '/digital', label: t('navigation.onlineResources'), icon: Monitor, description: t('navigation.onlineResourcesDesc') },
+          ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') }] : []),
+          ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap, description: t('navigation.learningAndClassesDesc') }] : []),
+          ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather, description: t('navigation.localAuthorsDesc') }] : []),
+          { to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale, description: t('navigation.intellectualFreedomDesc') },
+        ],
+      },
+    ],
+    [t, isFeatureEnabled]
+  )
+
+  // 3. "Visit" dropdown - Physical library information
+  const visitSections = useMemo(
+    () => [
+      {
+        heading: t('navigation.visit'),
+        items: [
+          { to: '/branches', label: t('navigation.hoursAndLocations'), icon: MapPin, description: t('navigation.hoursAndLocationsDesc') },
+          { to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench, description: t('navigation.makerspaceDesc') },
+          { to: '/rooms', label: t('navigation.meetingRooms'), icon: DoorOpen, description: t('navigation.meetingRoomsDesc') },
+          ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel, description: t('navigation.boardAndGovernanceDesc') }] : []),
+        ],
+      },
+    ],
+    [t, isFeatureEnabled]
+  )
+
+  // Mobile bottom nav - Catalog prominent, Account always visible
   const bottomNavItems = useMemo(
     () => [
-      { to: '/', label: t('navigation.home'), icon: Home, exact: true },
-      { to: '/catalog', label: t('navigation.catalog'), icon: BookOpen },
+      { to: '/catalog', label: t('navigation.catalog'), icon: Search },
       ...(isFeatureEnabled('events_enabled') ? [{ to: '/events', label: t('navigation.events'), icon: Calendar }] : []),
+      { to: '/branches', label: t('navigation.hoursAndLocations'), icon: MapPin },
       { to: '/account', label: t('navigation.account'), icon: User },
     ],
     [t, isFeatureEnabled]
@@ -278,60 +276,89 @@ export default function Layout(): React.ReactElement {
               </Link>
 
               {/* ─── Desktop Navigation ─── */}
-              {/* Alternative B: 4 items (3 dropdowns + 1 direct link) for reduced cognitive load */}
+              {/* 5 items: 2 direct links + 3 dropdowns (max 5 items each) */}
               <nav
                 id="main-navigation"
                 className="hidden lg:flex items-center gap-1 xl:gap-1.5 flex-1 min-w-0 pl-4 overflow-hidden"
                 aria-label={t('navigation.mainNavigation')}
               >
-                {/* Catalog - primary action, always prominent */}
-                <NavLink to="/catalog" isActive={isActive('/catalog')} icon={BookOpen}>
-                  {t('navigation.catalog')}
-                </NavLink>
-
-                {/* Events - promoted to top-level (highest-traffic patron action) */}
-                {isFeatureEnabled('events_enabled') && (
-                  <NavLink to="/events" isActive={isActive('/events')} icon={Calendar}>
-                    {t('navigation.events')}
-                  </NavLink>
-                )}
-
-                {/* Programs - slimmed from "Events & Programs" (Events now top-level) */}
-                <NavDropdown
-                  label={t('navigation.programs') || 'Programs'}
-                  icon={GraduationCap}
-                  sections={programsSections}
-                  isActive={isActive}
-                  align="left"
-                />
-
-                {/* Resources - slimmed (Digital and Events removed since promoted) */}
-                <NavDropdown
-                  label={t('navigation.resources')}
-                  icon={Compass}
-                  sections={resourcesSections}
-                  isActive={isActive}
-                  align="center"
-                />
-
-                {/* Get Help - direct link, 2xl+ only (accessible via More menu otherwise) */}
-                <div className="hidden 2xl:block">
-                  <NavLink
-                    to="/ask-librarian"
-                    isActive={isActive('/ask-librarian')}
-                    icon={MessageCircle}
-                  >
-                    {t('navigation.getHelp')}
-                  </NavLink>
-                </div>
-
-                {/* Staff - conditional direct link, xl+ only (accessible via Account dropdown at lg) */}
-                {isStaffUser && (
-                  <div className="hidden 2xl:block">
-                    <NavLink to="/staff" isActive={isActive('/staff')} icon={Briefcase}>
-                      {t('navigation.staff')}
+                {/* Essentials Mode: minimal nav — 4 direct links, no dropdowns */}
+                {isEssentialsMode ? (
+                  <>
+                    <NavLink to="/catalog" isActive={isActive('/catalog')} icon={BookOpen}>
+                      {t('navigation.searchForBooks')}
                     </NavLink>
-                  </div>
+                    {isFeatureEnabled('events_enabled') && (
+                      <NavLink to="/events" isActive={isActive('/events')} icon={Calendar}>
+                        {t('navigation.events')}
+                      </NavLink>
+                    )}
+                    <NavLink to="/branches" isActive={isActive('/branches')} icon={MapPin}>
+                      {t('navigation.hoursAndLocations')}
+                    </NavLink>
+                    <NavLink to="/ask-librarian" isActive={isActive('/ask-librarian')} icon={MessageCircle}>
+                      {t('navigation.getHelp')}
+                    </NavLink>
+                  </>
+                ) : (
+                  <>
+                    {/* Catalog - primary action, always prominent */}
+                    <NavLink to="/catalog" isActive={isActive('/catalog')} icon={BookOpen}>
+                      {t('navigation.catalog')}
+                    </NavLink>
+
+                    {/* Events - direct link (highest-traffic patron action) */}
+                    {isFeatureEnabled('events_enabled') && (
+                      <NavLink to="/events" isActive={isActive('/events')} icon={Calendar}>
+                        {t('navigation.events')}
+                      </NavLink>
+                    )}
+
+                    {/* Services - What can the library do for me? */}
+                    <NavDropdown
+                      label={t('navigation.services')}
+                      icon={Compass}
+                      sections={servicesSections}
+                      isActive={isActive}
+                      align="left"
+                    />
+
+                    {/* Explore - Browse, discover, learn */}
+                    <NavDropdown
+                      label={t('navigation.explore')}
+                      icon={BookMarked}
+                      sections={exploreSections}
+                      isActive={isActive}
+                      align="center"
+                    />
+
+                    {/* Visit - Physical library information */}
+                    <NavDropdown
+                      label={t('navigation.visit')}
+                      icon={MapPin}
+                      sections={visitSections}
+                      isActive={isActive}
+                      align="center"
+                    />
+
+                    {/* Get Help - ALWAYS visible, never breakpoint-gated */}
+                    <NavLink
+                      to="/ask-librarian"
+                      isActive={isActive('/ask-librarian')}
+                      icon={MessageCircle}
+                    >
+                      {t('navigation.getHelp')}
+                    </NavLink>
+
+                    {/* Staff - conditional, visible at 2xl+ */}
+                    {isStaffUser && (
+                      <div className="hidden 2xl:block">
+                        <NavLink to="/staff" isActive={isActive('/staff')} icon={Briefcase}>
+                          {t('navigation.staff')}
+                        </NavLink>
+                      </div>
+                    )}
+                  </>
                 )}
               </nav>
 
@@ -647,21 +674,21 @@ export default function Layout(): React.ReactElement {
           aria-label={t('navigation.mobileNavigation')}
         >
           <div className="flex justify-around items-stretch gap-0.5">
-            {bottomNavItems.map(({ to, label, icon: Icon, exact }) => (
+            {bottomNavItems.map(({ to, label, icon: Icon }) => (
               <Link
                 key={to}
                 to={to}
                 className={clsx(
                   'flex flex-col items-center justify-center gap-1.5 px-2 sm:px-4 py-2.5 min-w-[56px] sm:min-w-[68px] min-h-[60px] flex-1 rounded-none transition-all duration-200 touch-manipulation relative',
-                  isActive(to, exact)
+                  isActive(to)
                     ? 'text-lsc-orange dark:text-lsc-orange-light'
                     : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange active:bg-lsc-border/30 dark:active:bg-lsc-dark/30'
                 )}
                 aria-label={label}
-                aria-current={isActive(to, exact) ? 'page' : undefined}
+                aria-current={isActive(to) ? 'page' : undefined}
               >
                 {/* Active indicator bar */}
-                {isActive(to, exact) && (
+                {isActive(to) && (
                   <div className="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-0.5 bg-lsc-orange dark:bg-lsc-orange-light rounded-b-lg motion-safe:animate-scale-in" aria-hidden="true" />
                 )}
                 <div className="relative">
