@@ -58,8 +58,8 @@ const NavLink = memo(function NavLink({
         'flex items-center shrink-0 gap-1.5 px-2 xl:px-2.5 py-2 rounded-xl text-sm font-medium motion-safe:transition-all whitespace-nowrap',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
         isActive
-          ? 'bg-lsc-orange/10 dark:bg-earth-800/20 text-lsc-dark dark:text-lsc-cream border-b-2 border-lsc-orange'
-          : 'text-earth-600 dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-800/15 hover:text-lsc-dark dark:hover:text-white'
+          ? 'bg-lsc-orange/10 dark:bg-earth-800/20 text-lsc-orange dark:text-[#D4623F] border-b-2 border-lsc-orange'
+          : 'text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]'
       )}
       aria-current={isActive ? 'page' : undefined}
     >
