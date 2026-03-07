@@ -31,12 +31,15 @@ from .board import votes as board_votes
 from .board import voting as board_voting
 
 # Indie modules
+from .indie import analytics as indie_analytics
+from .indie import audiobooks as indie_audiobooks
 from .indie import authors as indie_authors
 from .indie import catalog as indie_catalog
 from .indie import content as indie_content
 from .indie import discovery as indie_discovery
 from .indie import discovery_collections as indie_discovery_collections
 from .indie import discovery_search as indie_discovery_search
+from .indie import ebooks as indie_ebooks
 from .indie import engagement as indie_engagement
 from .indie import lending as indie_lending
 from .indie import marc as indie_marc
@@ -105,18 +108,21 @@ from . import (
     home_delivery_deliveries,
     home_delivery_reports,
     home_delivery_volunteers,
-    # indie_admin_advanced,  # DISABLED: missing indie_author models
+    indie_analytics,
+    indie_audiobooks,
     indie_authors,
-    # indie_author_dashboard,  # DISABLED: missing indie_author models
     indie_catalog,
+    indie_content,
     indie_discovery,
-    # indie_ebooks,  # DELETED: duplicate of indie.ebooks
+    indie_discovery_collections,
+    indie_discovery_search,
+    indie_ebooks,
+    indie_engagement,
     indie_lending,
     indie_marc,
     indie_reading_lists,
+    indie_recommendations,
     indie_review,
-    # indie_royalties,  # DISABLED: missing indie_author models
-    # indie_stripe_connect,  # DISABLED: missing indie_author models
     inventory,
     librivox,
     manybooks,
@@ -217,12 +223,15 @@ __all__ = [
     "board_motions",
     "board_reports",
     # Indie sub-modules
+    "indie_analytics",
+    "indie_audiobooks",
     "indie_authors",
     "indie_catalog",
     "indie_content",
     "indie_discovery",
     "indie_discovery_collections",
     "indie_discovery_search",
+    "indie_ebooks",
     "indie_engagement",
     "indie_lending",
     "indie_marc",
@@ -287,18 +296,21 @@ __all__ = [
     "home_delivery_volunteers",
     "immigrant_services",
     "journey_analytics",
-    "indie_admin_advanced",
+    "indie_analytics",
+    "indie_audiobooks",
     "indie_authors",
-    "indie_author_dashboard",
     "indie_catalog",
+    "indie_content",
     "indie_discovery",
-    # "indie_ebooks",  # DELETED: duplicate of indie.ebooks
+    "indie_discovery_collections",
+    "indie_discovery_search",
+    "indie_ebooks",
+    "indie_engagement",
     "indie_lending",
     "indie_marc",
     "indie_reading_lists",
+    "indie_recommendations",
     "indie_review",
-    "indie_royalties",
-    "indie_stripe_connect",
     "inventory",
     "librivox",
     "manybooks",
