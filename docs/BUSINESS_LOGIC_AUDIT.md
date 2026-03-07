@@ -286,12 +286,11 @@ These should be cleaned up by the June 2026 deadline.
 
 The backend router registry (`backend/app/api/v1/registry.py`) uses feature guards and lazy-loading to control which modules are active. Several modules have backend code **and** frontend API clients, but the routers are **not registered**, causing 404 errors when the frontend calls them.
 
-### Modules With Backend Code But No Router Registration
+### ~~Modules With Backend Code But No Router Registration~~ (RESOLVED)
 
-| Module | Frontend API Calls | Impact |
-|--------|-------------------|--------|
-| **Cannabis service** | 31 calls in `cannabis-api.ts` | Strains, age verification, consumption logs — all 404 |
-| **Print notices** | 20 calls in `print-notices-api.ts` | Staff batch printing, cost config, address validation — all 404 |
+~~Cannabis and print-notices were initially reported as unregistered, but on closer inspection both ARE registered in `register_all_routers()`:~~
+- ~~Cannabis: registered at bottom of `register_all_routers()` (line 817-819)~~
+- ~~Print notices: registered via `register_circulation_operations_routers()` (line 591-597)~~
 
 ### Feature-Gated Modules (Work Only When Flag Enabled)
 
