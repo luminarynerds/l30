@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import DOMPurify from 'dompurify';
 import { API_BASE } from '@/api/types';
 import {
-  ArrowLeft, CheckCircle, Clock, AlertTriangle,
+  ArrowLeft, ArrowRight, CheckCircle, Clock, AlertTriangle,
   FileText, Puzzle, Volume2, Eye, Type,
   ChevronLeft, ChevronRight, Bookmark, BookmarkCheck,
   ThumbsUp, ThumbsDown, Flag, MessageSquare, Keyboard

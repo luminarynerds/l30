@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react"
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   getStaffAuditLogs,
   getStaffActionLabel,
@@ -153,11 +153,8 @@ export default function StaffAuditLogPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="audit-logs" />
-
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Staff Activity Audit">
+      <div>
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -454,11 +451,9 @@ export default function StaffAuditLogPage(): React.ReactElement {
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
-                </div>
-              </div>
+      </div>
+      </div>
             )}
-          </div>
-        </section>
       </div>
 
       {/* Log Detail Modal */}
@@ -546,6 +541,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </StaffLayout>
   )
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
-import { StaffSidebar } from './StaffDashboardPage';
+import { StaffLayout } from '../components/staff/StaffLayout';
 import {
   Users,
   Heart,
@@ -268,10 +268,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
   const volunteers = volunteersData?.volunteers ?? [];
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="home-delivery" />
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Home Delivery Volunteers">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -792,8 +789,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
               )}
             </div>
           )}
-        </section>
-      </div>
+        {/* end content */}
 
       {/* Volunteer Detail Modal */}
       {showVolunteerDetail && selectedVolunteer && (
@@ -1234,7 +1230,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </div>
+    </StaffLayout>
   );
 }
 

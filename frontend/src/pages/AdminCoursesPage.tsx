@@ -158,7 +158,7 @@ export default function AdminCoursesPage() {
           </p>
         </div>
         <Link
-          to="/admin/courses/new"
+          to="/staff/admin/courses/new"
           className="
             bg-lsc-orange text-white px-5 py-3 rounded-lg
             flex items-center gap-2 font-medium
@@ -211,7 +211,7 @@ export default function AdminCoursesPage() {
             Get started by creating your first course. Courses contain modules with lessons that can include articles, videos, quizzes, and interactive sandboxes.
           </p>
           <Link
-            to="/admin/courses/new"
+            to="/staff/admin/courses/new"
             className="
               inline-flex items-center gap-2 bg-lsc-orange text-white
               px-6 py-3 rounded-lg font-medium

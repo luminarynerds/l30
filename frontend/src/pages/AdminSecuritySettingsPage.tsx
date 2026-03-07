@@ -13,8 +13,7 @@ import {
   Info,
   UserX,
 } from 'lucide-react';
-import { AdminLayout } from '../components/admin/AdminLayout';
-
+import { StaffLayout } from '../components/staff/StaffLayout'
 interface SecurityConfig {
   access_token_expire_minutes: number;
   refresh_token_expire_days: number;
@@ -81,16 +80,16 @@ export default function AdminSecuritySettingsPage() {
 
   if (contextLoading || !features) {
     return (
-      <AdminLayout title="Security Settings">
+      <StaffLayout title="Security Settings">
         <div className="flex items-center justify-center h-64">
           <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
         </div>
-      </AdminLayout>
+      </StaffLayout>
     );
   }
 
   return (
-    <AdminLayout title="Security Settings">
+    <StaffLayout title="Security Settings">
       <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex items-center gap-3 mb-6">
           <Shield className="w-8 h-8 text-yellow-600" />
@@ -267,6 +266,6 @@ export default function AdminSecuritySettingsPage() {
           </button>
         </div>
       </div>
-    </AdminLayout>
+    </StaffLayout>
   );
 }

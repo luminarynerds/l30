@@ -1,7 +1,7 @@
 import React from 'react'
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   Loader2, RefreshCw, Download, Calendar, TrendingUp, Users, BookOpen,
   Monitor, HelpCircle, DoorOpen, Package, BarChart3, FileSpreadsheet,
@@ -126,10 +126,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
   if (!isAuthenticated) return <></>
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="usage-statistics" />
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Usage Statistics">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
@@ -454,9 +451,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">No reports available</p>
             )}
           </div>
-        </section>
-      </div>
-    </div>
+    </StaffLayout>
   )
 }
 

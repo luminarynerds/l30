@@ -184,7 +184,7 @@ export default function AdminCourseFormPage() {
     } catch (err: any) {
       console.error('Error fetching course:', err);
       toast.error(err.message || 'Failed to load course');
-      navigate('/admin/courses');
+      navigate('/staff/admin/courses');
     } finally {
       setLoading(false);
     }
@@ -313,7 +313,7 @@ export default function AdminCourseFormPage() {
         toast.success('Course created successfully');
       }
 
-      navigate('/admin/courses');
+      navigate('/staff/admin/courses');
     } catch (err: any) {
       toast.error(err.message || 'Failed to save course');
     } finally {
@@ -513,7 +513,7 @@ export default function AdminCourseFormPage() {
       <nav className="mb-6">
         <button
           type="button"
-          onClick={() => navigate('/admin/courses')}
+          onClick={() => navigate('/staff/admin/courses')}
           className="
             inline-flex items-center gap-2 text-lsc-orange
             hover:underline focus:outline-none focus:underline
@@ -1153,7 +1153,7 @@ export default function AdminCourseFormPage() {
           </button>
           <button
             type="button"
-            onClick={() => navigate('/admin/courses')}
+            onClick={() => navigate('/staff/admin/courses')}
             disabled={saving}
             className="
               px-6 py-4 rounded-xl font-semibold

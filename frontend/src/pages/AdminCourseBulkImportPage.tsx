@@ -243,7 +243,7 @@ export default function AdminCourseBulkImportPage() {
       {/* Header */}
       <div className="flex items-center gap-4 mb-8">
         <button
-          onClick={() => navigate("/admin/courses")}
+          onClick={() => navigate("/staff/admin/courses")}
           className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
         >
           <ArrowLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
@@ -314,7 +314,7 @@ export default function AdminCourseBulkImportPage() {
               Import More
             </button>
             <button
-              onClick={() => navigate("/admin/courses")}
+              onClick={() => navigate("/staff/admin/courses")}
               className="flex-1 bg-lsc-orange text-white px-4 py-2 rounded-lg hover:bg-lsc-orange/90 transition-colors"
             >
               View All Courses

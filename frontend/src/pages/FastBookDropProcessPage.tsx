@@ -16,7 +16,7 @@
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   startCheckInSession,
   listActiveSessions,
@@ -349,10 +349,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
   }
 
   return (
-    <div className="flex h-screen bg-earth-100 dark:bg-earth-700">
-      <StaffSidebar activeTab="circulation" />
-
-      <div className="flex-1 overflow-auto">
+    <StaffLayout title="Fast Book Drop Processing">
         <div className="max-w-6xl mx-auto p-8">
           {/* Header */}
           <div className="flex items-center justify-between mb-8">
@@ -524,8 +521,8 @@ export default function FastBookDropProcessPage(): React.ReactElement {
               )}
             </>
           )}
-        </div>
+
       </div>
-    </div>
+    </StaffLayout>
   )
 }

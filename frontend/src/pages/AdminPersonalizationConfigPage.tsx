@@ -16,8 +16,7 @@ import {
   Type,
   Clock,
 } from 'lucide-react';
-import { AdminLayout } from '../components/admin/AdminLayout';
-
+import { StaffLayout } from '../components/staff/StaffLayout'
 interface OptionConfig {
   id: string;
   value: string;
@@ -341,16 +340,16 @@ export default function AdminPersonalizationConfigPage() {
 
   if (contextLoading || !features) {
     return (
-      <AdminLayout title="Personalization Configuration">
+      <StaffLayout title="Personalization Configuration">
         <div className="flex items-center justify-center h-64">
           <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
         </div>
-      </AdminLayout>
+      </StaffLayout>
     );
   }
 
   return (
-    <AdminLayout title="Personalization Configuration">
+    <StaffLayout title="Personalization Configuration">
       <div className="max-w-6xl mx-auto p-6 space-y-6">
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
@@ -565,6 +564,6 @@ export default function AdminPersonalizationConfigPage() {
           </button>
         </div>
       </div>
-    </AdminLayout>
+    </StaffLayout>
   );
 }

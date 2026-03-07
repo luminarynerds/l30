@@ -681,7 +681,7 @@ export default function AdminLegalPage(): React.ReactElement {
       <div className="flex items-center justify-between">
         <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Service Providers ({providersData?.total ?? 0})</h2>
         <button
-          onClick={() => navigate('/admin/legal/providers/new')}
+          onClick={() => navigate('/staff/admin/legal/providers/new')}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
@@ -752,7 +752,7 @@ export default function AdminLegalPage(): React.ReactElement {
       <div className="flex items-center justify-between">
         <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Forms Library ({formsData?.total ?? 0})</h2>
         <button
-          onClick={() => navigate('/admin/legal/forms/new')}
+          onClick={() => navigate('/staff/admin/legal/forms/new')}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
@@ -900,7 +900,7 @@ export default function AdminLegalPage(): React.ReactElement {
       <div className="flex items-center justify-between">
         <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Court Locations ({courtsData?.total ?? 0})</h2>
         <button
-          onClick={() => navigate('/admin/legal/courts/new')}
+          onClick={() => navigate('/staff/admin/legal/courts/new')}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />

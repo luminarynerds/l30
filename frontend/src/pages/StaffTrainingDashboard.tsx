@@ -6,7 +6,7 @@ import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
-import { StaffSidebar } from './StaffDashboardPage';
+import { StaffLayout } from '../components/staff/StaffLayout';
 import { learningApi, type CourseProgress, type CourseListItem } from '../components/training/api';
 import { SkillsList } from '../components/training/SkillsList';
 import { SkillCreate } from '../components/training/SkillCreate';
@@ -178,7 +178,6 @@ export default function StaffTrainingDashboard(): React.ReactElement {
   }, [courses]);
 
   const statsLoading = false;
-
 
   const queryClient = useQueryClient();
 
@@ -396,10 +395,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
   const maxCount = Math.max(...completionTimeline.map(m => m.count), 1);
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="training" />
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Training Center">
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Training Center</h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Manage your training and skill development</p>
@@ -705,8 +701,6 @@ export default function StaffTrainingDashboard(): React.ReactElement {
           </div>
           </>
           )}
-        </section>
-      </div>
-    </div>
+    </StaffLayout>
   );
 }

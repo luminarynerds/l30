@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   Loader2, DollarSign, BarChart3, Clock, Search, AlertTriangle,
   CheckCircle, XCircle, CreditCard, Ban, FileText, ChevronDown,
@@ -808,9 +808,7 @@ export default function StaffFineManagementPage(): React.ReactElement {
   }
 
   return (
-    <div className="flex min-h-screen bg-earth-50 dark:bg-earth-900">
-      <StaffSidebar />
-      <main className="flex-1 p-4 md:p-6 lg:p-8 max-w-7xl">
+    <StaffLayout title="Fine Management">
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-1">
@@ -851,7 +849,7 @@ export default function StaffFineManagementPage(): React.ReactElement {
         {activeTab === "plans" && <PaymentPlansTab token={token} />}
         {activeTab === "checks" && <PendingChecksTab token={token} />}
         {activeTab === "analytics" && <AnalyticsTab token={token} />}
-      </main>
-    </div>
+
+    </StaffLayout>
   )
 }

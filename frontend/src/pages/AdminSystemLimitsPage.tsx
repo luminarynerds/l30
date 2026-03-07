@@ -8,8 +8,7 @@ import {
   Settings, Save, RefreshCw, AlertTriangle, Check, ChevronDown, ChevronUp,
   Users, BookOpen, Clock, Shield, Loader2, Info
 } from 'lucide-react';
-import AdminLayout from '../components/admin/AdminLayout';
-
+import { StaffLayout } from '../components/staff/StaffLayout'
 interface SystemLimitsConfig {
   // Age & Compliance
   coppa_age_threshold: number;
@@ -381,18 +380,18 @@ export default function AdminSystemLimitsPage() {
 
   if (loading) {
     return (
-      <AdminLayout title="System Limits">
+      <StaffLayout title="System Limits">
         <div className="container mx-auto py-8 px-4 max-w-6xl">
           <div className="flex items-center justify-center h-64">
             <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
           </div>
         </div>
-      </AdminLayout>
+      </StaffLayout>
     );
   }
 
   return (
-    <AdminLayout title="System Limits">
+    <StaffLayout title="System Limits">
       <div className="container mx-auto py-8 px-4 max-w-6xl">
         {/* Header */}
         <div className="mb-8">
@@ -521,6 +520,6 @@ export default function AdminSystemLimitsPage() {
           )}
         </div>
       </div>
-    </AdminLayout>
+    </StaffLayout>
   );
 }

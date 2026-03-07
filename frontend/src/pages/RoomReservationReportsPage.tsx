@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   Loader2,
   RefreshCw,
@@ -350,10 +350,8 @@ export default function RoomReservationReportsPage(): React.ReactElement {
   if (!isAuthenticated) return <></>
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="reports" />
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Room Reservation Reports">
+      <div>
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
@@ -799,10 +797,9 @@ export default function RoomReservationReportsPage(): React.ReactElement {
                   </tbody>
                 </table>
               </div>
-            </div>
-          )}
-        </section>
       </div>
-    </div>
+          )}
+      </div>
+    </StaffLayout>
   )
 }

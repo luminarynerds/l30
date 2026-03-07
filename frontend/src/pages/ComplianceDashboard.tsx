@@ -213,7 +213,7 @@ export default function ComplianceDashboard(): React.ReactElement {
         {/* Quick Actions */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
           <Link
-            to="/admin/compliance/insurance"
+            to="/staff/admin/compliance/insurance"
             className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 hover:shadow-md hover:border-lsc-orange/50 transition-all group"
           >
             <div className="flex items-center justify-between">
@@ -228,7 +228,7 @@ export default function ComplianceDashboard(): React.ReactElement {
           </Link>
 
           <Link
-            to="/admin/compliance/inspections"
+            to="/staff/admin/compliance/inspections"
             className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 hover:shadow-md hover:border-lsc-orange/50 transition-all group"
           >
             <div className="flex items-center justify-between">
@@ -243,7 +243,7 @@ export default function ComplianceDashboard(): React.ReactElement {
           </Link>
 
           <Link
-            to="/admin/compliance/certifications"
+            to="/staff/admin/compliance/certifications"
             className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 hover:shadow-md hover:border-lsc-orange/50 transition-all group"
           >
             <div className="flex items-center justify-between">
@@ -258,7 +258,7 @@ export default function ComplianceDashboard(): React.ReactElement {
           </Link>
 
           <Link
-            to="/admin/compliance/incidents"
+            to="/staff/admin/compliance/incidents"
             className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 hover:shadow-md hover:border-lsc-orange/50 transition-all group"
           >
             <div className="flex items-center justify-between">
@@ -273,7 +273,7 @@ export default function ComplianceDashboard(): React.ReactElement {
           </Link>
 
           <Link
-            to="/admin/compliance/policies"
+            to="/staff/admin/compliance/policies"
             className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 hover:shadow-md hover:border-lsc-orange/50 transition-all group"
           >
             <div className="flex items-center justify-between">
@@ -288,7 +288,7 @@ export default function ComplianceDashboard(): React.ReactElement {
           </Link>
 
           <Link
-            to="/admin/compliance/audit"
+            to="/staff/admin/compliance/audit"
             className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 hover:shadow-md hover:border-lsc-orange/50 transition-all group"
           >
             <div className="flex items-center justify-between">

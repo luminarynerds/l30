@@ -657,7 +657,7 @@ export default function StrategicAnalyticsPage() {
                 Retry
               </button>
               <Link
-                to="/admin/strategic"
+                to="/staff/admin/strategic"
                 className="inline-flex items-center gap-2 px-6 py-3 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown"
               >
                 Manage Plans

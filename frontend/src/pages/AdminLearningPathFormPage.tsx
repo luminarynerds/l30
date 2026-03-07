@@ -63,7 +63,7 @@ export default function AdminLearningPathFormPage() {
       } else {
         await api.post("/learning-paths", { ...payload, courses: [] });
       }
-      navigate("/admin/learning-paths");
+      navigate("/staff/admin/learning-paths");
     } catch (err: unknown) {
       toast.error(err.response?.data?.detail || "Failed to save");
       setSaving(false);
@@ -184,7 +184,7 @@ export default function AdminLearningPathFormPage() {
           </button>
           <button
             type="button"
-            onClick={() => navigate("/admin/learning-paths")}
+            onClick={() => navigate("/staff/admin/learning-paths")}
             className="px-6 py-3 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700"
           >
             Cancel

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
-import { StaffSidebar } from './StaffDashboardPage';
+import { StaffLayout } from '../components/staff/StaffLayout';
 import {
   Truck,
   Calendar,
@@ -301,10 +301,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
   ];
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="home-delivery" />
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Home Delivery">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -810,8 +807,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
               )}
             </div>
           )}
-        </section>
-      </div>
+        {/* end content */}
 
       {/* Schedule Delivery Modal */}
       {showCreateDeliveryModal && (
@@ -1127,6 +1123,6 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </div>
+    </StaffLayout>
   );
 }

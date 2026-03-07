@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
-import { StaffSidebar } from "./StaffDashboardPage";
+import { StaffLayout } from '../components/staff/StaffLayout'
 import { API_BASE } from '@/api/types';
 import {
   Target, TrendingUp, Users, Building2, CheckCircle2,
@@ -110,10 +110,7 @@ export default function StaffStrategicPage() {
 
   if (!isStaff) {
     return (
-      <div className="min-h-screen">
-        <div className="flex flex-col lg:flex-row gap-6">
-          <StaffSidebar activeTab="strategic" />
-          <section className="flex-1 min-w-0">
+      <StaffLayout title="Strategic Planning">
             <div className="py-8 px-4 text-center">
               <Users className="h-16 w-16 text-lsc-border mx-auto mb-4" />
               <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Staff Access Required</h1>
@@ -121,36 +118,26 @@ export default function StaffStrategicPage() {
                 This page is available to library staff members.
               </p>
             </div>
-          </section>
-        </div>
-      </div>
+      </StaffLayout>
     );
   }
 
   if (loading) {
     return (
-      <div className="min-h-screen">
-        <div className="flex flex-col lg:flex-row gap-6">
-          <StaffSidebar activeTab="strategic" />
-          <section className="flex-1 min-w-0">
+      <StaffLayout title="Strategic Planning">
             <div className="py-8 px-4">
               <div className="motion-safe:animate-pulse space-y-4">
                 <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
                 <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
               </div>
             </div>
-          </section>
-        </div>
-      </div>
+      </StaffLayout>
     );
   }
 
   if (!data?.has_plan) {
     return (
-      <div className="min-h-screen">
-        <div className="flex flex-col lg:flex-row gap-6">
-          <StaffSidebar activeTab="strategic" />
-          <section className="flex-1 min-w-0">
+      <StaffLayout title="Strategic Planning">
             <div className="py-8 px-4 text-center">
               <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
               <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Strategic Goals</h1>
@@ -158,9 +145,7 @@ export default function StaffStrategicPage() {
                 No active strategic plan is currently in place.
               </p>
             </div>
-          </section>
-        </div>
-      </div>
+      </StaffLayout>
     );
   }
 
@@ -176,10 +161,7 @@ export default function StaffStrategicPage() {
   const completedGoals = data.goals.filter(g => g.status === "completed").length;
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="strategic" />
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Strategic Planning">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
@@ -500,8 +482,6 @@ export default function StaffStrategicPage() {
           </div>
         </div>
       )}
-        </section>
-      </div>
-    </div>
+    </StaffLayout>
   );
 }

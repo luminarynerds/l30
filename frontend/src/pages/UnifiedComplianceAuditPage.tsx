@@ -473,28 +473,28 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
                 {
-                  to: '/admin/compliance/cipa',
+                  to: '/staff/admin/compliance/cipa',
                   icon: Shield,
                   label: 'CIPA Compliance',
                   color: 'bg-blue-100 dark:bg-blue-900/30',
                   iconColor: 'text-blue-600 dark:text-blue-400',
                 },
                 {
-                  to: '/admin/law-enforcement',
+                  to: '/staff/admin/law-enforcement',
                   icon: Lock,
                   label: 'Law Enforcement Requests',
                   color: 'bg-amber-100 dark:bg-amber-900/30',
                   iconColor: 'text-amber-600 dark:text-amber-400',
                 },
                 {
-                  to: '/admin/compliance/policies',
+                  to: '/staff/admin/compliance/policies',
                   icon: FileText,
                   label: 'Policy Reviews',
                   color: 'bg-teal-100 dark:bg-teal-900/30',
                   iconColor: 'text-teal-600 dark:text-teal-400',
                 },
                 {
-                  to: '/admin/state-compliance',
+                  to: '/staff/admin/state-compliance',
                   icon: ClipboardCheck,
                   label: 'State Compliance',
                   color: 'bg-indigo-100 dark:bg-indigo-900/30',
@@ -533,7 +533,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
               View and manage detected compliance violations. Run a scan to detect new violations.
             </p>
             <Link
-              to="/admin/unified-compliance/violations"
+              to="/staff/admin/unified-compliance/violations"
               className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
             >
               View All Violations <ChevronRight className="w-4 h-4" />
@@ -556,7 +556,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
               )}
             </p>
             <Link
-              to="/admin/unified-compliance/incidents"
+              to="/staff/admin/unified-compliance/incidents"
               className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
             >
               View All Incidents <ChevronRight className="w-4 h-4" />
@@ -576,13 +576,13 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
             </p>
             <div className="flex gap-3">
               <Link
-                to="/admin/unified-compliance/audit-trail"
+                to="/staff/admin/unified-compliance/audit-trail"
                 className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
               >
                 Browse Audit Trail <ChevronRight className="w-4 h-4" />
               </Link>
               <Link
-                to="/admin/unified-compliance/staff-access"
+                to="/staff/admin/unified-compliance/staff-access"
                 className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
               >
                 <Users className="w-4 h-4" /> Staff Access Logs
@@ -602,7 +602,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
               board executive summary, staff access review, incident/violation summaries, and more.
             </p>
             <Link
-              to="/admin/unified-compliance/reports"
+              to="/staff/admin/unified-compliance/reports"
               className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
             >
               View & Generate Reports <ChevronRight className="w-4 h-4" />

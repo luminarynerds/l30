@@ -13,7 +13,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   Link2,
   RefreshCw,
@@ -342,11 +342,8 @@ export default function AdminLinkHealthPage(): React.ReactElement {
   const isAdmin = ["ADMIN", "SUPER_ADMIN"].includes(user.role)
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="link-health" />
-
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Link Health Monitoring">
+      <div>
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -1120,12 +1117,10 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                       </button>
                     </div>
                   </div>
-                </div>
+      </div>
               )}
             </>
           )}
-        </section>
-      </div>
 
       {/* URL Check Modal */}
       {showUrlCheckModal && (
@@ -1404,6 +1399,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </StaffLayout>
   )
 }

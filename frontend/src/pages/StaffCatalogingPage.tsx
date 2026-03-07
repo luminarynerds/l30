@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import { searchCatalog, CatalogItem, CatalogSearchResult, checkDuplicates, DuplicateCandidate, bulkUpdateCatalogItems, fetchCoverForItem, listCatalogImages, CatalogImage as CatalogImageType } from "../api/catalog-api"
 import { searchZ3950, Z3950SearchResult } from "../api/cataloging-api"
 import { CatalogItemCreate, createCatalogItem, updateCatalogItem, deleteCatalogItem } from "../api/staff-api/catalog"
@@ -531,10 +531,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
   if (!user || user.role === "PATRON") return <></>
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="cataloging" />
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Catalog Management">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
@@ -671,8 +668,6 @@ export default function StaffCatalogingPage(): React.ReactElement {
               </div>
             )}
           </div>
-        </section>
-      </div>
 
       {/* Add/Edit Form Modal */}
       {showAddForm && (
@@ -1135,6 +1130,6 @@ export default function StaffCatalogingPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </div>
+    </StaffLayout>
   )
 }

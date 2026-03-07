@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffSidebar } from "./StaffDashboardPage"
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   Flag,
   RefreshCw,
@@ -697,11 +697,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <StaffSidebar activeTab="content-flags" />
-
-        <section className="flex-1 min-w-0 space-y-6">
+    <StaffLayout title="Content Moderation">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -1033,8 +1029,6 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                 </div>
               </>
             )}
-          </div>
-        </section>
       </div>
 
       {/* Flag Detail Modal */}
@@ -1045,6 +1039,6 @@ export default function StaffContentFlagsPage(): React.ReactElement {
         onModerateReview={handleModerateReview}
         onEditReview={handleEditReview}
       />
-    </div>
+    </StaffLayout>
   )
 }

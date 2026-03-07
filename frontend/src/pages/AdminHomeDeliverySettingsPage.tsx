@@ -12,8 +12,7 @@ import {
   Package,
   Info,
 } from 'lucide-react';
-import { AdminLayout } from '../components/admin/AdminLayout';
-
+import { StaffLayout } from '../components/staff/StaffLayout'
 interface HomeDeliveryConfig {
   home_delivery_default_checkout_days: number;
   home_delivery_reminder_days: number;
@@ -88,16 +87,16 @@ export default function AdminHomeDeliverySettingsPage() {
 
   if (contextLoading || !features) {
     return (
-      <AdminLayout title="Home Delivery Settings">
+      <StaffLayout title="Home Delivery Settings">
         <div className="flex items-center justify-center h-64">
           <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
         </div>
-      </AdminLayout>
+      </StaffLayout>
     );
   }
 
   return (
-    <AdminLayout title="Home Delivery Settings">
+    <StaffLayout title="Home Delivery Settings">
       <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex items-center gap-3 mb-6">
           <Truck className="w-8 h-8 text-yellow-600" />
@@ -312,6 +311,6 @@ export default function AdminHomeDeliverySettingsPage() {
           </button>
         </div>
       </div>
-    </AdminLayout>
+    </StaffLayout>
   );
 }

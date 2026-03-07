@@ -13,8 +13,7 @@ import {
   Info,
   Settings,
 } from 'lucide-react';
-import { AdminLayout } from '../components/admin/AdminLayout';
-
+import { StaffLayout } from '../components/staff/StaffLayout'
 interface SIP2Config {
   sip2_enabled: boolean;
   sip2_host: string;
@@ -97,16 +96,16 @@ export default function AdminSIP2SettingsPage() {
 
   if (contextLoading || !features) {
     return (
-      <AdminLayout title="SIP2 Self-Checkout Settings">
+      <StaffLayout title="SIP2 Self-Checkout Settings">
         <div className="flex items-center justify-center h-64">
           <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
         </div>
-      </AdminLayout>
+      </StaffLayout>
     );
   }
 
   return (
-    <AdminLayout title="SIP2 Self-Checkout Settings">
+    <StaffLayout title="SIP2 Self-Checkout Settings">
       <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex items-center gap-3 mb-6">
           <Monitor className="w-8 h-8 text-yellow-600" />
@@ -381,6 +380,6 @@ export default function AdminSIP2SettingsPage() {
           </button>
         </div>
       </div>
-    </AdminLayout>
+    </StaffLayout>
   );
 }

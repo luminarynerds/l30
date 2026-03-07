@@ -14,7 +14,8 @@ import {
   Banknote,
   CircleDollarSign,
   CheckCircle2,
-  Feather
+  Feather,
+  ArrowRight
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 
@@ -82,7 +83,7 @@ interface ImpactArea {
 const impactAreas: ImpactArea[] = [
   {
     title: 'Indie Vault Access Cards',
-    description: 'Fund access cards that let patrons borrow DRM-free eBooks from independent authors. Every card supports local writers and expands our indie collection.',
+    description: 'Fund access cards that let patrons borrow eBooks from independent authors. Every card supports local writers and expands our indie collection.',
     icon: <Feather className="w-6 h-6" />,
   },
   {
@@ -321,7 +322,7 @@ export default function DonatePage(): React.ReactElement {
             <div>
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">Gift an Indie Vault Access Card</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-                Know a reader who loves discovering new voices? Indie Vault cards give patrons access to our growing collection of DRM-free eBooks from independent authors. Cards start at $25 and directly support both the library and local writers.
+                Know a reader who loves discovering new voices? Indie Vault cards give patrons access to our growing collection of eBooks from independent authors. Cards start at $20 and directly support both the library and local writers.
               </p>
               <Link
                 to="/indie/vault/subscribe"
