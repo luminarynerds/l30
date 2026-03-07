@@ -1,11 +1,11 @@
 
-# Production-grade Docker Compose configuration for Little Schitt Creek Library
-# Includes resource limits, health checks, restart policies, and security configurations
+# Docker Compose configuration for Library 2030 (L/30)
+# Separate from LSC (/opt/lsc) — uses l30- prefix, own ports, volumes, and network
 
 services:
   database:
     image: pgvector/pgvector:pg16
-    container_name: lsc-database
+    container_name: l30-database
     environment:
       POSTGRES_USER: ${DB_USER:-lsc}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -47,12 +47,12 @@ services:
       - "-c"
       - "pg_stat_statements.track=all"
     volumes:
-      - lsc_postgres_data_prod:/var/lib/postgresql/data
+      - l30_postgres_data:/var/lib/postgresql/data
       - ./backups:/backups:rw
       - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/10-init-extensions.sql:ro
       - ./scripts/init-bootstrap.sql:/docker-entrypoint-initdb.d/20-init-bootstrap.sql:ro
     ports:
-      - "127.0.0.1:5434:5432"  # Only accessible from localhost in production
+      - "127.0.0.1:5435:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-lsc} -d ${DB_NAME:-lsc_library}"]
       interval: 10s
@@ -61,7 +61,7 @@ services:
       start_period: 10s
     restart: always
     networks:
-      - lsc_network
+      - l30_network
     deploy:
       resources:
         limits:
@@ -80,13 +80,13 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: lsc-redis
+    container_name: l30-redis
     env_file: .env.prod
     command: ["sh", "-c", "redis-server --appendonly yes --maxmemory 4gb --maxmemory-policy allkeys-lru --requirepass $$REDIS_PASSWORD"]
     volumes:
-      - lsc_redis_data_prod:/data
+      - l30_redis_data:/data
     ports:
-      - "127.0.0.1:6379:6379"  # Only accessible from localhost
+      - "127.0.0.1:6381:6379"
     healthcheck:
       test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD --no-auth-warning --raw incr ping"]
       interval: 10s
@@ -95,7 +95,7 @@ services:
       start_period: 10s
     restart: always
     networks:
-      - lsc_network
+      - l30_network
     deploy:
       resources:
         limits:
@@ -112,20 +112,13 @@ services:
         max-size: "50m"
         max-file: "5"
 
-  # pgbouncer disabled - image not available (edoburu/pgbouncer:1.22.0)
-  # Using direct PostgreSQL connection instead
-
-  # elasticsearch disabled - optional for search
-  # Can be re-enabled with valid Docker Hub image if needed
-
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile.prod
-    container_name: lsc-backend
+    container_name: l30-backend
     env_file: .env.prod
     environment:
-      # Direct connection to PostgreSQL (no PgBouncer)
       - DATABASE_URL=postgresql+asyncpg://${DB_USER:-lsc}:${DB_PASSWORD}@database:5432/${DB_NAME:-lsc_library}
       - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
       - SECRET_KEY=${SECRET_KEY}
@@ -143,10 +136,8 @@ services:
       - EMBEDDING_DIMENSION=${EMBEDDING_DIMENSION:-768}
       - WORKERS=4
       - RATE_LIMIT_ENABLED=true
-      # Search disabled (Elasticsearch not available)
       - SEARCH_ENGINE=${SEARCH_ENGINE:-postgresql}
       - ELASTICSEARCH_ENABLED=false
-      # Storage configuration for horizontal scaling
       - STORAGE_BACKEND=${STORAGE_BACKEND:-local}
       - STORAGE_LOCAL_PATH=/app/uploads
       - S3_BUCKET=${S3_BUCKET:-}
@@ -154,10 +145,8 @@ services:
       - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-}
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
-      # Database pool settings for horizontal scaling
       - DB_POOL_SIZE=${DB_POOL_SIZE:-10}
       - DB_MAX_OVERFLOW=${DB_MAX_OVERFLOW:-15}
-      # MetisLib Integration
       - METISLIB_ENABLED=${METISLIB_ENABLED:-false}
       - METISLIB_BASE_URL=${METISLIB_BASE_URL:-http://metislib-backend:8000/api/v1}
       - METISLIB_API_KEY=${METISLIB_API_KEY}
@@ -165,9 +154,7 @@ services:
       - METISLIB_TIMEOUT_SECONDS=${METISLIB_TIMEOUT_SECONDS:-10}
       - METISLIB_PATRON_HASH_SECRET=${METISLIB_PATRON_HASH_SECRET}
     volumes:
-      # Persistent upload storage - REQUIRED for horizontal scaling with local backend
-      # For multi-instance deployments, use S3 or mount a shared NFS volume
-      - lsc_uploads:/app/uploads
+      - l30_uploads:/app/uploads
       - ./backend/scripts:/app/scripts:ro
     depends_on:
       database:
@@ -182,9 +169,9 @@ services:
       start_period: 30s
     restart: always
     networks:
-      - lsc_network
+      - l30_network
     ports:
-      - "127.0.0.1:8801:8000"  # LSC backend (Atlas uses 8800)
+      - "127.0.0.1:8802:8000"
     deploy:
       resources:
         limits:
@@ -209,7 +196,7 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile.prod
-    container_name: lsc-frontend
+    container_name: l30-frontend
     environment:
       - NODE_ENV=production
     depends_on:
@@ -222,7 +209,7 @@ services:
       start_period: 10s
     restart: always
     networks:
-      - lsc_network
+      - l30_network
     deploy:
       resources:
         limits:
@@ -239,38 +226,21 @@ services:
         max-size: "50m"
         max-file: "5"
 
-  # Uncomment to enable virus scanning for file uploads
-  # Required when VIRUS_SCAN_ENABLED=true
-  # clamav:
-  #   image: clamav/clamav:1.2
-  #   container_name: lsc-clamav
-  #   volumes:
-  #     - lsc_clamav_data:/var/lib/clamav
-  #   healthcheck:
-  #     test: ["CMD", "clamdcheck"]
-  #     interval: 60s
-  #     timeout: 10s
-  #     retries: 3
-  #     start_period: 120s
-  #   restart: always
-  #   networks:
-  #     - lsc_network
-
   nginx:
     build:
       context: .
       dockerfile: ./nginx/Dockerfile.prod
-    container_name: lsc-nginx
+    container_name: l30-nginx
     ports:
-      - "127.0.0.1:8080:80"
+      - "127.0.0.1:8081:80"
     volumes:
-      - lsc_nginx_cache:/var/cache/nginx
+      - l30_nginx_cache:/var/cache/nginx
       - ./lsc-alt:/usr/share/nginx/alt:ro
       - ./lsc-nextgen:/usr/share/nginx/nextgen:ro
     environment:
       - DOMAIN=${DOMAIN:-littleschitt.com}
-      - API_BACKEND=http://lsc-backend:8000
-      - FRONTEND_BACKEND=http://lsc-frontend:80
+      - API_BACKEND=http://l30-backend:8000
+      - FRONTEND_BACKEND=http://l30-frontend:80
     depends_on:
       frontend:
         condition: service_healthy
@@ -284,7 +254,7 @@ services:
       start_period: 5s
     restart: always
     networks:
-      - lsc_network
+      - l30_network
     deploy:
       resources:
         limits:
@@ -293,8 +263,6 @@ services:
         reservations:
           cpus: '0.5'
           memory: 512M
-    # Keep file capabilities functional for non-root nginx binding to :80/:443.
-    # no-new-privileges would block setcap-based bind and can trigger restart loops.
     logging:
       driver: json-file
       options:
@@ -302,26 +270,17 @@ services:
         max-file: "10"
 
 volumes:
-  lsc_postgres_data_prod:
+  l30_postgres_data:
     driver: local
-  lsc_redis_data_prod:
+  l30_redis_data:
     driver: local
-  lsc_nginx_cache:
+  l30_nginx_cache:
     driver: local
-  lsc_uploads:
+  l30_uploads:
     driver: local
-    # For multi-instance horizontal scaling, replace with NFS or EFS driver:
-    # driver: local
-    # driver_opts:
-    #   type: nfs
-    #   o: addr=nfs-server.example.com,rw
-    #   device: ":/exports/lsc_uploads"
-  # Uncomment when enabling ClamAV virus scanning
-  # lsc_clamav_data:
-  #   driver: local
 
 networks:
-  lsc_network:
+  l30_network:
     driver: bridge
     driver_opts:
       com.docker.network.bridge.default_bridge: "false"
