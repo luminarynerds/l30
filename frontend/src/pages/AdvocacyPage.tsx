@@ -16,6 +16,10 @@ import {
   ChevronRight,
   Loader2,
   Search,
+  ShieldAlert,
+  Flame,
+  Library,
+  BarChart3,
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import api from '@/api/client'
@@ -46,6 +50,58 @@ interface LetterTemplate {
   subject_line: string
   body_template: string
   target_level: 'federal' | 'state' | 'local' | 'any'
+}
+
+// ==================== Ban Tracker Interfaces ====================
+
+interface BanStatsRaw {
+  total_reports: number
+  total_states: number
+  total_catalog_matches?: number
+  total_has_in_cataloges?: number
+  by_state: Record<string, number>
+  by_type: Record<string, number>
+  by_reason: Record<string, number>
+}
+
+interface BanStatsNormalized {
+  total_reports: number
+  total_states: number
+  total_catalog_matches: number
+  by_state: { state: string; count: number }[]
+}
+
+interface MostBannedBook {
+  title: string
+  author: string
+  report_count: number
+  state_count: number
+  states?: string[]
+}
+
+function normalizeBanStats(raw: BanStatsRaw): BanStatsNormalized {
+  return {
+    total_reports: raw.total_reports ?? 0,
+    total_states: raw.total_states ?? 0,
+    total_catalog_matches: raw.total_catalog_matches ?? raw.total_has_in_cataloges ?? 0,
+    by_state: Object.entries(raw.by_state ?? {})
+      .map(([state, count]) => ({ state, count }))
+      .sort((a, b) => b.count - a.count),
+  }
+}
+
+const US_STATE_NAMES: Record<string, string> = {
+  AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California',
+  CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', FL: 'Florida', GA: 'Georgia',
+  HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa',
+  KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland',
+  MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri',
+  MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey',
+  NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio',
+  OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina',
+  SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont',
+  VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming',
+  DC: 'District of Columbia',
 }
 
 // ==================== Static Data ====================
@@ -293,11 +349,35 @@ export default function AdvocacyPage(): React.ReactElement {
   const [repResults, setRepResults] = useState<CivicLookupResponse | null>(null)
   const [selectedRep, setSelectedRep] = useState<RepresentativeInfo | null>(null)
 
+  // Ban tracker context state
+  const [banStats, setBanStats] = useState<BanStatsNormalized | null>(null)
+  const [mostBanned, setMostBanned] = useState<MostBannedBook[]>([])
+  const [banDataLoading, setBanDataLoading] = useState(true)
+
   // Section 2: Letter composer state
   const [templates, setTemplates] = useState<LetterTemplate[]>([])
   const [templatesLoading, setTemplatesLoading] = useState(true)
   const [selectedTemplate, setSelectedTemplate] = useState<LetterTemplate | null>(null)
   const [letterBody, setLetterBody] = useState('')
+
+  // Load ban tracker context on mount
+  useEffect(() => {
+    const loadBanData = async () => {
+      try {
+        const [statsRaw, banned] = await Promise.all([
+          api.get('/api/v1/ban-tracker/public/stats'),
+          api.get('/api/v1/ban-tracker/public/most-banned?limit=5'),
+        ])
+        setBanStats(normalizeBanStats(statsRaw as BanStatsRaw))
+        setMostBanned(Array.isArray(banned) ? banned : [])
+      } catch {
+        // Ban data not available; sections will gracefully hide
+      } finally {
+        setBanDataLoading(false)
+      }
+    }
+    loadBanData()
+  }, [])
 
   // Load letter templates on mount
   useEffect(() => {
@@ -418,7 +498,7 @@ export default function AdvocacyPage(): React.ReactElement {
       <div className="flex items-center gap-2 -mt-4 mb-2">
         <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
         <Link
-          to="/banned-books"
+          to="/ban-tracker"
           className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium flex items-center gap-1"
         >
           See what books are being banned
@@ -426,6 +506,158 @@ export default function AdvocacyPage(): React.ReactElement {
           Book Ban Tracker
         </Link>
       </div>
+
+      {/* ============================================================
+          Ban Context: Impact Stats
+      ============================================================ */}
+      {!banDataLoading && banStats && banStats.total_reports > 0 && (
+        <section aria-labelledby="ban-stats-heading" className="mb-8">
+          <div className="flex items-center gap-2 mb-4">
+            <ShieldAlert className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
+            <h2
+              id="ban-stats-heading"
+              className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+            >
+              The Scale of the Problem
+            </h2>
+          </div>
+          <div className="grid grid-cols-3 gap-4">
+            <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 text-center">
+              <div className="flex justify-center mb-2">
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400">
+                  <ShieldAlert className="w-5 h-5" aria-hidden="true" />
+                </div>
+              </div>
+              <div className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+                {banStats.total_reports.toLocaleString()}
+              </div>
+              <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Ban Reports</div>
+            </div>
+            <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 text-center">
+              <div className="flex justify-center mb-2">
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">
+                  <BarChart3 className="w-5 h-5" aria-hidden="true" />
+                </div>
+              </div>
+              <div className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+                {banStats.total_states}
+              </div>
+              <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">States Affected</div>
+            </div>
+            <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 text-center">
+              <div className="flex justify-center mb-2">
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light">
+                  <Library className="w-5 h-5" aria-hidden="true" />
+                </div>
+              </div>
+              <div className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+                {banStats.total_catalog_matches}
+              </div>
+              <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">In Our Catalog</div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ============================================================
+          Ban Context: Most Targeted Books
+      ============================================================ */}
+      {!banDataLoading && mostBanned.length > 0 && (
+        <section aria-labelledby="most-targeted-heading" className="mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Flame className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
+              <h2
+                id="most-targeted-heading"
+                className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+              >
+                Most Targeted Books
+              </h2>
+            </div>
+            <Link
+              to="/ban-tracker"
+              className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium flex items-center gap-1"
+            >
+              View full tracker
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="flex gap-3 overflow-x-auto pb-2">
+            {mostBanned.map((book, idx) => (
+              <div
+                key={`${book.title}-${idx}`}
+                className="flex-shrink-0 w-56 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4"
+              >
+                <div className="flex items-start gap-3">
+                  <span className="flex-shrink-0 w-7 h-7 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-xs font-bold flex items-center justify-center">
+                    {idx + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-lsc-dark dark:text-lsc-cream leading-tight truncate" title={book.title}>
+                      {book.title}
+                    </p>
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 truncate" title={book.author}>
+                      {book.author}
+                    </p>
+                    <p className="text-xs text-red-600 dark:text-red-400 font-semibold mt-1.5">
+                      {book.report_count} report{book.report_count !== 1 ? 's' : ''} &middot; {book.state_count} state{book.state_count !== 1 ? 's' : ''}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ============================================================
+          Ban Context: States with Most Bans
+      ============================================================ */}
+      {!banDataLoading && banStats && banStats.by_state.length > 0 && (
+        <section aria-labelledby="state-bans-heading" className="mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <BarChart3 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <h2
+                id="state-bans-heading"
+                className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+              >
+                Where to Focus Your Letters
+              </h2>
+            </div>
+          </div>
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+              States with the most ban activity — your letters matter most here.
+            </p>
+            <div className="space-y-2.5">
+              {banStats.by_state.slice(0, 8).map((entry) => {
+                const maxCount = banStats.by_state[0]?.count ?? 1
+                const pct = Math.round((entry.count / maxCount) * 100)
+                return (
+                  <div key={entry.state} className="flex items-center gap-3">
+                    <span className="w-8 text-sm font-bold text-lsc-dark dark:text-lsc-cream text-right flex-shrink-0">
+                      {entry.state}
+                    </span>
+                    <div className="flex-1 h-5 bg-earth-100 dark:bg-earth-700 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-lsc-orange to-red-500 rounded-full transition-all"
+                        style={{ width: `${Math.max(pct, 8)}%` }}
+                      />
+                    </div>
+                    <span className="w-8 text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 text-right flex-shrink-0">
+                      {entry.count}
+                    </span>
+                    <span className="hidden sm:inline text-xs text-lsc-dark/40 dark:text-lsc-cream/40 w-28 truncate">
+                      {US_STATE_NAMES[entry.state] ?? entry.state}
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ============================================================
           Section 1: Find Your Representatives

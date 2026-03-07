@@ -20,6 +20,7 @@ from ...schemas.ban_tracker import (
     BanReportStats,
     BanReportUpdate,
     CivicLookupResponse,
+    MostBannedBook,
     RepresentativeInfo,
     LetterTemplateCreate,
     LetterTemplateResponse,
@@ -56,6 +57,7 @@ async def list_public_reports(
     state: str | None = Query(None, description="Filter by US state code (2-letter)"),
     ban_type: str | None = Query(None, description="Filter by ban type"),
     reason_category: str | None = Query(None, description="Filter by reason category"),
+    source: str | None = Query(None, description="Filter by source (PEN_AMERICA, ALA, STAFF_ENTRY, NEWS)"),
     search: str | None = Query(None, description="Search by title or author"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
@@ -66,6 +68,7 @@ async def list_public_reports(
         db,
         state=state,
         ban_type=ban_type,
+        source=source,
         reason_category=reason_category,
         search=search,
         page=page,
@@ -85,6 +88,8 @@ async def list_public_reports(
             date_reported=r.date_reported,
             date_enacted=r.date_enacted,
             has_in_catalog=r.catalog_match_id is not None,
+            catalog_item_id=r.catalog_match_id,
+            cover_url=r.catalog_match.cover_url if r.catalog_match else None,
         )
         for r in reports
     ]
@@ -98,6 +103,32 @@ async def list_public_reports(
     )
 
 
+@router.get("/public/catalog-matches", response_model=list[BanReportPublicResponse])
+async def list_public_catalog_matches(
+    db: AsyncSession = Depends(get_db),
+):
+    """List all ban reports that match items in the library catalog (public)."""
+    reports = await BanTrackerService.get_all_catalog_matches(db)
+    return [
+        BanReportPublicResponse(
+            id=r.id,
+            title=r.title,
+            author=r.author,
+            state=r.state,
+            district=r.district,
+            ban_type=r.ban_type.value if hasattr(r.ban_type, "value") else r.ban_type,
+            reason_category=r.reason_category,
+            source=r.source.value if hasattr(r.source, "value") else r.source,
+            date_reported=r.date_reported,
+            date_enacted=r.date_enacted,
+            has_in_catalog=True,
+            catalog_item_id=r.catalog_match_id,
+            cover_url=r.catalog_match.cover_url if r.catalog_match else None,
+        )
+        for r in reports
+    ]
+
+
 @router.get("/public/stats", response_model=BanReportStats)
 async def get_public_stats(
     db: AsyncSession = Depends(get_db),
@@ -105,6 +136,16 @@ async def get_public_stats(
     """Get public aggregate statistics for ban reports."""
     stats = await BanTrackerService.get_statistics(db)
     return BanReportStats(**stats)
+
+
+@router.get("/public/most-banned", response_model=list[MostBannedBook])
+async def get_most_banned(
+    limit: int = Query(10, ge=1, le=50, description="Number of top books to return"),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get the most frequently banned/challenged books, aggregated by title+author."""
+    rows = await BanTrackerService.get_most_banned(db, limit=limit)
+    return [MostBannedBook(**r) for r in rows]
 
 
 # ============================================================================

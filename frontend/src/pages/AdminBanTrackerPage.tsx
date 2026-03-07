@@ -33,7 +33,7 @@ import {
 import toast from 'react-hot-toast'
 
 import { useAuth } from '../contexts/AuthContext'
-import { AdminLayout } from '../components/admin/AdminLayout'
+import { StaffLayout } from '../components/staff/StaffLayout';
 import api from '@/api/client'
 
 // ============================================================================
@@ -217,6 +217,32 @@ function targetLevelBadgeClasses(level: string): string {
     default:
       return 'bg-gray-100 text-gray-800 dark:bg-gray-700/50 dark:text-gray-300'
   }
+}
+
+const REASON_LABELS: Record<string, string> = {
+  sexual_content: 'Sexual Content',
+  lgbtq: 'LGBTQ+ Themes',
+  race: 'Race & Racism',
+  suicide_self_harm: 'Suicide / Self-Harm',
+  violence_profanity: 'Violence & Profanity',
+  other: 'Other',
+}
+
+const SOURCE_LABELS: Record<string, string> = {
+  PEN_AMERICA: 'PEN America',
+  ALA: 'ALA',
+  STAFF_ENTRY: 'Staff Entry',
+  NEWS: 'News Report',
+}
+
+function formatReason(raw: string | null): string {
+  if (!raw) return '--'
+  return REASON_LABELS[raw] ?? raw.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+}
+
+function formatSource(raw: string | null): string {
+  if (!raw) return '--'
+  return SOURCE_LABELS[raw] ?? raw.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
 }
 
 function formatDate(dateStr: string | null): string {
@@ -503,13 +529,13 @@ export default function AdminBanTrackerPage() {
 
   if (!user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
     return (
-      <AdminLayout title="Ban Tracker">
+      <StaffLayout title="Ban Tracker">
         <div className="flex items-center justify-center h-64">
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             You do not have permission to view this page.
           </p>
         </div>
-      </AdminLayout>
+      </StaffLayout>
     )
   }
 
@@ -518,7 +544,7 @@ export default function AdminBanTrackerPage() {
   // ========================================================================
 
   return (
-    <AdminLayout title="Ban Tracker">
+    <StaffLayout title="Ban Tracker">
       <div className="p-6 max-w-7xl mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3">
@@ -713,7 +739,7 @@ export default function AdminBanTrackerPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </StaffLayout>
   )
 }
 
@@ -865,7 +891,7 @@ function MatchesTab({
                 </span>
                 {match.reason_category && (
                   <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 bg-earth-100 dark:bg-earth-700 px-2 py-0.5 rounded-full">
-                    {match.reason_category}
+                    {formatReason(match.reason_category)}
                   </span>
                 )}
                 <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
@@ -1171,10 +1197,10 @@ function AllReportsTab({
                           rel="noopener noreferrer"
                           className="text-lsc-orange hover:underline"
                         >
-                          {report.source || 'Link'}
+                          {formatSource(report.source) || 'Link'}
                         </a>
                       ) : (
-                        report.source || '--'
+                        formatSource(report.source)
                       )}
                     </td>
                     <td className="px-4 py-3 text-lsc-dark/50 dark:text-lsc-cream/50 whitespace-nowrap">
