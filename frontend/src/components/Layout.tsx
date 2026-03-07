@@ -58,8 +58,8 @@ const NavLink = memo(function NavLink({
         'flex items-center shrink-0 gap-1.5 px-2 xl:px-2.5 py-2 rounded-xl text-sm font-medium motion-safe:transition-all whitespace-nowrap',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
         isActive
-          ? 'bg-white/20 dark:bg-earth-800/20 text-lsc-cream border-b-2 border-lsc-orange'
-          : 'text-lsc-cream hover:bg-white/15 dark:hover:bg-earth-800/15 hover:text-white'
+          ? 'bg-lsc-orange/10 dark:bg-earth-800/20 text-lsc-dark dark:text-lsc-cream border-b-2 border-lsc-orange'
+          : 'text-earth-600 dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-800/15 hover:text-lsc-dark dark:hover:text-white'
       )}
       aria-current={isActive ? 'page' : undefined}
     >
@@ -242,10 +242,10 @@ export default function Layout(): React.ReactElement {
       >
         <header
           className={clsx(
-            'relative text-white',
+            'relative text-lsc-dark dark:text-white',
             isSticky
-              ? 'bg-lsc-brown/95 dark:bg-earth-950/95 backdrop-blur-[12px] shadow-soft-lg'
-              : 'bg-lsc-brown dark:bg-earth-950'
+              ? 'bg-white/95 dark:bg-earth-950/95 backdrop-blur-[12px] shadow-soft-lg border-b border-lsc-border dark:border-earth-700'
+              : 'bg-white dark:bg-earth-950 border-b border-lsc-border dark:border-earth-700'
           )}
         >
           {/* Navigation progress indicator */}
@@ -269,7 +269,7 @@ export default function Layout(): React.ReactElement {
                   <span className="text-lg font-serif font-bold leading-tight block">
                     {t('header.libraryName')}
                   </span>
-                  <span className="text-xs text-lsc-cream/60 block lg:hidden xl:block">
+                  <span className="text-xs text-earth-400 dark:text-lsc-cream/60 block lg:hidden xl:block">
                     {t('header.librarySubtitle')}
                   </span>
                 </div>
