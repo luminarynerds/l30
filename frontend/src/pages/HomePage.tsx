@@ -175,7 +175,7 @@ export default function HomePage(): React.ReactElement {
   )?.filter((a) => !dismissedIds.includes(a.id))
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-20">
       {/* Announcements banner - closures, alerts, seasonal programs */}
       {activeAnnouncements && activeAnnouncements.length > 0 && (
         <section aria-label={t('home.announcements.label')}>
@@ -292,20 +292,16 @@ export default function HomePage(): React.ReactElement {
         <InfoCard type="location" />
       </section>
 
-      {/* Section break — visual rhythm divider */}
-      <div className="flex items-center justify-center gap-3 py-2" aria-hidden="true">
-        <div className="h-px w-12 bg-lsc-orange/20 dark:bg-lsc-orange/10" />
-        <div className="w-1.5 h-1.5 rounded-full bg-lsc-orange/30 dark:bg-lsc-orange/20" />
-        <div className="h-px w-12 bg-lsc-orange/20 dark:bg-lsc-orange/10" />
-      </div>
+      {/* Section break — editorial divider */}
+      <div className="l30-separator" aria-hidden="true" />
 
       {/* Intent-based service discovery */}
       <section>
-        <div className="mb-8">
-          <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
+        <div className="mb-10">
+          <h2 className="font-serif text-3xl text-lsc-dark dark:text-lsc-cream">
             {t('home.quickLinks.title')}
           </h2>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-base text-earth-600 dark:text-earth-400 mt-2">
             {t('home.quickLinks.subtitle')}
           </p>
         </div>
@@ -313,37 +309,37 @@ export default function HomePage(): React.ReactElement {
         {/* Get Your Card — standalone CTA */}
         <Link
           to="/card-application"
-          className="flex items-center justify-between gap-4 p-5 mb-6 rounded-xl bg-lsc-orange text-white hover:bg-lsc-dark motion-safe:transition-colors shadow-sm group"
+          className="flex items-center justify-between gap-4 p-6 mb-8 rounded-2xl bg-lsc-orange/90 hover:bg-lsc-orange text-lsc-dark transition-all duration-300 shadow-glow-rose group"
         >
           <div className="flex items-center gap-4">
             <CreditCard className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
             <div>
-              <span className="font-serif font-bold text-lg">{t('home.quickLinks.libraryCard.title')}</span>
-              <p className="text-white/80 text-sm mt-0.5">{t('home.quickLinks.libraryCard.description')}</p>
+              <span className="font-serif text-xl">{t('home.quickLinks.libraryCard.title')}</span>
+              <p className="text-lsc-dark/70 text-sm mt-0.5">{t('home.quickLinks.libraryCard.description')}</p>
             </div>
           </div>
-          <ArrowRight className="w-5 h-5 flex-shrink-0 group-hover:translate-x-1 motion-safe:transition-transform" aria-hidden="true" />
+          <ArrowRight className="w-5 h-5 flex-shrink-0 group-hover:translate-x-1 transition-transform duration-300" aria-hidden="true" />
         </Link>
 
         {/* Grouped intent sections — scroll-reveal with staggered cards */}
-        <div ref={intentsRef} className="space-y-8">
+        <div ref={intentsRef} className="space-y-12">
           {intentGroups.map((group) => (
             <div key={group.key}>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-lsc-dark/50 dark:text-lsc-cream/50 mb-3 pl-1">
+              <h3 className="font-mono text-xs tracking-[0.15em] uppercase text-earth-500 dark:text-earth-500 mb-4">
                 {t(group.titleKey)}
               </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {group.items.map((item) => (
                   <Link
                     key={item.titleKey}
                     to={item.link}
-                    className="card-lift group flex flex-col p-4 rounded-xl bg-lsc-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange shadow-sm"
+                    className="card-lift group flex flex-col p-5 rounded-xl bg-white dark:bg-earth-800/40 border border-earth-200 dark:border-earth-700/30 hover:border-sage-400 dark:hover:border-lsc-orange/40 hover:bg-earth-50 dark:hover:bg-earth-800/70 transition-all duration-300"
                   >
-                    <item.icon className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mb-2" aria-hidden="true" />
-                    <span className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange motion-safe:transition-colors">
+                    <item.icon className="w-5 h-5 text-sage-600 dark:text-lsc-orange mb-3" aria-hidden="true" />
+                    <span className="font-serif text-base text-lsc-dark dark:text-lsc-cream group-hover:text-sage-600 dark:group-hover:text-lsc-orange transition-colors duration-300">
                       {t(item.titleKey)}
                     </span>
-                    <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1 line-clamp-2">
+                    <span className="text-sm text-earth-600 dark:text-earth-400 mt-1.5 line-clamp-2">
                       {t(item.descKey)}
                     </span>
                   </Link>
