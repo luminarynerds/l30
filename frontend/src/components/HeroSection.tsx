@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, IdCard, Printer, DoorOpen, Wifi } from 'lucide-react'
+import { Search, IdCard, Printer, DoorOpen, Wifi, ArrowRight } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 
 interface HeroSectionProps {
@@ -20,10 +20,8 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   const navigate = useNavigate()
   const [searchQuery, setSearchQuery] = useState('')
 
-  // Use translated defaults if no props provided
   const displayTitle = title ?? t('home.hero.title')
 
-  // Get subtitle paragraphs from new structure
   const subtitleOpening = t('home.hero.subtitle.opening') as string
   const subtitleClosing = t('home.hero.subtitle.closing') as string
 
@@ -40,7 +38,6 @@ const HeroSection: React.FC<HeroSectionProps> = ({
     { icon: Printer, label: 'Print & Scan', link: '/guides/wireless-printing' },
   ]
 
-  // Quick chips that navigate directly to relevant pages
   const quickChips = [
     { key: 'digitalResources', label: t('home.hero.chips.digitalResources'), link: '/digital' },
     { key: 'upcomingEvents', label: t('home.hero.chips.upcomingEvents'), link: '/events' },
@@ -48,105 +45,109 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   ]
 
   return (
-    <section className="text-center max-w-3xl mx-auto mb-12">
-      {/* Small-town flair badge */}
-      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light text-xs font-semibold tracking-wide uppercase mb-5">
-        <span className="w-1.5 h-1.5 rounded-full bg-lsc-orange dark:bg-lsc-orange-light animate-pulse" />
-        Free for everyone. Open to all.
+    <section className="relative max-w-5xl mx-auto pt-8 pb-4">
+      {/* Editorial hero */}
+      <div className="mb-16 motion-safe:animate-hero-fade-up-0">
+        <p className="font-mono text-xs tracking-[0.2em] uppercase text-sage-600 dark:text-lsc-orange mb-6 motion-safe:animate-hero-fade-up-0">
+          Free for everyone. Open to all.
+        </p>
+
+        <h1 className="font-serif text-5xl md:text-6xl lg:text-7xl text-lsc-dark dark:text-lsc-cream leading-[1.1] mb-8 motion-safe:animate-hero-fade-up-1">
+          {displayTitle.split('<br/>').map((line, i) => (
+            <React.Fragment key={i}>
+              {line.split(/(<em>.*?<\/em>)/g).map((segment, j) => {
+                const emMatch = /^<em>(.*?<\/em>)$/.exec(segment)
+                if (emMatch) {
+                  return (
+                    <span key={j} className="text-sage-600 dark:text-lsc-orange italic">
+                      {emMatch[1].replace(/<\/em>$/, '')}
+                    </span>
+                  )
+                }
+                return <React.Fragment key={j}>{segment}</React.Fragment>
+              })}
+              {i < displayTitle.split('<br/>').length - 1 && <br />}
+            </React.Fragment>
+          ))}
+        </h1>
+
+        <div className="max-w-2xl space-y-4 motion-safe:animate-hero-fade-up-2">
+          {subtitleOpening && (
+            <p className="text-lg text-earth-600 dark:text-earth-300 leading-relaxed">
+              {subtitleOpening}
+            </p>
+          )}
+          {subtitleClosing && (
+            <p className="text-lg text-earth-500 dark:text-earth-400 leading-relaxed">
+              {subtitleClosing}
+            </p>
+          )}
+        </div>
       </div>
 
-      <h1 className="text-4xl md:text-5xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 font-serif leading-tight">
-        {displayTitle.split('<br/>').map((line, i) => (
-          <React.Fragment key={i}>
-            {line.split(/(<em>.*?<\/em>)/g).map((segment, j) => {
-              const emMatch = /^<em>(.*?)<\/em>$/.exec(segment)
-              if (emMatch) {
-                return (
-                  <span key={j} className="text-lsc-orange dark:text-lsc-orange-light animate-hero-shimmer">
-                    {emMatch[1]}
-                  </span>
-                )
-              }
-              return <React.Fragment key={j}>{segment}</React.Fragment>
-            })}
-            {i < displayTitle.split('<br/>').length - 1 && <br />}
-          </React.Fragment>
-        ))}
-      </h1>
-      <div className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8 text-lg max-w-2xl mx-auto space-y-3">
-        {/* Opening paragraph */}
-        {subtitleOpening && (
-          <p className="motion-safe:animate-hero-fade-up-0 motion-reduce:opacity-100">
-            {subtitleOpening}
-          </p>
-        )}
-
-        {/* Closing paragraph */}
-        {subtitleClosing && (
-          <p className="motion-safe:animate-hero-fade-up-1 motion-reduce:opacity-100">
-            {subtitleClosing}
-          </p>
-        )}
-
-      </div>
-
-      {/* Feature highlights */}
-      <div className="flex flex-wrap justify-center gap-3 mb-8">
+      {/* Quick actions */}
+      <div className="flex flex-wrap gap-3 mb-12 motion-safe:animate-hero-fade-up-2">
         {highlights.map((item) => (
           <button
             key={item.label}
             onClick={() => navigate(item.link)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 shadow-sm hover:bg-lsc-border/30 dark:hover:bg-earth-700 transition cursor-pointer"
+            className="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/80 dark:bg-earth-800/50 border border-earth-200 dark:border-earth-700/50 hover:border-sage-400 dark:hover:border-lsc-orange/40 hover:bg-white dark:hover:bg-earth-800 transition-all duration-300 cursor-pointer"
           >
-            <item.icon className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{item.label}</span>
+            <item.icon className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
+            <span className="text-sm font-medium text-earth-700 dark:text-earth-200 group-hover:text-lsc-dark dark:group-hover:text-lsc-cream">{item.label}</span>
+            <ArrowRight className="w-3 h-3 text-earth-400 dark:text-earth-500 group-hover:text-sage-600 dark:group-hover:text-lsc-orange group-hover:translate-x-0.5 transition-all duration-300" aria-hidden="true" />
           </button>
         ))}
       </div>
 
-      {/* Search bar */}
-      <div className="relative max-w-2xl mx-auto">
-        <label htmlFor="search" className="sr-only">
-          {t('home.hero.searchLabel')}
-        </label>
+      {/* Search */}
+      <div className="max-w-2xl motion-safe:animate-hero-fade-up-3">
+        <h2 className="font-serif text-2xl text-lsc-dark dark:text-lsc-cream mb-4">
+          {t('home.hero.searchLabel') || 'Explore our collection'}
+        </h2>
         <div className="relative">
-          <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-            <Search className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-          </div>
-          <input
-            type="search"
-            id="search"
-            className="block w-full pl-12 pr-32 py-4 rounded-xl border-none shadow-sm bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:outline-none"
-            placeholder={t('home.hero.searchPlaceholder')}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-          />
-          <button
-            onClick={handleSearch}
-            className="absolute right-2 top-2 bottom-2 px-6 bg-lsc-brown dark:bg-lsc-brown hover:bg-lsc-dark dark:hover:bg-lsc-dark text-white rounded-lg font-medium transition active:scale-95"
-          >
-            {t('home.hero.searchButton')}
-          </button>
-        </div>
-      </div>
-
-      {showSearchChips && (
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/70 py-1.5">
-            {t('home.hero.tryLabel')}
-          </span>
-          {quickChips.map((chip) => (
+          <label htmlFor="search" className="sr-only">
+            {t('home.hero.searchLabel')}
+          </label>
+          <div className="relative">
+            <div className="absolute inset-y-0 left-5 flex items-center pointer-events-none">
+              <Search className="h-5 w-5 text-earth-500 dark:text-earth-400" />
+            </div>
+            <input
+              type="search"
+              id="search"
+              className="block w-full pl-14 pr-32 py-5 rounded-2xl border border-earth-200 dark:border-earth-700/50 bg-white dark:bg-earth-800/30 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-sage-500 dark:focus:ring-lsc-orange focus:border-sage-400 dark:focus:border-lsc-orange/50 focus:outline-none transition-all duration-300"
+              placeholder={t('home.hero.searchPlaceholder')}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+            />
             <button
-              key={chip.key}
-              onClick={() => navigate(chip.link)}
-              className="text-xs font-medium px-3 py-1.5 rounded-full bg-[#C44D2B]/10 dark:bg-[#C44D2B]/20 hover:bg-[#C44D2B]/20 dark:hover:bg-[#C44D2B]/30 text-[#C44D2B] dark:text-[#D4623F] transition"
+              onClick={handleSearch}
+              className="absolute right-3 top-3 bottom-3 px-6 bg-sage-500 dark:bg-lsc-orange/90 hover:bg-sage-600 dark:hover:bg-lsc-orange text-white dark:text-lsc-dark rounded-xl font-medium transition-all duration-300 active:scale-95"
             >
-              {chip.label}
+              {t('home.hero.searchButton')}
             </button>
-          ))}
+          </div>
         </div>
-      )}
+
+        {showSearchChips && (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="font-mono text-xs tracking-wider text-earth-500 uppercase">
+              {t('home.hero.tryLabel')}
+            </span>
+            {quickChips.map((chip) => (
+              <button
+                key={chip.key}
+                onClick={() => navigate(chip.link)}
+                className="text-xs font-medium px-3 py-1.5 rounded-lg bg-sage-50 dark:bg-lsc-orange/10 hover:bg-sage-100 dark:hover:bg-lsc-orange/20 text-sage-600 dark:text-lsc-orange border border-sage-200 dark:border-lsc-orange/10 hover:border-sage-300 dark:hover:border-lsc-orange/25 transition-all duration-300"
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   )
 }

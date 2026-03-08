@@ -1,9 +1,9 @@
 /**
- * CommunityPulse — Live Activity Mosaic
+ * CommunityPulse — Living Library Activity
  *
- * An asymmetric bento-grid of live aggregate library stats:
- * checkouts today, next event, popular item, reading challenge,
- * library status, and active browsers.
+ * An editorial-style activity section showing live library stats,
+ * upcoming events, popular items, and reading challenge progress.
+ * Designed for the L/30 Nordic Cultural Institution aesthetic.
  */
 
 import { useState, useEffect, useRef, useMemo } from 'react'
@@ -17,6 +17,7 @@ import {
   Users,
   Trophy,
   Clock,
+  ArrowRight,
 } from 'lucide-react'
 import api from '@/api/client'
 import { logger } from '@/utils/logger'
@@ -89,9 +90,9 @@ function isLibraryOpen(): boolean {
 
 function getTodayHours(): string {
   const day = new Date().getDay()
-  if (day === 0) return '1:00 PM - 5:00 PM'
-  if (day === 5 || day === 6) return '10:00 AM - 6:00 PM'
-  return '9:00 AM - 8:00 PM'
+  if (day === 0) return '1:00 PM \u2013 5:00 PM'
+  if (day === 5 || day === 6) return '10:00 AM \u2013 6:00 PM'
+  return '9:00 AM \u2013 8:00 PM'
 }
 
 // ---------------------------------------------------------------------------
@@ -196,183 +197,13 @@ function useCountdown(startTime: string | undefined): string | null {
 
 function TileSkeleton({ className }: { className?: string }) {
   return (
-    <div className={clsx('rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-5', className)} role="status" aria-label="Loading">
+    <div className={clsx('rounded-2xl border border-earth-200 dark:border-earth-700/30 bg-earth-100 dark:bg-earth-800/30 p-6', className)} role="status" aria-label="Loading">
       <div className="space-y-3">
-        <div className="animate-pulse bg-earth-200 dark:bg-earth-700 rounded h-4 w-20" />
-        <div className="animate-pulse bg-earth-200 dark:bg-earth-700 rounded h-8 w-16" />
-        <div className="animate-pulse bg-earth-200 dark:bg-earth-700 rounded h-4 w-32" />
+        <div className="animate-pulse bg-earth-200 dark:bg-earth-700/50 rounded h-3 w-20" />
+        <div className="animate-pulse bg-earth-200 dark:bg-earth-700/50 rounded h-8 w-16" />
+        <div className="animate-pulse bg-earth-200 dark:bg-earth-700/50 rounded h-3 w-32" />
       </div>
       <span className="sr-only">Loading</span>
-    </div>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Shared styles
-// ---------------------------------------------------------------------------
-
-const TILE_BASE = 'rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-5 motion-safe:transition-shadow motion-safe:hover:shadow-soft-md'
-
-const NOISE_BG = `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E")`
-
-// ---------------------------------------------------------------------------
-// Tiles
-// ---------------------------------------------------------------------------
-
-function CheckoutTile({ count, prefersReduced }: { count: number; prefersReduced: boolean }) {
-  const { ref, displayValue } = useAnimatedCounter(count)
-  const { t } = useTranslation()
-
-  const numberColor =
-    count < 20 ? 'text-sage-600 dark:text-sage-400'
-    : count <= 50 ? 'text-amber-500 dark:text-amber-400'
-    : 'text-lsc-orange dark:text-lsc-orange-light'
-
-  return (
-    <div ref={ref} className={clsx(TILE_BASE, 'relative overflow-hidden')} style={{ gridArea: 'checkout' }}>
-      <div className="absolute inset-0 pointer-events-none" aria-hidden="true" style={{ backgroundImage: NOISE_BG, opacity: 0.03 }} />
-      <div className="relative z-10">
-        <div className={clsx('text-5xl sm:text-6xl font-bold tabular-nums', numberColor, !prefersReduced && 'community-pulse-glow')} aria-live="polite">
-          {displayValue.toLocaleString()}
-        </div>
-        <p className="mt-2 text-sm text-earth-600 dark:text-earth-300">
-          {t('home.communityPulse.checkedOutToday') ?? 'items checked out today'}
-        </p>
-      </div>
-    </div>
-  )
-}
-
-function EventTile({ event }: { event?: UpcomingEvent | null | undefined }) {
-  const countdown = useCountdown(event?.start_time)
-  const { t } = useTranslation()
-
-  return (
-    <div className={TILE_BASE} style={{ gridArea: 'event' }}>
-      <div className="flex items-start gap-3">
-        <Calendar className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-        <div className="min-w-0 flex-1">
-          {event && countdown ? (
-            <>
-              <p className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">{event.title}</p>
-              <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{countdown}</p>
-              {event.location && <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">{event.location}</p>}
-              <Link to="/events" className="inline-block mt-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded">
-                {t('home.communityPulse.viewEvents') ?? 'View all events'} &rarr;
-              </Link>
-            </>
-          ) : (
-            <>
-              <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('home.communityPulse.noUpcoming') ?? 'Check our calendar'}</p>
-              <Link to="/events" className="inline-block mt-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded">
-                {t('home.communityPulse.viewEvents') ?? 'View all events'} &rarr;
-              </Link>
-            </>
-          )}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function PopularTile({ item }: { item: PopularItem }) {
-  const { t } = useTranslation()
-  return (
-    <div className={TILE_BASE} style={{ gridArea: 'popular' }}>
-      <div className="flex items-start gap-3">
-        <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium uppercase tracking-wider text-earth-600 dark:text-earth-300 mb-1">
-            {t('home.communityPulse.popularThisWeek') ?? 'Popular this week'}
-          </p>
-          <Link to={`/catalog/${item.id}`} className="block group">
-            <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-orange motion-safe:transition-colors">{item.title}</p>
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">{item.author}</p>
-          </Link>
-          <span className="inline-block mt-2 text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-earth-600 dark:text-earth-300 px-2 py-0.5 rounded-full">
-            {item.holds} {t('home.communityPulse.holds') ?? 'holds'}
-          </span>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function ReadingChallengeTile({ challenge }: { challenge: ReadingChallenge }) {
-  const { t } = useTranslation()
-  const pct = Math.min(Math.round((challenge.current / challenge.goal) * 100), 100)
-
-  return (
-    <div className={TILE_BASE} style={{ gridArea: 'reading' }}>
-      <div className="flex items-start gap-3">
-        <Trophy className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium uppercase tracking-wider text-earth-600 dark:text-earth-300 mb-2">
-            {t('home.communityPulse.readingChallenge') ?? 'Reading Challenge'}
-          </p>
-          <div className="w-full h-3 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden" role="progressbar" aria-valuenow={challenge.current} aria-valuemin={0} aria-valuemax={challenge.goal}>
-            <div className="h-full rounded-full bg-gradient-to-r from-sage-600 to-forest-500 motion-safe:transition-all motion-safe:duration-700" style={{ width: `${pct}%` }} />
-          </div>
-          <div className="flex items-center justify-between mt-1.5">
-            <span className="text-xs text-earth-600 dark:text-earth-300">{challenge.current.toLocaleString()} / {challenge.goal.toLocaleString()} {t('home.communityPulse.books') ?? 'books'}</span>
-            <span className="text-xs font-semibold text-sage-600 dark:text-sage-400">{pct}%</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function StatusTile({ prefersReduced }: { prefersReduced: boolean }) {
-  const { t } = useTranslation()
-  const open = isLibraryOpen()
-  const hours = getTodayHours()
-
-  return (
-    <div className={TILE_BASE} style={{ gridArea: 'status' }}>
-      <div className="flex items-start gap-3">
-        <div className="flex-shrink-0 mt-0.5 flex flex-col items-center gap-2">
-          <Wifi className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-          <Clock className="w-4 h-4 text-earth-500 dark:text-earth-300" aria-hidden="true" />
-        </div>
-        <div className="min-w-0 flex-1">
-          {open ? (
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/30 px-2.5 py-1 rounded-full">
-              <span className={clsx('w-2 h-2 rounded-full bg-green-600 dark:bg-green-400', !prefersReduced && 'motion-safe:animate-pulse')} aria-hidden="true" />
-              {t('home.hours.openNow') ?? 'Open Now'}
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/30 px-2.5 py-1 rounded-full">
-              <span className="w-2 h-2 rounded-full bg-red-600 dark:bg-red-400" aria-hidden="true" />
-              {t('home.hours.closed') ?? 'Closed'}
-            </span>
-          )}
-          <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">{t('home.communityPulse.todayHours') ?? "Today's hours"}</p>
-          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{hours}</p>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function BrowsersTile({ count, prefersReduced }: { count: number; prefersReduced: boolean }) {
-  const { t } = useTranslation()
-  return (
-    <div className={TILE_BASE} style={{ gridArea: 'weather' }}>
-      <div className="flex items-start gap-3">
-        <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium uppercase tracking-wider text-earth-600 dark:text-earth-300 mb-1">
-            {t('home.communityPulse.activeBrowsers') ?? 'Active Browsers'}
-          </p>
-          <div className="flex items-center gap-2">
-            <span className={clsx('w-2 h-2 rounded-full bg-green-500', !prefersReduced && 'motion-safe:animate-pulse')} aria-hidden="true" />
-            <span className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">~{count}</span>
-            <span className="text-sm text-earth-600 dark:text-earth-300">{t('home.communityPulse.peopleBrowsing') ?? 'people browsing'}</span>
-          </div>
-          <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">{t('home.communityPulse.approximateCount') ?? 'approximate count'}</p>
-        </div>
-      </div>
     </div>
   )
 }
@@ -396,22 +227,24 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
 
   const stats: CommunityPulseData = useMemo(() => pulseData ?? FALLBACK_DATA, [pulseData])
   const nextEvent = externalEvent !== undefined ? externalEvent : stats.next_event
-  const hasEvent = !!nextEvent
-  const gridClassName = hasEvent ? 'community-pulse-grid' : 'community-pulse-grid community-pulse-grid--no-event'
+  const countdown = useCountdown(nextEvent?.start_time)
+  const { ref: counterRef, displayValue } = useAnimatedCounter(stats.checkouts_today)
+  const open = isLibraryOpen()
+  const hours = getTodayHours()
+  const pct = Math.min(Math.round((stats.reading_challenge.current / stats.reading_challenge.goal) * 100), 100)
 
   if (isLoading) {
     return (
       <section aria-label={t('home.communityPulse.label') ?? 'Community Pulse'}>
-        <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
-          {t('home.communityPulse.title') ?? 'Community Pulse'}
-        </h2>
-        <div className="community-pulse-grid">
-          <TileSkeleton className="[grid-area:checkout]" />
-          <TileSkeleton className="[grid-area:event]" />
-          <TileSkeleton className="[grid-area:popular]" />
-          <TileSkeleton className="[grid-area:reading]" />
-          <TileSkeleton className="[grid-area:weather]" />
-          <TileSkeleton className="[grid-area:status]" />
+        <div className="flex items-baseline justify-between mb-6">
+          <h2 className="font-serif text-2xl text-lsc-dark dark:text-lsc-cream">
+            {t('home.communityPulse.title') ?? 'Community Pulse'}
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <TileSkeleton />
+          <TileSkeleton />
+          <TileSkeleton />
         </div>
       </section>
     )
@@ -419,79 +252,139 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
 
   return (
     <section aria-label={t('home.communityPulse.label') ?? 'Community Pulse'}>
-      <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
-        {t('home.communityPulse.title') ?? 'Community Pulse'}
-      </h2>
-
-      <div className={gridClassName}>
-        <CheckoutTile count={stats.checkouts_today} prefersReduced={prefersReduced} />
-        {hasEvent && <EventTile event={nextEvent} />}
-        <PopularTile item={stats.popular_item} />
-        <ReadingChallengeTile challenge={stats.reading_challenge} />
-        <BrowsersTile count={stats.active_browsers} prefersReduced={prefersReduced} />
-        <StatusTile prefersReduced={prefersReduced} />
+      {/* Section header */}
+      <div className="flex items-baseline justify-between mb-8">
+        <div>
+          <p className="font-mono text-xs tracking-[0.15em] uppercase text-earth-500 mb-2">
+            {t('home.communityPulse.label') ?? 'Right now'}
+          </p>
+          <h2 className="font-serif text-3xl text-lsc-dark dark:text-lsc-cream">
+            {t('home.communityPulse.title') ?? 'Community Pulse'}
+          </h2>
+        </div>
+        <div className="flex items-center gap-2">
+          {open ? (
+            <span className="inline-flex items-center gap-2 text-sm text-forest-500">
+              <span className={clsx('w-2 h-2 rounded-full bg-forest-500', !prefersReduced && 'motion-safe:animate-pulse')} aria-hidden="true" />
+              {t('home.hours.openNow') ?? 'Open now'}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-2 text-sm text-sage-600 dark:text-lsc-orange">
+              <span className="w-2 h-2 rounded-full bg-lsc-orange" aria-hidden="true" />
+              {t('home.hours.closed') ?? 'Closed'}
+            </span>
+          )}
+          <span className="text-sm text-earth-500 ml-1">&middot; {hours}</span>
+        </div>
       </div>
 
-      <style>{`
-        .community-pulse-grid {
-          display: grid;
-          gap: 1rem;
-          grid-template-columns: 1fr;
-          grid-template-areas:
-            "checkout"
-            "event"
-            "popular"
-            "reading"
-            "weather"
-            "status";
-        }
-        .community-pulse-grid--no-event {
-          grid-template-areas:
-            "checkout"
-            "popular"
-            "reading"
-            "weather"
-            "status";
-        }
-        @media (min-width: 640px) {
-          .community-pulse-grid {
-            grid-template-columns: 1fr 1fr;
-            grid-template-areas:
-              "checkout checkout"
-              "event    event"
-              "popular  reading"
-              "weather  status";
-          }
-          .community-pulse-grid--no-event {
-            grid-template-areas:
-              "checkout checkout"
-              "popular  reading"
-              "weather  status";
-          }
-        }
-        @media (min-width: 1024px) {
-          .community-pulse-grid {
-            grid-template-columns: 1fr 1fr 1fr 1fr;
-            grid-template-areas:
-              "checkout checkout event   event"
-              "popular  reading  weather status";
-          }
-          .community-pulse-grid--no-event {
-            grid-template-areas:
-              "checkout checkout popular popular"
-              "reading  reading  weather status";
-          }
-        }
-        @media (prefers-reduced-motion: no-preference) {
-          .community-pulse-glow {
-            animation: pulse-glow 3s ease-in-out infinite;
-          }
-        }
-        @keyframes pulse-glow {
-          0%, 100% { text-shadow: 0 0 0 rgba(124,101,69,0); }
-          50% { text-shadow: 0 0 20px rgba(124,101,69,0.05); }
-        }
-      `}</style>
+      {/* Main grid — asymmetric editorial layout */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+
+        {/* Big number — checkouts today */}
+        <div
+          ref={counterRef}
+          className="md:col-span-4 relative rounded-2xl border border-earth-200 dark:border-earth-700/30 bg-white dark:bg-earth-800/20 p-8 overflow-hidden group"
+        >
+          <div className="relative z-10">
+            <div className="font-serif text-7xl md:text-8xl text-sage-600 dark:text-lsc-orange tabular-nums leading-none" aria-live="polite">
+              {displayValue.toLocaleString()}
+            </div>
+            <p className="mt-4 text-sm text-earth-600 dark:text-earth-400">
+              {t('home.communityPulse.checkedOutToday') ?? 'items checked out today'}
+            </p>
+          </div>
+          {/* Subtle decorative gradient */}
+          <div className="absolute -bottom-12 -right-12 w-40 h-40 bg-lsc-orange/5 rounded-full blur-3xl" aria-hidden="true" />
+        </div>
+
+        {/* Right column — stacked info */}
+        <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+          {/* Next event */}
+          {nextEvent && countdown ? (
+            <div className="rounded-2xl border border-earth-200 dark:border-earth-700/30 bg-white dark:bg-earth-800/20 p-6 hover:border-lsc-orange/30 transition-all duration-300">
+              <div className="flex items-center gap-2 mb-3">
+                <Calendar className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
+                <span className="font-mono text-xs tracking-wider uppercase text-earth-500">
+                  {t('home.featured.comingUp') ?? 'Coming up'}
+                </span>
+              </div>
+              <p className="font-serif text-lg text-lsc-dark dark:text-lsc-cream">{nextEvent.title}</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1.5">{countdown}</p>
+              {nextEvent.location && (
+                <p className="text-xs text-earth-500 mt-0.5">{nextEvent.location}</p>
+              )}
+              <Link to="/events" className="inline-flex items-center gap-1.5 mt-4 text-sm text-sage-600 dark:text-lsc-orange hover:text-sage-600 dark:text-lsc-orange-light transition-colors duration-300">
+                {t('home.communityPulse.viewEvents') ?? 'View all events'}
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-earth-200 dark:border-earth-700/30 bg-white dark:bg-earth-800/20 p-6">
+              <div className="flex items-center gap-2 mb-3">
+                <Calendar className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
+                <span className="font-mono text-xs tracking-wider uppercase text-earth-500">Events</span>
+              </div>
+              <p className="font-serif text-lg text-lsc-dark dark:text-lsc-cream">{t('home.communityPulse.noUpcoming') ?? 'Check our calendar'}</p>
+              <Link to="/events" className="inline-flex items-center gap-1.5 mt-4 text-sm text-sage-600 dark:text-lsc-orange hover:text-sage-600 dark:text-lsc-orange-light transition-colors duration-300">
+                {t('home.communityPulse.viewEvents') ?? 'View all events'}
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          )}
+
+          {/* Popular this week */}
+          <div className="rounded-2xl border border-earth-200 dark:border-earth-700/30 bg-white dark:bg-earth-800/20 p-6 hover:border-lsc-orange/30 transition-all duration-300">
+            <div className="flex items-center gap-2 mb-3">
+              <BookOpen className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
+              <span className="font-mono text-xs tracking-wider uppercase text-earth-500">
+                {t('home.communityPulse.popularThisWeek') ?? 'Popular this week'}
+              </span>
+            </div>
+            <Link to={`/catalog/${stats.popular_item.id}`} className="block group">
+              <p className="font-serif text-lg text-lsc-dark dark:text-lsc-cream group-hover:text-sage-600 dark:text-lsc-orange transition-colors duration-300">
+                {stats.popular_item.title}
+              </p>
+              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{stats.popular_item.author}</p>
+            </Link>
+            <span className="inline-block mt-3 text-xs font-medium text-sage-600 dark:text-lsc-orange/80 bg-lsc-orange/10 px-2.5 py-1 rounded-lg">
+              {stats.popular_item.holds} {t('home.communityPulse.holds') ?? 'holds'}
+            </span>
+          </div>
+
+          {/* Reading challenge — spans full width of right column */}
+          <div className="sm:col-span-2 rounded-2xl border border-earth-200 dark:border-earth-700/30 bg-white dark:bg-earth-800/20 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
+                <span className="font-mono text-xs tracking-wider uppercase text-earth-500">
+                  {t('home.communityPulse.readingChallenge') ?? 'Reading Challenge'}
+                </span>
+              </div>
+              <span className="font-mono text-sm font-medium text-sage-600 dark:text-lsc-orange">{pct}%</span>
+            </div>
+            <div className="w-full h-2 bg-earth-200 dark:bg-earth-700/50 rounded-full overflow-hidden" role="progressbar" aria-valuenow={stats.reading_challenge.current} aria-valuemin={0} aria-valuemax={stats.reading_challenge.goal}>
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-lsc-orange/80 to-forest-500 motion-safe:transition-all motion-safe:duration-700"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between mt-3">
+              <span className="text-sm text-earth-600 dark:text-earth-400">
+                {stats.reading_challenge.current.toLocaleString()} / {stats.reading_challenge.goal.toLocaleString()} {t('home.communityPulse.books') ?? 'books'}
+              </span>
+              <div className="flex items-center gap-3 text-xs text-earth-500">
+                <span className="flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                  ~{stats.active_browsers} {t('home.communityPulse.peopleBrowsing') ?? 'browsing'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
     </section>
   )
 }
