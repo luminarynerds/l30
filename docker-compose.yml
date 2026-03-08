@@ -1,3 +1,4 @@
+name: l30
 
 # Docker Compose configuration for Library 2030 (L/30)
 # Separate from LSC (/opt/lsc) — uses l30- prefix, own ports, volumes, and network
@@ -170,6 +171,7 @@ services:
     restart: always
     networks:
       - l30_network
+      - metislib_default
     ports:
       - "127.0.0.1:8802:8000"
     deploy:
@@ -284,3 +286,5 @@ networks:
     driver: bridge
     driver_opts:
       com.docker.network.bridge.default_bridge: "false"
+  metislib_default:
+    external: true
