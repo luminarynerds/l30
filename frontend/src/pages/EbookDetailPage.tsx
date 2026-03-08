@@ -1,0 +1,319 @@
+/**
+ * MetisLib Ebook Detail Page
+ * Full detail view with borrow/hold actions
+ */
+import { useState, useEffect } from 'react'
+import { useParams, Link } from 'react-router-dom'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  BookOpen,
+  Loader2,
+  AlertCircle,
+  CheckCircle,
+  Clock,
+  Download,
+  Share2,
+  ArrowLeft,
+  Globe,
+  Feather,
+  Star,
+  BookMarked,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import { clsx } from '@/utils/helpers'
+import { useAuth } from '@/contexts/AuthContext'
+import {
+  getMetisLibEbook,
+  borrowMetisLibEbook,
+  placeMetisLibHold,
+  type MetisLibEbook,
+} from '@/api/domains/catalog/metislib-api'
+
+export default function EbookDetailPage(): React.ReactElement {
+  const { id } = useParams<{ id: string }>()
+  const { user } = useAuth()
+  const queryClient = useQueryClient()
+  const [coverFailed, setCoverFailed] = useState(false)
+
+  const { data: ebook, isLoading, error } = useQuery({
+    queryKey: ['metislib-ebook', id],
+    queryFn: () => getMetisLibEbook(Number(id)),
+    enabled: !!id,
+  })
+
+  const borrowMutation = useMutation({
+    mutationFn: () => borrowMetisLibEbook(Number(id)),
+    onSuccess: (data) => {
+      toast.success('Ebook borrowed successfully!')
+      queryClient.invalidateQueries({ queryKey: ['metislib-ebook', id] })
+      queryClient.invalidateQueries({ queryKey: ['metislib-checkouts'] })
+      if (data.download_url) {
+        toast.success('Your download is ready', { duration: 6000 })
+      }
+    },
+    onError: (err: { userMessage?: string; message?: string }) => {
+      toast.error(err.userMessage || err.message || 'Failed to borrow ebook')
+    },
+  })
+
+  const holdMutation = useMutation({
+    mutationFn: () => placeMetisLibHold(Number(id)),
+    onSuccess: (data) => {
+      toast.success(`Hold placed! You're #${data.position} in the queue.`)
+      queryClient.invalidateQueries({ queryKey: ['metislib-ebook', id] })
+    },
+    onError: (err: { userMessage?: string; message?: string }) => {
+      toast.error(err.userMessage || err.message || 'Failed to place hold')
+    },
+  })
+
+  const handleShare = async () => {
+    const url = window.location.href
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: ebook?.title,
+          text: `Check out "${ebook?.title}" by ${ebook?.author_name}`,
+          url,
+        })
+      } catch {
+        // User cancelled
+      }
+    } else {
+      await navigator.clipboard.writeText(url)
+      toast.success('Link copied to clipboard!')
+    }
+  }
+
+  useEffect(() => {
+    if (ebook) {
+      document.title = `${ebook.title} | Ebooks | LSC Library`
+    }
+    return () => { document.title = 'LSC Library' }
+  }, [ebook])
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[50vh]">
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+      </div>
+    )
+  }
+
+  if (error || !ebook) {
+    return (
+      <div className="max-w-5xl mx-auto px-4 py-16 text-center">
+        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          Ebook Not Found
+        </h1>
+        <p className="text-earth-500 dark:text-earth-400 mb-4">
+          This ebook may have been removed or is temporarily unavailable.
+        </p>
+        <Link to="/ebooks" className="text-lsc-orange hover:underline">
+          Browse ebooks
+        </Link>
+      </div>
+    )
+  }
+
+  const isOpenAccess = ebook.source_type === 'open_access'
+  const sourceLabel = isOpenAccess ? 'Public Domain' : 'Indie Author'
+  const sourceColor = isOpenAccess
+    ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200'
+    : 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200'
+  const SourceIcon = isOpenAccess ? Globe : Feather
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
+      {/* Breadcrumb */}
+      <nav className="flex items-center gap-2 text-sm text-earth-500 dark:text-earth-400">
+        <Link to="/ebooks" className="flex items-center gap-1 hover:text-lsc-orange transition-colors">
+          <ArrowLeft className="w-4 h-4" />
+          Ebooks
+        </Link>
+        <span>/</span>
+        <span className="text-lsc-dark dark:text-lsc-cream truncate">{ebook.title}</span>
+      </nav>
+
+      {/* Main Content */}
+      <div className="grid md:grid-cols-3 gap-8">
+        {/* Cover Column */}
+        <div className="space-y-4">
+          <div className="aspect-[2/3] bg-lsc-cream dark:bg-lsc-brown rounded-xl overflow-hidden shadow-lg">
+            {ebook.cover_url && !coverFailed ? (
+              <img
+                src={ebook.cover_url}
+                alt={`Cover of ${ebook.title}`}
+                className="w-full h-full object-cover"
+                onError={() => setCoverFailed(true)}
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center">
+                <BookOpen className="w-24 h-24 text-lsc-orange/30" />
+              </div>
+            )}
+          </div>
+
+          {/* Action Buttons */}
+          <div className="space-y-2">
+            {isOpenAccess ? (
+              <button
+                onClick={() => borrowMutation.mutate()}
+                disabled={borrowMutation.isPending || !user}
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                {borrowMutation.isPending ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Download className="w-4 h-4" />
+                )}
+                {user ? 'Read Now' : 'Sign in to read'}
+              </button>
+            ) : (
+              <>
+                <button
+                  onClick={() => borrowMutation.mutate()}
+                  disabled={borrowMutation.isPending || !user}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  {borrowMutation.isPending ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <BookMarked className="w-4 h-4" />
+                  )}
+                  {user ? 'Borrow' : 'Sign in to borrow'}
+                </button>
+                <button
+                  onClick={() => holdMutation.mutate()}
+                  disabled={holdMutation.isPending || !user}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-earth-200 dark:border-earth-600 text-earth-600 dark:text-earth-300 rounded-lg font-medium hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  {holdMutation.isPending ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Clock className="w-4 h-4" />
+                  )}
+                  Place Hold
+                </button>
+              </>
+            )}
+            <button
+              onClick={handleShare}
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-earth-200 dark:border-earth-600 text-earth-600 dark:text-earth-300 rounded-lg font-medium hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
+            >
+              <Share2 className="w-4 h-4" />
+              Share
+            </button>
+          </div>
+
+          {!user && (
+            <p className="text-xs text-earth-400 dark:text-earth-500 text-center">
+              <Link to="/login" className="text-lsc-orange hover:underline">Sign in</Link> to borrow ebooks
+            </p>
+          )}
+        </div>
+
+        {/* Detail Column */}
+        <div className="md:col-span-2 space-y-6">
+          {/* Title & Author */}
+          <div>
+            <h1 className="font-serif text-2xl md:text-3xl font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
+              {ebook.title}
+            </h1>
+            <p className="text-lg text-earth-500 dark:text-earth-400 mt-1">
+              by {ebook.author_name}
+            </p>
+          </div>
+
+          {/* Badges */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className={clsx('inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full font-medium', sourceColor)}>
+              <SourceIcon className="w-3.5 h-3.5" />
+              {sourceLabel}
+            </span>
+            <span className="text-xs px-2.5 py-1 rounded-full bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300 font-medium uppercase">
+              {ebook.format}
+            </span>
+            {ebook.language && (
+              <span className="text-xs px-2.5 py-1 rounded-full bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300 font-medium uppercase">
+                {ebook.language}
+              </span>
+            )}
+            {ebook.average_rating && (
+              <span className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200 font-medium">
+                <Star className="w-3.5 h-3.5 fill-current" />
+                {ebook.average_rating.toFixed(1)}
+                <span className="text-yellow-600 dark:text-yellow-300">({ebook.total_ratings})</span>
+              </span>
+            )}
+          </div>
+
+          {/* Description */}
+          {ebook.description && (
+            <div>
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                About this book
+              </h2>
+              <p className="text-earth-600 dark:text-earth-300 leading-relaxed">
+                {ebook.description}
+              </p>
+            </div>
+          )}
+
+          {/* Details Table */}
+          <div className="bg-lsc-cream/50 dark:bg-earth-800 rounded-xl p-5">
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+              Details
+            </h2>
+            <dl className="grid grid-cols-2 gap-x-8 gap-y-3 text-sm">
+              <div>
+                <dt className="text-earth-500 dark:text-earth-400">Format</dt>
+                <dd className="font-medium text-lsc-dark dark:text-lsc-cream uppercase">{ebook.format}</dd>
+              </div>
+              {ebook.language && (
+                <div>
+                  <dt className="text-earth-500 dark:text-earth-400">Language</dt>
+                  <dd className="font-medium text-lsc-dark dark:text-lsc-cream uppercase">{ebook.language}</dd>
+                </div>
+              )}
+              {ebook.isbn && (
+                <div>
+                  <dt className="text-earth-500 dark:text-earth-400">ISBN</dt>
+                  <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{ebook.isbn}</dd>
+                </div>
+              )}
+              {ebook.page_count && (
+                <div>
+                  <dt className="text-earth-500 dark:text-earth-400">Pages</dt>
+                  <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{ebook.page_count}</dd>
+                </div>
+              )}
+              <div>
+                <dt className="text-earth-500 dark:text-earth-400">Source</dt>
+                <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{sourceLabel}</dd>
+              </div>
+              <div>
+                <dt className="text-earth-500 dark:text-earth-400">Type</dt>
+                <dd className="font-medium text-lsc-dark dark:text-lsc-cream capitalize">{ebook.entry_type.replace('_', ' ')}</dd>
+              </div>
+            </dl>
+          </div>
+
+          {/* Availability notice for open access */}
+          {isOpenAccess && (
+            <div className="flex items-start gap-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+              <CheckCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="font-medium text-blue-800 dark:text-blue-200">Free to read</p>
+                <p className="text-sm text-blue-600 dark:text-blue-300 mt-0.5">
+                  This is a public domain work. You can read it anytime, no limits.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

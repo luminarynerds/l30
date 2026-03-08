@@ -4,6 +4,7 @@ Aggregates search across multiple first-party site entities so search is not
 limited to catalog records only.
 """
 
+import logging
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Optional
@@ -11,9 +12,12 @@ from typing import Optional
 from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..core.config import get_settings
 from ..models.announcements import Announcement
 from ..models.catalog import CatalogItem
 from ..models.event import Event
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -89,10 +93,11 @@ class SiteSearchService:
         search_term = f"%{query}%"
 
         catalog_results = await self._search_catalog(search_term, query, limit=per_page * 2)
+        ebook_results = await self._search_ebooks(query, limit=per_page)
         events_results = await self._search_events(search_term, query, limit=per_page)
         announcement_results = await self._search_announcements(search_term, query, limit=per_page)
 
-        merged = [*catalog_results, *events_results, *announcement_results]
+        merged = [*catalog_results, *ebook_results, *events_results, *announcement_results]
         merged.sort(key=lambda item: item.score, reverse=True)
 
         total = len(merged)
@@ -143,6 +148,38 @@ class SiteSearchService:
                 )
             )
 
+        return results
+
+    async def _search_ebooks(self, query: str, *, limit: int) -> list[SiteSearchResult]:
+        settings = get_settings()
+        if not settings.metislib_enabled:
+            return []
+        try:
+            from .metislib_client import get_metislib_client
+            client = get_metislib_client()
+            data = await client.search_catalog(query=query, per_page=limit)
+            items = data.get("items", [])
+        except Exception:
+            logger.debug("MetisLib search unavailable, skipping ebooks", exc_info=True)
+            return []
+
+        results: list[SiteSearchResult] = []
+        for item in items:
+            title = item.get("title", "")
+            author = item.get("author_name", "")
+            desc = item.get("description", "")
+            snippet = desc or author
+            results.append(
+                SiteSearchResult(
+                    id=f"ebook:{item.get('id')}",
+                    entity_type="ebook",
+                    title=title,
+                    snippet=_truncate(snippet),
+                    url=f"/ebooks/{item.get('id')}",
+                    score=0.75 + _score_text(query, title, desc),
+                    source="ebooks",
+                )
+            )
         return results
 
     async def _search_events(self, search_term: str, query: str, *, limit: int) -> list[SiteSearchResult]:
