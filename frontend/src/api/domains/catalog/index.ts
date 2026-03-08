@@ -12,6 +12,9 @@ export * from './gutenberg-api'
 export * from './semantic-search-api'
 export * from './bibframe-api'
 
+// MetisLib shared ebook catalog
+export * from './metislib-api'
+
 // Free ebook sources
 export * from './open-library-api'
 export * from './standard-ebooks-api'

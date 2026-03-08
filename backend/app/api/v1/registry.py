@@ -637,6 +637,9 @@ def register_free_ebooks_routers(app: FastAPI) -> None:
     app.include_router(feedbooks.router, prefix="/api/v1", dependencies=_ebook_deps)
     app.include_router(manybooks.router, prefix="/api/v1", dependencies=_ebook_deps)
     app.include_router(free_ebooks.router, prefix="/api/v1", dependencies=_ebook_deps)
+    # MetisLib shared ebook catalog
+    metislib_ebooks = _lazy_import('app.api.v1.metislib_ebooks')
+    app.include_router(metislib_ebooks.router, prefix="/api/v1")
 
 
 def register_compliance_security_routers(app: FastAPI) -> None:

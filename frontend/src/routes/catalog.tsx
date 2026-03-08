@@ -6,6 +6,9 @@ const BibframeCatalogPage = lazy(() => import('../pages/BibframeCatalogPage'))
 const CatalogItemPage = lazy(() => import('../pages/CatalogItemPage'))
 const SemanticSearchPage = lazy(() => import('../pages/SemanticSearchPage'))
 const SiteSearchPage = lazy(() => import('../pages/SiteSearchPage'))
+const EbooksPage = lazy(() => import('../pages/EbooksPage'))
+const EbookDetailPage = lazy(() => import('../pages/EbookDetailPage'))
+const MyEbooksPage = lazy(() => import('../pages/MyEbooksPage'))
 
 export const catalogRoutes: React.ReactElement = (
   <>
@@ -14,5 +17,8 @@ export const catalogRoutes: React.ReactElement = (
       <Route path="catalog/search" element={<SemanticSearchPage />} />
       <Route path="catalog/:id" element={<CatalogItemPage />} />
       <Route path="search" element={<SiteSearchPage />} />
+      <Route path="ebooks" element={<EbooksPage />} />
+      <Route path="ebooks/my" element={<MyEbooksPage />} />
+      <Route path="ebooks/:id" element={<EbookDetailPage />} />
   </>
 )

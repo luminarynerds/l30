@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Search } from 'lucide-react'
+import { Search, BookOpen, Library, Calendar, Megaphone } from 'lucide-react'
 import { siteSearch, type SiteSearchResponse } from '@/api/site-search-api'
 import { searchStaticSiteIndex } from '@/utils/site-search-index'
 
@@ -100,7 +100,11 @@ export default function SiteSearchPage(): React.ReactElement {
               >
                 <div className="flex items-start gap-3">
                   <span className="mt-0.5 text-lsc-orange">
-                    <Search className="w-4 h-4" aria-hidden="true" />
+                    {item.entity_type === 'ebook' ? <Library className="w-4 h-4" aria-hidden="true" /> :
+                     item.entity_type === 'catalog' ? <BookOpen className="w-4 h-4" aria-hidden="true" /> :
+                     item.entity_type === 'event' ? <Calendar className="w-4 h-4" aria-hidden="true" /> :
+                     item.entity_type === 'announcement' ? <Megaphone className="w-4 h-4" aria-hidden="true" /> :
+                     <Search className="w-4 h-4" aria-hidden="true" />}
                   </span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
