@@ -1,88 +1,96 @@
-import { useState, useEffect } from 'react'
+import { useCallback } from 'react'
 import PresetSwitcher from './PresetSwitcher'
 import { DEFAULT_NEURODIVERGENT_SETTINGS } from '../lib/neurodivergent-presets'
+import { useAccessibility } from '../features/accessibility/hooks/useAccessibility'
 import type { NeurodivergentSettings } from '../types/neurodivergent-settings'
 
 /**
  * NeuroInclusiveControls - Provides preset-based accessibility controls
  * Integrates with PresetSwitcher to allow users to quickly apply
- * neurodivergent-friendly presets
+ * neurodivergent-friendly presets.
+ *
+ * Uses the unified accessibility system for persistence and CSS application.
  */
 export default function NeuroInclusiveControls() {
-  const [settings, setSettings] = useState<NeurodivergentSettings>(() => {
-    // Load from localStorage or use defaults
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('lsc-neurodivergent-settings')
-      if (stored) {
-        try {
-          return JSON.parse(stored)
-        } catch (_err) {
-          console.error('Failed to parse neurodivergent settings:', _err)
-        }
-      }
-    }
-    return DEFAULT_NEURODIVERGENT_SETTINGS
-  })
+  const { settings, updateSetting } = useAccessibility()
 
-  // Persist settings to localStorage whenever they change
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem('lsc-neurodivergent-settings', JSON.stringify(settings))
-      } catch (_err) {
-        console.error('Failed to save neurodivergent settings:', _err)
-      }
-    }
-  }, [settings])
-
-  // Apply settings to document when they change
-  useEffect(() => {
-    const root = document.documentElement
-
-    // Apply theme
-    if (settings.sensory.theme === 'dark') {
-      root.classList.add('dark')
-    } else if (settings.sensory.theme === 'light') {
-      root.classList.remove('dark')
-    } else if (settings.sensory.theme === 'auto') {
-      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-      root.classList.toggle('dark', isDark)
-    }
-
-    // Apply font settings
-    if (settings.sensory.fontFamily === 'dyslexic') {
-      root.classList.add('dyslexia-font')
-    } else {
-      root.classList.remove('dyslexia-font')
-    }
-
-    // Apply reduced motion
-    root.classList.toggle('reduce-motion', settings.sensory.reducedMotion || settings.reducedMotion)
-
-    // Apply focus mode
-    root.classList.toggle('focus-mode', settings.focus.focusMode)
-
-    // Apply high contrast
-    root.classList.toggle('high-contrast', settings.highContrast)
-
-    // Apply content density
-    root.setAttribute('data-density', settings.contentDensity || 'comfortable')
-  }, [settings])
-
-  const handleApplyPreset = (newSettings: NeurodivergentSettings) => {
-    setSettings(newSettings)
+  // Build a NeurodivergentSettings object from unified settings for PresetSwitcher compatibility
+  const neuroSettings = {
+    ...DEFAULT_NEURODIVERGENT_SETTINGS,
+    sensory: {
+      ...DEFAULT_NEURODIVERGENT_SETTINGS.sensory,
+      theme: settings.theme === 'system' ? 'auto' : settings.theme === 'high-contrast' ? 'high-contrast' : settings.theme,
+      fontFamily: settings.dyslexiaFont ? 'dyslexic' : 'standard',
+      reducedMotion: settings.reduceMotion,
+      mutedColors: settings.mutedColors,
+      showImages: settings.showImages,
+      bionicReading: settings.bionicReading,
+    },
+    focus: {
+      ...DEFAULT_NEURODIVERGENT_SETTINGS.focus,
+      focusMode: settings.focusMode,
+      blinders: settings.blinders,
+    },
+    processing: {
+      ...DEFAULT_NEURODIVERGENT_SETTINGS.processing,
+      plainLanguage: settings.plainLanguage,
+    },
+    anxiety: {
+      ...DEFAULT_NEURODIVERGENT_SETTINGS.anxiety,
+      undoEnabled: settings.undoEnabled,
+      noFOMO: settings.noFOMO,
+      anonymous: settings.anonymousMode,
+    },
+    reducedMotion: settings.reduceMotion,
+    mutedColors: settings.mutedColors,
+    highContrast: settings.highContrast,
+    showImages: settings.showImages,
+    contentDensity: settings.contentDensity,
+    breakRemindersEnabled: settings.breakReminders,
+    breakIntervalMinutes: settings.breakIntervalMinutes,
+    presetName: undefined, // TODO: track active preset name in unified system
   }
+
+  const handleApplyPreset = useCallback((newSettings: NeurodivergentSettings) => {
+    // Map preset values back to unified settings
+    const themeMap: Record<string, 'light' | 'dark' | 'high-contrast' | 'system'> = {
+      'light': 'light',
+      'dark': 'dark',
+      'auto': 'system',
+      'sepia': 'light', // No sepia in unified, fall back to light
+      'high-contrast': 'high-contrast',
+    }
+
+    updateSetting('theme', themeMap[newSettings.sensory.theme] || 'system')
+    updateSetting('dyslexiaFont', newSettings.sensory.fontFamily === 'dyslexic')
+    updateSetting('reduceMotion', newSettings.sensory.reducedMotion || newSettings.reducedMotion)
+    updateSetting('mutedColors', newSettings.sensory.mutedColors || newSettings.mutedColors)
+    updateSetting('highContrast', newSettings.highContrast)
+    updateSetting('showImages', newSettings.sensory.showImages && newSettings.showImages)
+    updateSetting('bionicReading', newSettings.sensory.bionicReading)
+    updateSetting('focusMode', newSettings.focus.focusMode)
+    updateSetting('blinders', newSettings.focus.blinders)
+    updateSetting('plainLanguage', newSettings.processing.plainLanguage)
+    updateSetting('undoEnabled', newSettings.anxiety.undoEnabled)
+    updateSetting('noFOMO', newSettings.anxiety.noFOMO)
+    updateSetting('anonymousMode', newSettings.anxiety.anonymous)
+    updateSetting('contentDensity', newSettings.contentDensity)
+    updateSetting('breakReminders', newSettings.breakRemindersEnabled)
+    updateSetting('breakIntervalMinutes', newSettings.breakIntervalMinutes)
+    updateSetting('quietMode', newSettings.focus.distractionFree)
+    updateSetting('explicitConfirmations', newSettings.processing.confirmActions)
+  }, [updateSetting])
 
   return (
     <div className="space-y-4">
       <PresetSwitcher
-        currentSettings={settings}
+        currentSettings={neuroSettings as unknown as NeurodivergentSettings}
         onApplyPreset={handleApplyPreset}
       />
-      
+
       <div className="mt-4 p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-700">
         <p className="text-sm text-purple-900 dark:text-purple-200">
-          <strong>Current preset:</strong> {settings.presetName || 'custom'}
+          <strong>Current preset:</strong> {neuroSettings.presetName || 'custom'}
         </p>
         <p className="text-xs text-purple-700 dark:text-purple-300 mt-1">
           You can customize individual settings after selecting a preset. Changes will be saved automatically.
