@@ -254,22 +254,6 @@ export default function Layout(): React.ReactElement {
 
           <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-2">
             <div className="flex items-center justify-between gap-2 xl:gap-4">
-              {/* Logo and branding */}
-              <Link
-                to="/"
-                className="flex items-center gap-3 flex-shrink-0 rounded-xl px-2 py-1 -mx-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
-                aria-label={`${t('header.libraryFullName')} - ${t('navigation.home')}`}
-              >
-                <div className="hidden sm:block">
-                  <span className="text-lg font-serif font-bold leading-tight block">
-                    {t('header.libraryName')}
-                  </span>
-                  <span className="text-xs text-earth-400 dark:text-lsc-cream/60 block lg:hidden xl:block">
-                    {t('header.librarySubtitle')}
-                  </span>
-                </div>
-              </Link>
-
               {/* ─── Desktop Navigation ─── */}
               {/* 5 items: 2 direct links + 3 dropdowns (max 5 items each) */}
               <nav
