@@ -3,8 +3,8 @@ Unified Search Service.
 
 Provides server-side unified search across physical catalog and digital collections:
 - Local catalog items (physical books, DVDs, etc.)
-- OverDrive digital content (ebooks, audiobooks)
-- Streaming services (Hoopla, Kanopy)
+- Palace Project digital content (ebooks, audiobooks)
+- Streaming services (Kanopy)
 - Indie ebooks
 
 Features:
