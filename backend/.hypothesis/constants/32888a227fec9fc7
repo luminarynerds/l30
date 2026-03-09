@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/core/rate_limit.py
+# hypothesis_version: 6.151.8
+
+['fixed-window', 'memory://']

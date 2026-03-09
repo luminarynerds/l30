@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/permission.py
+# hypothesis_version: 6.151.8
+
+[100, 200, 2500, 'CASCADE', 'Permission', 'RolePermission', 'permission', 'permissions', 'permissions.id', 'role_permissions', 'role_settings']

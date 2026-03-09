@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/lost_item_workflow_service.py
+# hypothesis_version: 6.151.8
+
+['0.00', '100', 'Auto-Lost', 'Checkout not found', 'System', 'Unknown item', 'catalog_item', 'custom', 'default', 'item_copy', 'marked as lost']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/user.py
+# hypothesis_version: 6.151.8
+
+[100, 200, 255, 500, '1.0', 'ADMIN', 'BOOKMOBILE', 'CASCADE', 'CHILD', 'Checkout', 'DIRECTOR', 'Favorite', 'HOMEBOND', 'Hold', 'LEGAL', 'PATRON', 'PrintJob', 'PrintQuota', 'PrintRefund', 'PrintRefund.user_id', 'ReadingList', 'RefreshToken', 'SET NULL', 'STAFF', 'SUPER_ADMIN', 'ScanToEmail', 'USA', 'User', 'User.id', 'active', 'addressstatus', 'all, delete-orphan', 'blocked', 'children', 'deceased', 'deleted_emails', 'email', 'instant', 'invalid', 'none', 'noticepreference', 'parent_guardian', 'password_history', 'patronstatus', 'print', 'refresh_tokens', 'returned_mail', 'select', 'sms', 'suspended', 'unverified', 'user', 'users', 'users.id', 'valid']

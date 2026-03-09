@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/domain/shared/events/__init__.py
+# hypothesis_version: 6.151.8
+
+['DomainEvent', 'EventMetadata', 'EventRegistry']

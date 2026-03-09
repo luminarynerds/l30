@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/staff/patrons_account_helpers.py
+# hypothesis_version: 6.151.8
+
+['Administrator access', 'Patron not found', 'allowed', 'consent_given', 'override_reason', 'requires_consent']

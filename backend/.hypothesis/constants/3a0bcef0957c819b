@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/utils/range_response.py
+# hypothesis_version: 6.151.8
+
+[b'\r\n', b'\r\n--', b'--', b'--\r\n', 1024, '"', '*', ',', 'Accept-Ranges', 'Content-Disposition', 'Content-Length', 'Content-Range', 'ETag', 'File not found', 'LSC_RANGE_BOUNDARY', 'Last-Modified', 'Precondition failed', 'W/"', '\\"', '^(\\d*)-(\\d*)$', 'bytes', 'bytes=', 'if-match', 'if-none-match', 'if-range', 'range', 'rb']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/announcements.py
+# hypothesis_version: 6.151.8
+
+[100, 200, 'announcements', 'important', 'normal', 'urgent', 'users.id']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/edi/edi_processor.py
+# hypothesis_version: 6.151.8
+
+['*.edi', '0', 'RJ', '__dict__', 'by_message_type', 'disputed_invoices', 'error', 'errors', 'failed', 'failed_transactions', 'filename', 'files_processed', 'inbound', 'list_files', 'operation', 'outbound', 'pending_invoices', 'pending_transactions', 'processed', 'raw_segments', 'succeeded', 'total_invoice_amount', 'total_transactions', 'transaction_id', 'transactions_created', 'value', 'vendor_id', 'vendors_processed']

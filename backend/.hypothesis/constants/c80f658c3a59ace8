@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/edi/edi_parser.py
+# hypothesis_version: 6.151.8
+
+['%Y%m%d', '%Y%m%d%H%M', '%y%m%d', "'", '+', '.', '0', '0.00', '102', '11', '12', '124', '125', '13', '137', '176', '2', '203', '21', '260', '46', '47', '79', '83', ':', '?', 'BGM', 'CUX', 'DESADV', 'DTM', 'EN', 'EQD', 'FTX', 'IB', 'IMD', 'INVOIC', 'LB', 'LIN', 'MEA', 'MOA', 'ON', 'ORDRSP', 'PAC', 'PIA', 'PO', 'PRI', 'QTY', 'RFF', 'TDT', 'UNA', 'UNB', 'UNH', 'UNS', 'USD']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/domain/circulation/value_objects/circulation_types.py
+# hypothesis_version: 6.151.8
+
+[1000, 'active', 'cancelled', 'claims_returned', 'damaged', 'expired', 'fulfilled', 'lost', 'lost_by_patron', 'lost_in_transit', 'overdue', 'pending', 'ready', 'returned', 'returned_damaged']

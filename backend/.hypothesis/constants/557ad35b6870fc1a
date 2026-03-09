@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/book_challenge.py
+# hypothesis_version: 6.151.8
+
+[255, 500, 5000, 'AGE_INAPPROPRIATE', 'ANTI_FAMILY', 'DRUGS_ALCOHOL', 'LANGUAGE', 'LGBTQ_CONTENT', 'OCCULT_SUPERNATURAL', 'OTHER', 'POLITICAL_VIEWPOINT', 'RACISM', 'RELIGIOUS_VIEWPOINT', 'SEXUAL_CONTENT', 'VIOLENCE', 'Your full name', 'primary_reason']

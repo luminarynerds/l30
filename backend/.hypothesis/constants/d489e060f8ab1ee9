@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/equipment.py
+# hypothesis_version: 6.151.8
+
+[100, 404, ',', '/agreements', '/agreements/my', '/alerts', '/available', '/barcode/{barcode}', '/checkout', '/checkouts/my', '/equipment', '/maintenance', '/maintenance/due', '/renew/{checkout_id}', '/reports/by-type', '/reports/dashboard', '/reports/maintenance', '/reports/overdue', '/reports/popular', '/reports/summary', '/reports/utilization', '/reservations', '/reservations/my', '/{equipment_id}', 'Agreement not found', 'Alert not found', 'Equipment not found', 'Patron not found', 'alerts_created', 'equipment', 'ok', 'overdue', 'processing_needed', 'ready_to_process', 'status']

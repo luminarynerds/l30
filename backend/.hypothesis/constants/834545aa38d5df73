@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/domain/finance/events/__init__.py
+# hypothesis_version: 6.151.8
+
+['DamageChargeAssessed', 'FineAssessed', 'FinePaidInFull', 'FineWaived', 'PatronAccountBlocked', 'PaymentPlanCompleted', 'PaymentPlanCreated', 'PaymentRecorded']

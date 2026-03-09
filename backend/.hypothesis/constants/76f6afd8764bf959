@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/room_service.py
+# hypothesis_version: 6.151.8
+
+[100, 3600, '%A', '%H:%M', '%I:%M %p', ', ', '00:00', '09:00', '21:00', '23:59', 'Friday', 'Guest', 'Monday', 'Saturday', 'Sunday', 'Thursday', 'Tuesday', 'Wednesday', 'approved_at', 'approver', 'by_day', 'by_hour', 'cancellation_rate', 'cancelled_at', 'cancelled_by', 'close', 'day_of_week', 'dow', 'duration_minutes', 'end_time', 'epoch', 'hour', 'no_show_count', 'no_show_rate', 'now', 'open', 'parent_id', 'patron_id', 'peak_day', 'peak_hour', 'reason', 'room_id', 'start_time', 'status', 'total_attendees', 'total_hours_booked', 'total_reservations', 'utilization_rate']

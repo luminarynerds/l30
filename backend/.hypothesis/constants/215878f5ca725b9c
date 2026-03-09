@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/board_report_service.py
+# hypothesis_version: 6.151.8
+
+[100, 86400, '0', 'active', 'active_checkouts', 'active_holds', 'active_patrons', 'availability_rate', 'available', 'available_items', 'avg_checkout_days', 'by_type', 'checked_out', 'checked_out_items', 'circulation', 'collection', 'comparison', 'completed_checkouts', 'count', 'daily_collection', 'end_date', 'epoch', 'financial', 'general', 'generated', 'generated_at', 'holds', 'monthly', 'monthly_breakdown', 'new_holds', 'new_patrons', 'outstanding_balance', 'patron', 'patrons', 'patrons_with_fines', 'payment_methods', 'period', 'revenue_by_type', 'start_date', 'total_balance', 'total_checkouts', 'total_items', 'total_revenue', 'total_titles', 'trends']

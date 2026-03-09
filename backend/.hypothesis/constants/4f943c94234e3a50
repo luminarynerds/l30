@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/settings_reversion_service.py
+# hypothesis_version: 6.151.8
+
+[500, 'Settings reversion', 'audit_log_id', 'message', 'new', 'new_value', 'old', 'old_value', 'reason', 'reverted_from', 'reverted_settings', 'reverted_to', 'setting_key', 'success', 'value', 'warnings']

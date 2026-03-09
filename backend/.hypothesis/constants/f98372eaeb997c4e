@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/legal/reviews.py
+# hypothesis_version: 6.151.8
+
+[100, 180, 200, 365, 400, 404, 500, 1095, '/audit-log', '/cycles', '/cycles/{cycle_id}', '/legal/reviews', 'action_items', 'approved', 'assigned_to', 'audit_logs', 'category', 'completed_date', 'created_at', 'document', 'document_id', 'document_number', 'due_date', 'event_description', 'event_type', 'field_changes', 'id', 'ip_address', 'legal-reviews', 'limit', 'name', 'new_values', 'offset', 'old_values', 'outcome_summary', 'recommendations', 'requires_update', 'review_committee', 'review_count', 'review_cycle_id', 'review_cycles', 'review_date', 'review_frequency', 'reviewer', 'reviewer_id', 'reviews', 'role', 'scheduled_date', 'started_date', 'status', 'title', 'total', 'updated_at', 'user']

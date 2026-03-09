@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/virus_scanner.py
+# hypothesis_version: 6.151.8
+
+[b'%PDF-', b'/JS', b'/JavaScript', b'/bin/bash', b'/bin/sh', b'AutoOpen', b'Auto_Open', b'BOOKMOBI', b'Document_Open', b'IEX(', b'MZ\x90\x00', b'PK\x03\x04', b'PK\x05\x06', b'TEXtREAd', b'cmd.exe', b'powershell', b'\x7fELF', -10240, 100, 1024, 3310, '/JS', '/JavaScript', 'CLAMAV_HOST', 'CLAMAV_SOCKET', 'FOUND', 'Known.Malware.Hash', 'OK', 'UNKNOWN', 'VIRUS_SCAN_ENABLED', 'azw3', 'clamav', 'clean', 'development', 'epub', 'error', 'expected_format', 'hash_check', 'heuristics', 'infected', 'low', 'magic_bytes', 'mobi', 'none', 'patterns', 'pdf', 'raw_status', 'replace', 'severity', 'sha256', 'skipped', 'stream', 'suspicious', 'utf-8']

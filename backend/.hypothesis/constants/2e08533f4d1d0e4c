@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/cannabis/__init__.py
+# hypothesis_version: 6.151.8
+
+['AnalyticsService', 'CannabisService', 'EffectsService', 'InventoryService', 'StrainService', 'generate_slug']

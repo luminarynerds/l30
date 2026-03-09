@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/gutenberg_service.py
+# hypothesis_version: 6.151.8
+
+[100, ',', 'Book not found', 'application/epub', 'application/epub+zip', 'application/pdf', 'birth_year', 'books_synced', 'death_year', 'en', 'name', 'pages_synced', 'success', 'text/html', 'text/plain']

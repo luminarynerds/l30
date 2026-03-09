@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/indie/catalog.py
+# hypothesis_version: 6.151.8
+
+[100, 200, '/authors/{author_id}', '/cache/metrics', '/catalog', '/catalog/{ebook_id}', '/indie', '/trending', '7d', 'Author not found', 'Ebook not found', '^(7d|30d|90d)$', 'author_id', 'author_pen_name', 'available_copies', 'avg_rating', 'borrow_count', 'content_rating', 'count', 'cover_url', 'ebook_id', 'genre', 'indie-catalog', 'period', 'recommendation_type', 'recommendations', 'score', 'title', 'total_copies', 'trending']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/board/motions.py
+# hypothesis_version: 6.151.8
+
+[100, 400, 403, 404, '/board', '/motions/{motion_id}', '/resolutions', 'ADMIN', 'Committee not found', 'Filter by category', 'Filter by status', 'Meeting not found', 'Motion deleted', 'Motion not found', 'Resolution deleted', 'Resolution not found', 'STAFF', 'SUPER_ADMIN', 'adopted', 'board-motions', 'called_to_vote', 'closed', 'draft', 'failed', 'message', 'passed', 'pending', 'proposed', 'referred', 'rescinded', 'seconded', 'superseded', 'tabled', 'under_discussion', 'under_review', 'withdrawn']

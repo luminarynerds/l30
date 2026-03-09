@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/main.py
+# hypothesis_version: 6.151.8
+
+[100, 200, 422, 500, 503, 600, 1000, '.', '/api/v1/health', '/api/v1/health/db', '/docs', '/health', '/redoc', '/status', '0.1.0', 'Accept', 'Authorization', 'Content-Length', 'Content-Type', 'DELETE', 'GET', 'INTERNAL_ERROR', 'Invalid value', 'OPTIONS', 'Origin', 'PATCH', 'POST', 'PUT', 'SELECT 1', 'Unhandled exception', 'VALIDATION_ERROR', 'X-Request-ID', 'X-Requested-With', 'caches_warmed', 'code', 'connected', 'database', 'debug', 'degraded', 'details', 'disconnected', 'environment', 'error', 'error_type', 'field', 'fixed_count', 'healthy', 'host', 'is_warm', 'loc', 'lsc-library', 'message', 'method', 'msg', 'ok', 'path', 'port', 'request_id', 'service', 'shutdown', 'startup', 'status', 'total_duration_ms', 'type', 'unhealthy', 'unknown', 'validation_error', 'version', 'x-request-id']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/release_ingestion.py
+# hypothesis_version: 6.151.8
+
+['google_books']

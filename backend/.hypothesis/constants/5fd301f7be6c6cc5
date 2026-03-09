@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/user.py
+# hypothesis_version: 6.151.8
+
+[100, 200, 500, '.test', 'User password', 'bearer', 'before', 'email', 'full', 'new_password', 'password', 'username']

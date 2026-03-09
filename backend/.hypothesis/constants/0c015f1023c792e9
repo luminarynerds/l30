@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/legal/wizard.py
+# hypothesis_version: 6.151.8
+
+[100, '/wizard/start', 'English', 'category', 'completed', 'current_step', 'description', 'difficulty_level', 'filing_fee', 'form_count', 'form_number', 'help_text', 'id', 'is_active', 'is_featured', 'is_published', 'item', 'jurisdiction', 'jurisdiction_county', 'jurisdiction_state', 'languages_available', 'legal-forms', 'message', 'name', 'next_question', 'next_steps', 'options', 'plain_language_title', 'printable_checklist', 'progress_percentage', 'question_text', 'question_type', 'reading_level', 'recommended_forms', 'recommended_guides', 'recommended_packets', 'referred', 'required', 'session_token', 'slug', 'status', 'summary', 'title', 'topic_id', 'topic_name', 'total_filing_fee']

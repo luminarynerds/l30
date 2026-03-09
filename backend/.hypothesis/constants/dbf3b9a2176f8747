@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/users.py
+# hypothesis_version: 6.151.8
+
+[100, 400, 36500, '%', '%Y-%m-%d', '%Y-%m-%d %H:%M:%S', ',', '/bulk-activate', '/bulk-deactivate', '/bulk-delete', '/bulk-lock', '/bulk-unlock', '/export', '/me', '/stats', '/users', '/{user_id}', '/{user_id}/lock', '/{user_id}/unlock', 'Active', 'Content-Disposition', 'Content-Type', 'Created Date', 'Email', 'First Name', 'ID', 'Inactive', 'Last Login', 'Last Name', 'Locked', 'Never', 'No', 'Role', 'Status', 'User not found', 'User-Agent', 'X-Forwarded-For', 'X-Real-IP', 'Yes', '\\', '\\%', '\\\\', '\\_', '_', 'active', 'asc', 'changes', 'count', 'created_at', 'email', 'inactive', 'last_login', 'locked', 'message', 'month', 'name', 'new', 'old', 'pending', 'processed', 'role', 'status', 'text/csv', 'total', 'user_ids', 'users', 'value', 'year']

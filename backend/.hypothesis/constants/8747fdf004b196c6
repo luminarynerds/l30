@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/legal/compliance_service.py
+# hypothesis_version: 6.151.8
+
+[100, 365, 400, 'Proof of benefits', 'annual_income', 'criteria', 'documentation', 'eligibility_notes', 'eligibility_reason', 'estimated_cost', 'estimated_timeline', 'example_url', 'exclusions', 'form_id', 'form_ids', 'form_url', 'household_size', 'instructions_url', 'is_eligible', 'max_checked', 'next_steps', 'requirements', 'waiting_period_met']

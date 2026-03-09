@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/gutenberg.py
+# hypothesis_version: 6.151.8
+
+[100, 200, 404, ',', '/books/{book_id}', '/dashboard', '/downloads', '/favorites', '/favorites/{book_id}', '/gutenberg', '/popular', '/search', '/stats', '/sync', '/sync/status', 'Book not found', 'Favorite not found', 'Filter by author', 'Filter by title', 'Page number', 'Resource not found', 'Search query', 'api', 'gutenberg', 'local', 'message', 'ok', 'triggered_by']

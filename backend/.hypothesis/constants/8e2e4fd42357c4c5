@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/domain/makerspaces/events/__init__.py
+# hypothesis_version: 6.151.8
+
+['BookingCancelled', 'BookingCompleted', 'BookingConfirmed', 'BookingCreated', 'CertificationGranted', 'EquipmentRegistered']

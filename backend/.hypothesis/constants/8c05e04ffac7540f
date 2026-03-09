@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/domain/finance/events/finance_events.py
+# hypothesis_version: 6.151.8
+
+['PatronAccount']

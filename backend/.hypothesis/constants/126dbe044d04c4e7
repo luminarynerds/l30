@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/board/attendance.py
+# hypothesis_version: 6.151.8
+
+[100, 200, 'BoardMeeting', 'CASCADE', 'User', 'absent', 'attendance_records', 'attending', 'board_meetings.id', 'excused', 'left_early', 'meeting_attendance', 'no_response', 'not_attending', 'present', 'tardy', 'tentative', 'users.id']

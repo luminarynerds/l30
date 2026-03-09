@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/acquisition/main.py
+# hypothesis_version: 6.151.8
+
+[100, '-FY', '/acquisition', '/funds', '/funds/rollover', '/funds/{fund_id}', '0.00', 'Fund not found', 'acquisition-funds', 'ok', 'status']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/core/email.py
+# hypothesis_version: 6.151.8
+
+[30.0, 200, 201, 202, '#2C1810', '#5C4F3D', '#8B7B6A', '#D68533', '#E5E0D8', '#E89B44', '#F0EDE8', '-', '123 Main Street', 'Authorization', 'Canada', 'Content-Type', 'Email request error', 'Email send timeout', 'Failed to send email', 'K0H 1R0', 'List-Unsubscribe', 'ON', 'Reset Your Password', "Schitt's Creek", 'Valued Patron', '_', 'application/json', 'application/pdf', 'attachment', 'attachments', 'body', 'border', 'button', 'button_hover', 'categories', 'city', 'content', 'country', 'cover_url', 'disposition', 'divider', 'double-optin', 'email', 'error', 'error_type', 'filename', 'from', 'headers', 'heading', 'name', 'new-arrivals', 'newsletter', 'personalizations', 'preferences-updated', 'state', 'street', 'subject', 'text/html', 'text_light', 'there', 'to', 'to_email', 'type', 'value', 'welcome', 'zip']

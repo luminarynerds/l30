@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/ai_config.py
+# hypothesis_version: 6.151.8
+
+[100, 'User', 'ai_configurations', 'users.id']

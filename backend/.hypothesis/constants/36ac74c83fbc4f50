@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/indie/lending.py
+# hypothesis_version: 6.151.8
+
+[200, 204, 400, 403, 404, '/borrow', '/borrows/active', '/indie', '/waitlist/{ebook_id}', 'Already on waitlist', 'Borrow not found', 'Ebook not found', 'File not found', 'IndieLibrary', 'Invalid access token', 'application/epub+zip', 'application/pdf', 'borrow_id', 'borrow_period_days', 'eligible', 'epub', 'formats_supported', 'indie-lending', 'lending_service', 'message', 'mobi', 'pdf', 'range', 'reason', 'requires_approval']
