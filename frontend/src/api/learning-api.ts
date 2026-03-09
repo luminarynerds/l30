@@ -3,8 +3,6 @@
  * Handles all learning-related API calls (courses, lessons, progress tracking)
  */
 
-import { apiClient } from '../lib/api-client'
-
 // Type definitions
 export interface Course {
   id: number
@@ -55,53 +53,96 @@ export interface QuizResult {
   correct_answers: number
 }
 
+// API Base and helper
+const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1'
+
+async function apiGet<T>(endpoint: string, options?: { params?: Record<string, any> }): Promise<T> {
+  const url = new URL(`${API_BASE}${endpoint}`, window.location.origin)
+  if (options?.params) {
+    Object.entries(options.params).forEach(([key, value]) => {
+      url.searchParams.set(key, String(value))
+    })
+  }
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+  })
+  if (!response.ok) throw new Error(`API error: ${response.status}`)
+  return response.json()
+}
+
+async function apiPost<T>(endpoint: string, body?: any): Promise<T> {
+  const requestBody: string | null = body ? JSON.stringify(body) : null
+  const response = await fetch(`${API_BASE}${endpoint}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: requestBody,
+    credentials: 'include',
+  })
+  if (!response.ok) throw new Error(`API error: ${response.status}`)
+  return response.json()
+}
+
+async function apiPut<T>(endpoint: string, body?: any): Promise<T> {
+  const requestBody: string | null = body ? JSON.stringify(body) : null
+  const response = await fetch(`${API_BASE}${endpoint}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: requestBody,
+    credentials: 'include',
+  })
+  if (!response.ok) throw new Error(`API error: ${response.status}`)
+  return response.json()
+}
+
 // API Endpoints
 export const learningAPI = {
   // Courses
   listCourses: async (published_only: boolean = true) => {
     const params = published_only ? { published: 'true' } : {}
-    return apiClient.get('/learning/courses', { params })
+    return apiGet('/learning/courses', { params })
   },
 
   getCourse: async (courseId: number) => {
-    return apiClient.get(`/learning/courses/${courseId}`)
+    return apiGet(`/learning/courses/${courseId}`)
   },
 
   // Enrollment
   enrollCourse: async (courseId: number) => {
-    return apiClient.post(`/learning/enroll/${courseId}`)
+    return apiPost(`/learning/enroll/${courseId}`)
   },
 
   getEnrollments: async () => {
-    return apiClient.get('/learning/my-enrollments')
+    return apiGet('/learning/my-enrollments')
   },
 
   // Lessons
   getLesson: async (lessonId: number) => {
-    return apiClient.get(`/learning/lessons/${lessonId}`)
+    return apiGet(`/learning/lessons/${lessonId}`)
   },
 
   updateLessonProgress: async (lessonId: number, progress: Partial<LessonProgress>) => {
-    return apiClient.put(`/learning/lessons/${lessonId}/progress`, progress)
+    return apiPut(`/learning/lessons/${lessonId}/progress`, progress)
   },
 
   // Quiz
   submitQuiz: async (lessonId: number, answers: Record<string, string>) => {
-    return apiClient.post(`/learning/lessons/${lessonId}/quiz-submit`, { answers })
+    return apiPost(`/learning/lessons/${lessonId}/quiz-submit`, { answers })
   },
 
   // Progress tracking
   getUserProgress: async (courseId: number) => {
-    return apiClient.get(`/learning/courses/${courseId}/progress`)
+    return apiGet(`/learning/courses/${courseId}/progress`)
   },
 
   // Certificates
   getCertificates: async () => {
-    return apiClient.get('/learning/certificates')
+    return apiGet('/learning/certificates')
   },
 
   verifyCertificate: async (certificateId: string) => {
-    return apiClient.get(`/learning/certificates/${certificateId}/verify`)
+    return apiGet(`/learning/certificates/${certificateId}/verify`)
   },
 }
 
