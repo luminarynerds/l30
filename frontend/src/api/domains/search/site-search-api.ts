@@ -1,4 +1,4 @@
-import { fetchApi } from '@/lib/api-client'
+import { apiClient } from '@/lib/api-client'
 
 export interface SiteSearchResult {
   id: string
@@ -24,10 +24,5 @@ export async function performSiteSearch(params: {
   page?: number
   per_page?: number
 }): Promise<SiteSearchResponse> {
-  const query = new URLSearchParams()
-  query.set('q', params.q)
-  if (params.page) query.set('page', String(params.page))
-  if (params.per_page) query.set('per_page', String(params.per_page))
-
-  return fetchApi<SiteSearchResponse>(`/search?${query.toString()}`)
+  return apiClient<SiteSearchResponse>('/search', { params: params as any })
 }

@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
-import learningAPI, { Course, LessonProgress } from '../api/learning-api'
+import learningAPI, { LessonProgress } from '../api/learning-api'
 
 /**
  * Hook for managing learning course enrollment and progress
