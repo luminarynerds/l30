@@ -1,7 +1,7 @@
 # LSC Security and Monitoring Transparency
 
-**Effective Date:** 2026
-**Last Updated:** February 2026
+**Effective Date:** February 1, 2026
+**Last Updated:** March 2026
 **Status:** Active
 
 ---
@@ -383,7 +383,7 @@ Patrons have the right to:
 6. **File complaint**: If monitoring practices violate policy
 
 **Procedure for accessing own data**:
-- Email or visit: [Contact info]
+- Email or visit: privacy@littleschittcreek.gov or visit any LSC branch
 - Request what data (video, logs, incident records, etc.)
 - Specify date range if applicable
 - Response within 30 days
@@ -480,7 +480,7 @@ LSC establishes quarterly review of monitoring practices:
 - **SAFETY_INCIDENT_MANAGEMENT.md** - Incident documentation and limits
 - **PATRON_BANNING_APPEAL.md** - Use of monitoring in enforcement
 - **GDPR_DELETION_PROCESS.md** - Data deletion procedures
-- **STAFF_TRAINING_PRIVACY.md** - Staff training on privacy practices
+- **STAFF_TRAINING_SAFETY_POLICIES.md** - Staff training on privacy and safety practices
 
 ---
 
@@ -496,7 +496,7 @@ Material changes require Library Director approval and community notification.
 
 **Policy version**: 1.0
 **Next review date**: February 2027
-**Last amended**: February 2026
+**Last amended**: March 2026
 
 ---
 
@@ -535,11 +535,11 @@ WHAT WE DO NOT DO:
 YOUR RIGHTS:
 - Access: You can request a copy of camera footage showing you
 - Privacy: You control your reading history (can opt in/out)
-- Questions: Contact [Name] at [phone/email]
+- Questions: Contact privacy@littleschittcreek.gov or call (555) 123-4567
 
 For our complete transparency policy, see our Privacy Policy and Security
 Transparency document on our website.
 
-Questions? Contact LSC Privacy Officer at [contact info]
+Questions? Contact LSC Privacy Officer at privacy@littleschittcreek.gov or (555) 123-4567
 ```
 

@@ -1,7 +1,7 @@
 # LSC Restorative Justice and Community Relations
 
-**Effective Date:** 2026
-**Last Updated:** February 2026
+**Effective Date:** February 1, 2026
+**Last Updated:** March 2026
 **Status:** Active
 
 ---
@@ -434,7 +434,7 @@ Restorative justice approach reviewed annually:
 - **SAFETY_INCIDENT_MANAGEMENT.md** - Incident categories and when enforcement needed
 - **PATRON_BANNING_APPEAL.md** - Enforcement approach when restoration insufficient
 - **MENTAL_HEALTH_ADA_COMPLIANCE.md** - Support for patrons with barriers to behavior change
-- **STAFF_TRAINING_RESTORATIVE_JUSTICE.md** - Staff training curriculum
+- **STAFF_TRAINING_SAFETY_POLICIES.md** - Staff training curriculum (includes restorative justice module)
 
 ---
 
@@ -450,7 +450,7 @@ Amendments approved by Library Director in consultation with community justice o
 
 **Policy version**: 1.0
 **Next review date**: February 2027
-**Last amended**: February 2026
+**Last amended**: March 2026
 
 ---
 

@@ -1,6 +1,8 @@
 # LSC (Little Schitt Creek Regional Library System) Patron Privacy Policy
 
-**Last Updated: February 2025**
+**Last Updated: March 2026**
+**Effective Date: March 2026**
+**Next Review Date: March 2027**
 
 ## Introduction
 
@@ -66,6 +68,16 @@ All staff access to patron records is logged, including:
 
 ## Data Retention & Deletion
 
+For the complete data retention schedule, see our [Data Retention Schedule](policies/DATA_RETENTION_SCHEDULE.md).
+
+### Retention Periods for Active Accounts
+- **Checkout records**: Retained while account is active; anonymized upon account deletion
+- **Reading history**: Retained only if opted-in; deletable by patron at any time
+- **Staff access logs**: 1 year
+- **Security camera footage**: 30 days (auto-deleted)
+- **Computer session logs**: 90 days (auto-deleted)
+- **Financial records**: 3-5 years (per legal requirements; anonymized after retention period)
+
 ### Automatic Deletion
 Certain data is automatically deleted or anonymized:
 - Overdue notices: Deleted after resolution
@@ -96,9 +108,13 @@ You can request account deletion at any time:
 ## COPPA Compliance (Children Under 13)
 
 If you are under 13 years old:
-- A parent or guardian must provide consent before your account is created
-- Your parent/guardian can request deletion of your account
-- Your reading activity and checkout history cannot be tracked without explicit consent
+- A parent or guardian must provide verifiable consent before your account is created
+- We collect only the minimum information needed to provide library services (name, parent/guardian contact)
+- Your parent/guardian can review the personal information we have collected about you
+- Your parent/guardian can request deletion of your account and all associated data
+- Your parent/guardian can revoke consent at any time
+- Your reading activity and checkout history cannot be tracked without explicit parental consent
+- We do not condition library services on a child providing more information than is reasonably necessary
 
 ## Data Security
 
@@ -114,11 +130,19 @@ If you are under 13 years old:
 
 ### Data Breaches
 In the event of a data breach affecting your personal information:
-- We will notify you within 72 hours (per GDPR requirements)
-- We will notify affected patrons of the nature and extent of the breach
+- We will notify the relevant supervisory authority within 72 hours (per GDPR Article 33, where applicable)
+- We will notify affected patrons without undue delay of the nature and extent of the breach
+- We will comply with applicable state breach notification laws
 - We will provide guidance on protective measures
 
-## GDPR & CCPA Compliance
+## GDPR & CCPA/CPRA Compliance
+
+### Lawful Basis for Processing (GDPR)
+We process your personal data on the following legal bases:
+- **Contractual necessity**: To provide library services (account management, checkouts, holds)
+- **Legitimate interest**: For facility security, fraud prevention, and service improvement
+- **Consent**: For optional features such as reading history tracking and recommendations
+- **Legal obligation**: For financial record-keeping and responding to lawful requests
 
 ### GDPR (General Data Protection Regulation)
 - **Right to Access**: You can request all your personal data
@@ -126,12 +150,27 @@ In the event of a data breach affecting your personal information:
 - **Right to Data Portability**: You can export all your library data
 - **Right to Rectification**: You can correct inaccurate information
 - **Right to Restrict Processing**: You can limit how we use your data
+- **Right to Object**: You can object to processing based on legitimate interest
+- **Right to Lodge a Complaint**: You have the right to lodge a complaint with a data protection supervisory authority
 
-### CCPA (California Consumer Privacy Act)
+### CCPA/CPRA (California Consumer Privacy Act / California Privacy Rights Act)
 - You have the right to know what personal information is collected
 - You have the right to delete personal information
-- You have the right to opt-out of data sharing
+- You have the right to correct inaccurate personal information
+- You have the right to opt-out of the sale or sharing of personal data
+- You have the right to limit the use of sensitive personal information
 - You can request data portability
+- We do NOT sell patron data. See our "Third-Party Data Sharing" section below.
+
+### International Data Transfers
+All patron data is stored and processed within the United States. We do not transfer patron data outside of the United States. If this changes, we will update this policy and provide appropriate safeguards (such as Standard Contractual Clauses) for any international transfers.
+
+### Cookies and Tracking Technologies
+Our online catalog and patron portal use the following technologies:
+- **Session cookies**: Required for login authentication; expire when you close your browser or after session timeout
+- **Preference cookies**: Store your privacy and display settings; persist until you clear them
+- We do NOT use third-party tracking cookies, advertising cookies, or analytics services that track individual patrons
+- Reading history tracking is disabled by default and requires your explicit opt-in
 
 ## Third-Party Data Sharing
 
@@ -163,10 +202,10 @@ We may update this privacy policy from time to time. We will notify patrons of s
 ## Contact Us
 
 **Privacy & Compliance Team**
-Little Schitt Creek Regional Library System
+Little Schitt Creek Regional Library System (LSC)
 123 Oak Street
 Little Schitt Creek, SN 12345
 Phone: (555) 123-4567
-Email: privacy@littleschitt.com
+Email: privacy@littleschittcreek.gov
 
 **Your rights matter.** If you have questions about your privacy or believe your rights have been violated, please contact our Privacy team immediately.
