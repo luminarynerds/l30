@@ -357,7 +357,7 @@ class LinkHealthService:
     ) -> LinkHealthAlert:
         """Create alert for broken link."""
         severity = "critical" if summary.source in (
-            LinkSource.overdrive, LinkSource.hoopla, LinkSource.kanopy
+            LinkSource.palace, LinkSource.kanopy
         ) else "warning"
 
         alert = LinkHealthAlert(
@@ -515,18 +515,13 @@ class LinkHealthService:
 
     async def check_digital_platform_endpoints(self) -> dict[str, Any]:
         """
-        Check critical digital platform endpoints (OverDrive, Hoopla, etc.).
+        Check critical digital platform endpoints (Palace Project, Kanopy, etc.).
         """
         endpoints = [
             {
-                "url": "https://api.overdrive.com/v1/libraries",
-                "source": LinkSource.overdrive,
-                "name": "OverDrive API",
-            },
-            {
-                "url": "https://www.hoopladigital.com/api/v1/status",
-                "source": LinkSource.hoopla,
-                "name": "Hoopla API",
+                "url": "https://circulation.thepalaceproject.org/",
+                "source": LinkSource.palace,
+                "name": "Palace Project API",
             },
             {
                 "url": "https://www.kanopy.com/",

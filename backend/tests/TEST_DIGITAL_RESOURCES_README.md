@@ -10,7 +10,9 @@ Main test file: `tests/integration/test_digital_resources_comprehensive.py`
 
 ## Test Coverage
 
-### 1. OverDrive Integration and Patron Tokens
+### 1. OverDrive Integration and Patron Tokens (Deprecated)
+
+> **Deprecated:** OverDrive integration has been replaced by Palace Project. These tests are retained for legacy compatibility. See "Palace Project Integration" below for the current approach.
 
 Tests in: `TestOverDrivePatronTokens`
 
@@ -24,6 +26,10 @@ Tests in: `TestOverDrivePatronTokens`
 - Token expiration monitoring with 5-minute refresh buffer
 - Token refresh before expiry
 - Session tracking of valid tokens
+
+### 1a. Palace Project Integration
+
+Palace Project is the replacement for OverDrive. New digital content tests should target the Palace Project API and its corresponding test fixtures. Palace Project handles catalog searching, patron authentication, checkout/return operations, hold management, and availability checking.
 
 ### 2. Digital Content Availability Checking
 
@@ -45,7 +51,7 @@ Tests in: `TestDigitalContentAvailability`
 
 Tests in: `TestStreamingServiceManagement`
 
-- **test_create_streaming_service_config**: Tests creating streaming service configurations (Hoopla, Kanopy)
+- **test_create_streaming_service_config**: Tests creating streaming service configurations (Palace Project, Kanopy)
 - **test_streaming_service_enabling**: Validates enabling/disabling services
 - **test_streaming_budget_tracking**: Tests library-wide budget tracking
 
@@ -102,7 +108,7 @@ Tests in: `TestDigitalCheckoutLimits`
 - Library-wide budget enforcement (fiscal year/month)
 - Per-patron monthly checkout limits by service
 - Default limits by user role
-- Separate limits for Hoopla and Kanopy
+- Separate limits for Palace Project and Kanopy
 - Budget tracking and remaining amount calculation
 - Checkout limit validation before allowing operations
 
@@ -146,7 +152,7 @@ Tests in: `TestDigitalResourceEndpoints`
   - View budgets and spending (staff access)
 
 - **test_streaming_catalog_search_endpoint**: `GET /api/v1/streaming/catalog/search?q=query`
-  - Search streaming catalogs (Hoopla, Kanopy)
+  - Search streaming catalogs (Palace Project, Kanopy)
 
 - **test_streaming_patron_dashboard_endpoint**: `GET /api/v1/streaming/patron/dashboard`
   - Patron's streaming overview
@@ -217,7 +223,10 @@ poetry run pytest tests/integration/test_digital_resources_comprehensive.py -m i
 
 ## Database Models Tested
 
-### OverDrive Models
+### OverDrive Models (Legacy)
+
+> **Note:** These models are retained for legacy compatibility. New development should use Palace Project models.
+
 - `OverDriveCheckout` - Digital loan tracking
 - `OverDriveHold` - Digital hold management
 - `OverDriveAvailabilityCache` - Availability caching
@@ -269,8 +278,7 @@ poetry run pytest tests/integration/test_digital_resources_comprehensive.py -m i
 
 ## Integration Points
 
-- OverDrive/Libby Marketplace API
-- Hoopla Digital API
+- Palace Project API (replaced OverDrive/Libby Marketplace API)
 - Kanopy API
 - Webhook system for real-time notifications
 - User/Role permission system

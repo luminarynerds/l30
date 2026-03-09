@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n'
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import {
@@ -33,6 +34,7 @@ import toast from 'react-hot-toast'
 type TabType = 'overview' | 'budgets' | 'settings'
 
 export default function StaffStreamingPage() {
+  const { t } = useTranslation()
   const { token, user } = useAuth()
   const [activeTab, setActiveTab] = useState<TabType>('overview')
   const [loading, setLoading] = useState(true)
@@ -76,7 +78,7 @@ export default function StaffStreamingPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
       </div>
     )
   }
@@ -90,13 +92,13 @@ export default function StaffStreamingPage() {
             <div>
               <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">Streaming Services</h1>
               <p className="text-earth-600 dark:text-earth-300 mt-1">
-                Manage Hoopla streaming integration
+                Manage Palace Project and Kanopy streaming integration
               </p>
             </div>
             <button
               onClick={handleRefresh}
               disabled={refreshing}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
               <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
               Refresh
@@ -115,7 +117,7 @@ export default function StaffStreamingPage() {
                 onClick={() => setActiveTab(tab.id as TabType)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                   activeTab === tab.id
-                    ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+                    ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
                     : 'text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700'
                 }`}
               >
@@ -211,18 +213,18 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
                 <div className="flex items-center gap-3">
                   <div
                     className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                      service.service === 'hoopla' ? 'bg-purple-100' : 'bg-earth-100 dark:bg-earth-800/30'
+                      service.service === 'palace' ? 'bg-green-100 dark:bg-green-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
                     }`}
                   >
                     <Play
                       className={`w-5 h-5 ${
-                        service.service === 'hoopla' ? 'text-purple-600' : 'text-lsc-orange dark:text-lsc-orange-light'
+                        service.service === 'palace' ? 'text-green-600' : 'text-blue-600'
                       }`}
                     />
                   </div>
                   <div>
                     <p className="font-medium text-earth-900 dark:text-earth-50">
-                      {formatServiceName(service.service as 'hoopla' | 'kanopy')}
+                      {formatServiceName(service.service as 'palace' | 'kanopy')}
                     </p>
                     <p className="text-sm text-earth-600 dark:text-earth-300">
                       {service.unique_patrons} patrons
@@ -262,7 +264,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
                       </div>
                       <div className="h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-earth-500 rounded-full"
+                          className="h-full bg-blue-500 rounded-full"
                           style={{ width: `${percentage}%` }}
                         />
                       </div>
@@ -315,7 +317,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
             return (
               <div
                 key={day.date}
-                className="flex-1 bg-earth-500 rounded-t hover:bg-lsc-orange transition-colors cursor-pointer group relative"
+                className="flex-1 bg-blue-500 rounded-t hover:bg-blue-600 transition-colors cursor-pointer group relative"
                 style={{ height: `${height}%`, minHeight: '4px' }}
                 title={`${day.date}: ${day.checkouts} checkouts`}
               >
@@ -364,21 +366,21 @@ function BudgetsTab({ budgets }: { budgets: StreamingBudget[] }) {
                     <div className="flex items-center gap-3">
                       <div
                         className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                          budget.service_name === 'hoopla' ? 'bg-purple-100' : 'bg-earth-100 dark:bg-earth-800/30'
+                          budget.service_name === 'palace' ? 'bg-green-100 dark:bg-green-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
                         }`}
                       >
                         <Play
                           className={`w-5 h-5 ${
-                            budget.service_name === 'hoopla'
-                              ? 'text-purple-600'
-                              : 'text-lsc-orange dark:text-lsc-orange-light'
+                            budget.service_name === 'palace'
+                              ? 'text-green-600'
+                              : 'text-blue-600'
                           }`}
                         />
                       </div>
                       <div>
                         <h4 className="font-medium text-earth-900 dark:text-earth-50">
                           {budget.service_name
-                            ? formatServiceName(budget.service_name as 'hoopla' | 'kanopy')
+                            ? formatServiceName(budget.service_name as 'palace' | 'kanopy')
                             : 'Unknown Service'}
                         </h4>
                         <p className="text-sm text-earth-600 dark:text-earth-300">
@@ -490,12 +492,12 @@ function SettingsTab({
                   <div className="flex items-center gap-4">
                     <div
                       className={`w-12 h-12 rounded-lg flex items-center justify-center ${
-                        config.service === 'hoopla' ? 'bg-purple-100' : 'bg-earth-100 dark:bg-earth-800/30'
+                        config.service === 'palace' ? 'bg-green-100 dark:bg-green-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
                       }`}
                     >
                       <Play
                         className={`w-6 h-6 ${
-                          config.service === 'hoopla' ? 'text-purple-600' : 'text-lsc-orange dark:text-lsc-orange-light'
+                          config.service === 'palace' ? 'text-green-600' : 'text-blue-600'
                         }`}
                       />
                     </div>
@@ -562,7 +564,7 @@ function StatCard({
   color: 'blue' | 'green' | 'purple' | 'orange'
 }) {
   const colors = {
-    blue: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
+    blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600',
     green: 'bg-green-100 dark:bg-green-900/30 text-green-600',
     purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600',
     orange: 'bg-orange-100 dark:bg-orange-900/30 text-orange-600',

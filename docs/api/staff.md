@@ -730,6 +730,8 @@ curl -X POST "http://localhost:8000/api/v1/staff/override-renew/125" \
 
 ## Automatic Notifications System
 
+> **Note:** OverDrive integration was sunset in February 2026. This documentation is preserved for reference. The library now uses Palace Project as its primary digital content platform.
+
 The staff API integrates with automatic notification systems to keep patrons informed about their library activities. This system processes notifications through OverDrive webhooks, user preferences, and a queue-based delivery model.
 
 ### Notification Types

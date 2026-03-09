@@ -125,7 +125,7 @@
 
 > "The reading programs page doesn't clearly separate kids' programs from adult programs. My 7-year-old doesn't need to see 'Business Book Club — Q1 Reads.' Age-based filtering should be front and center."
 
-> "Digital resources and ebooks are on two different pages. I went to 'Digital Resources' looking for ebooks and found streaming movies. The ebooks are apparently through OverDrive on a separate page. This split is confusing."
+> "Digital resources and ebooks are on two different pages. I went to 'Digital Resources' looking for ebooks and found streaming movies. The ebooks are apparently through Palace Project on a separate page. This split is confusing."
 
 > "When I search the catalog for kids' books, the complexity rating says things like 'Medium — ~5h 30m read.' That's an adult reading time estimate. For my 7-year-old that's a month. Can we get age-appropriate estimates?"
 

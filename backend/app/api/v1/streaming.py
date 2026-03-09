@@ -57,7 +57,7 @@ router = APIRouter(prefix="/streaming", tags=["streaming"])
 async def require_streaming_enabled():
     """Dependency that requires streaming services to be enabled."""
     settings = get_settings()
-    if not (settings.hoopla_enabled or settings.kanopy_enabled):
+    if not (settings.palace_enabled or settings.kanopy_enabled):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Streaming services are not enabled",

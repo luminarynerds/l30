@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from '@/i18n';
 import {
   BookOpen,
   Search,
@@ -103,7 +104,7 @@ const faqs: FAQ[] = [
   },
   {
     question: 'What happened to Libby / OverDrive?',
-    answer: 'We canceled our OverDrive contract. The costs were unsustainable - we were spending more every year and getting less value, a classic enshittification pattern driven by private equity ownership. As a library system, we decided to reinvest those dollars in our community through MakerSpace 3.0 and free resources like Project Gutenberg. For newer digital titles, check out Hoopla.',
+    answer: 'We canceled our OverDrive contract. The costs were unsustainable - we were spending more every year and getting less value, a classic enshittification pattern driven by private equity ownership. As a library system, we decided to reinvest those dollars in our community through MakerSpace 3.0 and free resources like Project Gutenberg. For newer digital titles, check out Palace Project.',
   },
   {
     question: 'Can I use these for school projects?',
@@ -286,8 +287,8 @@ export default function GutenbergPage(): React.ReactElement {
             </div>
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-amber-200 dark:border-amber-800/40">
-              <div className="w-10 h-10 rounded-xl bg-earth-50 dark:bg-earth-800/30 flex items-center justify-center mb-3">
-                <ShieldCheck className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center mb-3">
+                <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
               </div>
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Stewards of Your Tax Dollars</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -659,13 +660,13 @@ export default function GutenbergPage(): React.ReactElement {
               <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
                 <div className="flex items-center gap-2 mb-3">
                   <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Hoopla Digital</h3>
+                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Palace Project</h3>
                 </div>
-                <p className="text-xs font-semibold text-lsc-orange dark:text-lsc-orange-light mb-2">WITH LIBRARY CARD</p>
+                <p className="text-xs font-semibold text-green-600 dark:text-green-400 mb-2">FREE &amp; OPEN SOURCE</p>
                 <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   <li className="flex items-start gap-2">
                     <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Newer titles, audiobooks, movies, music</span>
+                    <span>eBooks and audiobooks, built by libraries</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
@@ -673,7 +674,7 @@ export default function GutenbergPage(): React.ReactElement {
                   </li>
                   <li className="flex items-start gap-2">
                     <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Replaces Libby for newer content</span>
+                    <span>No corporate middlemen or tracking</span>
                   </li>
                 </ul>
               </div>

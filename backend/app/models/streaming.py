@@ -27,7 +27,6 @@ class StreamingService(str, PyEnum):
     """Supported streaming services."""
     PALACE = "palace"
     KANOPY = "kanopy"
-    HOOPLA = "hoopla"  # Legacy - kept for libraries that still use Hoopla
 
 
 class StreamingContentType(str, PyEnum):
@@ -65,8 +64,8 @@ class StreamingServiceConfig(Base):
     cost_per_checkout = Column(Numeric(10, 2), nullable=False, default=Decimal("0.00"))
 
     # Deep link templates
-    app_deep_link_template = Column(String(500), nullable=True)  # e.g., "hoopla://title/{content_id}"
-    web_deep_link_template = Column(String(500), nullable=True)  # e.g., "https://www.hoopladigital.com/title/{content_id}"
+    app_deep_link_template = Column(String(500), nullable=True)  # e.g., "palace://title/{content_id}"
+    web_deep_link_template = Column(String(500), nullable=True)  # e.g., "https://thepalaceproject.org/title/{content_id}"
 
     # Metadata
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

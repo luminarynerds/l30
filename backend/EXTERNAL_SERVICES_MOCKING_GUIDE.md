@@ -4,7 +4,7 @@
 
 This document describes the comprehensive mocking strategy for external library services in the LSC backend test suite. The goal is to eliminate test failures (5-10%) caused by:
 
-- Real network calls to OverDrive API
+- Real network calls to Palace Project API
 - Z3950/MARC copy cataloging service timeouts
 - SIP2 protocol handler failures
 - Email/SMS delivery issues
@@ -38,16 +38,18 @@ tests/
 
 ## External Services Mocked
 
-### 1. OverDrive API
+### 1. Palace Project API (formerly OverDrive)
 
-The OverDrive integration handles:
+> **Note:** The OverDrive mock fixtures (`mock_overdrive_httpx`, `MockOverDriveResponses`) are preserved for legacy test compatibility. New tests should use Palace Project mocks instead.
+
+The Palace Project integration handles:
 - Catalog searching and discovery
 - Patron authentication
 - Checkout/return operations
 - Hold management
 - Availability checking
 
-**Fixture**: `mock_overdrive_httpx`
+**Fixture**: `mock_overdrive_httpx` *(legacy; use Palace Project fixtures for new tests)*
 
 **Mock Response Classes**:
 - `MockOverDriveResponses.library_token_response()` - OAuth2 token

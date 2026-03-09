@@ -287,7 +287,7 @@ async def check_digital_platforms(
     _current_user=Depends(require_staff),
 ):
     """
-    Check health of digital platform endpoints (OverDrive, Hoopla, etc.).
+    Check health of digital platform endpoints (Palace Project, Kanopy, etc.).
 
     Returns status of critical third-party service endpoints.
     """

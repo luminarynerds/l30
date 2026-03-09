@@ -133,7 +133,7 @@ export const readingProgramsCategory: FAQCategory = {
           <p><strong>All types of reading count!</strong> We want to encourage reading in whatever form works for you.</p>
           <div className="grid gap-2 text-sm mt-2">
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>Physical books</strong></div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>eBooks</strong> – Hoopla, Indie Catalog, Project Gutenberg</div>
+            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>eBooks</strong> – Palace Project, Indie Catalog, Project Gutenberg</div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>Audiobooks</strong> – log your listening time</div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>Magazines and newspapers</strong></div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>Books from home</strong> or any source</div>

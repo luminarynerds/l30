@@ -140,13 +140,13 @@ export const workflows: Workflow[] = [
   {
     id: 'digital-resource-setup',
     name: 'Set Up Digital Resources',
-    description: 'Access eBooks, audiobooks, streaming movies and more through Hoopla, Project Gutenberg, and other platforms.',
+    description: 'Access eBooks, audiobooks, streaming movies and more through Palace Project, Kanopy, Project Gutenberg, and other platforms.',
     estimatedTime: '5-10 minutes',
     steps: [
       {
         id: 'step-1',
         title: 'Download the App',
-        description: 'Install Hoopla app on your device or visit the website',
+        description: 'Install the Palace Project app on your device or visit the website',
         completed: false,
       },
       {
