@@ -66,8 +66,8 @@ This document provides a comprehensive retention schedule for all data collected
 - Coordination with social services
 
 **After Retention Expires**:
-- Patron can request deletion (no automatic deletion)
-- OR anonymized and archived for pattern analysis
+- Automatic deletion after 2 years (patron can request earlier deletion with DSW approval)
+- Anonymized version may be archived for pattern analysis
 - Patron consent required to share with social services
 
 **Special Cases**:
@@ -218,7 +218,7 @@ This document provides a comprehensive retention schedule for all data collected
 **Rationale**:
 - Patron's personal data (their preference to keep or delete)
 - Reading recommendations rely on history
-- Privacy-controlled (opt-in by default)
+- Privacy-controlled (tracking disabled by default; patron must opt in)
 
 **Patron Control**:
 - Patron can delete reading history anytime (no approval needed)

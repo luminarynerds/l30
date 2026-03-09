@@ -302,10 +302,12 @@ LSC publishes annual report (public, on website) including:
 - Any incidents where monitoring practices violated policy
 - Community feedback received
 
-### Transparency Example
+### Transparency Report Template
 
 ```
-LSC SECURITY TRANSPARENCY REPORT 2026
+LSC SECURITY TRANSPARENCY REPORT [YEAR] - EXAMPLE
+(The following is a template showing the format and type of information
+included in LSC's annual transparency report.)
 
 DATA COLLECTION ACTIVITY:
 - Security cameras reviewed: 18 times (all for incident investigation)
@@ -416,7 +418,7 @@ LSC maintains log of all law enforcement requests:
 - Type of data requested
 - Authority cited (warrant, subpoena, etc.)
 - Data provided or denied
-- Dated provided to patron (except ongoing investigation)
+- Date provided to patron (except ongoing investigation)
 
 **Patron notification**: Unless investigation is ongoing, patron is notified that law enforcement requested their data.
 
