@@ -1,6 +1,7 @@
 # Staff Privacy & Access Guidelines
 
-**For: Little Schitt's Library Staff**
+**For: Little Schitt Creek Regional Library System (LSC) Staff**
+**Last Updated: March 2026**
 
 ## Overview
 
@@ -204,7 +205,7 @@ Sharing patron information without authorization:
 
 1. **Do NOT provide information immediately**
 2. **Say**: "I'll have to contact our Legal team"
-3. **Contact**: Legal team immediately (ext. XXXX)
+3. **Contact**: Legal team immediately (ext. 2100)
 4. **Provide**: Only what is legally required
 5. **Document**: All requests are logged
 
@@ -231,7 +232,7 @@ Sharing patron information without authorization:
 ### Questions?
 Contact Privacy Team:
 - Email: privacy@littleschittcreek.gov
-- Phone: (555) 123-4567 ext. XXXX
+- Phone: (555) 123-4567 ext. 2100
 - In person: Privacy Office, 2nd Floor
 
 **Patron trust depends on our respect for their privacy.** Thank you for taking these responsibilities seriously.

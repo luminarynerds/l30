@@ -1,7 +1,7 @@
 # LSC Patron Banning and Appeal Process
 
-**Effective Date:** 2026
-**Last Updated:** February 2026
+**Effective Date:** February 1, 2026
+**Last Updated:** March 2026
 **Status:** Active
 
 ---
@@ -454,10 +454,9 @@ Staff violations of banning policy (banning patron without following process, en
 
 - **SAFETY_INCIDENT_MANAGEMENT.md** - Incident definition and documentation
 - **MENTAL_HEALTH_ADA_COMPLIANCE.md** - Mental health crisis response and ADA requirements
-- **RESTORATIVE_JUSTICE.md** - Restorative approaches to harm and community repair
+- **RESTORATIVE_JUSTICE_COMMUNITY.md** - Restorative approaches to harm and community repair
 - **SECURITY_TRANSPARENCY.md** - Monitoring systems and patron rights
-- **PATRON_REHABILITATION_RESOURCES.md** - Services available to support behavioral change
-- **STAFF_TRAINING_BANNING.md** - Staff training on ban procedures and patron rights
+- **PROFESSIONAL_JUDGMENT.md** - Staff professional judgment and decision-making authority
 
 ---
 
@@ -473,7 +472,7 @@ Amendments require approval by Library Director and Incident Review Board. Mater
 
 **Policy version**: 1.0
 **Next review date**: February 2027
-**Last amended**: February 2026
+**Last amended**: March 2026
 
 ---
 

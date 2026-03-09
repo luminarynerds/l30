@@ -1,5 +1,7 @@
 # Frontend Privacy Features Implementation Guide
 
+**Last Updated: March 2026**
+
 ## Overview
 
 This document outlines privacy-conscious features that should be implemented in the LSC frontend React application.
