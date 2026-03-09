@@ -22,6 +22,7 @@ class EventRegistration(Base):
     patron_phone = Column(String(50), nullable=True)
     registered_at = Column(DateTime(timezone=True), server_default=func.now())
     status = Column(String(20), default=RegistrationStatus.CONFIRMED.value)
+    reminder_requested = Column(Boolean, default=False)
 
     event = relationship("Event", backref="registrations")
     user = relationship("User", backref="event_registrations")

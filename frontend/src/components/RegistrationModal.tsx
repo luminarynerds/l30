@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { X, Loader2, CheckCircle } from 'lucide-react'
+import { useAuth } from '@/contexts/AuthContext'
 import { registerForEvent, type Event, type RegistrationCreate, type Registration } from '@/services/api'
 
 interface RegistrationModalProps {
@@ -10,16 +11,17 @@ interface RegistrationModalProps {
 
 export default function RegistrationModal({ event, onClose }: RegistrationModalProps): React.ReactElement {
   const queryClient = useQueryClient()
+  const { user, token } = useAuth()
   const [formData, setFormData] = useState<RegistrationCreate>({
-    patron_name: '',
-    patron_email: '',
-    patron_phone: '',
+    patron_name: user?.first_name && user?.last_name ? `${user.first_name} ${user.last_name}` : '',
+    patron_email: user?.email || '',
+    patron_phone: user?.phone || '',
   })
   const [success, setSuccess] = useState(false)
   const [registrationStatus, setRegistrationStatus] = useState<string>('')
 
   const mutation = useMutation({
-    mutationFn: (data: RegistrationCreate) => registerForEvent(event.id, data),
+    mutationFn: (data: RegistrationCreate) => registerForEvent(event.id, data, token || undefined),
     onSuccess: (data: Registration) => {
       setRegistrationStatus(data.status)
       setSuccess(true)

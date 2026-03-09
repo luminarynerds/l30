@@ -1,16 +1,21 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
+from sqlalchemy.orm import selectinload
 from datetime import datetime, timezone
+from typing import Optional
 from ...core.database import get_db
 from ...models.event import Event
 from ...models.event_registration import EventRegistration, RegistrationStatus
+from ...models.user import User
 from ...schemas.event import EventCreate, EventResponse
 from ...schemas.event_registration import (
     RegistrationCreate,
     RegistrationResponse,
     RegistrationListResponse,
+    MyEventRegistrationResponse,
 )
+from .auth import get_current_user, get_optional_user
 
 router = APIRouter(prefix="/events", tags=["events"])
 
@@ -82,6 +87,56 @@ async def list_events(
     }
 
 
+# ==================== My Events (Patron) ====================
+
+@router.get("/me/registrations", response_model=list[MyEventRegistrationResponse])
+async def get_my_event_registrations(
+    status_filter: str | None = Query(None, description="Filter by status: confirmed, waitlisted, cancelled"),
+    upcoming_only: bool = Query(True, description="Only show future events"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get all event registrations for the current authenticated user."""
+    query = (
+        select(EventRegistration)
+        .where(EventRegistration.user_id == current_user.id)
+        .options(selectinload(EventRegistration.event))
+        .order_by(EventRegistration.registered_at.desc())
+    )
+
+    if status_filter:
+        query = query.where(EventRegistration.status == status_filter)
+    else:
+        # Exclude cancelled by default
+        query = query.where(EventRegistration.status != RegistrationStatus.CANCELLED.value)
+
+    result = await db.execute(query)
+    registrations = result.scalars().all()
+
+    items = []
+    now = datetime.now(timezone.utc)
+    for reg in registrations:
+        event = reg.event
+        if not event:
+            continue
+        if upcoming_only and event.start_time < now:
+            continue
+        items.append(MyEventRegistrationResponse(
+            id=reg.id,
+            event_id=reg.event_id,
+            status=reg.status,
+            registered_at=reg.registered_at,
+            reminder_requested=reg.reminder_requested,
+            event_title=event.title,
+            event_start_time=event.start_time,
+            event_end_time=getattr(event, 'end_time', None),
+            event_location=getattr(event, 'location', None),
+            event_category=getattr(event, 'category', None),
+        ))
+
+    return items
+
+
 @router.get("/{event_id}", response_model=dict)
 async def get_event(event_id: int, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Event).where(Event.id == event_id))
@@ -147,7 +202,8 @@ async def delete_event(event_id: int, db: AsyncSession = Depends(get_db)):
 async def register_for_event(
     event_id: int,
     registration: RegistrationCreate,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user),
 ):
     # Check event exists
     result = await db.execute(select(Event).where(Event.id == event_id))
@@ -183,6 +239,7 @@ async def register_for_event(
     
     new_registration = EventRegistration(
         event_id=event_id,
+        user_id=current_user.id if current_user else None,
         patron_name=registration.patron_name,
         patron_email=registration.patron_email,
         patron_phone=registration.patron_phone,
