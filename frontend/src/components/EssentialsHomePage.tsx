@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { Search } from 'lucide-react'
+import { useTranslation } from '@/i18n'
+import { Search, BookOpen, Calendar, MessageCircle, User } from 'lucide-react'
 
 // Library hours configuration (matches LibraryStatusBanner)
 const LIBRARY_HOURS: Record<number, { open: number; close: number }> = {
