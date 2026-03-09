@@ -45,7 +45,122 @@ class Settings(BaseSettings):
         alias="CORS_ORIGINS"
     )
 
-    # MetisLib Integration
+    # Scheduler settings (From time_config and financial_config)
+    scheduler_enabled: bool = Field(default=True, alias="SCHEDULER_ENABLED")
+    scheduler_timezone: str = Field(default="UTC", alias="SCHEDULER_TIMEZONE")
+    overdue_notice_interval_days: int = Field(
+        default=7, alias="OVERDUE_NOTICE_INTERVAL_DAYS"
+    )
+    hold_expiry_days: int = Field(default=7, alias="HOLD_EXPIRY_DAYS")
+    overdue_fine_per_day: str = Field(default="0.25", alias="OVERDUE_FINE_PER_DAY")
+
+    # Scheduler Job Store
+    scheduler_job_store: str = Field(default="sqlalchemy", alias="SCHEDULER_JOB_STORE")
+    scheduler_retry_enabled: bool = Field(default=True, alias="SCHEDULER_RETRY_ENABLED")
+    scheduler_retry_max_attempts: int = Field(default=3, alias="SCHEDULER_RETRY_MAX_ATTEMPTS")
+    scheduler_retry_initial_delay: float = Field(default=2.0, alias="SCHEDULER_RETRY_INITIAL_DELAY")
+    scheduler_retry_max_delay: float = Field(default=300.0, alias="SCHEDULER_RETRY_MAX_DELAY")
+
+    # Job Alerting
+    job_alert_enabled: bool = Field(default=True, alias="JOB_ALERT_ENABLED")
+    job_alert_email: str = Field(default="", alias="JOB_ALERT_EMAIL")
+    job_alert_warning_threshold: float = Field(default=5.0, alias="JOB_ALERT_WARNING_THRESHOLD")
+    job_alert_critical_threshold: float = Field(default=15.0, alias="JOB_ALERT_CRITICAL_THRESHOLD")
+    job_log_retention_days: int = Field(default=90, alias="JOB_LOG_RETENTION_DAYS")
+
+    # Endpoint Tracking & Monitoring
+    enable_endpoint_tracking: bool = Field(default=True, alias="ENABLE_ENDPOINT_TRACKING")
+    enable_memory_profiling: bool = Field(default=False, alias="ENABLE_MEMORY_PROFILING")
+    memory_profile_sample_rate: float = Field(default=1.0, alias="MEMORY_PROFILE_SAMPLE_RATE")
+
+    # Lost Item Detection
+    lost_item_threshold_days: int = Field(default=30, alias="LOST_ITEM_THRESHOLD_DAYS")
+    lost_item_default_replacement_cost: float = Field(default=25.00, alias="LOST_ITEM_DEFAULT_REPLACEMENT_COST")
+    lost_item_processing_fee: float = Field(default=5.00, alias="LOST_ITEM_PROCESSING_FEE")
+    auto_convert_overdue_to_lost: bool = Field(default=True, alias="AUTO_CONVERT_OVERDUE_TO_LOST")
+    found_item_credit_percentage: float = Field(default=100.0, alias="FOUND_ITEM_CREDIT_PERCENTAGE")
+    found_item_grace_period_days: int = Field(default=365, alias="FOUND_ITEM_GRACE_PERIOD_DAYS")
+    claims_returned_review_days: int = Field(default=30, alias="CLAIMS_RETURNED_REVIEW_DAYS")
+    max_claims_per_patron_year: int = Field(default=3, alias="MAX_CLAIMS_PER_PATRON_YEAR")
+
+    # Damage charge percentages (of replacement cost)
+    minor_damage_charge_pct: float = Field(default=0.0, alias="MINOR_DAMAGE_CHARGE_PCT")
+    moderate_damage_charge_pct: float = Field(default=25.0, alias="MODERATE_DAMAGE_CHARGE_PCT")
+    severe_damage_charge_pct: float = Field(default=50.0, alias="SEVERE_DAMAGE_CHARGE_PCT")
+    total_loss_damage_charge_pct: float = Field(default=100.0, alias="TOTAL_LOSS_DAMAGE_CHARGE_PCT")
+
+    # Virus Scanning
+    virus_scan_enabled: bool = Field(default=True, alias="VIRUS_SCAN_ENABLED")
+    virus_scan_fail_on_error: bool = Field(default=True, alias="VIRUS_SCAN_FAIL_ON_ERROR")
+    clamav_socket: str = Field(default="/var/run/clamav/clamd.sock", alias="CLAMAV_SOCKET")
+    clamav_host: str = Field(default="", alias="CLAMAV_HOST")
+    clamav_port: int = Field(default=3310, alias="CLAMAV_PORT")
+
+    # SIP2 (Self-Checkout Kiosk Integration)
+    sip2_enabled: bool = Field(default=False, alias="SIP2_ENABLED")
+    sip2_host: str = Field(default="127.0.0.1", alias="SIP2_HOST")
+    sip2_port: int = Field(default=6001, alias="SIP2_PORT")
+    sip2_institution_id: str = Field(default="LSC", alias="SIP2_INSTITUTION_ID")
+    sip2_library_name: str = Field(default="Bébé Memorial Library", alias="SIP2_LIBRARY_NAME")
+    sip2_terminal_password: str = Field(default="", alias="SIP2_TERMINAL_PASSWORD")
+    sip2_require_checksum: bool = Field(default=True, alias="SIP2_REQUIRE_CHECKSUM")
+    sip2_require_login: bool = Field(default=True, alias="SIP2_REQUIRE_LOGIN")
+    sip2_use_tls: bool = Field(default=True, alias="SIP2_USE_TLS")
+    sip2_tls_cert: str = Field(default="", alias="SIP2_TLS_CERT")
+    sip2_tls_key: str = Field(default="", alias="SIP2_TLS_KEY")
+    sip2_connection_timeout: int = Field(default=300, alias="SIP2_CONNECTION_TIMEOUT")
+    sip2_max_connections: int = Field(default=100, alias="SIP2_MAX_CONNECTIONS")
+
+    # Search Engine Configuration
+    search_engine: str = Field(default="postgres", alias="SEARCH_ENGINE")
+    elasticsearch_url: str = Field(default="", alias="ELASTICSEARCH_URL")
+    elasticsearch_index_prefix: str = Field(default="lsc_", alias="ELASTICSEARCH_INDEX_PREFIX")
+    elasticsearch_enabled: bool = Field(default=False, alias="ELASTICSEARCH_ENABLED")
+
+    # AI / Embedding Services
+    openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
+    embedding_api_url: str = Field(default="https://api.openai.com/v1/embeddings", alias="EMBEDDING_API_URL")
+    embedding_model: str = Field(default="text-embedding-3-small", alias="EMBEDDING_MODEL")
+    embedding_dimension: int = Field(default=1536, alias="EMBEDDING_DIMENSION")
+
+    # Mapping API
+    mapping_provider: str = Field(default="none", alias="MAPPING_PROVIDER")
+    google_maps_api_key: str = Field(default="", alias="GOOGLE_MAPS_API_KEY")
+    google_civic_api_key: str = Field(default="", alias="GOOGLE_CIVIC_API_KEY")
+    mapbox_api_key: str = Field(default="", alias="MAPBOX_API_KEY")
+    osrm_server_url: str = Field(default="https://router.project-osrm.org", alias="OSRM_SERVER_URL")
+
+    # HomeDelivery Settings
+    home_delivery_default_checkout_days: int = Field(default=28, alias="HOME_DELIVERY_DEFAULT_CHECKOUT_DAYS")
+    home_delivery_reminder_days: int = Field(default=1, alias="HOME_DELIVERY_REMINDER_DAYS")
+    home_delivery_feedback_delay_hours: int = Field(default=24, alias="HOME_DELIVERY_FEEDBACK_DELAY_HOURS")
+    home_delivery_max_items_per_delivery: int = Field(default=10, alias="HOME_DELIVERY_MAX_ITEMS_PER_DELIVERY")
+    home_delivery_service_time_minutes: int = Field(default=10, alias="HOME_DELIVERY_SERVICE_TIME_MINUTES")
+    home_delivery_average_speed_mph: float = Field(default=25.0, alias="HOME_DELIVERY_AVERAGE_SPEED_MPH")
+
+    # OpenTelemetry Distributed Tracing
+    otel_enabled: bool = Field(default=False, alias="OTEL_ENABLED")
+    otel_service_name: str = Field(default="lsc-library", alias="OTEL_SERVICE_NAME")
+    otel_exporter_otlp_endpoint: str = Field(default="http://localhost:4317", alias="OTEL_EXPORTER_OTLP_ENDPOINT")
+    otel_exporter_otlp_protocol: str = Field(default="grpc", alias="OTEL_EXPORTER_OTLP_PROTOCOL")
+    otel_traces_sample_rate: float = Field(default=1.0, alias="OTEL_TRACES_SAMPLE_RATE")
+    otel_log_spans: bool = Field(default=False, alias="OTEL_LOG_SPANS")
+
+    # Feature Flags - External Services
+    overdrive_enabled: bool = Field(default=False, alias="OVERDRIVE_ENABLED")
+    hoopla_enabled: bool = Field(default=False, alias="HOOPLA_ENABLED")
+    kanopy_enabled: bool = Field(default=False, alias="KANOPY_ENABLED")
+
+    # Palace Project (open-source library ebook/audiobook platform)
+    palace_enabled: bool = Field(default=True, alias="PALACE_ENABLED")
+    palace_base_url: str = Field(
+        default="https://circulation.thepalaceproject.org",
+        alias="PALACE_BASE_URL",
+    )
+    palace_library_id: str = Field(default="", alias="PALACE_LIBRARY_ID")
+    palace_api_key: str = Field(default="", alias="PALACE_API_KEY")
+
+    # MetisLib Platform Integration
     metislib_enabled: bool = Field(default=False, alias="METISLIB_ENABLED")
     metislib_mock: bool = Field(default=True, alias="METISLIB_MOCK")
     metislib_base_url: str = Field(default="http://localhost:8803", alias="METISLIB_BASE_URL")

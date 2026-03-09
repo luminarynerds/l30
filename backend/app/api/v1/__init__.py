@@ -153,9 +153,9 @@ from . import (
     open_library,
     organization_features,
     outreach,
-    overdrive,
-    overdrive_staff,
-    overdrive_webhooks,
+    # overdrive,  # DISABLED: Contract cancelled - kept for libraries that opt in
+    # overdrive_staff,  # DISABLED: Contract cancelled
+    # overdrive_webhooks,  # DISABLED: Contract cancelled
     patron_claims_returned,
     # patron_communication,  # DISABLED: missing model dependencies
     # patron_engagement,  # DISABLED: optional
