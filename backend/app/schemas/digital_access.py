@@ -44,7 +44,7 @@ class OrderResponse(BaseModel):
     ebook_id: int
     amount: float
     currency: str
-    status: OrderStatus
+    status: str
     stripe_payment_intent_id: Optional[str] = None
     stripe_fee: Optional[float] = None
     author_share: Optional[float] = None

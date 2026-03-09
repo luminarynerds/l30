@@ -46,8 +46,10 @@ export function applyThemeClasses(settings: AccessibilitySettings): void {
   // Dyslexia Font
   root.classList.toggle('dyslexia-font', settings.dyslexiaFont);
   if (settings.dyslexiaFont) {
+    root.setAttribute('data-dyslexia-font', 'true');
     root.setAttribute('data-dyslexia-mode', 'true');
   } else {
+    root.removeAttribute('data-dyslexia-font');
     root.removeAttribute('data-dyslexia-mode');
   }
 
@@ -64,25 +66,23 @@ export function applyThemeClasses(settings: AccessibilitySettings): void {
   // Explicitly handle light/dark/high-contrast/system themes to ensure proper class management
   if (settings.theme === 'dark') {
     root.classList.add('dark');
-    root.classList.remove('light', 'high-contrast');
+    root.classList.remove('high-contrast');
   } else if (settings.theme === 'high-contrast') {
-    root.classList.remove('dark', 'light');
+    root.classList.remove('dark');
     root.classList.add('high-contrast');
   } else if (settings.theme === 'system') {
     // Detect system preference
     const systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     if (systemPrefersDark) {
       root.classList.add('dark');
-      root.classList.remove('light');
     } else {
-      root.classList.add('light');
       root.classList.remove('dark');
     }
     root.classList.remove('high-contrast');
   } else {
     // Light theme
-    root.classList.add('light');
-    root.classList.remove('dark', 'high-contrast');
+    root.classList.remove('dark');
+    root.classList.remove('high-contrast');
   }
   // Also support highContrast boolean setting for backwards compatibility
   if (settings.highContrast && settings.theme !== 'high-contrast') {
@@ -254,6 +254,7 @@ export function removeThemeClasses(): void {
   );
 
   // Remove data attributes
+  root.removeAttribute('data-dyslexia-font');
   root.removeAttribute('data-dyslexia-mode');
 
   // Remove custom properties
