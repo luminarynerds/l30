@@ -253,7 +253,7 @@ export default function Layout(): React.ReactElement {
           <NavigationProgress />
 
           <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-2">
-            <div className="flex items-center justify-between gap-2 xl:gap-4">
+            <div className="flex items-center justify-between gap-2 xl:gap-4 lg:min-h-[60px] min-h-0">
               {/* ─── Desktop Navigation ─── */}
               {/* 5 items: 2 direct links + 3 dropdowns (max 5 items each) */}
               <nav
