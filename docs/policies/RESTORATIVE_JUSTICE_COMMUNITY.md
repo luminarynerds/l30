@@ -235,6 +235,18 @@ Restorative justice is powerful, but not for every situation. It's NOT appropria
 - **Power imbalance too severe**: E.g., staff member threatening patron (use formal process)
 - **Violence or threat of violence**: Safety must be established first
 - **Patron refuses accountability**: Won't acknowledge harm (shift to behavioral contract/enforcement)
+- **Mandatory reporting obligations apply**: See below
+
+### Mandatory Reporting Carve-Out
+
+Restorative processes do **not** replace or delay mandatory reporting obligations. Staff must comply with all applicable mandatory reporting laws regardless of whether a restorative process is underway:
+
+- **Child abuse or neglect**: Staff who are mandatory reporters under state law must report suspected child abuse or neglect to the appropriate child protective services agency immediately, even if a restorative conversation is in progress
+- **Elder abuse or neglect**: Suspected abuse of vulnerable adults must be reported to adult protective services as required by law
+- **Imminent threat of harm**: Credible threats of violence toward self or others must be reported to law enforcement or crisis services (call 988 for suicidal ideation, 911 for imminent danger)
+- **Sexual abuse of minors**: Must be reported immediately regardless of any restorative process
+
+**Important**: Restorative conversations are **not** privileged communications. Information disclosed during a restorative process that triggers mandatory reporting obligations must be reported. Patrons should be informed of this limitation before restorative conversations begin.
 
 In these cases:
 1. Use restorative practices with willing parties
