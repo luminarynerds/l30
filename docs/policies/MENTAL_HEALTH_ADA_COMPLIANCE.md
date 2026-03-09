@@ -125,6 +125,14 @@ Staff should watch for patrons who:
 - Harm reduction services
 - Addiction counseling
 
+**Naloxone (Narcan) Availability**:
+- LSC maintains Naloxone (Narcan) nasal spray kits at all service desks for opioid overdose emergencies
+- All staff are trained annually on recognizing opioid overdose symptoms and administering Naloxone
+- Naloxone is administered when a patron is unresponsive, has slow/stopped breathing, or shows other signs of opioid overdose
+- After administration, call 911 immediately for medical follow-up
+- Naloxone kits are checked monthly and replaced before expiration
+- Good Samaritan laws protect staff who administer Naloxone in good faith
+
 **General Support**:
 - 211 (United Way Helpline) - connects to local services
 - Food banks and meal programs
@@ -134,14 +142,33 @@ Staff should watch for patrons who:
 
 **Write materials down** or provide cards/flyers; don't just verbally tell patron.
 
+### Co-Response Teams and Alternatives to Police
+
+When available, LSC prioritizes mental health co-response over traditional law enforcement response:
+
+**Co-response team** (if available in your community):
+- A co-response team pairs a mental health professional with a law enforcement officer (or responds without law enforcement)
+- Request a co-response team through your local dispatch or crisis line when the situation involves mental health crisis without imminent violence
+- Co-response teams are preferred for: mental health crises, substance use emergencies, welfare checks, and situations involving patrons experiencing homelessness
+
+**When to use co-response vs. 911**:
+- **Co-response preferred**: Patron in mental health crisis but not violent, patron experiencing substance use emergency (not overdose), patron in emotional distress
+- **911 required**: Imminent violence, active overdose requiring Naloxone/medical intervention, medical emergency, weapon present
+
+**If co-response is not available in your area**: Call 988 (Suicide & Crisis Lifeline) for mental health crises or 911 for emergencies. Inform the 911 dispatcher that the situation involves a mental health crisis so they can dispatch appropriate resources (e.g., Crisis Intervention Team-trained officers).
+
 ### Involving Police/Emergency Services
 
 **Call 911 if**:
-- Patron is expressing suicidal intent or attempt
+- Patron is expressing suicidal intent or attempt and is in immediate physical danger
 - Patron is threatening violence toward others
 - Patron appears to be having a medical emergency (overdose, seizure, etc.)
-- Patron is in acute distress and refusing resources
 - Patron is unable to care for themselves (severe intoxication, disorientation)
+
+**Call 988 (Suicide & Crisis Lifeline) if**:
+- Patron is expressing suicidal thoughts but is not in immediate physical danger
+- Patron is in emotional distress and willing to talk
+- You need guidance on how to support a patron in crisis
 
 **Before police arrive**:
 - Keep patron as calm as possible

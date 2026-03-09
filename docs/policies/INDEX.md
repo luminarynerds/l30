@@ -36,7 +36,7 @@ LSC is committed to maintaining a safe, welcoming community environment while re
 **Key Topics**:
 - Clear criteria for immediate, behavioral, and permanent bans
 - Formal hearing process with patron rights
-- 2-stage appeal process
+- 3-stage appeal process (First Appeal, Second Appeal, Optional External Mediation)
 - Ban duration and reinstatement review
 - Special circumstances (mental health, homelessness, protective orders)
 - Community oversight
@@ -413,7 +413,7 @@ A: Automatic deletion. Patron's record is clean. If patron behaves again after d
 These policies complement the safety/privacy framework:
 - **PRIVACY_POLICY.md** - General privacy commitments (reading history, staff access)
 - **GDPR_DELETION_PROCESS.md** - Data deletion procedures
-- **STAFF_TRAINING_PRIVACY_AUDIT.md** - Privacy training for staff
+- **STAFF_TRAINING_SAFETY_POLICIES.md** - Staff training on safety, privacy, and community policies (includes privacy audit module)
 - **PRODUCTION_READINESS_REPORT.md** - System security and readiness
 - **SECURITY_AUDIT.md** - Dependency security assessment
 

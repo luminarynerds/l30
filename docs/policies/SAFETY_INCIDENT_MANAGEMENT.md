@@ -163,8 +163,9 @@ Responses are proportional to incident severity and are clearly communicated to 
   - No restrictions on service at this stage
 - Record retained per Category B schedule (1 year)
 
-#### Tier 3: Behavioral Contract (Category B or C, repeated violations)
+#### Tier 3: Behavioral Contract (Category B, repeated violations)
 - Only after documented Tier 2 warning (or immediately for serious Category B incident)
+- **Note**: Category C (mental health crisis) incidents should be addressed through accommodations and support services per MENTAL_HEALTH_ADA_COMPLIANCE.md, not through behavioral contracts, unless the conduct is separate from the disability
 - Patron works with staff/social worker to identify:
   - Specific behavior changes needed
   - Support or accommodations available
