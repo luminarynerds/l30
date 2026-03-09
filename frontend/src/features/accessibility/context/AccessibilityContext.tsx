@@ -44,6 +44,7 @@ function AccessibilityErrorBoundary({
   children: ReactNode;
   onError?: (error: Error) => void;
 }) {
+  const { t } = useTranslation()
   const [hasError, setHasError] = useState(false);
   const [_error, setError] = useState<Error | null>(null);
 
