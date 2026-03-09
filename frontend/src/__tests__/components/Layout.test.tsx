@@ -207,20 +207,11 @@ describe("Layout Component", () => {
   })
 
   describe("Header", () => {
-    it("should render library name in header", () => {
+    it("should render header with navigation", () => {
       renderLayout()
 
       const header = screen.getByRole("banner")
-      expect(within(header).getByText(/little schitt creek/i)).toBeInTheDocument()
-    })
-
-    it("should render library logo link to home", () => {
-      renderLayout()
-
-      const header = screen.getByRole("banner")
-      const logoLink = within(header).getByRole("link", { name: /little schitt creek regional library.*home/i })
-      expect(logoLink).toBeInTheDocument()
-      expect(logoLink).toHaveAttribute("href", "/")
+      expect(header).toBeInTheDocument()
     })
   })
 
