@@ -45,6 +45,14 @@ class Settings(BaseSettings):
         alias="CORS_ORIGINS"
     )
 
+    # MetisLib Integration
+    metislib_enabled: bool = Field(default=False, alias="METISLIB_ENABLED")
+    metislib_mock: bool = Field(default=True, alias="METISLIB_MOCK")
+    metislib_base_url: str = Field(default="http://localhost:8803", alias="METISLIB_BASE_URL")
+    metislib_api_key: str = Field(default="", alias="METISLIB_API_KEY")
+    metislib_library_id: str = Field(default="", alias="METISLIB_LIBRARY_ID")
+    metislib_timeout_seconds: int = Field(default=10, alias="METISLIB_TIMEOUT_SECONDS")
+
     class Config:
         env_file = ".env"
         extra = "ignore"
