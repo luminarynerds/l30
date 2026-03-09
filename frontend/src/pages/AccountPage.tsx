@@ -11,16 +11,18 @@ import {
   removeFavorite,
   getMyLists,
   deleteList,
+  getMyEventRegistrations,
   Checkout,
   Hold,
   FinesSummary,
   Favorite,
   ReadingList,
+  MyEventRegistration,
 } from '../services/api'
 import {
   User, LogIn, UserPlus, LogOut, Book, Clock, DollarSign,
   Loader2, RefreshCw, AlertCircle, Settings, Bell, Shield, History,
-  Calendar, ChevronRight, Eye, EyeOff, Heart, List, Trash2,
+  Calendar, ChevronRight, Eye, EyeOff, Heart, List, Trash2, MapPin,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -38,6 +40,7 @@ export default function AccountPage(): React.ReactElement {
   const [history, setHistory] = useState<Checkout[]>([])
   const [favorites, setFavorites] = useState<Favorite[]>([])
   const [lists, setLists] = useState<ReadingList[]>([])
+  const [myEvents, setMyEvents] = useState<MyEventRegistration[]>([])
   const [finesSummary, setFinesSummary] = useState<FinesSummary>({ total_outstanding: 0, total_paid: 0, outstanding_count: 0, paid_count: 0 })
   
   const [checkoutsLoading, setCheckoutsLoading] = useState(false)
@@ -45,6 +48,7 @@ export default function AccountPage(): React.ReactElement {
   const [historyLoading, setHistoryLoading] = useState(false)
   const [favoritesLoading, setFavoritesLoading] = useState(false)
   const [listsLoading, setListsLoading] = useState(false)
+  const [eventsLoading, setEventsLoading] = useState(false)
   const [renewingId, setRenewingId] = useState<number | null>(null)
   const [cancellingId, setCancellingId] = useState<number | null>(null)
   const [removingFavId, setRemovingFavId] = useState<number | null>(null)
@@ -128,13 +132,27 @@ export default function AccountPage(): React.ReactElement {
     }
   }, [token])
 
+  const fetchEvents = useCallback(async () => {
+    if (!token) return
+    setEventsLoading(true)
+    try {
+      const data = await getMyEventRegistrations(token)
+      setMyEvents(data)
+    } catch (err) {
+      toast.error('Failed to load event registrations')
+    } finally {
+      setEventsLoading(false)
+    }
+  }, [token])
+
   useEffect(() => {
     if (isAuthenticated && token) {
       fetchCheckouts()
       fetchHolds()
       fetchFines()
+      fetchEvents()
     }
-  }, [isAuthenticated, token, fetchCheckouts, fetchHolds, fetchFines])
+  }, [isAuthenticated, token, fetchCheckouts, fetchHolds, fetchFines, fetchEvents])
 
   useEffect(() => {
     if (isAuthenticated && token && activeTab === 'favorites') {
@@ -484,6 +502,80 @@ export default function AccountPage(): React.ReactElement {
                         </div>
                       )}
                     </div>
+
+                    {/* My Upcoming Events */}
+                    {myEvents.length > 0 && (
+                      <div>
+                        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">My Upcoming Events</h3>
+                        {eventsLoading ? (
+                          <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70" />
+                        ) : (
+                          <div className="space-y-2">
+                            {myEvents.slice(0, 4).map((reg) => {
+                              const eventDate = new Date(reg.event_start_time)
+                              const now = new Date()
+                              const diffDays = Math.ceil((eventDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+                              const isToday = diffDays === 0
+                              const isTomorrow = diffDays === 1
+
+                              return (
+                                <a
+                                  key={reg.id}
+                                  href={`/events/${reg.event_id}`}
+                                  className={`flex items-center gap-4 p-3 rounded-xl bg-lsc-cream/50 dark:bg-earth-700/50 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors ${
+                                    isToday ? 'ring-2 ring-lsc-orange' : ''
+                                  }`}
+                                >
+                                  <div className={`text-center flex-shrink-0 rounded-xl p-2 min-w-[48px] ${
+                                    isToday ? 'bg-lsc-orange text-white' : 'bg-lsc-cream dark:bg-earth-700'
+                                  }`}>
+                                    <span className={`text-xs font-medium ${isToday ? 'text-white/90' : 'text-lsc-orange'}`}>
+                                      {eventDate.toLocaleDateString('en-US', { month: 'short' })}
+                                    </span>
+                                    <span className={`block text-lg font-bold ${isToday ? 'text-white' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+                                      {eventDate.getDate()}
+                                    </span>
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                                      {reg.event_title}
+                                    </p>
+                                    <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                                      <span className="flex items-center gap-1">
+                                        <Clock className="w-3 h-3" />
+                                        {eventDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                                      </span>
+                                      {reg.event_location && (
+                                        <span className="flex items-center gap-1 truncate">
+                                          <MapPin className="w-3 h-3 flex-shrink-0" />
+                                          <span className="truncate">{reg.event_location}</span>
+                                        </span>
+                                      )}
+                                      <span className={`px-2 py-0.5 rounded-full font-medium ${
+                                        isToday ? 'bg-lsc-orange/20 text-lsc-orange' :
+                                        isTomorrow ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300' :
+                                        'bg-lsc-cream dark:bg-earth-600 text-lsc-dark/60 dark:text-lsc-cream/60'
+                                      }`}>
+                                        {isToday ? 'Today' : isTomorrow ? 'Tomorrow' : `In ${diffDays} days`}
+                                      </span>
+                                    </div>
+                                  </div>
+                                  <ChevronRight className="w-4 h-4 text-lsc-dark/30 flex-shrink-0" />
+                                </a>
+                              )
+                            })}
+                          </div>
+                        )}
+                        {myEvents.length > 4 && (
+                          <a
+                            href="/events"
+                            className="block text-center text-sm text-lsc-orange hover:text-lsc-orange/80 py-2"
+                          >
+                            View all {myEvents.length} registered events
+                          </a>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

@@ -314,6 +314,20 @@ export interface Registration {
   patron_phone: string | null
   registered_at: string
   status: string
+  user_id?: number | null
+}
+
+export interface MyEventRegistration {
+  id: number
+  event_id: number
+  status: string
+  registered_at: string
+  reminder_requested: boolean
+  event_title: string
+  event_start_time: string
+  event_end_time: string | null
+  event_location: string | null
+  event_category: string | null
 }
 
 // ==================== Events Functions ====================
@@ -344,16 +358,29 @@ export async function getEvents(filters: EventFilters = {}): Promise<EventsResul
 }
 
 
-export async function registerForEvent(eventId: number, data: RegistrationCreate): Promise<Registration> {
+export async function registerForEvent(eventId: number, data: RegistrationCreate, token?: string): Promise<Registration> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+
   const res = await fetch(`${API_BASE}/events/${eventId}/register`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify(data),
   })
   if (!res.ok) {
     const error = await res.json().catch(() => ({ detail: 'Registration failed' }))
     throw new Error(error.detail || 'Registration failed')
   }
+  return res.json()
+}
+
+export async function getMyEventRegistrations(token: string, upcomingOnly = true): Promise<MyEventRegistration[]> {
+  const res = await fetch(`${API_BASE}/events/me/registrations?upcoming_only=${upcomingOnly}`, {
+    headers: { Authorization: `Bearer ${token}` }
+  })
+  if (!res.ok) throw new Error('Failed to fetch event registrations')
   return res.json()
 }
 

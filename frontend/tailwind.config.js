@@ -1,3 +1,5 @@
+const theme = process.env.VITE_THEME || 'lsc'
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
@@ -5,13 +7,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Modern Heritage palette from mockups
-        'lsc-cream': '#F9F6F0',
-        'lsc-dark': '#2C241B',
-        'lsc-brown': '#3E362E',
-        'lsc-orange': '#C67C48',
+        // LSC theme palette - warm, approachable terra cotta
+        'lsc-cream': '#FAFAF8',
+        'lsc-dark': '#111111',
+        'lsc-brown': '#FFFFFF',
+        'lsc-orange': '#C44D2B',
+        'lsc-orange-light': '#D4623F',
         'lsc-white': '#FFFFFF',
-        'lsc-border': '#EAE4DB',
+        'lsc-border': '#E2E2DE',
         // Warm natural palette - WCAG AA compliant
         sage: {
           DEFAULT: '#4a5b4c',  // sage-600 for default
@@ -102,8 +105,11 @@ export default {
         },
       },
       fontFamily: {
-        'sans': ['Atkinson Hyperlegible', 'system-ui', 'sans-serif'],
-        'serif': ['Lora', 'Georgia', 'serif'],
+        'sans': ['"Instrument Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        'serif': theme === 'lsc'
+          ? ['"Instrument Sans"', 'system-ui', '-apple-system', 'sans-serif']
+          : ['Lora', 'Georgia', 'serif'],
+        'mono': ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
       },
       backgroundColor: {
         // Semantic dark mode helpers
@@ -111,7 +117,56 @@ export default {
         'dark-card': '#3d352b',
         'dark-elevated': '#4a4035',
       },
+      borderRadius: theme === 'lsc'
+        ? { 'sm': '2px', DEFAULT: '3px', 'md': '4px', 'lg': '6px', 'xl': '8px', '2xl': '8px', '3xl': '8px' }
+        : { 'sm': '4px', DEFAULT: '6px', 'md': '8px', 'lg': '12px', 'xl': '16px', '2xl': '20px', '3xl': '24px' },
+      boxShadow: {
+        'soft-sm': '0 1px 2px 0 rgba(0, 0, 0, 0.04)',
+        'soft-md': '0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+        'soft-lg': '0 4px 8px -2px rgba(0, 0, 0, 0.08)',
+        'soft-xl': '0 8px 16px -4px rgba(0, 0, 0, 0.1)',
+      },
+      keyframes: {
+        'hero-shimmer': {
+          '0%, 100%': { backgroundPosition: '0% 50%' },
+          '50%': { backgroundPosition: '100% 50%' },
+        },
+      },
+      animation: {
+        'hero-shimmer': 'hero-shimmer 6s ease-in-out infinite',
+      },
     },
   },
-  plugins: [],
+  plugins: [
+    function ({ addUtilities }) {
+      const focusColor = theme === 'lsc' ? '#C44D2B' : '#D4A0A0'
+      const focusUtilities = {
+        '.focus-ring': {
+          '&:focus-visible': {
+            outline: `2px solid ${focusColor}`,
+            'outline-offset': '2px',
+          },
+        },
+        '.focus-ring-strong': {
+          '&:focus-visible': {
+            outline: `3px solid ${focusColor}`,
+            'outline-offset': '2px',
+          },
+        },
+        '.focus-ring-inset': {
+          '&:focus-visible': {
+            outline: `2px solid ${focusColor}`,
+            'outline-offset': '-2px',
+          },
+        },
+        '.focus-ring-dark': {
+          '&:focus-visible': {
+            outline: `3px solid ${focusColor}`,
+            'outline-offset': '2px',
+          },
+        },
+      }
+      addUtilities(focusUtilities)
+    },
+  ],
 }

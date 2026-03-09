@@ -12,6 +12,7 @@ from .middleware.logging_middleware import RequestLoggingMiddleware
 from .api.v1 import auth, catalog, releases, events, circulation, learning, staff, reading_minutes, cohorts, board, acquisition, inventory, reports, training, ai_settings, strategic
 from .api.v1 import reading, favorites, lifecycle, reading_programs
 from .api.v1 import ai_tools, knowledge_base, announcements, community, organization_features, learning_paths
+from .api.v1 import metislib_ebooks, site_search
 
 # Initialize logging and monitoring
 setup_logging()
@@ -71,6 +72,8 @@ app.include_router(announcements.router, prefix="/api/v1")
 app.include_router(community.router, prefix="/api/v1")
 app.include_router(organization_features.router, prefix="/api/v1")
 app.include_router(learning_paths.router, prefix="/api/v1")
+app.include_router(metislib_ebooks.router, prefix="/api/v1")
+app.include_router(site_search.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
