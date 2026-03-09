@@ -1,6 +1,7 @@
 # GDPR Account Deletion Process
 
-**Documentation for: Little Schitt's Library (LSC)**
+**Documentation for: Little Schitt Creek Regional Library System (LSC)**
+**Last Updated: March 2026**
 
 ## Overview
 
@@ -15,7 +16,7 @@ Both options are available to patrons through their account settings.
 
 ### Step 1: Access Privacy Settings
 - Log into your patron account
-- Navigate to Account Settings → Privacy
+- Navigate to Account Settings → Privacy & Security
 - Scroll to "Delete My Account"
 
 ### Step 2: Check Deletion Eligibility
@@ -129,7 +130,7 @@ Staff with DIRECTOR or ADMIN role can delete patron accounts (in-person only):
 2. Staff checks deletion eligibility (same as self-service)
 3. Staff initiates deletion through admin interface
 4. Patron receives confirmation email
-5. Deletion is immediate (no 30-day grace period for staff deletion)
+5. If using the admin interface, deletion is immediate by default
 
 ### In-Person Deletion Requests
 Patrons can request deletion in person by:
@@ -251,9 +252,9 @@ BUT this data is never linked back to you.
 ## Contact for Questions
 
 **Privacy & Compliance Team**
-Little Schitt's Library
-123 Library Lane
-Little Schitt, NS 12345
+Little Schitt Creek Regional Library System (LSC)
+123 Oak Street
+Little Schitt Creek, SN 12345
 Phone: (555) 123-4567
 Email: privacy@littleschittcreek.gov
 

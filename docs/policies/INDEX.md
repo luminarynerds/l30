@@ -1,8 +1,8 @@
 # LSC Safety and Patron Privacy Policies - Complete Index
 
 **Version**: 1.0
-**Effective Date**: February 2026
-**Last Updated**: February 2026
+**Effective Date**: February 1, 2026
+**Last Updated**: March 2026
 
 ---
 
@@ -422,8 +422,8 @@ These policies complement the safety/privacy framework:
 ## Document Status and Version
 
 **Version**: 1.0
-**Status**: Active (effective February 2026)
-**Last Review**: February 2026
+**Status**: Active (effective February 1, 2026)
+**Last Review**: March 2026
 **Next Review**: February 2027
 
 **All policies reviewed and approved by**:
@@ -438,11 +438,11 @@ These policies complement the safety/privacy framework:
 ## Contact and Questions
 
 For questions about these policies:
-- **General inquiries**: [Privacy Officer contact]
-- **Incident documentation**: [Supervisor contact]
-- **Ban appeals**: [Director contact]
-- **ADA accommodations**: [ADA Coordinator contact]
-- **Privacy requests**: [Privacy Officer contact]
+- **General inquiries**: privacy@littleschittcreek.gov or (555) 123-4567
+- **Incident documentation**: Contact your direct supervisor
+- **Ban appeals**: director@littleschittcreek.gov
+- **ADA accommodations**: ada@littleschittcreek.gov or (555) 123-4567 ext. 2200
+- **Privacy requests**: privacy@littleschittcreek.gov
 
 ---
 

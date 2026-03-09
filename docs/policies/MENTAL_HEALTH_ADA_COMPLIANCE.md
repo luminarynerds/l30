@@ -1,7 +1,7 @@
 # LSC Mental Health Crisis Response and ADA Compliance
 
-**Effective Date:** 2026
-**Last Updated:** February 2026
+**Effective Date:** February 1, 2026
+**Last Updated:** March 2026
 **Status:** Active
 
 ---
@@ -65,7 +65,7 @@ Staff should watch for patrons who:
 
 1. **Alert supervisor** (don't handle alone)
 2. **Assess immediate safety**:
-   - Is patron threatening self-harm? → Call 911
+   - Is patron threatening self-harm? → Call 988 (Suicide & Crisis Lifeline) or 911 if immediate physical danger
    - Is patron threatening others? → Call 911 or security
    - Is patron in medical distress? → Call 911
    - Otherwise → Continue with supportive response
@@ -218,7 +218,7 @@ LSC must comply with:
 
 **Patron requests accommodation**:
 1. Patron asks staff (can be informal: "I have anxiety in crowded areas")
-2. Staff directs to [designated ADA coordinator name/contact]
+2. Staff directs to ADA Coordinator (contact: ada@littleschittcreek.gov or ext. 2200)
 3. ADA Coordinator:
    - Listens to patron's disability and need (doesn't require diagnosis)
    - Brainstorms accommodations with patron
@@ -356,7 +356,7 @@ A patron can be experiencing mental health crisis AND violating facility conduct
 
 ### Substance Use Disorder as Disability
 
-Substance use disorder is a disability under ADA if patron is in recovery or has history.
+Substance use disorder may qualify as a disability under ADA. The ADA protects individuals who are in recovery from substance use disorder or who have a history of substance use disorder, provided they are not currently engaging in illegal drug use.
 
 **Accommodations may include**:
 - Understanding withdrawal symptoms (mood, anxiety)
@@ -559,10 +559,9 @@ For patrons with known mental health needs or homelessness:
 
 - **SAFETY_INCIDENT_MANAGEMENT.md** - Incident categories and documentation
 - **PATRON_BANNING_APPEAL.md** - Special circumstances section (mental health bans)
-- **RESTORATIVE_JUSTICE.md** - Support-based approaches to harm
-- **ADA_ACCOMMODATIONS_GUIDE.md** - Detailed accommodation procedures
-- **MENTAL_HEALTH_RESOURCES_GUIDE.md** - Directory of local services
-- **STAFF_TRAINING_MENTAL_HEALTH.md** - Training curriculum
+- **RESTORATIVE_JUSTICE_COMMUNITY.md** - Support-based approaches to harm
+- **PROFESSIONAL_JUDGMENT.md** - Staff professional judgment and accommodation decisions
+- **DATA_RETENTION_SCHEDULE.md** - Data retention for mental health incident records
 
 ---
 
@@ -578,7 +577,7 @@ Amendments approved by Library Director in consultation with ADA Coordinator, Me
 
 **Policy version**: 1.0
 **Next review date**: February 2027
-**Last amended**: February 2026
+**Last amended**: March 2026
 
 ---
 

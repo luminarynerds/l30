@@ -1,7 +1,7 @@
 # LSC Data Retention Schedule
 
-**Effective Date:** 2026
-**Last Updated:** February 2026
+**Effective Date:** February 1, 2026
+**Last Updated:** March 2026
 **Status:** Active
 
 ---
@@ -481,7 +481,7 @@ If data is discovered to be retained beyond schedule:
 
 If unauthorized access to data occurs:
 
-1. **Immediate notification**: Affected patrons within 30 days
+1. **Immediate notification**: Affected patrons without undue delay (and no later than 30 days)
 2. **Investigation**: What data accessed, by whom, how
 3. **Remediation**: Credit monitoring, password resets, etc.
 4. **Public disclosure**: On website and media
@@ -552,7 +552,7 @@ Updates approved by Library Director and published on website.
 
 **Policy version**: 1.0
 **Next review date**: February 2027
-**Last amended**: February 2026
+**Last amended**: March 2026
 
 ---
 

@@ -1,14 +1,14 @@
 # LSC Safety and Incident Management Policy
 
-**Effective Date:** 2026
-**Last Updated:** February 2026
+**Effective Date:** February 1, 2026
+**Last Updated:** March 2026
 **Status:** Active
 
 ---
 
 ## 1. Executive Summary
 
-The Library Service Community (LSC) is committed to maintaining a safe, welcoming environment for all patrons and staff while respecting patron privacy and avoiding surveillance-based approaches. This policy establishes a **incident-driven** framework where LSC only records and retains information about safety incidents-not general patron behavior.
+The Library Service Community (LSC) is committed to maintaining a safe, welcoming environment for all patrons and staff while respecting patron privacy and avoiding surveillance-based approaches. This policy establishes an **incident-driven** framework where LSC only records and retains information about safety incidents-not general patron behavior.
 
 ### Core Principles
 
@@ -84,7 +84,7 @@ A safety incident is a documented event that poses an actual or reasonably antic
 - Patron's response to support offered
 - Follow-up contact information (if patron permits)
 
-**Retention**: 2 years (see Section 6 for mental health considerations)
+**Retention**: 2 years (see MENTAL_HEALTH_ADA_COMPLIANCE.md for mental health considerations)
 
 ---
 
@@ -380,11 +380,11 @@ All staff receive:
 
 - **PATRON_BANNING_APPEAL.md** - Detailed banning criteria and appeal procedures
 - **MENTAL_HEALTH_ADA_COMPLIANCE.md** - Mental health crisis response and ADA accommodations
-- **RESTORATIVE_JUSTICE.md** - Restorative approaches for community harm
+- **RESTORATIVE_JUSTICE_COMMUNITY.md** - Restorative approaches for community harm
 - **SECURITY_TRANSPARENCY.md** - Detailed monitoring systems and limits
 - **DATA_RETENTION_SCHEDULE.md** - Complete retention schedule for all data
 - **PRIVACY_POLICY.md** - General privacy commitments (reading history, staff access, etc.)
-- **STAFF_TRAINING_SAFETY_INCIDENT.md** - Staff training guide for incident documentation
+- **STAFF_TRAINING_SAFETY_POLICIES.md** - Staff training guide for incident documentation
 
 ---
 

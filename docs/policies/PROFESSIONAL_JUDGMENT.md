@@ -1,8 +1,8 @@
 # Professional Judgment Policy
 
 **Version**: 1.0
-**Effective Date**: February 2026
-**Last Updated**: February 2026
+**Effective Date**: February 1, 2026
+**Last Updated**: March 2026
 **Approved By**: Library Director, Board of Directors
 
 ---
@@ -411,7 +411,7 @@ This policy is reviewed annually by the Policy Review Committee with input from 
 - MENTAL_HEALTH_ADA_COMPLIANCE.md - Accommodation decisions requiring judgment
 - RESTORATIVE_JUSTICE_COMMUNITY.md - Restorative approaches chosen by professional assessment
 - PATRON_BANNING_APPEAL.md - Fair process decisions
-- STAFF_TRAINING_SAFETY_POLICIES.md - Professional development in safety practices
+- STAFF_TRAINING_SAFETY_POLICIES.md - Staff training in safety and privacy practices
 
 ---
 
