@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/gamification.py
+# hypothesis_version: 6.151.8
+
+[1.5, 100, 200, 'advanced', 'agent', 'beginner', 'course', 'exploration', 'hallucination', 'intermediate', 'lab', 'prompt', 'rag', 'secret', 'streak']

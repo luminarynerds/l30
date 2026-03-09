@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/legal/collections.py
+# hypothesis_version: 6.151.8
+
+[100, 500, '/collections', 'Filter by situation', 'available_languages', 'click_through_count', 'clinic_ids', 'collections', 'color_code', 'completion_count', 'complexity_level', 'cost_description', 'created_at', 'created_by_id', 'description', 'display_order', 'estimated_cost_max', 'estimated_cost_min', 'fee_waiver_available', 'form_ids', 'glossary_term_ids', 'guide_ids', 'helpful_count', 'icon', 'id', 'is_featured', 'is_published', 'last_reviewed_date', 'legal-documents', 'provider_ids', 'reading_level', 'recorded', 'resource_details', 'situation', 'slug', 'status', 'step_by_step_summary', 'success_outcomes', 'title', 'unhelpful_count', 'updated_at', 'view_count', 'was_helpful']

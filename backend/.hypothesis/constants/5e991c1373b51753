@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/book_drop.py
+# hypothesis_version: 6.151.8
+
+[100, 255, 300, 500, 6001, 65535, '^[A-Z0-9_-]+$', 'backdate_days', 'day']

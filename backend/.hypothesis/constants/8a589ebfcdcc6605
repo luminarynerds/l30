@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/notifications/delivery.py
+# hypothesis_version: 6.151.8
+
+['%A, %B %d', 'delivery_address', 'delivery_date', 'delivery_reminder', 'feedback_link', 'feedback_request', 'item_count', 'patron_name', 'phone', 'time_window']

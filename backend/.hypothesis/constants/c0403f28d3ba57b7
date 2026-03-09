@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/audit_logs.py
+# hypothesis_version: 6.151.8
+
+[100, 365, '/admin/audit', '/privacy-changes', '/staff-activity', 'Filter by user ID', 'Filter by user email', 'Results per page', 'audit', 'endpoint', 'new_privacy', 'old_privacy', 'resource_id', 'resource_type', 'user_id', 'user_role']

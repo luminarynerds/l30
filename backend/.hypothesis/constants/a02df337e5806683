@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/legal/courts.py
+# hypothesis_version: 6.151.8
+
+[200, '/courts', '/courts/{court_id}', 'accessibility_notes', 'address_line1', 'address_line2', 'city', 'code', 'court_type', 'courts', 'created_at', 'created_by_id', 'directions_notes', 'dress_code', 'e_filing_available', 'e_filing_url', 'email', 'fax', 'filing_hours', 'general_hours', 'has_self_help_center', 'holiday_closures', 'id', 'is_active', 'jurisdiction', 'jurisdiction_code', 'latitude', 'legal-compliance', 'longitude', 'name', 'parking_cost', 'parking_info', 'phone', 'phone_clerk', 'phone_self_help', 'prohibited_items', 'self_help_hours', 'self_help_services', 'state', 'updated_at', 'website', 'what_to_bring', 'zip_code']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/event.py
+# hypothesis_version: 6.151.8
+
+[100, 255, 500, 2048, 10000, 'EventBase', 'EventUpdate', 'Number of reviews', 'Related Event', 'after', 'end_time', 'example', 'id', 'items', 'registration_count', 'source_event_id', 'spots_remaining', 'start_time', 'title']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/middleware/endpoint_tracker.py
+# hypothesis_version: 6.151.8
+
+[0.5, 1000, '/api/v1/health', '/api/v1/health/db', '/docs', '/health', '/openapi.json', '/redoc', 'hit_count', 'last_accessed', 'method', 'path', 'startup_time', 'status_codes', 'uptime_seconds']

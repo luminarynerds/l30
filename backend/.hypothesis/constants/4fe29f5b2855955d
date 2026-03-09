@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/attendance_service.py
+# hypothesis_version: 6.151.8
+
+[100, 365, '-', '0', 'Invalid QR code', 'Session is not open', 'Session not found', 'age_distribution', 'attendance', 'audience', 'cost_breakdown', 'cost_per_attendee', 'effective_total', 'event_id', 'head_count_mode', 'head_count_total', 'id', 'method_distribution', 'monthly', 'name', 'period_end', 'period_label', 'period_start', 'period_type', 'program_id', 'program_type', 'recent_sessions', 'repeat_attendee_rate', 'repeat_rate', 'session_date', 'session_id', 'session_name', 'status', 'today_sessions', 'top_check_in_method', 'top_programs', 'total', 'total_attendance', 'total_checked_in', 'total_cost', 'total_eligible', 'total_events', 'total_failed', 'total_new_attendees', 'total_opted_out', 'total_sent', 'total_sessions', 'total_walk_ins', 'unknown', 'value', 'walk_in']

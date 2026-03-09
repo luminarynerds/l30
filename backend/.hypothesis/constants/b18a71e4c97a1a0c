@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/discovery_service.py
+# hypothesis_version: 6.151.8
+
+[1e-10, 0.3, 1.0, 100.0, 100, 500, 1000, ',', ', ', '1', 'Unknown', 'author', 'author_book_count', 'author_genres', 'author_name', 'author_norm', 'book_count', 'elapsed_ms', 'entity_id', 'entity_type', 'error', 'error_type', 'errors', 'filters', 'gems', 'genres', 'gutenberg', 'gutenberg_combined', 'local', 'message', 'min_gem_score', 'name', 'processed', 'search_time_ms', 'shared_subjects', 'similar_authors', 'similarity', 'similarity_score', 'source_collection', 'source_collections', 'subject', 'subject_pattern', 'total', 'unknown']

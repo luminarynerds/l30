@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/ai_settings.py
+# hypothesis_version: 6.151.8
+
+[0.7, 10.0, 120.0, 300.0, 100, 200, 404, 500, 503, 1000, '/admin/ai', '/configs', '/ollama/pull-model', '/ollama/status', '/stats', '/test-generation', 'OLLAMA_BASE_URL', 'admin-ai', 'base_url', 'completed', 'digest', 'failed', 'generating', 'llama3.2:3b', 'meeting_brief', 'message', 'model', 'models', 'models_used', 'modified_at', 'name', 'num_predict', 'ollama', 'options', 'prompt', 'response', 'size', 'stream', 'success_rate', 'system', 'temperature', 'total_generations']

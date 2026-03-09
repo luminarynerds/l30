@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/board/documents.py
+# hypothesis_version: 6.151.8
+
+[100, 400, 403, 404, '/board/documents', '/{document_id}', 'BoardDocument', 'Document deleted', 'Document not found', 'Version not found', 'archived_at', 'archived_by', 'board-documents', 'document_title', 'document_type', 'is_public', 'message', 'new_status', 'old_status', 'published', 'published_at', 'published_by', 'unknown', 'view_count', 'viewed_at']

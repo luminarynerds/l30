@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/positivity.py
+# hypothesis_version: 6.151.8
+
+['CASCADE', 'User', 'appreciation', 'compliment', 'created_at', 'feedback', 'organization_id', 'positivity_entries', 'program', 'story', 'thank-you', 'user_id', 'users.id', 'win']

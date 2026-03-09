@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/emergency_operations.py
+# hypothesis_version: 6.151.8
+
+[100, '/cascades', '/closures', '/closures/active', '/community-hubs', '/offline-mode/status', '/paper-forms', '/paper-submissions', '/recovery-projects', '/service-priorities', '/sync-queue', '/sync-queue/pending', '/sync-statistics', 'barcode', 'contact_name', 'emergency-operations', 'form_name', 'form_type', 'id', 'level', 'status']

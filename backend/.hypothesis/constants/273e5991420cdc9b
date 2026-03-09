@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/cipa_compliance.py
+# hypothesis_version: 6.151.8
+
+[255, 480, 500, 'Report period end', 'Report period start']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/makerspace_service.py
+# hypothesis_version: 6.151.8
+
+[100, 3600, '%H:%M', '0.00', 'Consumable not found', 'Insufficient stock', 'Resource not found', 'Setup fee', 'Unknown', 'breakdown', 'by_resource', 'by_resource_type', 'by_severity', 'consumable_id', 'consumables_cost', 'consumables_revenue', 'cost', 'count', 'end_time', 'epoch', 'file_format', 'file_name', 'file_path', 'file_size_bytes', 'hours_used', 'is_available', 'item', 'machine_time_cost', 'machine_time_hours', 'machine_time_revenue', 'material_grams', 'name', 'period_end', 'period_start', 'print_time_minutes', 'quantity_used', 'reservation_count', 'reservation_id', 'resource_id', 'resource_name', 'resource_type', 'revenue', 'setup_fee', 'setup_fees_revenue', 'start_time', 'total_cost', 'total_hours', 'total_hours_reserved', 'total_hours_used', 'total_incidents', 'total_reservations', 'total_revenue', 'type', 'unresolved_count']

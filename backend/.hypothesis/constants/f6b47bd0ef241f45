@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/staff/__init__.py
+# hypothesis_version: 6.151.8
+
+['catalog', 'collection_alerts', 'directory', 'error_recovery', 'knowledge', 'main', 'outreach', 'patrons_account', 'reports', 'rooms', 'router', 'training']

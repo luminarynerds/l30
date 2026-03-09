@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/pto_service.py
+# hypothesis_version: 6.151.8
+
+[0.0, 100, 'balance_warning', 'coverage_manager', 'coverage_notes', 'date', 'delegation_notes', 'enabled', 'encouragement', 'end_date', 'focus', 'percentage', 'phase', 'phases', 'pto_request_id', 'return_date', 'start_date', 'upcoming_expiry', 'user_id']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/notifications/author.py
+# hypothesis_version: 6.151.8
+
+['author-notification', 'earnings-summary', 'payout', 'payout-failed']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/genealogy.py
+# hypothesis_version: 6.151.8
+
+[500, '/archives/public', '/archives/submit', '/courses', '/courses/{course_id}', '/dashboard', '/enrollment', '/genealogy', '/inquiries', '/my-enrollments', 'Access denied', 'Course not found', 'Inquiry not found', 'Submission not found', 'genealogy', 'new', 'private', 'published', 'registered', 'responded', 'status', 'submitted']

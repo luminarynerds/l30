@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/staff_knowledge.py
+# hypothesis_version: 6.151.8
+
+[100, 250, 500, 'from_attributes']

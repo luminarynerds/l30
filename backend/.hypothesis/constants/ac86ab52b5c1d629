@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/utils/pagination_utils.py
+# hypothesis_version: 6.151.8
+
+[100, 'Items per page', 'Page must be >= 1', 'T']

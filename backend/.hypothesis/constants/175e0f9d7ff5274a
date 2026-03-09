@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/cohort.py
+# hypothesis_version: 6.151.8
+
+[200, 'CASCADE', 'Cohort', 'CohortMember', 'CohortTraining', 'Course', 'SET NULL', 'User', 'active', 'admin', 'all, delete-orphan', 'cohort', 'cohort_members', 'cohort_trainings', 'cohorts', 'cohorts.id', 'courses.id', 'inactive', 'lead', 'member', 'members', 'pending', 'trainings', 'users.id']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/legal/helpers.py
+# hypothesis_version: 6.151.8
+
+['limit', 'offset', 'total']

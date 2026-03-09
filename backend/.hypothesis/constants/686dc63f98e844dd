@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/edi.py
+# hypothesis_version: 6.151.8
+
+[100, 255, 1440, '/inbound', '/outbound', '0.00', '5.00', 'USD', 'ZZ']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/household.py
+# hypothesis_version: 6.151.8
+
+[500, 'CASCADE', 'User', 'approved', 'declined', 'household_links', 'householdlinkstatus', 'pending', 'select', 'users.id']

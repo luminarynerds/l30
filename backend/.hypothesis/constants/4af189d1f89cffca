@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/z3950_cataloging.py
+# hypothesis_version: 6.151.8
+
+[400, 403, 404, 500, 503, '/cataloging/z3950', '/search', '/sources', 'Author to search for', 'ISBN to search for', 'Maximum results', 'Record not found', 'Title to search for', 'Z39.50 search failed', 'author', 'available', 'cataloging', 'control_number', 'count', 'database', 'host', 'id', 'isbn', 'loc', 'name', 'oclc', 'ok', 'port', 'query', 'raw_marc', 'record', 'requires_auth', 'results', 'source', 'sources', 'title', 'z3950']

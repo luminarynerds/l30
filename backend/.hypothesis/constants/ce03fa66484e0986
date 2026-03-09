@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/fine_service.py
+# hypothesis_version: 6.151.8
+
+[100, 3600, '0.00', 'amount', 'online', 'outstanding_count', 'paid_count', 'reason', 'remaining_balance', 'total_balance', 'total_outstanding', 'total_paid', 'waived_by', 'waived_count']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/core/time_config.py
+# hypothesis_version: 6.151.8
+
+[365, 'CLAIMS_REVIEW_DAYS', 'HOLD_EXPIRY_DAYS', 'HOLD_PICKUP_DAYS', 'LOAN_PERIOD_DAYS', 'MAX_LOGIN_ATTEMPTS', 'OVERDUE_GRACE_HOURS', 'SMS_DND_END_HOUR', 'SMS_DND_START_HOUR', 'authentication', 'circulation', 'data_management', 'days', 'equipment', 'home-delivery', 'hours', 'is_valid', 'minutes', 'other_services', 'sms', 'warnings', 'years']

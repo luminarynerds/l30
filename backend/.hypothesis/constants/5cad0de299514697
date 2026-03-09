@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/unified_search.py
+# hypothesis_version: 6.151.8
+
+[1.0, 100, 200, 500, ',', '/search', '/unified', '/unified/quick', '/unified/sources', 'Audiobook', 'Blu-ray', 'CD', 'DVD', 'Hoopla', 'Indie Ebooks', 'Item not found', 'Kanopy', 'Magazine', 'Maximum suggestions', 'Music', 'OverDrive/Libby', 'Pagination offset', 'Physical Book', 'Physical Catalog', 'Search query', 'Streaming Video', 'any_available', 'audiobook', 'author', 'availability_summary', 'bluray', 'book', 'cd', 'cover_url', 'description', 'dvd', 'eBook', 'ebook', 'enabled', 'error', 'format', 'formats', 'hoopla', 'id', 'indie', 'is_available', 'item', 'kanopy', 'local', 'magazine', 'music', 'name', 'overdrive', 'query', 'search', 'source', 'sources', 'sources_with_item', 'suggestions', 'title', 'video_streaming']

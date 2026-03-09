@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/system_status.py
+# hypothesis_version: 6.151.8
+
+[100, 255, 'CASCADE', 'SET NULL', 'SystemStatusLog', 'User', 'api', 'authentication', 'auto_save_entries', 'cache', 'catalog', 'checkout_form', 'circulation', 'database', 'degradation_warning', 'degraded', 'email', 'event_signup', 'fine_payment', 'frontend', 'general_reference', 'hold_request', 'issue_detected', 'issue_resolved', 'issue_updated', 'maintenance', 'maintenance_starting', 'major_outage', 'network', 'operational', 'outage_alert', 'partial_outage', 'patron_registration', 'payment_gateway', 'printing', 'recovery_complete', 'return_form', 'rfid', 'room_reservation', 'search', 'self_checkout', 'slow', 'sms', 'system_status_logs', 'users.id']

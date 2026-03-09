@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/staff/staff_search.py
+# hypothesis_version: 6.151.8
+
+[100, 500, ',', '/recent', '/staff/search', '/unified', 'Page number', 'Results per page', 'Search query', 'staff-search']

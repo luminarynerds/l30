@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/print.py
+# hypothesis_version: 6.151.8
+
+[15.0, 20.0, 100, 255, 500, '0.00', '0.10', '0.25', '0.50', '10.00', 'CASCADE', 'PrintJob', 'PrintReleaseStation', 'Printer', 'SET NULL', 'User', 'a4', 'approved', 'blackwhite', 'cancelled', 'color', 'colormode', 'completed', 'disabled', 'error', 'failed', 'held', 'held_jobs', 'jobs', 'legal', 'letter', 'maintenance', 'offline', 'online', 'papersize', 'pending', 'print_jobs', 'print_jobs.id', 'print_pricing', 'print_quotas', 'print_refunds', 'printer', 'printer_alerts', 'printer_id', 'printers', 'printers.id', 'printerstatus', 'printing', 'printjobstatus', 'printrefundstatus', 'queued', 'rejected', 'release_code', 'release_station', 'scan_to_emails', 'scantoemailstatus', 'sent', 'status', 'submitted', 'submitted_at', 'user_id', 'users.id']

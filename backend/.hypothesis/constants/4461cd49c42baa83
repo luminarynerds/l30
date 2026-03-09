@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/core/file_validation.py
+# hypothesis_version: 6.151.8
+
+[b'%PDF', b'GIF87a', b'GIF89a', b'PK\x03\x04', b'RIFF', b'WEBP', b'\x89PNG', b'\xff\xd8\xff', 1024, '.epub', '.gif', '.jpeg', '.jpg', '.mobi', '.pdf', '.png', '.webp', 'application/epub+zip', 'application/pdf', 'default', 'document', 'image', 'image/gif', 'image/jpeg', 'image/png', 'image/webp', 'manuscript']

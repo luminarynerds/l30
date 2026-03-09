@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/consortiums.py
+# hypothesis_version: 6.151.8
+
+[100, 500, 10000, '/consortiums', '/members/{member_id}', '/patron-links', '/{consortium_id}', 'Consortium not found', 'Content-Disposition', 'Invoice export ready', 'Member not found', 'Not implemented', 'amount', 'application/pdf', 'billing_id', 'blocked', 'can_borrow', 'can_dispute', 'can_record_payment', 'checkout_limit', 'consortium_id', 'consortiums', 'count', 'default_due_days', 'description', 'dispute_reasons', 'disputed', 'download_csv', 'download_pdf', 'due_date', 'duplicate_charge', 'end', 'hold_limit', 'incorrect_amount', 'invoice_number', 'library_system_ids', 'max_due_days', 'member_id', 'message', 'min_due_days', 'other', 'overdue', 'paid', 'patron_id', 'pending', 'period', 'reason', 'records', 'records_count', 'records_created', 'requires_billing_ids', 'service_not_received', 'start', 'status', 'text/csv']

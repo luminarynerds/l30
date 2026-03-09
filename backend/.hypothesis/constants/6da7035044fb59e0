@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/indie/marc.py
+# hypothesis_version: 6.151.8
+
+[100, 400, 403, 404, '/indie', '10/hour', '20/hour', 'Content-Disposition', 'Ebook not found', 'application/marc', 'application/xml', 'approved_at', 'author_pen_name', 'cataloged_at', 'dublin_core', 'ebook_id', 'genre', 'has_call_number', 'has_lcsh', 'indie-marc', 'items', 'marc21', 'marcxml', 'page', 'pages', 'per_page', 'title', 'total', 'utf-8']
