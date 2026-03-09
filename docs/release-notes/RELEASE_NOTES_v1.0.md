@@ -123,7 +123,7 @@ Little Schitt Creek Library is proud to announce the official release of version
 - **Open Library** (openlibrary.org) - Free unlimited ebook access
 - **LibriVox** (librivox.org) - Free unlimited audiobook access
 - **Project Gutenberg** (gutenberg.org) - 70,000+ free titles
-- **Hoopla** (with library card) - Movies, TV, music
+- **Palace Project** (with library card) - eBooks, audiobooks (open-source)
 - **Kanopy** (with library card) - Educational films
 
 **User Preference Controls**: Patrons can manage notification preferences for all notification types in their account settings.
@@ -150,7 +150,7 @@ Little Schitt Creek Library is proud to announce the official release of version
 
 2. **Digital Resource Integration**: OverDrive sunset complete
    - Now using free/open source services (Open Library, LibriVox, Project Gutenberg)
-   - Hoopla and Kanopy still available with library card
+   - Kanopy still available with library card, Palace Project as primary open-source platform
 
 3. **No Automatic Email Reminders**: Manual notification only
    - Automated email system coming in v1.1
@@ -364,7 +364,7 @@ Report security issues to: security.contact@littleschitt.com (not public support
 **Features**:
 - Multi-branch support
 - Automated email notifications
-- Enhanced eBook integration (OverDrive, Hoopla)
+- Enhanced eBook integration (Palace Project, open content)
 - SMS notifications via SMS gateway
 - Advanced acquisitions module
 - Performance improvements (target 50% faster)

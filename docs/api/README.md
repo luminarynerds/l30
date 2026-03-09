@@ -22,7 +22,7 @@ Current API domains are registered in `backend/app/api/v1/registry.py` and inclu
 - Learning systems
 - Events/outreach
 - Reporting/admin analytics
-- Integrations (e.g. OverDrive/RFID/streaming)
+- Integrations (e.g. Palace Project/RFID/streaming)
 - Facilities, computers, and user content
 
 Use these docs as jumping-off points:

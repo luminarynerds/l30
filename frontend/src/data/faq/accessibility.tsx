@@ -136,7 +136,7 @@ export const accessibilityCategory: FAQCategory = {
           <p className="font-medium mt-4">Available resources:</p>
           <ul className="list-disc list-inside space-y-2 ml-2">
             <li><strong>Dyslexia-friendly books</strong> - special fonts, spacing, and paper color</li>
-            <li><strong>Audiobooks</strong> - physical CDs and digital through Hoopla</li>
+            <li><strong>Audiobooks</strong> - physical CDs and digital through Palace Project</li>
             <li><strong>Text-to-speech software</strong> - on select computers</li>
             <li><strong>Reading guides/rulers</strong> - to borrow or keep</li>
             <li><strong>Large print books</strong> - easier on the eyes</li>

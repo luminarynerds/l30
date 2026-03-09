@@ -64,7 +64,7 @@ export const DigitalContentSection: React.FC<DigitalContentSectionProps> = () =>
           <div>
             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">All Digital Resources</h3>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-              Kanopy, Freegal, PressReader, and more - all free with your library card.
+              Palace Project, Kanopy, Freegal, PressReader, and more - all free with your library card.
             </p>
           </div>
         </a>

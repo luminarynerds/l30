@@ -93,7 +93,7 @@ async def unified_search(
     q: str = Query(..., min_length=1, max_length=500, description="Search query"),
     sources: str | None = Query(
         None,
-        description="Comma-separated list of sources to search (local,overdrive,hoopla,kanopy,indie)",
+        description="Comma-separated list of sources to search (local,palace,kanopy,indie)",
     ),
     formats: str | None = Query(
         None,
@@ -116,10 +116,9 @@ async def unified_search(
 
     This endpoint provides unified search across:
     - **Local catalog**: Physical books, DVDs, CDs, etc.
-    - **OverDrive**: Digital ebooks and audiobooks
-    - **Hoopla**: Streaming movies, music, audiobooks
+    - **Palace Project**: Digital ebooks and audiobooks (open-source)
     - **Kanopy**: Streaming films and documentaries
-    - **Indie**: Self-published ebooks
+    - **Indie**: Staff-vetted indie author ebooks
 
     Results are automatically deduplicated by ISBN, so a title available
     in both physical and digital formats appears as one result with
@@ -129,7 +128,7 @@ async def unified_search(
     - `/search/unified?q=harry+potter` - Search all sources
     - `/search/unified?q=mystery&formats=ebook,audiobook` - Digital formats only
     - `/search/unified?q=cookbook&available_only=true` - Only available items
-    - `/search/unified?q=python&sources=local,overdrive` - Specific sources
+    - `/search/unified?q=python&sources=local,palace` - Specific sources
     """
     service = get_unified_search_service(db)
 
@@ -185,15 +184,9 @@ async def get_available_sources():
                 "enabled": True,
             },
             {
-                "id": "overdrive",
-                "name": "OverDrive/Libby",
-                "description": "Digital ebooks and audiobooks",
-                "enabled": True,  # Would check config in production
-            },
-            {
-                "id": "hoopla",
-                "name": "Hoopla",
-                "description": "Streaming movies, TV, music, and audiobooks",
+                "id": "palace",
+                "name": "Palace Project",
+                "description": "Open-source ebooks and audiobooks",
                 "enabled": True,
             },
             {

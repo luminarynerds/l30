@@ -5,7 +5,7 @@ import { fetchApi, isApiError } from '@/lib/api-client'
 /**
  * Content sources available for unified search
  */
-export type ContentSource = 'local' | 'overdrive' | 'hoopla' | 'kanopy' | 'indie'
+export type ContentSource = 'local' | 'palace' | 'kanopy' | 'indie'
 
 /**
  * Content formats available for filtering
@@ -160,10 +160,9 @@ export interface QuickSearchParams {
  *
  * This endpoint provides unified search across:
  * - Local catalog: Physical books, DVDs, CDs, etc.
- * - OverDrive: Digital ebooks and audiobooks
- * - Hoopla: Streaming movies, music, audiobooks
+ * - Palace Project: Digital ebooks and audiobooks (open-source)
  * - Kanopy: Streaming films and documentaries
- * - Indie: Self-published ebooks
+ * - Indie: Staff-vetted indie author ebooks
  *
  * Results are automatically deduplicated by ISBN, so a title available
  * in both physical and digital formats appears as one result with
@@ -289,8 +288,7 @@ export async function getUnifiedItemDetails(
 export function getSourceLabel(source: ContentSource | string): string {
   const labels: Record<string, string> = {
     local: 'Physical Catalog',
-    overdrive: 'OverDrive/Libby',
-    hoopla: 'Hoopla',
+    palace: 'Palace Project',
     kanopy: 'Kanopy',
     indie: 'Indie Ebooks',
   }

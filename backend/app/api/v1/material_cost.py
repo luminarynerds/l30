@@ -446,14 +446,14 @@ def get_cost_comparison_data() -> MaterialCostComparisonResponse:
                     MaterialFormatCosts(
                         format_type="streaming",
                         format_name="Streaming Video",
-                        description="Digital streaming access (Kanopy, Hoopla, etc.)",
+                        description="Digital streaming access (Kanopy, Palace Project, etc.)",
                         acquisition_cost=CostFactor(
                             name="Platform Subscription or Per-Play",
                             description="Annual subscription or cost-per-circulation model",
                             low_estimate=Decimal("0.99"),
                             high_estimate=Decimal("4.00"),
                             unit="per play",
-                            notes="Kanopy: ~$2/play; Hoopla: ~$1.99-2.99/play"
+                            notes="Kanopy: ~$2/play; Palace Project: free (open-source)"
                         ),
                         processing_cost=CostFactor(
                             name="Processing",

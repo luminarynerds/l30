@@ -58,7 +58,7 @@ These are the consensus problems that multiple reviewers independently flagged. 
 | # | Task | Detail | Source |
 |---|------|--------|--------|
 | 2.1.1 | **Consolidate lost/damaged/claims-returned into one workflow page** | Merge the lost-damaged tracking page, claims-returned page, and relevant parts of lifecycle management into a unified "Item Issues" page with tabs or a status-based filter. A single item's journey (reported lost → patron claims returned → resolved) should be trackable in one place. | Margaret |
-| 2.1.2 | **Unify digital resources and ebook access** | Either merge the Digital Resources and OverDrive/ebook pages into one "Digital Library" page, or add clear cross-links with descriptions ("Looking for ebooks? Go here. Looking for streaming movies? Go here.") | Jaylen |
+| 2.1.2 | **Unify digital resources and ebook access** | Either merge the Digital Resources and Palace Project/ebook pages into one "Digital Library" page, or add clear cross-links with descriptions ("Looking for ebooks? Go here. Looking for streaming movies? Go here.") | Jaylen |
 | 2.1.3 | **Merge law enforcement and public records request pages** | Combine into a single "Records Requests" page with a type selector (law enforcement / public records / other). These workflows overlap and should share a timeline view. | Tom |
 | 2.1.4 | **Link makerspace certification requirements to training signup** | On the equipment detail view, when an item requires certification, add a direct "Sign up for training" button that links to the specific workshop. Don't make users hunt through the workshops tab. | Sam |
 

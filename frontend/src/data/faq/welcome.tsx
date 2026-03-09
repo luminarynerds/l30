@@ -22,7 +22,7 @@ export const welcomeCategory: FAQCategory = {
             <li>Books in French, Spanish, Mandarin, Arabic, and more</li>
             <li>Multilingual children's books</li>
             <li>International newspapers and magazines</li>
-            <li>Foreign language films on DVD and Hoopla</li>
+            <li>Foreign language films on DVD and Kanopy</li>
           </ul>
           <p className="font-medium mt-4">Language learning:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
