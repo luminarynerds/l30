@@ -206,7 +206,7 @@ We lend **WiFi hotspots** you can take home:
 ### Tablets
 
 - **iPads:** 2-week checkout
-- Preloaded with: Libby, Hoopla, language learning apps, news apps
+- Preloaded with: Palace Project, Kanopy, language learning apps, news apps
 
 ### E-Readers
 
@@ -334,7 +334,7 @@ Good for:
 ### Things We Can Help With
 
 - Setting up email
-- Using library apps (Libby, Hoopla, etc.)
+- Using library apps (Palace Project, Kanopy, etc.)
 - Basic phone and tablet questions
 - Navigating government websites
 - Online job applications

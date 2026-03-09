@@ -58,7 +58,7 @@ export function AudibleTrialExit() {
       alternativePromo={{
         title: 'Explore Library Audiobooks',
         description:
-          'Use Hoopla to borrow audiobooks for free from the library.',
+          'Use Palace Project to borrow audiobooks for free from the library.',
         link: '/digital',
       }}
     />
@@ -147,7 +147,7 @@ export function TrialServicesOverview() {
       timeline:
         'Free trial credits remain available through end of trial period.',
       promoTitle: 'Library Audiobooks',
-      promoDesc: 'Borrow audiobooks free through Hoopla.',
+      promoDesc: 'Borrow audiobooks free through Palace Project.',
       promoLink: '/digital',
     },
     {

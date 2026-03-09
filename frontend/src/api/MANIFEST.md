@@ -230,7 +230,7 @@ Learning & development:
 
 Content & discovery:
 - `library-agents-api.ts` - AI agents
-- `streaming-api.ts` - Streaming services (Hoopla, Kanopy)
+- `streaming-api.ts` - Streaming services (Palace Project, Kanopy)
 - `knowledge-base-api.ts` - Knowledge base
 
 Data management & reporting:

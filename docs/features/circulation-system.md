@@ -515,6 +515,8 @@ Configuration is managed through:
 
 ## OverDrive Integration
 
+**Deprecated (February 2026):** OverDrive integration has been sunset. The library has transitioned to Palace Project as its primary open-source digital content platform. This section is preserved for historical reference.
+
 ### Overview
 
 The Little Schitt Creek Library integrates with OverDrive, a major digital library platform, to provide seamless patron notifications for digital holds and checkouts. This integration uses OverDrive's webhook system to automatically notify patrons of important events without requiring manual staff intervention or separate email systems.

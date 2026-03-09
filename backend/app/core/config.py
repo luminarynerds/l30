@@ -147,9 +147,10 @@ class Settings(BaseSettings):
     otel_log_spans: bool = Field(default=False, alias="OTEL_LOG_SPANS")
 
     # Feature Flags - External Services
-    overdrive_enabled: bool = Field(default=False, alias="OVERDRIVE_ENABLED")
-    hoopla_enabled: bool = Field(default=False, alias="HOOPLA_ENABLED")
-    kanopy_enabled: bool = Field(default=False, alias="KANOPY_ENABLED")
+    # These flags allow disabling expensive or unnecessary services while preserving all data
+    overdrive_enabled: bool = Field(default=False, alias="OVERDRIVE_ENABLED")  # Legacy - sunset Feb 2026
+    hoopla_enabled: bool = Field(default=False, alias="HOOPLA_ENABLED")  # Legacy - sunset Feb 2026
+    kanopy_enabled: bool = Field(default=True, alias="KANOPY_ENABLED")
 
     # Palace Project (open-source library ebook/audiobook platform)
     palace_enabled: bool = Field(default=True, alias="PALACE_ENABLED")

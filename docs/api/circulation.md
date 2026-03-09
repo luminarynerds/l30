@@ -1034,6 +1034,8 @@ curl -X GET "http://localhost:8000/api/v1/circulation/fines?include_paid=false" 
 
 ## OverDrive Webhooks
 
+> **Note:** OverDrive integration was sunset in February 2026. This documentation is preserved for reference. The library now uses Palace Project as its primary digital content platform.
+
 Receive real-time notifications from OverDrive about patron hold status, checkout expiration, and other circulation events.
 
 **Endpoint:** `POST /api/v1/webhooks/overdrive/notify`

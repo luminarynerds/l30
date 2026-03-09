@@ -77,7 +77,7 @@ const SEARCH_MODES: SearchModeConfig[] = [
   {
     id: 'cross-collection',
     label: 'Cross-Collection',
-    description: 'Search local + OverDrive + Gutenberg together',
+    description: 'Search local + Palace + Gutenberg together',
     icon: Globe,
     color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
     activeColor: 'bg-emerald-600 text-white',
@@ -100,10 +100,11 @@ const SEARCH_MODES: SearchModeConfig[] = [
   },
 ]
 
-const SOURCE_CONFIG: Record<string, { label: string; color: string }> = {
+const SOURCE_CONFIG: Record<string, { label: string;
+import { useTranslation } from '@/i18n' color: string }> = {
   local: { label: 'Catalog', color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' },
   gutenberg: { label: 'Gutenberg', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' },
-  overdrive: { label: 'OverDrive', color: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light' },
+  palace: { label: 'Palace', color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' },
 }
 
 // Example natural language queries per mode
@@ -152,7 +153,7 @@ function ConfidenceBadge({ confidence }: { confidence: string }) {
 function MatchTypeBadge({ matchType }: { matchType: string }) {
   const bgMap: Record<string, string> = {
     semantic: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
-    keyword: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
+    keyword: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
     both: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300',
   }
   return (
@@ -700,6 +701,7 @@ function CollectionFilter({
 // ==================== Main Page ====================
 
 export default function SemanticSearchPage() {
+  const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
   const [mode, setMode] = useState<SearchMode>('hybrid')
   const [query, setQuery] = useState('')
@@ -730,7 +732,7 @@ export default function SemanticSearchPage() {
 
   // Options
   const [semanticWeight, setSemanticWeight] = useState(0.6)
-  const [selectedSources, setSelectedSources] = useState<string[]>(['local', 'gutenberg', 'overdrive'])
+  const [selectedSources, setSelectedSources] = useState<string[]>(['local', 'gutenberg', 'palace'])
   const [minSimilarity, setMinSimilarity] = useState(0.3)
 
   const searchInputRef = useRef<HTMLDivElement>(null)

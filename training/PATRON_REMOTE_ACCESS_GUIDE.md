@@ -9,7 +9,7 @@ This guide explains how to access the library's digital resources, databases, an
 ## Table of Contents
 1. [What You'll Need](#what-youll-need)
 2. [Accessing eBooks and Audiobooks (Open Source Alternatives)](#accessing-ebooks-and-audiobooks)
-3. [Streaming Movies and TV (Hoopla)](#streaming-movies-and-tv-hoopla)
+3. [Streaming Movies and TV (Kanopy)](#streaming-movies-and-tv-kanopy)
 4. [Streaming Films (Kanopy)](#streaming-films-kanopy)
 5. [Research Databases](#research-databases)
 6. [Troubleshooting](#troubleshooting)
@@ -95,20 +95,20 @@ We've switched to free, open source alternatives for ebooks and audiobooks. No s
 
 ---
 
-## Streaming Movies and TV (Hoopla)
+## Streaming Movies and TV (Kanopy)
 
-Hoopla lets you instantly borrow movies, TV shows, music, and comics.
+Kanopy lets you instantly stream movies, TV shows, documentaries, and educational content.
 
-### Getting Started with Hoopla
+### Getting Started with Kanopy
 
 #### Step 1: Create an Account
 
-1. Go to **hoopladigital.com** or download the Hoopla app
-2. Tap **"Get Started Today"**
+1. Go to **kanopy.com** or download the Kanopy app
+2. Click **"Sign Up"**
 3. Search for **"Little Schitt Creek Library"**
 4. Enter your **library card number**
 5. Enter your **PIN**
-6. Create a Hoopla account with your email and a password
+6. Create a Kanopy account with your email
 
 #### Step 2: Borrow Content
 
@@ -117,7 +117,7 @@ Hoopla lets you instantly borrow movies, TV shows, music, and comics.
 3. Tap **"Borrow"**
 4. Start watching, listening, or reading immediately!
 
-#### Hoopla Limits
+#### Kanopy Limits
 
 - **5 borrows per month** (resets on the 1st)
 - Movies and TV: **3 days**
@@ -127,7 +127,7 @@ Hoopla lets you instantly borrow movies, TV shows, music, and comics.
 
 #### Watching on Your TV
 
-You can watch Hoopla on your TV with:
+You can watch Kanopy on your TV with:
 - Roku
 - Apple TV
 - Amazon Fire TV
@@ -225,7 +225,7 @@ When you access databases from outside the library:
 
 ### "Borrowing Limit Reached"
 
-**Cause**: You've used all your monthly borrows (Hoopla/Kanopy)
+**Cause**: You've used all your monthly borrows (Kanopy)
 
 **Solution**:
 1. Wait until the 1st of next month for credits to reset
@@ -246,7 +246,7 @@ When you access databases from outside the library:
 **Cause**: Not all content is available on all platforms
 
 **Solution**:
-1. Try multiple services - it may be on Open Library but not Hoopla, or vice versa
+1. Try multiple services - it may be on Open Library but not Kanopy, or vice versa
 2. Search our catalog at https://littleschitt.com/catalog
 3. Place an interlibrary loan request for hard-to-find items
 4. Suggest a purchase at the Reference Desk
@@ -296,7 +296,7 @@ Print this section for easy reference!
 |---------|---------|-------------|---------|
 | **Open Library** | openlibrary.org | No | Unlimited ebooks |
 | **LibriVox** | librivox.org | No | Unlimited audiobooks |
-| **Hoopla** | hoopladigital.com | Yes | 5/month |
+| **Palace Project** | thepalaceproject.org | Yes | Unlimited ebooks/audiobooks |
 | **Kanopy** | kanopy.com | Yes | 5/month |
 | **Databases** | littleschitt.com/databases | Yes | Unlimited |
 
