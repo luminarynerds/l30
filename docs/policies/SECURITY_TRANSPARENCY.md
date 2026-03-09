@@ -71,7 +71,54 @@ This policy describes exactly what LSC monitors, why, how long we keep it, who c
 
 ---
 
-## 3. Digital/System Monitoring (Announced)
+## 3. Application Monitoring and Error Tracking (Announced)
+
+### Error Monitoring (Sentry)
+
+LSC uses Sentry, an error monitoring service, to detect and fix software bugs in our online catalog and patron portal.
+
+**What Sentry collects**:
+- Application error messages and stack traces (technical debugging data)
+- Browser type, operating system, and screen resolution
+- URL where the error occurred
+- Timestamp of the error
+
+**What Sentry does NOT collect**:
+- Patron names, email addresses, or account information
+- Reading history, search queries, or checkout data
+- Passwords or payment information
+- Any personally identifiable information (PII is scrubbed before transmission)
+
+**Data handling**:
+- Error data is transmitted over encrypted connections (HTTPS/TLS)
+- Sentry is a third-party service; LSC's Sentry project is access-controlled to authorized IT staff only
+- Error data is retained for 90 days, then automatically deleted
+- Sentry's privacy policy: https://sentry.io/privacy/
+
+### Performance Monitoring (OpenTelemetry)
+
+LSC uses OpenTelemetry, an open-source observability framework, to monitor application performance and reliability.
+
+**What OpenTelemetry collects**:
+- API response times and latency metrics
+- Database query performance (query duration, not query content)
+- HTTP request metadata (method, status code, endpoint path)
+- Service health metrics (uptime, error rates)
+
+**What OpenTelemetry does NOT collect**:
+- Request or response bodies (no patron data captured)
+- Authentication tokens or session data
+- Patron-identifiable information
+- Reading history, search terms, or personal preferences
+
+**Data handling**:
+- Telemetry data is processed internally and not shared with third parties
+- Retained for 30 days for performance analysis, then automatically deleted
+- Access restricted to IT staff for system administration purposes
+
+---
+
+## 4. Digital/System Monitoring (Announced)
 
 ### Computer Session Logs
 
@@ -131,7 +178,7 @@ This policy describes exactly what LSC monitors, why, how long we keep it, who c
 
 ---
 
-## 4. Physical Access and Entry Logs
+## 5. Physical Access and Entry Logs
 
 ### Door Access/Swipe Logs
 
@@ -162,7 +209,7 @@ This policy describes exactly what LSC monitors, why, how long we keep it, who c
 
 ---
 
-## 5. Communication Monitoring (Very Limited)
+## 6. Communication Monitoring (Very Limited)
 
 ### Email and Chat: General Policy
 
@@ -194,7 +241,7 @@ This policy describes exactly what LSC monitors, why, how long we keep it, who c
 
 ---
 
-## 6. Behavior Observation and "Monitoring"
+## 7. Behavior Observation and "Monitoring"
 
 ### Observation Without Recording
 
@@ -222,7 +269,7 @@ LSC explicitly does NOT:
 
 ---
 
-## 7. Data Retention: Quick Reference
+## 8. Data Retention: Quick Reference
 
 | Data Type | Collected | Retention | After Expiry |
 |---|---|---|---|
@@ -234,13 +281,15 @@ LSC explicitly does NOT:
 | **Email (general)** | Limited | N/A | N/A |
 | **Patron Chat** | Announced | 1 year | Auto-delete |
 | **Staff Email** | Not private | Per policy | Per policy |
+| **Error Monitoring (Sentry)** | Announced | 90 days | Auto-delete |
+| **Performance Telemetry** | Announced | 30 days | Auto-delete |
 | **Monitoring Logs** | Announced | 1 year | Auto-delete |
 
 *Patron can request deletion (GDPR/CCPA compliance)
 
 ---
 
-## 8. What LSC Explicitly Does NOT Monitor
+## 9. What LSC Explicitly Does NOT Monitor
 
 ### Explicit Prohibitions
 
@@ -270,7 +319,7 @@ These technologies could enable:
 
 ---
 
-## 9. Transparency Reporting
+## 10. Transparency Reporting
 
 ### Annual Transparency Report
 
@@ -361,14 +410,19 @@ NEXT YEAR COMMITMENTS:
 
 ---
 
-## 10. Legal Framework: Monitoring and Patron Rights
+## 11. Legal Framework: Monitoring and Patron Rights
 
 ### Privacy Laws Applicable to LSC
 
 - **GDPR (if patron is EU resident)**: Right to access, delete, and know what data is collected
-- **CCPA (if patron is CA resident)**: Right to access, delete, and opt-out of data sale
+- **CCPA/CPRA (if patron is CA resident)**: Right to access, delete, correct, and opt-out of data sale or sharing
 - **State privacy laws**: Additional protections in some states
-- **Library Patron Privacy Laws**: Many states have specific protections for library patron privacy
+- **State library confidentiality statutes**: Most states have specific laws protecting the confidentiality of library patron records, including circulation records, registration data, and use of library materials. LSC complies with all applicable state library confidentiality statutes. These statutes generally:
+  - Prohibit disclosure of patron borrowing records without patron consent or court order
+  - Require a warrant, subpoena, or court order before library records can be released to law enforcement
+  - Protect patron registration information from public disclosure
+  - May impose penalties on library staff who unlawfully disclose patron information
+- **ALA Library Bill of Rights**: LSC adheres to the American Library Association's principles on patron privacy and intellectual freedom
 
 ### Patron Rights
 
@@ -393,7 +447,7 @@ Patrons have the right to:
 
 ---
 
-## 11. Law Enforcement and Legal Requests
+## 12. Law Enforcement and Legal Requests
 
 ### When LSC Can Provide Data to Police
 
@@ -424,7 +478,7 @@ LSC maintains log of all law enforcement requests:
 
 ---
 
-## 12. Community Oversight
+## 13. Community Oversight
 
 ### Monitoring Review Board
 
@@ -450,7 +504,7 @@ LSC establishes quarterly review of monitoring practices:
 
 ---
 
-## 13. Data Security and Protection
+## 14. Data Security and Protection
 
 ### How LSC Protects Data
 
@@ -476,7 +530,7 @@ LSC establishes quarterly review of monitoring practices:
 
 ---
 
-## 14. Related Policies and Documents
+## 15. Related Policies and Documents
 
 - **PRIVACY_POLICY.md** - General privacy commitments (reading history, staff access)
 - **SAFETY_INCIDENT_MANAGEMENT.md** - Incident documentation and limits
@@ -486,7 +540,7 @@ LSC establishes quarterly review of monitoring practices:
 
 ---
 
-## 15. Policy Review and Amendment
+## 16. Policy Review and Amendment
 
 This policy is reviewed annually by Monitoring Review Board:
 - Assessment of whether monitoring remains necessary
@@ -526,6 +580,11 @@ ACCOUNT LOGS:
 - When you log into your library account, we record it
 - You can view and delete your reading history anytime
 - Reading history tracking is OFF by default
+
+APPLICATION MONITORING:
+- We use error tracking (Sentry) to fix software bugs - no personal data collected
+- We use performance monitoring (OpenTelemetry) to keep our systems fast and reliable
+- These tools do NOT collect your name, reading history, searches, or account details
 
 WHAT WE DO NOT DO:
 - We do not use facial recognition

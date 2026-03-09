@@ -251,11 +251,14 @@ BUT this data is never linked back to you.
 
 ## Contact for Questions
 
-**Privacy & Compliance Team**
+**Data Protection Officer (DPO)**
 Little Schitt Creek Regional Library System (LSC)
 123 Oak Street
 Little Schitt Creek, SN 12345
 Phone: (555) 123-4567
+Email: dpo@littleschittcreek.gov
+
+**Privacy & Compliance Team**
 Email: privacy@littleschittcreek.gov
 
 **Your data privacy is our responsibility.** We are happy to answer any questions about the deletion process or our privacy practices.
