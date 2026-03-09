@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/api/api'
@@ -14,14 +14,16 @@ import {
   ArrowRight, GraduationCap, Gavel, Phone,
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
-import InfoCard from '../components/InfoCard'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 import { useEssentialsMode } from '@/contexts/EssentialsModeContext'
-import EssentialsHomePage from '@/components/EssentialsHomePage'
-import CommunityPulse from '@/components/CommunityPulse'
 import { useScrollReveal } from '@/hooks/useScrollReveal'
+
+// Lazy load below-fold components to reduce initial bundle size
+const InfoCard = lazy(() => import('../components/InfoCard'))
+const CommunityPulse = lazy(() => import('@/components/CommunityPulse'))
+const EssentialsHomePage = lazy(() => import('@/components/EssentialsHomePage'))
 
 // Genre labels for personalization display
 const GENRE_LABELS: Record<string, string> = {
@@ -122,7 +124,7 @@ export default function HomePage(): React.ReactElement {
 
   // Return essentials mode homepage if enabled
   if (isEssentialsMode) {
-    return <EssentialsHomePage />
+    return <Suspense fallback={null}><EssentialsHomePage /></Suspense>
   }
 
   // Intent-based service groups — organized by what people are trying to do
@@ -176,6 +178,13 @@ export default function HomePage(): React.ReactElement {
 
   return (
     <div className="space-y-20">
+      {/* Hero + Search - Primary entry point */}
+      <HeroSection
+        onSearch={(query) => {
+          navigate(`/catalog?q=${encodeURIComponent(query)}`)
+        }}
+      />
+
       {/* Announcements banner - closures, alerts, seasonal programs */}
       {activeAnnouncements && activeAnnouncements.length > 0 && (
         <section aria-label={t('home.announcements.label')}>
@@ -184,12 +193,12 @@ export default function HomePage(): React.ReactElement {
               <Link
                 key={announcement.id}
                 to="/announcements"
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg motion-safe:transition-colors ${
+                className={`flex items-center gap-3 px-4 py-3 rounded-lg motion-safe:transition-colors text-earth-900 dark:text-earth-50 no-underline ${
                   announcement.priority === 'urgent' || announcement.priority === 'high'
-                    ? 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800'
+                    ? 'bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800'
                     : announcement.category === 'closure'
-                      ? 'bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800'
-                      : 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800'
+                      ? 'bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800'
+                      : 'bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800'
                 }`}
               >
                 {announcement.priority === 'urgent' || announcement.priority === 'high' ? (
@@ -198,11 +207,11 @@ export default function HomePage(): React.ReactElement {
                   <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0" aria-hidden="true" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <span className="text-sm font-semibold text-earth-900 dark:text-earth-50">
                     {announcement.title}
                   </span>
                   {announcement.summary && (
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 ml-2">
+                    <span className="text-sm text-earth-600 dark:text-earth-300 ml-2">
                       — {announcement.summary}
                     </span>
                   )}
@@ -220,13 +229,6 @@ export default function HomePage(): React.ReactElement {
         </section>
       )}
 
-      {/* Hero + Search - Primary entry point */}
-      <HeroSection
-        onSearch={(query) => {
-          navigate(`/catalog?q=${encodeURIComponent(query)}`)
-        }}
-      />
-
       {/* Personalized welcome + account quick actions for logged-in patrons */}
       {isAuthenticated && user?.onboarding_completed_at && (
         <section className="bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-orange/20 dark:border-lsc-orange/10">
@@ -236,7 +238,7 @@ export default function HomePage(): React.ReactElement {
             </h2>
             <Link
               to="/account/preferences"
-              className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded px-2 py-1"
+              className="text-xs text-sage-800 dark:text-lsc-orange-light font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded px-2 py-1"
             >
               {t('home.welcome.customize')} →
             </Link>
@@ -249,7 +251,7 @@ export default function HomePage(): React.ReactElement {
               to="/account?tab=holds"
               className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
             >
-              <ClipboardList className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+              <ClipboardList className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
               <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                 {t('home.welcome.myHolds')}
               </span>
@@ -260,7 +262,7 @@ export default function HomePage(): React.ReactElement {
               to="/account?tab=checkouts"
               className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
             >
-              <RefreshCw className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+              <RefreshCw className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
               <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                 {t('home.welcome.renewItems')}
               </span>
@@ -273,7 +275,7 @@ export default function HomePage(): React.ReactElement {
                 to={`/catalog?genre=${encodeURIComponent(genre)}`}
                 className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
               >
-                <BookOpen className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+                <BookOpen className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
                 <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
                   {GENRE_LABELS[genre] || genre}
                 </span>
@@ -284,19 +286,23 @@ export default function HomePage(): React.ReactElement {
       )}
 
       {/* Community Pulse - Live activity mosaic */}
-      <CommunityPulse {...(upcomingEvent ? { upcomingEvent: { id: upcomingEvent.id, title: upcomingEvent.title, start_time: upcomingEvent.start_time, ...(upcomingEvent.location != null ? { location: upcomingEvent.location } : {}) } } : {})} />
+      <Suspense fallback={null}>
+        <CommunityPulse {...(upcomingEvent ? { upcomingEvent: { id: upcomingEvent.id, title: upcomingEvent.title, start_time: upcomingEvent.start_time, ...(upcomingEvent.location != null ? { location: upcomingEvent.location } : {}) } } : {})} />
+      </Suspense>
 
       {/* Hours & Location - Modern Heritage Cards */}
-      <section className="grid md:grid-cols-2 gap-6">
-        <InfoCard type="hours" isOpen={isLibraryOpen()} />
-        <InfoCard type="location" />
-      </section>
+      <Suspense fallback={null}>
+        <section className="grid md:grid-cols-2 gap-6">
+          <InfoCard type="hours" isOpen={isLibraryOpen()} />
+          <InfoCard type="location" />
+        </section>
+      </Suspense>
 
       {/* Section break — editorial divider */}
       <div className="l30-separator" aria-hidden="true" />
 
       {/* Intent-based service discovery */}
-      <section>
+      <section className="content-below-fold">
         <div className="mb-10">
           <h2 className="font-serif text-3xl text-lsc-dark dark:text-lsc-cream">
             {t('home.quickLinks.title')}
@@ -309,13 +315,13 @@ export default function HomePage(): React.ReactElement {
         {/* Get Your Card — standalone CTA */}
         <Link
           to="/card-application"
-          className="flex items-center justify-between gap-4 p-6 mb-8 rounded-2xl bg-lsc-orange/90 hover:bg-lsc-orange text-lsc-dark transition-all duration-300 shadow-glow-rose group"
+          className="flex items-center justify-between gap-4 p-6 mb-8 rounded-2xl bg-lsc-orange/90 hover:bg-lsc-orange text-lsc-dark dark:text-lsc-cream transition-all duration-300 shadow-glow-rose group"
         >
           <div className="flex items-center gap-4">
             <CreditCard className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
             <div>
               <span className="font-serif text-xl">{t('home.quickLinks.libraryCard.title')}</span>
-              <p className="text-lsc-dark/70 text-sm mt-0.5">{t('home.quickLinks.libraryCard.description')}</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-0.5">{t('home.quickLinks.libraryCard.description')}</p>
             </div>
           </div>
           <ArrowRight className="w-5 h-5 flex-shrink-0 group-hover:translate-x-1 transition-transform duration-300" aria-hidden="true" />
@@ -335,7 +341,7 @@ export default function HomePage(): React.ReactElement {
                     to={item.link}
                     className="card-lift group flex flex-col p-5 rounded-xl bg-white dark:bg-earth-800/40 border border-earth-200 dark:border-earth-700/30 hover:border-sage-400 dark:hover:border-lsc-orange/40 hover:bg-earth-50 dark:hover:bg-earth-800/70 transition-all duration-300"
                   >
-                    <item.icon className="w-5 h-5 text-sage-600 dark:text-lsc-orange mb-3" aria-hidden="true" />
+                    <item.icon className="w-5 h-5 text-sage-700 dark:text-lsc-orange mb-3" aria-hidden="true" />
                     <span className="font-serif text-base text-lsc-dark dark:text-lsc-cream group-hover:text-sage-600 dark:group-hover:text-lsc-orange transition-colors duration-300">
                       {t(item.titleKey)}
                     </span>
@@ -351,13 +357,13 @@ export default function HomePage(): React.ReactElement {
       </section>
 
       {/* Not sure where to start + quiet lifeline */}
-      <section ref={lifelineRef} className="grid md:grid-cols-2 gap-4 scroll-reveal">
+      <section ref={lifelineRef} className="content-below-fold grid md:grid-cols-2 gap-4 scroll-reveal">
         {/* Not sure where to start */}
         <Link
           to="/ask-librarian"
           className="flex items-center gap-4 p-5 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all group"
         >
-          <MessageCircle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
+          <MessageCircle className="w-6 h-6 text-sage-800 dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
           <div>
             <span className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange motion-safe:transition-colors">
               {t('home.notSure.title')}
@@ -391,11 +397,11 @@ export default function HomePage(): React.ReactElement {
       </section>
 
       {/* Library of Things - Compact summary card */}
-      <section ref={thingsRef} className="card-lift bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-orange/30 dark:border-lsc-orange/20 shadow-sm scroll-reveal">
+      <section ref={thingsRef} className="content-below-fold card-lift bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-orange/30 dark:border-lsc-orange/20 shadow-sm scroll-reveal">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-              <Package className="h-6 w-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <Package className="h-6 w-6 text-sage-800 dark:text-lsc-orange-light" aria-hidden="true" />
             </div>
             <div>
               <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
@@ -411,7 +417,7 @@ export default function HomePage(): React.ReactElement {
           </div>
           <Link
             to="/catalog?type=non-book"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-lsc-orange hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded whitespace-nowrap"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-sage-800 dark:text-lsc-orange hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded whitespace-nowrap"
           >
             {t('home.nonBookLending.browseAction')} →
           </Link>
@@ -419,7 +425,7 @@ export default function HomePage(): React.ReactElement {
       </section>
 
       {/* Discovery Section - What's happening now */}
-      <section ref={discoveryRef} className={`grid ${upcomingEvent ? 'md:grid-cols-2' : 'md:grid-cols-1'} gap-6 scroll-reveal`}>
+      <section ref={discoveryRef} className={`content-below-fold grid ${upcomingEvent ? 'md:grid-cols-2' : 'md:grid-cols-1'} gap-6 scroll-reveal`}>
         {/* Upcoming Event - Hero card styling (hidden when no events) */}
         {upcomingEvent && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-2 border-lsc-orange dark:border-lsc-orange shadow-md hover:shadow-lg motion-safe:transition-all">
@@ -429,10 +435,10 @@ export default function HomePage(): React.ReactElement {
             <div className="flex gap-4">
               <div className="text-center flex-shrink-0">
                 <div className="w-14 h-14 bg-lsc-orange/10 dark:bg-lsc-orange/10 rounded-xl flex flex-col items-center justify-center border border-lsc-orange/30">
-                  <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
+                  <span className="text-xs text-sage-800 dark:text-lsc-orange-light font-medium">
                     {new Date(upcomingEvent.start_time).toLocaleDateString('en-US', { month: 'short' })}
                   </span>
-                  <span className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                  <span className="text-xl font-bold text-sage-800 dark:text-lsc-orange-light">
                     {new Date(upcomingEvent.start_time).getDate()}
                   </span>
                 </div>
@@ -445,7 +451,7 @@ export default function HomePage(): React.ReactElement {
                   {new Date(upcomingEvent.start_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
                   {upcomingEvent.location && ` · ${upcomingEvent.location}`}
                 </p>
-                <Link to="/events" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-2 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
+                <Link to="/events" className="text-sm text-sage-800 dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-2 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
                   {t('home.featured.seeAllEvents')} →
                 </Link>
               </div>
@@ -462,7 +468,7 @@ export default function HomePage(): React.ReactElement {
             {recentItems?.items?.slice(0, 3).map((item) => (
               <Link key={item.id} to={`/catalog/${item.id}`} className="flex items-center gap-3 group">
                 <div className="w-8 h-10 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center border border-lsc-border dark:border-earth-700">
-                  <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+                  <BookOpen aria-hidden="true" className="w-4 h-4 text-sage-800 dark:text-lsc-orange-light" />
                 </div>
                 <div className="min-w-0">
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm truncate group-hover:text-lsc-orange motion-safe:transition-colors">{item.title}</p>
@@ -476,14 +482,14 @@ export default function HomePage(): React.ReactElement {
               </p>
             )}
           </div>
-          <Link to="/catalog?is_new=true" className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
+          <Link to="/catalog?is_new=true" className="text-sm text-sage-800 dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
             {t('home.featured.browseFullCatalog')} →
           </Link>
         </div>
       </section>
 
       {/* Bottom — the feeling you leave with */}
-      <section ref={closingRef} className="text-center py-4 scroll-reveal">
+      <section ref={closingRef} className="content-below-fold text-center py-4 scroll-reveal">
         <p className="font-serif text-xl md:text-2xl font-bold text-gradient-warm max-w-2xl mx-auto leading-snug">
           {t('home.closing.statement')}
         </p>
@@ -493,7 +499,7 @@ export default function HomePage(): React.ReactElement {
         <div className="flex flex-wrap items-center justify-center gap-4 mt-6">
           <Link
             to="/about"
-            className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline"
+            className="text-sm text-sage-800 dark:text-lsc-orange-light font-medium hover:underline"
           >
             {t('home.about.learnMore')} →
           </Link>
