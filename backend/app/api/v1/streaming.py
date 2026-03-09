@@ -1,4 +1,4 @@
-"""Streaming service API endpoints for Hoopla and Kanopy integration."""
+"""Streaming service API endpoints for Palace Project and Kanopy integration."""
 
 import logging
 from datetime import datetime
