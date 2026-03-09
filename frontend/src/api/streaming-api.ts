@@ -2,7 +2,7 @@ import { fetchApi, isApiError } from '@/lib/api-client'
 
 // ==================== Streaming Types ====================
 
-export type StreamingService = 'hoopla' | 'kanopy'
+export type StreamingService = 'palace' | 'kanopy' | 'hoopla'
 
 export type StreamingContentType =
   | 'movie'
@@ -682,8 +682,9 @@ export function formatContentType(contentType: StreamingContentType): string {
 
 export function formatServiceName(service: StreamingService): string {
   const labels: Record<StreamingService, string> = {
-    hoopla: 'Hoopla',
+    palace: 'Palace Project',
     kanopy: 'Kanopy',
+    hoopla: 'Hoopla',
   }
   return labels[service] || service
 }
@@ -691,8 +692,9 @@ export function formatServiceName(service: StreamingService): string {
 export function getServiceIcon(service: StreamingService): string {
   // Return icon identifiers for use with icon libraries
   const icons: Record<StreamingService, string> = {
-    hoopla: 'play-circle',
+    palace: 'book-open',
     kanopy: 'film',
+    hoopla: 'play-circle',
   }
   return icons[service] || 'video'
 }

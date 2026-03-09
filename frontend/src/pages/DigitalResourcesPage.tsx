@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import {
   Monitor, Newspaper, GraduationCap, Languages,
   ScrollText, Music, AlertCircle, ChevronDown, ChevronUp,
-  Sparkles, Clock, Zap, Bot, ExternalLink, Shield,
+  Sparkles, Clock, Zap, ExternalLink, Shield,
   Film, BookOpen, PenLine, Play, ClipboardCheck,
   ArrowRight,
 } from 'lucide-react'
@@ -48,41 +48,22 @@ interface Resource {
 
 const startHereResources: Resource[] = [
   {
-    name: 'Hoopla Digital',
-    description: 'eBooks, audiobooks, movies, TV, music, and comics. No waitlists ever.',
-    icon: Monitor,
-    details: 'Borrow up to 10 items per month. Everything is always available instantly - no waiting!',
+    name: 'Palace Project',
+    description: 'eBooks and audiobooks from an open-source platform built by libraries, for libraries.',
+    icon: BookOpen,
+    link: '/palace',
+    details: 'The Palace Project is a free, open-source app created by libraries to give you direct access to eBooks and audiobooks without corporate middlemen. Built by the same team behind SimplyE at NYPL. No waitlists on most titles, no tracking, no upsells.',
     timeEstimate: '3 minutes',
     difficulty: 'easy',
     accountRequirements: 'Library card number only',
-    deviceSupport: 'Desktop + Mobile + App',
-    features: ['Instant borrowing', '10 items per month', 'eBooks, audiobooks, movies, TV, music, comics', 'No waitlists', 'No holds, no lines'],
+    deviceSupport: 'Desktop + Mobile + App (iOS & Android)',
+    features: ['Open-source platform built by libraries', 'eBooks & audiobooks', 'No corporate middlemen or tracking', 'OPDS-based open catalog', 'Supports EPUB, PDF, and audiobook formats', 'No waitlists on most titles'],
     offlineAccess: true,
-    downloadLimits: '10 items per month',
-    privacyPolicyUrl: 'https://www.hoopladigital.com/privacy',
+    downloadLimits: 'Varies by title availability',
     exitStrategy: {
-      service: 'Hoopla Digital',
-      steps: ['Simply stop using the app or browser', 'No account cancellation needed', 'Borrowed items automatically return after 14 days'],
-      timeline: 'Your account remains on file indefinitely, borrowed content automatically returns',
-    },
-  },
-  {
-    name: 'Kanopy',
-    description: 'Independent films, documentaries, and educational content. The good stuff.',
-    icon: Film,
-    details: 'Stream award-winning indie films, thought-provoking documentaries, and educational content. 10 plays per month with your library card.',
-    timeEstimate: '3 minutes',
-    difficulty: 'easy',
-    accountRequirements: 'Library card number only',
-    deviceSupport: 'Desktop + Mobile + App + Smart TV',
-    features: ['Independent & art-house films', 'Documentaries & educational content', '10 plays per month', 'No waitlists', 'Stream on any device'],
-    offlineAccess: false,
-    downloadLimits: '10 plays per month',
-    privacyPolicyUrl: 'https://www.kanopy.com/privacy',
-    exitStrategy: {
-      service: 'Kanopy',
-      steps: ['Simply stop using Kanopy', 'No account cancellation needed', 'Plays auto-expire after 72 hours'],
-      timeline: 'Your account remains on file, plays reset monthly',
+      service: 'Palace Project',
+      steps: ['Simply stop using the app or browser', 'No account cancellation needed', 'Borrowed items automatically return at due date'],
+      timeline: 'Your account is tied to your library card - no separate data to manage',
     },
   },
   {
@@ -119,6 +100,25 @@ const startHereResources: Resource[] = [
       service: 'Indie Authors',
       steps: ['Simply stop browsing the catalog', 'No separate account to manage', 'Access tied to your library card'],
       timeline: 'Available as long as you have an active library card',
+    },
+  },
+  {
+    name: 'Kanopy',
+    description: 'Independent films, documentaries, and educational content. The good stuff.',
+    icon: Film,
+    details: 'Stream award-winning indie films, thought-provoking documentaries, and educational content. 10 plays per month with your library card.',
+    timeEstimate: '3 minutes',
+    difficulty: 'easy',
+    accountRequirements: 'Library card number only',
+    deviceSupport: 'Desktop + Mobile + App + Smart TV',
+    features: ['Independent & art-house films', 'Documentaries & educational content', '10 plays per month', 'No waitlists', 'Stream on any device'],
+    offlineAccess: false,
+    downloadLimits: '10 plays per month',
+    privacyPolicyUrl: 'https://www.kanopy.com/privacy',
+    exitStrategy: {
+      service: 'Kanopy',
+      steps: ['Simply stop using Kanopy', 'No account cancellation needed', 'Plays auto-expire after 72 hours'],
+      timeline: 'Your account remains on file, plays reset monthly',
     },
   },
 ]
@@ -238,12 +238,12 @@ const otherResources: Resource[] = [
 ]
 
 const useCaseGuide = [
-  { need: 'New eBooks & audiobooks', service: 'Hoopla', note: 'No waitlists, 10/month' },
+  { need: 'New eBooks & audiobooks', service: 'Palace Project', note: 'Open-source, no middlemen' },
   { need: 'Classic literature', service: 'Project Gutenberg', note: 'Free forever, 75,000+ titles' },
-  { need: 'Indie films & documentaries', service: 'Kanopy', note: '10 plays/month' },
   { need: 'Independent authors', service: 'Indie Authors', note: 'Staff-vetted catalog' },
+  { need: 'Indie films & documentaries', service: 'Kanopy', note: '10 plays/month' },
   { need: 'Music to keep', service: 'Freegal', note: '5 downloads/week, yours forever' },
-  { need: 'Movies & TV', service: 'Hoopla or Kanopy', note: 'Mainstream + indie' },
+  { need: 'Movies & TV', service: 'Kanopy', note: 'Indie + documentaries' },
   { need: 'Newspapers & magazines', service: 'PressReader', note: '7,000+ publications' },
   { need: 'Learn a language', service: 'Mango Languages', note: '70+ languages' },
   { need: 'Professional skills', service: 'LinkedIn Learning', note: 'Certificates included' },
@@ -252,12 +252,16 @@ const useCaseGuide = [
 
 const faqs = [
   {
-    question: 'Do I really not need OverDrive/Libby anymore?',
-    answer: 'You don\'t. We moved on from OverDrive because the costs were unsustainable and the value kept shrinking. Between Hoopla (newer titles, audiobooks, movies, music), Kanopy (indie films, documentaries), Project Gutenberg (75,000+ free classics), and our Indie Authors catalog, you have more variety from more sources than OverDrive alone ever provided. The savings are funding MakerSpace 3.0.',
+    question: 'What is the Palace Project?',
+    answer: 'The Palace Project is a free, open-source app built by libraries (originally by NYPL as SimplyE). It connects directly to library collections without corporate middlemen. No tracking, no upsells, no vendor lock-in. Your library controls the catalog, and the code is open for anyone to inspect.',
+  },
+  {
+    question: 'Why did the library switch away from OverDrive and Hoopla?',
+    answer: 'The costs were unsustainable and the value kept shrinking. OverDrive\'s private equity ownership meant rising prices and less control. Hoopla\'s pay-per-use model made budgeting unpredictable. Between Palace Project (eBooks, audiobooks), Kanopy (indie films, documentaries), Project Gutenberg (75,000+ free classics), and our Indie Authors catalog, you now have more variety from open, library-controlled sources. The savings are funding MakerSpace 3.0.',
   },
   {
     question: 'Most of these services don\'t have waitlists?',
-    answer: 'Correct. Hoopla, Kanopy, Gutenberg, and Freegal all use models where content is always available instantly. No holds, no waiting. The tradeoff is monthly checkout limits (e.g., 10 items on Hoopla, 10 plays on Kanopy) instead of waitlists. We think that\'s a better deal.',
+    answer: 'Correct. Palace Project, Kanopy, Gutenberg, and Freegal all use models where content is always available instantly. No holds, no waiting. Some titles on Palace Project may still have limited licenses, but most open content is always available.',
   },
   {
     question: "Why can't I use Ancestry from home?",
@@ -265,11 +269,11 @@ const faqs = [
   },
   {
     question: 'Is the library using AI to pick my books?',
-    answer: 'No. Our Indie Author catalog is curated by real library staff. Hoopla does include some AI-narrated audiobooks from publishers - we try to filter them out because we believe human art deserves human voices, but some slip through. Always check the "Narrator" field before you download.',
+    answer: 'No. Our Indie Author catalog is curated by real library staff. We believe human art deserves human voices and human curation. Our open content collections are selected by librarians, not algorithms.',
   },
   {
     question: 'Do these apps track me?',
-    answer: 'Honestly? We don\'t fully know. These are third-party companies with their own privacy policies. We link to each service\'s privacy policy so you can decide for yourself. What we do control: our in-library AI tools run locally and don\'t send your data anywhere. For everything else, you can usually turn off personalized recommendations in settings. If you want us to dig into a specific service, ask - we\'re curious too.',
+    answer: 'Palace Project is open-source and designed with privacy in mind - no tracking beyond what\'s needed for borrowing. For third-party services like Kanopy and Freegal, we link to each privacy policy so you can decide. What we do control: our in-library AI tools run locally and don\'t send your data anywhere. If you want us to dig into a specific service, ask.',
   },
 ]
 
@@ -527,7 +531,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
               Browse & Stream Now
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              Search Hoopla and Kanopy catalogs, check out content, and manage your streaming - all in one place.
+              Search our streaming catalogs, check out content, and manage your digital borrowing - all in one place.
             </p>
           </div>
           <ArrowRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors flex-shrink-0" aria-hidden="true" />
@@ -543,7 +547,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
           </h2>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-          Four services that replace the subscriptions people can't afford. Click any card for the honest details.
+          Open-source and indie alternatives that replace expensive vendor subscriptions. Click any card for the honest details.
         </p>
         <div className="space-y-3">
           {startHereResources.map(resource => (
@@ -600,42 +604,36 @@ export default function DigitalResourcesPage(): React.ReactElement {
         </div>
       </div>
 
-      {/* AI Transparency Disclaimer */}
-      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-5">
+      {/* Open Content Philosophy */}
+      <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-5">
         <div className="flex gap-4">
-          <Bot aria-hidden="true" className="w-6 h-6 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+          <Shield aria-hidden="true" className="w-6 h-6 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
           <div className="space-y-3">
             <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              AI Transparency: What We Know (and Don't Know)
+              Why We Chose Open Content
             </h2>
             <div className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 space-y-3">
               <p>
-                <strong>AI-narrated audiobooks exist in these collections.</strong> Hoopla includes audiobooks read by synthetic "Digital Voices" instead of human narrators. Publishers don't always clearly label these. We try to filter them out, but some slip through. Before downloading an audiobook, check the narrator field - names like "Synthesized Voice," "Digital Voice," or "AI Narrator" indicate machine narration.
+                <strong>We prioritize open-source, indie, and library-controlled platforms.</strong> The Palace Project is built by libraries, for libraries - no corporate middlemen taking a cut. Project Gutenberg is the original free digital library. Our Indie Author program pays writers directly. These choices mean more of your tax dollars go to content, not vendor profits.
               </p>
               <p>
-                <strong>We don't control what's in these collections.</strong> These are third-party services with their own curation decisions. Hoopla in particular uses a pay-per-use model where we pay for access to a broad catalog we didn't individually select. This means content may appear that doesn't meet our usual collection standards, including AI-generated or AI-narrated materials.
-              </p>
-              <p>
-                <strong>Our position:</strong> We believe human creativity deserves human voices. We advocate for clear labeling from vendors and try to prioritize human-narrated content. But transparency starts with being honest with you: we don't have full visibility into what our vendors include, and the lines around AI-generated content are still being drawn industry-wide.
-              </p>
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 pt-2 border-t border-amber-200 dark:border-amber-800">
-                <strong>How to spot AI narration:</strong> Check the narrator field in Hoopla before borrowing. Names like "Digital Voice," "Synthesized Voice," or "AI Narrator" indicate machine narration. When in doubt, ask us - we're happy to help you find human-narrated alternatives.
+                <strong>Our position on AI content:</strong> We believe human creativity deserves human voices. Our Indie Author catalog is curated by real library staff. We advocate for clear labeling and try to prioritize human-narrated content across all our collections.
               </p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* OverDrive notice - moved down, tightened language */}
+      {/* Migration notice for patrons looking for old services */}
       <div className="bg-lsc-cream dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 rounded-xl p-5">
         <div className="flex gap-4">
-          <Shield aria-hidden="true" className="w-6 h-6 text-lsc-dark/50 dark:text-lsc-cream/70 flex-shrink-0 mt-0.5" />
+          <AlertCircle aria-hidden="true" className="w-6 h-6 text-lsc-dark/50 dark:text-lsc-cream/70 flex-shrink-0 mt-0.5" />
           <div className="space-y-2">
             <h2 className="text-base font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              Looking for OverDrive or Libby?
+              Looking for OverDrive, Libby, or Hoopla?
             </h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              We ended our OverDrive contract. The costs were unsustainable and the value kept shrinking under private equity ownership. Rather than keep paying more for less, we reinvested those dollars in Kanopy, our Indie Author program, and MakerSpace 3.0. Between Hoopla, Kanopy, Gutenberg, and Indie Authors, you now have more variety from more sources than OverDrive alone ever provided.
+              We moved to open-source and indie alternatives. The costs of commercial digital media platforms were unsustainable and the value kept shrinking. Rather than keep paying more for less, we reinvested those dollars in the Palace Project, our Indie Author program, and MakerSpace 3.0. You now have more variety from library-controlled sources that respect your privacy.
             </p>
           </div>
         </div>

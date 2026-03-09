@@ -13,12 +13,12 @@ export const digitalCategory: FAQCategory = {
   items: [
     {
       question: 'How do I access eBooks and audiobooks?',
-      quickAnswer: 'Use Hoopla (instant borrowing), Project Gutenberg (free classics), or browse Indie Authors.',
+      quickAnswer: 'Use Palace Project (open-source ebook app), Project Gutenberg (free classics), or browse Indie Authors.',
       answer: (
         <div className="space-y-3">
           <p className="font-medium">Multiple options, no single vendor:</p>
           <ol className="list-decimal list-inside space-y-2 ml-2">
-            <li>Download the <strong>Hoopla</strong> app (free) - newer titles, audiobooks, movies, music. 10 items/month, no waitlists.</li>
+            <li>Download the <strong>Palace Project</strong> app (free, open-source) - eBooks and audiobooks from library-controlled collections, no corporate middlemen.</li>
             <li>Visit <strong>Project Gutenberg</strong> - 75,000+ free classic eBooks, no account needed, keep forever</li>
             <li>Browse our <strong>Indie Author</strong> catalog - staff-vetted independent writers</li>
           </ol>
@@ -35,7 +35,7 @@ export const digitalCategory: FAQCategory = {
         <div className="space-y-3">
           <div className="grid gap-2 text-sm">
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-              <strong>Hoopla</strong> - eBooks, audiobooks, movies, music, comics
+              <strong>Palace Project</strong> - eBooks and audiobooks (open-source, library-built)
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <strong>Kanopy</strong> - Independent films, documentaries, educational content
@@ -74,7 +74,7 @@ export const digitalCategory: FAQCategory = {
       quickAnswer: 'Most yes! Some (like Ancestry) are in-library only.',
       answer: (
         <div className="space-y-3">
-          <p><strong>Most resources:</strong> Yes, use them anywhere with your library card. Hoopla, Kanopy, Gutenberg, Freegal, PressReader, LinkedIn Learning, and Mango Languages all work from home.</p>
+          <p><strong>Most resources:</strong> Yes, use them anywhere with your library card. Palace Project, Kanopy, Project Gutenberg, Freegal, PressReader, LinkedIn Learning, and Mango Languages all work from home.</p>
           <p className="font-medium mt-3">In-library only:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
             <li>Ancestry Library Edition</li>
@@ -93,23 +93,23 @@ export const digitalCategory: FAQCategory = {
           <p className="font-medium">Common reasons:</p>
           <ul className="list-disc list-inside space-y-2 ml-2">
             <li><strong>Publisher didn't make it available</strong> to libraries on the services we carry</li>
-            <li><strong>It's a newer title</strong> - check Hoopla first, as their catalog is the broadest for recent releases</li>
+            <li><strong>It's a newer title</strong> - check Palace Project first, or request a purchase</li>
             <li><strong>We don't own it yet</strong> - you can request a purchase</li>
           </ul>
-          <p className="mt-4 text-sm">Most of our services (Hoopla, Kanopy, Gutenberg, Freegal) don't have waitlists - content is either available instantly or not in the catalog. If you can't find something, ask us and we'll help track it down.</p>
+          <p className="mt-4 text-sm">Most of our services (Palace Project, Kanopy, Project Gutenberg, Freegal) don't have waitlists - content is either available instantly or not in the catalog. If you can't find something, ask us and we'll help track it down.</p>
         </div>
       ),
     },
     {
       question: 'How do I download eBooks to my e-reader?',
-      quickAnswer: 'Hoopla: send to Kindle or download ePub. Gutenberg: download any format directly.',
+      quickAnswer: 'Palace Project: borrow and download ePub. Gutenberg: download any format directly.',
       answer: (
         <div className="space-y-3">
-          <p className="font-medium">From Hoopla:</p>
+          <p className="font-medium">From Palace Project:</p>
           <ol className="list-decimal list-inside space-y-1 ml-2">
-            <li>Find book in Hoopla app</li>
-            <li>Borrow and download for offline reading</li>
-            <li>Returns automatically when lending period ends</li>
+            <li>Open the Palace Project app or website</li>
+            <li>Find and borrow the book</li>
+            <li>Download for offline reading - returns automatically when lending period ends</li>
           </ol>
           <p className="font-medium mt-4">From Project Gutenberg:</p>
           <ol className="list-decimal list-inside space-y-1 ml-2">

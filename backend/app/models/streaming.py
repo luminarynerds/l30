@@ -1,4 +1,4 @@
-"""Streaming service models for Hoopla and Kanopy integration."""
+"""Streaming service models for Palace Project, Kanopy, and legacy Hoopla integration."""
 
 from app.models.mixins import TimestampMixin
 from decimal import Decimal
@@ -25,8 +25,9 @@ from ..core.database import Base
 
 class StreamingService(str, PyEnum):
     """Supported streaming services."""
-    HOOPLA = "hoopla"
+    PALACE = "palace"
     KANOPY = "kanopy"
+    HOOPLA = "hoopla"  # Legacy - kept for libraries that still use Hoopla
 
 
 class StreamingContentType(str, PyEnum):
