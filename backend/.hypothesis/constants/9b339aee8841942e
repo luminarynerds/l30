@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/recommendation_service.py
+# hypothesis_version: 6.151.8
+
+[0.0, 0.1, 1.0, 2.0, 100, 1000, 3600, '1', 'author_id', 'author_pen_name', 'available_copies', 'avg_rating', 'borrow_count', 'cache_hits', 'cache_misses', 'collaborative', 'content_rating', 'cover_url', 'ebook_id', 'genre', 'genre_fallback', 'hit_rate_percent', 'hybrid', 'none', 'recommendation_type', 'recommendations', 'score', 'shared_borrow_count', 'title', 'total_copies', 'total_requests']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/clients/streaming_base.py
+# hypothesis_version: 6.151.8
+
+[30.0, 204, 400, 401, 404, 429, ',', '/', 'Rate limit exceeded', 'Resource not found']

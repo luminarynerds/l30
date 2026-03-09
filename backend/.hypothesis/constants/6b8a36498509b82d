@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/cannabis_strain.py
+# hypothesis_version: 6.151.8
+
+[100, 200, 300, 500, 1000, 2000, 5000, 10000, 'America/New_York', 'StrainLineage', '^(asc|desc)$', 'accept_terms', 'asc', 'confirm_age_21_plus', 'custom', 'name']

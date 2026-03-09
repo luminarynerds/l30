@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/edi.py
+# hypothesis_version: 6.151.8
+
+[100, 404, '/edi', '/invoices', '/order-responses', '/process-inbound', '/profiles', '/send-order', '/shipment-notices', '/statistics', '/test-connection', '/transactions', '0', 'Invoice not found', 'Resource not found', 'Vendor not found', 'by_message_type', 'disputed', 'disputed_invoices', 'edi', 'error', 'errors', 'failed_transactions', 'files_processed', 'host', 'invoice_id', 'isbn', 'line_number', 'line_total', 'match_status', 'matched', 'matched_items', 'message', 'ok', 'partial_match', 'pending', 'pending_invoices', 'pending_transactions', 'po_item_id', 'port', 'processed', 'protocol', 'purchase_order_id', 'quantity', 'results', 'status', 'title', 'total', 'total_invoice_amount', 'total_items', 'total_processed', 'total_transactions', 'transactions_created', 'unit_price', 'variance_amount', 'vendor_settings', 'vendors_processed']

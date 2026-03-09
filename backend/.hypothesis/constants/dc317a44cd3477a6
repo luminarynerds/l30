@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/manga_cataloging.py
+# hypothesis_version: 6.151.8
+
+['Japanese', 'graphic_novel_series', 'manga,graphic novels', 'volume']

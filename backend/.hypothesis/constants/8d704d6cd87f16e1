@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/board/action_item.py
+# hypothesis_version: 6.151.8
+
+[200, 500, 'AgendaItem', 'BoardMeeting', 'CASCADE', 'SET NULL', 'User', 'action_items', 'agenda_items.id', 'board_meetings.id', 'cancelled', 'completed', 'critical', 'high', 'in_progress', 'low', 'medium', 'meeting_action_items', 'not_started', 'on_hold', 'users.id']

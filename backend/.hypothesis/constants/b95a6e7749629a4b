@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/reversal/__init__.py
+# hypothesis_version: 6.151.8
+
+['CanRevertResult', 'FineReversalStrategy', 'REVERSIBLE_ACTIONS', 'ReversalResult', 'ReversalType', 'get_audit_log', 'get_user']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/version_history_service.py
+# hypothesis_version: 6.151.8
+
+[100, 500, 'accessibility_needs', 'address', 'address_line1', 'address_line2', 'city', 'country', 'discreet_receipts', 'first_name', 'is_active', 'language_preference', 'last_name', 'message', 'new', 'notice_preference', 'old', 'patron_status', 'phone', 'reason', 'restored_fields', 'state', 'success', 'version_number', 'zip_code']

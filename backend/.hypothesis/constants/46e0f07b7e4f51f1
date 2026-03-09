@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/work_relationships.py
+# hypothesis_version: 6.151.8
+
+[100, 500, 'BibframeWork', 'CASCADE', 'SET NULL', 'User', 'backward', 'bibframe_works.id', 'bidirectional', 'book_to_film', 'confidence_score', 'film_to_novelization', 'format_suggestions', 'forward', 'if_you_liked', 'is_active', 'is_global', 'is_trending', 'light_novel_to_anime', 'light_novel_to_manga', 'manga_to_anime', 'manga_to_live_action', 'prequel', 'related_series', 'relationship_type', 'relationshiptype', 'same_universe', 'sequel', 'series_artbook', 'series_encyclopedia', 'series_guide', 'series_name', 'series_soundtrack', 'shared_characters', 'shared_setting', 'show_in_discovery', 'side_story', 'source_work_id', 'spin_off', 'target_work_id', 'uq_format_suggestion', 'uq_work_relationship', 'users.id', 'verified', 'work_relationships']

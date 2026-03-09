@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/stripe_connect_service.py
+# hypothesis_version: 6.151.8
+
+[0.0, 25.0, 100.0, 100, '&', 'Royalty payout', 'STRIPE_ACCOUNT_ID', 'STRIPE_CLIENT_ID', 'STRIPE_REDIRECT_URI', 'STRIPE_SECRET_KEY', 'Stripe rate limit', 'amount', 'author_id', 'author_name', 'authorization_code', 'authors_paid', 'business_url', 'charges_enabled', 'checkout_count', 'client_id', 'connected', 'connected_at', 'ebook_count', 'email', 'error', 'error_type', 'failed', 'login', 'message', 'pending', 'redirect_uri', 'state', 'status', 'stripe_account_id', 'stripe_landing', 'stripe_user_id', 'success', 'total_transferred', 'transactions', 'transfer_id', 'transfers', 'usd', 'verification', 'verified']

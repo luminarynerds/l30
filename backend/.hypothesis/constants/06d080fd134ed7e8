@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/reading.py
+# hypothesis_version: 6.151.8
+
+[0.0, 100, 120, 150, 200, 255, 300, 500, 1000, 2000, 10000]

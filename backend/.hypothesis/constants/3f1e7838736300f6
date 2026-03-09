@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/middleware/caching_headers.py
+# hypothesis_version: 6.151.8
+
+['Cache-Control', 'GET', '^/api/v\\d+/.*search', 'private, max-age=120', 'private, max-age=300', 'public, max-age=1800', 'public, max-age=3600']

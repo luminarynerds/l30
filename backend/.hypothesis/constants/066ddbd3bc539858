@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/cipa_compliance.py
+# hypothesis_version: 6.151.8
+
+[1.0, 120, 200, 500, 2025, 2026, '/bypass', '/cipa', '/dashboard', '/policy/accept', '/policy/check', '/policy/current', '/report/generate', '/session/start', '/sessions/active', '2026.1', 'Bypass not found', 'Filter by status', 'Patron not found', 'Session not found', 'Unknown', 'User-Agent', 'Workstation to check', 'cipa-compliance', 'content_html', 'eligible', 'internet_use', 'minor_addendum_html', 'reason', 'title', 'wifi_access']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/core/middleware_config.py
+# hypothesis_version: 6.151.8
+
+[600, 'Accept', 'Authorization', 'Content-Length', 'Content-Type', 'DELETE', 'GET', 'OPTIONS', 'Origin', 'PATCH', 'POST', 'PUT', 'X-Request-ID', 'X-Requested-With']

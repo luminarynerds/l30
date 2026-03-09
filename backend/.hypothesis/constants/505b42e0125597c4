@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/indie/__init__.py
+# hypothesis_version: 6.151.8
+
+['analytics', 'authors', 'catalog', 'content', 'discovery', 'discovery_search', 'engagement', 'lending', 'marc', 'reading_lists', 'recommendations', 'review']

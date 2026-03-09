@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/shift_swap_service.py
+# hypothesis_version: 6.151.8
+
+[0.0, 60.0, 100.0, 100, 'Claim not found', 'Listing not found', '_sa_instance_state', 'approved_claim', 'cancelled_claim', 'claimed_shift', 'created_listing', 'gaming_detected', 'giver_listing', 'partial', 'rejected_claim', 'taker_listing', 'withdrawn_listing']

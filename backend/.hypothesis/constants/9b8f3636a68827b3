@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/perfectionism_antidotes.py
+# hypothesis_version: 6.151.8
+
+[0.0, 0.5, 200, 300, 500, '#3B82F6', 'CoachingSession', 'UserAntidote', 'adopted', 'all, delete-orphan', 'antidote', 'cancelled', 'celebrate_progress', 'coaching_sessions', 'completed', 'daily_reminders', 'discovering', 'done_is_better', 'eighty_twenty', 'human_grace', 'imperfect_action', 'in_progress', 'learn_enough', 'manager_balance', 'move_on_prompt', 'permission_human', 'scheduled', 'sessions', 'time_limit', 'trying', 'user_antidotes', 'users.id']

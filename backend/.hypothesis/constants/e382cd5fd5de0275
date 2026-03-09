@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/core/monitoring.py
+# hypothesis_version: 6.151.8
+
+[0.1, 1.0, '405', 'alert_routing', 'alert_severity', 'alert_type', 'critical', 'endpoint', 'error', 'fingerprint', 'http_405', 'http_405_critical', 'http_405_errors', 'http_status', 'level', 'production', 'tags', 'unknown']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/indie/authors.py
+# hypothesis_version: 6.151.8
+
+['/authors/me', '/authors/register', '/indie', '1.0', '5/hour', 'agreement_accepted', 'agreement_version', 'avg_rating', 'can_register', 'current_borrows', 'indie-authors', 'is_registered', 'pending', 'published', 'registration_status', 'total', 'total_borrows', 'total_ratings']

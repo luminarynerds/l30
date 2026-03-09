@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/end_of_day.py
+# hypothesis_version: 6.151.8
+
+[100, 255, 'CASCADE', 'EODSession', 'EODTask', 'EODTemplate', 'SET NULL', 'User', 'alarm_system', 'all, delete-orphan', 'backup_confirmation', 'branch_location', 'cancelled', 'close_registers', 'closing_date', 'completed', 'computers_shut_down', 'door_locks', 'eod_security_checks', 'eod_sessions', 'eod_sessions.id', 'eod_statistics', 'eod_task_status_enum', 'eod_task_type_enum', 'eod_tasks', 'eod_templates', 'eod_templates.id', 'failed', 'holds_pull_list', 'in_progress', 'lights_off', 'name', 'pending', 'process_holds', 'safe_locked', 'security_check', 'send_overdue_notices', 'session', 'session_code', 'session_id', 'sessions', 'skipped', 'started', 'statistics_summary', 'task_type', 'tasks', 'template', 'tomorrow_events', 'users.id', 'valves_closed', 'windows_locked']

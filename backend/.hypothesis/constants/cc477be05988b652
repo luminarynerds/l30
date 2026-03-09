@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/core/sms.py
+# hypothesis_version: 6.151.8
+
+[30.0, 153, 160, 200, 201, '+', '...', '0123456789', '1', 'AccountSid', 'America/New_York', 'Body', 'CANCEL', 'END', 'ErrorCode', 'ErrorMessage', 'From', 'LSC Library', 'MessageSid', 'MessageStatus', 'MessagingServiceSid', 'QUIT', 'Request timeout', 'START', 'STOP', 'STOPALL', 'StatusCallback', 'To', 'Twilio API error', 'Twilio request error', 'UNSTOP', 'UNSUBSCRIBE', 'Unknown error', 'YES', '[^\\d+]', '^\\+[1-9]\\d{9,14}$', '^{}\\[~]|€', 'account_sid', 'body', 'code', 'cost_cents', 'disabled', 'error', 'error_code', 'error_message', 'from_', 'is_opt_in', 'is_opt_out', 'message', 'message_length', 'message_sid', 'message_status', 'segments', 'sid', 'status', 'status_code', 'to', 'to_phone', 'twilio_sid']

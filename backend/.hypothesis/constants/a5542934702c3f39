@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/domain/shared/value_objects/__init__.py
+# hypothesis_version: 6.151.8
+
+['DateRange', 'EntityId', 'Money', 'ValueObject']

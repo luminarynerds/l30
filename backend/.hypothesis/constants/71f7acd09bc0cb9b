@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/board/__init__.py
+# hypothesis_version: 6.151.8
+
+['ActionItemPriority', 'ActionItemStatus', 'AgendaItem', 'AttendanceStatus', 'BoardDocument', 'BoardMeeting', 'BoardMeetingBrief', 'BoardMember', 'BoardMinutes', 'BoardMotion', 'BoardPosition', 'BoardReport', 'BoardReportSchedule', 'BoardReportTemplate', 'BoardResolution', 'BoardVote', 'BoardVoteCast', 'BriefStatus', 'CommentStatus', 'CommentType', 'Committee', 'CommitteeMember', 'CommitteeMemberRole', 'CommitteeStatus', 'CommitteeType', 'DocumentStatus', 'DocumentType', 'MeetingActionItem', 'MeetingAttendance', 'MeetingType', 'MinutesStatus', 'MotionStatus', 'MotionType', 'PublicComment', 'PublicCommentPeriod', 'RSVPStatus', 'ReportFormat', 'ReportFrequency', 'ReportStatus', 'ResolutionStatus', 'VoteChoice', 'VoteStatus', 'VoteType']

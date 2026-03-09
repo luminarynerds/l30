@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/end_of_day.py
+# hypothesis_version: 6.151.8
+
+[365, 500, '/end-of-day', '/quick-close', '/sessions', '/statistics', '/tasks/{task_id}', 'ADMIN', 'Failed to retry task', 'Location checked', 'MANAGER', 'Minutes until logout', 'Quick-close failed', 'SUPER_ADMIN', 'Skip overdue notices', 'Task not found', 'Task skipped', 'Whether check passed', 'end-of-day', 'logout_at', 'message', 'session_code', 'session_id', 'status', 'task_id', 'task_status', 'tasks', 'tasks_completed']

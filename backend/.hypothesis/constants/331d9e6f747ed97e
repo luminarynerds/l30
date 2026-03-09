@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/indie/reading_lists.py
+# hypothesis_version: 6.151.8
+
+[400, 404, 500, '/indie-lists', '/{list_id}', '/{list_id}/items', 'Ebook not found', 'Ebook not in list', 'List not found', 'User-Agent', 'indie-reading-lists', 'item_count']

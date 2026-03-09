@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/geocoding_service.py
+# hypothesis_version: 6.151.8
+
+[0.0, 2.0, 10.0, 15.0, 3958.8, 'User-Agent', 'address', 'format', 'inf', 'json', 'lat', 'limit', 'lon', 'q']
