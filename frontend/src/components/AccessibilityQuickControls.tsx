@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Settings, Type, Contrast, RotateCcw, Settings2 } from 'lucide-react'
-import { useAccessibility } from '../features/accessibility/hooks/useAccessibility'
+import { usePreferences } from '../contexts/PreferencesContext'
 import { clsx } from '../utils/helpers'
 
-const FONT_OPTIONS: Array<{ label: string; value: 'normal' | 'large' | 'xlarge' }> = [
-  { label: 'A-', value: 'normal' },
-  { label: 'A', value: 'large' },
-  { label: 'A+', value: 'xlarge' },
+const FONT_OPTIONS: Array<{ label: string; value: 'small' | 'medium' | 'large' }> = [
+  { label: 'A-', value: 'small' },
+  { label: 'A', value: 'medium' },
+  { label: 'A+', value: 'large' },
 ]
 
 export default function AccessibilityQuickControls(): React.ReactElement {
-  const { settings, updateSetting } = useAccessibility()
+  const { preferences, updatePreferences } = usePreferences()
   const location = useLocation()
   const [isOpen, setIsOpen] = useState(false)
   const panelRef = useRef<HTMLElement | null>(null)
@@ -48,15 +48,17 @@ export default function AccessibilityQuickControls(): React.ReactElement {
     }
   }, [isOpen])
 
-  const resetQuickSettings = () => {
-    updateSetting('fontSize', 'normal')
-    updateSetting('highContrast', false)
-    updateSetting('dyslexiaFont', false)
-    updateSetting('reduceMotion', false)
+  const resetQuickSettings = async () => {
+    await updatePreferences({
+      font_size: 'medium',
+      high_contrast: false,
+      dyslexia_font: false,
+      reduced_motion: false,
+    })
   }
 
   return (
-    <div className="fixed bottom-36 right-4 lg:bottom-6 z-40 flex flex-col items-end gap-2" role="region" aria-label="Accessibility quick controls">
+    <div className="fixed bottom-20 right-4 lg:bottom-6 z-[45] flex flex-col items-end gap-2" role="region" aria-label="Accessibility quick controls">
       {isOpen && (
         <section
           id="accessibility-quick-panel"
@@ -80,12 +82,12 @@ export default function AccessibilityQuickControls(): React.ReactElement {
               {FONT_OPTIONS.map((option) => (
                 <button
                   key={option.value}
-                  onClick={() => updateSetting('fontSize', option.value)}
-                  aria-pressed={settings.fontSize === option.value}
+                  onClick={() => updatePreferences({ font_size: option.value })}
+                  aria-pressed={preferences.font_size === option.value}
                   aria-label={`Font size ${option.value}`}
                   className={clsx(
                     'rounded-lg border px-2 py-1.5 text-sm font-medium',
-                    settings.fontSize === option.value
+                    preferences.font_size === option.value
                       ? 'border-lsc-orange bg-lsc-orange/10 text-lsc-dark dark:text-lsc-cream'
                       : 'border-lsc-border dark:border-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80 hover:border-lsc-orange/40'
                   )}
@@ -98,22 +100,22 @@ export default function AccessibilityQuickControls(): React.ReactElement {
 
           <div className="mt-3 flex flex-col gap-2">
             <button
-              onClick={() => updateSetting('highContrast', !settings.highContrast)}
+              onClick={() => updatePreferences({ high_contrast: !preferences.high_contrast })}
               className="flex items-center justify-between rounded-lg border border-lsc-border dark:border-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
-              aria-pressed={settings.highContrast}
+              aria-pressed={preferences.high_contrast}
             >
               <span className="flex items-center gap-2"><Contrast className="w-4 h-4" aria-hidden="true" />High contrast</span>
-              <span>{settings.highContrast ? 'On' : 'Off'}</span>
+              <span>{preferences.high_contrast ? 'On' : 'Off'}</span>
             </button>
 
 
             <button
-              onClick={() => updateSetting('dyslexiaFont', !settings.dyslexiaFont)}
+              onClick={() => updatePreferences({ dyslexia_font: !preferences.dyslexia_font })}
               className="flex items-center justify-between rounded-lg border border-lsc-border dark:border-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
-              aria-pressed={settings.dyslexiaFont}
+              aria-pressed={preferences.dyslexia_font}
             >
               <span className="flex items-center gap-2"><Type className="w-4 h-4" aria-hidden="true" />Dyslexia-friendly font</span>
-              <span>{settings.dyslexiaFont ? 'On' : 'Off'}</span>
+              <span>{preferences.dyslexia_font ? 'On' : 'Off'}</span>
             </button>
 
             <button
