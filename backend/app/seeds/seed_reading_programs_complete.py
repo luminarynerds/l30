@@ -238,7 +238,7 @@ async def seed_reading_programs_complete(session: AsyncSession):
 
         # Get first few users (or create test users if needed)
         result = await session.execute(
-            text("SELECT id, first_name FROM users WHERE patron_status = 'active' LIMIT 5")
+            text("SELECT id, first_name FROM users WHERE patron_status = 'ACTIVE' LIMIT 5")
         )
         sample_users = result.fetchall()
 

@@ -66,12 +66,12 @@ function getHelpStyles(type: ContextualHelpType): {
     },
     info: {
       container:
-        'bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 dark:border-blue-600',
-      icon: 'text-blue-600 dark:text-blue-500',
-      title: 'text-blue-900 dark:text-blue-100',
-      text: 'text-blue-800 dark:text-blue-200',
+        'bg-earth-50 dark:bg-earth-800/20 border-l-4 border-lsc-orange/50 dark:border-earth-600',
+      icon: 'text-lsc-orange dark:text-lsc-orange-light',
+      title: 'text-earth-900 dark:text-earth-200',
+      text: 'text-earth-800 dark:text-lsc-orange-light/80',
       button:
-        'bg-blue-600 hover:bg-blue-700 text-white dark:bg-blue-700 dark:hover:bg-blue-600',
+        'bg-lsc-orange hover:bg-lsc-orange/90 text-white dark:bg-earth-700 dark:hover:bg-lsc-orange',
     },
     success: {
       container:

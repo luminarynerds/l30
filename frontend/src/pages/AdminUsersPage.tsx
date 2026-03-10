@@ -86,10 +86,10 @@ const ROLE_BADGE_CONFIG: Record<string, { bg: string; text: string; darkBg: stri
     darkText: 'dark:text-purple-400',
   },
   STAFF: {
-    bg: 'bg-blue-100 dark:bg-blue-900/30',
-    text: 'text-blue-700 dark:text-blue-300',
-    darkBg: 'dark:bg-blue-900/30',
-    darkText: 'dark:text-blue-400',
+    bg: 'bg-earth-100 dark:bg-earth-800/30',
+    text: 'text-lsc-orange dark:text-lsc-orange-light',
+    darkBg: 'dark:bg-earth-800/30',
+    darkText: 'dark:text-lsc-orange-light',
   },
   PATRON: {
     bg: 'bg-green-100 dark:bg-green-900/30',
@@ -125,7 +125,7 @@ const AVATAR_COLORS = [
   'bg-purple-500 dark:bg-purple-600',
   'bg-violet-500 dark:bg-violet-600',
   'bg-indigo-500 dark:bg-indigo-600',
-  'bg-blue-500 dark:bg-blue-600',
+  'bg-earth-500 dark:bg-earth-600',
   'bg-sky-500 dark:bg-sky-600',
   'bg-cyan-500 dark:bg-cyan-600',
   'bg-teal-500 dark:bg-teal-600',
@@ -603,8 +603,8 @@ export default function AdminUsersPage(): React.ReactElement {
             ) : (
               <>
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center">
-                    <Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                  <div className="w-10 h-10 bg-earth-100 dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
+                    <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                   </div>
                   <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                     Total Users
@@ -945,7 +945,7 @@ export default function AdminUsersPage(): React.ReactElement {
                               className={`p-2 rounded-lg transition-colors ${
                                 user.is_locked
                                   ? 'opacity-50 cursor-not-allowed text-lsc-dark/40 dark:text-lsc-cream/70'
-                                  : 'hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400'
+                                  : 'hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
                               }`}
                               aria-label={
                                 user.is_locked
@@ -1071,7 +1071,7 @@ export default function AdminUsersPage(): React.ReactElement {
                         className={`flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 ${
                           user.is_locked
                             ? 'opacity-50 cursor-not-allowed text-lsc-dark/40 dark:text-lsc-cream/70'
-                            : 'hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400'
+                            : 'hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
                         }`}
                         title={
                           user.is_locked

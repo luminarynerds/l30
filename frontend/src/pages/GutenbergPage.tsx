@@ -286,8 +286,8 @@ export default function GutenbergPage(): React.ReactElement {
             </div>
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-amber-200 dark:border-amber-800/40">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center mb-3">
-                <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              <div className="w-10 h-10 rounded-xl bg-earth-50 dark:bg-earth-800/30 flex items-center justify-center mb-3">
+                <ShieldCheck className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
               </div>
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Stewards of Your Tax Dollars</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -661,7 +661,7 @@ export default function GutenbergPage(): React.ReactElement {
                   <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Hoopla Digital</h3>
                 </div>
-                <p className="text-xs font-semibold text-blue-600 dark:text-blue-400 mb-2">WITH LIBRARY CARD</p>
+                <p className="text-xs font-semibold text-lsc-orange dark:text-lsc-orange-light mb-2">WITH LIBRARY CARD</p>
                 <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   <li className="flex items-start gap-2">
                     <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />

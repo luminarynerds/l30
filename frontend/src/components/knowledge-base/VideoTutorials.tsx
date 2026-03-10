@@ -33,7 +33,7 @@ export default function VideoTutorials() {
   if (isLoading) {
     return (
       <div className="text-center py-12">
-        <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-orange"></div>
       </div>
     );
   }

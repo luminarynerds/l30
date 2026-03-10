@@ -57,7 +57,7 @@ export default function DecisionTreeBrowser() {
               setSelectedTreeId(null);
               setCurrentNodeId('');
             }}
-            className="flex items-center gap-2 text-blue-600 hover:text-blue-700 dark:text-blue-300 mb-6 font-medium"
+            className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light mb-6 font-medium"
           >
             <ChevronLeft className="w-4 h-4" />
             Back to Trees
@@ -81,7 +81,7 @@ export default function DecisionTreeBrowser() {
             setSelectedTreeId(null);
             setCurrentNodeId('');
           }}
-          className="flex items-center gap-2 text-blue-600 hover:text-blue-700 dark:text-blue-300 mb-6 font-medium"
+          className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light mb-6 font-medium"
         >
           <ChevronLeft className="w-4 h-4" />
           Back to Trees
@@ -92,7 +92,7 @@ export default function DecisionTreeBrowser() {
             {selectedTree.title}
           </h2>
 
-          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-8 mb-8 text-center">
+          <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-8 mb-8 text-center">
             <p className="text-xl font-semibold text-earth-900 dark:text-earth-50 mb-6">
               {currentNode.question}
             </p>
@@ -147,7 +147,7 @@ export default function DecisionTreeBrowser() {
     <div>
       {isLoading && (
         <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-orange"></div>
         </div>
       )}
 

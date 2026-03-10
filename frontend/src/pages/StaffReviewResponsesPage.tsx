@@ -149,7 +149,7 @@ function PendingResponseCard({
                 {response.moderation_status}
               </span>
               {response.is_staff_response && (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light">
                   Staff Response
                 </span>
               )}
@@ -239,7 +239,7 @@ function ReviewNeedingResponseCard({
                 {REVIEW_TYPE_LABELS[review.review_type]}
               </span>
               {review.response_count > 0 && (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light">
                   {review.response_count} response{review.response_count !== 1 ? 's' : ''}
                 </span>
               )}
@@ -382,11 +382,11 @@ function ComposeResponseModal({
           </div>
 
           {/* Info Box */}
-          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
-            <div className="text-sm text-blue-700 dark:text-blue-300">
+          <div className="bg-earth-50 dark:bg-earth-800/20 rounded-lg p-4 flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-earth-500 flex-shrink-0 mt-0.5" />
+            <div className="text-sm text-lsc-orange dark:text-lsc-orange-light">
               <p className="font-medium mb-1">Staff Response Guidelines</p>
-              <ul className="list-disc list-inside text-xs space-y-1 text-blue-600 dark:text-blue-400">
+              <ul className="list-disc list-inside text-xs space-y-1 text-lsc-orange dark:text-lsc-orange-light">
                 <li>Be professional and courteous</li>
                 <li>Address specific concerns raised in the review</li>
                 <li>Provide helpful information when possible</li>
@@ -538,7 +538,7 @@ function ResponseDetailModal({
               {response.moderation_status}
             </span>
             {response.is_staff_response && (
-              <span className="text-xs px-2 py-1 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
+              <span className="text-xs px-2 py-1 rounded-full bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light">
                 Staff Response
               </span>
             )}
@@ -882,7 +882,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
             icon={<Calendar className="w-5 h-5" />}
             label="Event Responses"
             value={stats.responses_by_type.event}
-            color="text-blue-500"
+            color="text-earth-500"
           />
           <StatsCard
             icon={<Leaf className="w-5 h-5" />}

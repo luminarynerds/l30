@@ -22,7 +22,7 @@ export function BasicCatalogSearch() {
 
   return (
     <div className="p-6 bg-white dark:bg-earth-800">
-      <h1 className="text-3xl font-bold font-serif text-lsc-dark mb-6">Library Catalog</h1>
+      <h1 className="text-3xl font-bold font-serif text-lsc-dark dark:text-lsc-cream mb-6">Library Catalog</h1>
       <CatalogSearchWidget onSelectItem={handleSelectItem} />
     </div>
   )
@@ -36,7 +36,7 @@ export function BasicCatalogSearch() {
 export function CatalogSearchWithInitialQuery() {
   return (
     <div className="p-6 bg-white dark:bg-earth-800">
-      <h1 className="text-3xl font-bold font-serif text-lsc-dark mb-6">Search for Science Books</h1>
+      <h1 className="text-3xl font-bold font-serif text-lsc-dark dark:text-lsc-cream mb-6">Search for Science Books</h1>
       <CatalogSearchWidget
         initialQuery="quantum physics"
         onSelectItem={(item) => console.log('Selected:', item.title)}
@@ -74,8 +74,8 @@ export function FullCatalogSearch() {
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-earth-800 p-6">
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-4xl font-bold font-serif text-lsc-dark mb-2">Search Our Catalog</h1>
-        <p className="text-lsc-dark/70 mb-8">Find books, audiobooks, and more in our collection</p>
+        <h1 className="text-4xl font-bold font-serif text-lsc-dark dark:text-lsc-cream mb-2">Search Our Catalog</h1>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-8">Find books, audiobooks, and more in our collection</p>
 
         <CatalogSearchWidget
           showFilters={true}
@@ -110,8 +110,8 @@ export function CatalogPage() {
           <a href="/" className="text-lsc-orange hover:underline">
             Home
           </a>
-          <span className="text-lsc-dark/50">/</span>
-          <span className="text-lsc-dark font-medium">Catalog</span>
+          <span className="text-lsc-dark/50 dark:text-lsc-cream/50">/</span>
+          <span className="text-lsc-dark dark:text-lsc-cream font-medium">Catalog</span>
         </div>
       </nav>
 
@@ -119,8 +119,8 @@ export function CatalogPage() {
       <div className="p-6">
         <div className="max-w-7xl mx-auto space-y-6">
           <div>
-            <h1 className="text-3xl font-bold font-serif text-lsc-dark">Library Catalog</h1>
-            <p className="text-lsc-dark/70 mt-2">
+            <h1 className="text-3xl font-bold font-serif text-lsc-dark dark:text-lsc-cream">Library Catalog</h1>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
               Browse our entire collection of books, audiobooks, and digital resources.
             </p>
           </div>
@@ -151,10 +151,10 @@ function ItemDetailModal({ item, onClose }: ItemDetailModalProps) {
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-lsc-border flex items-center justify-between">
-          <h2 className="text-2xl font-bold font-serif text-lsc-dark">Item Details</h2>
+          <h2 className="text-2xl font-bold font-serif text-lsc-dark dark:text-lsc-cream">Item Details</h2>
           <button
             onClick={onClose}
-            className="text-lsc-dark/50 hover:text-lsc-dark text-2xl font-bold"
+            className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark text-2xl font-bold"
             aria-label="Close"
           >
             &times;
@@ -173,7 +173,7 @@ function ItemDetailModal({ item, onClose }: ItemDetailModalProps) {
                 />
               ) : (
                 <div className="w-full aspect-[3/4] bg-lsc-cream dark:bg-earth-800 rounded-lg flex items-center justify-center">
-                  <span className="text-lsc-dark/30">No cover</span>
+                  <span className="text-lsc-dark/30 dark:text-lsc-cream/30">No cover</span>
                 </div>
               )}
             </div>
@@ -181,21 +181,21 @@ function ItemDetailModal({ item, onClose }: ItemDetailModalProps) {
             {/* Details */}
             <div className="col-span-2 space-y-4">
               <div>
-                <h3 className="text-2xl font-bold font-serif text-lsc-dark">{item.title}</h3>
-                <p className="text-lg text-lsc-dark/70">{item.author}</p>
+                <h3 className="text-2xl font-bold font-serif text-lsc-dark dark:text-lsc-cream">{item.title}</h3>
+                <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">{item.author}</p>
               </div>
 
               {item.publication_year && (
-                <p className="text-sm text-lsc-dark/60">Published: {item.publication_year}</p>
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Published: {item.publication_year}</p>
               )}
 
-              {item.isbn && <p className="text-sm text-lsc-dark/60">ISBN: {item.isbn}</p>}
+              {item.isbn && <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">ISBN: {item.isbn}</p>}
 
-              {item.publisher && <p className="text-sm text-lsc-dark/60">Publisher: {item.publisher}</p>}
+              {item.publisher && <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Publisher: {item.publisher}</p>}
 
               {item.category && (
                 <p className="text-sm">
-                  <span className="inline-block px-3 py-1 bg-lsc-cream dark:bg-earth-800 text-lsc-dark rounded-full">
+                  <span className="inline-block px-3 py-1 bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream rounded-full">
                     {item.category}
                   </span>
                 </p>
@@ -212,8 +212,8 @@ function ItemDetailModal({ item, onClose }: ItemDetailModalProps) {
 
           {item.description && (
             <div>
-              <h4 className="font-bold text-lsc-dark mb-2">Description</h4>
-              <p className="text-lsc-dark/70 leading-relaxed">{item.description}</p>
+              <h4 className="font-bold text-lsc-dark dark:text-lsc-cream mb-2">Description</h4>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">{item.description}</p>
             </div>
           )}
         </div>

@@ -80,7 +80,7 @@ export function PomodoroTimer({
             {isBreak ? 'Break Time' : 'Focus Time'}
           </span>
         </div>
-        <button onClick={reset} className="text-lsc-dark/70 hover:text-lsc-dark dark:hover:text-lsc-cream" aria-label="Reset">
+        <button onClick={reset} className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream" aria-label="Reset">
           <RotateCcw aria-hidden="true" className="w-4 h-4" />
         </button>
       </div>

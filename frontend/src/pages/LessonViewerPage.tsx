@@ -215,12 +215,12 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
     <div className="p-6 md:p-8">
       {/* Instructions */}
       {content.instructions && (
-        <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800">
-          <h4 className="font-medium text-blue-800 dark:text-blue-300 mb-2 flex items-center gap-2">
+        <div className="mb-6 p-4 bg-earth-50 dark:bg-earth-800/20 rounded-xl border border-earth-200 dark:border-earth-700">
+          <h4 className="font-medium text-earth-800 dark:text-lsc-orange-light mb-2 flex items-center gap-2">
             <MessageSquare className="w-4 h-4" />
             Instructions
           </h4>
-          <p className="text-blue-700 dark:text-blue-200 text-sm whitespace-pre-wrap">{content.instructions}</p>
+          <p className="text-lsc-orange dark:text-lsc-orange-light/80 text-sm whitespace-pre-wrap">{content.instructions}</p>
         </div>
       )}
 
@@ -879,7 +879,7 @@ export default function LessonViewerPage() {
                         })}
                       </div>
                       {quizSubmitted && feedback && question.explanation && (
-                        <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl text-sm text-blue-700 dark:text-blue-300">
+                        <div className="mt-3 p-3 bg-earth-50 dark:bg-earth-800/20 rounded-xl text-sm text-lsc-orange dark:text-lsc-orange-light">
                           <strong>Explanation:</strong> {question.explanation}
                         </div>
                       )}

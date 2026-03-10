@@ -17,7 +17,7 @@ import type {
 // Color constants (reused across several maps)
 // ---------------------------------------------------------------------------
 const YELLOW = "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
-const BLUE   = "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400"
+const BLUE   = "bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light"
 const GREEN  = "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
 const RED    = "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
 const ORANGE = "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400"
@@ -25,7 +25,7 @@ const PURPLE = "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-pu
 const TEAL   = "bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400"
 const EARTH  = "bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300"
 
-const EARTH_FALLBACK = "bg-earth-100 text-earth-800"
+const EARTH_FALLBACK = "bg-earth-100 text-earth-800 dark:text-earth-100"
 
 // ---------------------------------------------------------------------------
 // Lost item status

@@ -55,7 +55,7 @@
  *
  *   Card:    bg-white border border-earth-200 rounded-lg shadow-sm
  *   Modal:   bg-white rounded-xl shadow-lg
- *   Badge:   bg-earth-100 text-earth-700 rounded-sm
+ *   Badge:   bg-earth-100 text-earth-700 dark:text-earth-200 rounded-sm
  *   Avatar:  rounded-full
  *   Input:   border-earth-300 rounded-lg
  *   Heading: text-earth-700 dark:text-earth-100

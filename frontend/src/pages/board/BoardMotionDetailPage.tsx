@@ -81,7 +81,7 @@ const statusLabels: Record<string, string> = {
 const statusColors: Record<string, string> = {
   draft: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
   pending: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
-  seconded: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
+  seconded: "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light",
   under_discussion: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
   called_to_vote: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
   passed: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
@@ -498,8 +498,8 @@ export default function BoardMotionDetailPage() {
               </div>
               {motion.seconded_by_id && (
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                    <User className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                  <div className="h-10 w-10 rounded-full bg-earth-100 dark:bg-earth-800/30 flex items-center justify-center">
+                    <User className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
                   </div>
                   <div>
                     <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -564,18 +564,18 @@ export default function BoardMotionDetailPage() {
               {meeting && (
                 <Link
                   to={`/board/meetings/${meeting.id}`}
-                  className="block text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                  className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
                 >
                   View Meeting Details
                 </Link>
               )}
-              <Link to="/board/motions" className="block text-sm text-blue-600 dark:text-blue-400 hover:underline">
+              <Link to="/board/motions" className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline">
                 All Board Motions
               </Link>
-              <Link to="/board/minutes" className="block text-sm text-blue-600 dark:text-blue-400 hover:underline">
+              <Link to="/board/minutes" className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline">
                 Meeting Minutes
               </Link>
-              <Link to="/board/documents" className="block text-sm text-blue-600 dark:text-blue-400 hover:underline">
+              <Link to="/board/documents" className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline">
                 Board Documents
               </Link>
             </div>

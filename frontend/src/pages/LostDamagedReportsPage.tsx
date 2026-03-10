@@ -249,12 +249,12 @@ export default function LostDamagedReportsPage(): React.ReactElement {
 
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center">
-                    <DollarSign aria-hidden="true" className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                  <div className="w-10 h-10 bg-earth-100 dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
+                    <DollarSign aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                   </div>
                   <div>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Waived</p>
-                    <p className="text-lg font-bold text-blue-600 dark:text-blue-400">
+                    <p className="text-lg font-bold text-lsc-orange dark:text-lsc-orange-light">
                       {formatMoney(financialSummary.total_waived)}
                     </p>
                   </div>
@@ -302,7 +302,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                 </h2>
                 <button
                   onClick={() => chargesByType && exportToCSV([chargesByType], "charges-by-type.csv")}
-                  className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
+                  className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
                   aria-label="Export charges by type to CSV"
                 >
                   <Download aria-hidden="true" className="w-4 h-4" />
@@ -389,7 +389,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
               </h2>
               <button
                 onClick={() => exportToCSV(lostByCategory, "lost-by-category.csv")}
-                className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
+                className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
                 aria-label="Export lost items by category to CSV"
               >
                 <Download aria-hidden="true" className="w-4 h-4" />
@@ -435,7 +435,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                 </h2>
                 <button
                   onClick={() => exportToCSV(lostByLocation, "lost-by-location.csv")}
-                  className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
+                  className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
                 >
                   <Download aria-hidden="true" className="w-4 h-4" />
                   Export
@@ -467,7 +467,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
               </h2>
               <button
                 onClick={() => exportToCSV(monthlyTrend, "monthly-trend.csv")}
-                className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
+                className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
                 aria-label="Export monthly trends to CSV"
               >
                 <Download aria-hidden="true" className="w-4 h-4" />
@@ -518,7 +518,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
               </h2>
               <button
                 onClick={() => exportToCSV(patronRisk, "patron-risk-report.csv")}
-                className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
+                className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
               >
                 <Download aria-hidden="true" className="w-4 h-4" />
                 Export
@@ -572,7 +572,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                               ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400'
                               : patron.risk_score >= 5
                               ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400'
-                              : 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-400'
+                              : 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light'
                           }`}>
                             {patron.risk_score.toFixed(1)}
                           </span>

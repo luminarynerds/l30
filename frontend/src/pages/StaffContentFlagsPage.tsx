@@ -43,8 +43,8 @@ const STATUS_CONFIG: Record<string, { bg: string; text: string; icon: React.Reac
     icon: <CheckCircle className="w-4 h-4" />,
   },
   FALSE_POSITIVE: {
-    bg: "bg-blue-100 dark:bg-blue-900/30",
-    text: "text-blue-700 dark:text-blue-400",
+    bg: "bg-earth-100 dark:bg-earth-800/30",
+    text: "text-lsc-orange dark:text-lsc-orange-light",
     icon: <XCircle className="w-4 h-4" />,
   },
   FALSE_NEGATIVE: {
@@ -65,7 +65,7 @@ const FLAG_TYPE_CONFIG: Record<string, { label: string; color: string }> = {
   HATE_SPEECH: { label: "Hate Speech", color: "bg-red-600" },
   EXCESSIVE_CAPS: { label: "Excessive Caps", color: "bg-amber-500" },
   SUSPICIOUS_PATTERN: { label: "Suspicious Pattern", color: "bg-yellow-600" },
-  OFF_TOPIC: { label: "Off Topic", color: "bg-blue-500" },
+  OFF_TOPIC: { label: "Off Topic", color: "bg-earth-500" },
   DUPLICATE: { label: "Duplicate", color: "bg-earth-500" },
   other: { label: "Other", color: "bg-earth-500" },
 }
@@ -407,12 +407,12 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
 
           {/* Previous Resolution Info */}
           {flag.resolved_by && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
-              <h3 className="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2 flex items-center gap-2">
+            <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4">
+              <h3 className="text-sm font-medium text-earth-800 dark:text-lsc-orange-light/80 mb-2 flex items-center gap-2">
                 <Info className="w-4 h-4" />
                 Previous Resolution
               </h3>
-              <div className="space-y-1 text-sm text-blue-700 dark:text-blue-300">
+              <div className="space-y-1 text-sm text-lsc-orange dark:text-lsc-orange-light">
                 <p><strong>Resolved by:</strong> {flag.resolved_by}</p>
                 {flag.resolved_at && (
                   <p><strong>Resolved at:</strong> {new Date(flag.resolved_at).toLocaleString()}</p>
@@ -462,12 +462,12 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                     onClick={() => { setResolution("false_positive"); setIsCorrectFlag(false); }}
                     className={`p-3 rounded-xl border-2 transition-colors text-left ${
                       resolution === "false_positive"
-                        ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
+                        ? "border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/20"
                         : "border-lsc-border dark:border-earth-700 hover:border-lsc-orange"
                     }`}
                   >
-                    <XCircle className={`w-5 h-5 mb-1 ${resolution === "false_positive" ? "text-blue-600 dark:text-blue-400" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
-                    <p className={`text-sm font-medium ${resolution === "false_positive" ? "text-blue-700 dark:text-blue-300" : "text-lsc-dark dark:text-lsc-cream"}`}>
+                    <XCircle className={`w-5 h-5 mb-1 ${resolution === "false_positive" ? "text-lsc-orange dark:text-lsc-orange-light" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
+                    <p className={`text-sm font-medium ${resolution === "false_positive" ? "text-lsc-orange dark:text-lsc-orange-light" : "text-lsc-dark dark:text-lsc-cream"}`}>
                       False Positive
                     </p>
                     <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
@@ -768,7 +768,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                   <TrendingDown className="w-4 h-4" />
                   <span className="text-xs uppercase">False Positives</span>
                 </div>
-                <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                   {stats.false_positives}
                 </p>
                 <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">

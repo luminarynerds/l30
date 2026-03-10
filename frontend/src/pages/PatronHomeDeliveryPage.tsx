@@ -97,7 +97,7 @@ function statusBadge(status: string): string {
     case 'waitlisted':
     case 'paused':
     case 'packed':
-      return `${base} bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300`
+      return `${base} bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light`
     case 'out_for_delivery':
       return `${base} bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300`
     default:
@@ -419,7 +419,7 @@ function ApplicationStatus({
       )}
 
       {s === 'waitlisted' && (
-        <div className="mt-4 flex items-center gap-2 text-sm text-blue-700 dark:text-blue-300">
+        <div className="mt-4 flex items-center gap-2 text-sm text-lsc-orange dark:text-lsc-orange-light">
           <AlertCircle className="w-4 h-4" />
           <span>You are on the waitlist. We will contact you when a spot becomes available.</span>
         </div>
@@ -645,7 +645,7 @@ function EnrollmentTab({
         </div>
 
         {enrollment.status === 'paused' && enrollment.pause_reason && (
-          <div className="mb-4 rounded-lg bg-blue-50 dark:bg-blue-900/20 p-3 text-sm text-blue-800 dark:text-blue-300">
+          <div className="mb-4 rounded-lg bg-earth-50 dark:bg-earth-800/20 p-3 text-sm text-earth-800 dark:text-lsc-orange-light">
             Paused: {enrollment.pause_reason}
             {enrollment.pause_until && ` (until ${formatDate(enrollment.pause_until)})`}
           </div>

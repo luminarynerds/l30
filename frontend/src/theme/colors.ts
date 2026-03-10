@@ -7,10 +7,15 @@ export const themeColors = {
   // Chart/visualization colors
   chart: {
     grid: '#F0EDE8',
+    gridDark: '#3A3540',
     axis: '#8B7B6A',
+    axisDark: '#A09CA8',
     primary: '#7C6545',
+    primaryDark: '#D4A0A0',
     secondary: '#4A6B5A',
+    secondaryDark: '#7BA098',
     accent: '#8B6EA8',
+    accentDark: '#B89CD8',
   },
 
   // Toast notification colors
@@ -52,13 +57,18 @@ export const themeColors = {
     bg: '#FAFAF8',
     bgDark: '#232221',
     ring: '#A88B50', // amber-600
+    ringDark: '#D4A0A0',
   },
 
   // Section theme backgrounds
   sections: {
     kids: '#FBF8F6',
+    kidsDark: '#252030',
     teen: '#F5F7FA',
+    teenDark: '#252030',
     staff: '#F6F8F7',
+    staffDark: '#252030',
     resources: '#FAF9F7',
+    resourcesDark: '#252030',
   },
 };

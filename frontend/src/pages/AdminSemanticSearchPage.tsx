@@ -293,7 +293,7 @@ function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_TYPES[nu
     }
     if (progress.status === 'running') {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs rounded-full">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light text-xs rounded-full">
           <Loader2 className="w-3 h-3 animate-spin" />
           Running
         </span>
@@ -681,7 +681,7 @@ export default function AdminSemanticSearchPage() {
         <AccordionSection
           id="stats"
           title="Embedding Statistics"
-          icon={<BarChart3 className="h-5 w-5 text-blue-500" />}
+          icon={<BarChart3 className="h-5 w-5 text-earth-500" />}
           expanded={expandedSections.includes('stats')}
           onToggle={() => toggleSection('stats')}
         >

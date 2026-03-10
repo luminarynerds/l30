@@ -26,8 +26,8 @@ export const RubricCard: React.FC<Props> = ({
     <div className="p-5">
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-blue-100 dark:bg-blue-900/40 rounded-lg">
-            <Scale className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+          <div className="p-2 bg-earth-100 dark:bg-earth-800/40 rounded-lg">
+            <Scale className="h-6 w-6 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <div>
             <h3 className="font-semibold text-earth-900 dark:text-white text-lg line-clamp-2">
@@ -87,7 +87,7 @@ export const RubricCard: React.FC<Props> = ({
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-earth-500 dark:text-earth-300 hover:text-blue-500 dark:hover:text-blue-400"
+              className="text-earth-500 dark:text-earth-300 hover:text-lsc-orange dark:hover:text-lsc-orange"
               title="View source"
             >
               <ExternalLink className="h-4 w-4" />
@@ -100,7 +100,7 @@ export const RubricCard: React.FC<Props> = ({
                 e.stopPropagation();
                 onAssess();
               }}
-              className="px-3 py-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+              className="px-3 py-1.5 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light dark:hover:text-lsc-orange hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
             >
               Start Assessment
             </button>
@@ -114,7 +114,7 @@ export const RubricCard: React.FC<Props> = ({
     return (
       <Link
         to={linkTo}
-        className={`block ${containerClassName} hover:border-blue-300 dark:border-blue-700 dark:hover:border-blue-600 hover:shadow-md transition-all duration-200`}
+        className={`block ${containerClassName} hover:border-earth-300 dark:border-earth-600 dark:hover:border-lsc-orange hover:shadow-md transition-all duration-200`}
       >
         {content}
       </Link>

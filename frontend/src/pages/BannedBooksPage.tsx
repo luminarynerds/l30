@@ -169,7 +169,7 @@ export default function BannedBooksPage() {
               </div>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 text-center">
-              <div className="text-3xl font-bold text-blue-600 dark:text-blue-400">
+              <div className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                 {stats.pending_challenges}
               </div>
               <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">

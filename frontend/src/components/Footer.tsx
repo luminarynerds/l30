@@ -102,7 +102,7 @@ export default function Footer() {
   const socialLinks = [
     { href: 'https://bsky.app/profile/library2030.org', label: 'Bluesky', icon: BlueskyIcon },
     { href: 'https://mastodon.social/@library2030', label: 'Mastodon', icon: MastodonIcon },
-    { href: 'mailto:hello@library2030.org', label: t('footer.emailUs'), icon: Mail },
+    { href: 'mailto:howdy@littleschitt.com', label: t('footer.emailUs'), icon: Mail },
   ]
 
   return (

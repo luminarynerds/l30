@@ -343,7 +343,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
           </h2>
 
           <div className="space-y-4">
-            <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+            <div className="p-4 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
               <label className="flex items-start gap-3 cursor-pointer">
                 <input
                   type="checkbox"
@@ -352,7 +352,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                   onChange={handleChange}
                   className="mt-1"
                 />
-                <span className="text-sm text-blue-900 dark:text-blue-100">
+                <span className="text-sm text-earth-900 dark:text-earth-200">
                   I own this material or have permission to share it
                 </span>
               </label>

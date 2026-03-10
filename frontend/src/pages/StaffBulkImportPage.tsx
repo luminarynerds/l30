@@ -234,9 +234,9 @@ export default function StaffBulkImportPage() {
       </div>
 
       {error && (
-        <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 8, padding: 12, marginBottom: 16, color: '#991b1b' }}>
+        <div style={{ background: 'var(--bg-subtle)', border: '1px solid #fca5a5', borderRadius: 8, padding: 12, marginBottom: 16, color: '#991b1b' }}>
           {error}
-          <button onClick={clearError} style={{ marginLeft: 12, cursor: 'pointer', background: 'none', border: 'none', color: '#991b1b', textDecoration: 'underline' }}>Dismiss</button>
+          <button onClick={clearError} style={{ marginLeft: 12, cursor: 'pointer', background: 'none', border: 'none', color: 'var(--accent-orange)', textDecoration: 'underline' }}>Dismiss</button>
         </div>
       )}
 
@@ -249,8 +249,8 @@ export default function StaffBulkImportPage() {
             {stepLabels.map((label, i) => (
               <div key={label} style={{
                 flex: 1, textAlign: 'center', padding: '8px 4px',
-                borderBottom: `3px solid ${i <= stepIndex ? '#3b82f6' : '#e5e7eb'}`,
-                color: i <= stepIndex ? '#1d4ed8' : '#9ca3af',
+                borderBottom: `3px solid ${i <= stepIndex ? 'var(--accent-orange)' : 'var(--border-light)'}`,
+                color: i <= stepIndex ? 'var(--accent-orange)' : 'var(--text-muted)',
                 fontWeight: i === stepIndex ? 700 : 400,
                 fontSize: 13,
               }}>
@@ -338,19 +338,19 @@ function UploadStep({
           onChange={e => setErrorThreshold(Number(e.target.value))}
           style={{ ...inputStyle, width: 120 }}
         />
-        <span style={{ fontSize: 12, color: '#6b7280', marginLeft: 8 }}>
+        <span style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: 8 }}>
           Auto-rollback if errors exceed this percentage
         </span>
       </label>
 
-      <div style={{ margin: '16px 0', padding: 24, border: '2px dashed #d1d5db', borderRadius: 8, textAlign: 'center' }}>
+      <div style={{ margin: '16px 0', padding: 24, border: '2px dashed var(--border-light)', borderRadius: 8, textAlign: 'center' }}>
         <input
           type="file"
           accept=".csv,.mrc,.marc,.xml,.marcxml,.json"
           onChange={e => setFile(e.target.files?.[0] || null)}
           style={{ marginBottom: 8 }}
         />
-        <p style={{ color: '#6b7280', fontSize: 13, margin: 0 }}>
+        <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: 0 }}>
           CSV, MARC21 (.mrc), MARCXML (.xml), or JSON
         </p>
       </div>
@@ -412,7 +412,7 @@ function ValidateStep({ job, preview, onNext, onReset }: {
               </tbody>
             </table>
           </div>
-          {report.errors.length > 50 && <p style={{ fontSize: 12, color: '#6b7280' }}>Showing first 50 of {report.errors.length} errors</p>}
+          {report.errors.length > 50 && <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>Showing first 50 of {report.errors.length} errors</p>}
         </div>
       )}
 
@@ -452,7 +452,7 @@ function MapColumnsStep({ preview, mapping, setMapping, loading, onSubmit, onBac
   return (
     <div>
       <h2>Step 3: Map Columns</h2>
-      <p style={{ color: '#6b7280', fontSize: 14 }}>
+      <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>
         Map each column from your file to a target field. Unmapped columns will be ignored.
       </p>
 
@@ -499,7 +499,7 @@ function PreviewStep({ job, preview, dryRun, loading, onDryRun, onExecute, onBac
     <div>
       <h2>Step 4: Preview & Import</h2>
 
-      <div style={{ marginBottom: 16, maxHeight: 400, overflow: 'auto', border: '1px solid #e5e7eb', borderRadius: 8 }}>
+      <div style={{ marginBottom: 16, maxHeight: 400, overflow: 'auto', border: '1px solid var(--border-light)', borderRadius: 8 }}>
         <table style={tableStyle}>
           <thead>
             <tr>
@@ -548,7 +548,7 @@ function PreviewStep({ job, preview, dryRun, loading, onDryRun, onExecute, onBac
       </div>
 
       {dryRun && (
-        <div style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: 8, padding: 16, marginBottom: 16 }}>
+        <div style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border-light)', borderRadius: 8, padding: 16, marginBottom: 16 }}>
           <h3 style={{ margin: '0 0 8px' }}>Dry Run Results</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
             <StatCard label="Would Create" value={dryRun.would_create} color="#22c55e" />
@@ -579,7 +579,7 @@ function ImportingStep({ progress, job }: { progress: ImportProgress | null; job
   return (
     <div style={{ textAlign: 'center', padding: 40 }}>
       <h2>Importing...</h2>
-      <div style={{ width: '100%', background: '#e5e7eb', borderRadius: 12, height: 24, margin: '24px 0', overflow: 'hidden' }}>
+      <div style={{ width: '100%', background: 'var(--border-light)', borderRadius: 12, height: 24, margin: '24px 0', overflow: 'hidden' }}>
         <div style={{
           width: `${pct}%`, height: '100%', background: '#3b82f6',
           borderRadius: 12, transition: 'width 0.3s',
@@ -597,7 +597,7 @@ function ImportingStep({ progress, job }: { progress: ImportProgress | null; job
           <StatCard label="Errors" value={progress.error_rows} color="#ef4444" />
         </div>
       )}
-      <p style={{ color: '#6b7280', marginTop: 16 }}>Please do not close this page while the import is running.</p>
+      <p style={{ color: 'var(--text-muted)', marginTop: 16 }}>Please do not close this page while the import is running.</p>
     </div>
   )
 }
@@ -637,7 +637,7 @@ function HistoryView({ history, onRollback }: { history: ImportJob[]; onRollback
     <div>
       <h2>Import History</h2>
       {history.length === 0 ? (
-        <p style={{ color: '#6b7280' }}>No import jobs found.</p>
+        <p style={{ color: 'var(--text-muted)' }}>No import jobs found.</p>
       ) : (
         <table style={tableStyle}>
           <thead>
@@ -680,9 +680,9 @@ function HistoryView({ history, onRollback }: { history: ImportJob[]; onRollback
 
 function StatCard({ label, value, color }: { label: string; value: number; color?: string }) {
   return (
-    <div style={{ background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 8, padding: 12, textAlign: 'center' }}>
-      <div style={{ fontSize: 24, fontWeight: 700, color: color || '#111827' }}>{value.toLocaleString()}</div>
-      <div style={{ fontSize: 12, color: '#6b7280' }}>{label}</div>
+    <div style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border-light)', borderRadius: 8, padding: 12, textAlign: 'center' }}>
+      <div style={{ fontSize: 24, fontWeight: 700, color: color || 'var(--text-heading)' }}>{value.toLocaleString()}</div>
+      <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{label}</div>
     </div>
   )
 }
@@ -690,21 +690,21 @@ function StatCard({ label, value, color }: { label: string; value: number; color
 // ── Styles ────────────────────────────────────────────────────────────────
 
 const btnStyle: React.CSSProperties = {
-  padding: '8px 16px', borderRadius: 6, border: '1px solid #d1d5db',
-  background: 'white', cursor: 'pointer', fontSize: 14,
+  padding: '8px 16px', borderRadius: 6, border: '1px solid var(--border-light)',
+  background: 'var(--card-white)', cursor: 'pointer', fontSize: 14,
 }
 
 const btnPrimaryStyle: React.CSSProperties = {
   padding: '8px 20px', borderRadius: 6, border: 'none',
-  background: '#3b82f6', color: 'white', cursor: 'pointer', fontSize: 14, fontWeight: 600,
+  background: 'var(--accent-orange)', color: 'white', cursor: 'pointer', fontSize: 14, fontWeight: 600,
 }
 
 const inputStyle: React.CSSProperties = {
-  width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid #d1d5db', fontSize: 14,
+  width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border-light)', fontSize: 14,
 }
 
 const labelStyle: React.CSSProperties = {
-  fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 4,
+  fontSize: 13, fontWeight: 600, color: 'var(--text-heading)', marginBottom: 4,
 }
 
 const tableStyle: React.CSSProperties = {

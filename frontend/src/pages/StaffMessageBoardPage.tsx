@@ -23,7 +23,7 @@ const CATEGORY_ICONS: Record<string, React.ReactNode> = {
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
-  memo: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
+  memo: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
   library_happenings: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
   state_news: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
   general: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',

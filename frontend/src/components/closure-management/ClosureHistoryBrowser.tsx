@@ -109,11 +109,11 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
     <div className="space-y-6">
       {/* Stats Overview */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-          <p className="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase">
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
+          <p className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light uppercase">
             Total Closures
           </p>
-          <p className="text-2xl font-bold text-blue-900 dark:text-blue-100 mt-1">{stats.total}</p>
+          <p className="text-2xl font-bold text-earth-900 dark:text-earth-200 mt-1">{stats.total}</p>
         </div>
 
         <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
@@ -154,7 +154,7 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
             aria-label="Search closure reasons"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-700 dark:text-white"
+            className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-700 dark:text-white"
           />
         </div>
 
@@ -166,7 +166,7 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
             <select
               value={impactFilter}
               onChange={(e) => setImpactFilter(e.target.value as ImpactFilter)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm dark:bg-earth-700 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light text-sm dark:bg-earth-700 dark:text-white"
             >
               <option value="all">All</option>
               <option value="low">Low</option>
@@ -182,7 +182,7 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortBy)}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm dark:bg-earth-700 dark:text-white"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light text-sm dark:bg-earth-700 dark:text-white"
             >
               <option value="date">Date (Recent)</option>
               <option value="impact">Impact (High)</option>
@@ -261,7 +261,7 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
                         e.stopPropagation()
                         onSelectReason(closure.reason)
                       }}
-                      className="ml-4 px-3 py-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 rounded font-medium flex items-center gap-1 transition text-sm"
+                      className="ml-4 px-3 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 rounded font-medium flex items-center gap-1 transition text-sm"
                     >
                       <Copy className="w-4 h-4" />
                       Reuse

@@ -97,7 +97,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
       </div>
     )
   }
@@ -172,13 +172,13 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
           {stats.offline_status && (
             <button
               onClick={() => navigate("/emergency-operations/data-sync")}
-              className="p-4 bg-blue-50 dark:bg-blue-900/20 border-2 border-blue-200 dark:border-blue-800 rounded-lg hover:bg-blue-100 transition-colors text-left"
+              className="p-4 bg-earth-50 dark:bg-earth-800/20 border-2 border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-100 transition-colors text-left"
             >
               <div className="flex items-center gap-3 mb-2">
-                <RefreshCw className="w-5 h-5 text-blue-700 dark:text-blue-300" />
-                <span className="font-bold text-blue-900 dark:text-blue-200">Monitor Data Sync</span>
+                <RefreshCw className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <span className="font-bold text-earth-900 dark:text-lsc-orange-light/80">Monitor Data Sync</span>
               </div>
-              <p className="text-sm text-blue-700 dark:text-blue-300">{stats.pending_sync_items} items pending</p>
+              <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">{stats.pending_sync_items} items pending</p>
             </button>
           )}
 
@@ -292,7 +292,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
           {/* Recovery & Assessment */}
           <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-earth-200 dark:border-earth-700 p-6">
             <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-              <RefreshCw className="w-5 h-5 text-blue-600" />
+              <RefreshCw className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               Recovery & Assessment
             </h2>
             <div className="space-y-3">
@@ -322,12 +322,12 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
         </div>
 
         {/* Service Continuity Info */}
-        <div className="mt-6 bg-blue-50 dark:bg-blue-900/20 border-2 border-blue-200 dark:border-blue-800 rounded-lg p-6">
-          <h3 className="font-bold text-blue-900 dark:text-blue-200 mb-3 flex items-center gap-2">
+        <div className="mt-6 bg-earth-50 dark:bg-earth-800/20 border-2 border-earth-200 dark:border-earth-700 rounded-lg p-6">
+          <h3 className="font-bold text-earth-900 dark:text-lsc-orange-light/80 mb-3 flex items-center gap-2">
             <Activity className="w-5 h-5" />
             Service Continuity Status
           </h3>
-          <p className="text-sm text-blue-800 dark:text-blue-300">
+          <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
             All critical services have continuity plans in place. Recovery Time Objectives (RTO) have been
             established for each service. Paper backup procedures are available for offline operations.
           </p>

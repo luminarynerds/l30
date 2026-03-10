@@ -137,7 +137,7 @@ export default function ReportDetailsModal({
               onClick={() => setActiveTab(tab)}
               className={`px-4 py-3 font-medium text-sm transition ${
                 activeTab === tab
-                  ? 'border-b-2 border-blue-600 text-blue-600'
+                  ? 'border-b-2 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
                   : 'text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100'
               }`}
             >
@@ -171,7 +171,7 @@ export default function ReportDetailsModal({
               </div>
 
               {/* Status */}
-              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded p-4">
+              <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded p-4">
                 <div className="flex items-start gap-3">
                   {report.is_validated ? (
                     <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
@@ -197,7 +197,7 @@ export default function ReportDetailsModal({
                   <button
                     onClick={handleValidate}
                     disabled={isLoading}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 flex items-center gap-2"
+                    className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition disabled:opacity-50 flex items-center gap-2"
                   >
                     {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                     {report.is_validated ? 'Re-validate' : 'Validate Report'}
@@ -320,7 +320,7 @@ export default function ReportDetailsModal({
                 <button
                   onClick={handleLoadYoY}
                   disabled={isLoading}
-                  className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="w-full px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                   Load Year-over-Year Comparison
@@ -365,14 +365,14 @@ export default function ReportDetailsModal({
                 <button
                   onClick={handleValidate}
                   disabled={isLoading}
-                  className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="w-full px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                   Run Validation
                 </button>
               ) : (
                 <>
-                  <div className="flex items-center gap-3 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded">
+                  <div className="flex items-center gap-3 p-4 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded">
                     {validationData.is_valid ? (
                       <>
                         <CheckCircle className="w-5 h-5 text-green-600" />

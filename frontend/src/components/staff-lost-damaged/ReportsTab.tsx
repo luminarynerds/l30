@@ -84,7 +84,7 @@ export function ReportsTab({
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Credits</p>
-              <p className="text-xl font-bold text-blue-600 dark:text-blue-400">{formatCurrency(financialSummary.total_credits)}</p>
+              <p className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">{formatCurrency(financialSummary.total_credits)}</p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Collection Rate</p>

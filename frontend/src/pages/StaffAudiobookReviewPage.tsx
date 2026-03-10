@@ -91,7 +91,7 @@ function ReviewCard({ audiobook, onAction }: {
 
   const fileSizeMB = (audiobook.file_size_bytes / 1024 / 1024).toFixed(2)
   const qualityBadge = audiobook.ai_quality_score > 0.8 ? 'High' : audiobook.ai_quality_score > 0.6 ? 'Good' : 'Low'
-  const qualityColor = audiobook.ai_quality_score > 0.8 ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200' : audiobook.ai_quality_score > 0.6 ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-200' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200'
+  const qualityColor = audiobook.ai_quality_score > 0.8 ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200' : audiobook.ai_quality_score > 0.6 ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light/80' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200'
 
   return (
     <Card className="mb-4">

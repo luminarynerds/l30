@@ -84,14 +84,14 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
   return (
     <div className="space-y-6">
       {/* Summary */}
-      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
         <div className="flex items-start gap-3">
-          <Users className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+          <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-medium text-blue-900 dark:text-blue-200">
+            <h3 className="font-medium text-earth-900 dark:text-lsc-orange-light/80">
               {affectedPatrons.length} patron(s) with holds
             </h3>
-            <p className="text-sm text-blue-800 dark:text-blue-300 mt-1">
+            <p className="text-sm text-earth-800 dark:text-lsc-orange-light mt-1">
               These patrons will be notified about the closure and their holds.
             </p>
           </div>
@@ -150,7 +150,7 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
             onClick={() => setNotificationType('email')}
             className={`flex items-center gap-2 px-4 py-2 rounded font-medium transition ${
               notificationType === 'email'
-                ? 'bg-blue-600 text-white'
+                ? 'bg-lsc-orange text-white'
                 : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 hover:bg-earth-200 dark:hover:bg-earth-600'
             }`}
           >
@@ -161,7 +161,7 @@ Your library is closed ${startDateObj.toLocaleDateString()} due to ${closureReas
             onClick={() => setNotificationType('sms')}
             className={`flex items-center gap-2 px-4 py-2 rounded font-medium transition ${
               notificationType === 'sms'
-                ? 'bg-blue-600 text-white'
+                ? 'bg-lsc-orange text-white'
                 : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 hover:bg-earth-200 dark:hover:bg-earth-600'
             }`}
           >

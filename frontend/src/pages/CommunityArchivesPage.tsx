@@ -421,13 +421,13 @@ export default function CommunityArchivesPage(): React.ReactElement {
       </div>
 
       {/* Contact Info */}
-      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6 space-y-3">
-        <h3 className="font-semibold text-blue-900 dark:text-blue-100 flex items-center gap-2">
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6 space-y-3">
+        <h3 className="font-semibold text-earth-900 dark:text-earth-200 flex items-center gap-2">
           <AlertCircle className="w-5 h-5" aria-hidden="true" />
           Questions?
         </h3>
-        <p className="text-blue-900 dark:text-blue-100">
-          Contact Patricia Williams at <strong>hello@library2030.org</strong> or call the library with questions about submitting items.
+        <p className="text-earth-900 dark:text-earth-200">
+          Contact Patricia Williams at <strong>howdy@littleschitt.com</strong> or call the library with questions about submitting items.
         </p>
       </div>
     </div>

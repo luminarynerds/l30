@@ -104,7 +104,7 @@ function StatCard({ title, value, icon: Icon, color, description }: StatCardProp
   const colorClasses: Record<string, string> = {
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
     yellow: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 dark:text-yellow-400',
-    blue: 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light',
     purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
     red: 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400',
   }
@@ -549,7 +549,7 @@ function ModerationTab({ queue, isLoading, onApprove, onReject }: ModerationTabP
             <div className="flex-1 min-w-0">
               {/* Meta */}
               <div className="flex items-center gap-2 flex-wrap mb-2">
-                <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 capitalize">
+                <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light capitalize">
                   {item.content_type}
                 </span>
                 {item.flag_count > 0 && (
@@ -694,17 +694,17 @@ function EducationTab({ resources, isLoading }: EducationTabProps): React.ReactE
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-3 flex-1 min-w-0">
-                  <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex-shrink-0">
+                  <div className="p-2 bg-earth-100 dark:bg-earth-800/30 rounded-lg flex-shrink-0">
                     {resource.resource_type === 'video' ? (
-                      <Activity className="h-5 w-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                      <Activity className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
                     ) : (
-                      <FileText className="h-5 w-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                      <FileText className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{resource.title}</h3>
                     <div className="flex items-center gap-2 mt-1 flex-wrap">
-                      <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300">
+                      <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light">
                         {topicLabels[resource.topic] ?? resource.topic}
                       </span>
                       <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/60 dark:text-lsc-cream/70 capitalize">
@@ -797,7 +797,7 @@ function EventsTab({ events, isLoading }: EventsTabProps): React.ReactElement {
                         <span>{startDate.toLocaleDateString()}</span>
                         <span>{startDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                         {event.is_virtual && (
-                          <span className="px-2 py-0.5 text-xs rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400">
+                          <span className="px-2 py-0.5 text-xs rounded-full bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light">
                             Virtual
                           </span>
                         )}

@@ -123,14 +123,14 @@ export default function StreamingPage() {
                 onClick={() => setActiveTab(tab.id as TabType)}
                 className={`flex items-center gap-2 py-4 border-b-2 transition-colors ${
                   activeTab === tab.id
-                    ? 'border-blue-600 text-blue-600'
+                    ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
                     : 'border-transparent text-earth-600 hover:text-earth-900 dark:text-earth-50 dark:hover:text-earth-100'
                 }`}
               >
                 <tab.icon className="w-4 h-4" />
                 {tab.label}
                 {tab.id === 'checkouts' && dashboard && dashboard.total_active_checkouts > 0 && (
-                  <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs px-2 py-0.5 rounded-full">
+                  <span className="bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light text-xs px-2 py-0.5 rounded-full">
                     {dashboard.total_active_checkouts}
                   </span>
                 )}
@@ -234,7 +234,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search movies, audiobooks, music..."
                 aria-describedby={searchHelpTextId}
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
+                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:border-lsc-orange/50"
               />
             </div>
             <div>
@@ -245,7 +245,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 id={contentTypeFilterId}
                 value={contentTypeFilter}
                 onChange={(e) => setContentTypeFilter(e.target.value as StreamingContentType | '')}
-                className="px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
+                className="px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:border-lsc-orange/50"
               >
                 <option value="">All Types</option>
                 <option value="movie">Movies</option>
@@ -264,7 +264,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 id={serviceFilterId}
                 value={serviceFilter}
                 onChange={(e) => setServiceFilter(e.target.value as StreamingService | '')}
-                className="px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
+                className="px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:border-lsc-orange/50"
               >
                 <option value="">All Services</option>
                 <option value="hoopla">Hoopla</option>
@@ -274,7 +274,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
             <button
               type="submit"
               disabled={loading || !query.trim()}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600"
+              className="px-6 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-lsc-orange"
             >
               {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
               Search
@@ -290,7 +290,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 setContentTypeFilter('')
                 setServiceFilter('')
               }}
-              className="text-sm text-blue-700 dark:text-blue-300 hover:text-blue-800 underline underline-offset-2"
+              className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange underline underline-offset-2"
             >
               Clear filters
             </button>
@@ -316,7 +316,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedItem(item)}
-                  className="bg-white dark:bg-earth-800 rounded-lg shadow overflow-hidden text-left hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600"
+                  className="bg-white dark:bg-earth-800 rounded-lg shadow overflow-hidden text-left hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-lsc-orange"
                   aria-label={`View details for ${item.title}`}
                 >
                   <div className="aspect-[2/3] bg-earth-100 dark:bg-earth-700 relative">
@@ -336,7 +336,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                         className={`text-xs px-2 py-1 rounded-full font-medium ${
                           item.service_name === 'hoopla'
                             ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300'
-                            : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
+                            : 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
                         }`}
                       >
                         {item.service_name ? formatServiceName(item.service_name as unknown) : ''}
@@ -449,7 +449,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 <button
                   onClick={() => handleCheckout(selectedItem)}
                   disabled={checkingOut || !selectedItem.is_available}
-                  className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {checkingOut ? (
                     <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -564,7 +564,7 @@ function CheckoutsTab({
                         href={checkout.web_deep_link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 text-sm"
+                        className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-2 text-sm"
                       >
                         <Globe className="w-4 h-4" />
                         Watch
@@ -656,12 +656,12 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
                 <div className="flex items-center gap-3">
                   <div
                     className={`w-12 h-12 rounded-lg flex items-center justify-center ${
-                      service.service === 'hoopla' ? 'bg-purple-100' : 'bg-blue-100 dark:bg-blue-900/30'
+                      service.service === 'hoopla' ? 'bg-purple-100' : 'bg-earth-100 dark:bg-earth-800/30'
                     }`}
                   >
                     <Play
                       className={`w-6 h-6 ${
-                        service.service === 'hoopla' ? 'text-purple-600' : 'text-blue-600'
+                        service.service === 'hoopla' ? 'text-purple-600' : 'text-lsc-orange dark:text-lsc-orange-light'
                       }`}
                     />
                   </div>
@@ -712,9 +712,9 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
         </div>
       </div>
 
-      <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
-        <h3 className="font-semibold text-blue-900 dark:text-blue-200 mb-2">About Streaming Limits</h3>
-        <ul className="text-sm text-blue-800 dark:text-blue-300 space-y-2">
+      <div className="bg-earth-50 dark:bg-earth-800/20 rounded-lg p-6">
+        <h3 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">About Streaming Limits</h3>
+        <ul className="text-sm text-earth-800 dark:text-lsc-orange-light space-y-2">
           <li className="flex items-start gap-2">
             <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
             Each checkout counts toward your monthly limit, regardless of how long you watch

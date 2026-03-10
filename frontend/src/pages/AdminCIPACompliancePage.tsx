@@ -283,7 +283,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                       <Users className="w-4 h-4" />
                       <span className="text-xs uppercase">Minor Sessions</span>
                     </div>
-                    <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                    <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                       {stats.active_minor_sessions}
                     </p>
                     <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
@@ -380,11 +380,11 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                       <div className="flex items-center gap-4">
                         <div className={`p-2 rounded-lg ${
                           session.is_minor
-                            ? "bg-blue-100 dark:bg-blue-900/30"
+                            ? "bg-earth-100 dark:bg-earth-800/30"
                             : "bg-earth-100 dark:bg-earth-700"
                         }`}>
                           {session.is_minor ? (
-                            <UserX className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                            <UserX className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                           ) : (
                             <Monitor className="w-5 h-5 text-earth-600 dark:text-earth-300" />
                           )}
@@ -395,7 +395,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                               {session.workstation_id}
                             </span>
                             {session.is_minor && (
-                              <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+                              <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
                                 Minor
                               </span>
                             )}

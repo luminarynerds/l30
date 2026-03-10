@@ -91,14 +91,14 @@ export function PrintUpload() {
           onDragLeave={() => setDragOver(false)}
           onDrop={handleDrop}
           className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
-            file ? 'border-blue-400 bg-blue-50 dark:bg-blue-900/20' :
-            dragOver ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 cursor-pointer' :
+            file ? 'border-earth-400 bg-earth-50 dark:bg-earth-800/20' :
+            dragOver ? 'border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/20 cursor-pointer' :
             'border-earth-300 dark:border-earth-600 hover:border-earth-400 dark:hover:border-earth-500 cursor-pointer'
           }`}
         >
           {file ? (
             <div className="space-y-1">
-              <p className="text-blue-600 dark:text-blue-400 font-medium">{file.name}</p>
+              <p className="text-lsc-orange dark:text-lsc-orange-light font-medium">{file.name}</p>
               <p className="text-sm text-earth-500 dark:text-earth-400">
                 {formatFileSize(file.size)} &middot; {file.type || 'Unknown type'}
               </p>
@@ -136,7 +136,7 @@ export function PrintUpload() {
           <button
             onClick={handleSubmit}
             disabled={submitting}
-            className="mt-4 w-full px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
+            className="mt-4 w-full px-4 py-2 bg-lsc-orange text-white rounded hover:bg-lsc-orange/90 disabled:opacity-50"
           >
             {submitting ? 'Uploading...' : 'Submit Print Job'}
           </button>

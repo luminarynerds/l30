@@ -250,7 +250,7 @@ export default function AdminAudiobooksPage() {
                       <span className={`px-2 py-1 rounded text-xs font-semibold ${
                         audiobook.status === 'approved' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200' :
                         audiobook.status === 'rejected' ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-200' :
-                        audiobook.status === 'submitted' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-200' :
+                        audiobook.status === 'submitted' ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light/80' :
                         'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-200'
                       }`}>
                         {audiobook.status.charAt(0).toUpperCase() + audiobook.status.slice(1)}

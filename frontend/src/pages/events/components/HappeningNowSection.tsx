@@ -83,13 +83,13 @@ export default function HappeningNowSection({
 
       {/* This Week Events */}
       {thisWeekEvents.length > 0 && (
-        <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 dark:from-blue-900/20 dark:via-indigo-900/20 dark:to-purple-900/20 rounded-xl p-4 border border-blue-200 dark:border-blue-800/50">
+        <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 dark:from-blue-900/20 dark:via-indigo-900/20 dark:to-purple-900/20 rounded-xl p-4 border border-earth-200 dark:border-earth-700/50">
           <div className="flex items-center gap-2 mb-3">
-            <Calendar className="w-5 h-5 text-blue-500 dark:text-blue-400" aria-hidden="true" />
+            <Calendar className="w-5 h-5 text-earth-500 dark:text-lsc-orange-light" aria-hidden="true" />
             <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               {t('events.thisWeek')}
             </h2>
-            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-500 text-white">
+            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-earth-500 text-white">
               {t('events.eventCount', { count: thisWeekEvents.length })}
             </span>
           </div>
@@ -105,7 +105,7 @@ export default function HappeningNowSection({
                 aria-label={t('events.eventLabel', { title: event.title })}
               >
                 <div className="text-center">
-                  <div className="text-xs text-blue-600 dark:text-blue-400 font-medium">
+                  <div className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
                     {new Date(event.start_time).toLocaleDateString('en-US', { weekday: 'short' })}
                   </div>
                   <div className="text-sm font-bold text-lsc-dark dark:text-lsc-cream">
@@ -123,7 +123,7 @@ export default function HappeningNowSection({
               </div>
             ))}
             {thisWeekEvents.length > 6 && (
-              <div className="flex items-center px-3 py-2 text-sm text-blue-600 dark:text-blue-400 font-medium">
+              <div className="flex items-center px-3 py-2 text-sm text-lsc-orange dark:text-lsc-orange-light font-medium">
                 {t('events.more', { count: thisWeekEvents.length - 6 })}
               </div>
             )}

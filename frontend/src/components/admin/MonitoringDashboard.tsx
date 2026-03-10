@@ -44,10 +44,10 @@ const SEVERITY_COLORS = {
 };
 
 const SEVERITY_BG_COLORS = {
-  low: '#fff9c4',        // Light Yellow
-  medium: '#ffe0b2',     // Light Orange
-  high: '#ffcdd2',       // Light Red
-  critical: '#ffebee',   // Lighter Red
+  low: 'rgba(255, 193, 7, 0.15)',
+  medium: 'rgba(255, 152, 0, 0.15)',
+  high: 'rgba(244, 67, 54, 0.15)',
+  critical: 'rgba(183, 28, 28, 0.15)',
 };
 
 const SEVERITY_ICONS: Record<string, React.ReactNode> = {
@@ -351,19 +351,19 @@ export const MonitoringDashboard: React.FC = () => {
     <div className="space-y-4">
       {/* Queue Status Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: '#fff3e0' }}>
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: 'rgba(255, 152, 0, 0.12)' }}>
           <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Pending Reviews</p>
           <p className="text-2xl font-semibold" style={{ color: '#f57c00' }}>{moderationStatus.pending}</p>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: '#f3e5f5' }}>
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: 'rgba(156, 39, 176, 0.12)' }}>
           <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Approved</p>
           <p className="text-2xl font-semibold" style={{ color: '#7b1fa2' }}>{moderationStatus.approved}</p>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: '#e8f5e9' }}>
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: 'rgba(76, 175, 80, 0.12)' }}>
           <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Rejected</p>
           <p className="text-2xl font-semibold" style={{ color: '#388e3c' }}>{moderationStatus.rejected}</p>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: '#e0f2f1' }}>
+        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: 'rgba(0, 150, 136, 0.12)' }}>
           <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Avg Turnaround (hrs)</p>
           <p className="text-2xl font-semibold" style={{ color: '#00897b' }}>{moderationStatus.average_turnaround_hours.toFixed(1)}</p>
         </div>

@@ -196,9 +196,9 @@ export default function LiabilityIncidents(): React.ReactElement {
               <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 uppercase font-semibold">Total</p>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{incidents.length}</p>
             </div>
-            <div className="bg-blue-100 dark:bg-blue-900/30 rounded-lg p-3">
-              <p className="text-xs text-blue-600 dark:text-blue-400 uppercase font-semibold">Open</p>
-              <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{openCount}</p>
+            <div className="bg-earth-100 dark:bg-earth-800/30 rounded-lg p-3">
+              <p className="text-xs text-lsc-orange dark:text-lsc-orange-light uppercase font-semibold">Open</p>
+              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{openCount}</p>
             </div>
             <div className="bg-green-100 dark:bg-green-900/30 rounded-lg p-3">
               <p className="text-xs text-green-600 dark:text-green-400 uppercase font-semibold">Resolved</p>
@@ -213,7 +213,7 @@ export default function LiabilityIncidents(): React.ReactElement {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 mb-6">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="relative">
-              <Search className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/40" />
+              <Search className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
               <input
                 type="text"
                 placeholder="Search incidents..."
@@ -278,7 +278,7 @@ export default function LiabilityIncidents(): React.ReactElement {
               const typeLabel = INCIDENT_TYPES.find((t) => t.value === incident.incident_type);
               const statusOption = STATUS_OPTIONS.find((s) => s.value === incident.status);
               const severityColor = {
-                minor: 'text-blue-600 dark:text-blue-400',
+                minor: 'text-lsc-orange dark:text-lsc-orange-light',
                 moderate: 'text-yellow-600 dark:text-yellow-400',
                 severe: 'text-red-600 dark:text-red-400',
               }[incident.severity];
@@ -311,7 +311,7 @@ export default function LiabilityIncidents(): React.ReactElement {
                       <span className={clsx(
                         'inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold',
                         statusOption?.color === 'blue'
-                          ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200'
+                          ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80'
                           : statusOption?.color === 'yellow'
                             ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200'
                             : statusOption?.color === 'green'
@@ -398,7 +398,7 @@ export default function LiabilityIncidents(): React.ReactElement {
               <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
                 Report Incident
               </h2>
-              <button onClick={resetForm} className="p-2 text-lsc-dark/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg">
+              <button onClick={resetForm} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg">
                 <X className="w-5 h-5" />
               </button>
             </div>

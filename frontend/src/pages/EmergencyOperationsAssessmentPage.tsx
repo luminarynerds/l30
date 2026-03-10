@@ -90,7 +90,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
       </div>
     )
   }
@@ -101,7 +101,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <button onClick={() => navigate("/emergency-operations")} className="hover:text-blue-600">
+            <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
               <ChevronLeft className="w-6 h-6" />
             </button>
             <div>
@@ -136,7 +136,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
 
           <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-earth-200 dark:border-earth-700 p-6">
             <h3 className="font-bold text-lg mb-3 flex items-center gap-2">
-              <ClipboardList className="w-5 h-5 text-blue-600" />
+              <ClipboardList className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               Detailed Assessment (24-72hrs)
             </h3>
             <ul className="space-y-2 text-sm text-earth-700 dark:text-earth-200 list-disc list-inside">

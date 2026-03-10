@@ -65,7 +65,7 @@ interface TrustedLinkProps {
  */
 const badgeColorStyles: Record<TrustBadgeColor, string> = {
   orange: 'bg-lsc-orange/15 text-lsc-orange dark:bg-lsc-orange-light/20 dark:text-lsc-orange-light border-lsc-orange/30 dark:border-lsc-orange-light/40',
-  blue: 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+  blue: 'bg-earth-50 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light border-earth-200 dark:border-earth-700',
   green: 'bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-300 border-green-200 dark:border-green-800',
   purple: 'bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 border-purple-200 dark:border-purple-800',
   gray: 'bg-lsc-cream text-lsc-dark dark:bg-earth-700 dark:text-lsc-cream border-lsc-border dark:border-earth-500',

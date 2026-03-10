@@ -194,7 +194,7 @@ export default function SparqlQueryBuilder({
           href={binding.value}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-600 dark:text-blue-400 hover:underline break-all"
+          className="text-lsc-orange dark:text-lsc-orange-light hover:underline break-all"
         >
           {binding.value}
         </a>

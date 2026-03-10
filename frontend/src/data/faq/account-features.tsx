@@ -61,7 +61,7 @@ export const accountFeaturesCategory: FAQCategory = {
             <li>Click <strong>"Follow"</strong></li>
             <li>Get notified when they release new books</li>
           </ol>
-          <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
             <strong>Release Radar:</strong> Check your Release Radar to see upcoming books from authors you follow!
           </p>
         </div>

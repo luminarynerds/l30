@@ -150,15 +150,15 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
 
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Info Banner */}
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6 mb-8">
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6 mb-8">
           <div className="flex gap-3">
-            <AlertCircle aria-hidden="true" className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+            <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-1">Get Matched with a Mentor</h3>
-              <p className="text-blue-800 dark:text-blue-300 text-sm mb-3">
+              <h3 className="font-semibold text-earth-900 dark:text-earth-200 mb-1">Get Matched with a Mentor</h3>
+              <p className="text-earth-800 dark:text-lsc-orange-light text-sm mb-3">
                 Our Teen Tech Mentors program pairs you with experienced youth mentors in tech and STEM fields. Get personalized guidance, build projects together, and grow your skills!
               </p>
-              <p className="text-blue-800 dark:text-blue-300 text-sm">
+              <p className="text-earth-800 dark:text-lsc-orange-light text-sm">
                 Interested in mentoring others? Apply to become a mentor and earn volunteer hours!
               </p>
             </div>

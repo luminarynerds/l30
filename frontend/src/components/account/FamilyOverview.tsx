@@ -140,7 +140,7 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
                   </p>
                   <p className="text-sm text-earth-600 dark:text-earth-300">{member.email}</p>
                 </div>
-                <span className="text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 px-2.5 py-1 rounded">
+                <span className="text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light px-2.5 py-1 rounded">
                   {member.relationship === 'parent' ? 'Parent' : 'Child'}
                 </span>
               </div>
@@ -167,7 +167,7 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
             {!showLinkForm && (
               <button
                 onClick={() => setShowLinkForm(true)}
-                className="flex items-center gap-2 px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
+                className="flex items-center gap-2 px-3 py-1.5 text-sm bg-lsc-orange text-white rounded hover:bg-lsc-orange/90"
               >
                 <Plus className="w-4 h-4" />
                 New Link Request
@@ -242,19 +242,19 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
 
       {/* Empty State */}
       {!hasLinkedAccounts && householdData.relationship === 'self' && (
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-6">
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-6">
           <div className="flex items-start gap-3">
-            <Users className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
+            <Users className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
             <div>
-              <h4 className="font-semibold text-blue-900 dark:text-blue-200">Get Started with Family Linking</h4>
-              <p className="text-sm text-blue-800 dark:text-blue-300 mt-1">
+              <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80">Get Started with Family Linking</h4>
+              <p className="text-sm text-earth-800 dark:text-lsc-orange-light mt-1">
                 Link your account with family members to share holds, checkouts, and manage fines
                 together. Request to link to a parent's account or wait for link requests from
                 children.
               </p>
               <button
                 onClick={() => setShowLinkForm(true)}
-                className="mt-3 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm font-medium"
+                className="mt-3 px-4 py-2 bg-lsc-orange text-white rounded hover:bg-lsc-orange/90 text-sm font-medium"
               >
                 Request Family Link
               </button>

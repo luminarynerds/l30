@@ -74,10 +74,10 @@ export function DestructiveActionDialog({
         }
       default:
         return {
-          icon: 'bg-blue-100 dark:bg-blue-900/30',
-          iconColor: 'text-blue-600 dark:text-blue-400',
-          button: 'bg-blue-600 hover:bg-blue-700 text-white',
-          title: 'text-blue-900 dark:text-blue-100',
+          icon: 'bg-earth-100 dark:bg-earth-800/30',
+          iconColor: 'text-lsc-orange dark:text-lsc-orange-light',
+          button: 'bg-lsc-orange hover:bg-lsc-orange/90 text-white',
+          title: 'text-earth-900 dark:text-earth-200',
         }
     }
   }

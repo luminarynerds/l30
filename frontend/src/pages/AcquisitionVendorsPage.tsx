@@ -212,7 +212,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                   </div>
                   <div className="flex items-center gap-1.5">
                     {vendorEDIStatus[vendor.id] && (
-                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 flex items-center gap-1">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light flex items-center gap-1">
                         <Zap className="w-3 h-3" />
                         EDI
                       </span>
@@ -474,7 +474,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                 <div className="pt-4 border-t border-earth-200 dark:border-earth-700">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Zap className="w-4 h-4 text-blue-500" />
+                      <Zap className="w-4 h-4 text-earth-500" />
                       <span className="text-sm font-medium text-earth-700 dark:text-earth-300">EDI Integration</span>
                     </div>
                     {vendorEDIStatus[selectedVendor.id] ? (

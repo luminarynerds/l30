@@ -708,20 +708,20 @@ export function getStatusColor(status: ResourceStatus | ReservationStatus | JobS
     in_use: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
     maintenance: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
     out_of_order: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-    reserved: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+    reserved: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
     retired: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
     pending: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-    confirmed: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+    confirmed: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
     checked_in: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
     completed: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
     cancelled: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
     no_show: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
     expired: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
-    submitted: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+    submitted: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
     pending_review: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
     rejected: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-    approved: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-    queued: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+    approved: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
+    queued: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
     in_progress: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
     paused: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
     failed: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
@@ -900,7 +900,7 @@ export function getWorkshopLevelColor(level: WorkshopLevel): string {
     beginner: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
     intermediate: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
     advanced: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-    all_levels: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+    all_levels: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
   }
   return colors[level] || 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300'
 }
@@ -908,7 +908,7 @@ export function getWorkshopLevelColor(level: WorkshopLevel): string {
 export function getWaitlistStatusColor(status: WaitlistStatus): string {
   const colors: Record<WaitlistStatus, string> = {
     waiting: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-    notified: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+    notified: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
     expired: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
     cancelled: 'bg-earth-100 text-earth-700 dark:bg-earth-900/30 dark:text-earth-300',
     fulfilled: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
@@ -918,7 +918,7 @@ export function getWaitlistStatusColor(status: WaitlistStatus): string {
 
 export function getRegistrationStatusColor(status: RegistrationStatus): string {
   const colors: Record<RegistrationStatus, string> = {
-    registered: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+    registered: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
     waitlisted: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
     confirmed: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
     attended: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',

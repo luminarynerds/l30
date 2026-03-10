@@ -443,22 +443,22 @@ export default function BulkOperationsPanel<T = unknown>({
 
       {/* Progress Indicator */}
       {currentProgress.status === 'processing' && (
-        <div className="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
+        <div className="mt-4 p-4 bg-earth-50 dark:bg-earth-800/20 rounded-xl">
           <div className="flex items-center gap-3">
-            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-blue-600 dark:text-blue-400" aria-hidden="true" />
+            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
             <div className="flex-1">
-              <p className="text-sm font-medium text-blue-800 dark:text-blue-300">
+              <p className="text-sm font-medium text-earth-800 dark:text-lsc-orange-light">
                 {currentProgress.message || 'Processing...'}
               </p>
-              <div className="mt-2 w-full bg-blue-200 dark:bg-blue-800 rounded-full h-2">
+              <div className="mt-2 w-full bg-earth-200 dark:bg-earth-800 rounded-full h-2">
                 <div
-                  className="bg-blue-600 dark:bg-blue-400 h-2 rounded-full transition-all duration-300"
+                  className="bg-lsc-orange dark:bg-earth-400 h-2 rounded-full transition-all duration-300"
                   style={{
                     width: `${currentProgress.total > 0 ? (currentProgress.current / currentProgress.total) * 100 : 0}%`,
                   }}
                 />
               </div>
-              <p className="mt-1 text-xs text-blue-600 dark:text-blue-400">
+              <p className="mt-1 text-xs text-lsc-orange dark:text-lsc-orange-light">
                 {currentProgress.current} of {currentProgress.total}
               </p>
             </div>
@@ -557,7 +557,7 @@ export default function BulkOperationsPanel<T = unknown>({
                     ? 'bg-red-100 dark:bg-red-900/30'
                     : confirmAction.variant === 'warning'
                     ? 'bg-amber-100 dark:bg-amber-900/30'
-                    : 'bg-blue-100 dark:bg-blue-900/30'
+                    : 'bg-earth-100 dark:bg-earth-800/30'
                 }`}
               >
                 <AlertTriangle
@@ -566,7 +566,7 @@ export default function BulkOperationsPanel<T = unknown>({
                       ? 'text-red-600 dark:text-red-400'
                       : confirmAction.variant === 'warning'
                       ? 'text-amber-600 dark:text-amber-400'
-                      : 'text-blue-600 dark:text-blue-400'
+                      : 'text-lsc-orange dark:text-lsc-orange-light'
                   }`}
                   aria-hidden="true"
                 />

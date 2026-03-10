@@ -72,7 +72,7 @@ export const BookDropStatsPanel: React.FC<BookDropStatsPanelProps> = ({
                 <Users className="w-4 h-4" />
                 <span className="text-xs uppercase">Holds Trapped</span>
               </div>
-              <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                 {summary.holds_trapped_total.toLocaleString()}
               </p>
             </div>

@@ -201,9 +201,9 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                         </div>
                       )}
                       {(fineAnalytics?.outstanding_total ?? 0) > 0 && (
-                        <div className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                          <span className="text-blue-700 dark:text-blue-400">Outstanding Fines</span>
-                          <span className="font-bold text-blue-700 dark:text-blue-400">${(fineAnalytics?.outstanding_total ?? 0).toFixed(2)}</span>
+                        <div className="flex items-center justify-between p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
+                          <span className="text-lsc-orange dark:text-lsc-orange-light">Outstanding Fines</span>
+                          <span className="font-bold text-lsc-orange dark:text-lsc-orange-light">${(fineAnalytics?.outstanding_total ?? 0).toFixed(2)}</span>
                         </div>
                       )}
                     </div>

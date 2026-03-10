@@ -166,7 +166,7 @@ export function ResourceDistributionPanel({
 
           {/* Add Custom Resource Form */}
           {isAddingNew && (
-            <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800 space-y-2">
+            <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-earth-200 dark:border-earth-700 space-y-2">
               <div>
                 <Label htmlFor="title" className="text-xs">Title</Label>
                 <Input
@@ -289,11 +289,11 @@ export function ResourceDistributionPanel({
 
         {/* Selection Summary */}
         {selectedResources.length > 0 && (
-          <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800">
-            <div className="text-sm font-semibold text-blue-900 dark:text-blue-100 mb-2">
+          <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-earth-200 dark:border-earth-700">
+            <div className="text-sm font-semibold text-earth-900 dark:text-earth-200 mb-2">
               {selectedResources.length} resource{selectedResources.length !== 1 ? 's' : ''} selected
             </div>
-            <div className="text-xs text-blue-800 dark:text-blue-200">
+            <div className="text-xs text-earth-800 dark:text-lsc-orange-light/80">
               These will be sent to {booking.contact_email || 'the patron'} via email
             </div>
           </div>

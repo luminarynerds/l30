@@ -122,7 +122,7 @@ export default function LabsPage() {
                         {lab.subtitle}
                       </p>
                     </div>
-                    <ArrowRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 group-hover:text-lsc-orange group-hover:translate-x-1 transition-all" />
+                    <ArrowRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-orange group-hover:translate-x-1 transition-all" />
                   </div>
 
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">

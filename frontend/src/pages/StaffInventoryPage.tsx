@@ -22,7 +22,7 @@ const TABS = [
 const CONDITIONS = ["new", "good", "fair", "poor", "damaged", "withdrawn"]
 const CONDITION_COLORS: Record<string, string> = {
   new: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
-  good: "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300",
+  good: "bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light",
   fair: "bg-lsc-cream dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light",
   poor: "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300",
   damaged: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",

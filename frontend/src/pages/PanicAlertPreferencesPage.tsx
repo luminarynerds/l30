@@ -111,7 +111,7 @@ export const PanicAlertPreferencesPage: React.FC = () => {
               type="checkbox"
               checked={formData.receive_panic_alerts}
               onChange={(e) => handleChange('receive_panic_alerts', e.target.checked)}
-              className="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+              className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light rounded focus:ring-2 focus:ring-lsc-orange"
             />
             <div>
               <div className="font-medium text-earth-900 dark:text-earth-50">Receive panic alert notifications</div>
@@ -133,7 +133,7 @@ export const PanicAlertPreferencesPage: React.FC = () => {
                   type="checkbox"
                   checked={formData.notify_via_email}
                   onChange={(e) => handleChange('notify_via_email', e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                  className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light rounded focus:ring-2 focus:ring-lsc-orange"
                 />
                 <div>
                   <div className="font-medium text-earth-900 dark:text-earth-50">Email</div>
@@ -146,7 +146,7 @@ export const PanicAlertPreferencesPage: React.FC = () => {
                   type="checkbox"
                   checked={formData.notify_via_sms}
                   onChange={(e) => handleChange('notify_via_sms', e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                  className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light rounded focus:ring-2 focus:ring-lsc-orange"
                 />
                 <div>
                   <div className="font-medium text-earth-900 dark:text-earth-50">SMS</div>
@@ -159,7 +159,7 @@ export const PanicAlertPreferencesPage: React.FC = () => {
                   type="checkbox"
                   checked={formData.notify_via_in_app}
                   onChange={(e) => handleChange('notify_via_in_app', e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                  className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light rounded focus:ring-2 focus:ring-lsc-orange"
                 />
                 <div>
                   <div className="font-medium text-earth-900 dark:text-earth-50">In-app</div>
@@ -180,7 +180,7 @@ export const PanicAlertPreferencesPage: React.FC = () => {
                     handleChange('notify_for_all_branches', true)
                     handleChange('branch_ids', null)
                   }}
-                  className="w-4 h-4 text-blue-600 focus:ring-2 focus:ring-blue-500"
+                  className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light focus:ring-2 focus:ring-lsc-orange"
                 />
                 <div>
                   <div className="font-medium text-earth-900 dark:text-earth-50">All branches</div>
@@ -193,7 +193,7 @@ export const PanicAlertPreferencesPage: React.FC = () => {
                   type="radio"
                   checked={!formData.notify_for_all_branches}
                   onChange={() => handleChange('notify_for_all_branches', false)}
-                  className="w-4 h-4 text-blue-600 focus:ring-2 focus:ring-blue-500"
+                  className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light focus:ring-2 focus:ring-lsc-orange"
                 />
                 <div>
                   <div className="font-medium text-earth-900 dark:text-earth-50">Specific branches</div>
@@ -215,7 +215,7 @@ export const PanicAlertPreferencesPage: React.FC = () => {
                             : currentIds.filter((id) => id !== branch.id)
                           handleChange('branch_ids', newIds.length > 0 ? newIds : null)
                         }}
-                        className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                        className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light rounded focus:ring-2 focus:ring-lsc-orange"
                       />
                       <span className="text-earth-700 dark:text-earth-200">{branch.name}</span>
                     </label>
@@ -233,7 +233,7 @@ export const PanicAlertPreferencesPage: React.FC = () => {
                   type="checkbox"
                   checked={formData.sound_enabled}
                   onChange={(e) => handleChange('sound_enabled', e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                  className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light rounded focus:ring-2 focus:ring-lsc-orange"
                 />
                 <div>
                   <div className="font-medium text-earth-900 dark:text-earth-50">Sound notification</div>
@@ -246,7 +246,7 @@ export const PanicAlertPreferencesPage: React.FC = () => {
                   type="checkbox"
                   checked={formData.vibration_enabled}
                   onChange={(e) => handleChange('vibration_enabled', e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                  className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light rounded focus:ring-2 focus:ring-lsc-orange"
                 />
                 <div>
                   <div className="font-medium text-earth-900 dark:text-earth-50">Vibration (mobile)</div>

@@ -26,7 +26,7 @@ export default function CheckoutsTab({
         <button
           onClick={onRefresh}
           disabled={loading}
-          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
           Refresh
@@ -60,7 +60,7 @@ export default function CheckoutsTab({
                 <div className="flex-1">
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{checkout.item_title}</h3>
                   {checkout.item_author && (
-                    <p className="text-lsc-dark/70 text-sm mt-1">by {checkout.item_author}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">by {checkout.item_author}</p>
                   )}
                   <div className="flex items-center gap-4 mt-3 text-sm">
                     <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -68,7 +68,7 @@ export default function CheckoutsTab({
                       <span>Checked out: {formatDate(checkout.checked_out_at)}</span>
                     </div>
                     <div className={`flex items-center gap-1 ${
-                      isOverdue(checkout.due_date) ? 'text-red-600 font-semibold' : 'text-lsc-dark/70'
+                      isOverdue(checkout.due_date) ? 'text-red-600 font-semibold' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                     }`}>
                       <Clock className="w-4 h-4" />
                       <span>Due: {formatDate(checkout.due_date)}</span>

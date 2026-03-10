@@ -46,7 +46,7 @@ export const RubricViewer: React.FC<Props> = ({
             {rubric.tags.map((tag, idx) => (
               <span
                 key={idx}
-                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-lsc-orange-light/80"
               >
                 {tag}
               </span>
@@ -94,7 +94,7 @@ export const RubricViewer: React.FC<Props> = ({
                     </div>
                   )}
                   {criterion.weight > 1 && (
-                    <div className="text-xs text-blue-600 dark:text-blue-400 mt-1">
+                    <div className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1">
                       Weight: {criterion.weight}x
                     </div>
                   )}
@@ -130,7 +130,7 @@ export const RubricViewer: React.FC<Props> = ({
       {showAttribution && rubric.source_attribution && (
         <div className="mt-6 p-4 bg-earth-50 dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
           <div className="flex items-start gap-3">
-            <Info className="h-5 w-5 text-blue-500 flex-shrink-0 mt-0.5" />
+            <Info className="h-5 w-5 text-earth-500 flex-shrink-0 mt-0.5" />
             <div>
               <p className="text-sm text-earth-600 dark:text-earth-300">
                 {rubric.source_attribution}
@@ -140,7 +140,7 @@ export const RubricViewer: React.FC<Props> = ({
                   href={rubric.source_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 mt-2"
+                  className="inline-flex items-center gap-1 text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light dark:hover:text-lsc-orange mt-2"
                 >
                   View original source
                   <ExternalLink className="h-4 w-4" />

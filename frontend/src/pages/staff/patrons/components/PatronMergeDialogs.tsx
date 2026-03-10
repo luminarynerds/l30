@@ -38,7 +38,7 @@ function MatchBadge({ type, score }: { type: string; score: number }) {
       ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
       : score >= 70
         ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
-        : "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
+        : "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light"
 
   return (
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${color}`}>

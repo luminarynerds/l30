@@ -164,7 +164,7 @@ export function BranchFinder({
   if (loading) {
     return (
       <div className="flex items-center justify-center p-8" role="status" aria-live="polite" aria-label="Loading library locations">
-        <div className="motion-safe:animate-spin motion-reduce:animate-none rounded-full h-8 w-8 border-b-2 border-blue-600" aria-hidden="true" />
+        <div className="motion-safe:animate-spin motion-reduce:animate-none rounded-full h-8 w-8 border-b-2 border-lsc-orange" aria-hidden="true" />
         <span className="ml-3 text-earth-600 dark:text-earth-300">Loading locations...</span>
       </div>
     )
@@ -195,7 +195,7 @@ export function BranchFinder({
             aria-label="Search by name, city, or ZIP code"
             value={searchQuery}
             onChange={(e) => handleSearch(e.target.value)}
-            className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-earth-800 dark:text-earth-50"
+            className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
           />
         </div>
 
@@ -203,7 +203,7 @@ export function BranchFinder({
           <select
             value={selectedType}
             onChange={(e) => handleTypeFilter(e.target.value as BranchType | 'all')}
-            className="px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-earth-50"
+            className="px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
           >
             <option value="all">All Types</option>
             <option value="main">Main Library</option>
@@ -215,7 +215,7 @@ export function BranchFinder({
           <button
             onClick={findNearby}
             disabled={locationLoading}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed min-w-[44px] min-h-[44px]"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed min-w-[44px] min-h-[44px]"
           >
             {locationLoading ? (
               <div className="motion-safe:animate-spin motion-reduce:animate-none rounded-full h-4 w-4 border-b-2 border-white" />
@@ -275,7 +275,7 @@ export function BranchFinder({
           filteredBranches.map((branch) => (
             <div
               key={branch.id}
-              className="p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:border-blue-300 hover:shadow-sm transition-all bg-white dark:bg-earth-800"
+              className="p-4 border border-earth-200 dark:border-earth-700 rounded-lg hover:border-earth-300 hover:shadow-sm transition-all bg-white dark:bg-earth-800"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="flex-1">
@@ -286,7 +286,7 @@ export function BranchFinder({
                         branch.branch_type === 'bookmobile'
                           ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300'
                           : branch.branch_type === 'main'
-                          ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300'
+                          ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light'
                           : 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100'
                       }`}
                     >
@@ -303,7 +303,7 @@ export function BranchFinder({
 
                   {branch.phone && (
                     <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">
-                      <a href={`tel:${branch.phone}`} className="text-blue-600 hover:underline">
+                      <a href={`tel:${branch.phone}`} className="text-lsc-orange dark:text-lsc-orange-light hover:underline">
                         {branch.phone}
                       </a>
                     </p>
@@ -357,7 +357,7 @@ export function BranchFinder({
                   {onSelectBranch && (
                     <button
                       onClick={() => onSelectBranch(branch)}
-                      className="flex items-center justify-center gap-1 px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 min-w-[44px] min-h-[44px]"
+                      className="flex items-center justify-center gap-1 px-3 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 min-w-[44px] min-h-[44px]"
                     >
                       Select
                     </button>

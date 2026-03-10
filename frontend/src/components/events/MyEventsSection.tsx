@@ -169,7 +169,7 @@ export default function MyEventsSection({
                           </span>
                         )}
                         {registration.reminderRequested && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
                             Reminder set
                           </span>
                         )}

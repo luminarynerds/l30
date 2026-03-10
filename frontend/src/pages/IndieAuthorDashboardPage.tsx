@@ -36,7 +36,7 @@ import { getActiveAudiobookBorrows } from '@/api/indie-audiobook-api'
 
 const STATUS_LABELS: Record<EbookSubmissionStatus, { label: string; color: string; icon: React.ReactNode }> = {
   draft: { label: 'Draft', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300', icon: <Edit className="w-3 h-3" /> },
-  submitted: { label: 'Submitted', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200', icon: <Clock className="w-3 h-3" /> },
+  submitted: { label: 'Submitted', color: 'bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80', icon: <Clock className="w-3 h-3" /> },
   ai_review: { label: 'AI Review', color: 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200', icon: <Loader2 className="w-3 h-3 motion-safe:animate-spin" /> },
   staff_review: { label: 'Staff Review', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200', icon: <Eye className="w-3 h-3" /> },
   revision_requested: { label: 'Needs Work', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200', icon: <AlertCircle className="w-3 h-3" /> },
@@ -260,24 +260,24 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
         <div className={clsx(
           'rounded-xl p-4 flex items-start gap-3',
           isPending
-            ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800'
+            ? 'bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700'
             : 'bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800'
         )}>
           {isPending ? (
-            <Clock className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
+            <Clock className="w-5 h-5 text-earth-500 flex-shrink-0 mt-0.5" />
           ) : (
             <AlertCircle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
           )}
           <div>
             <h3 className={clsx(
               'font-semibold',
-              isPending ? 'text-blue-800 dark:text-blue-200' : 'text-amber-800 dark:text-amber-200'
+              isPending ? 'text-earth-800 dark:text-lsc-orange-light/80' : 'text-amber-800 dark:text-amber-200'
             )}>
               {isPending ? 'Profile Under Review' : 'Verification Issue'}
             </h3>
             <p className={clsx(
               'text-sm mt-1',
-              isPending ? 'text-blue-700 dark:text-blue-300' : 'text-amber-700 dark:text-amber-300'
+              isPending ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-amber-700 dark:text-amber-300'
             )}>
               {isPending
                 ? "Our team is reviewing your author profile. This usually takes 1-2 days. We'll email you when you're approved!"

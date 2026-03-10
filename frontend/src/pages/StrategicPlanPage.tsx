@@ -79,7 +79,7 @@ const statusColors: Record<string, string> = {
   on_track: "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
   at_risk: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300",
   delayed: "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
-  completed: "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300",
+  completed: "bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light",
 };
 
 const statusLabels: Record<string, string> = {
@@ -218,7 +218,7 @@ export default function StrategicPlanPage() {
           <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Strategic Plan</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No active strategic plan has been published yet.</p>
           {isAdmin && (
-            <p className="text-sm text-lsc-dark/70 mt-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">
               Create a plan at <code>/admin/strategic</code>
             </p>
           )}
@@ -287,9 +287,9 @@ export default function StrategicPlanPage() {
             <p className="text-2xl font-bold text-green-700 dark:text-green-300">{progress.on_track}</p>
             <p className="text-sm text-green-600 dark:text-green-400">On Track</p>
           </div>
-          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">{progress.completed}</p>
-            <p className="text-sm text-blue-600 dark:text-blue-400">Completed</p>
+          <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-4 text-center">
+            <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{progress.completed}</p>
+            <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">Completed</p>
           </div>
           <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold text-yellow-700 dark:text-yellow-300">{progress.at_risk}</p>
@@ -349,7 +349,7 @@ export default function StrategicPlanPage() {
                       <div className="flex items-center gap-3">
                         <div className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
                           <div
-                            className={`h-full transition-all ${goal.progress >= 100 ? "bg-blue-500" : goal.progress >= 50 ? "bg-green-500" : "bg-lsc-orange/30"}`}
+                            className={`h-full transition-all ${goal.progress >= 100 ? "bg-earth-500" : goal.progress >= 50 ? "bg-green-500" : "bg-lsc-orange/30"}`}
                             style={{ width: `${goal.progress}%` }}
                           />
                         </div>
@@ -515,7 +515,7 @@ export default function StrategicPlanPage() {
             <div className="flex justify-end gap-2 mt-6">
               <button
                 onClick={() => setShowProgressModal(false)}
-                className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl"
+                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl"
               >
                 Cancel
               </button>
@@ -606,7 +606,7 @@ export default function StrategicPlanPage() {
             <div className="flex justify-end gap-2 mt-6">
               <button
                 onClick={() => setShowNewGoal(false)}
-                className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl"
+                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl"
               >
                 Cancel
               </button>

@@ -51,7 +51,7 @@ const faqItems: FAQItem[] = [
   },
   {
     question: 'Something seems broken. Where do I report it?',
-    answer: 'First, check our System Status page to see if we already know about the issue. If everything shows "operational" but something still isn\'t working, call us at (555) 123-4567 or email hello@library2030.org. Please describe what you were trying to do - that helps us fix it faster.',
+    answer: 'First, check our System Status page to see if we already know about the issue. If everything shows "operational" but something still isn\'t working, call us at (555) 123-4567 or email howdy@littleschitt.com. Please describe what you were trying to do - that helps us fix it faster.',
   },
 ]
 
@@ -110,17 +110,17 @@ export default function ContactPage(): React.ReactElement {
     >
 
       {/* Quick Help Banner */}
-      <section className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6">
+      <section className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6">
         <div className="flex items-start gap-4">
-          <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-800/50 flex items-center justify-center flex-shrink-0">
-            <HelpCircle aria-hidden="true" className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+          <div className="w-10 h-10 rounded-full bg-earth-100 dark:bg-earth-800/50 flex items-center justify-center flex-shrink-0">
+            <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <div>
             <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">System Status</h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-              Before contacting us, check if the system is working. Our <a href="/status" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">System Status page</a> shows if services are up or down in real-time. No login needed.
+              Before contacting us, check if the system is working. Our <a href="/status" className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">System Status page</a> shows if services are up or down in real-time. No login needed.
             </p>
-            <a href="/status" className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline font-medium text-sm">
+            <a href="/status" className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium text-sm">
               View System Status <ArrowRight aria-hidden="true" className="w-4 h-4" />
             </a>
           </div>
@@ -155,10 +155,10 @@ export default function ContactPage(): React.ReactElement {
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Email</h2>
           <a
-            href="mailto:hello@library2030.org"
+            href="mailto:howdy@littleschitt.com"
             className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
           >
-            hello@library2030.org
+            howdy@littleschitt.com
           </a>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
             We respond within 1-2 business days (Monday through Friday)

@@ -81,7 +81,7 @@ function getStatusColor(status: ServiceStatus): string {
     case 'outage':
       return 'text-red-600 dark:text-red-400'
     case 'maintenance':
-      return 'text-blue-600 dark:text-blue-400'
+      return 'text-lsc-orange dark:text-lsc-orange-light'
     default:
       return 'text-earth-600 dark:text-earth-300'
   }
@@ -96,7 +96,7 @@ function getStatusBgColor(status: ServiceStatus): string {
     case 'outage':
       return 'bg-red-100 dark:bg-red-900/30'
     case 'maintenance':
-      return 'bg-blue-100 dark:bg-blue-900/30'
+      return 'bg-earth-100 dark:bg-earth-800/30'
     default:
       return 'bg-earth-100 dark:bg-earth-900/30'
   }
@@ -292,7 +292,7 @@ export default function StatusPage(): React.ReactElement {
           overallStatus === 'operational' ? 'border-green-200 dark:border-green-800' :
           overallStatus === 'degraded' ? 'border-yellow-200 dark:border-yellow-800' :
           overallStatus === 'outage' ? 'border-red-200 dark:border-red-800' :
-          'border-blue-200 dark:border-blue-800'
+          'border-earth-200 dark:border-earth-700'
         }`}
         role="status"
         aria-live="polite"
@@ -369,10 +369,10 @@ export default function StatusPage(): React.ReactElement {
 
       {/* Scheduled Maintenance - shown when maintenance incidents exist */}
       {incidents.filter(i => i.severity === 'minor' && i.status === 'monitoring').length > 0 && (
-        <section className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6">
+        <section className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6">
           <div className="flex items-center gap-2 mb-4">
-            <Calendar aria-hidden="true" className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-            <h2 className="font-serif font-bold text-xl text-blue-800 dark:text-blue-200">
+            <Calendar aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <h2 className="font-serif font-bold text-xl text-earth-800 dark:text-lsc-orange-light/80">
               Scheduled Maintenance
             </h2>
           </div>
@@ -483,7 +483,7 @@ export default function StatusPage(): React.ReactElement {
                   service.status === 'operational' ? 'bg-green-500 dark:bg-green-600' :
                   service.status === 'degraded' ? 'bg-yellow-500 dark:bg-yellow-600' :
                   service.status === 'outage' ? 'bg-red-500 dark:bg-red-600' :
-                  'bg-blue-500 dark:bg-blue-600'
+                  'bg-earth-500 dark:bg-earth-600'
                 }`}
                 title={`${service.name}: ${getStatusLabel(service.status)}`}
               />
@@ -506,7 +506,7 @@ export default function StatusPage(): React.ReactElement {
             <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Outage</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded bg-blue-500" />
+            <div className="w-3 h-3 rounded bg-earth-500" />
             <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Maintenance</span>
           </div>
         </div>
@@ -534,7 +534,7 @@ export default function StatusPage(): React.ReactElement {
                 <li><span className="text-green-600 dark:text-green-400 font-medium">Operational</span> - The service is working normally</li>
                 <li><span className="text-yellow-600 dark:text-yellow-400 font-medium">Degraded</span> - The service is working but may be slower than usual</li>
                 <li><span className="text-red-600 dark:text-red-400 font-medium">Outage</span> - The service is not available</li>
-                <li><span className="text-blue-600 dark:text-blue-400 font-medium">Maintenance</span> - Planned maintenance is in progress</li>
+                <li><span className="text-lsc-orange dark:text-lsc-orange-light font-medium">Maintenance</span> - Planned maintenance is in progress</li>
               </ul>
             </div>
           </div>

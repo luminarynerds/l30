@@ -144,7 +144,7 @@ export default function RealOrFakeLab() {
           <div className="p-6">
             {/* Image Placeholder */}
             <div className="aspect-video bg-lsc-cream dark:bg-lsc-brown rounded-xl mb-6 flex flex-col items-center justify-center">
-              <ImageOff aria-hidden="true" className="w-12 h-12 text-lsc-dark/70 mb-3" />
+              <ImageOff aria-hidden="true" className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mb-3" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center px-4 mb-2">
                 {round.description}
               </p>
@@ -202,7 +202,7 @@ export default function RealOrFakeLab() {
                   disabled={!guess}
                   className={clsx(
                     'px-8 py-3 rounded-xl font-medium',
-                    guess ? 'bg-pink-600 text-white hover:bg-pink-700' : 'bg-lsc-cream text-lsc-dark/70 cursor-not-allowed'
+                    guess ? 'bg-pink-600 text-white hover:bg-pink-700' : 'bg-lsc-cream text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                   )}
                 >
                   Reveal Answer

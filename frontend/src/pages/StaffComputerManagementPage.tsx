@@ -57,7 +57,7 @@ export function StaffComputerManagementPage() {
           onClick={() => setActiveTab("overview")}
           className={`px-4 py-3 font-medium border-b-2 transition-colors ${
             activeTab === "overview"
-              ? "border-blue-600 text-blue-600"
+              ? "border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
               : "border-transparent text-earth-600 hover:text-earth-900 dark:text-earth-50 dark:hover:text-earth-100"
           }`}
         >
@@ -68,7 +68,7 @@ export function StaffComputerManagementPage() {
           onClick={() => setActiveTab("guest-passes")}
           className={`px-4 py-3 font-medium border-b-2 transition-colors ${
             activeTab === "guest-passes"
-              ? "border-blue-600 text-blue-600"
+              ? "border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
               : "border-transparent text-earth-600 hover:text-earth-900 dark:text-earth-50 dark:hover:text-earth-100"
           }`}
         >
@@ -79,7 +79,7 @@ export function StaffComputerManagementPage() {
           onClick={() => setActiveTab("statistics")}
           className={`px-4 py-3 font-medium border-b-2 transition-colors ${
             activeTab === "statistics"
-              ? "border-blue-600 text-blue-600"
+              ? "border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
               : "border-transparent text-earth-600 hover:text-earth-900 dark:text-earth-50 dark:hover:text-earth-100"
           }`}
         >
@@ -101,7 +101,7 @@ export function StaffComputerManagementPage() {
                     {statsData?.total_reservations || 0}
                   </p>
                 </div>
-                <Activity className="w-8 h-8 text-blue-500 opacity-50" />
+                <Activity className="w-8 h-8 text-earth-500 opacity-50" />
               </div>
             </div>
 
@@ -143,18 +143,18 @@ export function StaffComputerManagementPage() {
           </div>
 
           {/* Quick Actions */}
-          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-6">
+          <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-6">
             <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4">Quick Actions</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <button className="bg-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-800 border border-blue-300 dark:border-blue-700 rounded-lg p-4 text-left transition-colors">
+              <button className="bg-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-800 border border-earth-300 dark:border-earth-600 rounded-lg p-4 text-left transition-colors">
                 <p className="font-medium text-earth-900 dark:text-earth-50">View Active Sessions</p>
                 <p className="text-sm text-earth-600 dark:text-earth-300">Monitor computers in use right now</p>
               </button>
-              <button className="bg-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-800 border border-blue-300 dark:border-blue-700 rounded-lg p-4 text-left transition-colors">
+              <button className="bg-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-800 border border-earth-300 dark:border-earth-600 rounded-lg p-4 text-left transition-colors">
                 <p className="font-medium text-earth-900 dark:text-earth-50">Manage Waitlist</p>
                 <p className="text-sm text-earth-600 dark:text-earth-300">Notify patrons when computers become available</p>
               </button>
-              <button className="bg-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-800 border border-blue-300 dark:border-blue-700 rounded-lg p-4 text-left transition-colors">
+              <button className="bg-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-800 border border-earth-300 dark:border-earth-600 rounded-lg p-4 text-left transition-colors">
                 <p className="font-medium text-earth-900 dark:text-earth-50">Computer Maintenance</p>
                 <p className="text-sm text-earth-600 dark:text-earth-300">Mark computers for maintenance</p>
               </button>
@@ -187,7 +187,7 @@ export function StaffComputerManagementPage() {
                 onClick={() => setSelectedDays(days)}
                 className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                   selectedDays === days
-                    ? "bg-blue-600 text-white"
+                    ? "bg-lsc-orange text-white"
                     : "bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200 hover:bg-earth-300 dark:hover:bg-earth-500"
                 }`}
               >
@@ -200,7 +200,7 @@ export function StaffComputerManagementPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             <div className="bg-white dark:bg-earth-800 rounded-lg shadow-md p-6">
               <h3 className="font-bold text-earth-900 dark:text-earth-50 mb-4">Average Session Duration</h3>
-              <p className="text-4xl font-bold text-blue-600">
+              <p className="text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                 {statsData?.average_session_minutes || 0} min
               </p>
             </div>

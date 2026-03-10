@@ -138,7 +138,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
       </div>
     )
   }
@@ -154,7 +154,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <button onClick={() => navigate("/emergency-operations")} className="hover:text-blue-600">
+            <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
               <ChevronLeft className="w-6 h-6" />
             </button>
             <div>
@@ -177,9 +177,9 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
             <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-earth-200 dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-semibold text-earth-900 dark:text-earth-50">Total Items</h3>
-                <BarChart3 className="w-5 h-5 text-blue-600" />
+                <BarChart3 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               </div>
-              <div className="text-3xl font-bold text-blue-600">{totalItems}</div>
+              <div className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{totalItems}</div>
             </div>
 
             <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-green-200 dark:border-green-800 p-6">
@@ -257,7 +257,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                       <div className="text-xs text-earth-600 dark:text-earth-300 font-semibold">Status</div>
                       <div
                         className={`text-lg font-bold ${
-                          project.is_active ? "text-blue-600" : "text-earth-600 dark:text-earth-300"
+                          project.is_active ? "text-lsc-orange dark:text-lsc-orange-light" : "text-earth-600 dark:text-earth-300"
                         }`}
                       >
                         {project.is_active ? "Active" : "Completed"}

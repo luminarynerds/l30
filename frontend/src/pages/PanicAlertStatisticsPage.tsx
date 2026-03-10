@@ -107,7 +107,7 @@ export const PanicAlertStatisticsPage: React.FC = () => {
           <select
             value={dateRange}
             onChange={(e) => setDateRange(e.target.value)}
-            className="border border-earth-300 dark:border-earth-500 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
+            className="border border-earth-300 dark:border-earth-500 rounded-md px-3 py-2 focus:ring-2 focus:ring-lsc-orange"
           >
             <option value="7">Last 7 days</option>
             <option value="30">Last 30 days</option>
@@ -123,7 +123,7 @@ export const PanicAlertStatisticsPage: React.FC = () => {
           <select
             value={selectedBranch}
             onChange={(e) => setSelectedBranch(e.target.value)}
-            className="border border-earth-300 dark:border-earth-500 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
+            className="border border-earth-300 dark:border-earth-500 rounded-md px-3 py-2 focus:ring-2 focus:ring-lsc-orange"
           >
             <option value="all">All Branches</option>
             {/* Add branch options dynamically if needed */}
@@ -243,7 +243,7 @@ export const PanicAlertStatisticsPage: React.FC = () => {
             {stats.most_common_situations.map((situation, index) => (
               <div key={index} className="flex justify-between items-center">
                 <span className="text-earth-700 dark:text-earth-200">{situation.keyword}</span>
-                <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 px-3 py-1 rounded-full text-sm font-medium">
+                <span className="bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light px-3 py-1 rounded-full text-sm font-medium">
                   {situation.count}
                 </span>
               </div>
