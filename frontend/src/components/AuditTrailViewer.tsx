@@ -49,7 +49,7 @@ export function AuditTrailViewer({
       case 'CREATE':
         return <CheckCircle aria-hidden="true" size={16} className="text-green-600" />;
       case 'UPDATE':
-        return <Activity aria-hidden="true" size={16} className="text-blue-600" />;
+        return <Activity aria-hidden="true" size={16} className="text-lsc-orange dark:text-lsc-orange-light" />;
       case 'DELETE':
         return <Trash2 aria-hidden="true" size={16} className="text-red-600" />;
       case 'RESTORE':
@@ -79,7 +79,7 @@ export function AuditTrailViewer({
       case 'CREATE':
         return 'bg-green-50 dark:bg-green-900/20';
       case 'UPDATE':
-        return 'bg-blue-50 dark:bg-blue-900/20';
+        return 'bg-earth-50 dark:bg-earth-800/20';
       case 'DELETE':
         return 'bg-red-50 dark:bg-red-900/20';
       case 'RESTORE':
@@ -135,9 +135,9 @@ export function AuditTrailViewer({
       </div>
 
       {/* Info Banner */}
-      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 flex gap-3">
-        <AlertCircle aria-hidden="true" className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
-        <div className="text-sm text-blue-900 dark:text-blue-200">
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 flex gap-3">
+        <AlertCircle aria-hidden="true" className="text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" size={20} />
+        <div className="text-sm text-earth-900 dark:text-lsc-orange-light/80">
           <p className="font-semibold">📚 Learning from changes</p>
           <p className="text-xs mt-1">
             This audit trail shows what changed and when. It's designed to help
@@ -156,7 +156,7 @@ export function AuditTrailViewer({
               onClick={() => setFilterType(null)}
               className={`px-3 py-1 text-sm rounded-full transition-colors ${
                 filterType === null
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-lsc-orange text-white'
                   : 'bg-earth-200 dark:bg-earth-600 text-earth-800 dark:text-earth-100 hover:bg-earth-300 dark:hover:bg-earth-500'
               }`}
               aria-pressed={filterType === null}
@@ -169,7 +169,7 @@ export function AuditTrailViewer({
                 onClick={() => setFilterType(type)}
                 className={`px-3 py-1 text-sm rounded-full transition-colors ${
                   filterType === type
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-lsc-orange text-white'
                     : 'bg-earth-200 dark:bg-earth-600 text-earth-800 dark:text-earth-100 hover:bg-earth-300 dark:hover:bg-earth-500'
                 }`}
                 aria-pressed={filterType === type}
@@ -295,7 +295,7 @@ export function AuditTrailViewer({
                       onClick={() =>
                         onEntityClick(entry.entity_type, entry.entity_id)
                       }
-                      className="w-full mt-2 px-3 py-2 text-xs font-medium text-blue-600 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 rounded"
+                      className="w-full mt-2 px-3 py-2 text-xs font-medium text-lsc-orange dark:text-lsc-orange-light bg-earth-50 dark:bg-earth-800/20 hover:bg-earth-100 rounded"
                     >
                       View {entry.entity_type} Details
                     </button>

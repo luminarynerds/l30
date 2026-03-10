@@ -223,7 +223,7 @@ export default function ComplianceDashboard(): React.ReactElement {
                 </div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">Insurance Policies</span>
               </div>
-              <ChevronRight className="w-5 h-5 text-lsc-dark/40 group-hover:text-lsc-orange transition-colors" />
+              <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
             </div>
           </Link>
 
@@ -233,12 +233,12 @@ export default function ComplianceDashboard(): React.ReactElement {
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
-                  <Shield className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                <div className="w-10 h-10 bg-earth-100 dark:bg-earth-800/30 rounded-lg flex items-center justify-center">
+                  <Shield className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 </div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">Safety Inspections</span>
               </div>
-              <ChevronRight className="w-5 h-5 text-lsc-dark/40 group-hover:text-lsc-orange transition-colors" />
+              <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
             </div>
           </Link>
 
@@ -253,7 +253,7 @@ export default function ComplianceDashboard(): React.ReactElement {
                 </div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">Staff Certifications</span>
               </div>
-              <ChevronRight className="w-5 h-5 text-lsc-dark/40 group-hover:text-lsc-orange transition-colors" />
+              <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
             </div>
           </Link>
 
@@ -268,7 +268,7 @@ export default function ComplianceDashboard(): React.ReactElement {
                 </div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">Incidents</span>
               </div>
-              <ChevronRight className="w-5 h-5 text-lsc-dark/40 group-hover:text-lsc-orange transition-colors" />
+              <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
             </div>
           </Link>
 
@@ -283,7 +283,7 @@ export default function ComplianceDashboard(): React.ReactElement {
                 </div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">Policy Reviews</span>
               </div>
-              <ChevronRight className="w-5 h-5 text-lsc-dark/40 group-hover:text-lsc-orange transition-colors" />
+              <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
             </div>
           </Link>
 
@@ -298,7 +298,7 @@ export default function ComplianceDashboard(): React.ReactElement {
                 </div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">Audit Readiness</span>
               </div>
-              <ChevronRight className="w-5 h-5 text-lsc-dark/40 group-hover:text-lsc-orange transition-colors" />
+              <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
             </div>
           </Link>
         </div>
@@ -362,7 +362,7 @@ export default function ComplianceDashboard(): React.ReactElement {
                                   ? 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200'
                                   : alert.severity === 'medium'
                                     ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200'
-                                    : 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200'
+                                    : 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80'
                             )}
                           >
                             {alert.severity.toUpperCase()}

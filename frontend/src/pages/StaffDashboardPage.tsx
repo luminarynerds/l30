@@ -541,7 +541,7 @@ export default function StaffDashboardPage(): React.ReactElement {
                         ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
                         : alert.type === 'warning'
                         ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
-                        : 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800'
+                        : 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700'
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -550,7 +550,7 @@ export default function StaffDashboardPage(): React.ReactElement {
                       ) : alert.type === 'warning' ? (
                         <Clock aria-hidden="true" className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                       ) : (
-                        <Bell aria-hidden="true" className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                        <Bell aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                       )}
                       <div>
                         <p className={`font-medium ${
@@ -558,14 +558,14 @@ export default function StaffDashboardPage(): React.ReactElement {
                             ? 'text-red-800 dark:text-red-200'
                             : alert.type === 'warning'
                             ? 'text-amber-800 dark:text-amber-200'
-                            : 'text-blue-800 dark:text-blue-200'
+                            : 'text-earth-800 dark:text-lsc-orange-light/80'
                         }`}>{alert.title}</p>
                         <p className={`text-sm ${
                           alert.type === 'critical'
                             ? 'text-red-600 dark:text-red-300'
                             : alert.type === 'warning'
                             ? 'text-amber-600 dark:text-amber-300'
-                            : 'text-blue-600 dark:text-blue-300'
+                            : 'text-lsc-orange dark:text-lsc-orange-light'
                         }`}>{alert.message}</p>
                       </div>
                     </div>
@@ -577,7 +577,7 @@ export default function StaffDashboardPage(): React.ReactElement {
                             ? 'bg-red-600 hover:bg-red-700 text-white'
                             : alert.type === 'warning'
                             ? 'bg-amber-600 hover:bg-amber-700 text-white'
-                            : 'bg-blue-600 hover:bg-blue-700 text-white'
+                            : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
                         }`}
                       >
                         {alert.action}

@@ -207,10 +207,10 @@ export default function BoardMembersPage() {
         <p className="text-earth-600 dark:text-earth-200">
           If you have questions or would like to contact the board, please email{" "}
           <a
-            href="mailto:hello@library2030.org"
+            href="mailto:howdy@littleschitt.com"
             className="text-lsc-orange hover:underline"
           >
-            hello@library2030.org
+            howdy@littleschitt.com
           </a>
           .
         </p>

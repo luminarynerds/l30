@@ -95,7 +95,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
       case 'completed':
         return 'text-green-600';
       case 'in_progress':
-        return 'text-blue-600';
+        return 'text-lsc-orange dark:text-lsc-orange-light';
       case 'overdue':
         return 'text-red-600';
       default:
@@ -169,7 +169,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
                   required
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-900 dark:text-earth-50"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-900 dark:text-earth-50"
                 />
               </div>
             </div>

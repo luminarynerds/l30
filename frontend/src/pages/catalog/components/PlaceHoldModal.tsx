@@ -88,7 +88,7 @@ export function PlaceHoldModal({
           Would you like to place a hold on "{item.title}"?
         </p>
         {item.status !== 'available' && (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
             This item is currently {item.status.replace('_', ' ')}. You will be notified when it
             becomes available. No pressure - take your time deciding.
           </p>

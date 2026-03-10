@@ -196,7 +196,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
                   </div>
                   <button
                     onClick={() => setSelectedClosure(closure)}
-                    className="px-3 py-2 text-blue-600 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 rounded font-medium flex items-center gap-2 transition"
+                    className="px-3 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 rounded font-medium flex items-center gap-2 transition"
                   >
                     <Eye className="w-4 h-4" />
                     Details

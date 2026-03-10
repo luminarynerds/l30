@@ -53,9 +53,9 @@ const statusConfig: Record<PrintJobStatus, StatusConfig> = {
   },
   released: {
     label: 'Released',
-    color: 'text-blue-700 dark:text-blue-300',
-    bgColor: 'bg-blue-50 dark:bg-blue-900/20',
-    borderColor: 'border-blue-200 dark:border-blue-800',
+    color: 'text-lsc-orange dark:text-lsc-orange-light',
+    bgColor: 'bg-earth-50 dark:bg-earth-800/20',
+    borderColor: 'border-earth-200 dark:border-earth-700',
     icon: '→',
     description: 'Released for pickup',
   },

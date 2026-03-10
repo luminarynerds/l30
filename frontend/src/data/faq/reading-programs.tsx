@@ -96,7 +96,7 @@ export const readingProgramsCategory: FAQCategory = {
             <li><strong>7-day streak</strong> - One week strong!</li>
             <li><strong>30-day streak</strong> - Reading Champion badge</li>
           </ul>
-          <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
             <strong>Keep your streak alive!</strong> Log at least a few minutes of reading each day to maintain your streak.
           </p>
         </div>
@@ -138,7 +138,7 @@ export const readingProgramsCategory: FAQCategory = {
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>Magazines and newspapers</strong></div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>Books from home</strong> or any source</div>
           </div>
-          <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
             <strong>Honor system:</strong> We trust you to log your reading honestly. Even a few minutes a day adds up!
           </p>
         </div>

@@ -162,7 +162,7 @@ export const ApiDebugPanel: React.FC = () => {
             <button
               onClick={handleTestApi}
               disabled={isChecking}
-              className="w-full px-3 py-2 bg-blue-500/20 text-blue-300 hover:bg-blue-500/30 rounded text-xs font-semibold disabled:opacity-50 transition-colors"
+              className="w-full px-3 py-2 bg-earth-500/20 text-earth-300 hover:bg-lsc-orange/80/30 rounded text-xs font-semibold disabled:opacity-50 transition-colors"
             >
               Test Lists API
             </button>

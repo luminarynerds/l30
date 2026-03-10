@@ -190,8 +190,8 @@ export default function ReadingGamificationPage(): React.ReactElement {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-full bg-blue-100 dark:bg-blue-900/30">
-                        <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                      <div className="p-2 rounded-full bg-earth-100 dark:bg-earth-800/30">
+                        <Clock className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                       </div>
                       <div>
                         <p className="text-sm text-earth-600 dark:text-earth-300">Total Minutes</p>
@@ -423,8 +423,8 @@ export default function ReadingGamificationPage(): React.ReactElement {
                 {/* Community Stats */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5 text-center">
-                    <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 mx-auto mb-3 flex items-center justify-center">
-                      <Clock className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                    <div className="w-12 h-12 rounded-full bg-earth-100 dark:bg-earth-800/30 mx-auto mb-3 flex items-center justify-center">
+                      <Clock className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
                     </div>
                     <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">{community.total_community_minutes.toLocaleString()}</p>
                     <p className="text-sm text-earth-600 dark:text-earth-300">Total Minutes Read</p>

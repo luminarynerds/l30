@@ -179,7 +179,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                   {new Date().toLocaleTimeString()}
                 </p>
               </div>
-              <Clock className="w-10 h-10 text-blue-500 opacity-20" />
+              <Clock className="w-10 h-10 text-earth-500 opacity-20" />
             </div>
           </div>
         </div>

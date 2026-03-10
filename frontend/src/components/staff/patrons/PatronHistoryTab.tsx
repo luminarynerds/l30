@@ -48,7 +48,7 @@ export function PatronHistoryTab({
   const getActivityIcon = (activityType: PatronActivityType) => {
     switch (activityType) {
       case "checkout":
-        return <BookOpen aria-hidden="true" className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+        return <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
       case "return":
         return <Undo2 aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
       case "renewal":
@@ -60,7 +60,7 @@ export function PatronHistoryTab({
       case "fine_waived":
         return <XCircle aria-hidden="true" className="w-4 h-4 text-orange-600 dark:text-orange-400" />
       case "hold_placed":
-        return <Bookmark aria-hidden="true" className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+        return <Bookmark aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
       case "hold_fulfilled":
         return <CheckCircle aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
       case "hold_cancelled":
@@ -72,7 +72,7 @@ export function PatronHistoryTab({
       case "account_unblocked":
         return <CheckCircle aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
       case "account_created":
-        return <UserPlus aria-hidden="true" className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+        return <UserPlus aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
       case "profile_updated":
         return <Edit3 aria-hidden="true" className="w-4 h-4 text-earth-600 dark:text-earth-300" />
       default:
@@ -85,7 +85,7 @@ export function PatronHistoryTab({
       case "checkout":
       case "hold_placed":
       case "account_created":
-        return "bg-blue-100 dark:bg-blue-900/30"
+        return "bg-earth-100 dark:bg-earth-800/30"
       case "return":
       case "fine_paid":
       case "hold_fulfilled":

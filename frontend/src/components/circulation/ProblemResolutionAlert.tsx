@@ -64,9 +64,9 @@ interface ProblemResolutionAlertProps {
 
 const severityStyles = {
   info: {
-    bg: 'bg-blue-50 dark:bg-blue-900/20',
-    border: 'border-blue-200 dark:border-blue-800',
-    header: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300',
+    bg: 'bg-earth-50 dark:bg-earth-800/20',
+    border: 'border-earth-200 dark:border-earth-700',
+    header: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light',
     icon: Info,
   },
   warning: {
@@ -300,7 +300,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
             <ul className="space-y-1">
               {problem.solutions.map((solution, idx) => (
                 <li key={idx} className="text-sm text-earth-700 dark:text-earth-200 flex gap-2">
-                  <span className="text-blue-500 font-bold">•</span>
+                  <span className="text-earth-500 font-bold">•</span>
                   <span>{solution}</span>
                 </li>
               ))}
@@ -330,7 +330,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                             e.target.value ? parseFloat(e.target.value) : null
                           )
                         }
-                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-white"
+                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-white"
                       />
                     </div>
                   )}
@@ -344,7 +344,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                         placeholder="e.g., Library error, Hardship"
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-white"
+                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-white"
                       />
                     </div>
                   )}
@@ -358,7 +358,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                         placeholder="e.g., Staff discretion, Exception approved"
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-white"
+                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-white"
                       />
                     </div>
                   )}
@@ -372,7 +372,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                         placeholder="e.g., ID verified, Renewal processed"
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-white"
+                        className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-white"
                       />
                     </div>
                   )}
@@ -395,7 +395,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                   transition-colors duration-200
                   ${
                     action.action_type === 'override'
-                      ? 'bg-blue-500 hover:bg-blue-600 text-white disabled:bg-blue-300'
+                      ? 'bg-earth-500 hover:bg-lsc-orange text-white disabled:bg-earth-300'
                       : action.action_type === 'waive'
                         ? 'bg-green-500 hover:bg-green-600 text-white disabled:bg-green-300'
                         : action.action_type === 'pay'

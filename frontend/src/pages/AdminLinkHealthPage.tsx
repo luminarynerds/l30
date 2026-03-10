@@ -378,7 +378,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 mb-1">
-                  <Link2 className="w-4 h-4 text-blue-500" />
+                  <Link2 className="w-4 h-4 text-earth-500" />
                   <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Monitored</span>
                 </div>
                 <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
@@ -521,7 +521,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                         <button
                           onClick={() => handleBulkCheck("external")}
                           disabled={isRunningCheck}
-                          className="flex items-center gap-2 px-4 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-lg hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors disabled:opacity-50"
+                          className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-lg hover:bg-earth-200 dark:hover:bg-earth-800/50 transition-colors disabled:opacity-50"
                         >
                           <Play className="w-4 h-4" />
                           Check External Resources

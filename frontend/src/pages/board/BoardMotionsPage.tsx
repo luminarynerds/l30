@@ -63,7 +63,7 @@ const statusLabels: Record<string, string> = {
 const statusColors: Record<string, string> = {
   draft: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
   pending: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
-  seconded: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
+  seconded: "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light",
   under_discussion: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
   called_to_vote: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
   passed: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
@@ -308,7 +308,7 @@ export default function BoardMotionsPage() {
               {/* Search */}
               <div className="flex-1 min-w-[200px]">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lsc-dark/50" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
                   <input
                     type="text"
                     placeholder="Search motions..."
@@ -322,7 +322,7 @@ export default function BoardMotionsPage() {
 
               {/* Status Filter */}
               <div className="flex items-center gap-2">
-                <Filter className="h-4 w-4 text-lsc-dark/50" />
+                <Filter className="h-4 w-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}

@@ -91,7 +91,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
           placeholder="parent@example.com"
           required
           disabled={loading}
-          className="mt-1 w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
+          className="mt-1 w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md shadow-sm focus:outline-none focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
         />
         <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
           Enter the email address of the parent account you want to link to.
@@ -110,7 +110,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
           disabled={loading}
           maxLength={500}
           rows={3}
-          className="mt-1 w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
+          className="mt-1 w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md shadow-sm focus:outline-none focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
         />
         <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
           {message.length}/500 characters
@@ -138,7 +138,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
         <button
           type="submit"
           disabled={loading || !parentEmail}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-blue-400 flex items-center gap-2"
+          className="px-4 py-2 bg-lsc-orange text-white rounded-md hover:bg-lsc-orange/90 disabled:bg-earth-400 flex items-center gap-2"
         >
           {loading && <Loader className="w-4 h-4 animate-spin" />}
           {loading ? 'Sending...' : 'Send Link Request'}

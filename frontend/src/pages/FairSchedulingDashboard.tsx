@@ -115,7 +115,7 @@ function getUrgencyBg(urgency: string): string {
     case 'emergency': return 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 border-red-300 dark:border-red-700';
     case 'high': return 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300 border-orange-300 dark:border-orange-700';
     case 'medium': return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 border-yellow-300 dark:border-yellow-700';
-    default: return 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-700';
+    default: return 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light border-earth-300 dark:border-earth-600';
   }
 }
 
@@ -540,9 +540,9 @@ export default function FairSchedulingDashboardPage() {
               <p className="text-2xl font-bold text-green-600">{data.preference_insights.confirmed}</p>
               <p className="text-xs text-green-700 dark:text-green-300">Staff Confirmed</p>
             </div>
-            <div className="text-center p-4 rounded-lg bg-blue-50 dark:bg-blue-900/20">
-              <p className="text-2xl font-bold text-blue-600">{data.preference_insights.high_confidence}</p>
-              <p className="text-xs text-blue-700 dark:text-blue-300">High Confidence</p>
+            <div className="text-center p-4 rounded-lg bg-earth-50 dark:bg-earth-800/20">
+              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{data.preference_insights.high_confidence}</p>
+              <p className="text-xs text-lsc-orange dark:text-lsc-orange-light">High Confidence</p>
             </div>
           </div>
           <div className="p-4 rounded-lg bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700">

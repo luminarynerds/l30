@@ -97,19 +97,19 @@ export class ErrorBoundary extends Component<Props, State> {
                 <li className="pl-2">
                   <strong>Contact us</strong> - If the problem continues, please email{' '}
                   <a
-                    href="mailto:hello@library2030.org"
+                    href="mailto:howdy@littleschitt.com"
                     className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
                   >
-                    hello@library2030.org
+                    howdy@littleschitt.com
                   </a>
                 </li>
               </ol>
             </div>
 
             {/* Common Causes */}
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 mb-6">
-              <h2 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">Common causes:</h2>
-              <ul className="text-sm text-blue-800 dark:text-blue-200 space-y-1 list-disc list-inside">
+            <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4 mb-6">
+              <h2 className="font-semibold text-earth-900 dark:text-earth-200 mb-2">Common causes:</h2>
+              <ul className="text-sm text-earth-800 dark:text-lsc-orange-light/80 space-y-1 list-disc list-inside">
                 <li>Your internet connection was interrupted</li>
                 <li>The page took too long to load</li>
                 <li>Your browser needs to be updated</li>

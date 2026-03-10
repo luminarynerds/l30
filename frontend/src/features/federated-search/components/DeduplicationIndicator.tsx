@@ -66,7 +66,7 @@ export function DeduplicationIndicator({
           <summary
             className={clsx(
               'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-medium text-sm transition-colors',
-              'focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500',
+              'focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange',
               'hover:opacity-80',
               confidenceColor.bg,
               confidenceColor.text
@@ -129,7 +129,7 @@ export function DeduplicationIndicator({
                     key={source}
                     className="text-xs text-earth-600 dark:text-earth-300 flex items-center gap-2"
                   >
-                    <span className="w-1.5 h-1.5 bg-blue-500 rounded-full" aria-hidden="true" />
+                    <span className="w-1.5 h-1.5 bg-earth-500 rounded-full" aria-hidden="true" />
                     {formatSourceName(source)}
                   </li>
                 ))}

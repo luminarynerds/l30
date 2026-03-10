@@ -53,7 +53,7 @@ export default function BookmarkedArticles() {
   if (isLoading) {
     return (
       <div className="text-center py-12">
-        <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-orange"></div>
       </div>
     );
   }
@@ -86,14 +86,14 @@ export default function BookmarkedArticles() {
               className="flex-1 min-w-0 cursor-pointer"
             >
               <div className="flex items-center gap-2 mb-2">
-                <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs font-medium rounded">
+                <span className="px-2 py-1 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light text-xs font-medium rounded">
                   {article.content_type.replace('_', ' ')}
                 </span>
                 <span className="px-2 py-1 bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100 text-xs font-medium rounded">
                   {article.category}
                 </span>
               </div>
-              <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-1 hover:text-blue-600 truncate">
+              <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-1 hover:text-lsc-orange truncate">
                 {article.title}
               </h3>
               {article.description && (

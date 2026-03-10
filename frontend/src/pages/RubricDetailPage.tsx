@@ -77,7 +77,7 @@ export default function RubricDetailPage() {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center">
-          <Loader2 className="h-12 w-12 motion-safe:animate-spin text-blue-500 mx-auto mb-4" />
+          <Loader2 className="h-12 w-12 motion-safe:animate-spin text-earth-500 mx-auto mb-4" />
           <p className="text-earth-600 dark:text-earth-300">Loading rubric...</p>
         </div>
       </div>
@@ -89,7 +89,7 @@ export default function RubricDetailPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center">
           <p className="text-red-500 mb-4">{error || 'Rubric not found'}</p>
-          <Link to="/rubrics" className="text-blue-600 hover:underline">
+          <Link to="/rubrics" className="text-lsc-orange dark:text-lsc-orange-light hover:underline">
             Back to Rubrics
           </Link>
         </div>
@@ -115,7 +115,7 @@ export default function RubricDetailPage() {
             onClick={() => setActiveTab('view')}
             className={`px-4 py-2 rounded-lg font-medium transition-colors ${
               activeTab === 'view'
-                ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
+                ? 'bg-earth-100 text-lsc-orange dark:bg-earth-800/40 dark:text-lsc-orange-light'
                 : 'text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
             }`}
           >
@@ -125,14 +125,14 @@ export default function RubricDetailPage() {
             onClick={() => setActiveTab('assessments')}
             className={`px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 ${
               activeTab === 'assessments'
-                ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
+                ? 'bg-earth-100 text-lsc-orange dark:bg-earth-800/40 dark:text-lsc-orange-light'
                 : 'text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
             }`}
           >
             <ClipboardList className="h-4 w-4" />
             My Assessments
             {assessments.length > 0 && (
-              <span className="bg-blue-500 text-white text-xs px-2 py-0.5 rounded-full">
+              <span className="bg-earth-500 text-white text-xs px-2 py-0.5 rounded-full">
                 {assessments.length}
               </span>
             )}
@@ -149,7 +149,7 @@ export default function RubricDetailPage() {
           </button>
           <button
             onClick={() => navigate(`/rubrics/${rubric.id}/assess`)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+            className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-2"
           >
             <PlayCircle className="h-4 w-4" />
             Start Assessment
@@ -178,7 +178,7 @@ export default function RubricDetailPage() {
               </p>
               <button
                 onClick={() => navigate(`/rubrics/${rubric.id}/assess`)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
               >
                 Start Your First Assessment
               </button>

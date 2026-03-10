@@ -71,7 +71,7 @@ export function NotificationSettings() {
                     | 'monthly',
                 })
               }
-              className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
             >
               <option value="daily">Daily</option>
               <option value="weekly">Weekly</option>
@@ -136,7 +136,7 @@ export function NotificationSettings() {
                     ...(value && { quiet_hours_start: value }),
                   });
                 }}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
               />
             </div>
             <div>
@@ -153,13 +153,13 @@ export function NotificationSettings() {
                     ...(value && { quiet_hours_end: value }),
                   });
                 }}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
               />
             </div>
           </div>
           {draft.quiet_hours_start && draft.quiet_hours_end && (
-            <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded-lg">
-              <p className="text-sm text-blue-800 dark:text-blue-100">
+            <div className="mt-4 p-3 bg-earth-50 dark:bg-earth-800/30 border border-earth-200 dark:border-earth-600 rounded-lg">
+              <p className="text-sm text-earth-800 dark:text-earth-200">
                 Notifications will be silenced from {draft.quiet_hours_start} to{' '}
                 {draft.quiet_hours_end} daily.
               </p>

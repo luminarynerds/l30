@@ -203,17 +203,17 @@ export default function QuizQuestionEditor({
 
       {/* Passing threshold info */}
       <div
-        className="flex items-start gap-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl text-sm"
+        className="flex items-start gap-3 p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl text-sm"
         role="note"
       >
         <HelpCircle
           aria-hidden="true"
-          className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5"
+          className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5"
         />
-        <div className="text-blue-800 dark:text-blue-200">
+        <div className="text-earth-800 dark:text-lsc-orange-light/80">
           <strong>Passing threshold:</strong> {passingThreshold}%
           <br />
-          <span className="text-blue-600 dark:text-blue-300">
+          <span className="text-lsc-orange dark:text-lsc-orange-light">
             Learners need to answer at least{' '}
             {Math.ceil((passingThreshold / 100) * questions.length)} of{' '}
             {questions.length} questions correctly to pass.

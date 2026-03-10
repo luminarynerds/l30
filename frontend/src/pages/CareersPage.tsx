@@ -563,7 +563,7 @@ export default function CareersPage(): React.ReactElement {
 
                   <div className="mt-6 pt-4 border-t border-lsc-border dark:border-earth-500">
                     <a
-                      href={`mailto:hello@library2030.org?subject=Application: ${job.title}`}
+                      href={`mailto:howdy@littleschitt.com?subject=Application: ${job.title}`}
                       className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors"
                     >
                       Apply for This Position
@@ -627,7 +627,7 @@ export default function CareersPage(): React.ReactElement {
                     </li>
                   </ul>
                   <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6">
-                    Email your application materials to <a href="mailto:hello@library2030.org" className="text-lsc-orange hover:underline">hello@library2030.org</a> with the job title in the subject line. We review applications on a rolling basis and will contact qualified candidates for interviews.
+                    Email your application materials to <a href="mailto:howdy@littleschitt.com" className="text-lsc-orange hover:underline">howdy@littleschitt.com</a> with the job title in the subject line. We review applications on a rolling basis and will contact qualified candidates for interviews.
                   </p>
                   <p className="text-earth-600 dark:text-earth-300 text-sm">
                     Library 2030 is an equal opportunity employer. We celebrate diversity and are committed to creating an inclusive environment for all employees.
@@ -651,11 +651,11 @@ export default function CareersPage(): React.ReactElement {
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
             <a
-              href="mailto:hello@library2030.org"
+              href="mailto:howdy@littleschitt.com"
               className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors"
             >
               <Mail className="w-4 h-4" />
-              hello@library2030.org
+              howdy@littleschitt.com
             </a>
             <a
               href="/about"

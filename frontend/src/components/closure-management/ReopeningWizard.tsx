@@ -110,7 +110,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
             setStep('message')
             setIsCompleted(false)
           }}
-          className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium transition"
+          className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded font-medium transition"
         >
           Schedule Another
         </button>
@@ -129,7 +129,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
                 onClick={() => setStep(s.id)}
                 className={`flex flex-col items-center gap-2 transition ${
                   step === s.id
-                    ? 'text-blue-600'
+                    ? 'text-lsc-orange dark:text-lsc-orange-light'
                     : s.id === 'confirm'
                     ? 'text-earth-500 dark:text-earth-300'
                     : 'text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100'
@@ -138,7 +138,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
                 <div
                   className={`w-10 h-10 rounded-full flex items-center justify-center transition ${
                     step === s.id
-                      ? 'bg-blue-600 text-white'
+                      ? 'bg-lsc-orange text-white'
                       : 'bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200'
                   }`}
                 >
@@ -182,7 +182,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
                   <button
                     key={template.label}
                     onClick={() => setAnnouncement(template.text)}
-                    className="text-left px-3 py-2 border border-earth-200 dark:border-earth-700 rounded hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 hover:border-blue-300 transition text-sm"
+                    className="text-left px-3 py-2 border border-earth-200 dark:border-earth-700 rounded hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 hover:border-earth-300 transition text-sm"
                   >
                     <p className="font-medium text-earth-900 dark:text-earth-50">
                       {template.label}
@@ -201,7 +201,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
                 value={announcement}
                 onChange={(e) => setAnnouncement(e.target.value)}
                 rows={6}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-earth-50"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
                 placeholder="Write your reopening announcement here..."
               />
               <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
@@ -222,8 +222,8 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
               </p>
             </div>
 
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-              <p className="text-sm text-blue-900 dark:text-blue-200">
+            <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
+              <p className="text-sm text-earth-900 dark:text-lsc-orange-light/80">
                 <strong>Closure ends:</strong> {endDateObj.toLocaleDateString()}
               </p>
             </div>
@@ -244,7 +244,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
                   type="time"
                   value={scheduledTime}
                   onChange={(e) => setScheduledTime(e.target.value)}
-                  className="px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-800 dark:text-earth-50"
+                  className="px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
                 />
               </div>
             </div>

@@ -198,7 +198,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
                   id="period"
                   value={formData.period}
                   onChange={(e) => setFormData({ ...formData, period: e.target.value })}
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
                   required
                 >
                   {availablePeriods.length > 0 ? (
@@ -227,7 +227,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
                     setFormData({ ...formData, scheduled_date: e.target.value })
                   }
                   required
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
                 />
               </div>
             </div>
@@ -242,7 +242,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
                   onChange={(e) =>
                     setFormData({ ...formData, scheduled_time: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
                 />
               </div>
 

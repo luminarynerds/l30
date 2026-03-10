@@ -56,7 +56,7 @@ export function RoomStatsPanel({
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-2">
-            <Calendar className="w-4 h-4 text-blue-500" />
+            <Calendar className="w-4 h-4 text-earth-500" />
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Reservations</span>
           </div>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.totalReservations}</p>

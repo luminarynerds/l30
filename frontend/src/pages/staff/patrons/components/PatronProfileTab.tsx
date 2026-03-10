@@ -196,7 +196,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               <button
                 onClick={cancelEditing}
                 disabled={isSaving}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-dark/60 hover:bg-lsc-dark/5 rounded-lg transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-dark/5 rounded-lg transition-colors"
               >
                 <X className="w-4 h-4" />
                 Cancel

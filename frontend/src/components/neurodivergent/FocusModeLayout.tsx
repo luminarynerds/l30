@@ -56,7 +56,7 @@ export function FocusModeLayout({
         <div
           className={clsx(
             'mb-6 p-3 rounded-xl border-2',
-            blinders && 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200',
+            blinders && 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700 text-earth-800 dark:text-lsc-orange-light/80',
             focusMode && !blinders && 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 text-purple-800 dark:text-purple-200'
           )}
           role="status"

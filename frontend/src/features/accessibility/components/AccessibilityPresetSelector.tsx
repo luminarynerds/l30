@@ -43,9 +43,9 @@ const ICON_MAP: Record<string, LucideIcon> = {
 // Color mapping
 const COLOR_MAP: Record<string, { bg: string; border: string; text: string }> = {
   blue: {
-    bg: 'bg-blue-50 dark:bg-blue-900/20',
-    border: 'border-blue-200 dark:border-blue-800',
-    text: 'text-blue-700 dark:text-blue-300',
+    bg: 'bg-earth-50 dark:bg-earth-800/20',
+    border: 'border-earth-200 dark:border-earth-700',
+    text: 'text-lsc-orange dark:text-lsc-orange-light',
   },
   green: {
     bg: 'bg-green-50 dark:bg-green-900/20',

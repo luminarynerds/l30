@@ -100,10 +100,10 @@ export default function ButtonGroup<T extends string>({
             tabIndex={isSelected ? 0 : -1}
             onClick={() => onChange(value)}
             onKeyDown={(e) => handleKeyDown(e, index)}
-            className={`px-3 py-2 rounded-lg border-2 text-sm font-medium transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50 ${
+            className={`px-3 py-2 rounded-lg border-2 text-sm font-medium transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-lsc-orange/50 ${
               isSelected
-                ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300'
-                : 'border-earth-300 dark:border-dark-border text-earth-700 dark:text-earth-300 hover:border-blue-300'
+                ? 'border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light'
+                : 'border-earth-300 dark:border-dark-border text-earth-700 dark:text-earth-300 hover:border-earth-300'
             }`}
           >
             {label}

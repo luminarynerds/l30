@@ -173,7 +173,7 @@ services:
       - l30_network
       - metislib_default
     ports:
-      - "127.0.0.1:8802:8000"
+      - "127.0.0.1:8804:8000"
     deploy:
       resources:
         limits:

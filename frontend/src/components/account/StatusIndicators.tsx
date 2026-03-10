@@ -50,9 +50,9 @@ const statusConfig: Record<StatusType, { icon: React.ReactNode; bgClass: string;
   },
   info: {
     icon: <AlertCircle className="w-3.5 h-3.5" />,
-    bgClass: 'bg-blue-100 dark:bg-blue-900/30',
-    textClass: 'text-blue-800 dark:text-blue-200',
-    borderClass: 'border-blue-200 dark:border-blue-800',
+    bgClass: 'bg-earth-100 dark:bg-earth-800/30',
+    textClass: 'text-earth-800 dark:text-lsc-orange-light/80',
+    borderClass: 'border-earth-200 dark:border-earth-700',
   },
   neutral: {
     icon: <Clock className="w-3.5 h-3.5" />,
@@ -254,7 +254,7 @@ export const ItemStatus: React.FC<ItemStatusProps> = ({
 
       {/* Position for holds */}
       {position !== undefined && status === 'pending' && (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80">
           <BookOpen className="w-3 h-3" />
           #{position} in queue - spot saved
         </span>

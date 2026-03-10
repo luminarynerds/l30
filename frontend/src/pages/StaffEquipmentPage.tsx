@@ -424,7 +424,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Available</p>
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{summaryData.checked_out_count}</p>
+                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{summaryData.checked_out_count}</p>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Checked Out</p>
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
@@ -804,7 +804,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                           ? "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800"
                           : alert.priority === "medium"
                           ? "bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800"
-                          : "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800"
+                          : "bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-4">
@@ -812,12 +812,12 @@ export default function StaffEquipmentPage(): React.ReactElement {
                           <div className={`p-2 rounded-lg ${
                             alert.priority === "high" ? "bg-red-100 dark:bg-red-900/40" :
                             alert.priority === "medium" ? "bg-yellow-100 dark:bg-yellow-900/40" :
-                            "bg-blue-100 dark:bg-blue-900/40"
+                            "bg-earth-100 dark:bg-earth-800/40"
                           }`}>
                             <AlertCircle className={`w-5 h-5 ${
                               alert.priority === "high" ? "text-red-600 dark:text-red-400" :
                               alert.priority === "medium" ? "text-yellow-600 dark:text-yellow-400" :
-                              "text-blue-600 dark:text-blue-400"
+                              "text-lsc-orange dark:text-lsc-orange-light"
                             }`} />
                           </div>
                           <div>
@@ -910,19 +910,19 @@ export default function StaffEquipmentPage(): React.ReactElement {
                     <div className="space-y-2">
                       <button className="w-full flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors text-left">
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream">Utilization Report</span>
-                        <ChevronRight className="w-4 h-4 text-lsc-dark/40" />
+                        <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
                       </button>
                       <button className="w-full flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors text-left">
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream">Popular Equipment</span>
-                        <ChevronRight className="w-4 h-4 text-lsc-dark/40" />
+                        <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
                       </button>
                       <button className="w-full flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors text-left">
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream">Maintenance History</span>
-                        <ChevronRight className="w-4 h-4 text-lsc-dark/40" />
+                        <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
                       </button>
                       <button className="w-full flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors text-left">
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream">Overdue Report</span>
-                        <ChevronRight className="w-4 h-4 text-lsc-dark/40" />
+                        <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
                       </button>
                     </div>
                   </div>

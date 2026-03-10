@@ -32,7 +32,7 @@ export const BookDropList: React.FC<BookDropListProps> = ({
       case "maintenance":
         return "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400"
       case "completed":
-        return "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
+        return "bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light"
       default:
         return "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
     }

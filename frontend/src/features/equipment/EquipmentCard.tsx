@@ -8,7 +8,7 @@ interface Props {
 
 const CONDITION_COLORS: Record<string, string> = {
   excellent: 'text-green-600 dark:text-green-400',
-  good: 'text-blue-600 dark:text-blue-400',
+  good: 'text-lsc-orange dark:text-lsc-orange-light',
   fair: 'text-yellow-600 dark:text-yellow-400',
   poor: 'text-red-600 dark:text-red-400',
 }
@@ -36,7 +36,7 @@ export function EquipmentCard({ item, onCheckout }: Props) {
           {item.requires_agreement && <span className="ml-2 text-yellow-600 dark:text-yellow-400">Agreement required</span>}
         </div>
         {item.status === 'available' ? (
-          <button onClick={() => onCheckout(item.id)} className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">
+          <button onClick={() => onCheckout(item.id)} className="px-3 py-1 bg-lsc-orange text-white text-sm rounded hover:bg-lsc-orange/90">
             Check Out
           </button>
         ) : (

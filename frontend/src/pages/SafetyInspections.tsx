@@ -182,7 +182,7 @@ export default function SafetyInspections(): React.ReactElement {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 mb-6">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="relative">
-              <Search className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/40" />
+              <Search className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
               <input
                 type="text"
                 placeholder="Search inspections..."
@@ -278,7 +278,7 @@ export default function SafetyInspections(): React.ReactElement {
                               ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200'
                               : statusOption?.color === 'red'
                                 ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200'
-                                : 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200'
+                                : 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80'
                         )}
                       >
                         {statusOption?.color === 'green' && <CheckCircle2 className="w-3 h-3" />}
@@ -378,7 +378,7 @@ export default function SafetyInspections(): React.ReactElement {
               </h2>
               <button
                 onClick={resetForm}
-                className="p-2 text-lsc-dark/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg"
+                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>

@@ -120,7 +120,7 @@ export default function LinkedDataViewer({
       // Special styling for JSON-LD keywords
       const keyClass = key.startsWith('@')
         ? 'text-purple-600 dark:text-purple-400'
-        : 'text-blue-600 dark:text-blue-400'
+        : 'text-lsc-orange dark:text-lsc-orange-light'
 
       if (value === null) {
         return (
@@ -245,7 +245,7 @@ export default function LinkedDataViewer({
             <>
               <span className="text-purple-600 dark:text-purple-400">{match[1]}</span>
               <span className="text-lsc-dark dark:text-lsc-cream"> </span>
-              <span className="text-blue-600 dark:text-blue-400">{match[2]}:</span>
+              <span className="text-lsc-orange dark:text-lsc-orange-light">{match[2]}:</span>
               <span className="text-lsc-dark dark:text-lsc-cream"> </span>
               <span className="text-green-600 dark:text-green-400">&lt;{match[3]}&gt;</span>
               <span className="text-lsc-dark dark:text-lsc-cream"> .</span>
@@ -275,7 +275,7 @@ export default function LinkedDataViewer({
           if (prefixMatch) {
             return (
               <span key={i}>
-                <span className="text-blue-600 dark:text-blue-400">{prefixMatch[1]}:</span>
+                <span className="text-lsc-orange dark:text-lsc-orange-light">{prefixMatch[1]}:</span>
                 <span className="text-cyan-600 dark:text-cyan-400">{prefixMatch[2]}</span>
               </span>
             )

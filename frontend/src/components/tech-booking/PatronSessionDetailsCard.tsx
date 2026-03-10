@@ -163,7 +163,7 @@ export function PatronSessionDetailsCard({
               {booking.resources.map((resource) => (
                 <div
                   key={resource.id}
-                  className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800 flex items-start justify-between gap-3"
+                  className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-earth-200 dark:border-earth-700 flex items-start justify-between gap-3"
                 >
                   <div>
                     <div className="font-medium text-sm text-earth-900 dark:text-earth-50">
@@ -272,7 +272,7 @@ export function PatronSessionDetailsCard({
               )}
 
               {impact.interested_in_future_sessions && (
-                <Badge className="w-full justify-center bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300">
+                <Badge className="w-full justify-center bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light">
                   Interested in Future Sessions
                 </Badge>
               )}

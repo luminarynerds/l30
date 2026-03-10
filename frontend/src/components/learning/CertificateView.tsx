@@ -125,9 +125,9 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
           {/* Certificate Preview */}
           <div className="bg-white dark:bg-earth-800 border-2 border-earth-200 dark:border-earth-700 p-8 rounded-lg text-center space-y-4 shadow-sm">
             <p className="text-sm text-earth-600 dark:text-earth-300">Certificate of Completion</p>
-            <h2 className="text-3xl font-bold text-blue-900 dark:text-blue-300">{userName}</h2>
+            <h2 className="text-3xl font-bold text-earth-900 dark:text-lsc-orange-light">{userName}</h2>
             <p className="text-earth-700 dark:text-earth-200">has successfully completed</p>
-            <p className="text-xl font-semibold text-blue-900 dark:text-blue-300">{certificate.course_title}</p>
+            <p className="text-xl font-semibold text-earth-900 dark:text-lsc-orange-light">{certificate.course_title}</p>
             <p className="text-sm text-earth-600 dark:text-earth-300">Issued: {issuedDate}</p>
             <div className="pt-4 border-t dark:border-earth-700">
               <p className="text-xs text-earth-600 dark:text-earth-300">Certificate ID: {certificate.certificate_number}</p>
@@ -135,7 +135,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
           </div>
 
           {/* Certificate Details */}
-          <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg space-y-2">
+          <div className="bg-earth-50 dark:bg-earth-800/20 p-4 rounded-lg space-y-2">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-earth-600 dark:text-earth-300">Certificate Number</p>
@@ -204,8 +204,8 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
             </Button>
           </div>
 
-          <Alert className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
-            <AlertDescription className="text-sm text-blue-900 dark:text-blue-300">
+          <Alert className="bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700">
+            <AlertDescription className="text-sm text-earth-900 dark:text-lsc-orange-light">
               This certificate verifies your completion of the course. Keep it for your records and share it with others to showcase your learning achievement.
             </AlertDescription>
           </Alert>

@@ -314,7 +314,7 @@ export function getNoteCategoryColor(category: NoteCategory): string {
     case 'general':
       return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300'
     case 'account':
-      return 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
+      return 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
     case 'behavior':
       return 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400'
     case 'special_needs':
@@ -340,7 +340,7 @@ export function getMessageTypeColor(type: MessageType): string {
     case 'account_blocked':
       return 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
     case 'welcome_new_patron':
-      return 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
+      return 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
     case 'custom':
       return 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400'
     default:

@@ -365,11 +365,11 @@ export default function LearnPage() {
               {quickPicks.fifteenMin.length > 0 && (
                 <Link
                   to={`/learn/course/${quickPicks.fifteenMin[0]!.id}`}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors border border-blue-200 dark:border-blue-800"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light rounded-xl hover:bg-earth-100 dark:hover:bg-earth-800/30 transition-colors border border-earth-200 dark:border-earth-700"
                 >
                   <Coffee className="w-4 h-4" />
                   <span className="font-medium">~15 min</span>
-                  <span className="text-blue-600 dark:text-blue-300 truncate max-w-32">{quickPicks.fifteenMin[0]!.title}</span>
+                  <span className="text-lsc-orange dark:text-lsc-orange-light truncate max-w-32">{quickPicks.fifteenMin[0]!.title}</span>
                 </Link>
               )}
               {quickPicks.thirtyMin.length > 0 && (

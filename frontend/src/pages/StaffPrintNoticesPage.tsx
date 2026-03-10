@@ -341,7 +341,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
       case "generated":
       case "closed":
       case "generating":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400"
+        return "bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light"
       case "printed":
         return "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400"
       default:
@@ -405,7 +405,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-3">
-                  <Package className="w-8 h-8 text-blue-500" />
+                  <Package className="w-8 h-8 text-earth-500" />
                   <div>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{dashboardStats.open_batches}</p>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">Open Batches</p>
@@ -556,7 +556,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
                                     href={getNoticePdfUrl(notice.id)}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="p-1.5 text-blue-600 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 rounded"
+                                    className="p-1.5 text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 rounded"
                                     title="View PDF"
                                   >
                                     <Eye className="w-4 h-4" />
@@ -666,7 +666,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
                             href={getBatchManifestUrl(batch.id)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-3 py-1.5 text-xs bg-blue-600 hover:bg-blue-700 text-white rounded flex items-center gap-1"
+                            className="px-3 py-1.5 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded flex items-center gap-1"
                           >
                             <Download className="w-3 h-3" /> Manifest
                           </a>
@@ -860,7 +860,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
                             {patron.library_card}
                           </td>
                           <td className="px-4 py-3">
-                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 capitalize">
+                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light capitalize">
                               {patron.notice_preference}
                             </span>
                           </td>
@@ -999,7 +999,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
                     <button
                       onClick={() => addPendingToBatchMutation.mutate(selectedBatch.id)}
                       disabled={addPendingToBatchMutation.isPending}
-                      className="px-3 py-1.5 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded flex items-center gap-1"
+                      className="px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded flex items-center gap-1"
                     >
                       <Plus className="w-4 h-4" /> Add Pending
                     </button>
@@ -1023,7 +1023,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
                   <button
                     onClick={() => generatePdfsMutation.mutate(selectedBatch.id)}
                     disabled={generatePdfsMutation.isPending}
-                    className="px-3 py-1.5 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded flex items-center gap-1"
+                    className="px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded flex items-center gap-1"
                   >
                     <FileText className="w-4 h-4" /> Generate PDFs
                   </button>
@@ -1035,7 +1035,7 @@ export default function StaffPrintNoticesPage(): React.ReactElement {
                         href={getBatchManifestUrl(selectedBatch.id)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-3 py-1.5 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded flex items-center gap-1"
+                        className="px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded flex items-center gap-1"
                       >
                         <Download className="w-4 h-4" /> Download Manifest
                       </a>

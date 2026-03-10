@@ -81,7 +81,7 @@ export default function PersonalizationSettingsPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`w-full text-left px-4 py-2 rounded-lg transition-colors ${
                     activeTab === tab.id
-                      ? 'bg-blue-100 dark:bg-blue-900 text-blue-900 dark:text-blue-100'
+                      ? 'bg-earth-100 dark:bg-earth-800 text-earth-900 dark:text-earth-200'
                       : 'text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
                   }`}
                 >

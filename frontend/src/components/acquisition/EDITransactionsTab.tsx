@@ -74,7 +74,7 @@ function getStatusBadgeClasses(status: EDITransactionStatus): string {
     case "failed":
       return "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
     case "acknowledged":
-      return "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+      return "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light"
     default:
       return "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-200"
   }
@@ -389,7 +389,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                     <td className="px-4 py-3">
                       <span className="inline-flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                         {tx.direction === "outbound" ? (
-                          <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5 text-blue-500" />
+                          <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5 text-earth-500" />
                         ) : (
                           <ArrowDownLeft aria-hidden="true" className="w-3.5 h-3.5 text-green-500" />
                         )}
@@ -515,7 +515,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                       <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Direction</p>
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream capitalize mt-1 flex items-center gap-1">
                         {detailTransaction.direction === "outbound" ? (
-                          <ArrowUpRight aria-hidden="true" className="w-4 h-4 text-blue-500" />
+                          <ArrowUpRight aria-hidden="true" className="w-4 h-4 text-earth-500" />
                         ) : (
                           <ArrowDownLeft aria-hidden="true" className="w-4 h-4 text-green-500" />
                         )}

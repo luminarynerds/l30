@@ -63,8 +63,8 @@ export default function RubricsPage() {
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-3 bg-blue-100 dark:bg-blue-900/40 rounded-lg">
-            <Scale className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+          <div className="p-3 bg-earth-100 dark:bg-earth-800/40 rounded-lg">
+            <Scale className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <div>
             <h1 className="text-3xl font-bold text-earth-900 dark:text-white">
@@ -89,7 +89,7 @@ export default function RubricsPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search rubrics..."
                 aria-label="Search rubrics"
-                className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-earth-700 dark:text-white"
+                className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent dark:bg-earth-700 dark:text-white"
               />
             </div>
           </div>
@@ -98,7 +98,7 @@ export default function RubricsPage() {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-earth-700 dark:text-white"
+              className="px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent dark:bg-earth-700 dark:text-white"
             >
               <option value="">All Categories</option>
               {categories.map((cat) => (
@@ -123,7 +123,7 @@ export default function RubricsPage() {
 
             <button
               type="submit"
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
             >
               Search
             </button>
@@ -134,7 +134,7 @@ export default function RubricsPage() {
       {/* Loading State */}
       {loading && (
         <div className="text-center py-12">
-          <Loader2 className="h-12 w-12 motion-safe:animate-spin motion-reduce:animate-none text-blue-500 mx-auto mb-4" aria-hidden="true" />
+          <Loader2 className="h-12 w-12 motion-safe:animate-spin motion-reduce:animate-none text-earth-500 mx-auto mb-4" aria-hidden="true" />
           <p className="text-earth-600 dark:text-earth-300">Loading rubrics...</p>
         </div>
       )}
@@ -145,7 +145,7 @@ export default function RubricsPage() {
           <p className="text-red-500">{error}</p>
           <button
             onClick={loadRubrics}
-            className="mt-4 px-4 py-2 text-blue-600 hover:underline"
+            className="mt-4 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:underline"
           >
             Try again
           </button>

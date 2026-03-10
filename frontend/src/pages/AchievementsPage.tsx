@@ -35,7 +35,7 @@ const CATEGORY_ICONS: Record<string, typeof Award> = {
 
 const CATEGORY_COLORS: Record<string, string> = {
   course: 'text-lsc-orange bg-lsc-cream dark:bg-lsc-dark/30',
-  exploration: 'text-blue-500 bg-blue-100 dark:bg-blue-900/30',
+  exploration: 'text-earth-500 bg-earth-100 dark:bg-earth-800/30',
   streak: 'text-orange-500 bg-orange-100 dark:bg-orange-900/30',
   lab: 'text-lsc-orange bg-lsc-cream dark:bg-earth-800/30',
   secret: 'text-purple-500 bg-purple-100 dark:bg-purple-900/30',
@@ -190,7 +190,7 @@ export default function AchievementsPage() {
                 <div className="flex gap-4 overflow-x-auto pb-2">
                   {recentlyEarned.map((achievement) => {
                     const Icon = CATEGORY_ICONS[achievement.category] || Award;
-                    const colorClass = CATEGORY_COLORS[achievement.category] || 'text-lsc-dark/70 bg-lsc-cream dark:bg-lsc-brown';
+                    const colorClass = CATEGORY_COLORS[achievement.category] || 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-cream dark:bg-lsc-brown';
                     return (
                       <div
                         key={achievement.id}
@@ -220,7 +220,7 @@ export default function AchievementsPage() {
             )}
             {Object.entries(byCategory).map(([category, achievements]) => {
               const Icon = CATEGORY_ICONS[category] || Award;
-              const colorClass = CATEGORY_COLORS[category] || 'text-lsc-dark/70 bg-lsc-cream dark:bg-lsc-brown';
+              const colorClass = CATEGORY_COLORS[category] || 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-cream dark:bg-lsc-brown';
               const earnedInCategory = achievements.filter(a => earnedIds.has(a.id)).length;
 
               return (
@@ -258,7 +258,7 @@ export default function AchievementsPage() {
                           <div className="flex items-start gap-4">
                             <div className={clsx(
                               'w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0',
-                              earned ? colorClass : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70'
+                              earned ? colorClass : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70'
                             )}>
                               {earned ? <Icon aria-hidden="true" className="w-6 h-6" /> : <Lock aria-hidden="true" className="w-5 h-5" />}
                             </div>

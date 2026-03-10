@@ -50,7 +50,7 @@ const RECOGNITION_COLORS: Record<string, string> = {
   bronze: 'text-amber-700 bg-amber-100 dark:text-amber-400 dark:bg-amber-900/30',
   silver: 'text-earth-700 bg-earth-100 dark:text-earth-300 dark:bg-earth-800',
   gold: 'text-yellow-700 bg-yellow-100 dark:text-yellow-400 dark:bg-yellow-900/30',
-  platinum: 'text-blue-700 bg-blue-100 dark:text-blue-400 dark:bg-blue-900/30',
+  platinum: 'text-lsc-orange bg-earth-100 dark:text-lsc-orange-light dark:bg-earth-800/30',
   champion: 'text-purple-700 bg-purple-100 dark:text-purple-400 dark:bg-purple-900/30',
 };
 
@@ -58,7 +58,7 @@ const STATUS_COLORS: Record<string, string> = {
   active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
   inactive: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
   on_leave: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-  pending_approval: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+  pending_approval: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
   terminated: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
 };
 
@@ -310,8 +310,8 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
               {
                 label: 'Pending Approval',
                 count: volunteers.filter((v) => v.status === 'pending_approval').length,
-                color: 'text-blue-700 dark:text-blue-400',
-                icon: <AlertTriangle className="w-6 h-6 text-blue-500" />,
+                color: 'text-lsc-orange dark:text-lsc-orange-light',
+                icon: <AlertTriangle className="w-6 h-6 text-earth-500" />,
               },
               {
                 label: 'On Leave',
@@ -357,7 +357,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
             <div className="space-y-4">
               <div className="flex items-center gap-3 flex-wrap">
                 <div className="relative flex-1 min-w-48">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
                   <input
                     type="text"
                     placeholder="Search volunteers..."
@@ -436,7 +436,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                           </span>
                         )}
                         {volunteer.training_completed && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light">
                             <CheckCircle className="w-3 h-3" /> Trained
                           </span>
                         )}
@@ -1135,7 +1135,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                       </div>
                       <button
                         onClick={() => deleteScheduleMutation.mutate({ volunteerId: scheduleVolunteerId, date: entry.date })}
-                        className="p-1 text-lsc-dark/40 hover:text-red-500 rounded"
+                        className="p-1 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-red-500 rounded"
                         title="Remove entry"
                       >
                         <X className="w-4 h-4" />

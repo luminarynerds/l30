@@ -86,8 +86,8 @@ export const HoldOnCheckinModal: React.FC<HoldOnCheckinModalProps> = ({
           </div>
 
           {/* Instructions */}
-          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
-            <p className="text-sm text-blue-900 dark:text-blue-200">
+          <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-3">
+            <p className="text-sm text-earth-900 dark:text-lsc-orange-light/80">
               <strong>Action required:</strong> You must acknowledge that you are aware of the ready holds before proceeding.
             </p>
           </div>

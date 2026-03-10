@@ -314,7 +314,7 @@ export function TechBookingPage() {
                       </div>
 
                       {/* Reminders */}
-                      <div className="flex items-center space-x-2 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                      <div className="flex items-center space-x-2 p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-earth-200 dark:border-earth-700">
                         <Checkbox
                           id="reminders"
                           checked={agreeToReminders}
@@ -345,7 +345,7 @@ export function TechBookingPage() {
                         type="submit"
                         disabled={createBookingMutation.isPending || !selectedTopic}
                         size="lg"
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white text-base py-6"
+                        className="w-full bg-lsc-orange hover:bg-lsc-orange/90 text-white text-base py-6"
                       >
                         {createBookingMutation.isPending ? (
                           <Loader className="w-5 h-5 motion-safe:animate-spin mr-2" />
@@ -466,7 +466,7 @@ function MyTechBookings() {
                   booking.status === 'confirmed'
                     ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
                     : booking.status === 'completed'
-                      ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300'
+                      ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light'
                       : booking.status === 'cancelled'
                         ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300'
                         : booking.status === 'in_progress'
@@ -518,30 +518,30 @@ function MyTechBookings() {
             {(booking as techBookingAPI.BookingDetailResponse).follow_ups?.map((followUp) => (
               followUp.status === 'pending' && !followUp.patron_agreed && (
                 <div key={followUp.id} className="mt-3 pt-3 border-t border-earth-200 dark:border-earth-700">
-                  <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                  <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-earth-200 dark:border-earth-700">
                     <div className="flex items-center gap-2 mb-2">
-                      <ArrowRight className="w-4 h-4 text-blue-600" />
-                      <span className="font-medium text-blue-900 dark:text-blue-200 text-sm">
+                      <ArrowRight className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+                      <span className="font-medium text-earth-900 dark:text-lsc-orange-light/80 text-sm">
                         Follow-Up Recommended
                       </span>
                     </div>
                     {followUp.reason && (
-                      <p className="text-sm text-blue-800 dark:text-blue-300 mb-2">{followUp.reason}</p>
+                      <p className="text-sm text-earth-800 dark:text-lsc-orange-light mb-2">{followUp.reason}</p>
                     )}
                     {followUp.suggested_topics && followUp.suggested_topics.length > 0 && (
-                      <p className="text-sm text-blue-700 dark:text-blue-300 mb-2">
+                      <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mb-2">
                         Topics: {followUp.suggested_topics.join(', ')}
                       </p>
                     )}
                     {followUp.suggested_timing && (
-                      <p className="text-sm text-blue-700 dark:text-blue-300 mb-2">
+                      <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mb-2">
                         Suggested timing: {followUp.suggested_timing}
                       </p>
                     )}
                     <div className="flex gap-2 mt-2">
                       <Button
                         size="sm"
-                        className="bg-blue-600 text-white"
+                        className="bg-lsc-orange text-white"
                         disabled={followUpAcceptMutation.isPending}
                         onClick={() => followUpAcceptMutation.mutate({
                           bookingId: booking.id,
@@ -608,32 +608,32 @@ function BookingHistory() {
   return (
     <div className="space-y-4">
       {/* Summary */}
-      <Card className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
+      <Card className="bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700">
         <CardContent className="p-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
             <div>
-              <div className="text-2xl font-bold text-blue-900 dark:text-blue-200">{history.total_sessions}</div>
-              <div className="text-sm text-blue-700 dark:text-blue-300">Total Sessions</div>
+              <div className="text-2xl font-bold text-earth-900 dark:text-lsc-orange-light/80">{history.total_sessions}</div>
+              <div className="text-sm text-lsc-orange dark:text-lsc-orange-light">Total Sessions</div>
             </div>
             <div>
-              <div className="text-2xl font-bold text-blue-900 dark:text-blue-200">
+              <div className="text-2xl font-bold text-earth-900 dark:text-lsc-orange-light/80">
                 {history.topics_covered.length}
               </div>
-              <div className="text-sm text-blue-700 dark:text-blue-300">Topics Explored</div>
+              <div className="text-sm text-lsc-orange dark:text-lsc-orange-light">Topics Explored</div>
             </div>
             <div>
-              <div className="text-2xl font-bold text-blue-900 dark:text-blue-200">
+              <div className="text-2xl font-bold text-earth-900 dark:text-lsc-orange-light/80">
                 {history.impact_summary?.skills_learned.length || 0}
               </div>
-              <div className="text-sm text-blue-700 dark:text-blue-300">Skills Learned</div>
+              <div className="text-sm text-lsc-orange dark:text-lsc-orange-light">Skills Learned</div>
             </div>
             <div>
-              <div className="text-2xl font-bold text-blue-900 dark:text-blue-200">
+              <div className="text-2xl font-bold text-earth-900 dark:text-lsc-orange-light/80">
                 {history.impact_summary
                   ? `${Math.round(history.impact_summary.goal_achievement_rate * 100)}%`
                   : '0%'}
               </div>
-              <div className="text-sm text-blue-700 dark:text-blue-300">Goals Achieved</div>
+              <div className="text-sm text-lsc-orange dark:text-lsc-orange-light">Goals Achieved</div>
             </div>
           </div>
         </CardContent>
@@ -672,7 +672,7 @@ function BookingHistory() {
                   <div key={note.id} className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                     <p>{note.content}</p>
                     {note.recommendations && (
-                      <p className="mt-1 text-blue-700 dark:text-blue-300">
+                      <p className="mt-1 text-lsc-orange dark:text-lsc-orange-light">
                         Next steps: {note.recommendations}
                       </p>
                     )}
@@ -776,18 +776,18 @@ function ProgressView() {
     <div className="space-y-4">
       {/* Progress Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 dark:border-blue-800">
+        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-earth-200 dark:border-earth-700">
           <CardHeader className="pb-2">
-            <CardTitle className="text-lg text-blue-900 dark:text-blue-200 flex items-center gap-2">
+            <CardTitle className="text-lg text-earth-900 dark:text-lsc-orange-light/80 flex items-center gap-2">
               <TrendingUp className="w-5 h-5" />
               Confidence Growth
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-blue-700 dark:text-blue-300">
+            <div className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">
               +{impact.average_confidence_improvement.toFixed(1)}
             </div>
-            <p className="text-sm text-blue-600 mt-1">Average confidence improvement per session</p>
+            <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-1">Average confidence improvement per session</p>
           </CardContent>
         </Card>
 
@@ -869,7 +869,7 @@ function ProgressView() {
           <p className="text-lg font-medium">
             Patience + practice = tech confidence
           </p>
-          <p className="text-sm mt-2 text-blue-100">
+          <p className="text-sm mt-2 text-earth-100">
             Every session is a step forward. Keep learning at your own pace!
           </p>
         </CardContent>

@@ -31,7 +31,7 @@ import {
 
 const STATUS_COLORS: Record<string, string> = {
   pending: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200',
-  earned: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200',
+  earned: 'bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80',
   paid: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200',
 }
 

@@ -68,7 +68,7 @@ export default function AdminIndieContentPage() {
   const statusBadge = (status: string) => {
     const colors: Record<string, string> = {
       approved: 'bg-sage-100 text-sage-800 dark:bg-sage-900/30 dark:text-sage-300',
-      submitted: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
+      submitted: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
       staff_review: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
       ai_review: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
       rejected: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
@@ -83,7 +83,7 @@ export default function AdminIndieContentPage() {
   }
 
   const statCards = [
-    { label: 'Total', value: stats?.total_submissions ?? 0, color: 'text-earth-600' },
+    { label: 'Total', value: stats?.total_submissions ?? 0, color: 'text-earth-600 dark:text-earth-200' },
     { label: 'Pending', value: stats?.pending_review ?? 0, color: 'text-amber-600' },
     { label: 'Approved', value: stats?.approved ?? 0, color: 'text-sage-600' },
     { label: 'Rejected', value: stats?.rejected ?? 0, color: 'text-red-600' },

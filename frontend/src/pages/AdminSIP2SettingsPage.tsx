@@ -354,7 +354,7 @@ export default function AdminSIP2SettingsPage() {
               <span>SIP2 Server: <strong>{config.sip2_enabled ? 'Enabled' : 'Disabled'}</strong></span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-blue-500" />
+              <span className="w-2 h-2 rounded-full bg-earth-500" />
               <span>Endpoint: <strong>{config.sip2_host}:{config.sip2_port}</strong></span>
             </div>
             <div className="flex items-center gap-2">
@@ -362,7 +362,7 @@ export default function AdminSIP2SettingsPage() {
               <span>Encryption: <strong>{config.sip2_use_tls ? 'TLS Enabled' : 'Unencrypted'}</strong></span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-blue-500" />
+              <span className="w-2 h-2 rounded-full bg-earth-500" />
               <span>Max Kiosks: <strong>{config.sip2_max_connections}</strong></span>
             </div>
           </div>

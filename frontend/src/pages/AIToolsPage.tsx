@@ -432,7 +432,7 @@ export default function AIToolsPage(): React.ReactElement {
                         <span className="text-xs font-semibold text-lsc-white">60% routine</span>
                       </div>
                       <div className="flex-1 bg-lsc-orange/30 rounded-r-lg flex items-center justify-center">
-                        <span className="text-xs font-semibold text-lsc-dark">40% meaningful</span>
+                        <span className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream">40% meaningful</span>
                       </div>
                     </div>
                   </div>
@@ -443,7 +443,7 @@ export default function AIToolsPage(): React.ReactElement {
                   <div className="flex gap-4 items-center">
                     <div className="flex-1 flex gap-2 h-12">
                       <div className="flex-1 bg-lsc-orange/30 rounded-l-lg flex items-center justify-center">
-                        <span className="text-xs font-semibold text-lsc-dark">25% routine</span>
+                        <span className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream">25% routine</span>
                       </div>
                       <div className="flex-1 bg-lsc-orange rounded-r-lg flex items-center justify-center">
                         <span className="text-xs font-semibold text-lsc-white">75% meaningful</span>
