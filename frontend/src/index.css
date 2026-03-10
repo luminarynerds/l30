@@ -69,8 +69,8 @@ body {
   --bg-cream: #FAF8FA;
   --text-dark: #1E1A24;
   --brown-header: #FFFFFF;
-  --accent-orange: #A86060;
-  --accent-orange-light: #C88080;
+  --accent-orange: #945252;
+  --accent-orange-light: #A86060;
   --card-white: #FFFFFF;
   --border-light: #E0DCE4;
   --text-muted: #6E6A76;
@@ -80,7 +80,9 @@ body {
   --text-heading: #1E1A24;
   --border-medium: #C8C4CE;
   --border-subtle: #E0DCE4;
-  --focus-ring-color: #A86060;
+  --focus-ring-color: #945252;
+  --ai-blue: #4A6E66;
+  --foundation-green: #4A6E66;
 }
 
 .light body,
@@ -777,7 +779,7 @@ span.rounded-full, .rounded-full[aria-hidden="true"] {
   background-clip: text;
 }
 .light .text-gradient-warm {
-  background: linear-gradient(135deg, #904E4E 0%, #A86060 40%, #5B8078 100%);
+  background: linear-gradient(135deg, #904E4E 0%, #945252 40%, #4A6E66 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
