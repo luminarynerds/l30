@@ -179,7 +179,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
             {relationships.length > 0 && (
               <div className="mt-4 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4">
                 <h3 className="font-medium text-earth-900 dark:text-white mb-3 flex items-center gap-2">
-                  <Link2 className="w-4 h-4 text-blue-500" />
+                  <Link2 className="w-4 h-4 text-earth-500" />
                   All Relationships
                 </h3>
                 <div className="space-y-2">
@@ -361,7 +361,7 @@ function TreeVisualization({
                         </span>
                       )}
                       {node.children.length > 0 && (
-                        <span className="text-[9px] px-1 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">
+                        <span className="text-[9px] px-1 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
                           {node.children.length}C
                         </span>
                       )}
@@ -385,7 +385,7 @@ function TreeVisualization({
       </div>
       {/* Legend */}
       <div className="flex gap-4 text-[10px] text-earth-500 dark:text-earth-300 mt-4 pt-3 border-t border-earth-100 dark:border-earth-700">
-        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-blue-400" /> Male</span>
+        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-earth-400" /> Male</span>
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-pink-400" /> Female</span>
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-earth-400" /> Unknown</span>
         <span className="flex items-center gap-1">P=Parents C=Children S=Spouses Sib=Siblings</span>
@@ -433,7 +433,7 @@ function computeGenerations(nodes: FamilyTreeNode[], _relationships: Relationshi
 function RelationshipBadge({ type }: { type: string }) {
   const colors: Record<string, string> = {
     parent: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300',
-    child: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300',
+    child: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
     spouse: 'bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-300',
     sibling: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300',
     partner: 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300',
@@ -476,7 +476,7 @@ function PersonDetailPanel({
     birth: 'bg-green-500',
     death: 'bg-earth-500',
     marriage: 'bg-pink-500',
-    immigration: 'bg-blue-500',
+    immigration: 'bg-earth-500',
     military_service: 'bg-red-500',
     education: 'bg-purple-500',
     occupation: 'bg-amber-500',
@@ -497,7 +497,7 @@ function PersonDetailPanel({
           )}
         </div>
         <div className="flex gap-1 flex-shrink-0">
-          <button onClick={onEdit} className="p-1.5 text-blue-500 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 rounded" title="Edit">
+          <button onClick={onEdit} className="p-1.5 text-earth-500 hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 rounded" title="Edit">
             <Edit3 className="w-4 h-4" />
           </button>
           <button onClick={onDelete} className="p-1.5 text-red-500 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded" title="Delete">

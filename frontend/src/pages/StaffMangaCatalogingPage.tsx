@@ -692,7 +692,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                             <span>Format: {t.format}</span>
                             <span>Language: {t.original_language}</span>
                             {t.auto_fetch_cover && <span className="text-green-600">Auto-cover</span>}
-                            {t.auto_increment_volume && <span className="text-blue-600">Auto-increment</span>}
+                            {t.auto_increment_volume && <span className="text-lsc-orange dark:text-lsc-orange-light">Auto-increment</span>}
                           </div>
                         </div>
                         <button onClick={() => handleDeleteTemplate(t.id)}

@@ -200,7 +200,7 @@ const AgendaEventCard = React.memo(function AgendaEventCard({
               </span>
             )}
             {event.is_virtual && (
-              <span className="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">
+              <span className="text-xs px-2 py-1 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
                 Virtual
               </span>
             )}

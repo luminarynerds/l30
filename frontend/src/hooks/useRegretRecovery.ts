@@ -131,10 +131,10 @@ export const SEVERITY_COLORS: Record<RegretRecoveryTimeline['severity'], {
   icon: string
 }> = {
   low: {
-    bg: 'bg-blue-50 dark:bg-blue-900/20',
-    text: 'text-blue-800 dark:text-blue-200',
-    border: 'border-blue-200 dark:border-blue-800',
-    icon: 'text-blue-600 dark:text-blue-400',
+    bg: 'bg-earth-50 dark:bg-earth-800/20',
+    text: 'text-earth-800 dark:text-lsc-orange-light/80',
+    border: 'border-earth-200 dark:border-earth-700',
+    icon: 'text-lsc-orange dark:text-lsc-orange-light',
   },
   medium: {
     bg: 'bg-amber-50 dark:bg-amber-900/20',

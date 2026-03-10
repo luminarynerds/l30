@@ -177,7 +177,7 @@ export default function MeetingDetailPage() {
             <div className="flex justify-between items-start mb-4">
               <div>
                 <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{meeting.title}</h1>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-dark mt-2">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-dark dark:text-lsc-cream mt-2">
                   {meetingTypeLabels[meeting.meeting_type] || meeting.meeting_type}
                 </span>
               </div>
@@ -207,7 +207,7 @@ export default function MeetingDetailPage() {
                 </div>
               )}
               {meeting.is_virtual && meeting.virtual_meeting_url && (
-                <div className="flex items-center gap-3 text-blue-600 dark:text-blue-400">
+                <div className="flex items-center gap-3 text-lsc-orange dark:text-lsc-orange-light">
                   <Video className="h-5 w-5" />
                   <a href={meeting.virtual_meeting_url} target="_blank" rel="noopener noreferrer" className="hover:underline">
                     Join Virtual Meeting
@@ -260,7 +260,7 @@ export default function MeetingDetailPage() {
                       </>
                     )}
                   </button>
-                  <p className="text-xs text-lsc-dark/70 mt-2">Requires Ollama to be running locally</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Requires Ollama to be running locally</p>
                 </div>
               ) : brief.status === "generating" ? (
                 <div className="text-center py-8">
@@ -319,7 +319,7 @@ export default function MeetingDetailPage() {
                     </div>
                   )}
 
-                  <div className="text-xs text-lsc-dark/70 pt-4 border-t border-lsc-border dark:border-earth-700">
+                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 pt-4 border-t border-lsc-border dark:border-earth-700">
                     Generated with {brief.model_used} in {brief.generation_time_ms}ms
                   </div>
                 </div>
@@ -355,13 +355,13 @@ export default function MeetingDetailPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Resources</h2>
             <div className="space-y-2">
-              <Link to="/board/documents" className="block text-sm text-blue-600 dark:text-blue-400 hover:underline">
+              <Link to="/board/documents" className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline">
                 View Meeting Documents
               </Link>
-              <Link to="/board/minutes" className="block text-sm text-blue-600 dark:text-blue-400 hover:underline">
+              <Link to="/board/minutes" className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline">
                 Past Meeting Minutes
               </Link>
-              <Link to="/board/members" className="block text-sm text-blue-600 dark:text-blue-400 hover:underline">
+              <Link to="/board/members" className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline">
                 Board Members
               </Link>
             </div>

@@ -26,8 +26,8 @@ const notificationConfig: Record<string, { icon: React.ElementType; colorClass: 
   },
   progress: {
     icon: TrendingUp,
-    colorClass: 'text-blue-600 dark:text-blue-400',
-    bgClass: 'bg-blue-100 dark:bg-blue-900/30',
+    colorClass: 'text-lsc-orange dark:text-lsc-orange-light',
+    bgClass: 'bg-earth-100 dark:bg-earth-800/30',
   },
   comment: {
     icon: MessageCircle,

@@ -517,7 +517,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                       <Database className="w-4 h-4" />
                       <span className="text-xs uppercase">Checked Out</span>
                     </div>
-                    <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                    <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                       {stats.checked_out.toLocaleString()}
                     </p>
                   </div>

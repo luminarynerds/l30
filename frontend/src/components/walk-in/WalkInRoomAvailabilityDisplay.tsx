@@ -49,27 +49,27 @@ export default function WalkInRoomAvailabilityDisplay() {
           </h2>
           <button
             onClick={() => refetch()}
-            className="p-2 hover:bg-blue-500 rounded-full transition"
+            className="p-2 hover:bg-lsc-orange/80 rounded-full transition"
             title="Refresh"
           >
             <RefreshCw className={`w-6 h-6 ${isLoading ? 'animate-spin' : ''}`} />
           </button>
         </div>
 
-        <p className="text-blue-100 text-lg">
+        <p className="text-earth-100 text-lg">
           No advance booking needed. Walk in and use a room instantly.
         </p>
 
         {/* Available Count Highlight */}
         {isLoading ? (
           <div className="mt-4 flex items-center gap-2">
-            <div className="h-16 w-32 bg-blue-500 rounded animate-pulse"></div>
+            <div className="h-16 w-32 bg-earth-500 rounded animate-pulse"></div>
           </div>
         ) : (
           <div className="mt-6 flex items-end gap-6">
             <div className="text-center">
               <div className="text-6xl font-bold">{roomsDisplay.length}</div>
-              <p className="text-blue-100 text-sm mt-2">Rooms Available</p>
+              <p className="text-earth-100 text-sm mt-2">Rooms Available</p>
             </div>
             {roomsDisplay.some((r) => r.queue_length > 0) && (
               <div className="text-center text-yellow-300">

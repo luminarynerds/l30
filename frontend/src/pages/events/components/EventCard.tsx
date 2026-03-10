@@ -129,7 +129,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-start gap-2">
-                  <h3 className="font-serif font-semibold text-base sm:text-lg text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-serif font-semibold text-base sm:text-lg text-lsc-dark dark:text-lsc-cream line-clamp-2 min-w-0">
                     {event.title}
                   </h3>
                   {/* New This Week Badge */}

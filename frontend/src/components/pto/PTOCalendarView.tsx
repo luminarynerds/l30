@@ -66,7 +66,7 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
 
   const getTypeColor = (pto_type: string) => {
     const colors: Record<string, string> = {
-      vacation: 'bg-blue-500',
+      vacation: 'bg-earth-500',
       sick: 'bg-orange-500',
       personal: 'bg-purple-500',
       bereavement: 'bg-earth-600',
@@ -195,9 +195,9 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
       {/* Stats */}
       {requests.length > 0 && (
         <div className="mt-6 grid grid-cols-4 gap-4">
-          <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-            <p className="text-xs text-blue-600 font-medium">Total Approved</p>
-            <p className="text-lg font-bold text-blue-700 dark:text-blue-300">{requests.filter(r => r.status === 'approved').length}</p>
+          <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-earth-200 dark:border-earth-700">
+            <p className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">Total Approved</p>
+            <p className="text-lg font-bold text-lsc-orange dark:text-lsc-orange-light">{requests.filter(r => r.status === 'approved').length}</p>
           </div>
           <div className="p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-800">
             <p className="text-xs text-purple-600 font-medium">Pending</p>

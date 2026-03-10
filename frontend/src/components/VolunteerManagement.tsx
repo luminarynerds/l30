@@ -794,7 +794,7 @@ const StatCard: React.FC<{
   color: string;
 }> = ({ title, value, icon, color }) => {
   const colorClasses = {
-    blue: 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light',
     green: 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300',
     purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300',
     orange: 'bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-300',

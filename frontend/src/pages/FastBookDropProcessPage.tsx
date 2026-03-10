@@ -324,7 +324,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
       case "yellow":
         return "bg-yellow-500"
       case "blue":
-        return "bg-blue-500"
+        return "bg-earth-500"
       case "red":
         return "bg-red-500"
       default:
@@ -335,7 +335,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center h-screen bg-earth-50 dark:bg-earth-900">
-        <Loader2 className="w-8 h-8 text-blue-600 motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin" />
       </div>
     )
   }
@@ -343,7 +343,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
   if (!user) {
     return (
       <div className="flex items-center justify-center h-screen bg-earth-50 dark:bg-earth-900">
-        <Loader2 className="w-8 h-8 text-blue-600 motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin" />
       </div>
     )
   }
@@ -369,12 +369,12 @@ export default function FastBookDropProcessPage(): React.ReactElement {
           {!isSessionActive ? (
             // No active session
             <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
-              <AlertCircle className="w-16 h-16 text-blue-500 mx-auto mb-4" />
+              <AlertCircle className="w-16 h-16 text-earth-500 mx-auto mb-4" />
               <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">No Active Session</h2>
               <p className="text-earth-600 dark:text-earth-300 mb-6">Start a new fast processing session to begin scanning items</p>
               <button
                 onClick={handleStartSession}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white font-semibold rounded-lg hover:bg-lsc-orange/90 transition"
               >
                 <Play className="w-5 h-5" />
                 Start Fast Processing Session
@@ -396,9 +396,9 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                   <div className="text-sm font-semibold text-yellow-700 dark:text-yellow-300">Holds</div>
                   <div className="text-4xl font-bold text-yellow-600">{activeSession?.holds_trapped || 0}</div>
                 </div>
-                <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg shadow p-4 border-l-4 border-blue-500">
-                  <div className="text-sm font-semibold text-blue-700 dark:text-blue-300">Transit</div>
-                  <div className="text-4xl font-bold text-blue-600">{activeSession?.transits_created || 0}</div>
+                <div className="bg-earth-50 dark:bg-earth-800/20 rounded-lg shadow p-4 border-l-4 border-lsc-orange/50">
+                  <div className="text-sm font-semibold text-lsc-orange dark:text-lsc-orange-light">Transit</div>
+                  <div className="text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light">{activeSession?.transits_created || 0}</div>
                 </div>
                 <div className="bg-red-50 dark:bg-red-900/20 rounded-lg shadow p-4 border-l-4 border-red-500">
                   <div className="text-sm font-semibold text-red-700 dark:text-red-300">Exceptions</div>
@@ -419,7 +419,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                       onClick={() => setSoundEnabled(!soundEnabled)}
                       className={`flex items-center gap-2 px-4 py-2 rounded-lg transition ${
                         soundEnabled
-                          ? "bg-blue-600 text-white hover:bg-blue-700"
+                          ? "bg-lsc-orange text-white hover:bg-lsc-orange/90"
                           : "bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200 hover:bg-earth-300 dark:hover:bg-earth-500"
                       }`}
                     >
@@ -453,7 +453,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                         }
                       }}
                       placeholder="Ready to scan..."
-                      className="w-full px-4 py-3 text-2xl font-mono border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-blue-500 focus:outline-none"
+                      className="w-full px-4 py-3 text-2xl font-mono border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-lsc-orange focus:outline-none"
                       autoFocus
                       disabled={isProcessing}
                     />
@@ -511,7 +511,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                           handleBarcodeScan(lastResult.barcode)
                           setDamageCheckPending(false)
                         }}
-                        className="flex-1 px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition"
+                        className="flex-1 px-4 py-2 bg-lsc-orange text-white font-semibold rounded-lg hover:bg-lsc-orange/90 transition"
                       >
                         Verify Damage
                       </button>

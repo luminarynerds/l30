@@ -60,7 +60,7 @@ export default function RubricAssessPage() {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center">
-          <Loader2 className="h-12 w-12 motion-safe:animate-spin text-blue-500 mx-auto mb-4" />
+          <Loader2 className="h-12 w-12 motion-safe:animate-spin text-earth-500 mx-auto mb-4" />
           <p className="text-earth-600 dark:text-earth-300">Loading...</p>
         </div>
       </div>
@@ -72,7 +72,7 @@ export default function RubricAssessPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center">
           <p className="text-red-500 mb-4">{error || 'Rubric not found'}</p>
-          <Link to="/rubrics" className="text-blue-600 hover:underline">
+          <Link to="/rubrics" className="text-lsc-orange dark:text-lsc-orange-light hover:underline">
             Back to Rubrics
           </Link>
         </div>
@@ -95,7 +95,7 @@ export default function RubricAssessPage() {
           </p>
 
           <div className="bg-earth-50 dark:bg-earth-800 rounded-lg p-6 mb-6">
-            <div className="text-5xl font-bold text-blue-600 dark:text-blue-400 mb-2">
+            <div className="text-5xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-2">
               {existingAssessment.percentage}%
             </div>
             <div className="text-earth-600 dark:text-earth-300">
@@ -116,7 +116,7 @@ export default function RubricAssessPage() {
                 setExistingAssessment(null);
                 navigate(`/rubrics/${rubric.id}/assess`);
               }}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
             >
               Start New Assessment
             </button>

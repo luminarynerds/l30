@@ -186,10 +186,10 @@ export default function DocumentVersionHistory({
 
                   <button
                     onClick={() => handleDownload(version)}
-                    className="flex-shrink-0 p-2 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+                    className="flex-shrink-0 p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                     aria-label={`Download version ${version.version_number}`}
                   >
-                    <Download className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                    <Download className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
                   </button>
                 </div>
               ))}

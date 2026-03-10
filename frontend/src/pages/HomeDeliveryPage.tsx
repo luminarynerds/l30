@@ -45,7 +45,7 @@ type Tab = 'schedule' | 'deliveries' | 'routes';
 
 const STATUS_COLORS: Record<string, string> = {
   scheduled: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-  items_selected: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+  items_selected: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
   packed: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400',
   out_for_delivery: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
   delivered: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
@@ -54,7 +54,7 @@ const STATUS_COLORS: Record<string, string> = {
   cancelled: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
   draft: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
   planned: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-  in_progress: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+  in_progress: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
   completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
 };
 
@@ -447,7 +447,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                             )}
                             <button
                               onClick={() => { setSelectedDelivery(delivery); setShowDeliveryDetailModal(true); }}
-                              className="p-1.5 text-lsc-dark/50 hover:text-lsc-orange rounded"
+                              className="p-1.5 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange rounded"
                               title="View details"
                             >
                               <Eye className="w-4 h-4" />
@@ -478,7 +478,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
               <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div className="flex items-center gap-3 flex-wrap flex-1">
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
                     <input
                       type="text"
                       placeholder="Search patron..."
@@ -516,7 +516,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                             e.target.value = '';
                           }
                         }}
-                        className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg"
+                        className="px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg"
                       >
                         <option value="">Assign to Route...</option>
                         {routesData?.routes?.filter((r) => ['draft', 'planned'].includes(r.status)).map((r) => (
@@ -596,7 +596,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                               <div className="flex items-center gap-1">
                                 <button
                                   onClick={() => { setSelectedDelivery(delivery); setShowDeliveryDetailModal(true); }}
-                                  className="p-1.5 text-lsc-dark/50 hover:text-lsc-orange rounded"
+                                  className="p-1.5 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange rounded"
                                   title="View details"
                                 >
                                   <Eye className="w-4 h-4" />
@@ -604,7 +604,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                                 {delivery.status === 'scheduled' && (
                                   <button
                                     onClick={() => updateDeliveryStatusMutation.mutate({ id: delivery.id, status: 'items_selected' })}
-                                    className="px-2 py-1 text-xs bg-blue-600 hover:bg-blue-700 text-white rounded"
+                                    className="px-2 py-1 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded"
                                   >
                                     Select Items
                                   </button>
@@ -761,7 +761,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                             <button
                               onClick={() => optimizeRouteMutation.mutate(route.id)}
                               disabled={optimizeRouteMutation.isPending}
-                              className="px-2 py-1 text-xs bg-blue-600 hover:bg-blue-700 text-white rounded"
+                              className="px-2 py-1 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded"
                             >
                               Optimize
                             </button>

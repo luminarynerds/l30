@@ -158,7 +158,7 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
               change={12.5}
             />
             <MetricCard
-              icon={<Users className="w-6 h-6 text-blue-500" />}
+              icon={<Users className="w-6 h-6 text-earth-500" />}
               label="Total Borrows"
               value={totalBorrows}
               change={8.2}

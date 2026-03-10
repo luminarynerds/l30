@@ -312,14 +312,14 @@ export default function AdminSystemLimitsPage() {
 
           {/* Right column: Impact and examples */}
           <div>
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 h-full">
+            <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 h-full">
               <div className="flex items-start gap-2 mb-3">
-                <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+                <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <p className="font-semibold text-blue-900 dark:text-blue-200 text-sm mb-2">
+                  <p className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 text-sm mb-2">
                     Impact
                   </p>
-                  <p className="text-blue-800 dark:text-blue-300 text-sm mb-3">
+                  <p className="text-earth-800 dark:text-lsc-orange-light text-sm mb-3">
                     {config.impact}
                   </p>
                 </div>
@@ -332,7 +332,7 @@ export default function AdminSystemLimitsPage() {
                 <ul className="text-xs text-lsc-dark/80 dark:text-lsc-cream/80 space-y-1">
                   {config.examples.map((example, idx) => (
                     <li key={idx} className="flex gap-2">
-                      <span className="text-blue-600 dark:text-blue-400 flex-shrink-0">•</span>
+                      <span className="text-lsc-orange dark:text-lsc-orange-light flex-shrink-0">•</span>
                       <span>{example}</span>
                     </li>
                   ))}

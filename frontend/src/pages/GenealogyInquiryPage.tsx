@@ -21,7 +21,7 @@ import {
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.ReactNode; description: string }> = {
   new: {
     label: 'Submitted',
-    color: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-800',
+    color: 'bg-earth-50 text-lsc-orange border-earth-200 dark:bg-earth-800/20 dark:text-lsc-orange-light dark:border-earth-700',
     icon: <Send className="w-3.5 h-3.5" />,
     description: 'Your inquiry has been received and is waiting for a genealogist.',
   },
@@ -196,9 +196,9 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
           )}
 
           {inquiry.status === 'new' && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3 flex gap-2">
-              <Clock className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
-              <p className="text-xs text-blue-900 dark:text-blue-100">
+            <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-3 flex gap-2">
+              <Clock className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+              <p className="text-xs text-earth-900 dark:text-earth-200">
                 Patricia typically responds within <strong>2 business days</strong> using your preferred contact method ({inquiry.preferred_contact}).
               </p>
             </div>
@@ -433,9 +433,9 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
       </div>
 
       {/* Accessibility Note */}
-      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 flex gap-3">
-        <HelpCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
-        <div className="text-sm text-blue-900 dark:text-blue-100">
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 flex gap-3">
+        <HelpCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+        <div className="text-sm text-earth-900 dark:text-earth-200">
           <strong>Need help with the form?</strong> Call the library at (555) LIBRARY and ask for Patricia. She's happy to take your inquiry by phone.
         </div>
       </div>
@@ -659,7 +659,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                           'text-xs px-2.5 py-1 rounded-full font-medium',
                           enrollment.status === 'completed'
                             ? 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-300'
-                            : 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300'
+                            : 'bg-earth-50 text-lsc-orange dark:bg-earth-800/20 dark:text-lsc-orange-light'
                         )}>
                           {enrollment.status.charAt(0).toUpperCase() + enrollment.status.slice(1)}
                         </span>

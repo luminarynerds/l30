@@ -275,16 +275,16 @@ export default function AtRiskPatronsPanel({
 
       {/* Bulk Actions */}
       {selectedPatrons.size > 0 && (
-        <div className="p-4 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700">
+        <div className="p-4 rounded-lg bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-600">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-blue-900 dark:text-blue-100">
+            <p className="text-sm font-medium text-earth-900 dark:text-earth-200">
               {selectedPatrons.size} patron{selectedPatrons.size !== 1 ? "s" : ""} selected
             </p>
             <div className="flex gap-2">
               <button
                 onClick={sendNotices}
                 disabled={isProcessing}
-                className="flex items-center gap-2 px-3 py-1 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-3 py-1 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50"
               >
                 <Mail className="w-4 h-4" />
                 Send Notices

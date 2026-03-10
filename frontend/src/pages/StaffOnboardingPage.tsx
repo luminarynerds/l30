@@ -177,11 +177,11 @@ export default function StaffOnboardingPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-earth-600 dark:text-earth-300">In Progress</p>
-                  <p className="text-2xl font-bold mt-1 text-blue-600">
+                  <p className="text-2xl font-bold mt-1 text-lsc-orange dark:text-lsc-orange-light">
                     {summary.in_progress_count}
                   </p>
                 </div>
-                <Clock className="w-8 h-8 text-blue-400 opacity-50" />
+                <Clock className="w-8 h-8 text-earth-400 opacity-50" />
               </div>
             </CardContent>
           </Card>
@@ -231,7 +231,7 @@ export default function StaffOnboardingPage() {
       <Card className="mb-8 border-l-4 border-l-blue-500">
         <CardHeader>
           <CardTitle className="text-xl flex items-center gap-2">
-            <BookOpenCheck className="w-5 h-5 text-blue-600" />
+            <BookOpenCheck className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             Role Clarity Toolkit
           </CardTitle>
           <p className="text-sm text-earth-600 dark:text-earth-300">Know what you are supposed to do and who to call next.</p>

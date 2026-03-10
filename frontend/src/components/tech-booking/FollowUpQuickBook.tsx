@@ -132,11 +132,11 @@ export function FollowUpQuickBook({
 
           {/* Staff Recommendation */}
           {impact.staff_recommendation && (
-            <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800">
-              <h4 className="text-sm font-semibold text-blue-900 dark:text-blue-100 mb-1">
+            <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-earth-200 dark:border-earth-700">
+              <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-200 mb-1">
                 Recommendation
               </h4>
-              <p className="text-sm text-blue-800 dark:text-blue-300">{impact.staff_recommendation}</p>
+              <p className="text-sm text-earth-800 dark:text-lsc-orange-light">{impact.staff_recommendation}</p>
             </div>
           )}
         </div>

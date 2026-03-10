@@ -270,7 +270,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       case "outage":
         return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
       case "maintenance":
-        return "text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/30"
+        return "text-lsc-orange dark:text-lsc-orange-light bg-earth-100 dark:bg-earth-800/30"
       default:
         return "text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700"
     }
@@ -285,7 +285,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       case "outage":
         return <XCircle className="w-4 h-4 text-red-500" />
       default:
-        return <Clock className="w-4 h-4 text-blue-500" />
+        return <Clock className="w-4 h-4 text-earth-500" />
     }
   }
 
@@ -419,7 +419,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
                               <Shield className="w-4 h-4 text-red-500" title="Critical service" />
                             )}
                             {service.is_public && (
-                              <Globe className="w-4 h-4 text-blue-500" title="Public status" />
+                              <Globe className="w-4 h-4 text-earth-500" title="Public status" />
                             )}
                           </div>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

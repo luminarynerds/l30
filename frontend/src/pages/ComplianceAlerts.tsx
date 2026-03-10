@@ -38,7 +38,7 @@ const SEVERITY_COLORS: Record<Severity, { bg: string; text: string; border: stri
   critical: { bg: 'bg-red-50 dark:bg-red-900/20', text: 'text-red-700 dark:text-red-200', border: 'border-red-200 dark:border-red-800' },
   high: { bg: 'bg-orange-50 dark:bg-orange-900/20', text: 'text-orange-700 dark:text-orange-200', border: 'border-orange-200 dark:border-orange-800' },
   medium: { bg: 'bg-yellow-50 dark:bg-yellow-900/20', text: 'text-yellow-700 dark:text-yellow-200', border: 'border-yellow-200 dark:border-yellow-800' },
-  low: { bg: 'bg-blue-50 dark:bg-blue-900/20', text: 'text-blue-700 dark:text-blue-200', border: 'border-blue-200 dark:border-blue-800' },
+  low: { bg: 'bg-earth-50 dark:bg-earth-800/20', text: 'text-lsc-orange dark:text-lsc-orange-light/80', border: 'border-earth-200 dark:border-earth-700' },
 };
 
 export default function ComplianceAlerts(): React.ReactElement {
@@ -157,9 +157,9 @@ export default function ComplianceAlerts(): React.ReactElement {
               <p className="text-xs text-orange-600 dark:text-orange-400 uppercase font-semibold">Overdue</p>
               <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{overdueCount}</p>
             </div>
-            <div className="bg-blue-100 dark:bg-blue-900/30 rounded-lg p-3">
-              <p className="text-xs text-blue-600 dark:text-blue-400 uppercase font-semibold">In Progress</p>
-              <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{inProgressCount}</p>
+            <div className="bg-earth-100 dark:bg-earth-800/30 rounded-lg p-3">
+              <p className="text-xs text-lsc-orange dark:text-lsc-orange-light uppercase font-semibold">In Progress</p>
+              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{inProgressCount}</p>
             </div>
           </div>
         </div>
@@ -170,7 +170,7 @@ export default function ComplianceAlerts(): React.ReactElement {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 mb-6">
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div className="relative">
-              <Search className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/40" />
+              <Search className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
               <input
                 type="text"
                 placeholder="Search alerts..."
@@ -272,7 +272,7 @@ export default function ComplianceAlerts(): React.ReactElement {
                                   ? 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200'
                                   : alert.severity === 'medium'
                                     ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200'
-                                    : 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200'
+                                    : 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80'
                             )}>
                               {alert.severity.toUpperCase()}
                             </span>
@@ -282,7 +282,7 @@ export default function ComplianceAlerts(): React.ReactElement {
                               </span>
                             )}
                             {alert.status === 'in_progress' && (
-                              <span className="px-2 py-1 rounded text-xs font-semibold bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200">
+                              <span className="px-2 py-1 rounded text-xs font-semibold bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80">
                                 IN PROGRESS
                               </span>
                             )}
@@ -298,7 +298,7 @@ export default function ComplianceAlerts(): React.ReactElement {
 
                       <button
                         onClick={() => handleArchive(alert.id)}
-                        className="p-2 text-lsc-dark/40 hover:text-lsc-dark/60 dark:hover:text-lsc-cream/60 transition-colors"
+                        className="p-2 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-dark/60 dark:text-lsc-cream/60 dark:hover:text-lsc-cream/60 transition-colors"
                         title="Archive alert"
                       >
                         <Archive className="w-5 h-5" />

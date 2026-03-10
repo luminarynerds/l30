@@ -90,7 +90,7 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
               {dismissible && (
                 <button
                   onClick={onClose}
-                  className="p-2 rounded-xl text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+                  className="p-2 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
                   aria-label="Close modal"
                 >
                   <X aria-hidden="true" className="w-5 h-5" />

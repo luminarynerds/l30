@@ -255,7 +255,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
               <StatCard
                 label="Volunteer Hours (MTD)"
                 value={`${summary.total_volunteer_hours_this_month}h`}
-                icon={<Clock className="w-5 h-5 text-blue-500" />}
+                icon={<Clock className="w-5 h-5 text-earth-500" />}
               />
               <StatCard
                 label="Avg Rating"
@@ -517,8 +517,8 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                       <p className="text-2xl font-bold text-green-700 dark:text-green-400">{deliveryAnalytics.success_rate?.toFixed(0)}%</p>
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Success Rate</p>
                     </div>
-                    <div className="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                      <p className="text-2xl font-bold text-blue-700 dark:text-blue-400">{deliveryAnalytics.total_items_delivered}</p>
+                    <div className="text-center p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
+                      <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{deliveryAnalytics.total_items_delivered}</p>
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Items Delivered</p>
                     </div>
                     <div className="text-center p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
@@ -841,7 +841,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {[
                       { label: 'Overall Rating', value: satisfactionData.overall_ratings.overall, icon: <Star className="w-5 h-5 text-yellow-500" /> },
-                      { label: 'Item Satisfaction', value: satisfactionData.overall_ratings.item_satisfaction, icon: <Package className="w-5 h-5 text-blue-500" /> },
+                      { label: 'Item Satisfaction', value: satisfactionData.overall_ratings.item_satisfaction, icon: <Package className="w-5 h-5 text-earth-500" /> },
                       { label: 'Volunteer Rating', value: satisfactionData.overall_ratings.volunteer_rating, icon: <Heart className="w-5 h-5 text-red-500" /> },
                       { label: 'Timeliness', value: satisfactionData.overall_ratings.timeliness_rating, icon: <Clock className="w-5 h-5 text-green-500" /> },
                     ].map((metric) => (
@@ -1008,7 +1008,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                     </div>
                   </div>
 
-                  <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg text-sm text-blue-800 dark:text-blue-300">
+                  <div className="p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg text-sm text-earth-800 dark:text-lsc-orange-light">
                     <strong>Privacy Note:</strong> Exported data contains personally identifiable information. Handle securely and in accordance with library privacy policies.
                   </div>
 

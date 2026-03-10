@@ -147,7 +147,7 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
                         onClick={() => handleSendNotice(item.checkout_id)}
                         disabled={actionInProgress === item.checkout_id}
                         title="Send overdue notice"
-                        className="p-1.5 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded transition-colors disabled:opacity-50"
+                        className="p-1.5 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light rounded transition-colors disabled:opacity-50"
                         aria-label="Send overdue notice"
                       >
                         <Mail className="h-4 w-4" />

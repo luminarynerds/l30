@@ -427,7 +427,7 @@ function ProgramCard({ program }: { program: ReadingProgram }): React.ReactEleme
           </span>
         )}
         {program.curriculum_alignment && (
-          <span className="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 rounded">
+          <span className="text-xs px-2 py-1 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80 rounded">
             {program.curriculum_alignment}
           </span>
         )}

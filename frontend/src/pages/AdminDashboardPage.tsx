@@ -402,7 +402,7 @@ export default function AdminDashboardPage() {
                             <td className="px-4 py-3 text-lsc-dark dark:text-lsc-cream">{log.admin_email || 'System'}</td>
                             <td className="px-4 py-3 text-lsc-dark dark:text-lsc-cream">{log.action}</td>
                             <td className="px-4 py-3">
-                              <span className="inline-block bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-1 rounded text-xs">
+                              <span className="inline-block bg-earth-50 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light px-2 py-1 rounded text-xs">
                                 {log.old_value && log.new_value ? `${log.old_value} → ${log.new_value}` : 'Modified'}
                               </span>
                             </td>
@@ -516,19 +516,19 @@ export default function AdminDashboardPage() {
           </div>
 
           {/* Helpful Tips Banner */}
-          <div className="bg-gradient-to-r from-blue-50 to-blue-50/50 dark:from-blue-900/20 dark:to-blue-900/10 border border-blue-200 dark:border-blue-800 rounded-lg p-6">
+          <div className="bg-gradient-to-r from-blue-50 to-blue-50/50 dark:from-blue-900/20 dark:to-blue-900/10 border border-earth-200 dark:border-earth-700 rounded-lg p-6">
             <div className="flex gap-4">
-              <Lightbulb className="w-6 h-6 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+              <Lightbulb className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
               <div>
-                <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">Quick Tips</h3>
-                <ul className="space-y-1 text-sm text-blue-800 dark:text-blue-200">
+                <h3 className="font-semibold text-earth-900 dark:text-earth-200 mb-2">Quick Tips</h3>
+                <ul className="space-y-1 text-sm text-earth-800 dark:text-lsc-orange-light/80">
                   <li>- Regularly review audit logs to track configuration changes</li>
                   <li>- Enable feature flags gradually to test new functionality</li>
                   <li>- Configure personalization options to match your library's branding</li>
                   <li>- Monitor system health to ensure optimal performance</li>
                   <li>
                     - Visit{' '}
-                    <a href="#" className="underline hover:no-underline">
+                    <a href="/help" className="underline hover:no-underline">
                       Admin Documentation
                     </a>{' '}
                     for detailed guides

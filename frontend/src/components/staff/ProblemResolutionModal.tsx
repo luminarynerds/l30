@@ -66,7 +66,7 @@ export default function ProblemResolutionModal({
 
   // Determine severity styling
   const severityColors = {
-    info: { bg: "bg-blue-50 dark:bg-blue-900/20", border: "border-blue-200 dark:border-blue-800", text: "text-blue-700 dark:text-blue-300" },
+    info: { bg: "bg-earth-50 dark:bg-earth-800/20", border: "border-earth-200 dark:border-earth-700", text: "text-lsc-orange dark:text-lsc-orange-light" },
     warning: { bg: "bg-yellow-50 dark:bg-yellow-900/20", border: "border-yellow-200 dark:border-yellow-800", text: "text-yellow-700 dark:text-yellow-300" },
     error: { bg: "bg-red-50 dark:bg-red-900/20", border: "border-red-200 dark:border-red-800", text: "text-red-700 dark:text-red-300" },
     critical: { bg: "bg-red-100 dark:bg-red-900/30", border: "border-red-300 dark:border-earth-500", text: "text-red-800 dark:text-red-300" },
@@ -275,10 +275,10 @@ export default function ProblemResolutionModal({
                       key={action.action_type}
                       onClick={() => handleActionClick(action)}
                       disabled={actionInProgress}
-                      className="p-3 rounded-lg border border-earth-300 dark:border-earth-500 hover:border-blue-500 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 text-left transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="p-3 rounded-lg border border-earth-300 dark:border-earth-500 hover:border-lsc-orange/50 hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 text-left transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <div className="flex items-start gap-3">
-                        <IconComponent className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                        <IconComponent className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
                         <div className="flex-1">
                           <div className="font-semibold text-earth-900 dark:text-earth-50">{action.label}</div>
                           <div className="text-sm text-earth-600 dark:text-earth-300">{action.description}</div>
@@ -294,7 +294,7 @@ export default function ProblemResolutionModal({
             <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
               <button
                 onClick={() => setSelectedAction(null)}
-                className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-300 mb-3"
+                className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light mb-3"
               >
                 ← Back to actions
               </button>
@@ -351,7 +351,7 @@ export default function ProblemResolutionModal({
                   actionInProgress ||
                   (selectedAction.required_input && !inputValue)
                 }
-                className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-earth-400 text-white py-2 px-4 rounded-lg font-medium transition-colors"
+                className="w-full bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 text-white py-2 px-4 rounded-lg font-medium transition-colors"
               >
                 {actionInProgress ? "Processing..." : `Confirm ${selectedAction.label}`}
               </button>

@@ -232,7 +232,7 @@ function StatCard({ value, label, color }: { value: string | number; label: stri
     default: "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream",
     green: "bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300",
     red: "bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300",
-    blue: "bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300",
+    blue: "bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light",
     orange: "bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-300",
   };
   return (
@@ -577,7 +577,7 @@ export default function AdminAISettingsPage() {
                 ))}
               </ul>
             ) : (
-              <p className="text-lsc-dark/70 text-sm">No models installed</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">No models installed</p>
             )}
           </div>
         </div>
@@ -597,7 +597,7 @@ export default function AdminAISettingsPage() {
           </div>
         </div>
 
-        <button onClick={fetchCoreData} className="mt-4 text-sm text-lsc-dark/70 hover:text-lsc-dark flex items-center gap-1">
+        <button onClick={fetchCoreData} className="mt-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark flex items-center gap-1">
           <RefreshCw className="h-4 w-4" /> Refresh status
         </button>
       </SectionCard>
@@ -606,7 +606,7 @@ export default function AdminAISettingsPage() {
       {stats && (
         <SectionCard>
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-blue-500" /> Usage Statistics
+            <BarChart3 className="h-5 w-5 text-earth-500" /> Usage Statistics
           </h3>
           <div className="grid md:grid-cols-4 gap-4">
             <StatCard value={stats.total_generations} label="Total Generations" color="default" />
@@ -723,7 +723,7 @@ export default function AdminAISettingsPage() {
                 {saving ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Save className="h-4 w-4" />}
                 Save Tool
               </PrimaryButton>
-              <button onClick={() => setEditingTool(null)} className="px-4 py-2 text-lsc-dark/70 hover:text-lsc-dark">Cancel</button>
+              <button onClick={() => setEditingTool(null)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark">Cancel</button>
             </div>
           </div>
         </SectionCard>
@@ -748,7 +748,7 @@ export default function AdminAISettingsPage() {
                 className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
                 title={tool.enabled ? "Disable" : "Enable"}
               >
-                {tool.enabled ? <ToggleRight className="h-5 w-5 text-green-600" /> : <ToggleLeft className="h-5 w-5 text-lsc-dark/40" />}
+                {tool.enabled ? <ToggleRight className="h-5 w-5 text-green-600" /> : <ToggleLeft className="h-5 w-5 text-lsc-dark/40 dark:text-lsc-cream/40" />}
               </button>
               <button
                 onClick={() => setEditingTool(tool)}
@@ -927,7 +927,7 @@ export default function AdminAISettingsPage() {
                 {saving ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Save className="h-4 w-4" />}
                 {editingGuardrail.id ? "Update" : "Create"}
               </PrimaryButton>
-              <button onClick={() => setEditingGuardrail(null)} className="px-4 py-2 text-lsc-dark/70 hover:text-lsc-dark">Cancel</button>
+              <button onClick={() => setEditingGuardrail(null)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark">Cancel</button>
             </div>
           </div>
         </SectionCard>
@@ -937,7 +937,7 @@ export default function AdminAISettingsPage() {
         <SectionCard key={g.id}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Shield className={`h-5 w-5 ${g.enabled ? "text-green-600" : "text-lsc-dark/30"}`} />
+              <Shield className={`h-5 w-5 ${g.enabled ? "text-green-600" : "text-lsc-dark/30 dark:text-lsc-cream/30"}`} />
               <div>
                 <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{g.name}</h4>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -1023,7 +1023,7 @@ export default function AdminAISettingsPage() {
                 {saving ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Save className="h-4 w-4" />}
                 {editingModel.id ? "Update" : "Add"}
               </PrimaryButton>
-              <button onClick={() => setEditingModel(null)} className="px-4 py-2 text-lsc-dark/70 hover:text-lsc-dark">Cancel</button>
+              <button onClick={() => setEditingModel(null)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark">Cancel</button>
             </div>
           </div>
         </SectionCard>
@@ -1120,7 +1120,7 @@ export default function AdminAISettingsPage() {
                 {saving ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Save className="h-4 w-4" />}
                 {editingLimit.id ? "Update" : "Create"}
               </PrimaryButton>
-              <button onClick={() => setEditingLimit(null)} className="px-4 py-2 text-lsc-dark/70 hover:text-lsc-dark">Cancel</button>
+              <button onClick={() => setEditingLimit(null)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark">Cancel</button>
             </div>
           </div>
         </SectionCard>
@@ -1196,7 +1196,7 @@ export default function AdminAISettingsPage() {
           <div>
             <Label>Brief Prompt Template</Label>
             <TextArea value={String(briefConfig.brief_prompt_template || "")} onChange={(e) => setBriefConfig({ ...briefConfig, brief_prompt_template: e.target.value })} rows={5} className="font-mono text-sm" />
-            <p className="text-xs text-lsc-dark/70 mt-1">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               Available placeholders: {"{title}"}, {"{meeting_type}"}, {"{date}"}, {"{description}"}, {"{agenda_items}"}
             </p>
           </div>
@@ -1289,7 +1289,7 @@ export default function AdminAISettingsPage() {
       <SectionCard>
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Recent AI Usage</h3>
-          <button onClick={fetchAuditData} className="text-sm text-lsc-dark/70 hover:text-lsc-dark flex items-center gap-1">
+          <button onClick={fetchAuditData} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark flex items-center gap-1">
             <RefreshCw className="h-4 w-4" /> Refresh
           </button>
         </div>

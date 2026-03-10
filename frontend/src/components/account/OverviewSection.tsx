@@ -288,7 +288,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">My Reading Insights</h4>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Discover trends and patterns in your reading journey</p>
         </div>
-        <ChevronRight className="w-5 h-5 text-lsc-dark/30 group-hover:text-lsc-orange transition-colors" />
+        <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange transition-colors" />
       </a>
 
       {/* Items Due Soon */}
@@ -515,14 +515,14 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       )}
 
       {/* Library card info - reassurance about expiration */}
-      <div className="p-4 bg-blue-50/50 dark:bg-blue-900/10 border border-blue-200/50 dark:border-blue-800/50 rounded-xl">
+      <div className="p-4 bg-earth-50/50 dark:bg-earth-800/10 border border-earth-200/50 dark:border-earth-700/50 rounded-xl">
         <div className="flex items-start gap-3">
-          <IdCard className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+          <IdCard className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
           <div>
-            <h4 className="text-sm font-medium text-blue-900 dark:text-blue-200">
+            <h4 className="text-sm font-medium text-earth-900 dark:text-lsc-orange-light/80">
               About your library card
             </h4>
-            <p className="text-sm text-blue-800 dark:text-blue-300 mt-1">
+            <p className="text-sm text-earth-800 dark:text-lsc-orange-light mt-1">
               Library cards are valid for one year and can be renewed for free at any branch or online.
               We'll send you a reminder before it expires. Even if your card lapses, your holds,
               reading history, and account data are never lost - just renew to pick up where you left off.

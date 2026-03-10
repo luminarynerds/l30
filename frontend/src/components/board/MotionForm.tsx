@@ -248,8 +248,8 @@ export default function MotionForm({
             </div>
 
             {/* Info Box */}
-            <div className="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-900/50 rounded-lg">
-              <p className="text-sm text-blue-800 dark:text-blue-300">
+            <div className="p-4 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-800/50 rounded-lg">
+              <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
                 <strong>Note:</strong> After submission, your motion will need to be seconded by another board member before it can be discussed and voted upon.
               </p>
             </div>

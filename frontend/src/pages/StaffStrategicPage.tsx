@@ -34,7 +34,7 @@ const statusColors: Record<string, string> = {
   on_track: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
   at_risk: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300",
   delayed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300",
-  completed: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
+  completed: "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light",
 };
 
 const statusLabels: Record<string, string> = {
@@ -47,7 +47,7 @@ const statusLabels: Record<string, string> = {
 
 const departmentColors: Record<string, string> = {
   "Youth Services": "bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300",
-  "Adult Services": "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
+  "Adult Services": "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light",
   "Technical Services": "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
   "Circulation": "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
   "Administration": "bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light",
@@ -216,8 +216,8 @@ export default function StaffStrategicPage() {
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center">
-              <Target className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            <div className="w-10 h-10 bg-earth-100 dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
+              <Target className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <div>
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{data.goals.length}</p>
@@ -280,7 +280,7 @@ export default function StaffStrategicPage() {
                         <div
                           className={`h-full transition-all ${
                             goal.progress >= 100
-                              ? "bg-blue-500"
+                              ? "bg-earth-500"
                               : goal.progress >= 75
                               ? "bg-green-500"
                               : goal.progress >= 50
@@ -432,7 +432,7 @@ export default function StaffStrategicPage() {
                     onChange={(e) => setUpdateForm({ ...updateForm, progress: parseInt(e.target.value) })}
                     className="w-full h-2 bg-lsc-cream dark:bg-lsc-brown rounded-xl appearance-none cursor-pointer accent-green-600"
                   />
-                  <div className="flex justify-between text-xs text-lsc-dark/70 mt-1">
+                  <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                     <span>0%</span>
                     <span>50%</span>
                     <span>100%</span>

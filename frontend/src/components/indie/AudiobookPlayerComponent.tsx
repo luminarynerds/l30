@@ -164,7 +164,7 @@ export function AudiobookPlayerComponent({
           }}
           className="w-full h-1 bg-lsc-border dark:bg-earth-700 rounded-lg appearance-none cursor-pointer"
           style={{
-            background: `linear-gradient(to right, #E8860C 0%, #E8860C ${completionPercentage}%, #E5E5E5 ${completionPercentage}%, #E5E5E5 100%)`,
+            background: `linear-gradient(to right, var(--accent-orange) 0%, var(--accent-orange) ${completionPercentage}%, var(--border-light) ${completionPercentage}%, var(--border-light) 100%)`,
           }}
         />
         <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70">

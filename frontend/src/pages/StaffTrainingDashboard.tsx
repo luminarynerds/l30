@@ -550,7 +550,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                     </div>
                     <div className="flex items-center gap-2">
                       <button onClick={() => navigate(`/learn/course/${alert.courseId}`)} className={clsx('px-3 py-1.5 text-sm font-medium rounded-xl transition-colors', alert.type === 'overdue' ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white')}>Resume</button>
-                      <button onClick={() => dismissAlert(alert.id)} className="p-1.5 text-lsc-dark/70 hover:text-lsc-dark/70 dark:hover:text-lsc-border rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown" aria-label="Dismiss alert"><X aria-hidden="true" className="w-4 h-4" /></button>
+                      <button onClick={() => dismissAlert(alert.id)} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-border rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown" aria-label="Dismiss alert"><X aria-hidden="true" className="w-4 h-4" /></button>
                     </div>
                   </div>
                 ))}

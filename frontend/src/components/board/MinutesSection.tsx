@@ -400,10 +400,10 @@ export default function MinutesSection({
                     <>
                       <button
                         onClick={() => setEditingMinutes(minutesItem)}
-                        className="p-2 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+                        className="p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                         aria-label="Edit minutes"
                       >
-                        <Edit2 className="w-4 h-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                        <Edit2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
                       </button>
                       <button
                         onClick={() =>

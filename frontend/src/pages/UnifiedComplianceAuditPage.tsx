@@ -62,8 +62,8 @@ const SEVERITY_COLORS: Record<string, string> = {
   major: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200',
   high: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200',
   medium: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200',
-  minor: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200',
-  low: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200',
+  minor: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80',
+  low: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80',
   near_miss: 'bg-earth-100 dark:bg-earth-900/30 text-earth-800 dark:text-earth-200',
 };
 
@@ -476,8 +476,8 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                   to: '/staff/admin/compliance/cipa',
                   icon: Shield,
                   label: 'CIPA Compliance',
-                  color: 'bg-blue-100 dark:bg-blue-900/30',
-                  iconColor: 'text-blue-600 dark:text-blue-400',
+                  color: 'bg-earth-100 dark:bg-earth-800/30',
+                  iconColor: 'text-lsc-orange dark:text-lsc-orange-light',
                 },
                 {
                   to: '/staff/admin/law-enforcement',
@@ -515,7 +515,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                         {label}
                       </span>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-lsc-dark/40 group-hover:text-lsc-orange transition-colors" />
+                    <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
                   </div>
                 </Link>
               ))}

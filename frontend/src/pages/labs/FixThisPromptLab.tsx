@@ -223,7 +223,7 @@ export default function FixThisPromptLab() {
                   disabled={selected === null}
                   className={clsx(
                     'px-8 py-3 rounded-xl font-medium transition-colors',
-                    selected !== null ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 cursor-not-allowed'
+                    selected !== null ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                   )}
                 >
                   Check My Answer

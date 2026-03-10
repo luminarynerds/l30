@@ -266,7 +266,7 @@ export function AdvancedStaffSearchModal({
                 onClick={() => setSelectedType(type)}
                 className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                   selectedType === type
-                    ? 'bg-blue-500 text-white'
+                    ? 'bg-earth-500 text-white'
                     : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 hover:bg-earth-200 dark:hover:bg-earth-600'
                 }`}
               >
@@ -311,7 +311,7 @@ export function AdvancedStaffSearchModal({
               {/* Pagination */}
               {filteredResults.has_more && (
                 <div className="p-4 text-center border-t border-earth-200 dark:border-earth-700">
-                  <button className="text-blue-600 hover:text-blue-700 dark:text-blue-300 text-sm font-medium">
+                  <button className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light text-sm font-medium">
                     Load more results
                   </button>
                 </div>

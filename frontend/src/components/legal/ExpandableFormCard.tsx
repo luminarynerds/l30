@@ -77,7 +77,7 @@ export default function ExpandableFormCard({
                 {form.difficulty_level}
               </span>
               {form.filing_fee !== null && form.filing_fee > 0 && (
-                <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs">
+                <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs">
                   Fee: ${form.filing_fee}
                 </span>
               )}
@@ -199,9 +199,9 @@ export default function ExpandableFormCard({
             badge="Help"
             isOpen={expandedSections['tips'] || false}
             onToggle={() => toggleSection('tips')}
-            className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800"
+            className="bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700"
           >
-            <ul className="space-y-2 text-sm text-blue-900 dark:text-blue-200">
+            <ul className="space-y-2 text-sm text-earth-900 dark:text-lsc-orange-light/80">
               <li className="flex gap-2">
                 <span className="flex-shrink-0">•</span>
                 <span>Fill out all required fields completely and clearly</span>

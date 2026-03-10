@@ -52061,7 +52061,7 @@ export interface components {
             latest_submissions: components["schemas"]["CommunityArchiveSubmissionPublic"][];
             /**
              * Genealogist Contact Email
-             * @default hello@library2030.org
+             * @default howdy@littleschitt.com
              */
             genealogist_contact_email: string;
         };

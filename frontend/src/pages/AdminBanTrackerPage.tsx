@@ -209,7 +209,7 @@ function banTypeBadgeClasses(type: string): string {
 function targetLevelBadgeClasses(level: string): string {
   switch (level) {
     case 'federal':
-      return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
+      return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
     case 'state':
       return 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300'
     case 'local':
@@ -583,7 +583,7 @@ export default function AdminBanTrackerPage() {
                 icon={MapPin}
                 label="States Affected"
                 value={String(stats.states_affected)}
-                color="text-blue-600 dark:text-blue-400"
+                color="text-lsc-orange dark:text-lsc-orange-light"
               />
               <StatCard
                 icon={BookOpen}
@@ -853,12 +853,12 @@ function MatchesTab({
 
       {/* Match cards */}
       {matches.length === 0 ? (
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6 text-center">
-          <BookOpen className="w-8 h-8 text-blue-500 mx-auto mb-2" />
-          <p className="text-blue-800 dark:text-blue-300 font-medium">
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6 text-center">
+          <BookOpen className="w-8 h-8 text-earth-500 mx-auto mb-2" />
+          <p className="text-earth-800 dark:text-lsc-orange-light font-medium">
             No books in your catalog have been challenged elsewhere
           </p>
-          <p className="text-sm text-blue-600 dark:text-blue-400 mt-1">
+          <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-1">
             This is good news! We will alert you if any matches are found.
           </p>
         </div>

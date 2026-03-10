@@ -198,7 +198,7 @@ export default function PrintSubmissionPage() {
       )}
 
       {quota && (
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-6">
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 mb-6">
           <h3 className="font-semibold mb-2">Your Print Quota</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -232,14 +232,14 @@ export default function PrintSubmissionPage() {
             onDragLeave={() => setDragOver(false)}
             onDrop={handleDrop}
             className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer ${
-              file ? 'border-blue-400 bg-blue-50 dark:bg-blue-900/20' :
-              dragOver ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' :
+              file ? 'border-earth-400 bg-earth-50 dark:bg-earth-800/20' :
+              dragOver ? 'border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/20' :
               'border-earth-300 dark:border-earth-600 hover:border-earth-400 dark:hover:border-earth-500'
             }`}
           >
             {file ? (
               <div className="space-y-1">
-                <p className="text-blue-600 dark:text-blue-400 font-medium">{file.name}</p>
+                <p className="text-lsc-orange dark:text-lsc-orange-light font-medium">{file.name}</p>
                 <p className="text-sm text-earth-500 dark:text-earth-400">
                   {formatFileSize(file.size)}
                   {serverPages && ` \u00b7 ${serverPages} page${serverPages !== 1 ? 's' : ''}`}
@@ -279,14 +279,14 @@ export default function PrintSubmissionPage() {
               onChange={handleInputChange}
               placeholder="e.g., Resume, Project Report"
               required
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">
               Number of Pages
-              {file && <span className="text-xs text-blue-500 ml-1">(auto-detected on upload)</span>}
+              {file && <span className="text-xs text-earth-500 ml-1">(auto-detected on upload)</span>}
             </label>
             <input
               type="number"
@@ -296,7 +296,7 @@ export default function PrintSubmissionPage() {
               min="1"
               required
               disabled={!!file}
-              className={`w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+              className={`w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
                 file ? 'bg-earth-100 dark:bg-earth-700 cursor-not-allowed' : ''
               }`}
             />
@@ -313,7 +313,7 @@ export default function PrintSubmissionPage() {
               onChange={handleInputChange}
               min="1"
               required
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             />
           </div>
 
@@ -325,7 +325,7 @@ export default function PrintSubmissionPage() {
               name="color_mode"
               value={formData.color_mode}
               onChange={handleInputChange}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             >
               <option value="blackwhite">Black & White ($0.10/page)</option>
               <option value="color">Color ($0.50/page)</option>
@@ -340,7 +340,7 @@ export default function PrintSubmissionPage() {
               name="double_sided"
               checked={formData.double_sided}
               onChange={handleInputChange}
-              className="rounded border-earth-300 dark:border-earth-500 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+              className="rounded border-earth-300 dark:border-earth-500 text-lsc-orange dark:text-lsc-orange-light shadow-sm focus:border-earth-300 focus:ring focus:ring-earth-200 focus:ring-opacity-50"
             />
             <span className="ml-2 text-sm text-earth-700 dark:text-earth-200">Double-sided printing</span>
           </label>
@@ -350,7 +350,7 @@ export default function PrintSubmissionPage() {
           <div className="bg-earth-50 dark:bg-earth-900 rounded-lg p-4 mb-6">
             <div className="flex justify-between items-center">
               <span className="text-lg font-semibold">Estimated Cost:</span>
-              <span className="text-2xl font-bold text-blue-600">${estimatedCost.toFixed(2)}</span>
+              <span className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">${estimatedCost.toFixed(2)}</span>
             </div>
             <p className="text-sm text-earth-600 dark:text-earth-300 mt-2">
               Total pages: {effectivePages * formData.copies}
@@ -370,7 +370,7 @@ export default function PrintSubmissionPage() {
           <button
             type="submit"
             disabled={loading || (!file && !formData.job_name)}
-            className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-earth-400"
+            className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:bg-earth-400"
           >
             {loading ? 'Uploading...' : 'Submit Print Job'}
           </button>

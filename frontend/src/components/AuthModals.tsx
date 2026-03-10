@@ -394,7 +394,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+                  className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 dark:text-lsc-cream/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
                 >
                   {isLoading ? (
                     <>
@@ -534,7 +534,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                   <div className="mt-4 space-y-4">
                     <div>
                       <label htmlFor="reg-phone" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                        Phone Number <span className="text-lsc-dark/70 text-sm">(optional - we only use this to text you when your holds are ready)</span>
+                        Phone Number <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">(optional - we only use this to text you when your holds are ready)</span>
                       </label>
                       <input
                         id="reg-phone"
@@ -549,7 +549,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
                     <div>
                       <label htmlFor="reg-address" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                        Address <span className="text-lsc-dark/70 text-sm">(optional - helps us verify you live in our service area)</span>
+                        Address <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">(optional - helps us verify you live in our service area)</span>
                       </label>
                       <input
                         id="reg-address"
@@ -575,7 +575,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+                  className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 dark:text-lsc-cream/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
                 >
                   {isLoading ? (
                     <>

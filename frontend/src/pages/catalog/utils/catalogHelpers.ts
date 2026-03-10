@@ -69,11 +69,11 @@ export const FORMAT_LABELS: Record<string, string> = {
 
 /** Tailwind background classes for fallback cover placeholders. */
 export const ITEM_TYPE_COLORS: Record<string, string> = {
-  book: 'bg-blue-700',
+  book: 'bg-lsc-orange/90',
   audiobook: 'bg-purple-700',
   ebook: 'bg-earth-800',
   dvd: 'bg-lsc-orange',
-  bluray: 'bg-blue-900',
+  bluray: 'bg-earth-800',
   cd: 'bg-purple-800',
   vinyl: 'bg-earth-900',
   magazine: 'bg-earth-500',

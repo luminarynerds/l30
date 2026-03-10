@@ -39,7 +39,7 @@ export default function PrintPreviewModal({ onClose, formData, file }: PrintPrev
             </div>
           </div>
 
-          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 p-4 rounded-lg">
+          <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 p-4 rounded-lg">
             <h3 className="font-semibold mb-3 text-earth-900 dark:text-earth-50">Document Preview</h3>
             <div className="rounded overflow-hidden" style={{ minHeight: '16rem' }}>
               {previewUrl && isPdf ? (

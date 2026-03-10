@@ -152,7 +152,7 @@ export function ReservationDetailModal({
                 <button
                   onClick={onCheckIn}
                   disabled={isCheckingIn}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm disabled:opacity-50"
                 >
                   {isCheckingIn ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />} Check In
                 </button>

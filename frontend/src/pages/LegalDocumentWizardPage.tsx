@@ -85,9 +85,9 @@ function QuestionCard({
           {question.question_text}
         </p>
         {question.help_text && (
-          <div className="flex items-start gap-2 mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-            <HelpCircle className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-blue-800 dark:text-blue-200">{question.help_text}</p>
+          <div className="flex items-start gap-2 mt-3 p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
+            <HelpCircle className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">{question.help_text}</p>
           </div>
         )}
       </div>
@@ -341,7 +341,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
       {hasGuides && (
         <div>
           <div className="flex items-center gap-2 mb-4">
-            <BookOpen className="w-5 h-5 text-blue-600" />
+            <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">
               Recommended Guides ({results.recommended_guides.length})
             </h2>

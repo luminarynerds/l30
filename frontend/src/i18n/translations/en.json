@@ -1047,7 +1047,7 @@
         "q": "How do I renew items?"
       },
       "reportIssue": {
-        "a": "First, check our System Status page to see if we already know about the issue. If everything shows \"operational\" but something still isn't working, call us at (555) 123-4567 or email hello@library2030.org. Please describe what you were trying to do - that helps us fix it faster.",
+        "a": "First, check our System Status page to see if we already know about the issue. If everything shows \"operational\" but something still isn't working, call us at (555) 123-4567 or email howdy@littleschitt.com. Please describe what you were trying to do - that helps us fix it faster.",
         "q": "Something seems broken. Where do I report it?"
       },
       "systemStatus": {
@@ -1413,6 +1413,7 @@
     "withYourQuestion": "with your question."
   },
   "footer": {
+    "about": "About",
     "accessibility": "Accessibility",
     "address": "123 Main Street",
     "askAGenealogist": "Ask a Genealogist",

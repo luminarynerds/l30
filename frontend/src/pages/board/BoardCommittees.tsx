@@ -105,7 +105,7 @@ export default function BoardCommittees() {
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-4 mb-6">
         <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-lsc-dark/60" />
+          <Filter className="h-4 w-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
@@ -185,10 +185,10 @@ export default function BoardCommittees() {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
           For questions about committee activities, please contact{" "}
           <a
-            href="mailto:hello@littleschitt.com"
+            href="mailto:howdy@littleschitt.com"
             className="text-lsc-orange hover:underline"
           >
-            hello@littleschitt.com
+            howdy@littleschitt.com
           </a>
           .
         </p>

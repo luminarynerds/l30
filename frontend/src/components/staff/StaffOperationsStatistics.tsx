@@ -44,14 +44,14 @@ interface StaffOperationsStatisticsProps {
 
 const colorClasses = {
   orange: "bg-gradient-to-br from-lsc-orange/10 to-lsc-orange/5 border-lsc-orange/20",
-  blue: "bg-gradient-to-br from-blue-50 to-blue-25 dark:from-blue-900/20 dark:to-blue-800/10 border-blue-200 dark:border-blue-700",
+  blue: "bg-gradient-to-br from-blue-50 to-blue-25 dark:from-blue-900/20 dark:to-blue-800/10 border-earth-200 dark:border-earth-600",
   green: "bg-gradient-to-br from-green-50 to-green-25 dark:from-green-900/20 dark:to-green-800/10 border-green-200 dark:border-green-700",
   red: "bg-gradient-to-br from-red-50 to-red-25 dark:from-red-900/20 dark:to-red-800/10 border-red-200 dark:border-red-700",
 }
 
 const textColors = {
   orange: "text-lsc-orange",
-  blue: "text-blue-700 dark:text-blue-400",
+  blue: "text-lsc-orange dark:text-lsc-orange-light",
   green: "text-green-700 dark:text-green-400",
   red: "text-red-700 dark:text-red-400",
 }

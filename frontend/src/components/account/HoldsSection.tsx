@@ -97,7 +97,7 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
                     </span>
                   </div>
                   {hold.item_author && (
-                    <p className="text-lsc-dark/70 text-sm mt-1">by {hold.item_author}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">by {hold.item_author}</p>
                   )}
                   {/* Queue Position - Prominent display for pending holds */}
                   {hold.status === 'pending' && hold.position && (

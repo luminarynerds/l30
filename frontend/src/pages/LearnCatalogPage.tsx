@@ -25,7 +25,7 @@ type TimeFilter = 'all' | 'short' | 'medium' | 'long';
 type ContentTypeFilter = 'all' | 'article' | 'video' | 'quiz' | 'mixed';
 
 const ACCESS_BADGES = {
-  patron: { label: 'Public', icon: Users, color: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' },
+  patron: { label: 'Public', icon: Users, color: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light' },
   staff: { label: 'Staff Only', icon: Briefcase, color: 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light' },
   admin: { label: 'Admin Only', icon: Shield, color: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' },
 };

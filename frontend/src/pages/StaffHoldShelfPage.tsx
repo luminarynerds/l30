@@ -494,7 +494,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
               onClick={() => handleViewModeChange("pull-list")}
               className={`px-4 py-2 -mb-px font-medium transition-colors ${
                 viewMode === "pull-list"
-                  ? "border-b-2 border-blue-600 text-blue-600"
+                  ? "border-b-2 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
                   : "text-earth-600 dark:text-earth-300 hover:text-earth-900"
               }`}
             >
@@ -576,7 +576,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                 <div className="text-sm text-earth-600 dark:text-earth-300 flex items-center gap-1">
                   <Navigation className="h-3 w-3" /> On Way
                 </div>
-                <div className="text-2xl font-bold mt-1 text-blue-600">{onWayCount}</div>
+                <div className="text-2xl font-bold mt-1 text-lsc-orange dark:text-lsc-orange-light">{onWayCount}</div>
               </div>
               <div className="rounded-lg bg-white dark:bg-earth-800 p-4 border border-earth-200 dark:border-earth-700">
                 <div className="text-sm text-earth-600 dark:text-earth-300 flex items-center gap-1">
@@ -598,7 +598,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                 }}
                 className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                   selectedLocation === null
-                    ? "bg-blue-600 text-white"
+                    ? "bg-lsc-orange text-white"
                     : "bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-earth-200 dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
                 }`}
               >
@@ -614,7 +614,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                   }}
                   className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                     selectedLocation === loc.location
-                      ? "bg-blue-600 text-white"
+                      ? "bg-lsc-orange text-white"
                       : "bg-white dark:bg-earth-800 text-earth-700 dark:text-earth-200 border border-earth-200 dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800"
                   }`}
                 >
@@ -689,8 +689,8 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                           </td>
                           <td className="px-6 py-4">
                             <div className="flex items-center gap-2">
-                              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/30">
-                                <span className="text-sm font-bold text-blue-700 dark:text-blue-300">
+                              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-earth-100 dark:bg-earth-800/30">
+                                <span className="text-sm font-bold text-lsc-orange dark:text-lsc-orange-light">
                                   {hold.patron_initials}
                                 </span>
                               </div>
@@ -734,7 +734,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                           </td>
                           <td className="px-6 py-4">
                             {hold.patron_on_way && (
-                              <span className="inline-flex items-center gap-1 text-blue-600 text-sm font-medium">
+                              <span className="inline-flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light text-sm font-medium">
                                 <Navigation className="h-3 w-3" /> On Way
                               </span>
                             )}
@@ -788,7 +788,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                     </div>
                     <button
                       onClick={() => handlePrintLabels(locationGroup.items)}
-                      className="flex items-center gap-2 px-4 py-2 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 rounded-lg hover:bg-blue-100 transition-colors"
+                      className="flex items-center gap-2 px-4 py-2 bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light rounded-lg hover:bg-earth-100 transition-colors"
                     >
                       <PrinterIcon className="h-4 w-4" />
                       Print Labels
@@ -840,8 +840,8 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                             </td>
                             <td className="px-4 py-4">
                               <div className="flex items-center gap-2">
-                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/30">
-                                  <span className="text-sm font-bold text-blue-700 dark:text-blue-300">
+                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-earth-100 dark:bg-earth-800/30">
+                                  <span className="text-sm font-bold text-lsc-orange dark:text-lsc-orange-light">
                                     {item.patron_initials}
                                   </span>
                                 </div>
@@ -879,7 +879,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                             <td className="px-4 py-4">
                               <div className="flex flex-col gap-1">
                                 {item.patron_on_way && (
-                                  <span className="inline-flex items-center gap-1 text-blue-600 text-xs font-medium">
+                                  <span className="inline-flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light text-xs font-medium">
                                     <Navigation className="h-3 w-3" /> On Way
                                   </span>
                                 )}
@@ -900,7 +900,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                               <div className="flex gap-1">
                                 <button
                                   onClick={() => handlePrintSlip(item.hold_id)}
-                                  className="flex items-center gap-1 px-2 py-1 text-xs bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 rounded hover:bg-blue-100 transition-colors"
+                                  className="flex items-center gap-1 px-2 py-1 text-xs bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light rounded hover:bg-earth-100 transition-colors"
                                   title="Print shelf slip with QR code"
                                 >
                                   <ScanLine className="h-3 w-3" />

@@ -286,7 +286,7 @@ export function FederatedSearchBox({
                 'w-full pl-10 pr-10 py-3 rounded-lg border-2 transition-all',
                 'bg-white dark:bg-earth-800 text-earth-900 dark:text-white',
                 'border-earth-300 dark:border-earth-500',
-                'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent',
                 'placeholder:text-earth-600 dark:text-earth-300 dark:placeholder:text-earth-400'
               )}
               aria-label="Search query"
@@ -305,7 +305,7 @@ export function FederatedSearchBox({
               <button
                 type="button"
                 onClick={handleClear}
-                className="absolute right-3 p-1 text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 rounded"
+                className="absolute right-3 p-1 text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange rounded"
                 aria-label="Clear search query"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -348,9 +348,9 @@ export function FederatedSearchBox({
                         onMouseEnter={() => setSelectedSuggestionIndex(index)}
                         className={clsx(
                           'w-full text-left px-4 py-2 text-sm transition-colors flex items-center justify-between group',
-                          'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500',
+                          'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-lsc-orange',
                           index === selectedSuggestionIndex
-                            ? 'bg-blue-100 dark:bg-blue-900 text-earth-900 dark:text-white'
+                            ? 'bg-earth-100 dark:bg-earth-800 text-earth-900 dark:text-white'
                             : 'text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
                         )}
                         role="option"
@@ -393,9 +393,9 @@ export function FederatedSearchBox({
                           onMouseEnter={() => setSelectedSuggestionIndex(index)}
                           className={clsx(
                             'w-full text-left px-4 py-2 text-sm transition-colors',
-                            'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500',
+                            'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-lsc-orange',
                             index === selectedSuggestionIndex
-                              ? 'bg-blue-100 dark:bg-blue-900 text-earth-900 dark:text-white'
+                              ? 'bg-earth-100 dark:bg-earth-800 text-earth-900 dark:text-white'
                               : 'text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
                           )}
                           role="option"
@@ -432,9 +432,9 @@ export function FederatedSearchBox({
                 onMouseEnter={() => setSelectedSuggestionIndex(index)}
                 className={clsx(
                   'w-full text-left px-4 py-2 text-sm transition-colors',
-                  'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500',
+                  'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-lsc-orange',
                   index === selectedSuggestionIndex
-                    ? 'bg-blue-100 dark:bg-blue-900 text-earth-900 dark:text-white'
+                    ? 'bg-earth-100 dark:bg-earth-800 text-earth-900 dark:text-white'
                     : 'text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700'
                 )}
                 role="option"

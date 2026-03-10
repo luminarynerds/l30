@@ -221,10 +221,10 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
         </div>
 
         {/* Legal notice */}
-        <div className="mb-6 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg">
+        <div className="mb-6 p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-600 rounded-lg">
           <div className="flex items-start gap-2">
-            <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-            <p className="text-xs text-blue-800 dark:text-blue-200">
+            <Info className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="text-xs text-earth-800 dark:text-lsc-orange-light/80">
               This is an educational resource only. The library does not sell, distribute, or facilitate the acquisition of cannabis products.
             </p>
           </div>
@@ -510,13 +510,13 @@ function EducationCard({ resource }: { resource: EducationResource }): React.Rea
   return (
     <article className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow">
       <div className="flex items-start gap-3 mb-3">
-        <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0 text-lg">
+        <div className="w-10 h-10 rounded-xl bg-earth-100 dark:bg-earth-800/30 flex items-center justify-center flex-shrink-0 text-lg">
           {typeIcon}
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm leading-tight">{resource.title}</h3>
           <div className="flex items-center gap-2 mt-1">
-            <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 text-xs rounded-full capitalize">
+            <span className="px-2 py-0.5 bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light text-xs rounded-full capitalize">
               {topicLabels[resource.topic] ?? resource.topic.replace(/_/g, ' ')}
             </span>
             {resource.is_youth_appropriate && (
@@ -566,7 +566,7 @@ function EventCard({ event }: { event: CannabisEvent }): React.ReactElement {
           <div className="flex items-center gap-3 mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
             <span>{startDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
             {event.is_virtual ? (
-              <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-full">Virtual</span>
+              <span className="px-2 py-0.5 bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light rounded-full">Virtual</span>
             ) : event.location ? (
               <span className="truncate">{event.location}</span>
             ) : null}
@@ -680,7 +680,7 @@ function DrugInteractionsTab(): React.ReactElement {
             const riskColors: Record<string, string> = {
               High: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
               Moderate: 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300',
-              Variable: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300',
+              Variable: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
             }
             return (
               <div key={interaction.category} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
@@ -1307,10 +1307,10 @@ function CannabisContent(): React.ReactElement {
             </div>
 
             {/* Moderation notice */}
-            <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl">
+            <div className="p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-600 rounded-xl">
               <div className="flex items-center gap-2">
-                <Shield className="w-4 h-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
-                <p className="text-sm text-blue-800 dark:text-blue-200">
+                <Shield className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">
                   All discussions are reviewed by library staff before publication to ensure respectful, educational content.
                 </p>
               </div>

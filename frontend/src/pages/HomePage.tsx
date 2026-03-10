@@ -198,13 +198,13 @@ export default function HomePage(): React.ReactElement {
                     ? 'bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800'
                     : announcement.category === 'closure'
                       ? 'bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800'
-                      : 'bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800'
+                      : 'bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700'
                 }`}
               >
                 {announcement.priority === 'urgent' || announcement.priority === 'high' ? (
                   <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" aria-hidden="true" />
                 ) : (
-                  <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0" aria-hidden="true" />
+                  <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
                 )}
                 <div className="min-w-0 flex-1">
                   <span className="text-sm font-semibold text-earth-900 dark:text-earth-50">
@@ -472,7 +472,7 @@ export default function HomePage(): React.ReactElement {
                 </div>
                 <div className="min-w-0">
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm truncate group-hover:text-lsc-orange motion-safe:transition-colors">{item.title}</p>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{item.author || item.artist || ''}</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{item.author || item.artist || item.director || ''}</p>
                 </div>
               </Link>
             ))}

@@ -690,7 +690,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                               {tx.terminal_id || "-"}
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap">
-                              <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+                              <span className="px-2 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
                                 {getCommandLabel(tx.command)}
                               </span>
                             </td>

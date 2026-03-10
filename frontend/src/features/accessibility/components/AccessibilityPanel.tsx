@@ -206,10 +206,10 @@ export default function AccessibilityPanel(props: AccessibilityPanelProps) {
             onClick={() => setShowKeyboardShortcuts(!showKeyboardShortcuts)}
             aria-expanded={showKeyboardShortcuts}
             aria-controls="keyboard-shortcuts-panel"
-            className="w-full flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-lg border-2 border-blue-300 dark:border-blue-700 hover:border-blue-400 dark:hover:border-blue-600 transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/50"
+            className="w-full flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-lg border-2 border-earth-300 dark:border-earth-600 hover:border-earth-400 dark:hover:border-lsc-orange transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-lsc-orange/50"
           >
             <div className="flex items-center gap-3">
-              <Keyboard className="w-6 h-6 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              <Keyboard className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
               <div className="text-left">
                 <div className="font-bold text-earth-900 dark:text-dark-text dark:text-earth-100">
                   Keyboard Shortcuts
@@ -220,9 +220,9 @@ export default function AccessibilityPanel(props: AccessibilityPanelProps) {
               </div>
             </div>
             {showKeyboardShortcuts ? (
-              <ChevronDown className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              <ChevronDown className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
             ) : (
-              <ChevronRight className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              <ChevronRight className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
             )}
           </button>
 

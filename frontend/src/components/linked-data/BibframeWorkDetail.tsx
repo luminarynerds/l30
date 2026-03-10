@@ -212,7 +212,7 @@ export default function BibframeWorkDetail({
                   {work.subjects.map((subject) => (
                     <span
                       key={subject.id}
-                      className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-sm"
+                      className="px-3 py-1 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-full text-sm"
                     >
                       {subject.label}
                       {subject.lcsh_id && (

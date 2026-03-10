@@ -68,7 +68,7 @@ export default function OnboardingChecklist() {
   if (isLoading) {
     return (
       <div className="text-center py-12">
-        <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-orange"></div>
       </div>
     );
   }
@@ -125,7 +125,7 @@ export default function OnboardingChecklist() {
               <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2">
                 <div
                   className={`h-2 rounded-full transition-all ${
-                    progressPercent === 100 ? 'bg-green-600' : 'bg-blue-600'
+                    progressPercent === 100 ? 'bg-green-600' : 'bg-lsc-orange'
                   }`}
                   style={{ width: `${progressPercent}%` }}
                 ></div>
@@ -158,7 +158,7 @@ export default function OnboardingChecklist() {
                           ? 'bg-green-600 border-green-600'
                           : isOverdue
                             ? 'border-red-400 hover:border-red-600'
-                            : 'border-earth-300 dark:border-earth-500 hover:border-blue-500'
+                            : 'border-earth-300 dark:border-earth-500 hover:border-lsc-orange/50'
                       }`}
                     >
                       {item.completed && (

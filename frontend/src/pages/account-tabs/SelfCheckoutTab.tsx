@@ -121,7 +121,7 @@ export default function SelfCheckoutTab({ token, onCheckoutComplete }: SelfCheck
                     : scannedItem.status === 'checked_out'
                     ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
                     : scannedItem.status === 'on_hold'
-                    ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
+                    ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
                     : 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300'
                 }`}>
                   {scannedItem.status === 'available' && <CheckCircle className="w-4 h-4" />}
@@ -181,11 +181,11 @@ export default function SelfCheckoutTab({ token, onCheckoutComplete }: SelfCheck
                 </p>
               </div>
             ) : scannedItem.status === 'on_hold' ? (
-              <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
-                <p className="text-blue-800 dark:text-blue-200 font-medium">
+              <div className="p-4 bg-earth-50 dark:bg-earth-800/20 rounded-xl">
+                <p className="text-earth-800 dark:text-lsc-orange-light/80 font-medium">
                   This item is on hold for another patron.
                 </p>
-                <p className="text-blue-700 dark:text-blue-300 text-sm mt-1">
+                <p className="text-lsc-orange dark:text-lsc-orange-light text-sm mt-1">
                   Please return this item to the circulation desk so the hold can be fulfilled.
                 </p>
               </div>

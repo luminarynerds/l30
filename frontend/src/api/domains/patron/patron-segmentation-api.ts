@@ -668,7 +668,7 @@ export async function getPatronsByGroup(
  */
 export function getTagColorClasses(color: string): string {
   const colorMap: Record<string, string> = {
-    blue: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    blue: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
     green: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
     yellow: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
     red: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
@@ -684,7 +684,7 @@ export function getTagColorClasses(color: string): string {
  * Available tag colors for selection
  */
 export const TAG_COLORS: { value: TagColor; label: string; classes: string }[] = [
-  { value: 'blue', label: 'Blue', classes: 'bg-blue-500' },
+  { value: 'blue', label: 'Blue', classes: 'bg-earth-500' },
   { value: 'green', label: 'Green', classes: 'bg-green-500' },
   { value: 'yellow', label: 'Yellow', classes: 'bg-yellow-500' },
   { value: 'red', label: 'Red', classes: 'bg-red-500' },
