@@ -1,5 +1,4 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
-import { useTranslation } from '@/i18n'
 import { useAuth } from './AuthContext';
 import { useAccessibility } from '../features/accessibility/hooks/useAccessibility';
 import api from '../api/api';
@@ -28,8 +27,8 @@ export interface UserPreferences {
   notification_preferences: Record<string, any>;
   email_digests_enabled: boolean;
   digest_frequency: 'daily' | 'weekly' | 'monthly';
-  quiet_hours_start?: string | undefined;
-  quiet_hours_end?: string | undefined;
+  quiet_hours_start?: string;
+  quiet_hours_end?: string;
   // Workflow and productivity settings
   workflow_templates: any[];
   default_list_view: 'grid' | 'list' | 'card';
@@ -96,7 +95,6 @@ const PreferencesContext = createContext<PreferencesContextType>({
 });
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
-  const { t } = useTranslation()
   const { isAuthenticated } = useAuth();
   const { updateSetting } = useAccessibility();
   const [preferences, setPreferences] = useState<UserPreferences>(() => {
@@ -125,7 +123,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     try {
       const data = await api.get(`${API_BASE}/learning/preferences`);
-      setPreferences(data as UserPreferences);
+      setPreferences(data);
     } catch {
       // Keep current preferences if API fails
     } finally {
@@ -143,7 +141,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   // DOM class application (dyslexia-font, high-contrast, reduce-motion) is managed
   // exclusively by cssApplicator.ts via UnifiedAccessibilityProvider. We bridge
   // the two systems here so that API-loaded preferences are reflected in the DOM.
-  const prevSyncRef = useRef({ dyslexia_font: preferences.dyslexia_font, high_contrast: preferences.high_contrast, reduced_motion: preferences.reduced_motion, font_size: preferences.font_size });
+  const prevSyncRef = useRef({ dyslexia_font: preferences.dyslexia_font, high_contrast: preferences.high_contrast, reduced_motion: preferences.reduced_motion });
   useEffect(() => {
     const prev = prevSyncRef.current;
     if (prev.dyslexia_font !== preferences.dyslexia_font) {
@@ -155,20 +153,46 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     if (prev.reduced_motion !== preferences.reduced_motion) {
       updateSetting('reduceMotion', preferences.reduced_motion);
     }
-    if (prev.font_size !== preferences.font_size) {
-      const fontSizeMap = { small: 'normal', medium: 'normal', large: 'large' } as const;
-      updateSetting('fontSize', fontSizeMap[preferences.font_size] || 'normal');
-    }
-    prevSyncRef.current = { dyslexia_font: preferences.dyslexia_font, high_contrast: preferences.high_contrast, reduced_motion: preferences.reduced_motion, font_size: preferences.font_size };
-  }, [preferences.dyslexia_font, preferences.high_contrast, preferences.reduced_motion, preferences.font_size, updateSetting]);
+    prevSyncRef.current = { dyslexia_font: preferences.dyslexia_font, high_contrast: preferences.high_contrast, reduced_motion: preferences.reduced_motion };
+  }, [preferences.dyslexia_font, preferences.high_contrast, preferences.reduced_motion, updateSetting]);
 
-  // NOTE: Accessibility DOM classes (dyslexia-font, high-contrast, reduce-motion, font-size)
-  // are managed exclusively by cssApplicator.ts via UnifiedAccessibilityProvider.
-  // The sync bridge above (updateSetting calls) forwards preferences to that system.
-
-  // Persist preferences to localStorage
+  // Apply non-theme preferences to document.
+  // NOTE: Theme (.dark class) is NOT applied here — it is managed exclusively by
+  // UnifiedAccessibilityProvider via cssApplicator.ts. Applying it in both places
+  // caused the two providers to fight over the .dark class, flipping the user's
+  // theme preference on every render cycle.
   useEffect(() => {
+    const root = document.documentElement;
+
+    // Font size
+    const fontSizes: Record<string, string> = { small: '14px', medium: '16px', large: '18px' };
+    root.style.fontSize = fontSizes[preferences.font_size] || '16px';
+
+    // Dyslexia-friendly font
+    root.classList.toggle('dyslexia-font', preferences.dyslexia_font);
+    if (preferences.dyslexia_font) {
+      root.setAttribute('data-dyslexia-mode', 'true');
+    } else {
+      root.removeAttribute('data-dyslexia-mode');
+    }
+
+    // High contrast
+    root.classList.toggle('high-contrast', preferences.high_contrast);
+
+    // Reduced motion
+    root.classList.toggle('reduce-motion', preferences.reduced_motion);
+
+    // Focus mode
+    root.classList.remove('focus-quick-scan', 'focus-deep-dive');
+    if (preferences.focus_mode === 'quick_scan') {
+      root.classList.add('focus-quick-scan');
+    } else if (preferences.focus_mode === 'deep_dive') {
+      root.classList.add('focus-deep-dive');
+    }
+
+    // Save to localStorage for persistence
     localStorage.setItem('lsc-preferences', JSON.stringify(preferences));
+
   }, [preferences]);
 
   const preferencesRef = useRef(preferences);
@@ -185,7 +209,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     if (isAuthenticated) {
       try {
         const data = await api.put(`${API_BASE}/learning/preferences`, updates);
-        setPreferences(data as UserPreferences);
+        setPreferences(data);
       } catch (error: unknown) {
         // Rollback on error
         setPreferences(previousPrefs);
