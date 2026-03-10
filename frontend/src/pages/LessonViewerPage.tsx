@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import DOMPurify from 'dompurify';
 import { API_BASE } from '@/api/types';
 import {
-  ArrowLeft, ArrowRight, CheckCircle, Clock, AlertTriangle,
+  ArrowLeft, CheckCircle, Clock, AlertTriangle,
   FileText, Puzzle, Volume2, Eye, Type,
   ChevronLeft, ChevronRight, Bookmark, BookmarkCheck,
   ThumbsUp, ThumbsDown, Flag, MessageSquare, Keyboard
@@ -103,9 +103,9 @@ const getBookmarksFromStorage = (): number[] => {
 
 const getBookmarks = async (): Promise<number[]> => {
   try {
-    const data = await api.get(`${API_BASE}/learning/my-bookmarks`);
-    if (Array.isArray(data) && data.length > 0) return data;
-  } catch { /* fall back to localStorage */ }
+    const res = await fetch(`${API_BASE}/learning/my-bookmarks`);
+    if (res.ok) return await res.json();
+  } catch {}
   return getBookmarksFromStorage();
 };
 
@@ -119,9 +119,12 @@ const toggleBookmark = async (lessonId: number): Promise<boolean> => {
   }
   localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks));
   try {
-    if (index === -1) await api.post(`${API_BASE}/learning/lessons/${lessonId}/bookmark`);
-    else await api.delete(`${API_BASE}/learning/lessons/${lessonId}/bookmark`);
-  } catch { /* server sync optional */ }
+    if (index === -1) {
+      await fetch(`${API_BASE}/learning/lessons/${lessonId}/bookmark`, { method: 'POST' });
+    } else {
+      await fetch(`${API_BASE}/learning/lessons/${lessonId}/bookmark`, { method: 'DELETE' });
+    }
+  } catch {}
   return index === -1; // returns true if added, false if removed
 };
 
@@ -215,12 +218,12 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
     <div className="p-6 md:p-8">
       {/* Instructions */}
       {content.instructions && (
-        <div className="mb-6 p-4 bg-earth-50 dark:bg-earth-800/20 rounded-xl border border-earth-200 dark:border-earth-700">
-          <h4 className="font-medium text-earth-800 dark:text-lsc-orange-light mb-2 flex items-center gap-2">
+        <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800">
+          <h4 className="font-medium text-blue-800 dark:text-blue-300 mb-2 flex items-center gap-2">
             <MessageSquare className="w-4 h-4" />
             Instructions
           </h4>
-          <p className="text-lsc-orange dark:text-lsc-orange-light/80 text-sm whitespace-pre-wrap">{content.instructions}</p>
+          <p className="text-blue-700 dark:text-blue-200 text-sm whitespace-pre-wrap">{content.instructions}</p>
         </div>
       )}
 
@@ -879,7 +882,7 @@ export default function LessonViewerPage() {
                         })}
                       </div>
                       {quizSubmitted && feedback && question.explanation && (
-                        <div className="mt-3 p-3 bg-earth-50 dark:bg-earth-800/20 rounded-xl text-sm text-lsc-orange dark:text-lsc-orange-light">
+                        <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl text-sm text-blue-700 dark:text-blue-300">
                           <strong>Explanation:</strong> {question.explanation}
                         </div>
                       )}

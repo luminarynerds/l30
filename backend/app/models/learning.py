@@ -234,6 +234,7 @@ class LessonProgress(Base):
     status = Column(String(20), default="not_started")
     quiz_score = Column(Integer)
     variants_viewed = Column(JSONB, default=[])  # track which variants user explored
+    scroll_position = Column(Float)  # percentage (0-100) for resume functionality
     started_at = Column(DateTime(timezone=True))
     completed_at = Column(DateTime(timezone=True))
 
@@ -481,6 +482,44 @@ class ExternalResourceEnrollment(Base):
 
     # Relationships
     resource = relationship("ExternalResource", back_populates="enrollments")
+
+
+class CourseView(Base):
+    """Track recently viewed courses for each user."""
+    __tablename__ = "course_views"
+    __table_args__ = (
+        UniqueConstraint("user_id", "course_id", name="uq_course_view"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    course_id = Column(
+        Integer, ForeignKey("courses.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    viewed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    course = relationship("Course")
+
+
+class LessonBookmark(Base):
+    """User bookmarks for lessons."""
+    __tablename__ = "lesson_bookmarks"
+    __table_args__ = (
+        UniqueConstraint("user_id", "lesson_id", name="uq_lesson_bookmark"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    lesson_id = Column(
+        Integer, ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    lesson = relationship("Lesson")
 
 
 class FeedbackType(str, Enum):

@@ -346,6 +346,26 @@ async def get_household_overview(
         )
         parent_ids_set = set(parent_ids_result.scalars().all())
 
+        # Load link timestamps for all household members
+        links_result = await db.execute(
+            select(HouseholdLink)
+            .where(
+                and_(
+                    or_(
+                        HouseholdLink.requester_id.in_(member_ids),
+                        HouseholdLink.target_parent_id.in_(member_ids),
+                    ),
+                    HouseholdLink.status == HouseholdLinkStatus.APPROVED,
+                )
+            )
+        )
+        links = links_result.scalars().all()
+        # Map member_id -> linked_at timestamp
+        linked_at_map: dict[int, datetime | None] = {}
+        for link in links:
+            linked_at_map[link.requester_id] = link.updated_at
+            linked_at_map[link.target_parent_id] = link.updated_at
+
         for member in members:
             # Determine relationship
             if member.id == current_user.id:
@@ -367,7 +387,7 @@ async def get_household_overview(
                     email=member.email,
                     relationship=member_relationship,
                     link_status="approved",
-                    linked_at=None,  # TODO: Get from household_links table
+                    linked_at=linked_at_map.get(member.id),
                 )
             )
 

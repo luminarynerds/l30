@@ -100,6 +100,14 @@ class NotificationType(str, Enum):
     PURCHASE_REQUEST_RECEIVED = "purchase_request_received"
     PURCHASE_REQUEST_DECLINED = "purchase_request_declined"
 
+    # Account Lifecycle
+    WELCOME_EMAIL = "welcome_email"
+    FINE_ASSESSMENT_NOTICE = "fine_assessment_notice"
+    FINE_PAYMENT_CONFIRMATION = "fine_payment_confirmation"
+    EVENT_REGISTRATION_CONFIRMATION = "event_registration_confirmation"
+    EVENT_REMINDER = "event_reminder"
+    EVENT_CANCELLED = "event_cancelled"
+
 
 # =============================================================================
 # Domain-Specific Notification Type Enums
