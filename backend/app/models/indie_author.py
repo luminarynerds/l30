@@ -125,7 +125,7 @@ class IndieAuthor(Base):
         nullable=False,
         index=True
     )
-    verification_score = Column(Float, default=0.0, server_default="0.0", nullable=False)  # AI-computed 0-100
+    verification_score = Column(Float, default=0.0)  # AI-computed 0-100
     verification_notes = Column(Text, nullable=True)  # Internal notes
     verified_at = Column(DateTime(timezone=True), nullable=True)
     verified_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
@@ -159,9 +159,7 @@ class IndieAuthor(Base):
     stripe_charges_enabled = Column(Boolean, default=False, nullable=False)  # Can receive transfers
     stripe_oauth_state = Column(String(255), nullable=True)  # Temporary state for OAuth (cleared after use)
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Timestamps, server_default=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="indie_author_profile")
@@ -249,8 +247,6 @@ class IndieEbook(Base):
 
     # Purchase Link (external URL where readers can buy the book)
     purchase_url = Column(String(500), nullable=True)
-    ai_assisted = Column(Boolean, default=False, server_default="false")
-    ai_disclosure_note = Column(Text, nullable=True)
 
     # Lending Configuration
     lending_enabled = Column(Boolean, default=True, nullable=False)
@@ -316,30 +312,6 @@ class IndieEbook(Base):
             self.available_copies > 0
         )
 
-    def to_dict(self) -> dict:
-        """Convert to dictionary matching IndieEbookPublicResponse schema."""
-        return {
-            "id": self.id,
-            "title": self.title,
-            "description": self.description,
-            "cover_url": self.cover_url,
-            "genre": self.genre,
-            "subjects": self.subjects or [],
-            "language": self.language,
-            "word_count": self.word_count,
-            "content_rating": self.content_rating,
-            "content_warnings": self.content_warnings or [],
-            "purchase_url": self.purchase_url,
-            "author_id": self.author_id,
-            "author_pen_name": self.author.pen_name if self.author else "Unknown",
-            "available_copies": self.available_copies,
-            "total_copies": self.total_copies,
-            "borrow_duration_days": self.borrow_duration_days,
-            "average_rating": self.average_rating,
-            "rating_count": self.rating_count,
-            "total_borrows": self.total_borrows,
-        }
-
 
 class EbookSubmissionReview(Base):
     """
@@ -369,9 +341,7 @@ class EbookSubmissionReview(Base):
     ai_analysis = Column(JSON, nullable=True)  # Structured AI analysis data
     flagged_content = Column(JSON, nullable=True)  # Specific content flagged
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Timestamps, server_default=func.now())
 
     # Relationships
     ebook = relationship("IndieEbook", back_populates="reviews")
@@ -467,9 +437,7 @@ class IndieEbookWaitlist(Base):
     notified_at = Column(DateTime(timezone=True), nullable=True)
     notification_expires_at = Column(DateTime(timezone=True), nullable=True)  # Time to claim
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Timestamps, server_default=func.now())
 
     # Relationships
     ebook = relationship("IndieEbook")
@@ -674,9 +642,7 @@ class AuthorPayoutSettings(Base):
     # Contact
     notification_email = Column(String(255), nullable=True)  # Override user email if different
 
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Timestamps, server_default=func.now())
 
     # Relationships
     author = relationship("IndieAuthor")
