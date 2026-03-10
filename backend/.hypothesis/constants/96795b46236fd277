@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/sip2/service.py
+# hypothesis_version: 6.151.8
+
+[100, 255, 500, 1000, 2000, '000', '001', '002', '005', '006', '01', '01_ok', '1', 'HOLD', 'Internal error', 'Item not found', 'LSC', 'Patron not found', 'SIP2 checkin failed', 'SIP2 checkout failed', 'SIP2 handler error', 'SIP2 parse error', 'SIP2 renew failed', 'SIP2 session closed', 'SIP2 session created', 'Y', 'Y             ', 'YNYYYYYNNYNNN', 'audiobook', 'book', 'cd', 'checkout_id', 'client_address', 'command', 'detail', 'due_date', 'dvd', 'ebook', 'error', 'has_hold', 'hold_queue', 'id', 'institution', 'item_id', 'library_card', 'magazine', 'message_preview', 'new_due_date', 'ok', 'other', 'patron_id', 'processing_time_ms', 'renewal_count', 'request_id', 'session_id', 'sip2_institution_id', 'sip2_library_name', 'sip2_require_login', 'status', 'success', 'terminal_id', 'title', 'total_balance', 'transaction_count', 'valid_patron', 'valid_pwd']

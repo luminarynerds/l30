@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/board/meeting.py
+# hypothesis_version: 6.151.8
+
+[500, 1000, 'AgendaItem', 'BoardDocument', 'BoardMinutes', 'Committee', 'MeetingActionItem', 'MeetingAttendance', 'SET NULL', 'User', 'all, delete-orphan', 'board_committees.id', 'board_meetings', 'committee', 'emergency', 'meeting', 'meetings', 'public_hearing', 'regular', 'special', 'users.id', 'workshop']

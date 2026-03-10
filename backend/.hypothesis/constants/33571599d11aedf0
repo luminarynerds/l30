@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/board/committees.py
+# hypothesis_version: 6.151.8
+
+[100, 400, 403, 404, '/board/committees', '/{committee_id}', 'Committee dissolved', 'Committee not found', 'active', 'board-committees', 'chair', 'dissolution_date', 'dissolved', 'message', 'published']

@@ -25,6 +25,7 @@ class RegistrationCreate(BaseModel):
 class RegistrationResponse(BaseModel):
     id: int
     event_id: int
+    user_id: int | None
     patron_name: str
     patron_email: str
     patron_phone: str | None
@@ -32,6 +33,23 @@ class RegistrationResponse(BaseModel):
     status: str
     reminder_requested: bool = False
     waitlist_position: int | None = None  # Position on waitlist (1-based), None if confirmed
+
+    class Config:
+        from_attributes = True
+
+
+class MyEventRegistrationResponse(BaseModel):
+    """Registration with event details for the patron's 'My Events' view."""
+    id: int
+    event_id: int
+    status: str
+    registered_at: datetime
+    reminder_requested: bool = False
+    event_title: str
+    event_start_time: datetime
+    event_end_time: datetime | None = None
+    event_location: str | None = None
+    event_category: str | None = None
 
     class Config:
         from_attributes = True

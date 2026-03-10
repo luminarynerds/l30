@@ -1,3 +1,1 @@
-"""
-Utility modules for the LSC application.
-"""
+"""Utility modules for LSC Library."""

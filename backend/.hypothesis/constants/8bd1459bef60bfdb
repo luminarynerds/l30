@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/work_relationship_service.py
+# hypothesis_version: 6.151.8
+
+['-', 'as_source', 'as_target', 'relationship', 'relationship_type', 'target_work', 'target_work_id', 'work', 'work_id']

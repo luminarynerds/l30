@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/overdrive_service.py
+# hypothesis_version: 6.151.8
+
+[1.0, 15.0, 100, 200, 201, 204, 300, 401, 404, 429, 3600, '%Y-%m-%d', '%Y-%m-%dT%H:%M:%SZ', ',', '/v1/patrons/me', '/v1/patrons/me/holds', 'Authorization', 'Content-Type', 'DELETE', 'GET', 'LSCLibrary/1.0', 'Max retries exceeded', 'POST', 'PUT', 'Rate limit exceeded', 'Request timeout', 'Resource not found', 'User-Agent', 'access_token', 'advantageAccounts', 'application/json', 'availability', 'checkouts', 'client_credentials', 'date', 'dateAdded', 'desc', 'downloadLink', 'ebook-epub-adobe', 'emailAddress', 'endDate', 'expires_in', 'fields', 'format', 'formats', 'grant_type', 'holds', 'http', 'id', 'invalid_credentials', 'lendingPeriod', 'limit', 'name', 'offset', 'order', 'password', 'products', 'q', 'relevance', 'reserveId', 'scope', 'sort', 'startDate', 'suspensionDate', 'suspensionType', 'totalItems', 'username', 'value']

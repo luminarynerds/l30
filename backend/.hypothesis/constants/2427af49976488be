@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/indie_author.py
+# hypothesis_version: 6.151.8
+
+[100, 255, 500, 1900, 2000, 2100, 5000, 10000, '0', '00', '0123456789X', '977', '978', '979', 'ISBN-10 or ISBN-13', 'Invalid ISSN length', 'Reason for deletion', 'Reason for reverting', 'X', '[\\s\\-]', '^[0-9]{3}$', '^[0-9]{9}[0-9X]$', 'agreement_accepted', 'confirm', 'decision', 'en', 'isbn', 'keep_local', 'marc21', 'preserve_local', 'rejection_reason']

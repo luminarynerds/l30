@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/board/meetings.py
+# hypothesis_version: 6.151.8
+
+[100, 400, 403, 404, '/board/meetings', '/{meeting_id}', '/{meeting_id}/agenda', '/{meeting_id}/brief', '/{meeting_id}/cancel', '/{meeting_id}/quorum', 'ADMIN', 'BoardMeeting', 'Brief deleted', 'Brief not found', 'Cancellation reason', 'Meeting cancelled', 'Meeting deleted', 'Meeting not found', 'Reason for absence', 'STAFF', 'SUPER_ADMIN', 'absent', 'cancelled_at', 'cancelled_by', 'completed', 'excused', 'failed', 'left_early', 'meeting_title', 'meetings', 'message', 'present', 'quorum_met', 'quorum_needed', 'reason', 'scheduled_date', 'tardy', 'total_board_members']

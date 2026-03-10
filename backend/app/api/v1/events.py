@@ -1,247 +1,149 @@
-import logging
-from datetime import datetime, timezone
-
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy import func, or_, select
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-
-logger = logging.getLogger(__name__)
-
+from sqlalchemy import select, func
+from sqlalchemy.orm import selectinload
+from datetime import datetime, timezone
+from typing import Optional
 from ...core.database import get_db
-from ...core.pagination import PaginationParams, calculate_total_pages
-from ...core.exceptions import InternalServerError
-from ...core.error_codes import ErrorCode
-from ...core.shortcuts import get_or_404
-from ...core.rate_limit import limiter
 from ...models.event import Event
 from ...models.event_registration import EventRegistration, RegistrationStatus
-from ...models.event_review import EventReview, ReviewModerationStatus
-from ...models.user import User, UserRole
-from ...schemas.common import PaginatedResponse, PaginationInfo
-from ...schemas.event import (
-    EventCreate,
-    EventResponse,
-    EventUpdate,
-    EventWithStats,
-    RelatedEventsResponse,
+from ...models.user import User
+from ...schemas.event import EventCreate, EventResponse
+from ...schemas.event_registration import (
+    RegistrationCreate,
+    RegistrationResponse,
+    RegistrationListResponse,
+    MyEventRegistrationResponse,
 )
-from ...schemas.event_registration import (RegistrationCreate,
-                                           RegistrationListResponse,
-                                           RegistrationResponse)
-from ...schemas.event_review import (EventReviewCreate, EventReviewResponse,
-                                     EventReviewSummary, EventReviewDetailResponse,
-                                     ReviewModerationAction, ReviewModerationQueue,
-                                     EventReviewEditRequest)
-from .auth import get_current_user
+from .auth import get_current_user, get_optional_user
 
 router = APIRouter(prefix="/events", tags=["events"])
 
 
-async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires the user to have staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Staff or admin role required"
-        )
-    return current_user
-
-
-def normalize_email(email: str) -> str:
-    """Normalize email to lowercase for consistent comparison."""
-    return email.lower().strip()
-
-
-@router.get("/tags", response_model=list[str])
-@limiter.limit("60/minute")
-async def list_event_tags(
-    request: Request,
-    db: AsyncSession = Depends(get_db),
-):
-    """Get all unique tags used across published events."""
-    # Get all unique tags from published events using PostgreSQL unnest
-    result = await db.execute(
-        select(func.unnest(Event.tags))
-        .where(Event.is_published == True)
-        .where(Event.tags.isnot(None))
-        .distinct()
-    )
-    tags = [row[0] for row in result.all() if row[0]]
-    return sorted(tags)
-
-
-@router.get("/categories", response_model=list[str])
-@limiter.limit("60/minute")
-async def list_event_categories(
-    request: Request,
-    db: AsyncSession = Depends(get_db),
-):
-    """Get all unique categories used across published events."""
-    result = await db.execute(
-        select(Event.category)
-        .where(Event.is_published == True)
-        .where(Event.category.isnot(None))
-        .distinct()
-    )
-    categories = [row[0] for row in result.all() if row[0]]
-    return sorted(categories)
-
-
-@router.get("/audiences", response_model=list[str])
-@limiter.limit("60/minute")
-async def list_event_audiences(
-    request: Request,
-    db: AsyncSession = Depends(get_db),
-):
-    """Get all unique audiences used across published events."""
-    result = await db.execute(
-        select(Event.audience)
-        .where(Event.is_published == True)
-        .where(Event.audience.isnot(None))
-        .distinct()
-    )
-    audiences = [row[0] for row in result.all() if row[0]]
-    return sorted(audiences)
-
-
-@router.get("", response_model=PaginatedResponse[EventWithStats])
-@limiter.limit("60/minute")
+@router.get("", response_model=dict)
 async def list_events(
-    request: Request,
     upcoming: bool = Query(True, description="Only show upcoming events"),
     category: str | None = Query(None),
     audience: str | None = Query(None),
-    tag: str | None = Query(None, description="Filter by tag"),
-    featured_only: bool = Query(False, description="Only show featured events"),
-    series_id: str | None = Query(None, description="Filter by series ID"),
-    search: str | None = Query(None, description="Search in title and description"),
-    pagination: PaginationParams = Depends(),
-    db: AsyncSession = Depends(get_db),
-) -> PaginatedResponse[EventWithStats]:
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db)
+):
     query = select(Event).where(Event.is_published == True)
     count_query = select(func.count(Event.id)).where(Event.is_published == True)
-
+    
     if upcoming:
         now = datetime.now(timezone.utc)
         query = query.where(Event.start_time >= now)
         count_query = count_query.where(Event.start_time >= now)
-
+    
     if category:
         query = query.where(Event.category == category)
         count_query = count_query.where(Event.category == category)
-
+    
     if audience:
         query = query.where(Event.audience == audience)
         count_query = count_query.where(Event.audience == audience)
-
-    if tag:
-        # Filter by tag - uses PostgreSQL array contains operator
-        query = query.where(Event.tags.any(tag))
-        count_query = count_query.where(Event.tags.any(tag))
-
-    if featured_only:
-        query = query.where(Event.is_featured == True)
-        count_query = count_query.where(Event.is_featured == True)
-
-    if series_id:
-        query = query.where(Event.series_id == series_id)
-        count_query = count_query.where(Event.series_id == series_id)
-
-    if search:
-        # Case-insensitive search in title and description
-        search_pattern = f"%{search}%"
-        search_filter = or_(
-            Event.title.ilike(search_pattern),
-            Event.description.ilike(search_pattern)
-        )
-        query = query.where(search_filter)
-        count_query = count_query.where(search_filter)
-
+    
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
-
-    # Sort by featured status first (featured events come first), then by start time
-    query = query.offset(pagination.offset).limit(pagination.limit).order_by(
-        Event.is_featured.desc(), Event.start_time
-    )
-
+    
+    offset = (page - 1) * per_page
+    query = query.offset(offset).limit(per_page).order_by(Event.start_time)
+    
     result = await db.execute(query)
     events = result.scalars().all()
-
+    
     # Get registration counts for each event
     event_ids = [e.id for e in events]
     reg_counts = {}
     if event_ids:
         count_result = await db.execute(
-            select(EventRegistration.event_id, func.count(EventRegistration.id))
+            select(
+                EventRegistration.event_id,
+                func.count(EventRegistration.id)
+            )
             .where(EventRegistration.event_id.in_(event_ids))
             .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
             .group_by(EventRegistration.event_id)
         )
         reg_counts = dict(count_result.all())
-
-    # Get average ratings for past events (only approved, non-removed reviews)
-    now = datetime.now(timezone.utc)
-    past_event_ids = [e.id for e in events if e.start_time < now]
-    avg_ratings = {}
-    review_counts = {}
-    if past_event_ids:
-        rating_result = await db.execute(
-            select(
-                EventReview.event_id,
-                func.avg(EventReview.rating),
-                func.count(EventReview.id)
-            )
-            .where(EventReview.event_id.in_(past_event_ids))
-            .where(EventReview.moderation_status == ReviewModerationStatus.APPROVED.value)
-            .where(EventReview.is_removed == 0)
-            .group_by(EventReview.event_id)
-        )
-        for row in rating_result.all():
-            avg_ratings[row[0]] = round(float(row[1]), 1)
-            review_counts[row[0]] = row[2]
-
-    items: list[EventWithStats] = []
+    
+    items = []
     for e in events:
-        reg_count = reg_counts.get(e.id, 0)
-        spots_remaining = None
+        event_dict = EventResponse.model_validate(e).model_dump()
+        event_dict["registration_count"] = reg_counts.get(e.id, 0)
         if e.max_attendees:
-            spots_remaining = max(0, e.max_attendees - reg_count)
+            event_dict["spots_remaining"] = max(0, e.max_attendees - reg_counts.get(e.id, 0))
+        else:
+            event_dict["spots_remaining"] = None
+        items.append(event_dict)
+    
+    return {
+        "items": items,
+        "total": total,
+        "page": page,
+        "per_page": per_page,
+    }
 
-        event_with_stats = EventWithStats(
-            **EventResponse.model_validate(e).model_dump(),
-            registration_count=reg_count,
-            spots_remaining=spots_remaining,
-            average_rating=avg_ratings.get(e.id),
-            review_count=review_counts.get(e.id, 0),
-        )
-        items.append(event_with_stats)
 
-    total_pages = calculate_total_pages(total, pagination.page_size)
-    return PaginatedResponse(
-        data=items,
-        pagination=PaginationInfo(
-            page=pagination.page,
-            per_page=pagination.page_size,
-            total=total,
-            total_pages=total_pages,
-            has_next=pagination.page < total_pages,
-            has_previous=pagination.page > 1,
-        ),
+# ==================== My Events (Patron) ====================
+
+@router.get("/me/registrations", response_model=list[MyEventRegistrationResponse])
+async def get_my_event_registrations(
+    status_filter: str | None = Query(None, description="Filter by status: confirmed, waitlisted, cancelled"),
+    upcoming_only: bool = Query(True, description="Only show future events"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get all event registrations for the current authenticated user."""
+    query = (
+        select(EventRegistration)
+        .where(EventRegistration.user_id == current_user.id)
+        .options(selectinload(EventRegistration.event))
+        .order_by(EventRegistration.registered_at.desc())
     )
 
+    if status_filter:
+        query = query.where(EventRegistration.status == status_filter)
+    else:
+        # Exclude cancelled by default
+        query = query.where(EventRegistration.status != RegistrationStatus.CANCELLED.value)
 
-@router.get("/{event_id}", response_model=EventWithStats)
-@limiter.limit("120/minute")
-async def get_event(
-    request: Request, event_id: int, db: AsyncSession = Depends(get_db)
-) -> EventWithStats:
-    result = await db.execute(
-        select(Event).where(Event.id == event_id).where(Event.is_published == True)
-    )
+    result = await db.execute(query)
+    registrations = result.scalars().all()
+
+    items = []
+    now = datetime.now(timezone.utc)
+    for reg in registrations:
+        event = reg.event
+        if not event:
+            continue
+        if upcoming_only and event.start_time < now:
+            continue
+        items.append(MyEventRegistrationResponse(
+            id=reg.id,
+            event_id=reg.event_id,
+            status=reg.status,
+            registered_at=reg.registered_at,
+            reminder_requested=reg.reminder_requested,
+            event_title=event.title,
+            event_start_time=event.start_time,
+            event_end_time=getattr(event, 'end_time', None),
+            event_location=getattr(event, 'location', None),
+            event_category=getattr(event, 'category', None),
+        ))
+
+    return items
+
+
+@router.get("/{event_id}", response_model=dict)
+async def get_event(event_id: int, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Event).where(Event.id == event_id))
     event = result.scalar_one_or_none()
     if not event:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
-
+        raise HTTPException(status_code=404, detail="Event not found")
+    
     # Get registration count
     count_result = await db.execute(
         select(func.count(EventRegistration.id))
@@ -249,243 +151,82 @@ async def get_event(
         .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
     )
     reg_count = count_result.scalar() or 0
-
-    spots_remaining = None
+    
+    event_dict = EventResponse.model_validate(event).model_dump()
+    event_dict["registration_count"] = reg_count
     if event.max_attendees:
-        spots_remaining = max(0, event.max_attendees - reg_count)
-
-    # Include average rating for past events (only approved, non-removed reviews)
-    average_rating = None
-    review_count = 0
-    now = datetime.now(timezone.utc)
-    if event.start_time < now:
-        rating_result = await db.execute(
-            select(
-                func.avg(EventReview.rating),
-                func.count(EventReview.id)
-            )
-            .where(EventReview.event_id == event_id)
-            .where(EventReview.moderation_status == ReviewModerationStatus.APPROVED.value)
-            .where(EventReview.is_removed == 0)
-        )
-        rating_row = rating_result.one()
-        average_rating = round(float(rating_row[0]), 1) if rating_row[0] else None
-        review_count = rating_row[1] or 0
-
-    return EventWithStats(
-        **EventResponse.model_validate(event).model_dump(),
-        registration_count=reg_count,
-        spots_remaining=spots_remaining,
-        average_rating=average_rating,
-        review_count=review_count,
-    )
+        event_dict["spots_remaining"] = max(0, event.max_attendees - reg_count)
+    else:
+        event_dict["spots_remaining"] = None
+    
+    return event_dict
 
 
-@router.get("/{event_id}/related", response_model=RelatedEventsResponse)
-@limiter.limit("60/minute")
-async def get_related_events(
-    request: Request,
-    event_id: int,
-    limit: int = Query(3, ge=1, le=10, description="Maximum number of related events"),
-    db: AsyncSession = Depends(get_db),
-) -> RelatedEventsResponse:
-    """
-    Get related events based on category and audience.
-    Returns up to 'limit' events that share the same category or audience.
-    """
-    # Get the source event
-    result = await db.execute(
-        select(Event).where(Event.id == event_id).where(Event.is_published == True)
-    )
-    event = result.scalar_one_or_none()
-    if not event:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
-
-    now = datetime.now(timezone.utc)
-
-    # Build query for related events
-    # Match by category OR audience, exclude the current event, only upcoming
-    conditions = []
-    if event.category:
-        conditions.append(Event.category == event.category)
-    if event.audience:
-        conditions.append(Event.audience == event.audience)
-
-    if not conditions:
-        # No category or audience to match on
-        return RelatedEventsResponse(items=[], source_event_id=event_id)
-
-    query = (
-        select(Event)
-        .where(Event.is_published == True)
-        .where(Event.id != event_id)
-        .where(Event.start_time >= now)
-        .where(or_(*conditions))
-        .order_by(Event.start_time)
-        .limit(limit)
-    )
-
-    result = await db.execute(query)
-    related_events = result.scalars().all()
-
-    # Get registration counts
-    event_ids = [e.id for e in related_events]
-    reg_counts = {}
-    if event_ids:
-        count_result = await db.execute(
-            select(EventRegistration.event_id, func.count(EventRegistration.id))
-            .where(EventRegistration.event_id.in_(event_ids))
-            .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
-            .group_by(EventRegistration.event_id)
-        )
-        reg_counts = dict(count_result.all())
-
-    items: list[EventWithStats] = []
-    for e in related_events:
-        reg_count = reg_counts.get(e.id, 0)
-        spots_remaining = None
-        if e.max_attendees:
-            spots_remaining = max(0, e.max_attendees - reg_count)
-
-        event_with_stats = EventWithStats(
-            **EventResponse.model_validate(e).model_dump(),
-            registration_count=reg_count,
-            spots_remaining=spots_remaining,
-            average_rating=None,  # Related events don't include ratings
-            review_count=0,
-        )
-        items.append(event_with_stats)
-
-    return RelatedEventsResponse(items=items, source_event_id=event_id)
-
-
-@router.post("", response_model=EventResponse, status_code=status.HTTP_201_CREATED)
-async def create_event(
-    event_in: EventCreate,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
-):
-    """Create a new event. Requires staff or admin role."""
+@router.post("", response_model=EventResponse)
+async def create_event(event_in: EventCreate, db: AsyncSession = Depends(get_db)):
     event = Event(**event_in.model_dump())
     db.add(event)
-    try:
-        await db.commit()
-        await db.refresh(event)
-    except Exception:
-        await db.rollback()
-        logger.exception("Failed to create event")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
-    return event
-
-
-@router.put("/{event_id}", response_model=EventResponse)
-async def update_event(
-    event_id: int,
-    event_in: EventUpdate,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
-):
-    """Update an event. Requires staff or admin role."""
-    event = await get_or_404(db, Event, event_id, "Event not found")
-
-    # Check if reducing max_attendees below current confirmed count
-    if event_in.max_attendees is not None:
-        count_result = await db.execute(
-            select(func.count(EventRegistration.id))
-            .where(EventRegistration.event_id == event_id)
-            .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
-        )
-        current_count = count_result.scalar() or 0
-        if event_in.max_attendees < current_count:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Cannot reduce capacity below current registration count ({current_count})",
-            )
-
-    update_fields = event_in.model_dump(exclude_unset=True)
-
-    # Validate partial time updates against existing event data
-    proposed_start_time = update_fields.get("start_time", event.start_time)
-    proposed_end_time = update_fields.get("end_time", event.end_time)
-    if proposed_end_time is not None and proposed_end_time <= proposed_start_time:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="end_time must be after start_time",
-        )
-
-    for field, value in update_fields.items():
-        setattr(event, field, value)
-
     await db.commit()
     await db.refresh(event)
     return event
 
 
-@router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_event(
-    event_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
-):
-    """Delete an event. Requires staff or admin role."""
-    event = await get_or_404(db, Event, event_id, "Event not found")
+@router.put("/{event_id}", response_model=EventResponse)
+async def update_event(event_id: int, event_in: EventCreate, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Event).where(Event.id == event_id))
+    event = result.scalar_one_or_none()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
+    for field, value in event_in.model_dump().items():
+        setattr(event, field, value)
+    
+    await db.commit()
+    await db.refresh(event)
+    return event
 
+
+@router.delete("/{event_id}")
+async def delete_event(event_id: int, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Event).where(Event.id == event_id))
+    event = result.scalar_one_or_none()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
     await db.delete(event)
     await db.commit()
     return {"message": "Event deleted successfully"}
 
 
-@router.get("/{event_id}/register", response_model=RegistrationResponse, status_code=status.HTTP_201_CREATED)
-@router.post("/{event_id}/register", response_model=RegistrationResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/{event_id}/register", response_model=RegistrationResponse)
 async def register_for_event(
-    event_id: int, registration: RegistrationCreate, db: AsyncSession = Depends(get_db)
+    event_id: int,
+    registration: RegistrationCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user),
 ):
-    # Check event exists and is published (with row lock to prevent race conditions)
-    result = await db.execute(
-        select(Event)
-        .where(Event.id == event_id)
-        .where(Event.is_published == True)
-        .with_for_update()
-    )
+    # Check event exists
+    result = await db.execute(select(Event).where(Event.id == event_id))
     event = result.scalar_one_or_none()
     if not event:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
-
-    # Check if event has already started
-    now = datetime.now(timezone.utc)
-    if event.start_time <= now:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot register for an event that has already started"
-        )
-
+        raise HTTPException(status_code=404, detail="Event not found")
+    
     # Check if event requires registration
     if not event.registration_required:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="This event does not require registration"
-        )
-
-    # Normalize email for consistent comparison and storage
-    normalized_email = normalize_email(registration.patron_email)
-
-    # Check for duplicate registration (confirmed or waitlisted)
+        raise HTTPException(status_code=400, detail="This event does not require registration")
+    
+    # Check for duplicate registration
     existing = await db.execute(
         select(EventRegistration)
         .where(EventRegistration.event_id == event_id)
-        .where(func.lower(EventRegistration.patron_email) == normalized_email)
-        .where(
-            EventRegistration.status.in_([
-                RegistrationStatus.CONFIRMED.value,
-                RegistrationStatus.WAITLISTED.value,
-            ])
-        )
+        .where(EventRegistration.patron_email == registration.patron_email)
+        .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="You are already registered for this event"
-        )
-
-    # Check capacity (lock already held on event row)
-    reg_status = RegistrationStatus.CONFIRMED.value
+        raise HTTPException(status_code=400, detail="You are already registered for this event")
+    
+    # Check capacity
+    status = RegistrationStatus.CONFIRMED.value
     if event.max_attendees:
         count_result = await db.execute(
             select(func.count(EventRegistration.id))
@@ -494,119 +235,60 @@ async def register_for_event(
         )
         current_count = count_result.scalar() or 0
         if current_count >= event.max_attendees:
-            reg_status = RegistrationStatus.WAITLISTED.value
-
+            status = RegistrationStatus.WAITLISTED.value
+    
     new_registration = EventRegistration(
         event_id=event_id,
+        user_id=current_user.id if current_user else None,
         patron_name=registration.patron_name,
-        patron_email=normalized_email,
+        patron_email=registration.patron_email,
         patron_phone=registration.patron_phone,
-        status=reg_status,
-        reminder_requested=registration.reminder_requested,
+        status=status,
     )
     db.add(new_registration)
     await db.commit()
     await db.refresh(new_registration)
-
-    # Calculate waitlist position if waitlisted
-    waitlist_position = None
-    if reg_status == RegistrationStatus.WAITLISTED.value:
-        # Get all waitlisted registrations ordered by registration time
-        waitlist_result = await db.execute(
-            select(EventRegistration.id)
-            .where(EventRegistration.event_id == event_id)
-            .where(EventRegistration.status == RegistrationStatus.WAITLISTED.value)
-            .order_by(EventRegistration.registered_at)
-        )
-        waitlist_ids = [row[0] for row in waitlist_result.all()]
-        try:
-            waitlist_position = waitlist_ids.index(new_registration.id) + 1
-        except ValueError:
-            waitlist_position = len(waitlist_ids)
-
-    # Build response with waitlist_position
-    response_dict = RegistrationResponse.model_validate(new_registration).model_dump()
-    response_dict["waitlist_position"] = waitlist_position
-
-    return response_dict
+    
+    return new_registration
 
 
 @router.get("/{event_id}/registrations", response_model=RegistrationListResponse)
 async def get_event_registrations(
     event_id: int,
-    include_waitlist: bool = Query(False, description="Include waitlisted registrations"),
-    pagination: PaginationParams = Depends(),
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    db: AsyncSession = Depends(get_db)
 ):
-    """Get all registrations for an event. Requires staff or admin role."""
     # Check event exists
-    event = await get_or_404(db, Event, event_id, "Event not found")
-
-    # Build status filter
-    statuses = [RegistrationStatus.CONFIRMED.value]
-    if include_waitlist:
-        statuses.append(RegistrationStatus.WAITLISTED.value)
-
-    # Count confirmed registrations (always needed for spots_remaining)
-    confirmed_count_result = await db.execute(
-        select(func.count(EventRegistration.id))
-        .where(EventRegistration.event_id == event_id)
-        .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
-    )
-    confirmed_count = confirmed_count_result.scalar() or 0
-
-    # Count waitlisted registrations
-    waitlist_count = 0
-    if include_waitlist:
-        waitlist_count_result = await db.execute(
-            select(func.count(EventRegistration.id))
-            .where(EventRegistration.event_id == event_id)
-            .where(EventRegistration.status == RegistrationStatus.WAITLISTED.value)
-        )
-        waitlist_count = waitlist_count_result.scalar() or 0
-
-    # Paginated data query
+    result = await db.execute(select(Event).where(Event.id == event_id))
+    event = result.scalar_one_or_none()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
+    # Get all confirmed registrations
     reg_result = await db.execute(
         select(EventRegistration)
         .where(EventRegistration.event_id == event_id)
-        .where(EventRegistration.status.in_(statuses))
+        .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
         .order_by(EventRegistration.registered_at)
-        .offset(pagination.offset)
-        .limit(pagination.limit)
     )
     registrations = reg_result.scalars().all()
-
+    
     spots_remaining = None
     if event.max_attendees:
-        spots_remaining = max(0, event.max_attendees - confirmed_count)
-
+        spots_remaining = max(0, event.max_attendees - len(registrations))
+    
     return {
-        "registrations": [
-            RegistrationResponse.model_validate(r) for r in registrations
-        ],
-        "total": confirmed_count,
-        "waitlist_count": waitlist_count,
+        "registrations": [RegistrationResponse.model_validate(r) for r in registrations],
+        "total": len(registrations),
         "spots_remaining": spots_remaining,
     }
 
 
-@router.get("/{event_id}/register/{registration_id}", status_code=status.HTTP_204_NO_CONTENT)
-@router.delete("/{event_id}/register/{registration_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{event_id}/register/{registration_id}")
 async def cancel_registration(
     event_id: int,
     registration_id: int,
-    patron_email: str = Query(..., description="Email for verification"),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_db)
 ):
-    # Lock the event row to prevent race conditions during waitlist promotion
-    event_result = await db.execute(
-        select(Event).where(Event.id == event_id).with_for_update()
-    )
-    event = event_result.scalar_one_or_none()
-    if not event:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
-
     result = await db.execute(
         select(EventRegistration)
         .where(EventRegistration.id == registration_id)
@@ -614,530 +296,9 @@ async def cancel_registration(
     )
     registration = result.scalar_one_or_none()
     if not registration:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
-
-    # Verify the requester owns this registration
-    if registration.patron_email.lower() != patron_email.lower():
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Email does not match registration"
-        )
-
-    # Check if already cancelled
-    if registration.status == RegistrationStatus.CANCELLED.value:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Registration already cancelled")
-
-    was_confirmed = registration.status == RegistrationStatus.CONFIRMED.value
+        raise HTTPException(status_code=404, detail="Registration not found")
+    
     registration.status = RegistrationStatus.CANCELLED.value
-
-    # Promote first waitlisted person if a confirmed spot was freed
-    promoted_registration = None
-    if was_confirmed and event.max_attendees:
-        waitlist_result = await db.execute(
-            select(EventRegistration)
-            .where(EventRegistration.event_id == event_id)
-            .where(EventRegistration.status == RegistrationStatus.WAITLISTED.value)
-            .order_by(EventRegistration.registered_at)
-            .limit(1)
-        )
-        next_in_line = waitlist_result.scalar_one_or_none()
-        if next_in_line:
-            next_in_line.status = RegistrationStatus.CONFIRMED.value
-            promoted_registration = next_in_line
-
     await db.commit()
-
-    response = {"message": "Registration cancelled successfully"}
-    if promoted_registration:
-        response["promoted_email"] = promoted_registration.patron_email
-
-    return response
-
-
-@router.get("/{event_id}/registrations/{registration_id}/admin", status_code=status.HTTP_204_NO_CONTENT)
-@router.delete("/{event_id}/registrations/{registration_id}/admin", status_code=status.HTTP_204_NO_CONTENT)
-async def staff_cancel_registration(
-    event_id: int,
-    registration_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
-):
-    """Cancel a registration on behalf of a patron. Requires staff or admin role."""
-    # Lock the event row to prevent race conditions during waitlist promotion
-    event_result = await db.execute(
-        select(Event).where(Event.id == event_id).with_for_update()
-    )
-    event = event_result.scalar_one_or_none()
-    if not event:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
-
-    result = await db.execute(
-        select(EventRegistration)
-        .where(EventRegistration.id == registration_id)
-        .where(EventRegistration.event_id == event_id)
-    )
-    registration = result.scalar_one_or_none()
-    if not registration:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
-
-    # Check if already cancelled
-    if registration.status == RegistrationStatus.CANCELLED.value:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Registration already cancelled")
-
-    was_confirmed = registration.status == RegistrationStatus.CONFIRMED.value
-    registration.status = RegistrationStatus.CANCELLED.value
-
-    # Promote first waitlisted person if a confirmed spot was freed
-    promoted_registration = None
-    if was_confirmed and event.max_attendees:
-        waitlist_result = await db.execute(
-            select(EventRegistration)
-            .where(EventRegistration.event_id == event_id)
-            .where(EventRegistration.status == RegistrationStatus.WAITLISTED.value)
-            .order_by(EventRegistration.registered_at)
-            .limit(1)
-        )
-        next_in_line = waitlist_result.scalar_one_or_none()
-        if next_in_line:
-            next_in_line.status = RegistrationStatus.CONFIRMED.value
-            promoted_registration = next_in_line
-
-    await db.commit()
-
-    response = {
-        "message": "Registration cancelled successfully",
-        "cancelled_email": registration.patron_email,
-    }
-    if promoted_registration:
-        response["promoted_email"] = promoted_registration.patron_email
-
-    return response
-
-
-# ============================================================================
-# Event Review Endpoints
-# ============================================================================
-
-
-@router.post("/{event_id}/reviews", response_model=EventReviewResponse, status_code=status.HTTP_201_CREATED)
-@limiter.limit("10/minute")
-async def submit_event_review(
-    request: Request,
-    event_id: int,
-    review: EventReviewCreate,
-    db: AsyncSession = Depends(get_db),
-):
-    """
-    Submit a review for a past event.
-    Only allows reviews from people who registered (confirmed) for the event.
-
-    Reviews are automatically analyzed for:
-    - Spam/advertising
-    - Hate speech
-    - Excessive caps/punctuation
-    - Suspicious patterns
-    - Off-topic content
-    - Duplicates
-
-    Flagged reviews (score > 70) are queued for staff review.
-    """
-    # Check event exists
-    event = await get_or_404(db, Event, event_id, "Event not found")
-
-    # Check event has ended
-    now = datetime.now(timezone.utc)
-    if event.start_time > now:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Cannot review an event that hasn't happened yet"
-        )
-
-    # Normalize email
-    normalized_email = normalize_email(review.patron_email)
-
-    # Check user attended the event (had a confirmed registration)
-    reg_result = await db.execute(
-        select(EventRegistration)
-        .where(EventRegistration.event_id == event_id)
-        .where(func.lower(EventRegistration.patron_email) == normalized_email)
-        .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
-    )
-    registration = reg_result.scalar_one_or_none()
-    if not registration:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You must have attended this event to leave a review"
-        )
-
-    # Check for existing review
-    existing_review = await db.execute(
-        select(EventReview)
-        .where(EventReview.event_id == event_id)
-        .where(func.lower(EventReview.patron_email) == normalized_email)
-    )
-    if existing_review.scalar_one_or_none():
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="You have already reviewed this event"
-        )
-
-    # Create review
-    new_review = EventReview(
-        event_id=event_id,
-        patron_email=normalized_email,
-        rating=review.rating,
-        comment=review.comment,
-    )
-    db.add(new_review)
-    await db.commit()
-    await db.refresh(new_review)
-
-    # Run content flagging analysis if comment exists
-    if review.comment:
-        try:
-            from ...services.content_flagging_service import ContentFlaggingService
-
-            analysis_result = await ContentFlaggingService.analyze_review(
-                db=db,
-                text=review.comment,
-                user_email=normalized_email,
-                review_id=new_review.id,
-                review_type="event_review"
-            )
-
-            # Save flags to database
-            if analysis_result.should_flag:
-                await ContentFlaggingService.save_flags(
-                    db=db,
-                    review_id=new_review.id,
-                    review_type="event_review",
-                    analysis_result=analysis_result
-                )
-
-                logger.info(
-                    f"Event review flagged for moderation: event={event_id}, "
-                    f"score={analysis_result.overall_score}, review_id={new_review.id}"
-                )
-        except Exception as e:
-            # Log error but don't fail the review submission
-            logger.error(f"Error running content flagging for review {new_review.id}: {e}")
-
-    logger.info(f"Event review submitted: event={event_id}, rating={review.rating}")
-
-    return new_review
-
-
-@router.get("/{event_id}/reviews", response_model=PaginatedResponse[EventReviewResponse])
-@limiter.limit("60/minute")
-async def get_event_reviews(
-    request: Request,
-    event_id: int,
-    pagination: PaginationParams = Depends(),
-    db: AsyncSession = Depends(get_db),
-):
-    """Get all approved reviews for an event. Only shows approved reviews to patrons."""
-    # Check event exists
-    await get_or_404(db, Event, event_id, "Event not found")
-
-    # Base filters for approved, non-removed reviews
-    base_filters = [
-        EventReview.event_id == event_id,
-        EventReview.moderation_status == ReviewModerationStatus.APPROVED.value,
-        EventReview.is_removed == 0,
-    ]
-
-    # Count query
-    count_result = await db.execute(
-        select(func.count(EventReview.id)).where(*base_filters)
-    )
-    total = count_result.scalar() or 0
-
-    # Data query
-    reviews_result = await db.execute(
-        select(EventReview)
-        .where(*base_filters)
-        .order_by(EventReview.created_at.desc())
-        .offset(pagination.offset)
-        .limit(pagination.limit)
-    )
-    reviews = reviews_result.scalars().all()
-
-    total_pages = calculate_total_pages(total, pagination.page_size)
-    return PaginatedResponse(
-        data=[EventReviewResponse.model_validate(r) for r in reviews],
-        pagination=PaginationInfo(
-            page=pagination.page,
-            per_page=pagination.page_size,
-            total=total,
-            total_pages=total_pages,
-            has_next=pagination.page < total_pages,
-            has_previous=pagination.page > 1,
-        ),
-    )
-
-
-@router.get("/{event_id}/reviews/summary", response_model=EventReviewSummary)
-@limiter.limit("60/minute")
-async def get_event_review_summary(
-    request: Request,
-    event_id: int,
-    db: AsyncSession = Depends(get_db),
-):
-    """Get review summary (average rating, distribution) for an event. Only counts approved reviews."""
-    # Check event exists
-    await get_or_404(db, Event, event_id, "Event not found")
-
-    # Get average rating and total count (only approved, non-removed reviews)
-    stats_result = await db.execute(
-        select(
-            func.avg(EventReview.rating),
-            func.count(EventReview.id)
-        )
-        .where(EventReview.event_id == event_id)
-        .where(EventReview.moderation_status == ReviewModerationStatus.APPROVED.value)
-        .where(EventReview.is_removed == 0)
-    )
-    stats_row = stats_result.one()
-    average_rating = round(float(stats_row[0]), 1) if stats_row[0] else None
-    total_reviews = stats_row[1] or 0
-
-    # Get rating distribution (only approved, non-removed reviews)
-    distribution_result = await db.execute(
-        select(EventReview.rating, func.count(EventReview.id))
-        .where(EventReview.event_id == event_id)
-        .where(EventReview.moderation_status == ReviewModerationStatus.APPROVED.value)
-        .where(EventReview.is_removed == 0)
-        .group_by(EventReview.rating)
-    )
-    rating_distribution = {i: 0 for i in range(1, 6)}
-    for row in distribution_result.all():
-        rating_distribution[row[0]] = row[1]
-
-    return EventReviewSummary(
-        event_id=event_id,
-        average_rating=average_rating,
-        total_reviews=total_reviews,
-        rating_distribution=rating_distribution,
-    )
-
-
-# ============================================================================
-# Event Review Moderation Endpoints
-# ============================================================================
-
-
-@router.get("/moderation/queue", response_model=PaginatedResponse[ReviewModerationQueue])
-async def get_moderation_queue(
-    pagination: PaginationParams = Depends(),
-    status_filter: str = Query("PENDING", description="Filter by status: PENDING, APPROVED, REJECTED"),
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
-):
-    """
-    Get moderation queue for staff to review pending reviews.
-    Requires staff or admin role.
-    """
-    # Build base count query
-    count_query = select(func.count(EventReview.id)).join(
-        Event, EventReview.event_id == Event.id
-    )
-
-    # Build base data query
-    query = select(EventReview, Event.title).join(
-        Event, EventReview.event_id == Event.id
-    )
-
-    # Filter by status
-    if status_filter in ["PENDING", "APPROVED", "REJECTED"]:
-        query = query.where(EventReview.moderation_status == status_filter)
-        count_query = count_query.where(EventReview.moderation_status == status_filter)
-
-    # Count
-    total_result = await db.execute(count_query)
-    total = total_result.scalar() or 0
-
-    # Order by created_at descending (newest first)
-    query = query.order_by(EventReview.created_at.desc()).offset(pagination.offset).limit(pagination.limit)
-
-    result = await db.execute(query)
-    rows = result.all()
-
-    # Convert rows to ReviewModerationQueue responses
-    items = []
-    for review, event_title in rows:
-        items.append(ReviewModerationQueue(
-            id=review.id,
-            event_id=review.event_id,
-            event_title=event_title,
-            patron_email=review.patron_email,
-            rating=review.rating,
-            comment=review.comment,
-            created_at=review.created_at,
-            moderation_status=review.moderation_status
-        ))
-
-    total_pages = calculate_total_pages(total, pagination.page_size)
-    return PaginatedResponse(
-        data=items,
-        pagination=PaginationInfo(
-            page=pagination.page,
-            per_page=pagination.page_size,
-            total=total,
-            total_pages=total_pages,
-            has_next=pagination.page < total_pages,
-            has_previous=pagination.page > 1,
-        ),
-    )
-
-
-@router.get("/reviews/{review_id}/moderate", response_model=EventReviewDetailResponse)
-@router.post("/reviews/{review_id}/moderate", response_model=EventReviewDetailResponse)
-async def moderate_review(
-    review_id: int,
-    action: ReviewModerationAction,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
-):
-    """
-    Perform moderation action on a review (approve/reject/remove).
-    Requires staff or admin role.
-
-    Actions:
-    - approve: Approve the review for display
-    - reject: Reject the review (don't display, but keep record)
-    - remove: Remove inappropriate content (set is_removed flag)
-    """
-    # Get the review
-    review = await get_or_404(db, EventReview, review_id, "Review not found")
-
-    now = datetime.now(timezone.utc)
-    action_lower = action.action.lower()
-
-    if action_lower == "approve":
-        review.moderation_status = ReviewModerationStatus.APPROVED.value
-        review.moderated_by = current_user.email
-        review.moderated_at = now
-        review.moderation_reason = action.reason
-        logger.info(f"Review {review_id} approved by {current_user.email}")
-
-    elif action_lower == "reject":
-        review.moderation_status = ReviewModerationStatus.REJECTED.value
-        review.moderated_by = current_user.email
-        review.moderated_at = now
-        review.moderation_reason = action.reason
-        logger.info(f"Review {review_id} rejected by {current_user.email}: {action.reason}")
-
-    elif action_lower == "remove":
-        review.is_removed = 1
-        review.removed_by = current_user.email
-        review.removed_at = now
-        review.removal_reason = action.reason
-        logger.warning(f"Review {review_id} removed by {current_user.email}: {action.reason}")
-
-    else:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid action. Must be 'approve', 'reject', or 'remove'"
-        )
-
-    await db.commit()
-    await db.refresh(review)
-
-    return EventReviewDetailResponse.model_validate(review)
-
-
-@router.get("/reviews/{review_id}/edit", response_model=EventReviewDetailResponse)
-@router.patch("/reviews/{review_id}/edit", response_model=EventReviewDetailResponse)
-async def edit_review_by_staff(
-    review_id: int,
-    edit: EventReviewEditRequest,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
-):
-    """
-    Edit a review comment as part of moderation workflow.
-    This action approves the review after edits unless removed separately.
-    """
-    review = await get_or_404(db, EventReview, review_id, "Review not found")
-
-    now = datetime.now(timezone.utc)
-
-    review.comment = edit.comment
-    review.moderation_status = ReviewModerationStatus.APPROVED.value
-    review.moderated_by = current_user.email
-    review.moderated_at = now
-    if edit.reason:
-        review.moderation_reason = f"Edited by staff: {edit.reason}"
-    else:
-        review.moderation_reason = "Edited by staff"
-
-    review.is_removed = 0
-    review.removal_reason = None
-    review.removed_by = None
-    review.removed_at = None
-
-    await db.commit()
-    await db.refresh(review)
-
-    logger.info(f"Review {review_id} edited by {current_user.email}")
-
-    return EventReviewDetailResponse.model_validate(review)
-
-
-@router.get("/reviews/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
-@router.delete("/reviews/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_review_by_staff(
-    review_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
-):
-    """
-    Permanently delete a review. Requires staff or admin role.
-    Use moderate endpoint with 'remove' action to flag as removed instead.
-    """
-    # Get the review
-    review = await get_or_404(db, EventReview, review_id, "Review not found")
-
-    await db.delete(review)
-    await db.commit()
-
-    logger.warning(f"Review {review_id} permanently deleted by {current_user.email}")
-
-    return {"message": "Review deleted successfully"}
-
-
-@router.get("/reviews/stats", response_model=dict)
-async def get_moderation_stats(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
-):
-    """
-    Get moderation statistics for staff dashboard.
-    Requires staff or admin role.
-    """
-    # Count reviews by status
-    stats_result = await db.execute(
-        select(
-            EventReview.moderation_status,
-            func.count(EventReview.id)
-        )
-        .group_by(EventReview.moderation_status)
-    )
-    stats = {}
-    for mod_status, count in stats_result.all():
-        stats[mod_status] = count
-
-    # Count removed reviews
-    removed_result = await db.execute(
-        select(func.count(EventReview.id))
-        .where(EventReview.is_removed == 1)
-    )
-    removed_count = removed_result.scalar() or 0
-
-    return {
-        "by_status": stats,
-        "removed_count": removed_count,
-        "total": sum(stats.values()),
-        "pending": stats.get("PENDING", 0),
-        "approved": stats.get("APPROVED", 0),
-        "rejected": stats.get("REJECTED", 0),
-    }
+    
+    return {"message": "Registration cancelled successfully"}

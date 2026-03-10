@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/lifecycle.py
+# hypothesis_version: 6.151.8
+
+['Checkout', 'ItemCopy', 'PurchaseOrder', 'User', 'cataloged', 'cataloging_started', 'checked_out', 'checkouts.id', 'condition_changed', 'copy_created', 'damaged', 'disposed', 'found', 'hold_filled', 'hold_placed', 'inventoried', 'inventory_audits.id', 'item_copies.id', 'location_changed', 'marked_for_weeding', 'missing', 'note_added', 'ordered', 'other', 'purchase_orders.id', 'received', 'renewed', 'repaired', 'returned', 'shelved', 'transferred', 'users.id', 'weeded', 'weeding_approved', 'weeding_rejected']

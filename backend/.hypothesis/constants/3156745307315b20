@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/domain/shared/events/base.py
+# hypothesis_version: 6.151.8
+
+['Unknown', 'actor_id', 'causation_id', 'correlation_id', 'event_id', 'event_type', 'metadata', 'source_context', 'timestamp']

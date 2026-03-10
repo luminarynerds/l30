@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/notifications/types.py
+# hypothesis_version: 6.151.8
+
+['building_staff_alert', 'checkout_receipt', 'claims_returned', 'daily_digest', 'delivery_completed', 'delivery_failed', 'delivery_reminder', 'delivery_rescheduled', 'delivery_scheduled', 'due_date_reminder', 'earnings_summary', 'email', 'enrollment_approved', 'enrollment_paused', 'feedback_request', 'fire_alert', 'hold_expiring', 'hold_ready', 'in_app', 'job_approved', 'job_ready_pickup', 'job_rejected', 'job_submitted', 'library@example.com', 'medical_alert', 'moderation_alert', 'overdue_notice', 'panic_alert', 'payout_failed', 'payout_sent', 'police_911', 'privacy_alert', 'pto_balance_reminder', 'pto_no_guilt', 'pto_welcome_back', 'push', 'reservation_created', 'reservation_reminder', 'review_response', 'security_alert', 'sms', 'volunteer_assigned', 'waitlist_joined', 'workshop_registered', 'workshop_reminder']

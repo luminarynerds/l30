@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/reports/builders/collection.py
+# hypothesis_version: 6.151.8
+
+[0.0, 100, 'Collection Report', 'additions', 'availability_rate', 'available', 'available_items', 'by_format', 'checked_out', 'checked_out_items', 'checkouts', 'collection', 'count', 'damaged_count', 'damaged_value', 'format', 'items_added', 'items_by_format', 'items_damaged', 'items_lost', 'lost_count', 'lost_damaged', 'lost_damaged_summary', 'lost_value', 'rate', 'total_items', 'total_titles', 'totals', 'turnover', 'turnover_rate', 'value']

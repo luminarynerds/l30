@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/end_of_day_service.py
+# hypothesis_version: 6.151.8
+
+['/opt/lsc/backups', 'Backup Confirmation', 'Close Registers', 'Process Holds', 'Security Checks', 'Send Overdue Notices', 'Statistics Summary', '_', 'backup_confirmation', 'backup_location', 'backup_status', 'backup_time', 'checks_failed', 'checks_passed', 'close_registers', 'connection', 'deadlock', 'event_count', 'events', 'failed_sends', 'holds_count', 'holds_pull_list', 'holds_ready', 'location', 'manual_completion', 'message', 'notices_queued', 'overdue_items', 'pdf_generated', 'process_holds', 'pull_list_generated', 'required', 'security_check', 'send_overdue_notices', 'start_time', 'statistics_summary', 'status', 'success', 'task_id', 'task_type', 'timeout', 'title', 'tomorrow_events', 'total_checkins', 'total_checkouts', 'total_checks', 'total_fines', 'unavailable', 'user_id', 'verified']

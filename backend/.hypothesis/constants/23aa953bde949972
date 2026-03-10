@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/publishers.py
+# hypothesis_version: 6.151.8
+
+[365, 400, 404, '/magazines', '/metadata', '/metadata/{work_id}', '/publishers', '/serializations', '/series', '/{publisher_id}', 'Magazine not found', 'Publisher not found', 'Work not found', 'age_rating', 'author', 'book_count', 'books', 'featured_series', 'isbn_13', 'out_of_print', 'out_of_print_titles', 'publisher', 'publisher_id', 'publishers', 'recent_releases', 'release_date', 'series_count', 'status', 'title', 'titles_in_library', 'total_titles']

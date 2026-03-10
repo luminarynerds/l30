@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/branch_reporting_service.py
+# hypothesis_version: 6.151.8
+
+[100, '%Y-%m', '0.00', 'active', 'active_patrons', 'assessed', 'available_copies', 'branch_code', 'branch_count', 'branch_id', 'branch_name', 'checkins', 'checkouts', 'circulation', 'collected', 'collection', 'end', 'financial', 'fines_assessed', 'fines_collected', 'fines_waived', 'holds_filled', 'holds_placed', 'items_added', 'items_owned', 'items_received', 'items_sent', 'items_withdrawn', 'library_system_id', 'month', 'new', 'new_registrations', 'patrons', 'period', 'received', 'region_id', 'region_name', 'renewals', 'sent', 'start', 'total_checkouts', 'total_copies', 'total_holds_filled', 'total_items', 'transit', 'waived']

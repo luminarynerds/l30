@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/social_sharing.py
+# hypothesis_version: 6.151.8
+
+[100, 200, 500, 'SET NULL', 'User', 'author_profile', 'book', 'copy_link', 'email', 'event', 'facebook', 'linkedin', 'reading_list', 'reddit', 'share_events', 'share_statistics', 'shareplatform', 'staff_pick', 'telegram', 'twitter', 'users.id', 'whatsapp']

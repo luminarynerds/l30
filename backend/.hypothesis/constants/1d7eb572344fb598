@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/branches.py
+# hypothesis_version: 6.151.8
+
+[100, 500, '/branches', '/regions', '/regions/{region_id}', '/systems', '/systems/{system_id}', '/transit/requests', '/transit/shipments', '/transit/statistics', '/{branch_id}', '/{branch_id}/hours', '/{branch_id}/is-open', '/{branch_id}/items', 'Branch not found', 'Filter by region', 'Filter by status', 'Region not found', 'Shipment not found', 'branch_id', 'branches', 'checked_at', 'is_open', 'reason']

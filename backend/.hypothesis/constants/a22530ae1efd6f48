@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/indie_reading_list.py
+# hypothesis_version: 6.151.8
+
+[200, 'CASCADE', 'IndieEbook', 'IndieReadingList', 'IndieReadingListItem', 'User', 'all, delete-orphan', 'ebook_id', 'indie_ebooks.id', 'indie_reading_lists', 'items', 'list_id', 'reading_list', 'users.id']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/acquisition.py
+# hypothesis_version: 6.151.8
+
+[100, 255, 500, '0.00', 'FundResponse', 'VendorResponse']

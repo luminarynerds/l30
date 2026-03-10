@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/acquisition.py
+# hypothesis_version: 6.151.8
+
+[0.0, 100, 255, 500, 'CASCADE', 'CatalogItem', 'EDIInvoice', 'EDIOrderResponse', 'EDIShipmentNotice', 'EDITransaction', 'Fund', 'PurchaseOrder', 'PurchaseOrderItem', 'SET NULL', 'User', 'Vendor', 'VendorEDIProfile', '_sa_instance_state', 'active', 'all, delete-orphan', 'approved', 'cancelled', 'catalog_items.id', 'closed', 'draft', 'encumbered_amount', 'fund', 'fund_status_enum', 'funds', 'funds.id', 'google_books', 'high', 'inactive', 'items', 'low', 'manual', 'medium', 'open_library', 'order_templates', 'partially_received', 'pending_approval', 'purchase_order', 'purchase_order_items', 'purchase_orders', 'purchase_orders.id', 'received', 'rejected', 'selection_list_items', 'spent_amount', 'status', 'submitted', 'users.id', 'vendor', 'vendors', 'vendors.id']

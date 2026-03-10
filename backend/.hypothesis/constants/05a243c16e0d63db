@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/reading_list.py
+# hypothesis_version: 6.151.8
+
+[200, 'CASCADE', 'CatalogItem', 'ListItem', 'ReadingList', 'User', 'all, delete-orphan', 'catalog_item_id', 'catalog_items.id', 'items', 'list_id', 'list_items', 'reading_list', 'reading_lists', 'reading_lists.id', 'uq_list_catalog_item', 'users.id']

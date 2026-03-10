@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/card_applications.py
+# hypothesis_version: 6.151.8
+
+[200, 3600, '/card-applications', '/check/{email}', '/my', '/staff', '/staff/stats', 'card-applications', 'epoch', 'status']

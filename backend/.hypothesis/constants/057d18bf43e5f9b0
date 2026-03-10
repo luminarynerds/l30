@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/core/authorization.py
+# hypothesis_version: 6.151.8
+
+[0.0, 100, 300, 365, ', ', '0.00', '25.00', 'access_adult_content', 'cache_hits', 'cache_misses', 'checkout', 'hit_rate_percent', 'total_requests', 'ttl_seconds']

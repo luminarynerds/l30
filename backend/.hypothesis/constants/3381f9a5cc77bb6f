@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/room.py
+# hypothesis_version: 6.151.8
+
+[120, 168, 240, 255, 365, 480, 500, 'ReservationBase', 'ReservationCreate', 'RoomBase', 'WaitlistCreate', '^\\d{2}:\\d{2}$', 'after', 'biweekly', 'computer_lab', 'daily', 'event_space', 'meeting_room', 'monthly', 'room_type', 'study_room', 'weekly']

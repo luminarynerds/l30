@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/pto_promotion_service.py
+# hypothesis_version: 6.151.8
+
+[100, 'accrued_days', 'available_days', 'balance_available', 'celebration_message', 'coverage_manageable', 'date', 'days', 'days_until_vacation', 'description', 'duration_days', 'enabled', 'encourage_planning', 'end_date', 'focus', 'high', 'medium', 'message', 'name', 'no_guilt', 'pending_days', 'percentage', 'phase', 'phases', 'priority', 'promotion_message', 'pto_balances', 'pto_request_id', 'pto_type', 'read_at', 'reminders', 'return_date', 'return_refreshed', 'sent_at', 'start_date', 'task', 'team_message', 'time_off_strength', 'triage_checklist', 'type', 'upcoming_expiry', 'upcoming_vacation', 'urgency_positive', 'used_days', 'user_id', 'user_name', 'vacation_end', 'vacation_start', 'welcome_back', 'welcome_back_message']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/notification.py
+# hypothesis_version: 6.151.8
+
+[100, 255, 500, '07:00', 'CASCADE', 'SET NULL', 'TrainingAnnouncement', 'User', 'account_blocked', 'account_locked', 'account_transitioned', 'account_unblocked', 'all', 'announcement', 'cancelled', 'checkout_receipt', 'content_update', 'courses.id', 'due_date_reminder', 'event_cancelled', 'event_reminder', 'event_updated', 'failed', 'fine_assessed', 'fine_notice', 'fine_paid', 'friday', 'hold_available', 'hold_cancelled', 'hold_expiring', 'hold_ready', 'monday', 'new_course', 'new_feature', 'notification_history', 'notification_queue', 'notifications', 'notificationstatus', 'notificationtype', 'overdue_notice', 'panic_alert', 'patron_notifications', 'pending', 'sent', 'thursday', 'tip', 'training_new_content', 'training_new_course', 'tuesday', 'users.id', 'wednesday']

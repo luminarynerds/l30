@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/learning_path.py
+# hypothesis_version: 6.151.8
+
+[200, 500, 'CASCADE', 'Course', 'LearningPath', 'PathCourse', 'PathEnrollment', 'User', 'all, delete-orphan', 'archived', 'beginner', 'completed', 'course_id', 'courses.id', 'draft', 'enrollments', 'in_progress', 'learning_path', 'learning_path_id', 'learning_paths', 'learning_paths.id', 'not_started', 'path_courses', 'path_enrollments', 'published', 'uq_path_course', 'uq_user_path', 'user_id', 'users.id']

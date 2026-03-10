@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/po_pdf.py
+# hypothesis_version: 6.151.8
+
+[0.2, 0.3, 0.5, 0.75, 0.9, 1.2, 1.3, 1.5, 2.3, 2.5, '#', '#2C1810', '#5C4F3D', '#F0EDE8', '%B %d, %Y', '123 Library Lane', 'ALIGN', 'Author', 'BACKGROUND', 'BOTTOMPADDING', 'CENTER', 'Contact:', 'Date:', 'Email:', 'FONT', 'Footer', 'Fund:', 'GRID', 'Heading1', 'Heading2', 'Helvetica', 'Helvetica-Bold', 'ISBN', 'LEFT', 'LEFTPADDING', 'LINE ITEMS', 'LINEABOVE', 'Little Schitt, NS', 'MIDDLE', 'N/A', 'NOTES', 'Normal', 'PO Number:', 'POHeading', 'POTitle', 'PURCHASE ORDER', 'Phone:', 'Qty', 'RIGHT', 'RIGHTPADDING', 'Status:', 'TEXTCOLOR', 'TOP', 'TOPPADDING', 'TOTAL:', 'Title', 'Total', 'Unit Price', 'VALIGN', 'VENDOR INFORMATION', 'Vendor:', '_']

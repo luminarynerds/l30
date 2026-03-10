@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/fine.py
+# hypothesis_version: 6.151.8
+
+[100.0, 100, 255, '0.00', '0.25', '50.00', 'CASCADE', 'Checkout', 'Fine', 'SET NULL', 'User', 'active', 'all', 'biweekly', 'cancelled', 'card', 'cash', 'check', 'checkouts.id', 'completed', 'daily_rate', 'damaged_item', 'defaulted', 'fine_payment_history', 'fine_policies', 'finepolicytype', 'fines', 'fines.id', 'finestatus', 'finetype', 'lost_item', 'maximum_cap', 'monthly', 'online', 'other', 'overdue', 'paid', 'partial', 'payment_history', 'payment_plans', 'paymentmethod', 'paymentplanfrequency', 'paymentplanstatus', 'progressive', 'tiered', 'unpaid', 'users.id', 'waived', 'weekly']

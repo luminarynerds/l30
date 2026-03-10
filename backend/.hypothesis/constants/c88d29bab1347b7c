@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/catalog_search_service.py
+# hypothesis_version: 6.151.8
+
+['%', "'item_type'", "'location'", "'status'", "'year'", '-', 'AND', 'OR', '\\', '\\%', '\\\\', '\\_', '_', 'author', 'cnt', 'facet', 'item_id', 'item_type', 'location', 'status', 'text', 'title', 'type', 'val', 'year']

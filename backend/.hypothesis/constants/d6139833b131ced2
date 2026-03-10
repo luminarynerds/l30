@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/utils/japanese_name_handler.py
+# hypothesis_version: 6.151.8
+
+[0.0, 0.6, 0.8, 1.0, ',', '-', 'JapaneseName', 'PenNameRecord', '[\\u4E00-\\u9FFF]', '^[\\u3040-\\u309F]+$', '^[\\u30A0-\\u30FF]+$', 'a', 'e', 'family_given', 'family_name_hiragana', 'family_name_kanji', 'family_name_romaji', 'given_family', 'given_name_hiragana', 'given_name_kanji', 'given_name_romaji', 'hepburn', 'i', 'kunrei', 'lcnaf_id', 'nihon', 'o', 'pen_names', 'preferred_order', 'primary_name', 'real_names', 'u', 'viaf_id', 'à', 'á', 'ä', 'è', 'é', 'ë', 'ì', 'í', 'ï', 'ò', 'ó', 'ö', 'ù', 'ú', 'ü', '三', '中', '井', '佐', '土', '塚', '大', '小', '山', '岡', '川', '手', '日', '星', '月', '木', '村', '水', '河', '海', '渡', '火', '田', '石', '藤', '金', '鈴', '高']

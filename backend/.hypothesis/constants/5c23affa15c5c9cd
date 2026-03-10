@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/gutenberg.py
+# hypothesis_version: 6.151.8
+
+[100, 1000, 'Adventure', 'Biography', 'CASCADE', 'CatalogItem', 'Drama', 'Fiction', 'GutenbergBook', 'GutenbergDownload', 'GutenbergFavorite', 'Historical Fiction', 'History', 'Mystery', 'Other', 'Philosophy', 'Poetry', 'Reference', 'Romance', 'SET NULL', 'Science', 'Science Fiction', 'Text', 'User', 'all, delete-orphan', 'book', 'book_id', 'catalog_item_id', 'catalog_items.id', 'download_count', 'downloaded_at', 'downloads', 'epub', 'favorites', 'gutenberg_books', 'gutenberg_books.id', 'gutenberg_downloads', 'gutenberg_favorites', 'html', 'kindle', 'pdf', 'plain_text', 'title', 'user_id', 'users.id']
