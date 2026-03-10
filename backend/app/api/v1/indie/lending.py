@@ -74,7 +74,25 @@ async def borrow_ebook(
         client = get_metislib_client()
         patron_hash = generate_patron_hash(current_user.id)
         try:
-            return await client.checkout(borrow_request.ebook_id, patron_hash)
+            metis_result = await client.checkout(borrow_request.ebook_id, patron_hash)
+            # Get ebook title from MetisLib catalog
+            ebook_title = ""
+            try:
+                ebook_data = await client.get_ebook(borrow_request.ebook_id)
+                ebook_title = ebook_data.get("title", "")
+            except Exception:
+                pass
+            now = datetime.now(tz.utc)
+            return BorrowResponse(
+                id=metis_result.get("access_id", 0),
+                ebook_id=borrow_request.ebook_id,
+                ebook_title=ebook_title,
+                borrowed_at=now,
+                due_at=now + timedelta(days=21),
+                access_token=str(metis_result.get("access_id", "")),
+                download_url=metis_result.get("download_url", ""),
+                status=BorrowStatus.ACTIVE,
+            )
         except MetisLibNotFound:
             raise HTTPException(status_code=404, detail="Ebook not found")
         except MetisLibValidationError as e:
@@ -123,14 +141,35 @@ async def get_active_borrows(
     """Get user's active ebook borrows."""
     settings = get_settings()
     if settings.metislib_enabled:
-        client = get_metislib_client()
-        patron_hash = generate_patron_hash(current_user.id)
-        try:
-            return await client.get_patron_checkouts(patron_hash)
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
+        # MetisLib doesn't have a "list active borrows" endpoint,
+        # so return borrows tracked locally in our DB
+        result = await db.execute(
+            select(IndieEbookBorrow)
+            .options(
+                selectinload(IndieEbookBorrow.ebook).selectinload(IndieEbook.author)
+            )
+            .where(
+                IndieEbookBorrow.user_id == current_user.id,
+                IndieEbookBorrow.status == BorrowStatus.ACTIVE
+            )
+            .order_by(IndieEbookBorrow.due_at.asc())
+        )
+        borrows = result.scalars().all()
+        return [
+            ActiveBorrowResponse(
+                id=b.id,
+                ebook_id=b.ebook.id,
+                ebook_title=b.ebook.title,
+                ebook_cover_url=b.ebook.cover_url,
+                author_pen_name=b.ebook.author.pen_name,
+                borrowed_at=b.borrowed_at,
+                due_at=b.due_at,
+                status=b.status,
+                download_count=b.download_count,
+                max_downloads=b.max_downloads
+            )
+            for b in borrows
+        ]
     else:
         result = await db.execute(
             select(IndieEbookBorrow)
@@ -175,7 +214,7 @@ async def return_ebook(
         client = get_metislib_client()
         patron_hash = generate_patron_hash(current_user.id)
         try:
-            return await client.return_ebook(borrow_id, patron_hash, rating=return_data.rating)
+            await client.return_ebook(borrow_id, patron_hash, rating=return_data.rating)
         except MetisLibNotFound:
             raise HTTPException(status_code=404, detail="Borrow not found")
         except MetisLibValidationError as e:
@@ -184,6 +223,27 @@ async def return_ebook(
             raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
         except MetisLibError as e:
             raise HTTPException(status_code=502, detail=str(e))
+        # Also update local borrow record if it exists
+        result = await db.execute(
+            select(IndieEbookBorrow)
+            .options(selectinload(IndieEbookBorrow.ebook).selectinload(IndieEbook.author))
+            .where(IndieEbookBorrow.id == borrow_id, IndieEbookBorrow.user_id == current_user.id)
+        )
+        borrow = result.scalar_one_or_none()
+        if borrow:
+            borrow.status = BorrowStatus.RETURNED
+            borrow.returned_at = datetime.now(tz.utc)
+            if return_data.rating:
+                borrow.rating = return_data.rating
+            await db.commit()
+            await db.refresh(borrow)
+            return ActiveBorrowResponse(
+                id=borrow.id, ebook_id=borrow.ebook.id, ebook_title=borrow.ebook.title,
+                ebook_cover_url=borrow.ebook.cover_url, author_pen_name=borrow.ebook.author.pen_name,
+                borrowed_at=borrow.borrowed_at, due_at=borrow.due_at, status=borrow.status,
+                download_count=borrow.download_count, max_downloads=borrow.max_downloads
+            )
+        return {"status": "returned", "id": borrow_id}
     else:
         result = await db.execute(
             select(IndieEbookBorrow)
@@ -237,7 +297,21 @@ async def join_waitlist(
         client = get_metislib_client()
         patron_hash = generate_patron_hash(current_user.id)
         try:
-            return await client.place_hold(ebook_id, patron_hash)
+            metis_result = await client.place_hold(ebook_id, patron_hash)
+            # Get ebook title
+            ebook_title = ""
+            try:
+                ebook_data = await client.get_ebook(ebook_id)
+                ebook_title = ebook_data.get("title", "")
+            except Exception:
+                pass
+            return WaitlistResponse(
+                ebook_id=ebook_id,
+                ebook_title=ebook_title,
+                position=metis_result.get("position", 1),
+                estimated_wait_days=metis_result.get("position", 1) * 14,
+                created_at=datetime.now(tz.utc),
+            )
         except MetisLibNotFound:
             raise HTTPException(status_code=404, detail="Ebook not found")
         except MetisLibValidationError as e:
