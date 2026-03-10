@@ -24,8 +24,10 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
-  RotateCcw
+  RotateCcw,
+  Loader2,
 } from 'lucide-react'
+import { usePreferences } from '../../contexts/PreferencesContext'
 import { useUnifiedAccessibility } from '../../features/accessibility'
 import { PRESETS } from '../../lib/neurodivergent-presets'
 import type { SettingsPreset } from '../../types/neurodivergent-settings'
@@ -134,6 +136,7 @@ const presetIcons: Record<string, React.ReactNode> = {
 }
 
 export const AccessibilitySettingsSection: React.FC = () => {
+  const { preferences, updatePreferences, loading } = usePreferences()
   const {
     settings,
     updateSetting,
@@ -142,12 +145,20 @@ export const AccessibilitySettingsSection: React.FC = () => {
     announceToScreenReader,
     getCurrentPreset,
   } = useUnifiedAccessibility()
+  const [saving, setSaving] = useState(false)
   const currentPreset = getCurrentPreset()
 
-  const handleSettingChange = (key: string, value: boolean | string) => {
-    updateSetting(key as any, value)
-    toast.success('Settings updated')
-    announceToScreenReader(`${key} setting updated`)
+  const handlePreferenceChange = async (key: string, value: boolean | string) => {
+    setSaving(true)
+    try {
+      await updatePreferences({ [key]: value })
+      toast.success('Settings updated')
+      announceToScreenReader(`${key} setting updated`)
+    } catch {
+      toast.error('Could not save settings. Please try again.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   const handlePresetSelect = (presetId: SettingsPreset) => {
@@ -161,6 +172,15 @@ export const AccessibilitySettingsSection: React.FC = () => {
     resetSettings()
     toast.success('Settings reset to defaults')
     announceToScreenReader('All settings reset to defaults')
+  }
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 gap-4">
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading your settings...</p>
+      </div>
+    )
   }
 
   return (
@@ -235,17 +255,19 @@ export const AccessibilitySettingsSection: React.FC = () => {
         <SettingToggle
           label="Dyslexia-Friendly Font"
           description="Use OpenDyslexic font which is designed to be easier to read for people with dyslexia. Letters are weighted at the bottom to help anchor them."
-          checked={settings.dyslexiaFont}
-          onChange={(checked) => handleSettingChange('dyslexiaFont', checked)}
+          checked={preferences.dyslexia_font}
+          onChange={(checked) => handlePreferenceChange('dyslexia_font', checked)}
           icon={<Type className="w-4 h-4" />}
+          disabled={saving}
         />
 
         <SettingToggle
           label="High Contrast"
           description="Increase the contrast between text and background colors. This makes text easier to read, especially in bright environments."
-          checked={settings.highContrast}
-          onChange={(checked) => handleSettingChange('highContrast', checked)}
+          checked={preferences.high_contrast}
+          onChange={(checked) => handlePreferenceChange('high_contrast', checked)}
           icon={<Sun className="w-4 h-4" />}
+          disabled={saving}
         />
 
         <div className="p-4 rounded-xl bg-white dark:bg-lsc-brown">
@@ -257,21 +279,23 @@ export const AccessibilitySettingsSection: React.FC = () => {
             Choose a text size that is comfortable for you to read.
           </p>
           <div className="flex flex-wrap gap-2">
-            {([{ value: 'normal', label: 'Small' }, { value: 'large', label: 'Medium' }, { value: 'xlarge', label: 'Large' }] as const).map(({ value, label }) => (
+            {(['small', 'medium', 'large'] as const).map((size) => (
               <button
-                key={value}
-                onClick={() => handleSettingChange('fontSize', value)}
+                key={size}
+                onClick={() => handlePreferenceChange('font_size', size)}
+                disabled={saving}
                 className={`
                   flex-1 min-w-[80px] py-3 px-4 rounded-xl font-medium transition-colors whitespace-nowrap
-                  ${settings.fontSize === value
+                  ${preferences.font_size === size
                     ? 'bg-lsc-orange text-white'
                     : 'bg-cream dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream hover:bg-sage/20'
                   }
+                  ${saving ? 'opacity-50 cursor-not-allowed' : ''}
                 `}
-                aria-pressed={settings.fontSize === value}
+                aria-pressed={preferences.font_size === size}
               >
-                <span className={value === 'normal' ? 'text-sm' : value === 'xlarge' ? 'text-lg' : ''}>
-                  {label}
+                <span className={size === 'small' ? 'text-sm' : size === 'large' ? 'text-lg' : ''}>
+                  {size.charAt(0).toUpperCase() + size.slice(1)}
                 </span>
               </button>
             ))}
@@ -360,9 +384,10 @@ export const AccessibilitySettingsSection: React.FC = () => {
         <SettingToggle
           label="Reduce Motion"
           description="Turn off or slow down animations and transitions. This helps if motion makes you feel uncomfortable or distracted."
-          checked={settings.reduceMotion}
-          onChange={(checked) => handleSettingChange('reduceMotion', checked)}
+          checked={preferences.reduced_motion}
+          onChange={(checked) => handlePreferenceChange('reduced_motion', checked)}
           icon={<ZapOff className="w-4 h-4" />}
+          disabled={saving}
         />
 
         <SettingToggle
@@ -526,6 +551,13 @@ export const AccessibilitySettingsSection: React.FC = () => {
         </div>
       </div>
 
+      {/* Saving indicator */}
+      {saving && (
+        <div className="fixed bottom-4 right-4 flex items-center gap-2 px-4 py-2 bg-lsc-dark text-white rounded-xl shadow-lg">
+          <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+          <span className="text-sm">Saving...</span>
+        </div>
+      )}
     </div>
   )
 }
