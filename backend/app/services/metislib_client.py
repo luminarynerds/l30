@@ -187,24 +187,12 @@ class MetisLibClient:
         key = f"metislib:ebook:{ebook_id}"
         return await self._cached_get(key, f"/catalog/{ebook_id}", ttl=CACHE_TTL_MEDIUM)
 
-    async def get_author(self, author_id: int) -> dict:
-        key = f"metislib:author:{author_id}"
-        return await self._cached_get(key, f"/authors/{author_id}", ttl=CACHE_TTL_MEDIUM)
-
-    async def get_author_books(self, author_id: int, page: int = 1, per_page: int = 20) -> dict:
-        params = {"page": page, "limit": per_page}
-        key = f"metislib:author:{author_id}:books:{page}"
-        return await self._cached_get(key, f"/authors/{author_id}/books", params=params)
-
     async def get_featured(self) -> dict:
         return await self._cached_get("metislib:featured", "/catalog", params={"featured": True, "limit": 10})
 
-    async def get_trending(self, genre: str | None = None, period: str = "week", limit: int = 20) -> dict:
-        params = {"limit": limit}
-        if genre:
-            params["genre"] = genre
-        key = f"metislib:trending:{genre or 'all'}:{period}"
-        return await self._cached_get(key, "/analytics/popular", params=params)
+    async def get_popular_ebooks(self, limit: int = 20) -> dict:
+        key = f"metislib:popular:{limit}"
+        return await self._cached_get(key, "/analytics/popular", params={"limit": limit})
 
     async def list_genres(self) -> list[dict]:
         data = await self._cached_get("metislib:genres", "/catalog", params={"genres_only": True}, ttl=CACHE_TTL_MEDIUM)
@@ -215,10 +203,6 @@ class MetisLibClient:
         if include_library:
             params["include_library"] = True
         return await self._cached_get("metislib:collections", "/collections", params=params)
-
-    async def get_collection(self, collection_id: int, page: int = 1, per_page: int = 20) -> dict:
-        key = f"metislib:collection:{collection_id}:{page}"
-        return await self._cached_get(key, f"/collections/{collection_id}", params={"page": page, "limit": per_page})
 
     # ---- Lending ----
 
@@ -257,72 +241,19 @@ class MetisLibClient:
 
     async def place_hold(self, ebook_id: int, patron_hash: str) -> dict:
         return await self._request(
-            "POST", "/holds/place",
+            "POST", "/holds",
             json_body={"ebook_id": ebook_id},
             patron_hash=patron_hash,
         )
-
-    async def check_hold_status(self, hold_id: int, patron_hash: str) -> dict:
-        return await self._request("GET", f"/holds/{hold_id}", patron_hash=patron_hash)
 
     async def cancel_hold(self, hold_id: int, patron_hash: str) -> dict:
         return await self._request("DELETE", f"/holds/{hold_id}", patron_hash=patron_hash)
-
-    # ---- Vault (Digital Access Cards) ----
-
-    async def create_vault_order(self, ebook_id: int, patron_hash: str) -> dict:
-        result = await self._request(
-            "POST", "/vault/orders",
-            json_body={"ebook_id": ebook_id},
-            patron_hash=patron_hash,
-        )
-        await self._invalidate(f"metislib:ebook:{ebook_id}")
-        return result
-
-    async def get_patron_orders(self, patron_hash: str, page: int = 1, per_page: int = 20) -> dict:
-        return await self._request(
-            "GET", "/vault/orders",
-            params={"page": page, "per_page": per_page},
-            patron_hash=patron_hash,
-        )
-
-    async def get_patron_cards(self, patron_hash: str, page: int = 1, per_page: int = 20) -> dict:
-        return await self._request(
-            "GET", "/vault/cards",
-            params={"page": page, "per_page": per_page},
-            patron_hash=patron_hash,
-        )
-
-    # ---- Content (Staff) ----
-
-    async def get_pending_reviews(self, page: int = 1, per_page: int = 20) -> dict:
-        return await self._request("GET", "/content/pending-reviews", params={"page": page, "per_page": per_page})
-
-    async def review_submission(self, ebook_id: int, decision: str, notes: str = "") -> dict:
-        result = await self._request(
-            "PUT", f"/content/{ebook_id}/review",
-            json_body={"decision": decision, "notes": notes},
-        )
-        await self._invalidate("metislib:catalog:*", "metislib:featured", "metislib:genres")
-        return result
-
-    # ---- MARC ----
-
-    async def get_marc_record(self, ebook_id: int, fmt: str = "json") -> dict:
-        return await self._request("GET", f"/marc/{ebook_id}", params={"format": fmt})
-
-    async def export_marc_batch(self, ebook_ids: list[int], fmt: str = "json") -> dict:
-        return await self._request("POST", "/marc/batch-export", json_body={"ebook_ids": ebook_ids, "format": fmt})
 
     # ---- Analytics ----
 
     async def get_library_usage(self, days: int = 30) -> dict:
         key = f"metislib:usage:{days}"
         return await self._cached_get(key, "/analytics/usage", params={"days": days})
-
-    async def get_popular_ebooks(self, limit: int = 20) -> dict:
-        key = f"metislib:popular:{limit}"
-        return await self._cached_get(key, "/analytics/popular", params={"limit": limit})
 
     # ---- Cleanup ----
 

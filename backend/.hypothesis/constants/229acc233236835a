@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/streaming.py
+# hypothesis_version: 6.151.8
+
+[100, 500, 1000, '0.00', 'CASCADE', 'CatalogItem', 'SET NULL', 'StreamingBudget', 'StreamingCatalogItem', 'StreamingCheckout', 'User', 'active', 'audiobook', 'budgets', 'catalog_item_id', 'catalog_items', 'catalog_items.id', 'checked_out_at', 'checkouts', 'comic', 'content_type', 'documentary', 'ebook', 'expired', 'expires_at', 'external_id', 'fiscal_month', 'fiscal_year', 'hoopla', 'isbn', 'kanopy', 'limit_reset_date', 'movie', 'music_album', 'returned', 'service_config', 'service_config_id', 'stat_date', 'status', 'streaming_budgets', 'streaming_checkouts', 'streaming_item', 'streaming_items', 'streaming_limits', 'title', 'tv_episode', 'tv_series', 'user_id', 'user_role', 'users.id']

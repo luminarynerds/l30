@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/indie/recommendations.py
+# hypothesis_version: 6.151.8
+
+[100, 404, '/api/v1/indie', '/by-genre/{genre}', '/recommendations', '/top-rated', '/trending', 'Book not found', 'approved', 'popular', 'rating']

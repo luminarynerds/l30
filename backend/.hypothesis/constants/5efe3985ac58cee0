@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/reading_leaderboards.py
+# hypothesis_version: 6.151.8
+
+[100, 255, 500, 1000, '/', '/admin/create', '/admin/{id}', '/{leaderboard_id}', '10/minute', '120/minute', '30/minute', '60/minute', 'active', 'archived', 'books_completed', 'completed', 'consistency', 'draft', 'minutes_read', 'pages_read', 'points', 'reading-leaderboards']

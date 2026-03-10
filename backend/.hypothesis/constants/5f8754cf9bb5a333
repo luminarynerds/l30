@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/clients/gutenberg_client.py
+# hypothesis_version: 6.151.8
+
+[30.0, 400, 404, 429, ',', '/', '/books', 'Accept', 'Rate limit exceeded', 'Resource not found', 'Text', 'Unknown', 'Unknown Title', 'User-Agent', 'application/epub', 'application/epub+zip', 'application/json', 'author', 'authors', 'birth_year', 'bookshelves', 'copyright', 'count', 'death_year', 'download_count', 'en', 'false', 'formats', 'https://gutendex.com', 'id', 'ids', 'image/jpeg', 'image/png', 'languages', 'media_type', 'mime_type', 'name', 'next', 'page', 'popular', 'previous', 'results', 'search', 'sort', 'subjects', 'text/html', 'text/plain', 'title', 'topic', 'true']

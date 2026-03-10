@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/book_challenge_service.py
+# hypothesis_version: 6.151.8
+
+['Author', 'Challenger Is Patron', 'Challenger Name', 'Date Received', 'Date Resolved', 'ID', 'ISBN', 'Is Public', 'No', 'Outcome', 'Primary Reason', 'Resolution Summary', 'Status', 'Title', 'UNKNOWN', 'Yes', 'author', 'challenger_complaint', 'challenger_contact', 'challenger_name', 'first_name', 'has_read_material', 'isbn', 'outcome', 'outcomes', 'pending_challenges', 'primary_reason', 'reasons', 'resolved_this_year', 'title', 'total_challenges', 'value']

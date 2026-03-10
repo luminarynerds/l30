@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/audit_reversal_service.py
+# hypothesis_version: 6.151.8
+
+['AuditReversalService', 'CanRevertResult', 'REVERSIBLE_ACTIONS', 'ReversalResult']

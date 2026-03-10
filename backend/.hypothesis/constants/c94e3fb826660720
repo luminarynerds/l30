@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/meeting_prep_service.py
+# hypothesis_version: 6.151.8
+
+[0.7, 500, 1500, '%B %d, %Y', '-*0123456789. ', 'Agenda finalized', 'No agenda items yet.', 'TBD', 'Virtual', 'agenda_highlights', 'agenda_items', 'completed', 'completion_tokens', 'discussion points', 'documents', 'executive summary', 'executive_summary', 'failed', 'generating', 'generation_time_ms', 'high', 'id', 'in_progress', 'item', 'key discussion', 'medium', 'meeting', 'model', 'not_started', 'overview', 'pending_actions', 'preparation', 'priority', 'prompt_tokens', 'questions', 'recommended', 'recommended_prep', 'response', 'title', 'type']

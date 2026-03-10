@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/core/security.py
+# hypothesis_version: 6.151.8
+
+['.', '1', '123123', '123456', '1234567', '12345678', '654321', '\\d', 'abc123', 'access', 'admin', 'ashley', 'auto', 'baseball', 'bcrypt', 'dragon', 'email', 'exp', 'foobar', 'football', 'iloveyou', 'letmein', 'master', 'michael', 'monkey', 'passw0rd', 'password', 'password1', 'password12', 'password123', 'princess', 'qazwsx', 'qwerty', 'shadow', 'sub', 'sunshine', 'superman', 'trustno1', 'type', 'verify_exp', 'welcome']

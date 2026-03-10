@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/job_failure.py
+# hypothesis_version: 6.151.8
+
+[5.0, 15.0, 100, 255, 'abandoned', 'critical', 'entity_id', 'entity_type', 'failed_job_records', 'high', 'ix_job_exec_job_time', 'ix_job_exec_recent', 'job_alert_thresholds', 'job_execution_logs', 'job_id', 'low', 'medium', 'next_retry_at', 'pending', 'resolved', 'retrying', 'started_at', 'status', 'success']

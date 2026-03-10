@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/patron_communication.py
+# hypothesis_version: 6.151.8
+
+[200, 255, 500, 'CASCADE', 'NoteAudit', 'NoteAudit.note_id', 'PatronNote', 'SET NULL', 'User', 'accommodation_needs', 'account_blocked', 'all, delete-orphan', 'custom', 'email', 'fine_reminder', 'follow_up', 'general', 'high', 'hold_ready', 'incident', 'low', 'messagechannel', 'messagetype', 'normal', 'note', 'note_audits', 'note_templates', 'notecategory', 'notepriority', 'other', 'overdue_notice', 'patron_messages', 'patron_notes', 'patron_notes.id', 'patron_preference', 'patron_preferences', 'preferences', 'sms', 'urgent', 'users.id', 'welcome_new_patron']

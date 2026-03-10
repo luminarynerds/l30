@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/fine.py
+# hypothesis_version: 6.151.8
+
+[1000, 2000, 'Lone Star Collective', 'Payment amount']

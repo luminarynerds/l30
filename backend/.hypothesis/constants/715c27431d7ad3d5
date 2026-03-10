@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/domain/circulation/value_objects/__init__.py
+# hypothesis_version: 6.151.8
+
+['HoldStatus', 'LoanPeriod', 'LoanStatus', 'PatronCheckoutLimits', 'RenewalPolicy']

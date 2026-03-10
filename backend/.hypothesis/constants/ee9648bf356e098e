@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/board/motion.py
+# hypothesis_version: 6.151.8
+
+[100, 500, 'BoardMeeting', 'BoardMember', 'BoardMotion', 'BoardResolution', 'BoardVote', 'CASCADE', 'Committee', 'User', 'adopted', 'amended', 'amendment', 'amendments', 'board_committees.id', 'board_meetings.id', 'board_members.id', 'board_motions', 'board_motions.id', 'board_resolutions', 'board_resolutions.id', 'board_votes.id', 'called_to_vote', 'draft', 'failed', 'incidental', 'main', 'motions', 'parent_motion', 'passed', 'pending', 'privileged', 'proposed', 'referred', 'rejected', 'rescinded', 'resolutions', 'seconded', 'select', 'subsidiary', 'superseded', 'tabled', 'under_discussion', 'under_review', 'users.id', 'withdrawn']

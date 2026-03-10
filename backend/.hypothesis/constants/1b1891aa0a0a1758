@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/core/shortcuts.py
+# hypothesis_version: 6.151.8
+
+['Resource not found', 'T']

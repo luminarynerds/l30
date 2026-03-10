@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/sms_service.py
+# hypothesis_version: 6.151.8
+
+[100, 'Phone opted back in', 'Phone opted out', 'Recipient opted out', 'SMS disabled', 'SMS queued', 'SMS send failed', 'SMS sent', 'SMS status updated', 'attempt', 'attempts', 'by_notification_type', 'cost_cents', 'delivered', 'disabled', 'error', 'failed', 'library_name', 'new_status', 'opted out', 'phone', 'previous_status', 'processed', 'queued', 'retried', 'retry_count', 'scheduled_for', 'segments', 'sending', 'sent', 'sid', 'skipped', 'sms_queue_id', 'status', 'total_cost_cents', 'total_cost_dollars', 'total_delivered', 'total_failed', 'total_segments', 'total_sent', 'twilio_sid', 'type', 'undelivered', 'user_id', 'verification_id']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/financial_reports.py
+# hypothesis_version: 6.151.8
+
+['Additional notes', 'Aging breakdown', 'Amount paid so far', 'Category summary', 'Date (YYYY-MM-DD)', 'Detailed message', 'Export status', 'Fine ID', 'Fine amount waived', 'Fines 0-30 days old', 'Fines 31-60 days old', 'Fines 61-90 days old', 'Fines 90+ days old', 'List of waived fines', 'Operation status', 'Original fine amount', 'Pagination info', 'Patron ID', 'Reason for waiving', 'Records per page', 'Remaining balance', 'Report period', 'Summary statistics', 'Timestamp of export', 'Total amount waived', 'Type of fine', 'Year analyzed']

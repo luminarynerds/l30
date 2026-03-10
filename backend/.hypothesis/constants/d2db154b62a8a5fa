@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/registry.py
+# hypothesis_version: 6.151.8
+
+['/api/v1', 'app.api.v1.admin', 'app.api.v1.ai_tools', 'app.api.v1.auth', 'app.api.v1.branches', 'app.api.v1.catalog', 'app.api.v1.computers', 'app.api.v1.equipment', 'app.api.v1.events', 'app.api.v1.favorites', 'app.api.v1.genealogy', 'app.api.v1.health', 'app.api.v1.learning', 'app.api.v1.legal', 'app.api.v1.outreach', 'app.api.v1.overdrive', 'app.api.v1.pto', 'app.api.v1.reading', 'app.api.v1.reports', 'app.api.v1.rfid', 'app.api.v1.roles', 'app.api.v1.rooms', 'app.api.v1.sip2', 'app.api.v1.storytime', 'app.api.v1.strategic', 'app.api.v1.streaming', 'app.api.v1.users']

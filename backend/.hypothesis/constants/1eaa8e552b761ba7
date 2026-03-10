@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/reports/base.py
+# hypothesis_version: 6.151.8
+
+[0.2, 0.3, 0.5, 0.85, 0.88, 0.95, 6.5, 100, 200, 'Aggregating results', 'BACKGROUND', 'BOTTOMPADDING', 'D9E1F2', 'DETAILS', 'Details', 'FONTNAME', 'FONTSIZE', 'Formatting output', 'GRID', 'Heading2', 'Helvetica-Bold', 'Normal', 'Querying data', 'ReportTitle', 'SUMMARY', 'Summary', 'TOPPADDING', 'Title', '_', 'completed', 'completed_steps', 'csv', 'error', 'excel', 'generated_at', 'json', 'message', 'metadata', 'pdf', 'pending', 'percent_complete', 'period_end', 'period_start', 'report', 'report_id', 'rows', 'running', 'sections', 'solid', 'status', 'summary', 'title', 'total_steps', 'utf-8', '|']

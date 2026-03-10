@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/board/notices.py
+# hypothesis_version: 6.151.8
+
+[100, 400, 403, 404, 3600, '-', '=', 'ACCESSIBILITY:', 'AGENDA:', 'DESCRIPTION:', 'Meeting not found', 'PUBLIC COMMENT:', 'board-notices', 'draft', 'location', 'message', 'not_posted', 'notes', 'notice_posted_at', 'notice_status', 'posted', 'posted_at', 'posting_locations', 'published', 'url']

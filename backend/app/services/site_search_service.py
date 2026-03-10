@@ -1,8 +1,4 @@
-"""Site-wide search service.
-
-Aggregates search across multiple first-party site entities so search is not
-limited to catalog records only.
-"""
+"""Site-wide search service - aggregates results across multiple catalogs."""
 
 import logging
 from dataclasses import dataclass
@@ -67,7 +63,7 @@ class SiteSearchResponse:
 
 
 class SiteSearchService:
-    """Aggregate search across catalog, events, and announcements."""
+    """Aggregate search across LSC catalog, MetisLib ebooks, events, and announcements."""
 
     def __init__(self, db: AsyncSession):
         self.db = db

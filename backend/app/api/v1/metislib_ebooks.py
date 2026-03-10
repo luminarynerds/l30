@@ -38,7 +38,6 @@ def _require_metislib():
 async def browse_ebooks(
     q: Optional[str] = Query(None, max_length=200),
     source_type: Optional[str] = Query(None, pattern="^(open_access|indie)$"),
-    category_id: Optional[int] = None,
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
 ):
@@ -47,8 +46,6 @@ async def browse_ebooks(
     filters = {}
     if source_type:
         filters["source_type"] = source_type
-    if category_id:
-        filters["category_id"] = category_id
     try:
         return await client.search_catalog(query=q, filters=filters, page=page, per_page=per_page)
     except MetisLibUnavailable:
@@ -150,8 +147,6 @@ async def borrow_ebook(
         return await client.checkout(ebook_id, patron_hash)
     except MetisLibNotFound:
         raise HTTPException(status_code=404, detail="Ebook not found")
-    except MetisLibValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
     except MetisLibUnavailable:
         raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
     except MetisLibError as e:
@@ -160,7 +155,7 @@ async def borrow_ebook(
 
 
 @router.post("/{ebook_id}/hold")
-async def place_hold(
+async def place_hold_on_ebook(
     ebook_id: int,
     current_user: User = Depends(get_current_user),
 ):
@@ -171,10 +166,51 @@ async def place_hold(
         return await client.place_hold(ebook_id, patron_hash)
     except MetisLibNotFound:
         raise HTTPException(status_code=404, detail="Ebook not found")
-    except MetisLibValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
     except MetisLibUnavailable:
         raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
     except MetisLibError as e:
         logger.error(f"MetisLib hold error: {e}")
         raise HTTPException(status_code=502, detail="Error placing hold")
+
+
+# ============================================================================
+# Download / Return
+# ============================================================================
+
+@router.get("/{ebook_id}/download")
+async def get_download_url(
+    ebook_id: int,
+    current_user: User = Depends(get_current_user),
+):
+    """Get download URL for an active checkout."""
+    client = _require_metislib()
+    patron_hash = generate_patron_hash(current_user.id)
+    try:
+        return await client.get_download_url(ebook_id, patron_hash)
+    except MetisLibNotFound:
+        raise HTTPException(status_code=404, detail="Checkout not found")
+    except MetisLibUnavailable:
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
+    except MetisLibError as e:
+        logger.error(f"MetisLib download error: {e}")
+        raise HTTPException(status_code=502, detail="Error getting download URL")
+
+
+@router.post("/{access_id}/return")
+async def return_ebook(
+    access_id: int,
+    rating: Optional[int] = Query(None, ge=1, le=5),
+    current_user: User = Depends(get_current_user),
+):
+    """Return an ebook and optionally leave a rating."""
+    client = _require_metislib()
+    patron_hash = generate_patron_hash(current_user.id)
+    try:
+        return await client.return_ebook(access_id, patron_hash, rating=rating)
+    except MetisLibNotFound:
+        raise HTTPException(status_code=404, detail="Checkout not found")
+    except MetisLibUnavailable:
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
+    except MetisLibError as e:
+        logger.error(f"MetisLib return error: {e}")
+        raise HTTPException(status_code=502, detail="Error returning ebook")

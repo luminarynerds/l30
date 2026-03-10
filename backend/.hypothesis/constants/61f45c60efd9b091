@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/notifications/circulation.py
+# hypothesis_version: 6.151.8
+
+['...', 'expires_date', 'item_title', 'phone', 'title']

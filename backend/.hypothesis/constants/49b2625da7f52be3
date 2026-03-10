@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/autocomplete_service.py
+# hypothesis_version: 6.151.8
+
+[0.2, 1.0, 1000, "'local'", ', ', '0.8', 'author', 'author % :query', 'author_fuzzy', 'authors', 'autocomplete', 'book', 'cover_url', 'ebook', 'field', 'format', 'fuzzy', 'gutenberg', 'gutenberg_id', 'id', 'integer', 'local', 'match_score', 'match_type', 'name', 'prefix', 'query', 'record_id', 'search_time_ms', 'service', 'similarity_score', 'source', 'strategy', 'suggestions', 'title', 'title % :query', 'too_short', 'total_suggestions', 'trgm_score', 'trigram+prefix']

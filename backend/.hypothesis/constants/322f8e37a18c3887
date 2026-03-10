@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/law_enforcement_request.py
+# hypothesis_version: 6.151.8
+
+[100, 200, 255, 500, 2000, 2100, 'from_attributes', 'request_type']

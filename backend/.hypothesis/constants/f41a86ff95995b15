@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/indie_reading_list.py
+# hypothesis_version: 6.151.8
+
+[200, 1000, 'Books in this list', 'New description', 'Order in the list', 'Update display order', 'Update personal note', 'private']

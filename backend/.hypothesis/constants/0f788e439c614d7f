@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/content_flag.py
+# hypothesis_version: 6.151.8
+
+[255, 'CASCADE', 'ContentFlag', 'DUPLICATE', 'EXCESSIVE_CAPS', 'FALSE_NEGATIVE', 'FALSE_POSITIVE', 'FlagAnalysisResult', 'HATE_SPEECH', 'OFF_TOPIC', 'PENDING', 'RESOLVED', 'SPAM', 'SUSPICIOUS_PATTERN', 'all, delete-orphan', 'analysis_results', 'content_flag', 'content_flags', 'content_flags.id', 'flagstatus', 'flagtype']

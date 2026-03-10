@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/legal/documents.py
+# hypothesis_version: 6.151.8
+
+[200, 400, 404, '.', '/legal/documents', '/{document_id}', 'Document not found', 'approval_notes', 'approval_required', 'approved_at', 'approved_by', 'audit_logs', 'authority_citation', 'authority_source', 'category', 'change_summary', 'created_at', 'created_by', 'current_version', 'description', 'document_number', 'document_type', 'documents', 'effective_date', 'event_description', 'event_type', 'expiration_date', 'file_url', 'id', 'is_current', 'keywords', 'last_reviewed_date', 'legal-documents', 'limit', 'name', 'new', 'new_values', 'next_review_date', 'offset', 'old', 'old_values', 'owner', 'purpose', 'scope', 'status', 'tags', 'title', 'total', 'updated_at', 'user', 'version_count', 'version_number', 'versions']

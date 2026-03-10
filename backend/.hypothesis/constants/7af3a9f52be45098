@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/_core/__init__.py
+# hypothesis_version: 6.151.8
+
+['generate_slug', 'get_approved_ebook', 'get_author_by_id', 'get_author_ebook', 'get_author_profile', 'get_ebook_by_id', 'get_verified_author', 'log_author_action', 'log_ebook_action', 'paginate_query', 'parse_slug_id']

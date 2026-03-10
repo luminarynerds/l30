@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/indie/review.py
+# hypothesis_version: 6.151.8
+
+[100, 403, 404, '/indie', '/staff/review-queue', 'Author not found', 'Ebook not found', 'ebook_id', 'error', 'indie-review', 'rejection_reason']

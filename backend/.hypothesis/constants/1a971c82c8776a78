@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/privacy_ledger.py
+# hypothesis_version: 6.151.8
+
+[100, 255, 500, 'ACCOUNT_CREATION', 'ANALYTICS', 'API', 'APPLIED', 'APPROVED', 'COLLECTION_AGENCY', 'CONSORTIUM_SHARING', 'DATA_ANALYTICS', 'EMAIL_CONFIRMATION', 'EMAIL_DELIVERY', 'EMAIL_NOTIFICATIONS', 'EVENT_PHOTOGRAPHY', 'EXPIRED', 'GRANTED', 'INSURANCE_CLAIM', 'INTERLIBRARY_LOAN', 'IN_PERSON', 'LEGAL_COMPLIANCE', 'OVERDRIVE_SYNC', 'PAPER_FORM', 'PARENTAL_CONSENT', 'PAYMENT_PROCESSING', 'PENDING', 'PHONE', 'PHOTO_RELEASE', 'REJECTED', 'SET NULL', 'SMS_DELIVERY', 'SMS_NOTIFICATIONS', 'THIRD_PARTY_SHARING', 'User', 'WEB_FORM', 'WITHDRAWN', 'consent_records', 'consent_type', 'consentmethod', 'consentstatus', 'consenttype', 'correctionstatus', 'created_at', 'data_correction_logs', 'data_sharing_logs', 'datasharingpurpose', 'status', 'user_id', 'users.id']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/indie/content.py
+# hypothesis_version: 6.151.8
+
+[400, 403, 404, 500, '/authors/me', '/authors/register', '/ebooks', '/ebooks/mine', '/indie', '1.0', '10/hour', '5/hour', 'Resource not found', 'Version not found', 'author_registered', 'author_updated', 'avg_rating', 'content_rating', 'current_borrows', 'ebook', 'ebook_created', 'ebook_deleted', 'ebook_file_uploaded', 'ebook_reverted', 'ebook_submitted', 'ebook_unpublished', 'ebook_updated', 'file_path', 'file_size', 'indie-content', 'ok', 'pending', 'published', 'revert_version', 'soft_delete', 'status', 'title', 'total', 'total_borrows', 'total_ratings', 'unknown', 'value', 'word_count']

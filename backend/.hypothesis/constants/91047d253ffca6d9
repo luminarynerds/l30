@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/version_history.py
+# hypothesis_version: 6.151.8
+
+[500, 'CATALOG_ITEM', 'CHECKOUT', 'CREATE', 'DELETE', 'EQUIPMENT_CHECKOUT', 'EVENT', 'FINE', 'HOLD', 'ITEM_COPY', 'LEARNING_PATH', 'MERGE', 'READING_LIST', 'RESTORE', 'ROOM_RESERVATION', 'SET NULL', 'SETTINGS', 'UPDATE', 'USER', 'User', 'change_type', 'changed_by_user_id', 'changes', 'created_at', 'deleted_at', 'deletion_reason', 'entity_id', 'entity_state', 'entity_type', 'id', 'is_deleted', 'users.id', 'version_history', 'version_number']

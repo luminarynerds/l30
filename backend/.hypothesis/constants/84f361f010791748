@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/multi_branch.py
+# hypothesis_version: 6.151.8
+
+[255, 365, '0.00', '0.25', '10.00', '25.00', '5.00', 'America/New_York', 'BranchHoursResponse', 'Reopening message', 'USA']

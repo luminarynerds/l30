@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/board/members.py
+# hypothesis_version: 6.151.8
+
+[100, '/board/members', '/{member_id}', 'ADMIN', 'Board member deleted', 'Items per page', 'Page number', 'SUPER_ADMIN', 'board-members', 'message']

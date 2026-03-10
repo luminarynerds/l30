@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/positivity.py
+# hypothesis_version: 6.151.8
+
+[255, 'CASCADE', 'SET NULL', 'User', 'appreciation', 'approved', 'compliment', 'created_at', 'false', 'feedback', 'flagged_for_advocacy', 'moderation_status', 'organization_id', 'patron', 'pending', 'positivity_entries', 'program', 'rejected', 'source', 'staff', 'story', 'thank-you', 'user_id', 'users.id', 'win']

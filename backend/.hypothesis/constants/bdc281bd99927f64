@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/domain/circulation/handlers/patron_notification_handlers.py
+# hypothesis_version: 6.151.8
+
+[100, '%B %d, %Y', '/my-account', '/my-account/fines', '/my-account/holds', 'Go to My Account', 'Place a New Hold', 'View Balance', 'View My Checkouts', 'View My Fines', 'View My Holds', 'account_blocked', 'account_unblocked', 'amount_cents', 'checkout_receipt', 'days_overdue', 'due_date', 'expires_date', 'fine_assessed', 'fine_id', 'fine_type', 'hold_available', 'hold_expiring', 'hold_id', 'loan_id', 'overdue_notice', 'patron_id', 'pickup_branch_id', 'reason', 'total_owed_cents', 'unknown']

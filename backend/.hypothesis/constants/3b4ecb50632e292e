@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/book_challenge.py
+# hypothesis_version: 6.151.8
+
+[255, 500, 'AGE_INAPPROPRIATE', 'ANTI_FAMILY', 'BOARD_REVIEW', 'BookChallenge', 'CASCADE', 'COMMITTEE_REVIEW', 'CatalogItem', 'DRUGS_ALCOHOL', 'LANGUAGE', 'LGBTQ_CONTENT', 'OCCULT_SUPERNATURAL', 'OTHER', 'PENDING', 'POLITICAL_VIEWPOINT', 'RACISM', 'RECEIVED', 'RELIGIOUS_VIEWPOINT', 'REMOVED', 'RESOLVED_REMOVED', 'RESOLVED_RESTRICTED', 'RESOLVED_RETAINED', 'RESTRICTED', 'RETAINED', 'SET NULL', 'SEXUAL_CONTENT', 'UNDER_REVIEW', 'User', 'VIOLENCE', 'WITHDRAWN', 'book_challenge_notes', 'book_challenges', 'book_challenges.id', 'catalog_items.id', 'notes', 'users.id']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/notifications/alerts.py
+# hypothesis_version: 6.151.8
+
+['Moderation Alerts', 'Privacy Alerts', 'alert_id', 'change_count', 'moderation_alerts', 'pending_count', 'privacy_alerts', 'recipients', 'severity', 'user_id']

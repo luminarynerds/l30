@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/import_job.py
+# hypothesis_version: 6.151.8
+
+[0.0, 10.0, 100, 500, 1000, 'CASCADE', 'ImportJob', 'ImportRecord', 'SET NULL', 'User', 'all, delete-orphan', 'cancelled', 'catalog_items', 'circulation_history', 'completed', 'create_new', 'created', 'csv', 'dry_run', 'duplicateaction', 'failed', 'holdings', 'import_job', 'import_jobs', 'import_jobs.id', 'import_records', 'importfileformat', 'importing', 'importjobstatus', 'importjobtype', 'importrecordstatus', 'invalid', 'json', 'marc21', 'marc_records', 'marcxml', 'merge', 'patrons', 'pending', 'records', 'rolled_back', 'skip', 'skipped', 'updated', 'users.id', 'valid', 'validated', 'validating', 'warning']

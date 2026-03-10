@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/cipa_compliance.py
+# hypothesis_version: 6.151.8
+
+[100, 120, 255, 500, 'CASCADE', 'FilterBypassRequest', 'SET NULL', 'User', 'accepted_at', 'active', 'bona_fide_research', 'branch_location', 'bypass_end', 'bypass_requests', 'bypass_start', 'bypassreason', 'bypassstatus', 'completed', 'computer_lab', 'computer_sessions', 'educational_purpose', 'ended', 'expired', 'internet_use', 'is_minor', 'legal_research', 'medical_information', 'minor_internet', 'other_lawful', 'patron_id', 'policy_acceptances', 'policy_type', 'policytype', 'report_period_end', 'report_period_start', 'revoked', 'started_at', 'status', 'terminated', 'timed_out', 'users.id', 'wifi_access', 'workstation_id']
