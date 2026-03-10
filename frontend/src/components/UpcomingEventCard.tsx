@@ -40,7 +40,7 @@ export default function UpcomingEventCard(): React.ReactElement | null {
 
           {/* Event Info */}
           <div className="flex-1 min-w-0">
-            <h3 className="font-serif font-bold text-lg sm:text-xl text-lsc-dark dark:text-lsc-cream mb-1 sm:mb-2 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange transition-colors truncate sm:whitespace-normal">
+            <h3 className="font-serif font-bold text-lg sm:text-xl text-lsc-dark dark:text-lsc-cream mb-1 sm:mb-2 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange transition-colors line-clamp-2">
               {nextEvent.title}
             </h3>
             <div className="flex flex-wrap gap-2 sm:gap-4 text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/80">

@@ -271,7 +271,8 @@ export default function AskLibrarianPage() {
                     className="bg-white dark:bg-earth-800 rounded-xl p-6 shadow-sm hover:shadow-lg hover:scale-105 transition-all text-left"
                   >
                     <div
-                      style={{ backgroundColor: agent.avatar_color || "#6B7280" }} className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                      style={{ backgroundColor: agent.avatar_color || "#6B7280" }}
+                      className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
                     >
                       <span className="text-2xl font-bold text-white">{agent.initials}</span>
                     </div>

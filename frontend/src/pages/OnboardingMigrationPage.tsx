@@ -32,7 +32,7 @@ export default function OnboardingMigrationPage() {
         <div className="max-w-2xl mx-auto text-center text-sm text-gray-600 dark:text-gray-400">
           <p>
             Need help? Check out our{' '}
-            <a href="#" className="text-lsc-orange hover:underline">
+            <a href="/help" className="text-lsc-orange hover:underline">
               migration guide
             </a>{' '}
             or contact support.

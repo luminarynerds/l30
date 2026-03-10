@@ -186,7 +186,7 @@ export default function PrivacyPage(): React.ReactElement {
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Bell aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-            <span>privacy@library2030.org</span>
+            <span>privacy@littleschitt.com</span>
           </div>
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <span>(555) 123-4567</span>

@@ -58,7 +58,7 @@ export default function AccessibilityQuickControls(): React.ReactElement {
   }
 
   return (
-    <div className="fixed bottom-36 right-4 lg:bottom-6 z-40 flex flex-col items-end gap-2" role="region" aria-label="Accessibility quick controls">
+    <div className="fixed bottom-20 right-4 lg:bottom-6 z-[45] flex flex-col items-end gap-2" role="region" aria-label="Accessibility quick controls">
       {isOpen && (
         <section
           id="accessibility-quick-panel"

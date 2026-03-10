@@ -367,7 +367,7 @@ export default function TermsOfServicePage(): React.ReactElement {
         <div className="flex flex-col sm:flex-row gap-4 mb-4">
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Mail aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-            <span>info@library2030.org</span>
+            <span>howdy@littleschitt.com</span>
           </div>
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Phone aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
@@ -375,8 +375,8 @@ export default function TermsOfServicePage(): React.ReactElement {
           </div>
         </div>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          Library 2030, Somewhere North<br />
-          123 Oak Street, Library 2030, SN 12345
+          Little Schitt Creek Regional Library<br />
+          123 Main Street, Little Schitt Creek, SN 12345
         </p>
       </section>
     </div>

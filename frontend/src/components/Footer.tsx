@@ -79,22 +79,22 @@ export default function Footer() {
     { to: '/catalog', label: t('navigation.catalog') },
     { to: '/events', label: t('navigation.events') },
     { to: '/digital', label: t('navigation.digitalResources') },
-    { to: '/rooms', label: 'Rooms' },
+    { to: '/rooms', label: t('navigation.rooms') },
     { to: '/ask-librarian', label: t('navigation.askALibrarian') },
   ]
 
   const aboutLinks = [
     { to: '/about', label: t('common.about') },
-    { to: '/branches', label: 'Hours & Locations' },
+    { to: '/branches', label: t('navigation.hoursAndLocations') },
     { to: '/faq', label: t('navigation.faq') },
-    { to: '/careers', label: 'Careers' },
+    { to: '/careers', label: t('footer.careers') },
     { to: '/board/meetings', label: t('footer.boardMeetings') },
   ]
 
   const legalLinks = [
     { to: '/privacy', label: t('footer.privacy') },
-    { to: '/terms', label: 'Terms' },
-    { to: '/accessibility', label: 'Accessibility' },
+    { to: '/terms', label: t('footer.terms') },
+    { to: '/accessibility', label: t('footer.accessibility') },
     { to: '/status', label: t('footer.status') },
     { to: '/donate', label: t('footer.donate') },
   ]
@@ -121,19 +121,19 @@ export default function Footer() {
               <div className="flex items-center gap-2 mt-2">
                 <span
                   className={`inline-flex items-center gap-1.5 text-xs font-mono ${
-                    libraryStatus.isOpen ? 'text-[#4ADE80]' : 'text-[#E07254]'
+                    libraryStatus.isOpen ? 'text-[#4ADE80]' : 'text-[#E8836A]'
                   }`}
                   role="status"
                   aria-live="polite"
                 >
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${libraryStatus.isOpen ? 'bg-[#4ADE80]' : 'bg-[#E07254]'}`}
+                    className={`w-1.5 h-1.5 rounded-full ${libraryStatus.isOpen ? 'bg-[#4ADE80]' : 'bg-[#E8836A]'}`}
                     aria-hidden="true"
                   />
                   {t(libraryStatus.statusKey, libraryStatus.statusParams) || libraryStatus.statusText}
                 </span>
               </div>
-              <p className="text-xs text-[#6B6B66] mt-1 font-mono">(555) 123-4567</p>
+              <p className="text-xs text-[#908F89] mt-1 font-mono">(555) 123-4567</p>
             </div>
 
             <div className="flex items-center gap-1">
@@ -141,7 +141,7 @@ export default function Footer() {
                 <a
                   key={href}
                   href={href}
-                  className="p-2 text-[#6B6B66] hover:text-white transition-colors"
+                  className="p-2 text-[#908F89] hover:text-white transition-colors"
                   aria-label={label}
                   target={href.startsWith('mailto:') ? undefined : '_blank'}
                   rel={href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
@@ -156,7 +156,7 @@ export default function Footer() {
           <nav aria-label={t('footer.footerNavigation')}>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-8 mb-10">
               <div>
-                <h3 className="text-xs font-medium uppercase tracking-wider text-[#6B6B66] mb-3">Services</h3>
+                <h3 className="text-xs font-medium uppercase tracking-wider text-[#908F89] mb-3">{t('footer.services')}</h3>
                 <ul className="space-y-2">
                   {mainLinks.map(({ to, label }) => (
                     <li key={to}>
@@ -168,7 +168,7 @@ export default function Footer() {
                 </ul>
               </div>
               <div>
-                <h3 className="text-xs font-medium uppercase tracking-wider text-[#6B6B66] mb-3">About</h3>
+                <h3 className="text-xs font-medium uppercase tracking-wider text-[#908F89] mb-3">{t('footer.about')}</h3>
                 <ul className="space-y-2">
                   {aboutLinks.map(({ to, label }) => (
                     <li key={to}>
@@ -180,7 +180,7 @@ export default function Footer() {
                 </ul>
               </div>
               <div>
-                <h3 className="text-xs font-medium uppercase tracking-wider text-[#6B6B66] mb-3">Legal</h3>
+                <h3 className="text-xs font-medium uppercase tracking-wider text-[#908F89] mb-3">{t('footer.legal')}</h3>
                 <ul className="space-y-2">
                   {legalLinks.map(({ to, label }) => (
                     <li key={to}>
@@ -196,7 +196,7 @@ export default function Footer() {
 
           {/* Copyright */}
           <div className="border-t border-[#2A2A28] pt-6">
-            <p className="text-xs text-[#4D4D4A] font-mono">
+            <p className="text-xs text-[#908F89] font-mono">
               {t('footer.copyright')}
             </p>
           </div>

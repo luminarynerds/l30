@@ -296,7 +296,7 @@ export const LearnerDashboardPage: React.FC = () => {
                   </div>
                 ))
               ) : (
-                <p className="text-earth-600 dark:text-earth-300">No active goals. <a href="#" className="text-lsc-orange dark:text-lsc-orange-light hover:underline">Create one</a></p>
+                <p className="text-earth-600 dark:text-earth-300">No active goals. <span className="text-lsc-orange dark:text-lsc-orange-light">Create one</span></p>
               )}
             </div>
           </div>

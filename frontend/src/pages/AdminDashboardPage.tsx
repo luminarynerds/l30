@@ -528,7 +528,7 @@ export default function AdminDashboardPage() {
                   <li>- Monitor system health to ensure optimal performance</li>
                   <li>
                     - Visit{' '}
-                    <a href="#" className="underline hover:no-underline">
+                    <a href="/help" className="underline hover:no-underline">
                       Admin Documentation
                     </a>{' '}
                     for detailed guides

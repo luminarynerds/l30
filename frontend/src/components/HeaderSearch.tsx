@@ -464,7 +464,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
                           ? 'Search catalog, events, announcements...'
                           : t('catalog.searchPlaceholder')}
                       className={clsx(
-                        'w-full pl-10 py-3 bg-[#2A2A28] text-[#F5F5F0] placeholder:text-[#888] text-base rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C44D2B]',
+                        'w-full pl-10 py-3 bg-[#2A2A28] text-[#F5F5F0] placeholder:text-[#888] text-base rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C44D2B] min-h-[44px]',
                         query ? 'pr-10' : 'pr-12'
                       )}
                       aria-label={t('catalog.searchButton')}
