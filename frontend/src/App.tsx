@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider } from './contexts/AuthContext'
@@ -157,6 +157,10 @@ export default function App(): React.ReactElement {
                     <Route path="admin/users" element={<AdminUsersPage />} />
                     <Route path="admin/events" element={<EventManagementPage />} />
                     <Route path="strategic-plan" element={<StrategicPlanPage />} />
+                    {/* Redirects for legacy/missing URLs */}
+                    <Route path="learning" element={<Navigate to="/learn" replace />} />
+                    <Route path="printing" element={<Navigate to="/tech" replace />} />
+                    <Route path="hotspot" element={<Navigate to="/tech" replace />} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Route>
                 </Routes>
