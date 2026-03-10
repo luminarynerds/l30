@@ -257,7 +257,7 @@ class MetisLibClient:
 
     async def place_hold(self, ebook_id: int, patron_hash: str) -> dict:
         return await self._request(
-            "POST", "/holds",
+            "POST", "/holds/place",
             json_body={"ebook_id": ebook_id},
             patron_hash=patron_hash,
         )
