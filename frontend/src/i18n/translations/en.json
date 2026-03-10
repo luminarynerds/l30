@@ -821,7 +821,25 @@
     "list": "List",
     "month": "Month",
     "week": "Week",
-    "agenda": "Agenda",
+    "agenda": {
+      "title": "Upcoming Events",
+      "noUpcoming": "No upcoming events",
+      "checkBackLater": "Check back later for new events and programs.",
+      "eventsAcrossDays": "{events} events across {days} days",
+      "expandAll": "Expand All",
+      "collapseAll": "Collapse All",
+      "eventsGroupedByDay": "Events grouped by day",
+      "eventsForDate": "Events for {date}",
+      "showingDays": "Showing events for the next {days} days",
+      "fullWaitlist": "Full (waitlist available)",
+      "spotsLeft": "{count} spots left",
+      "virtual": "Virtual",
+      "addToCal": "Add to Cal",
+      "calendarOptions": "Calendar options",
+      "googleCalendar": "Google Calendar",
+      "outlookCalendar": "Outlook Calendar",
+      "downloadIcs": "Download .ics"
+    },
     "agendaLabel": "Agenda",
     "monthView": "Month View",
     "weekView": "Week View",
@@ -949,25 +967,6 @@
         "hasEvents": "Has events",
         "selected": "Selected"
       }
-    },
-    "agenda": {
-      "title": "Upcoming Events",
-      "noUpcoming": "No upcoming events",
-      "checkBackLater": "Check back later for new events and programs.",
-      "eventsAcrossDays": "{events} events across {days} days",
-      "expandAll": "Expand All",
-      "collapseAll": "Collapse All",
-      "eventsGroupedByDay": "Events grouped by day",
-      "eventsForDate": "Events for {date}",
-      "showingDays": "Showing events for the next {days} days",
-      "fullWaitlist": "Full (waitlist available)",
-      "spotsLeft": "{count} spots left",
-      "virtual": "Virtual",
-      "addToCal": "Add to Cal",
-      "calendarOptions": "Calendar options",
-      "googleCalendar": "Google Calendar",
-      "outlookCalendar": "Outlook Calendar",
-      "downloadIcs": "Download .ics"
     },
     "a11y": {
       "title": "Accessibility",
@@ -1274,74 +1273,392 @@
         "description": "Local services, all in one place"
       }
     },
-  "featured": {
-    "comingUp": "Coming Up",
-    "seeAllEvents": "See all events",
-    "noEventsScheduled": "No upcoming events scheduled.",
-    "viewAllEvents": "View all events",
-    "justAdded": "Just Added to the Catalog",
-    "browseFullCatalog": "Browse the full catalog"
-  },
-  "nonBookLending": {
-    "title": "Library of Things",
-    "description": "Borrow more than books with community-shared tools, games, instruments, and practical items.",
-    "browseAction": "Browse shareable items",
-    "categoriesTitle": "What you can borrow",
-    "programTitle": "How non-book lending works",
-    "tagline": "More than books, community resource sharing.",
-    "categories": {
-      "cakePans": "Cake pans",
-      "tools": "Tools",
-      "games": "Games",
-      "instruments": "Instruments"
+    "featured": {
+      "comingUp": "Coming Up",
+      "seeAllEvents": "See all events",
+      "noEventsScheduled": "No upcoming events scheduled.",
+      "viewAllEvents": "View all events",
+      "justAdded": "Just Added to the Catalog",
+      "browseFullCatalog": "Browse the full catalog"
     },
-    "features": {
-      "conditionTracking": "Condition tracking with photos",
-      "specialAgreements": "Special checkout agreements",
-      "cleaningMaintenance": "Cleaning and maintenance between loans",
-      "tutorialLinks": "Tutorial links for complex items",
-      "replacementCost": "Replacement cost shown before checkout",
-      "longerLoanPeriods": "Longer loan periods for specialty items",
-      "specialHoldShelf": "Specialized hold shelf for non-book items",
-      "usageStats": "Usage statistics for planning",
-      "newItemSuggestions": "Patron suggestions for new item types",
-      "expansionWishlist": "Wishlist for future expansion"
+    "nonBookLending": {
+      "title": "Library of Things",
+      "description": "Borrow more than books with community-shared tools, games, instruments, and practical items.",
+      "browseAction": "Browse shareable items",
+      "categoriesTitle": "What you can borrow",
+      "programTitle": "How non-book lending works",
+      "tagline": "More than books, community resource sharing.",
+      "categories": {
+        "cakePans": "Cake pans",
+        "tools": "Tools",
+        "games": "Games",
+        "instruments": "Instruments"
+      },
+      "features": {
+        "conditionTracking": "Condition tracking with photos",
+        "specialAgreements": "Special checkout agreements",
+        "cleaningMaintenance": "Cleaning and maintenance between loans",
+        "tutorialLinks": "Tutorial links for complex items",
+        "replacementCost": "Replacement cost shown before checkout",
+        "longerLoanPeriods": "Longer loan periods for specialty items",
+        "specialHoldShelf": "Specialized hold shelf for non-book items",
+        "usageStats": "Usage statistics for planning",
+        "newItemSuggestions": "Patron suggestions for new item types",
+        "expansionWishlist": "Wishlist for future expansion"
+      }
+    },
+    "welcome": {
+      "greeting": "Welcome back, {{name}}",
+      "customize": "Customize",
+      "myHolds": "My Holds",
+      "renewItems": "Checked Out"
+    },
+    "announcements": {
+      "label": "Library announcements"
+    },
+    "communityPulse": {
+      "label": "Community Pulse",
+      "title": "Community Pulse",
+      "checkedOutToday": "items checked out today",
+      "viewEvents": "View all events",
+      "noUpcoming": "Check our calendar",
+      "popularThisWeek": "Popular this week",
+      "holds": "holds",
+      "readingChallenge": "Reading Challenge",
+      "books": "books",
+      "todayHours": "Today's hours",
+      "activeBrowsers": "Active Browsers",
+      "peopleBrowsing": "people browsing",
+      "approximateCount": "approximate count"
+    },
+    "about": {
+      "title": "Your Community Library",
+      "mission": "The Little Schitt Creek Regional Library connects our community to knowledge, opportunity, and each other. Free and open to all — always.",
+      "learnMore": "About us",
+      "boardMeetings": "Board meetings"
+    },
+    "support": {
+      "title": "Support Your Library",
+      "description": "Your donations keep programs running, shelves stocked, and doors open. Every gift makes a difference.",
+      "donateButton": "Make a Gift"
     }
   },
-  "welcome": {
-    "greeting": "Welcome back, {{name}}",
-    "customize": "Customize",
-    "myHolds": "My Holds",
-    "renewItems": "Checked Out"
+  "youth": {
+    "title": "Your Space",
+    "subtitle": "Programs, resources, and community for young people of all ages. This is your library too.",
+    "featuredPathways": "Explore What We Offer",
+    "featuredPathwaysDescription": "From homework help to coding clubs, there is something here for every young person. All programs are free and open to everyone.",
+    "exploreProgram": "Explore Program"
   },
-  "announcements": {
-    "label": "Library announcements"
+  "bookClubs": {
+    "title": "Find Your People",
+    "subtitle": "Join a book club and discover great reads with fellow readers. All clubs are free, open to everyone, and snacks are always provided.",
+    "searchPlaceholder": "Search book clubs...",
+    "allFilter": "All Genres",
+    "members": "members",
+    "next": "Next Meeting",
+    "viewEvents": "View All Events",
+    "browseCatalog": "Browse Our Catalog",
+    "errorLoading": "We had trouble loading book clubs. Please try again.",
+    "noClubsTitle": "No Book Clubs Yet",
+    "noClubsDescription": "Book clubs are coming soon! Check back or sign up for our newsletter to be the first to know.",
+    "noMatchTitle": "No Matching Clubs",
+    "noMatchDescription": "Try adjusting your search or browse all clubs.",
+    "howItWorks": {
+      "title": "How Book Clubs Work",
+      "browseJoin": "Browse & Join",
+      "browseJoinDesc": "Find a club that matches your interests and sign up. No commitment required.",
+      "meet": "Meet Up",
+      "meetDesc": "We gather monthly at the library. Refreshments provided. Virtual option available.",
+      "discuss": "Read & Discuss",
+      "discussDesc": "Read at your own pace and join the conversation. All perspectives welcome."
+    }
   },
-  "communityPulse": {
-    "label": "Community Pulse",
-    "title": "Community Pulse",
-    "checkedOutToday": "items checked out today",
-    "viewEvents": "View all events",
-    "noUpcoming": "Check our calendar",
-    "popularThisWeek": "Popular this week",
-    "holds": "holds",
-    "readingChallenge": "Reading Challenge",
-    "books": "books",
-    "todayHours": "Today's hours",
-    "activeBrowsers": "Active Browsers",
-    "peopleBrowsing": "people browsing",
-    "approximateCount": "approximate count"
+  "community": {
+    "title": "Community Resources",
+    "subtitle": "Free resources, referrals, and support for everyone in our community. You do not need a library card to access help.",
+    "searchPlaceholder": "Search community resources...",
+    "startHere": "Start Here",
+    "tabs": {
+      "resources": "Resources",
+      "services": "Local Services",
+      "financial": "Financial Help",
+      "volunteer": "Volunteer"
+    },
+    "crisis": {
+      "title": "Need Help Right Now?",
+      "description": "Call 211 for community services or 988 for mental health support. Both are free, confidential, and available 24/7."
+    },
+    "emptyState": {
+      "title": "No Resources Found",
+      "description": "Try a different search term or browse by category."
+    },
+    "quickAccess": {
+      "foodNutrition": "Food & Nutrition",
+      "localFoodBank": "Local Food Bank",
+      "communityKitchen": "Community Kitchen",
+      "mealsOnWheels": "Meals on Wheels",
+      "healthWellness": "Health & Wellness",
+      "communityHealthCentre": "Community Health Centre",
+      "mentalHealthSupport": "Mental Health Support",
+      "addictionServices": "Addiction Services",
+      "housingSupport": "Housing Support",
+      "affordableHousing": "Affordable Housing",
+      "emergencyShelter": "Emergency Shelter",
+      "rentAssistance": "Rent Assistance",
+      "familyServices": "Family Services",
+      "childcareSubsidies": "Childcare Subsidies",
+      "parentingPrograms": "Parenting Programs",
+      "youthServices": "Youth Services"
+    },
+    "services": {
+      "foodBank": {
+        "name": "Community Food Bank",
+        "description": "Free groceries and meals for anyone who needs them. No questions asked, no ID required.",
+        "hours": "Mon-Fri 9 AM - 5 PM, Sat 10 AM - 2 PM",
+        "foodHampers": "Weekly food hampers",
+        "babySupplies": "Baby supplies & formula",
+        "petFood": "Pet food available"
+      },
+      "healthCentre": {
+        "name": "Community Health Centre",
+        "description": "Affordable healthcare for everyone, with or without insurance.",
+        "hours": "Mon-Fri 8 AM - 6 PM",
+        "medical": "Primary care",
+        "dental": "Dental services",
+        "mentalHealth": "Mental health counseling"
+      },
+      "youthCentre": {
+        "name": "Youth Community Centre",
+        "description": "A safe space for young people ages 12-24 with programs, support, and mentorship.",
+        "hours": "Mon-Sat 3 PM - 9 PM",
+        "homeworkHelp": "Homework help",
+        "counseling": "Youth counseling",
+        "recreation": "Recreation programs"
+      },
+      "seniorCentre": {
+        "name": "Senior Community Centre",
+        "description": "Programs, meals, and social connections for older adults in our community.",
+        "hours": "Mon-Fri 9 AM - 4 PM",
+        "meals": "Hot lunch program",
+        "socialPrograms": "Social activities",
+        "transportation": "Transportation assistance"
+      }
+    },
+    "financial": {
+      "budgeting": {
+        "title": "Budgeting Tools",
+        "description": "Free tools and worksheets to help you manage your money with confidence.",
+        "templates": "Budget templates",
+        "expenseTracking": "Expense tracking",
+        "savingsStrategies": "Savings strategies",
+        "debtManagement": "Debt management plans"
+      },
+      "credit": {
+        "title": "Credit & Identity",
+        "description": "Understand your credit, protect your identity, and plan for the future.",
+        "freeReports": "Free credit reports",
+        "scoreTips": "Credit score tips",
+        "identityProtection": "Identity protection",
+        "disputeAssistance": "Dispute assistance"
+      },
+      "homebuyer": {
+        "title": "First-Time Homebuyer",
+        "description": "Resources to help you navigate the path to homeownership.",
+        "hudCourses": "HUD-approved courses",
+        "assistancePrograms": "Down payment assistance",
+        "calculators": "Mortgage calculators",
+        "closingCostGuides": "Closing cost guides"
+      },
+      "investment": {
+        "title": "Investing Basics",
+        "description": "Learn the fundamentals of investing and retirement planning.",
+        "guides": "Beginner guides",
+        "retirementPlanning": "Retirement planning",
+        "riskAssessment": "Risk assessment tools",
+        "onlineCourses": "Free online courses"
+      },
+      "coaching": {
+        "title": "Financial Coaching",
+        "description": "One-on-one financial coaching sessions with certified counselors. Free and confidential."
+      }
+    },
+    "volunteer": {
+      "header": {
+        "title": "Give Back to Your Community",
+        "description": "Volunteering is one of the best ways to connect with your neighbors and make a real difference."
+      },
+      "learnMore": "Learn More",
+      "foodBank": {
+        "organization": "Community Food Bank",
+        "role": "Food Sorting & Distribution",
+        "commitment": "2-4 hours/week",
+        "description": "Help sort donations and distribute food to families in need."
+      },
+      "garden": {
+        "organization": "Community Garden Collective",
+        "role": "Garden Volunteer",
+        "commitment": "2-3 hours/week (seasonal)",
+        "description": "Help grow fresh produce for the community kitchen and food bank."
+      },
+      "library": {
+        "organization": "Little Schitt Creek Library",
+        "role": "Library Volunteer",
+        "commitment": "3-4 hours/week",
+        "description": "Help with shelving, programs, tech support, and community outreach."
+      },
+      "seniorCentre": {
+        "organization": "Senior Community Centre",
+        "role": "Companion Visitor",
+        "commitment": "2 hours/week",
+        "description": "Visit with seniors, share stories, and brighten someone's day."
+      }
+    }
   },
-  "about": {
-    "title": "Your Community Library",
-    "mission": "The Little Schitt Creek Regional Library connects our community to knowledge, opportunity, and each other. Free and open to all — always.",
-    "learnMore": "About us",
-    "boardMeetings": "Board meetings"
-  },
-  "support": {
+  "donate": {
     "title": "Support Your Library",
-    "description": "Your donations keep programs running, shelves stocked, and doors open. Every gift makes a difference.",
-    "donateButton": "Make a Gift"
+    "subtitle": "Every gift helps us keep the doors open, the shelves stocked, and the WiFi free. Your generosity makes a real difference.",
+    "howToDonate": "How to Donate",
+    "givingLevels": "Giving Levels",
+    "otherWays": "Other Ways to Give",
+    "online": "Online",
+    "onlineDesc": "Make a secure donation through our website. All major cards accepted.",
+    "byMail": "By Mail",
+    "byMailDesc": "Send a check payable to Little Schitt Creek Regional Library, 123 Main Street.",
+    "inPerson": "In Person",
+    "inPersonDesc": "Visit any branch during open hours. Cash, check, or card accepted.",
+    "donateNow": "Donate Now",
+    "whyMatters": "Why Your Gift Matters",
+    "whyMattersDesc": "Libraries are one of the last truly free public spaces. Your donation helps us stay that way.",
+    "whereGoes": "Where Your Money Goes",
+    "whereGoesDesc": "100% of donations go directly to library programs, collections, and community services.",
+    "immediateImpact": "Immediate Impact",
+    "staysLocal": "Stays Local",
+    "taxDeductible": "Tax Deductible",
+    "thankYou": "Thank You",
+    "thankYouDesc": "Every donor receives a personal thank-you note and annual impact report.",
+    "plannedGiving": "Planned Giving",
+    "plannedGivingDesc": "Include the library in your estate plans and leave a lasting legacy for future generations.",
+    "inKind": "In-Kind Donations",
+    "inKindDesc": "We accept gently used books, DVDs, games, and technology equipment.",
+    "corporateSponsorship": "Corporate Sponsorship",
+    "corporateSponsorshipDesc": "Partner with us to support programs, events, and community initiatives.",
+    "volunteer": "Volunteer Your Time",
+    "volunteerDesc": "Time is just as valuable as money. Join our volunteer team.",
+    "giftIndieVault": "Gift an Indie Vault Card",
+    "giftIndieVaultDesc": "Give the gift of unlimited access to our indie author collection.",
+    "learnVaultCards": "Learn About Vault Cards",
+    "viewHoursLocation": "View Hours & Location",
+    "questionsAboutGiving": "Questions About Giving?",
+    "questionsAboutGivingDesc": "Contact us anytime. We are happy to help you find the right way to support your library."
+  },
+  "careers": {
+    "title": "Work With Us",
+    "subtitle": "Join a team that believes libraries change lives. We are building something special here.",
+    "openPositions": "Open Positions",
+    "openPositionsSubtitle": "Current openings at Little Schitt Creek Regional Library",
+    "featured": "Featured",
+    "whyWorkHere": "Why Work Here?",
+    "whatWeValue": "What We Value",
+    "valuesSubtitle": "These are not just words on a wall. They guide every decision we make.",
+    "values": {
+      "communityFirst": "Community First",
+      "communityFirstDesc": "Everything we do starts with the question: does this serve our community?",
+      "inclusive": "Radically Inclusive",
+      "inclusiveDesc": "Everyone belongs here. Full stop. We build services for all people.",
+      "innovation": "Thoughtful Innovation",
+      "innovationDesc": "We embrace new ideas and technology, but always in service of people.",
+      "lifelongLearning": "Lifelong Learning",
+      "lifelongLearningDesc": "We are all learners here. Professional development is not optional, it is essential."
+    },
+    "thinkingAbout": "Thinking About Library Work?",
+    "thinkingAboutSubtitle": "Not sure if library work is for you? Here is what you should know.",
+    "careerPaths": "Career Paths",
+    "careerPathsDesc": "From tech to youth services, there are more paths in library work than you might think.",
+    "education": "Education",
+    "educationDesc": "An MLIS is helpful but not always required. We value experience and passion.",
+    "professionalGrowth": "Professional Growth",
+    "professionalGrowthDesc": "We invest in our people with conferences, training, and tuition support.",
+    "learnMore": "Learn More",
+    "learnMoreDesc": "Explore resources about careers in library and information science.",
+    "resourceJobBoards": "Library Job Boards",
+    "resourceALA": "ALA Career Resources",
+    "resourceInterviews": "Staff Interviews",
+    "resourceAccredited": "Accredited Programs",
+    "benefits": {
+      "health": "Health, dental & vision insurance",
+      "pto": "Generous PTO",
+      "pension": "Pension plan",
+      "profDev": "Professional development fund",
+      "tuition": "Tuition reimbursement",
+      "flexible": "Flexible scheduling",
+      "readingTime": "Paid reading time",
+      "libraryCard": "Staff library card (unlimited)",
+      "makerspace": "Free makerspace access",
+      "bookClub": "Staff book club"
+    }
+  },
+  "rooms": {
+    "title": "Reserve a Room",
+    "subtitle": "Free meeting spaces for study groups, community organizations, and events. Open to everyone.",
+    "selectRoom": "Select a Room",
+    "selectRoomFirst": "Select a room to see available time slots.",
+    "loadingRooms": "Loading available rooms...",
+    "noRooms": "No Rooms Available",
+    "noRoomsDesc": "All rooms are currently booked. Try a different date.",
+    "availableSlots": "Available Time Slots",
+    "noSlots": "No available slots for this date.",
+    "trySlotsOther": "Try selecting a different date or room.",
+    "checkingAvailability": "Checking availability...",
+    "date": "Date",
+    "numberOfPeople": "Number of People",
+    "purpose": "Purpose of Reservation",
+    "purposePlaceholder": "Brief description of your meeting or event...",
+    "yourInfo": "Your Information",
+    "fullName": "Full Name",
+    "email": "Email",
+    "phone": "Phone",
+    "reserveRoom": "Reserve Room",
+    "submitForApproval": "Submit for Approval",
+    "submitting": "Submitting...",
+    "confirmed": "Your reservation is confirmed!",
+    "submittedForApproval": "Your request has been submitted for approval. We will email you within 24 hours.",
+    "bookAnother": "Book Another Room",
+    "amenities": "Room Amenities",
+    "approvalRequired": "Approval Required",
+    "approvalRequiredDesc": "This room requires staff approval. You will receive a confirmation email.",
+    "requiresApproval": "Requires Approval",
+    "reservationPolicy": "Reservation Policy",
+    "reservationPolicyDesc": "Rooms are free for community use. Please cancel at least 24 hours in advance if your plans change.",
+    "questions": "Questions?",
+    "contactUs": "Contact us at the front desk or call during library hours."
+  },
+  "branches": {
+    "title": "Hours & Locations",
+    "subtitle": "Four locations, one community. Find the branch closest to you.",
+    "allLocations": "All Locations",
+    "bookmobilesOnly": "Bookmobiles",
+    "aboutBookmobiles": "About Our Bookmobile",
+    "aboutBookmobilesDesc": "Our bookmobile brings library services to neighborhoods across the region. Check the schedule for stops near you.",
+    "checkoutReturns": "Checkout & Returns",
+    "checkoutReturnsDesc": "Borrow and return at any location. Items returned to any branch.",
+    "libraryCards": "Library Cards",
+    "libraryCardsDesc": "Get a free library card at any location. Bring a photo ID and proof of address.",
+    "specialPrograms": "Branch Programs",
+    "specialProgramsDesc": "Each branch offers unique programs. Check individual branch pages for details."
+  },
+  "askLibrarian": {
+    "title": "Ask a Librarian",
+    "subtitle": "Real librarians, real answers. Chat with us about anything -- books, research, tech help, or community resources.",
+    "chooseLibrarian": "Choose a Librarian",
+    "startChat": "Start Chat",
+    "typeMessage": "Type your message...",
+    "noLibrarians": "Our librarians are currently offline.",
+    "checkBackSoon": "Check back during library hours, or reach us by phone or email.",
+    "contactLibrary": "Contact the Library",
+    "unableToLoad": "Unable to load librarians.",
+    "tryAgain": "Try Again",
+    "failedToSend": "Message failed to send.",
+    "retry": "Retry"
   }
-}
 }
