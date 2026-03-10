@@ -1,4 +1,4 @@
-// Training Components - Library 2030
+// Training Components - Little Schitt Creek
 
 // Skills
 export { SkillsList } from './SkillsList';

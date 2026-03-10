@@ -795,7 +795,7 @@ export default function CatalogPage(): React.ReactElement {
                 {t('catalog.unableToLoad')}
               </p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-                {t('catalog.temporaryIssue', { phone: '(555) 123-4567' })}
+                {t('catalog.temporaryIssue', { phone: '(555) 867-5309' })}
               </p>
               <button
                 onClick={() => window.location.reload()}
@@ -819,11 +819,12 @@ export default function CatalogPage(): React.ReactElement {
 
                 {/* Load More (non-pagination mode) */}
                 {!preferPagination && items.length < data.total && (
-                  <button
-                    className="px-7 py-[11px] min-h-[44px] border-2 border-lsc-orange rounded-lg text-lsc-orange text-sm font-bold bg-lsc-white dark:bg-earth-800 hover:bg-lsc-orange/10"
+                  <a
+                    href={`/catalog?q=${encodeURIComponent(activeQuery || '')}&page=2`}
+                    className="inline-block px-7 py-[11px] min-h-[44px] border-2 border-lsc-orange rounded-lg text-lsc-orange text-sm font-bold bg-lsc-white dark:bg-earth-800 hover:bg-lsc-orange/10"
                   >
-                    Load More Results
-                  </button>
+                    View All {data.total} Results
+                  </a>
                 )}
 
                 {/* Pagination controls */}

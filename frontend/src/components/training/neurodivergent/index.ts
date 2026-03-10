@@ -1,6 +1,6 @@
 /**
  * Neurodivergent-Friendly Training Components
- * Library 2030
+ * Little Schitt Creek
  */
 export { GentleProgress } from './GentleProgress';
 export { FocusMode } from './FocusMode';

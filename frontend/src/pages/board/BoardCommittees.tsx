@@ -185,10 +185,10 @@ export default function BoardCommittees() {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
           For questions about committee activities, please contact{" "}
           <a
-            href="mailto:hello@library2030.org"
+            href="mailto:hello@littleschitt.com"
             className="text-lsc-orange hover:underline"
           >
-            hello@library2030.org
+            hello@littleschitt.com
           </a>
           .
         </p>

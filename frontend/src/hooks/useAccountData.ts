@@ -88,7 +88,7 @@ export function useHolds(token: string | null) {
       toast.success('Hold cancelled')
       await fetch()
     } catch (_err) {
-      toast.error('Unable to cancel this hold. Please try again or contact the library at (555) 123-4567.')
+      toast.error('Unable to cancel this hold. Please try again or contact the library at (555) 867-5309.')
     } finally {
       setCancellingId(null)
     }

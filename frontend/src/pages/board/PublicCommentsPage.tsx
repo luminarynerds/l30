@@ -227,8 +227,8 @@ export default function PublicCommentsPage() {
               </p>
               <p className="text-blue-600 dark:text-blue-400 text-sm">
                 To submit a public comment, please email{' '}
-                <a href="mailto:hello@library2030.org" className="underline hover:no-underline font-medium">
-                  hello@library2030.org
+                <a href="mailto:hello@littleschitt.com" className="underline hover:no-underline font-medium">
+                  hello@littleschitt.com
                 </a>{' '}
                 or attend the meeting in person.
               </p>

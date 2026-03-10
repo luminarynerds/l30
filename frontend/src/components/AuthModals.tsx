@@ -200,7 +200,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 flex items-center justify-between p-4 sm:p-6 border-b border-lsc-border dark:border-earth-700 z-10">
           <h2 id="auth-modal-title" className="text-xl sm:text-2xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {success
-              ? (mode === 'login' ? 'Welcome Back!' : 'Welcome to Library 2030!')
+              ? (mode === 'login' ? 'Welcome Back!' : 'Welcome to Little Schitt Creek!')
               : (mode === 'login' ? 'Sign In' : 'Create Your Account')}
           </h2>
           <button
@@ -558,7 +558,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         value={registerData.address}
                         onChange={(e) => setRegisterData({ ...registerData, address: e.target.value })}
                         className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                        placeholder="123 Main St, Library 2030"
+                        placeholder="123 Main St, Little Schitt Creek"
                       />
                     </div>
                   </div>

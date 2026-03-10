@@ -15,7 +15,7 @@ export default function PrivacyPage(): React.ReactElement {
           </div>
         </div>
         <p className="text-lg text-sage-100 max-w-3xl">
-          Library 2030, Somewhere North is committed to protecting your privacy and ensuring the confidentiality of your personal information.
+          Little Schitt Creek, Somewhere North is committed to protecting your privacy and ensuring the confidentiality of your personal information.
         </p>
       </div>
 
@@ -186,10 +186,10 @@ export default function PrivacyPage(): React.ReactElement {
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Bell aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-            <span>privacy@library2030.org</span>
+            <span>privacy@littleschitt.com</span>
           </div>
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
-            <span>(555) 123-4567</span>
+            <span>(555) 867-5309</span>
           </div>
         </div>
       </section>

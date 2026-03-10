@@ -406,7 +406,7 @@ export default function IndieCatalogPage(): React.ReactElement {
             Unable to load ebooks right now.
           </p>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            Please refresh the page or try again in a few minutes. If the problem continues, call (555) 123-4567.
+            Please refresh the page or try again in a few minutes. If the problem continues, call (555) 867-5309.
           </p>
         </div>
       )}

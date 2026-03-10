@@ -42,7 +42,7 @@ export default function BetaInvitePage() {
             You're Invited to the Beta
           </h1>
           <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">
-            Library 2030
+            Little Schitt Creek
           </p>
         </div>
 

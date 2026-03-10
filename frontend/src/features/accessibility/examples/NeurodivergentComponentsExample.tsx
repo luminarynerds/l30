@@ -115,7 +115,7 @@ export function RegistrationFormExample() {
               value={formData.phone}
               onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
               className="w-full px-4 py-2 border border-lsc-border rounded-lg focus:ring-2 focus:ring-lsc-orange"
-              placeholder="(555) 123-4567"
+              placeholder="(555) 867-5309"
             />
           </FieldWithHint>
         </div>

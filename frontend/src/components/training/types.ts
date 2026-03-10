@@ -1,4 +1,4 @@
-// Training Skills Types for Library 2030
+// Training Skills Types for Little Schitt Creek
 
 export type ProficiencyLevel = 'beginner' | 'intermediate' | 'advanced';
 

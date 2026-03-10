@@ -59,9 +59,6 @@ export function TechBookingPage() {
   const [contactPhone, setContactPhone] = useState<string>('')
   const [description, setDescription] = useState<string>('')
   const [agreeToReminders, setAgreeToReminders] = useState(true)
-  const [showCancelConfirm, setShowCancelConfirm] = useState(false)
-  const [pendingCancelId, setPendingCancelId] = useState<string | null>(null)
-
   // Fetch available topics
   const { data: topics = [], isLoading: topicsLoading } = useQuery({
     queryKey: ['tech-topics'],
@@ -292,7 +289,7 @@ export function TechBookingPage() {
                             type="tel"
                             value={contactPhone}
                             onChange={(e) => setContactPhone(e.target.value)}
-                            placeholder="(555) 123-4567"
+                            placeholder="(555) 867-5309"
                             className="mt-1"
                           />
                         </div>
@@ -387,6 +384,8 @@ export function TechBookingPage() {
 
 function MyTechBookings() {
   const queryClient = useQueryClient()
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false)
+  const [pendingCancelId, setPendingCancelId] = useState<number | null>(null)
 
   const { data: bookings = [], isLoading } = useQuery({
     queryKey: ['my-bookings'],
@@ -448,6 +447,7 @@ function MyTechBookings() {
   }
 
   return (
+    <>
     <div className="space-y-3">
       {bookings.map((booking) => (
         <Card key={booking.id} className="overflow-hidden">
@@ -572,6 +572,28 @@ function MyTechBookings() {
         </Card>
       ))}
     </div>
+
+    <ConfirmDialog
+      isOpen={showCancelConfirm}
+      title="Cancel Booking"
+      message="Are you sure you want to cancel this booking?"
+      confirmText="Yes, cancel booking"
+      cancelText="Go back"
+      confirmVariant="danger"
+      onConfirm={() => {
+        if (pendingCancelId) {
+          cancelMutation.mutate({ id: pendingCancelId })
+        }
+        setShowCancelConfirm(false)
+        setPendingCancelId(null)
+      }}
+      onCancel={() => {
+        setShowCancelConfirm(false)
+        setPendingCancelId(null)
+      }}
+      loading={cancelMutation.isPending}
+    />
+    </>
   )
 }
 
@@ -772,7 +794,6 @@ function ProgressView() {
   }
 
   return (
-    <>
     <div className="space-y-4">
       {/* Progress Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -875,28 +896,6 @@ function ProgressView() {
         </CardContent>
       </Card>
     </div>
-
-      <ConfirmDialog
-        isOpen={showCancelConfirm}
-        title="Cancel Booking"
-        message="Are you sure you want to cancel this booking?"
-        confirmText="Yes, cancel booking"
-        cancelText="Go back"
-        confirmVariant="danger"
-        onConfirm={() => {
-          if (pendingCancelId) {
-            cancelMutation.mutate({ id: pendingCancelId })
-          }
-          setShowCancelConfirm(false)
-          setPendingCancelId(null)
-        }}
-        onCancel={() => {
-          setShowCancelConfirm(false)
-          setPendingCancelId(null)
-        }}
-        loading={cancelMutation.isPending}
-      />
-    </>
   )
 }
 

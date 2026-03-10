@@ -144,12 +144,11 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
 
   const purchaseMutation = useMutation({
     mutationFn: async (tierId: string) => {
-      // TODO: Implement purchase endpoint
-      // POST /api/v1/ebook-access-cards/purchase
-      return {
-        success: true,
-        order_id: 'ORD-' + Date.now(),
-      }
+      const { fetchApi } = await import('@/lib/api-client')
+      return fetchApi<{ card_number: string; annual_fee: number }>('/ebook-access-cards/purchase', {
+        method: 'POST',
+        body: JSON.stringify({ tier: tierId }),
+      })
     },
     onSuccess: () => {
       toast.success('Subscription created! Check your email for confirmation.')
