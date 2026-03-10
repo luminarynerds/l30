@@ -90,12 +90,12 @@ export function EnhancedStatsPanel({ stats, isLoading }: EnhancedStatsPanelProps
           <Clock className="w-5 h-5 text-lsc-orange" />
           Busiest Hour Analysis
         </h3>
-        <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-          <p className="text-sm text-blue-700 dark:text-blue-300 mb-1">Busiest Time</p>
-          <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+        <div className="mb-6 p-4 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg">
+          <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mb-1">Busiest Time</p>
+          <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
             {(() => { const d = new Date(); d.setUTCHours(stats.busiest_hour, 0, 0, 0); const h = d.getHours(); return `${String(h).padStart(2, '0')}:00 - ${String(h).padStart(2, '0')}:59`; })()}
           </p>
-          <p className="text-sm text-blue-600 dark:text-blue-400 mt-1">
+          <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-1">
             {stats.busiest_hour_activity} transactions during peak hour
           </p>
         </div>

@@ -200,12 +200,12 @@ export default function EventFilters({
       {activeFilterCount > 0 && (
         <div className="flex flex-wrap gap-2 pb-2 border-b border-lsc-border/50 dark:border-earth-700/50">
           {filters.search && (
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
               <Search className="w-3 h-3" aria-hidden="true" />
               "{filters.search}"
               <button
                 onClick={() => clearFilter('search')}
-                className="ml-1 hover:bg-blue-200 dark:hover:bg-blue-800/50 rounded-full p-0.5"
+                className="ml-1 hover:bg-earth-200 dark:hover:bg-earth-800/50 rounded-full p-0.5"
                 aria-label={`Remove search filter: ${filters.search}`}
               >
                 <X className="w-3 h-3" />

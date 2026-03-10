@@ -103,7 +103,7 @@ const SEARCH_MODES: SearchModeConfig[] = [
 const SOURCE_CONFIG: Record<string, { label: string; color: string }> = {
   local: { label: 'Catalog', color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' },
   gutenberg: { label: 'Gutenberg', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' },
-  overdrive: { label: 'OverDrive', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' },
+  overdrive: { label: 'OverDrive', color: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light' },
 }
 
 // Example natural language queries per mode
@@ -152,7 +152,7 @@ function ConfidenceBadge({ confidence }: { confidence: string }) {
 function MatchTypeBadge({ matchType }: { matchType: string }) {
   const bgMap: Record<string, string> = {
     semantic: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
-    keyword: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+    keyword: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
     both: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300',
   }
   return (

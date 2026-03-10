@@ -242,7 +242,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
       </div>
     )
   }
@@ -253,7 +253,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <button onClick={() => navigate("/emergency-operations")} className="hover:text-blue-600">
+            <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
               <ChevronLeft className="w-6 h-6" />
             </button>
             <div>
@@ -339,7 +339,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                       setSelectedCascade(cascade)
                       setShowAddContactModal(true)
                     }}
-                    className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold flex items-center justify-center gap-2 text-sm"
+                    className="flex-1 px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-semibold flex items-center justify-center gap-2 text-sm"
                   >
                     <Plus className="w-4 h-4" />
                     Add Contact
@@ -349,8 +349,8 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
             ))}
           </div>
         ) : (
-          <div className="bg-blue-50 dark:bg-blue-900/20 border-2 border-blue-200 dark:border-blue-800 rounded-lg p-8 text-center mb-8">
-            <Phone className="w-12 h-12 text-blue-600 mx-auto mb-3" />
+          <div className="bg-earth-50 dark:bg-earth-800/20 border-2 border-earth-200 dark:border-earth-700 rounded-lg p-8 text-center mb-8">
+            <Phone className="w-12 h-12 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-3" />
             <p className="text-earth-700 dark:text-earth-200 font-semibold">No cascades created yet</p>
             <p className="text-earth-600 dark:text-earth-300 text-sm">Create your first cascade to get started with emergency notifications</p>
           </div>

@@ -274,7 +274,7 @@ export default function ReadingBundleDistributionPage() {
                           {bundle.description}
                         </p>
                       </div>
-                      <span className="px-3 py-1 rounded-full text-sm font-semibold bg-blue-100 dark:bg-blue-900 text-blue-900 dark:text-blue-100">
+                      <span className="px-3 py-1 rounded-full text-sm font-semibold bg-earth-100 dark:bg-earth-800 text-earth-900 dark:text-earth-200">
                         {bundle.themeOrGradeLevel}
                       </span>
                     </div>
@@ -379,7 +379,7 @@ export default function ReadingBundleDistributionPage() {
                               dist.status === 'returned'
                                 ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                                 : dist.status === 'distributed'
-                                  ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-200'
+                                  ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-orange-light/80'
                                   : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
                             }`}
                           >

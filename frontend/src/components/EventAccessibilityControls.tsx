@@ -115,9 +115,9 @@ export default function EventAccessibilityControls({
           background-color: #000000 !important;
         }
 
-        .events-high-contrast .text-lsc-dark,
-        .events-high-contrast .text-lsc-dark\/60,
-        .events-high-contrast .text-lsc-dark\/70 {
+        .events-high-contrast .text-lsc-dark dark:text-lsc-cream,
+        .events-high-contrast .text-lsc-dark dark:text-lsc-cream\/60,
+        .events-high-contrast .text-lsc-dark dark:text-lsc-cream\/70 {
           color: #000000 !important;
         }
 

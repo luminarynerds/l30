@@ -13,8 +13,8 @@ interface Book {
 
 // Color palette for fallback book spines based on category/type
 const CATEGORY_COLORS: Record<string, string> = {
-  novel: 'bg-blue-700',
-  fiction: 'bg-blue-700',
+  novel: 'bg-lsc-orange/90',
+  fiction: 'bg-lsc-orange/90',
   history: 'bg-lsc-orange',
   'sci-fi': 'bg-earth-800',
   science: 'bg-earth-800',
@@ -39,7 +39,7 @@ const defaultBooks: Book[] = [
     title: 'The Ocean at Night',
     author: 'A. Author',
     category: 'Novel',
-    color: 'bg-blue-700',
+    color: 'bg-lsc-orange/90',
   },
   {
     id: 'roots',

@@ -136,7 +136,7 @@ export function ItemOverview({
         {!simplifiedView && (readingTime || complexity) && (
           <div className="flex flex-wrap gap-3 mb-4">
             {readingTime && (
-              <span className="text-sm px-3 py-1.5 bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300 rounded-lg flex items-center gap-2">
+              <span className="text-sm px-3 py-1.5 bg-earth-50 text-lsc-orange dark:text-lsc-orange-light dark:bg-earth-800/30 dark:text-lsc-orange-light rounded-lg flex items-center gap-2">
                 <Clock className="w-4 h-4" aria-hidden="true" />
                 {readingTime}
               </span>

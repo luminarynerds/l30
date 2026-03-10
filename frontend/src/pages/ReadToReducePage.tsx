@@ -291,7 +291,7 @@ export default function ReadToReducePage(): React.ReactElement {
         <div className="w-20 h-20 bg-lsc-cream dark:bg-lsc-brown/50 rounded-full flex items-center justify-center mx-auto mb-4"><Trophy className="w-10 h-10 text-lsc-orange dark:text-lsc-orange-light" /></div>
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">You're All Caught Up!</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">You don't have any reading minutes to complete. Keep up the great work!</p>
-        {achievements.filter(a => a.earned).length > 0 && <div className="mt-6"><p className="text-sm text-lsc-dark/70 mb-2">Your Badges</p><div className="flex justify-center gap-2">{achievements.filter(a => a.earned).map(badge => <div key={badge.slug} className="w-10 h-10 bg-lsc-cream rounded-full flex items-center justify-center text-lsc-orange">{ICON_MAP[badge.icon] || <Star className="w-5 h-5" />}</div>)}</div></div>}
+        {achievements.filter(a => a.earned).length > 0 && <div className="mt-6"><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Your Badges</p><div className="flex justify-center gap-2">{achievements.filter(a => a.earned).map(badge => <div key={badge.slug} className="w-10 h-10 bg-lsc-cream rounded-full flex items-center justify-center text-lsc-orange">{ICON_MAP[badge.icon] || <Star className="w-5 h-5" />}</div>)}</div></div>}
       </div>
     </div>
   )
@@ -341,7 +341,7 @@ export default function ReadToReducePage(): React.ReactElement {
             <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">What book?</label><input type="text" value={bookTitle} onChange={(e) => setBookTitle(e.target.value)} placeholder="e.g., Harry Potter" className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500" /></div>
             <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">When?</label><input type="date" value={readingDate} onChange={(e) => setReadingDate(e.target.value)} max={new Date().toISOString().split("T")[0]} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div>
             <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">What happened? (optional)</label><textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Favorite part?" rows={2} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none" /></div>
-            <button type="submit" disabled={isSubmitting} className="w-full py-3 px-4 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-border text-white disabled:text-lsc-dark/50 font-medium rounded-xl flex items-center justify-center gap-2 transition-colors">{isSubmitting ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : <Send className="w-5 h-5" />}Log Reading</button>
+            <button type="submit" disabled={isSubmitting} className="w-full py-3 px-4 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-border text-white disabled:text-lsc-dark/50 dark:text-lsc-cream/50 font-medium rounded-xl flex items-center justify-center gap-2 transition-colors">{isSubmitting ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : <Send className="w-5 h-5" />}Log Reading</button>
           </form>
         </div>
 
@@ -368,7 +368,7 @@ export default function ReadToReducePage(): React.ReactElement {
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream">{log.minutes} min</p>
                         {log.book_title && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">{log.book_title}</p>}
-                        <p className="text-xs text-lsc-dark/70 mt-1">{new Date(log.reading_date).toLocaleDateString()}</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{new Date(log.reading_date).toLocaleDateString()}</p>
                       </div>
                       {getStatusBadge(log.status)}
                     </div>

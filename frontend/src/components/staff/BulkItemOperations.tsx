@@ -595,8 +595,8 @@ export default function BulkItemOperations({
             className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
           >
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 rounded-full bg-blue-100 dark:bg-blue-900/30">
-                <Wrench className="w-6 h-6 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              <div className="p-2 rounded-full bg-earth-100 dark:bg-earth-800/30">
+                <Wrench className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
               </div>
               <div>
                 <h3
@@ -747,7 +747,7 @@ export default function BulkItemOperations({
                             : p === 3
                             ? 'bg-amber-500 text-white'
                             : p === 4
-                            ? 'bg-blue-500 text-white'
+                            ? 'bg-earth-500 text-white'
                             : 'bg-earth-500 text-white'
                           : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
                       }`}

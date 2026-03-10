@@ -17,9 +17,9 @@ export function EquipmentCatalog() {
       <CardHeader><CardTitle>Available Equipment</CardTitle></CardHeader>
       <CardContent>
         <div className="flex gap-2 mb-4 flex-wrap">
-          <button onClick={() => setTypeFilter('')} className={`px-3 py-1 rounded text-sm ${!typeFilter ? 'bg-blue-600 text-white' : 'border border-earth-200 dark:border-earth-700 text-earth-700 dark:text-earth-200'}`}>All</button>
+          <button onClick={() => setTypeFilter('')} className={`px-3 py-1 rounded text-sm ${!typeFilter ? 'bg-lsc-orange text-white' : 'border border-earth-200 dark:border-earth-700 text-earth-700 dark:text-earth-200'}`}>All</button>
           {EQUIPMENT_TYPES.map((t) => (
-            <button key={t} onClick={() => setTypeFilter(t)} className={`px-3 py-1 rounded text-sm ${typeFilter === t ? 'bg-blue-600 text-white' : 'border'}`}>{t.replace('_', ' ')}</button>
+            <button key={t} onClick={() => setTypeFilter(t)} className={`px-3 py-1 rounded text-sm ${typeFilter === t ? 'bg-lsc-orange text-white' : 'border'}`}>{t.replace('_', ' ')}</button>
           ))}
         </div>
         <div className="grid gap-3 md:grid-cols-2">
@@ -33,7 +33,7 @@ export function EquipmentCatalog() {
                   <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">Max: {item.max_checkout_days} days</div>
                 </div>
                 {item.status === 'available' && (
-                  <button onClick={() => checkoutEquipment(item.id)} className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">Check Out</button>
+                  <button onClick={() => checkoutEquipment(item.id)} className="px-3 py-1 bg-lsc-orange text-white text-sm rounded hover:bg-lsc-orange/90">Check Out</button>
                 )}
               </div>
             </div>

@@ -364,7 +364,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       case 'rejected':
         return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
       case 'read_into_record':
-        return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
       case 'pending':
       default:
         return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
@@ -734,7 +734,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                           {isOpen ? 'Open' : isPast ? 'Closed' : 'Upcoming'}
                         </span>
                         {hasStarted && !hasEnded && (
-                          <span className="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
+                          <span className="px-3 py-1 rounded-full text-xs font-medium bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light">
                             In Progress
                           </span>
                         )}
@@ -1059,7 +1059,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                       )}
 
                       {comment.staff_response && (
-                        <div className="mt-2 p-2 bg-blue-50 dark:bg-blue-900/20 rounded text-xs text-blue-700 dark:text-blue-300">
+                        <div className="mt-2 p-2 bg-earth-50 dark:bg-earth-800/20 rounded text-xs text-lsc-orange dark:text-lsc-orange-light">
                           <strong>Staff response:</strong> {comment.staff_response}
                         </div>
                       )}
@@ -1099,7 +1099,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                         <>
                           <button
                             onClick={() => setModerationAction({ type: 'read', comment })}
-                            className="flex items-center gap-1 px-3 py-1 text-sm bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-900/50 rounded-lg transition-colors"
+                            className="flex items-center gap-1 px-3 py-1 text-sm bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light hover:bg-earth-200 dark:hover:bg-earth-800/50 rounded-lg transition-colors"
                           >
                             <FileText className="w-4 h-4" />
                             Mark Read

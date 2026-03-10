@@ -709,7 +709,7 @@ function SettingsTab({
                 <button
                   onClick={onRebuildIndex}
                   disabled={isRebuildingIndex}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
+                  className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
                 >
                   {isRebuildingIndex ? (
                     <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
@@ -1069,7 +1069,7 @@ interface StatCardProps {
 function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.ReactElement {
   const colorClasses = {
     orange: 'bg-orange-50 dark:bg-orange-900/20 text-lsc-orange',
-    blue: 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light',
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
     purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
   }

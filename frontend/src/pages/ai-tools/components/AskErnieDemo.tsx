@@ -71,7 +71,7 @@ export default function AskErnieDemo(): React.ReactElement {
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                 Ask me about library hours, events, getting a card, or the wifi password.
               </p>
-              <p className="text-xs text-lsc-dark/70 mt-2 italic">
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 italic">
                 I judge silently regardless of the question.
               </p>
             </div>

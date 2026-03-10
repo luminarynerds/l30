@@ -35,7 +35,7 @@ import {
 
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
   g: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  pg: { label: 'PG', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' },
+  pg: { label: 'PG', color: 'bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80' },
   pg13: { label: '13+', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
   t: { label: 'Teen', color: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-200' },
   m: { label: '18+', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
@@ -202,7 +202,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                   {author.pen_name}
                 </h1>
                 {author.verified && (
-                  <ShieldCheck className="w-6 h-6 text-blue-500" title="Verified Author" />
+                  <ShieldCheck className="w-6 h-6 text-earth-500" title="Verified Author" />
                 )}
               </div>
 
@@ -218,7 +218,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                 </span>
                 {author.verified && (
                   <span className="flex items-center gap-1">
-                    <ShieldCheck className="w-4 h-4 text-blue-500" />
+                    <ShieldCheck className="w-4 h-4 text-earth-500" />
                     Verified Author
                   </span>
                 )}

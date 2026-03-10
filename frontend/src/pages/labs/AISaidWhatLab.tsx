@@ -323,7 +323,7 @@ export default function AISaidWhatLab() {
                     'px-8 py-3 rounded-xl font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2',
                     allAnswered
                       ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
-                      : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 cursor-not-allowed'
+                      : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
                   )}
                 >
                   Reveal Answers

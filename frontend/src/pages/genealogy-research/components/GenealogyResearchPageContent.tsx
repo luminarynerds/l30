@@ -292,7 +292,7 @@ function ProjectDashboardTab({ projectId }: { projectId: number }) {
         {/* Recent Persons */}
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
           <h3 className="font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
-            <Users className="w-4 h-4 text-blue-500" />
+            <Users className="w-4 h-4 text-earth-500" />
             Recent People
           </h3>
           {dashboard.recent_persons.length === 0 ? (
@@ -301,7 +301,7 @@ function ProjectDashboardTab({ projectId }: { projectId: number }) {
             <div className="space-y-2">
               {dashboard.recent_persons.map(person => (
                 <div key={person.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700">
-                  <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-sm font-medium text-blue-600">
+                  <div className="w-8 h-8 rounded-full bg-earth-100 dark:bg-earth-800/30 flex items-center justify-center text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
                     {person.given_names[0]}
                   </div>
                   <div>
@@ -365,7 +365,7 @@ function StatCard({ icon, label, value, color }: {
   color: string
 }) {
   const colorClasses: Record<string, string> = {
-    blue: 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light',
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
     amber: 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400',
     purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
@@ -460,7 +460,7 @@ function FamilyTreeTab({ projectId }: { projectId: number }) {
           <div className="border-t border-earth-200 dark:border-earth-700 px-6 py-3 bg-earth-50 dark:bg-earth-900/50">
             <div className="flex gap-6 text-xs text-earth-600 dark:text-earth-300">
               <span className="flex items-center gap-1">
-                <span className="w-3 h-3 rounded-full bg-blue-400" /> Male
+                <span className="w-3 h-3 rounded-full bg-earth-400" /> Male
               </span>
               <span className="flex items-center gap-1">
                 <span className="w-3 h-3 rounded-full bg-pink-400" /> Female
@@ -709,7 +709,7 @@ function DocumentsTab({ projectId }: { projectId: number }) {
               <div className="flex items-center gap-2 mt-3">
                 <span className={`text-[10px] px-2 py-0.5 rounded-full ${
                   doc.status === 'verified' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' :
-                  doc.status === 'ocr_complete' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300' :
+                  doc.status === 'ocr_complete' ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light' :
                   'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
                 }`}>
                   {doc.status.replace(/_/g, ' ')}
@@ -768,7 +768,7 @@ function TimelineTab({ projectId }: { projectId: number }) {
     birth: 'bg-green-500',
     death: 'bg-earth-500',
     marriage: 'bg-pink-500',
-    immigration: 'bg-blue-500',
+    immigration: 'bg-earth-500',
     military_service: 'bg-red-500',
     education: 'bg-purple-500',
     occupation: 'bg-amber-500',
@@ -874,7 +874,7 @@ function ResearchNotesTab({ projectId }: { projectId: number }) {
   }
 
   const noteTypeIcons: Record<string, React.ReactNode> = {
-    observation: <Eye className="w-4 h-4 text-blue-500" />,
+    observation: <Eye className="w-4 h-4 text-earth-500" />,
     hypothesis: <Lightbulb className="w-4 h-4 text-amber-500" />,
     brick_wall: <AlertTriangle className="w-4 h-4 text-red-500" />,
     breakthrough: <Star className="w-4 h-4 text-green-500" />,
@@ -1289,8 +1289,8 @@ function DNATab({ projectId }: { projectId: number }) {
   return (
     <div className="space-y-4">
       <h2 className="text-lg font-semibold text-earth-900 dark:text-white">DNA Matching Interface</h2>
-      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-        <p className="text-sm text-blue-800 dark:text-blue-300">
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
+        <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
           <strong>Future Integration Ready.</strong> This interface is designed to integrate with DNA testing services
           (AncestryDNA, 23andMe, etc.). You can record DNA profiles and matches now, and full automated matching
           will be available in a future update.
@@ -1432,7 +1432,7 @@ function GuidanceTab({ projectId }: { projectId: number }) {
                     )}
                     <div className="flex gap-3 mt-3 text-xs">
                       {s.suggested_database && (
-                        <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded">
+                        <span className="px-2 py-0.5 bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light rounded">
                           {s.suggested_database}
                         </span>
                       )}
@@ -1500,12 +1500,12 @@ function ProjectSearchTab({ projectId }: { projectId: number }) {
   }
 
   const typeColors: Record<string, string> = {
-    person: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+    person: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
     document: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
     note: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
   }
   const typeIcons: Record<string, React.ReactNode> = {
-    person: <Users className="w-4 h-4 text-blue-500" />,
+    person: <Users className="w-4 h-4 text-earth-500" />,
     document: <FileText className="w-4 h-4 text-amber-500" />,
     note: <MessageSquare className="w-4 h-4 text-purple-500" />,
   }
@@ -1639,7 +1639,7 @@ function ProjectSettingsTab({ project, onUpdate }: {
   const roleColors: Record<string, string> = {
     owner: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300',
     admin: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
-    editor: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300',
+    editor: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
     viewer: 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200',
   }
 

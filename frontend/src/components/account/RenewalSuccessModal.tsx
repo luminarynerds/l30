@@ -86,8 +86,8 @@ export const RenewalSuccessModal: React.FC<RenewalSuccessModalProps> = ({
         </div>
 
         {/* Renewals remaining */}
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
-          <p className="text-sm font-medium text-blue-700 dark:text-blue-300">
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-3">
+          <p className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
             {renewalCountText}
           </p>
         </div>

@@ -169,7 +169,7 @@ function ClaimDetailModal({
               <h4 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80">
                 Investigation Notes
               </h4>
-              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
+              <div className="bg-earth-50 dark:bg-earth-800/20 rounded-lg p-4">
                 <p className="text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">
                   {claim.investigation_notes}
                 </p>
@@ -235,7 +235,7 @@ function ClaimDetailModal({
                 <button
                   onClick={() => onStartReview("")}
                   disabled={isLoading}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors disabled:opacity-50"
+                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50"
                 >
                   <Eye className="w-4 h-4" /> Start Review
                 </button>
@@ -699,12 +699,12 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
               </div>
               <p className="text-2xl font-bold text-yellow-800 dark:text-yellow-300">{stats.pending}</p>
             </div>
-            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 border border-blue-200 dark:border-blue-800">
-              <div className="flex items-center gap-2 text-blue-700 dark:text-blue-400 mb-1">
+            <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-4 border border-earth-200 dark:border-earth-700">
+              <div className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light mb-1">
                 <Eye className="w-4 h-4" />
                 <span className="text-sm">Under Review</span>
               </div>
-              <p className="text-2xl font-bold text-blue-800 dark:text-blue-300">{stats.underReview}</p>
+              <p className="text-2xl font-bold text-earth-800 dark:text-lsc-orange-light">{stats.underReview}</p>
             </div>
             <div className="bg-purple-50 dark:bg-purple-900/20 rounded-xl p-4 border border-purple-200 dark:border-purple-800">
               <div className="flex items-center gap-2 text-purple-700 dark:text-purple-400 mb-1">
@@ -849,7 +849,7 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
                             </button>
                             <button
                               onClick={() => setSelectedClaim(claim)}
-                              className="p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 rounded-lg"
+                              className="p-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg"
                               title="View Details"
                             >
                               <Eye className="w-4 h-4" />
@@ -887,7 +887,7 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
                                 <button
                                   onClick={() => startReviewMutation.mutate({ disputeId: claim.id, notes: "" })}
                                   disabled={startReviewMutation.isPending}
-                                  className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors disabled:opacity-50"
+                                  className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50"
                                 >
                                   <Play className="w-3.5 h-3.5" /> Start Review
                                 </button>
@@ -965,7 +965,7 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
                             <td className="px-4 py-3">
                               <button
                                 onClick={() => setSelectedClaim(claim)}
-                                className="p-1.5 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+                                className="p-1.5 text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                                 title="View Details"
                               >
                                 <Eye className="w-4 h-4" />
@@ -1064,7 +1064,7 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
                   <div className="space-y-3">
                     {[
                       { status: "filed" as const, label: "Pending Review", color: "bg-yellow-500" },
-                      { status: "under_review" as const, label: "Under Review", color: "bg-blue-500" },
+                      { status: "under_review" as const, label: "Under Review", color: "bg-earth-500" },
                       { status: "searching" as const, label: "Search in Progress", color: "bg-purple-500" },
                     ].map(({ status, label, color }) => {
                       const count = activeClaimsData?.items.filter(c => c.status === status).length || 0
@@ -1130,30 +1130,30 @@ export default function StaffClaimsReturnedPage(): React.ReactElement {
               </div>
 
               {/* Process Guidelines */}
-              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-6 border border-blue-200 dark:border-blue-800">
-                <h3 className="font-semibold text-blue-800 dark:text-blue-300 mb-4 flex items-center gap-2">
+              <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-6 border border-earth-200 dark:border-earth-700">
+                <h3 className="font-semibold text-earth-800 dark:text-lsc-orange-light mb-4 flex items-center gap-2">
                   <FileText className="w-5 h-5" /> Claims Process Guidelines
                 </h3>
                 <div className="grid md:grid-cols-3 gap-4">
                   <div className="space-y-2">
-                    <h4 className="font-medium text-blue-700 dark:text-blue-400">1. Initial Review</h4>
-                    <ul className="text-sm text-blue-600 dark:text-blue-400 space-y-1">
+                    <h4 className="font-medium text-lsc-orange dark:text-lsc-orange-light">1. Initial Review</h4>
+                    <ul className="text-sm text-lsc-orange dark:text-lsc-orange-light space-y-1">
                       <li>Verify patron account standing</li>
                       <li>Check checkout history</li>
                       <li>Review patron statement</li>
                     </ul>
                   </div>
                   <div className="space-y-2">
-                    <h4 className="font-medium text-blue-700 dark:text-blue-400">2. Physical Search</h4>
-                    <ul className="text-sm text-blue-600 dark:text-blue-400 space-y-1">
+                    <h4 className="font-medium text-lsc-orange dark:text-lsc-orange-light">2. Physical Search</h4>
+                    <ul className="text-sm text-lsc-orange dark:text-lsc-orange-light space-y-1">
                       <li>Check claimed return location</li>
                       <li>Search sorting areas</li>
                       <li>Check shelving carts</li>
                     </ul>
                   </div>
                   <div className="space-y-2">
-                    <h4 className="font-medium text-blue-700 dark:text-blue-400">3. Resolution</h4>
-                    <ul className="text-sm text-blue-600 dark:text-blue-400 space-y-1">
+                    <h4 className="font-medium text-lsc-orange dark:text-lsc-orange-light">3. Resolution</h4>
+                    <ul className="text-sm text-lsc-orange dark:text-lsc-orange-light space-y-1">
                       <li>Document findings thoroughly</li>
                       <li>Apply credits if approved</li>
                       <li>Notify patron of outcome</li>

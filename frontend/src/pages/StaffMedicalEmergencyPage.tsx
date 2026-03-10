@@ -177,7 +177,7 @@ function getEmergencyIcon(type: string) {
     case 'unconscious_unresponsive':
       return <Activity {...iconProps} className="w-5 h-5 text-red-700 dark:text-red-300" />;
     case 'acute_mental_health':
-      return <Shield {...iconProps} className="w-5 h-5 text-blue-600" />;
+      return <Shield {...iconProps} className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />;
     default:
       return <AlertTriangle {...iconProps} className="w-5 h-5 text-yellow-600" />;
   }
@@ -204,10 +204,10 @@ function CPRGuideSection() {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-6">
+    <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-6">
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center justify-between w-full font-semibold text-lg text-blue-900 hover:text-blue-700 dark:text-blue-300"
+        className="flex items-center justify-between w-full font-semibold text-lg text-earth-900 hover:text-lsc-orange dark:text-lsc-orange-light"
       >
         <div className="flex items-center gap-3">
           <Heart className="w-6 h-6" />
@@ -219,8 +219,8 @@ function CPRGuideSection() {
       {expanded && (
         <div className="mt-4 space-y-4 text-sm">
           <div>
-            <h4 className="font-semibold text-blue-900 dark:text-blue-200 mb-2">STEP 1: Check Responsiveness</h4>
-            <ul className="list-disc list-inside space-y-1 text-blue-800 dark:text-blue-300">
+            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">STEP 1: Check Responsiveness</h4>
+            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
               <li>Tap shoulders and shout "Are you okay?"</li>
               <li>Check for normal breathing (max 10 seconds)</li>
               <li>If no response → begin CPR</li>
@@ -228,8 +228,8 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-blue-900 dark:text-blue-200 mb-2">STEP 2: Position the Person</h4>
-            <ul className="list-disc list-inside space-y-1 text-blue-800 dark:text-blue-300">
+            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">STEP 2: Position the Person</h4>
+            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
               <li>Place on firm, flat surface</li>
               <li>Ensure airway is clear (remove obstructions)</li>
               <li>Tilt head back slightly to open airway</li>
@@ -237,8 +237,8 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-blue-900 dark:text-blue-200 mb-2">STEP 3: Hand Position for Compression</h4>
-            <ul className="list-disc list-inside space-y-1 text-blue-800 dark:text-blue-300">
+            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">STEP 3: Hand Position for Compression</h4>
+            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
               <li>Place heel of one hand on center of chest</li>
               <li>Place other hand on top, fingers interlaced</li>
               <li>Keep arms straight, elbows locked</li>
@@ -246,8 +246,8 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-blue-900 dark:text-blue-200 mb-2">STEP 4: Chest Compressions</h4>
-            <ul className="list-disc list-inside space-y-1 text-blue-800 dark:text-blue-300">
+            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">STEP 4: Chest Compressions</h4>
+            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
               <li>Push hard and fast at least 2 inches deep</li>
               <li>Rate: 100-120 compressions per minute (think "Stayin' Alive" beat)</li>
               <li>Allow chest to fully recoil between compressions</li>
@@ -255,8 +255,8 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-blue-900 dark:text-blue-200 mb-2">STEP 5: Rescue Breathing (30:2 Ratio)</h4>
-            <ul className="list-disc list-inside space-y-1 text-blue-800 dark:text-blue-300">
+            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">STEP 5: Rescue Breathing (30:2 Ratio)</h4>
+            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
               <li>After 30 compressions, give 2 rescue breaths</li>
               <li>Pinch nose, seal mouth, blow for 1 second</li>
               <li>Watch for chest rise, repeat cycle</li>
@@ -264,9 +264,9 @@ function CPRGuideSection() {
             </ul>
           </div>
 
-          <div className="bg-blue-100 dark:bg-blue-900/30 p-3 rounded border-l-4 border-blue-600 mt-4">
-            <p className="font-semibold text-blue-900 dark:text-blue-200">⏱️ Continue CPR until:</p>
-            <ul className="list-disc list-inside mt-2 text-blue-800 dark:text-blue-300 text-xs">
+          <div className="bg-earth-100 dark:bg-earth-800/30 p-3 rounded border-l-4 border-lsc-orange mt-4">
+            <p className="font-semibold text-earth-900 dark:text-lsc-orange-light/80">⏱️ Continue CPR until:</p>
+            <ul className="list-disc list-inside mt-2 text-earth-800 dark:text-lsc-orange-light text-xs">
               <li>Person starts breathing/moving</li>
               <li>AED arrives and is applied</li>
               <li>Emergency responders take over</li>
@@ -716,7 +716,7 @@ function ActiveEmergencyCard({ alert, onRefresh }: { alert: any; onRefresh: () =
 
         <button
           onClick={() => setShowPackage(!showPackage)}
-          className="flex items-center gap-1 bg-blue-600 text-white text-sm px-3 py-1 rounded hover:bg-blue-700"
+          className="flex items-center gap-1 bg-lsc-orange text-white text-sm px-3 py-1 rounded hover:bg-lsc-orange/90"
         >
           <BookOpen className="w-4 h-4" />
           Response Package
@@ -741,7 +741,7 @@ function ActiveEmergencyCard({ alert, onRefresh }: { alert: any; onRefresh: () =
           </button>
           <button
             onClick={() => resolveMutation.mutate('transferred')}
-            className="w-full bg-blue-600 text-white py-1 rounded hover:bg-blue-700 text-sm"
+            className="w-full bg-lsc-orange text-white py-1 rounded hover:bg-lsc-orange/90 text-sm"
           >
             Transferred to Hospital
           </button>
@@ -912,7 +912,7 @@ export default function StaffMedicalEmergencyPage() {
               {/* Trained Staff */}
               <div className="bg-white dark:bg-earth-800 rounded-lg border p-6">
                 <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
-                  <Users className="w-6 h-6 text-blue-600" />
+                  <Users className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
                   Staff with Medical Training
                 </h3>
 
@@ -923,13 +923,13 @@ export default function StaffMedicalEmergencyPage() {
                 ) : trainedStaff && trainedStaff.length > 0 ? (
                   <div className="space-y-2">
                     {trainedStaff.map((staff: any) => (
-                      <div key={staff.id} className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800">
+                      <div key={staff.id} className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-earth-200 dark:border-earth-700">
                         <div className="flex justify-between items-start">
                           <div>
                             <p className="font-semibold text-earth-900 dark:text-earth-50">{staff.name}</p>
                             <div className="flex gap-2 flex-wrap mt-1">
                               {staff.qualifications.map((q: string) => (
-                                <span key={q} className="bg-blue-200 text-blue-800 dark:text-blue-300 text-xs px-2 py-1 rounded">
+                                <span key={q} className="bg-earth-200 text-earth-800 dark:text-lsc-orange-light text-xs px-2 py-1 rounded">
                                   {q}
                                 </span>
                               ))}

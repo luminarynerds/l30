@@ -118,7 +118,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
   const getStatusBadge = (status: string) => {
     const colors: Record<string, string> = {
       active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-      inactive: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+      inactive: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
       closed: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
     }
     return colors[status] || colors.active
@@ -208,8 +208,8 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                 <p className="text-sm text-earth-600 dark:text-earth-300">Total Budget</p>
                 <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">${totals.initial.toLocaleString()}</p>
               </div>
-              <div className="p-3 rounded-full bg-blue-100 dark:bg-blue-900/30">
-                <PieChart className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+              <div className="p-3 rounded-full bg-earth-100 dark:bg-earth-800/30">
+                <PieChart className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
               </div>
             </div>
           </div>

@@ -231,7 +231,7 @@ export default function SelectionListPage(): React.ReactElement {
   const getPriorityBadge = (priority: string) => {
     const colors: Record<string, string> = {
       low: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
-      normal: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+      normal: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
       high: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
       urgent: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
     }
@@ -242,7 +242,7 @@ export default function SelectionListPage(): React.ReactElement {
     const colors: Record<string, string> = {
       pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
       approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-      ordered: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+      ordered: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
       rejected: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
     }
     return colors[status] || colors.pending
@@ -689,8 +689,8 @@ export default function SelectionListPage(): React.ReactElement {
                 <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Convert to Purchase Order</h3>
               </div>
               <div className="p-4 space-y-4">
-                <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                  <p className="text-sm text-blue-700 dark:text-blue-400">
+                <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
+                  <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">
                     <CheckCircle className="w-4 h-4 inline mr-1" />
                     {selectedItems.length} item{selectedItems.length !== 1 ? 's' : ''} selected
                   </p>

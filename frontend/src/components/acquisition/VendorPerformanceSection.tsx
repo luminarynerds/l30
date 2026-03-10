@@ -54,7 +54,7 @@ function StatCard({ label, value, icon, accent = "default" }: StatCardProps) {
     green: "text-green-600 dark:text-green-400",
     red: "text-red-600 dark:text-red-400",
     amber: "text-amber-600 dark:text-amber-400",
-    blue: "text-blue-600 dark:text-blue-400",
+    blue: "text-lsc-orange dark:text-lsc-orange-light",
     default: "text-lsc-orange",
   }
 
@@ -320,7 +320,7 @@ export default function VendorPerformanceSection({
                       </td>
                       <td className="px-4 py-3 text-center">
                         {response.items_substituted > 0 ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-medium rounded-full">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light text-xs font-medium rounded-full">
                             {response.items_substituted}
                           </span>
                         ) : (

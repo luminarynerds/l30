@@ -8,9 +8,9 @@ type CategoryColorConfig = {
 
 const categoryColors: Record<string, CategoryColorConfig> = {
   'Business': {
-    bg: 'bg-blue-100 dark:bg-blue-900/30',
-    text: 'text-blue-700 dark:text-blue-300',
-    border: 'border-blue-300 dark:border-blue-700',
+    bg: 'bg-earth-100 dark:bg-earth-800/30',
+    text: 'text-lsc-orange dark:text-lsc-orange-light',
+    border: 'border-earth-300 dark:border-earth-600',
     headerBg: 'from-blue-600 to-blue-700',
     headerBgDark: 'dark:from-blue-800 dark:to-blue-900',
   },

@@ -519,7 +519,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
     const label = f?.label || status
     const group = f?.group || "Available"
     const c = group === "Available" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-      : group === "Circulation" ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+      : group === "Circulation" ? "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light"
       : group === "Acquisitions" ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
       : group === "Lost" ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
       : group === "Collection" ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400"
@@ -658,10 +658,10 @@ export default function StaffCatalogingPage(): React.ReactElement {
               <div className="px-4 py-3 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Page {currentPage} of {searchResults.pages} ({searchResults.total} items)</p>
                 <div className="flex items-center gap-2">
-                  <button onClick={() => handleSearch(currentPage - 1)} disabled={currentPage <= 1} className="p-2 text-lsc-dark/70 disabled:opacity-50 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg">
+                  <button onClick={() => handleSearch(currentPage - 1)} disabled={currentPage <= 1} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 disabled:opacity-50 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg">
                     <ChevronLeft aria-hidden="true" className="w-5 h-5" />
                   </button>
-                  <button onClick={() => handleSearch(currentPage + 1)} disabled={currentPage >= searchResults.pages} className="p-2 text-lsc-dark/70 disabled:opacity-50 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg">
+                  <button onClick={() => handleSearch(currentPage + 1)} disabled={currentPage >= searchResults.pages} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 disabled:opacity-50 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg">
                     <ChevronRight aria-hidden="true" className="w-5 h-5" />
                   </button>
                 </div>
@@ -682,14 +682,14 @@ export default function StaffCatalogingPage(): React.ReactElement {
 
             {/* Z39.50 Import Panel */}
             {showZ3950Search && !editingItem && (
-              <div className="px-6 py-5 bg-blue-50 dark:bg-blue-900/20 border-b border-blue-200 dark:border-blue-800">
+              <div className="px-6 py-5 bg-earth-50 dark:bg-earth-800/20 border-b border-earth-200 dark:border-earth-700">
                 <div className="flex items-center gap-2 mb-2">
-                  <Library className="w-5 h-5 text-blue-700 dark:text-blue-300" />
-                  <h3 className="text-lg font-semibold text-blue-800 dark:text-blue-200">
+                  <Library className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                  <h3 className="text-lg font-semibold text-earth-800 dark:text-lsc-orange-light/80">
                     Import from Library of Congress
                   </h3>
                 </div>
-                <p className="text-sm text-blue-700 dark:text-blue-400 mb-4">
+                <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mb-4">
                   Save time by importing catalog data. Enter an ISBN or title to search.
                 </p>
 
@@ -708,11 +708,11 @@ export default function StaffCatalogingPage(): React.ReactElement {
                       }
                     }}
                     placeholder="Enter ISBN (e.g., 978-0-123456-78-9) or title..."
-                    className="flex-1 px-4 py-2.5 rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="flex-1 px-4 py-2.5 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:outline-none"
                     autoFocus
                   />
                   <button onClick={handleZ3950Search} disabled={isSearchingZ3950 || (!formData.isbn && !formData.title)}
-                    className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white rounded-lg flex items-center gap-2 font-medium transition-colors">
+                    className="px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 text-white rounded-lg flex items-center gap-2 font-medium transition-colors">
                     {isSearchingZ3950 ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
                     Search
                   </button>
@@ -721,7 +721,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
                 {z3950Results.length > 0 && (
                   <div className="space-y-2 max-h-48 overflow-y-auto mb-3">
                     {z3950Results.map((record, idx) => (
-                      <div key={idx} className="p-3 bg-white dark:bg-earth-800 rounded-lg flex items-start justify-between gap-3 border border-blue-200 dark:border-blue-800">
+                      <div key={idx} className="p-3 bg-white dark:bg-earth-800 rounded-lg flex items-start justify-between gap-3 border border-earth-200 dark:border-earth-700">
                         <div className="min-w-0 flex-1">
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{record.title}</p>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -744,7 +744,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
                 <button
                   type="button"
                   onClick={() => setShowZ3950Search(false)}
-                  className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                  className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
                 >
                   Skip, enter details manually
                 </button>
@@ -815,7 +815,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
                 <button
                   type="button"
                   onClick={() => setShowZ3950Search(true)}
-                  className="flex items-center gap-2 text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                  className="flex items-center gap-2 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
                 >
                   <Library className="w-4 h-4" />
                   Import from Library of Congress instead

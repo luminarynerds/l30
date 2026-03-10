@@ -286,7 +286,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
         )
       case 'owned':
         return (
-          <span className="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
+          <span className="px-2 py-1 text-xs rounded-full bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light">
             Owned
           </span>
         )
@@ -497,8 +497,8 @@ export default function ReleasesManagementPage(): React.ReactElement {
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                    <ShoppingCart className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                  <div className="p-2 bg-earth-100 dark:bg-earth-800/30 rounded-lg">
+                    <ShoppingCart className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                   </div>
                   <div>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Selected</p>
@@ -594,7 +594,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
                                 />
                               ) : (
                                 <div className="w-10 h-14 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center">
-                                  <BookOpen className="w-5 h-5 text-lsc-dark/40" />
+                                  <BookOpen className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
                                 </div>
                               )}
                               <div>
@@ -678,7 +678,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 mb-6 border border-lsc-border dark:border-earth-700">
               <div className="flex flex-col md:flex-row gap-4">
                 <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/50" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
                   <input
                     type="text"
                     placeholder="Search authors..."

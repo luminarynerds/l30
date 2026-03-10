@@ -11,7 +11,7 @@ export const STATUS_STYLES: Record<ConsortiumMemberStatus, { bg: string; text: s
 
 export const BILLING_STATUS_STYLES: Record<BillingStatus, { bg: string; text: string }> = {
   PENDING: { bg: 'bg-yellow-100 dark:bg-yellow-900/30', text: 'text-yellow-700 dark:text-yellow-400' },
-  INVOICED: { bg: 'bg-blue-100 dark:bg-blue-900/30', text: 'text-blue-700 dark:text-blue-400' },
+  INVOICED: { bg: 'bg-earth-100 dark:bg-earth-800/30', text: 'text-lsc-orange dark:text-lsc-orange-light' },
   PAID: { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-700 dark:text-green-400' },
   OVERDUE: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-400' },
   DISPUTED: { bg: 'bg-orange-100 dark:bg-orange-900/30', text: 'text-orange-700 dark:text-orange-400' },

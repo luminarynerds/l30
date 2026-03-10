@@ -74,8 +74,8 @@ export const EnrollmentDialog: React.FC<EnrollmentDialogProps> = ({
             )}
           </div>
 
-          <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg text-sm">
-            <p className="text-blue-900 dark:text-blue-300">
+          <div className="bg-earth-50 dark:bg-earth-800/20 p-3 rounded-lg text-sm">
+            <p className="text-earth-900 dark:text-lsc-orange-light">
               By enrolling, you gain access to all course materials and can track your progress.
             </p>
           </div>

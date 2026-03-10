@@ -143,8 +143,8 @@ export default function LegalCollectionCard({
         <div className="border-t border-lsc-border dark:border-earth-700 px-6 py-4 space-y-4">
           {/* Cost detail (Librarian rec - Priority 1) */}
           {collection.cost_description && (
-            <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-              <p className="text-sm text-blue-900 dark:text-blue-100">
+            <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-earth-200 dark:border-earth-700">
+              <p className="text-sm text-earth-900 dark:text-earth-200">
                 <strong>Cost details:</strong> {collection.cost_description}
               </p>
             </div>

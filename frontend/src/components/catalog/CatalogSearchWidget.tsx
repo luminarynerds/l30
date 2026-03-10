@@ -68,7 +68,7 @@ const CATEGORY_OPTIONS = [
 const LANGUAGE_OPTIONS = ['All Languages', 'English', 'Spanish', 'French', 'German', 'Chinese', 'Japanese']
 
 const CATEGORY_COLORS: Record<string, string> = {
-  fiction: 'bg-blue-700',
+  fiction: 'bg-lsc-orange/90',
   'non-fiction': 'bg-lsc-orange',
   science: 'bg-earth-800',
   history: 'bg-lsc-orange',
@@ -372,7 +372,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
           {/* Main Search Box */}
           <div className="flex flex-col gap-4">
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
               <input
                 type="text"
                 placeholder="Search by title, author, or topic..."
@@ -432,7 +432,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* Category Filter */}
                 <div>
-                  <label htmlFor="category-filter" className="block text-sm font-medium text-lsc-dark mb-2">
+                  <label htmlFor="category-filter" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                     Category
                   </label>
                   <select
@@ -451,7 +451,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
                 {/* Language Filter */}
                 <div>
-                  <label htmlFor="language-filter" className="block text-sm font-medium text-lsc-dark mb-2">
+                  <label htmlFor="language-filter" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                     Language
                   </label>
                   <select
@@ -470,7 +470,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
                 {/* Year From Filter */}
                 <div>
-                  <label htmlFor="year-from" className="block text-sm font-medium text-lsc-dark mb-2">
+                  <label htmlFor="year-from" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                     Year From
                   </label>
                   <input
@@ -488,7 +488,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
                 {/* Year To Filter */}
                 <div>
-                  <label htmlFor="year-to" className="block text-sm font-medium text-lsc-dark mb-2">
+                  <label htmlFor="year-to" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                     Year To
                   </label>
                   <input
@@ -524,7 +524,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
           <div className="flex items-center justify-center py-16" role="status" aria-live="polite">
             <div className="flex flex-col items-center gap-3">
               <Loader className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
-              <p className="text-lsc-dark/70 font-medium">{getRandomLoadingMessage()}</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">{getRandomLoadingMessage()}</p>
             </div>
           </div>
         )}
@@ -534,7 +534,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
           <>
             {/* Results Info */}
             <div className="flex items-center justify-between px-2">
-              <p className="text-sm font-medium text-lsc-dark">
+              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                 Found <span className="font-bold text-lsc-orange">{searchResults.total}</span> result
                 {searchResults.total !== 1 ? 's' : ''}
                 {currentPage > 1 && ` - Page ${currentPage} of ${searchResults.total_pages}`}
@@ -597,16 +597,16 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                     {/* Item Details */}
                     <div className="flex flex-col flex-1 p-4 gap-2">
                       {/* Title */}
-                      <h3 className="font-bold text-sm leading-tight text-lsc-dark group-hover:text-lsc-orange transition-colors line-clamp-2">
+                      <h3 className="font-bold text-sm leading-tight text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors line-clamp-2">
                         {item.title}
                       </h3>
 
                       {/* Author */}
-                      <p className="text-xs text-lsc-dark/70 truncate">{item.author || 'Unknown Author'}</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">{item.author || 'Unknown Author'}</p>
 
                       {/* Publication Year */}
                       {item.publication_year && (
-                        <p className="text-xs text-lsc-dark/60">Published {item.publication_year}</p>
+                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Published {item.publication_year}</p>
                       )}
 
                       {/* Divider */}
@@ -615,14 +615,14 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                       {/* Availability Info */}
                       {itemAvailability && (
                         <div className="pt-2 border-t border-lsc-border">
-                          <p className="text-xs font-medium text-lsc-dark">
+                          <p className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">
                             {getAvailabilityLabel(itemAvailability)}
                           </p>
                           {itemAvailability.next_available_date && itemAvailability.status !== 'available' && (
                             (() => {
                               const nextDate = parseAvailabilityDate(itemAvailability.next_available_date)
                               return nextDate ? (
-                                <p className="text-xs text-lsc-dark/60 mt-1">
+                                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
                                   Next: {nextDate}
                                 </p>
                               ) : null
@@ -656,7 +656,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                 </Button>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium text-lsc-dark">
+                  <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                     Page <span className="font-bold">{currentPage}</span> of{' '}
                     <span className="font-bold">{searchResults.total_pages}</span>
                   </span>
@@ -678,18 +678,18 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
         {/* Empty State */}
         {!loading && searchResults && searchResults.items.length === 0 && (
           <div className="flex flex-col items-center justify-center py-16 px-4 bg-lsc-cream dark:bg-earth-800 rounded-lg border border-lsc-border">
-            <Search className="w-12 h-12 text-lsc-dark/30 mb-4" />
-            <p className="text-lg font-semibold text-lsc-dark mb-2">No results yet - let's try again</p>
-            <p className="text-sm text-lsc-dark/70 text-center max-w-sm mb-2">
+            <Search className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+            <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No results yet - let's try again</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center max-w-sm mb-2">
               We didn't find a match, but here are some tips:
             </p>
-            <ul className="text-sm text-lsc-dark/60 text-left max-w-sm mb-6 space-y-1">
+            <ul className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 text-left max-w-sm mb-6 space-y-1">
               <li>- Try fewer or different words (e.g., "garden" instead of "beginner's guide to gardening")</li>
               <li>- Check your spelling</li>
               <li>- Search by author's last name only</li>
               <li>- Clear the filters and try a broader search</li>
             </ul>
-            <p className="text-xs text-lsc-dark/50 text-center max-w-sm mb-4">
+            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 text-center max-w-sm mb-4">
               Can't find it? Ask a librarian - we love helping track down books! Visit any service desk or call us.
             </p>
             {hasActiveFilters && (
@@ -705,9 +705,9 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
         {/* Initial State */}
         {!loading && !searchResults && !error && (
           <div className="flex flex-col items-center justify-center py-16 px-4 bg-lsc-cream dark:bg-earth-800 rounded-lg border border-lsc-border">
-            <Search className="w-12 h-12 text-lsc-dark/30 mb-4" />
-            <p className="text-lg font-semibold text-lsc-dark mb-2">Find something to enjoy</p>
-            <p className="text-sm text-lsc-dark/70 text-center max-w-sm mb-4">
+            <Search className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+            <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Find something to enjoy</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center max-w-sm mb-4">
               Type anything to get started - a title, author name, topic, or even just a word
               like "mystery" or "cooking." You don't need to know the exact title.
             </p>

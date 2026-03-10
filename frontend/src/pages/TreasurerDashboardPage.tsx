@@ -42,8 +42,8 @@ const STATUS_STYLES: Record<BillingStatus, { bg: string; text: string; icon: Rea
     icon: <Clock className="w-4 h-4" />,
   },
   INVOICED: {
-    bg: 'bg-blue-100 dark:bg-blue-900/30',
-    text: 'text-blue-700 dark:text-blue-400',
+    bg: 'bg-earth-100 dark:bg-earth-800/30',
+    text: 'text-lsc-orange dark:text-lsc-orange-light',
     icon: <FileText className="w-4 h-4" />,
   },
   PAID: {
@@ -657,8 +657,8 @@ export default function TreasurerDashboardPage() {
 
               <div className="p-6 space-y-4">
                 {paymentModal.billingId && (
-                  <div className="bg-blue-100 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded-lg p-4">
-                    <p className="text-sm text-blue-700 dark:text-blue-400">
+                  <div className="bg-earth-100 dark:bg-earth-800/30 border border-earth-200 dark:border-earth-600 rounded-lg p-4">
+                    <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">
                       Invoice #{billingRecords.find((r) => r.id === paymentModal.billingId)?.invoice_number || paymentModal.billingId}
                     </p>
                     <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mt-2">

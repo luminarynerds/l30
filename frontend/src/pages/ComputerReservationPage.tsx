@@ -86,7 +86,7 @@ export function ComputerReservationPage() {
             onClick={() => setComputerType(null)}
             className={`px-4 py-2 rounded-lg font-medium transition-colors ${
               computerType === null
-                ? "bg-blue-600 text-white"
+                ? "bg-lsc-orange text-white"
                 : "bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200 hover:bg-earth-300 dark:hover:bg-earth-500"
             }`}
           >
@@ -100,7 +100,7 @@ export function ComputerReservationPage() {
                 onClick={() => setComputerType(type)}
                 className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                   computerType === type
-                    ? "bg-blue-600 text-white"
+                    ? "bg-lsc-orange text-white"
                     : "bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200 hover:bg-earth-300 dark:hover:bg-earth-500"
                 }`}
               >
@@ -120,7 +120,7 @@ export function ComputerReservationPage() {
               onClick={() => setViewMode("grid")}
               className={`p-2 rounded-lg ${
                 viewMode === "grid"
-                  ? "bg-blue-600 text-white"
+                  ? "bg-lsc-orange text-white"
                   : "bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200"
               }`}
             >
@@ -130,7 +130,7 @@ export function ComputerReservationPage() {
               onClick={() => setViewMode("list")}
               className={`p-2 rounded-lg ${
                 viewMode === "list"
-                  ? "bg-blue-600 text-white"
+                  ? "bg-lsc-orange text-white"
                   : "bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200"
               }`}
             >
@@ -172,8 +172,8 @@ export function ComputerReservationPage() {
 
       {/* No Computers */}
       {!computersLoading && computers.length === 0 && (
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-8 text-center">
-          <Monitor className="w-12 h-12 text-blue-500 mx-auto mb-4 opacity-50" />
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-8 text-center">
+          <Monitor className="w-12 h-12 text-earth-500 mx-auto mb-4 opacity-50" />
           <p className="text-earth-700 dark:text-earth-200 font-medium">No computers available</p>
           <p className="text-earth-600 dark:text-earth-300">
             Check back later or try a different computer type.
@@ -183,7 +183,7 @@ export function ComputerReservationPage() {
 
       {/* Info Section */}
       <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-        <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6 border border-blue-200 dark:border-blue-800">
+        <div className="bg-earth-50 dark:bg-earth-800/20 rounded-lg p-6 border border-earth-200 dark:border-earth-700">
           <h3 className="font-bold text-earth-900 dark:text-earth-50 mb-2">1 Hour Sessions</h3>
           <p className="text-sm text-earth-700 dark:text-earth-200">
             Each reservation gives you 1 hour of computer time. Arrive on time

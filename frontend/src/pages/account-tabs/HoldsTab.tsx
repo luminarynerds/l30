@@ -26,7 +26,7 @@ export default function HoldsTab({
         <button
           onClick={onRefresh}
           disabled={loading}
-          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
           Refresh
@@ -64,7 +64,7 @@ export default function HoldsTab({
                     </span>
                   </div>
                   {hold.item_author && (
-                    <p className="text-lsc-dark/70 text-sm mt-1">by {hold.item_author}</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">by {hold.item_author}</p>
                   )}
                   <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <div className="flex items-center gap-1">

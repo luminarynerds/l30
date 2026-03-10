@@ -112,7 +112,7 @@ export default function StreamingReportsPage() {
               <button
                 onClick={fetchReport}
                 disabled={loading}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
+                className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
               >
                 {loading ? (
                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -139,7 +139,7 @@ export default function StreamingReportsPage() {
       <div className="max-w-7xl mx-auto px-4 py-6">
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-blue-600" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
           </div>
         ) : report ? (
           <div className="space-y-6">
@@ -175,7 +175,7 @@ export default function StreamingReportsPage() {
               {/* Most Watched Titles */}
               <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
                 <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
-                  <Film className="w-5 h-5 text-blue-600" />
+                  <Film className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                   Most Watched Titles
                 </h3>
                 <div className="space-y-3">
@@ -225,7 +225,7 @@ export default function StreamingReportsPage() {
                         <div className="h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
                           <div
                             className={`h-full rounded-full ${
-                              service === 'hoopla' ? 'bg-purple-500' : 'bg-blue-500'
+                              service === 'hoopla' ? 'bg-purple-500' : 'bg-earth-500'
                             }`}
                             style={{ width: `${percentage}%` }}
                           />
@@ -313,7 +313,7 @@ export default function StreamingReportsPage() {
             {/* Patron Engagement */}
             <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
               <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
-                <Users className="w-5 h-5 text-blue-600" />
+                <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 Patron Engagement by Service
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -331,12 +331,12 @@ export default function StreamingReportsPage() {
                     </div>
                     <div
                       className={`w-16 h-16 rounded-full flex items-center justify-center ${
-                        service === 'hoopla' ? 'bg-purple-100' : 'bg-blue-100 dark:bg-blue-900/30'
+                        service === 'hoopla' ? 'bg-purple-100' : 'bg-earth-100 dark:bg-earth-800/30'
                       }`}
                     >
                       <Users
                         className={`w-8 h-8 ${
-                          service === 'hoopla' ? 'text-purple-600' : 'text-blue-600'
+                          service === 'hoopla' ? 'text-purple-600' : 'text-lsc-orange dark:text-lsc-orange-light'
                         }`}
                       />
                     </div>
@@ -346,9 +346,9 @@ export default function StreamingReportsPage() {
             </div>
 
             {/* Insights */}
-            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
-              <h3 className="font-semibold text-blue-900 dark:text-blue-200 mb-4">Collection Development Insights</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-blue-800 dark:text-blue-300">
+            <div className="bg-earth-50 dark:bg-earth-800/20 rounded-lg p-6">
+              <h3 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-4">Collection Development Insights</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-earth-800 dark:text-lsc-orange-light">
                 <div className="flex items-start gap-2">
                   <TrendingUp className="w-5 h-5 mt-0.5 flex-shrink-0" />
                   <div>
@@ -425,7 +425,7 @@ function SummaryCard({
   color: 'blue' | 'green' | 'purple' | 'orange'
 }) {
   const colors = {
-    blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600',
+    blue: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
     green: 'bg-green-100 dark:bg-green-900/30 text-green-600',
     purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600',
     orange: 'bg-orange-100 dark:bg-orange-900/30 text-orange-600',

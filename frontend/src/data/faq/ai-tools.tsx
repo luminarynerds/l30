@@ -49,7 +49,7 @@ export const aiToolsCategory: FAQCategory = {
               <strong>Writing Assistant</strong> - Help with writing projects
             </div>
           </div>
-          <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
             <strong>Note:</strong> AI tools are free with your library card. Your conversations are private and not stored.
           </p>
         </div>

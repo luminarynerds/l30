@@ -177,7 +177,7 @@ function getStatusConfig(level: SystemStatusLevel): { border: string; bg: string
     degraded: { border: 'border-orange-300 dark:border-orange-700', bg: 'bg-orange-50 dark:bg-orange-900/20', dot: 'bg-orange-500', text: 'text-orange-800 dark:text-orange-300', subtext: 'text-orange-700', label: 'Degraded Performance' },
     partial_outage: { border: 'border-orange-400', bg: 'bg-orange-50 dark:bg-orange-900/20', dot: 'bg-orange-600', text: 'text-orange-900 dark:text-orange-200', subtext: 'text-orange-700', label: 'Partial Outage' },
     major_outage: { border: 'border-red-400', bg: 'bg-red-50 dark:bg-red-900/20', dot: 'bg-red-600', text: 'text-red-900', subtext: 'text-red-700 dark:text-red-300', label: 'Major Outage' },
-    maintenance: { border: 'border-blue-300 dark:border-blue-700', bg: 'bg-blue-50 dark:bg-blue-900/20', dot: 'bg-blue-500', text: 'text-blue-800', subtext: 'text-blue-700 dark:text-blue-300', label: 'Scheduled Maintenance' },
+    maintenance: { border: 'border-earth-300 dark:border-earth-600', bg: 'bg-earth-50 dark:bg-earth-800/20', dot: 'bg-earth-500', text: 'text-earth-800', subtext: 'text-lsc-orange dark:text-lsc-orange-light', label: 'Scheduled Maintenance' },
   }
   return configs[level]
 }
@@ -374,16 +374,16 @@ function StaffNotificationsSection({ token }: { token: string }) {
         {data.notifications.map((n) => (
           <div
             key={n.id}
-            className={`border rounded-lg p-4 ${n.acknowledged ? 'bg-earth-50' : 'bg-white dark:bg-earth-800 border-blue-200 dark:border-blue-800'}`}
+            className={`border rounded-lg p-4 ${n.acknowledged ? 'bg-earth-50' : 'bg-white dark:bg-earth-800 border-earth-200 dark:border-earth-700'}`}
           >
             <div className="flex items-start justify-between">
               <div>
                 <p className="font-medium text-earth-900 dark:text-earth-50 text-sm">{n.title}</p>
                 <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{n.message}</p>
                 {n.patron_talking_points && (
-                  <div className="mt-2 bg-blue-50 dark:bg-blue-900/20 rounded px-3 py-2">
-                    <p className="text-xs font-medium text-blue-800 dark:text-blue-300">What to tell patrons:</p>
-                    <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">{n.patron_talking_points}</p>
+                  <div className="mt-2 bg-earth-50 dark:bg-earth-800/20 rounded px-3 py-2">
+                    <p className="text-xs font-medium text-earth-800 dark:text-lsc-orange-light">What to tell patrons:</p>
+                    <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-0.5">{n.patron_talking_points}</p>
                   </div>
                 )}
                 {n.workaround_instructions && (
@@ -395,7 +395,7 @@ function StaffNotificationsSection({ token }: { token: string }) {
               </div>
               {!n.acknowledged && (
                 <button
-                  className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-300 flex-shrink-0"
+                  className="text-xs text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light flex-shrink-0"
                   onClick={() => ackMutation.mutate(n.id)}
                 >
                   Acknowledge
@@ -677,7 +677,7 @@ function PaperBackupsSection({ token }: { token: string }) {
               )}
               <div className="mt-2 flex gap-2">
                 <button
-                  className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-300 flex items-center gap-1"
+                  className="text-xs text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light flex items-center gap-1"
                   onClick={() => window.print()}
                 >
                   <Printer className="w-3 h-3" /> Print Form

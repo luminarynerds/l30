@@ -82,7 +82,7 @@ function getHintIcon(type: HintType): ReactNode {
 function getHintColors(type: HintType): string {
   switch (type) {
     case 'recommendation':
-      return 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-400';
+      return 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light';
     case 'popular':
       return 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-400';
     case 'tip':

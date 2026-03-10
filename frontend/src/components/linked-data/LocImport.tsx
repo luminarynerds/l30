@@ -192,7 +192,7 @@ export default function LocImport({
           <button
             type="submit"
             disabled={loading || !query.trim()}
-            className="px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-600/50 disabled:cursor-not-allowed text-white rounded-r-lg font-medium flex items-center gap-2 transition-colors"
+            className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 disabled:cursor-not-allowed text-white rounded-r-lg font-medium flex items-center gap-2 transition-colors"
           >
             {loading ? (
               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -257,7 +257,7 @@ export default function LocImport({
             {results.map((result) => (
               <div
                 key={result.uri}
-                className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:border-blue-300 dark:hover:border-blue-700 transition-colors"
+                className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:border-earth-300 dark:hover:border-earth-600 transition-colors"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1 min-w-0">
@@ -299,7 +299,7 @@ export default function LocImport({
                       href={result.uri}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 mt-2 text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                      className="inline-flex items-center gap-1 mt-2 text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline"
                     >
                       {result.uri}
                       <ExternalLink className="w-3 h-3" />
@@ -313,7 +313,7 @@ export default function LocImport({
                     className={`px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors flex-shrink-0 ${
                       imported.has(result.uri)
                         ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 cursor-default'
-                        : 'bg-blue-600 hover:bg-blue-700 disabled:bg-blue-600/50 text-white'
+                        : 'bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white'
                     }`}
                   >
                     {importing === result.uri ? (

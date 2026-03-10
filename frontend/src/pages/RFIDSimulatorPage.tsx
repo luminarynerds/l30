@@ -397,7 +397,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                   </div>
                   <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 bg-blue-500/10 rounded-lg"><Tag className="w-5 h-5 text-blue-500" /></div>
+                      <div className="p-2 bg-earth-500/10 rounded-lg"><Tag className="w-5 h-5 text-earth-500" /></div>
                       <div>
                         <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{scanResults.length}</p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Test Scans</p>
@@ -430,7 +430,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                       onClick={() => setActiveTab("tags")}
                       className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80 transition-colors"
                     >
-                      <Zap className="w-5 h-5 text-blue-500" />
+                      <Zap className="w-5 h-5 text-earth-500" />
                       <span className="font-medium text-lsc-dark dark:text-lsc-cream">Simulate Tag Scan</span>
                     </button>
                     <button
@@ -663,7 +663,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                     <button
                       onClick={handleSimulateBatchScan}
                       disabled={!selectedSession}
-                      className="px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-earth-300 disabled:cursor-not-allowed text-white rounded-xl font-medium flex items-center gap-2"
+                      className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-300 disabled:cursor-not-allowed text-white rounded-xl font-medium flex items-center gap-2"
                     >
                       <List className="w-4 h-4" />Simulate Batch ({batchForm.count} tags)
                     </button>
@@ -1028,7 +1028,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Create Simulated Reader</h2>
-              <button onClick={() => setShowCreateReaderForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark rounded-xl" aria-label="Close create reader form"><X aria-hidden="true" className="w-5 h-5" /></button>
+              <button onClick={() => setShowCreateReaderForm(false)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark rounded-xl" aria-label="Close create reader form"><X aria-hidden="true" className="w-5 h-5" /></button>
             </div>
             <form onSubmit={handleCreateReader} className="p-6 space-y-4">
               <div>
@@ -1064,7 +1064,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                 />
               </div>
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
-                <button type="button" onClick={() => setShowCreateReaderForm(false)} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream rounded-xl font-medium">Cancel</button>
+                <button type="button" onClick={() => setShowCreateReaderForm(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream rounded-xl font-medium">Cancel</button>
                 <button type="submit" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2">
                   <Check className="w-4 h-4" />Create Reader
                 </button>

@@ -329,7 +329,7 @@ export default function HomeDeliveryManagementPage() {
       case 'items_selected':
       case 'packed':
       case 'in_progress':
-        return 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300';
+        return 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light';
       case 'out_for_delivery':
         return 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300';
       default:
@@ -437,7 +437,7 @@ export default function HomeDeliveryManagementPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
                 <div className="flex items-center gap-3">
-                  <Package className="w-8 h-8 text-blue-500" />
+                  <Package className="w-8 h-8 text-earth-500" />
                   <div>
                     <p className="text-sm text-earth-600 dark:text-earth-300">Items Delivered This Month</p>
                     <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">{summary.total_items_delivered_this_month}</p>
@@ -488,7 +488,7 @@ export default function HomeDeliveryManagementPage() {
                 </button>
                 <button
                   onClick={() => setShowCreateRouteModal(true)}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
                 >
                   <MapPin className="w-4 h-4" />
                   Create Route
@@ -831,7 +831,7 @@ export default function HomeDeliveryManagementPage() {
                           {delivery.status === 'scheduled' && (
                             <button
                               onClick={() => handleUpdateDeliveryStatus(delivery, 'items_selected')}
-                              className="text-blue-600 hover:text-blue-800 dark:text-blue-300 text-sm"
+                              className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light text-sm"
                             >
                               Select Items
                             </button>
@@ -839,7 +839,7 @@ export default function HomeDeliveryManagementPage() {
                           {delivery.status === 'items_selected' && (
                             <button
                               onClick={() => handleUpdateDeliveryStatus(delivery, 'packed')}
-                              className="text-blue-600 hover:text-blue-800 dark:text-blue-300 text-sm"
+                              className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light text-sm"
                             >
                               Pack
                             </button>
@@ -1078,13 +1078,13 @@ export default function HomeDeliveryManagementPage() {
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {readingPrefs.prefers_large_print && (
-                          <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 rounded text-xs">Large Print</span>
+                          <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light rounded text-xs">Large Print</span>
                         )}
                         {readingPrefs.prefers_audiobooks && (
-                          <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 rounded text-xs">Audiobooks</span>
+                          <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light rounded text-xs">Audiobooks</span>
                         )}
                         {readingPrefs.prefers_short_books && (
-                          <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 rounded text-xs">Short Books</span>
+                          <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light rounded text-xs">Short Books</span>
                         )}
                       </div>
                       {readingPrefs.current_series.length > 0 && (

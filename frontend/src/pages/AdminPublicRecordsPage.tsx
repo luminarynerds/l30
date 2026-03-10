@@ -194,7 +194,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
       case "received":
         return "text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30"
       case "in_progress":
-        return "text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/30"
+        return "text-lsc-orange dark:text-lsc-orange-light bg-earth-100 dark:bg-earth-800/30"
       case "denied":
         return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
       default:
@@ -281,7 +281,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
                   <Search className="w-4 h-4" />
                   <span className="text-xs uppercase">In Progress</span>
                 </div>
-                <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                   {stats.in_progress}
                 </p>
               </div>
@@ -394,7 +394,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
                         {request.status === "pending" && (
                           <button
                             onClick={() => handleUpdateStatus(request.id, "in_progress")}
-                            className="px-3 py-1.5 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 rounded-lg"
+                            className="px-3 py-1.5 text-sm text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 rounded-lg"
                           >
                             Start
                           </button>

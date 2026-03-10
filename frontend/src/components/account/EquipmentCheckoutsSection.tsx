@@ -171,7 +171,7 @@ export const EquipmentCheckoutsSection: React.FC<EquipmentCheckoutsSectionProps>
                         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
                           {checkout.equipment_name || 'Equipment'}
                         </h3>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-sage/20 text-lsc-dark/70">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-sage/20 text-lsc-dark/70 dark:text-lsc-cream/70">
                           {formatEquipmentType(checkout.equipment_type)}
                         </span>
                       </div>
@@ -273,8 +273,8 @@ export const EquipmentCheckoutsSection: React.FC<EquipmentCheckoutsSectionProps>
                     )}
 
                     {hasDeposit && (
-                      <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                        <p className="text-sm text-blue-800 dark:text-blue-200">
+                      <div className="mt-4 p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
+                        <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">
                           <strong>Deposit Note:</strong> Your deposit of{' '}
                           {formatCurrency(checkout.deposit_amount)} will be refunded upon
                           return of the equipment in good condition.

@@ -84,7 +84,7 @@ export default function AuditReadiness(): React.ReactElement {
       case 'non_compliant':
         return 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200';
       case 'in_progress':
-        return 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200';
+        return 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80';
       default:
         return 'bg-earth-100 dark:bg-earth-900/30 text-earth-800 dark:text-earth-200';
     }
@@ -168,7 +168,7 @@ export default function AuditReadiness(): React.ReactElement {
                   auditChecklist.status === 'completed'
                     ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200'
                     : auditChecklist.status === 'in_progress'
-                      ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200'
+                      ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80'
                       : 'bg-earth-100 dark:bg-earth-900/30 text-earth-800 dark:text-earth-200'
                 )}>
                   {auditChecklist.status.replace('_', ' ')}
@@ -330,7 +330,7 @@ export default function AuditReadiness(): React.ReactElement {
               </h2>
               <button
                 onClick={() => setShowCreateForm(false)}
-                className="p-2 text-lsc-dark/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg"
+                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>

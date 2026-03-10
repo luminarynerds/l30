@@ -184,7 +184,7 @@ function ScanFeed({
       <div className="bg-white dark:bg-earth-800 rounded-t-xl sm:rounded-xl w-full sm:max-w-lg max-h-[80vh] overflow-hidden">
         <div className="flex items-center justify-between p-4 border-b border-earth-200 dark:border-earth-700">
           <h3 className="font-semibold text-earth-900 dark:text-earth-100">Scan History</h3>
-          <button onClick={onClose} className="p-2 text-earth-500 hover:text-earth-700 dark:hover:text-earth-300" aria-label="Close scan history">
+          <button onClick={onClose} className="p-2 text-earth-500 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300" aria-label="Close scan history">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -231,7 +231,7 @@ function MissingItemsPanel({
           <h3 className="font-semibold text-red-600 dark:text-red-400">
             Missing Items ({items.length})
           </h3>
-          <button onClick={onClose} className="p-2 text-earth-500 hover:text-earth-700 dark:hover:text-earth-300" aria-label="Close missing items">
+          <button onClick={onClose} className="p-2 text-earth-500 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300" aria-label="Close missing items">
             <X className="w-5 h-5" />
           </button>
         </div>

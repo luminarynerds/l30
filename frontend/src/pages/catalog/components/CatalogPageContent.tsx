@@ -193,9 +193,17 @@ export default function CatalogPage(): React.ReactElement {
 
   const { activeQuery, debouncedFilters, debouncedSearchQuery } = useCatalogDebouncedFilters(searchQuery, submittedQuery, filters)
 
-  // Read search query from URL on mount
+  // Read search query and filters from URL on mount
   useEffect(() => {
     const urlQuery = searchParams.get('q')
+    const urlType = searchParams.get('type') || searchParams.get('item_type')
+    const urlIsNew = searchParams.get('is_new')
+    if (urlType) {
+      setFilters(prev => ({ ...prev, item_type: urlType }))
+    }
+    if (urlIsNew === 'true') {
+      setShowNewArrivals(true)
+    }
     if (urlQuery) {
       setSearchQuery(urlQuery)
       setSubmittedQuery(urlQuery)

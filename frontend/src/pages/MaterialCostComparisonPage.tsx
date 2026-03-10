@@ -151,12 +151,12 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
               </div>
             )}
             <div className="flex items-start gap-3 p-3 bg-white dark:bg-earth-700 rounded-lg border border-lsc-border dark:border-earth-500">
-              <Users className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5" />
+              <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5" />
               <div>
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                   Simultaneous Users
                 </div>
-                <div className="text-lg font-semibold text-blue-600 dark:text-blue-400">
+                <div className="text-lg font-semibold text-lsc-orange dark:text-lsc-orange-light">
                   {format.simultaneous_users}
                 </div>
               </div>
@@ -340,25 +340,25 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
 
       <main className="container mx-auto px-4 py-8 max-w-5xl">
         {/* Methodology note */}
-        <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-5 border border-blue-200 dark:border-blue-800 mb-8">
+        <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-5 border border-earth-200 dark:border-earth-700 mb-8">
           <div className="flex items-start gap-3">
-            <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
+            <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5 flex-shrink-0" />
             <div>
-              <h3 className="font-semibold text-blue-800 dark:text-blue-300 mb-1">
+              <h3 className="font-semibold text-earth-800 dark:text-lsc-orange-light mb-1">
                 About This Data
               </h3>
-              <p className="text-sm text-blue-700 dark:text-blue-400">{data.methodology_note}</p>
+              <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">{data.methodology_note}</p>
               <div className="mt-3">
-                <p className="text-xs text-blue-600 dark:text-blue-500 font-medium mb-1">
+                <p className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium mb-1">
                   Data sources:
                 </p>
-                <ul className="text-xs text-blue-600 dark:text-blue-500 list-disc list-inside">
+                <ul className="text-xs text-lsc-orange dark:text-lsc-orange-light list-disc list-inside">
                   {data.data_sources.map((source, idx) => (
                     <li key={idx}>{source}</li>
                   ))}
                 </ul>
               </div>
-              <p className="text-xs text-blue-500 dark:text-blue-600 mt-2">
+              <p className="text-xs text-earth-500 dark:text-lsc-orange-light mt-2">
                 Last updated: {data.last_updated}
               </p>
             </div>

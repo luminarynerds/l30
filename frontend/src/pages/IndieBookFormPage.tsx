@@ -262,8 +262,8 @@ function ConflictResolutionDialog({
         </div>
 
         <div className="space-y-3 mb-4">
-          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 border border-blue-200 dark:border-blue-800">
-            <p className="text-xs font-medium text-blue-700 dark:text-blue-300 mb-1">
+          <div className="bg-earth-50 dark:bg-earth-800/20 rounded-lg p-3 border border-earth-200 dark:border-earth-700">
+            <p className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light mb-1">
               Your Local Draft
             </p>
             <p className="text-sm text-lsc-dark dark:text-lsc-cream truncate">

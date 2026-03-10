@@ -461,12 +461,12 @@ export default function RoomReservationReportsPage(): React.ReactElement {
 
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center">
-                    <Clock aria-hidden="true" className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                  <div className="w-10 h-10 bg-earth-100 dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
+                    <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                   </div>
                   <div>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Hours Booked</p>
-                    <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                    <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                       {utilization.summary.total_hours_booked.toFixed(1)}
                     </p>
                   </div>
@@ -485,7 +485,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
                 </h2>
                 <button
                   onClick={exportUtilizationReport}
-                  className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
+                  className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
                   aria-label="Export utilization report"
                 >
                   <Download aria-hidden="true" className="w-4 h-4" />
@@ -546,7 +546,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
                   </h2>
                   <button
                     onClick={exportPopularTimesReport}
-                    className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
+                    className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
                     aria-label="Export popular times report"
                   >
                     <Download aria-hidden="true" className="w-4 h-4" />
@@ -639,7 +639,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
                   </h2>
                   <button
                     onClick={exportNoShowReport}
-                    className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
+                    className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
                     aria-label="Export no-show report"
                   >
                     <Download aria-hidden="true" className="w-4 h-4" />

@@ -416,7 +416,7 @@ export default function AccountPage(): React.ReactElement {
             </div>
             <button
               onClick={handleLogout}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark transition-colors"
             >
               <LogOut className="w-5 h-5" />
               Sign Out
@@ -530,7 +530,7 @@ export default function AccountPage(): React.ReactElement {
                     <button
                       onClick={favorites.fetch}
                       disabled={favorites.loading}
-                      className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
+                      className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
                       <RefreshCw className={`w-5 h-5 ${favorites.loading ? 'motion-safe:animate-spin' : ''}`} />
                       Refresh
@@ -559,10 +559,10 @@ export default function AccountPage(): React.ReactElement {
                             <div className="flex-1">
                               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{favorite.catalog_item.title}</h3>
                               {favorite.catalog_item.author && (
-                                <p className="text-lsc-dark/70 text-sm mt-1">by {favorite.catalog_item.author}</p>
+                                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">by {favorite.catalog_item.author}</p>
                               )}
                               {favorite.catalog_item.item_type && (
-                                <p className="text-lsc-dark/70 text-sm mt-1">Type: {favorite.catalog_item.item_type}</p>
+                                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">Type: {favorite.catalog_item.item_type}</p>
                               )}
                               <div className="flex items-center gap-1 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                                 <Calendar className="w-4 h-4" />
@@ -616,7 +616,7 @@ export default function AccountPage(): React.ReactElement {
                         }
                       }}
                       disabled={history.loading}
-                      className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
+                      className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
                       <RefreshCw className={`w-5 h-5 ${history.loading ? 'motion-safe:animate-spin' : ''}`} />
                       Refresh

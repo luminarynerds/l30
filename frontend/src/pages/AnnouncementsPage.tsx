@@ -173,7 +173,7 @@ export default function AnnouncementsPage(): React.ReactElement {
   const getCategoryBadge = (category: string) => {
     const cat = CATEGORIES.find(c => c.value === category)
     const colors: Record<string, string> = {
-      blue: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+      blue: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
       purple: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
       red: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
       green: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
@@ -185,7 +185,7 @@ export default function AnnouncementsPage(): React.ReactElement {
   const getPriorityBadge = (priority: string) => {
     const colors: Record<string, string> = {
       low: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
-      normal: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+      normal: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
       high: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
       urgent: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
     }

@@ -10,7 +10,7 @@ interface ReportsListProps {
 
 const STATUS_COLORS = {
   draft: { bg: 'bg-earth-100 dark:bg-earth-700', text: 'text-earth-800 dark:text-earth-100', icon: 'text-earth-600' },
-  generated: { bg: 'bg-blue-100 dark:bg-blue-900/30', text: 'text-blue-800 dark:text-blue-300', icon: 'text-blue-500' },
+  generated: { bg: 'bg-earth-100 dark:bg-earth-800/30', text: 'text-earth-800 dark:text-lsc-orange-light', icon: 'text-earth-500' },
   validated: { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-800 dark:text-green-300', icon: 'text-green-500' },
   submitted: { bg: 'bg-purple-100 dark:bg-purple-900/30', text: 'text-purple-800 dark:text-purple-300', icon: 'text-purple-500' },
   rejected: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-800 dark:text-red-300', icon: 'text-red-500' },
@@ -93,7 +93,7 @@ export default function ReportsList({
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleViewDetails(report)}
-                        className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 dark:text-blue-300 text-sm"
+                        className="inline-flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light text-sm"
                         title="View details"
                       >
                         <Eye className="w-4 h-4" />

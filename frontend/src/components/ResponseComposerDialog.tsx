@@ -131,8 +131,8 @@ export default function ResponseComposerDialog({
           {/* Content */}
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
             {/* Info */}
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-              <p className="text-sm text-blue-800 dark:text-blue-200">
+            <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
+              <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">
                 Your response will be reviewed by library staff before being published.
                 Keep your response professional and constructive.
               </p>

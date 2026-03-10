@@ -273,12 +273,12 @@ function getBannerConfig(health: HealthLevel): BannerConfig {
       }
     default:
       return {
-        bg: 'bg-blue-50 dark:bg-blue-900/20',
-        border: 'border-blue-200 dark:border-blue-800',
+        bg: 'bg-earth-50 dark:bg-earth-800/20',
+        border: 'border-earth-200 dark:border-earth-700',
         icon: Info,
-        iconColor: 'text-blue-600',
-        textColor: 'text-blue-800 dark:text-blue-300',
-        subtextColor: 'text-blue-700 dark:text-blue-300',
+        iconColor: 'text-lsc-orange dark:text-lsc-orange-light',
+        textColor: 'text-earth-800 dark:text-lsc-orange-light',
+        subtextColor: 'text-lsc-orange dark:text-lsc-orange-light',
         label: 'System Notice',
       }
   }

@@ -58,8 +58,8 @@ export function DashboardLayoutSettings() {
         Dashboard Layout
       </h2>
 
-      <div className="bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700 rounded-lg p-4">
-        <p className="text-blue-800 dark:text-blue-100 text-sm">
+      <div className="bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-600 rounded-lg p-4">
+        <p className="text-earth-800 dark:text-earth-200 text-sm">
           Manage your dashboard widgets here. Reorder them by dragging or remove
           widgets you don't use.
         </p>

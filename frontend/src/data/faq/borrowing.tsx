@@ -164,7 +164,7 @@ export const borrowingCategory: FAQCategory = {
       quickAnswer: 'Late fees are capped at $0.25/day per item (max $10). Fines under $10 don\'t affect borrowing.',
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200">
+          <p className="p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80">
             <strong>Fines are capped</strong> so they won't keep growing. We want you to feel comfortable using the library!
           </p>
           <div className="grid grid-cols-2 gap-2 text-sm mt-3">

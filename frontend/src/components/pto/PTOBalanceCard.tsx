@@ -69,7 +69,7 @@ export const PTOBalanceCard: React.FC<Props> = ({ balance, isLoading, onRequestC
           </div>
           <div className="bg-white dark:bg-earth-800 rounded p-3">
             <p className="text-xs text-earth-600 dark:text-earth-300">Pending</p>
-            <p className="text-lg font-semibold text-blue-600">{balance.pending_days.toFixed(1)}</p>
+            <p className="text-lg font-semibold text-lsc-orange dark:text-lsc-orange-light">{balance.pending_days.toFixed(1)}</p>
           </div>
         </div>
 
@@ -113,11 +113,11 @@ export const PTOBalanceCard: React.FC<Props> = ({ balance, isLoading, onRequestC
         )}
 
         {available <= 0 && balance.carryover_days > 0 && (
-          <div className="flex gap-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-            <CheckCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+          <div className="flex gap-3 p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg">
+            <CheckCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-medium text-blue-900 dark:text-blue-100">Carryover Days Available</p>
-              <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
+              <p className="text-sm font-medium text-earth-900 dark:text-earth-200">Carryover Days Available</p>
+              <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-0.5">
                 {balance.carryover_days.toFixed(1)} days carried over. Consider scheduling them soon.
               </p>
             </div>

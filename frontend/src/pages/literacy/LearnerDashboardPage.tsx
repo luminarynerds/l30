@@ -116,7 +116,7 @@ export const LearnerDashboardPage: React.FC = () => {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-lsc-orange mx-auto mb-4"></div>
           <p className="text-earth-600 dark:text-earth-300">Loading your dashboard...</p>
         </div>
       </div>
@@ -141,11 +141,11 @@ export const LearnerDashboardPage: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-earth-600 dark:text-earth-300 text-sm font-medium">Current Level</p>
-                <p className="text-3xl font-bold text-blue-600 mt-2">
+                <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light mt-2">
                   {learnerData?.currentLevel?.replace(/_/g, ' ').toUpperCase()}
                 </p>
               </div>
-              <BookOpen className="h-12 w-12 text-blue-300" />
+              <BookOpen className="h-12 w-12 text-earth-300" />
             </div>
           </div>
 
@@ -228,7 +228,7 @@ export const LearnerDashboardPage: React.FC = () => {
 
               <div>
                 <p className="text-earth-700 dark:text-earth-200 font-medium mb-2">Reading Speed</p>
-                <p className="text-2xl font-bold text-blue-600">{learnerData?.readingSpeedWpm} WPM</p>
+                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{learnerData?.readingSpeedWpm} WPM</p>
               </div>
 
               <div>
@@ -244,7 +244,7 @@ export const LearnerDashboardPage: React.FC = () => {
           {/* Sessions */}
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
             <h2 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center">
-              <Calendar className="h-6 w-6 mr-2 text-blue-600" />
+              <Calendar className="h-6 w-6 mr-2 text-lsc-orange dark:text-lsc-orange-light" />
               Upcoming Sessions
             </h2>
             <div className="space-y-4">
@@ -257,7 +257,7 @@ export const LearnerDashboardPage: React.FC = () => {
                         <p className="text-earth-600 dark:text-earth-300 text-sm">{session.scheduledDate} at {session.startTime}</p>
                         <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">{session.location}</p>
                       </div>
-                      <button className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-sm font-medium hover:bg-blue-200">
+                      <button className="px-3 py-1 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-sm font-medium hover:bg-earth-200">
                         View Details
                       </button>
                     </div>
@@ -296,7 +296,7 @@ export const LearnerDashboardPage: React.FC = () => {
                   </div>
                 ))
               ) : (
-                <p className="text-earth-600 dark:text-earth-300">No active goals. <a href="#" className="text-blue-600 hover:underline">Create one</a></p>
+                <p className="text-earth-600 dark:text-earth-300">No active goals. <span className="text-lsc-orange dark:text-lsc-orange-light">Create one</span></p>
               )}
             </div>
           </div>
@@ -311,10 +311,10 @@ export const LearnerDashboardPage: React.FC = () => {
                 <p className="font-semibold text-earth-900 dark:text-earth-50 text-sm mb-2">{resource.title}</p>
                 <p className="text-earth-600 dark:text-earth-300 text-xs mb-1">{resource.author}</p>
                 <div className="flex justify-between items-center text-xs mb-2">
-                  <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-1 rounded">{resource.level}</span>
+                  <span className="bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light px-2 py-1 rounded">{resource.level}</span>
                   <span className="text-yellow-500">★ {resource.score.toFixed(1)}</span>
                 </div>
-                <button className="w-full px-3 py-2 bg-blue-600 text-white rounded text-sm font-medium hover:bg-blue-700">
+                <button className="w-full px-3 py-2 bg-lsc-orange text-white rounded text-sm font-medium hover:bg-lsc-orange/90">
                   View
                 </button>
               </div>

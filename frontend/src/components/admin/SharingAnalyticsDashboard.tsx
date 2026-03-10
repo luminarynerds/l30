@@ -645,7 +645,7 @@ const MetricCard: React.FC<MetricCardProps> = ({
       case 'down':
         return isDarkMode ? 'text-red-400' : 'text-red-600';
       default:
-        return isDarkMode ? 'text-lsc-cream/60' : 'text-lsc-dark/60';
+        return isDarkMode ? 'text-lsc-cream/60' : 'text-lsc-dark/60 dark:text-lsc-cream/60';
     }
   };
 

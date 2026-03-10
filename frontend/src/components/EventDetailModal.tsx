@@ -135,7 +135,7 @@ function getWhosGoingMessage(count: number, t: (key: string, params?: Record<str
 
 // Avatar placeholder colors
 const avatarColors = [
-  'bg-blue-500',
+  'bg-earth-500',
   'bg-green-500',
   'bg-purple-500',
   'bg-pink-500',
@@ -618,7 +618,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                     <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('events.detail.location')}</p>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{event.location}</p>
                     {event.is_virtual && (
-                      <span className="inline-block mt-1 text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">
+                      <span className="inline-block mt-1 text-xs px-2 py-1 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
                         {t('events.detail.virtualEvent')}
                       </span>
                     )}

@@ -101,7 +101,7 @@ const StatCard: React.FC<StatCardProps> = ({
   onClick,
 }) => {
   const colorMap = {
-    blue: 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 border-blue-200 dark:border-blue-800',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light border-earth-200 dark:border-earth-700',
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 border-green-200 dark:border-green-800',
     red: 'bg-red-50 dark:bg-red-900/20 text-red-600 border-red-200 dark:border-red-800',
     yellow: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 border-yellow-200 dark:border-yellow-800',
@@ -679,14 +679,14 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
         />
 
         {/* Summary Statistics */}
-        <div className="bg-blue-50 dark:bg-blue-900/20 p-6 rounded-lg border border-blue-200 dark:border-blue-800">
+        <div className="bg-earth-50 dark:bg-earth-800/20 p-6 rounded-lg border border-earth-200 dark:border-earth-700">
           <h3 className="text-lg font-semibold mb-4 text-earth-900 dark:text-earth-50">
             Financial Summary
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
               <p className="text-sm text-earth-600 dark:text-earth-300">Total Collected</p>
-              <p className="text-2xl font-bold text-blue-600">
+              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                 {formatCurrency(fineTrends?.total_collected || 0)}
               </p>
             </div>

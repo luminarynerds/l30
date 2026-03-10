@@ -7,7 +7,7 @@ const STATUS_STYLES: Record<string, string> = {
   confirmed: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
   cancelled: 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300',
   rejected: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
-  completed: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300',
+  completed: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light',
 }
 
 export function MyBookings() {

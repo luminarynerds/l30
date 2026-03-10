@@ -784,7 +784,7 @@ export default function StrategicAdminPage() {
                         <span title="Private"><EyeOff className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" /></span>
                       )}
                       {goal.staff_can_update && (
-                        <span title="Staff can update"><Users className="h-4 w-4 text-blue-600" aria-hidden="true" /></span>
+                        <span title="Staff can update"><Users className="h-4 w-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" /></span>
                       )}
                       <CommentCountBadge count={goal.comment_count || 0} />
                     </div>
@@ -800,7 +800,7 @@ export default function StrategicAdminPage() {
                         </span>
                       )}
                       {goal.department && (
-                        <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">
+                        <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
                           {goal.department}
                         </span>
                       )}
@@ -819,7 +819,7 @@ export default function StrategicAdminPage() {
                     </button>
                     <button
                       onClick={() => openGoalModal(goal)}
-                      className="p-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded"
+                      className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded"
                       aria-label={`Edit goal ${goal.title}`}
                     >
                       <Edit2 className="h-4 w-4" aria-hidden="true" />
@@ -887,7 +887,7 @@ export default function StrategicAdminPage() {
                   <div className="flex gap-1">
                     <button
                       onClick={() => openMilestoneModal(milestone)}
-                      className="p-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded"
+                      className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded"
                       aria-label={`Edit milestone ${milestone.title}`}
                     >
                       <Edit2 className="h-4 w-4" aria-hidden="true" />
@@ -973,7 +973,7 @@ export default function StrategicAdminPage() {
                 </button>
                 <button
                   onClick={() => { setEditingEvent(null); setEditingEventIndex(null); }}
-                  className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl"
+                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl"
                 >
                   Cancel
                 </button>
@@ -996,7 +996,7 @@ export default function StrategicAdminPage() {
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{event.description}</p>
                     )}
                     {event.image_url && (
-                      <span className="text-xs text-blue-600 dark:text-blue-400 mt-1 flex items-center gap-1">
+                      <span className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1 flex items-center gap-1">
                         <Image className="h-3 w-3" /> {event.image_url}
                       </span>
                     )}
@@ -1004,7 +1004,7 @@ export default function StrategicAdminPage() {
                   <div className="flex gap-1">
                     <button
                       onClick={() => editTimelineEvent(i)}
-                      className="p-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded"
+                      className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded"
                     >
                       <Edit2 className="h-4 w-4" />
                     </button>
@@ -1074,7 +1074,7 @@ export default function StrategicAdminPage() {
             <button
               onClick={importPlan}
               disabled={!importJson.trim()}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 disabled:opacity-50"
             >
               <Upload className="h-4 w-4" /> Import Plan
             </button>
@@ -1189,7 +1189,7 @@ export default function StrategicAdminPage() {
               <div className="flex justify-end gap-2 mt-6">
                 <button
                   onClick={() => setShowGoalModal(false)}
-                  className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl"
+                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl"
                 >
                   Cancel
                 </button>
@@ -1300,7 +1300,7 @@ export default function StrategicAdminPage() {
               <div className="flex justify-end gap-2 mt-6">
                 <button
                   onClick={() => setShowMilestoneModal(false)}
-                  className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl"
+                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl"
                 >
                   Cancel
                 </button>

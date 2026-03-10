@@ -133,7 +133,7 @@ export const TutorDashboardPage: React.FC = () => {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-lsc-orange mx-auto mb-4"></div>
           <p className="text-earth-600 dark:text-earth-300">Loading your dashboard...</p>
         </div>
       </div>
@@ -161,7 +161,7 @@ export const TutorDashboardPage: React.FC = () => {
               <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">Tutor Dashboard</h1>
               <p className="mt-2 text-earth-600 dark:text-earth-300">Manage your learners and sessions</p>
             </div>
-            <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            <button className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90">
               <Plus className="h-5 w-5" />
               New Session
             </button>
@@ -177,11 +177,11 @@ export const TutorDashboardPage: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-earth-600 dark:text-earth-300 text-sm font-medium">Assigned Learners</p>
-                <p className="text-3xl font-bold text-blue-600 mt-2">
+                <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light mt-2">
                   {tutorStats?.totalLearnersAssigned}
                 </p>
               </div>
-              <Users className="h-12 w-12 text-blue-300" />
+              <Users className="h-12 w-12 text-earth-300" />
             </div>
           </div>
 
@@ -238,7 +238,7 @@ export const TutorDashboardPage: React.FC = () => {
                     <div className="flex-1">
                       <p className="font-semibold text-earth-900 dark:text-earth-50">{learner.name}</p>
                       <div className="flex gap-4 mt-2 text-sm text-earth-600 dark:text-earth-300">
-                        <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-1 rounded">
+                        <span className="bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light px-2 py-1 rounded">
                           {learner.currentLevel}
                         </span>
                         <span>{learner.hoursWithTutor} hours</span>
@@ -246,7 +246,7 @@ export const TutorDashboardPage: React.FC = () => {
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <button className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-sm font-medium hover:bg-blue-200">
+                      <button className="px-3 py-1 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-sm font-medium hover:bg-earth-200">
                         Profile
                       </button>
                       <button className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-sm font-medium hover:bg-green-200">
@@ -263,7 +263,7 @@ export const TutorDashboardPage: React.FC = () => {
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6 h-fit">
             <h2 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4">Quick Actions</h2>
             <div className="space-y-3">
-              <button className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+              <button className="w-full px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 font-medium">
                 Schedule New Session
               </button>
               <button className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium">
@@ -278,12 +278,12 @@ export const TutorDashboardPage: React.FC = () => {
             </div>
 
             {/* Support */}
-            <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-              <p className="text-sm text-blue-900 dark:text-blue-200 font-medium mb-2">Need Help?</p>
-              <p className="text-xs text-blue-700 dark:text-blue-300 mb-3">
+            <div className="mt-6 p-4 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-earth-200 dark:border-earth-700">
+              <p className="text-sm text-earth-900 dark:text-lsc-orange-light/80 font-medium mb-2">Need Help?</p>
+              <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mb-3">
                 Check out the tutor guides and best practices
               </p>
-              <button className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-300 font-medium">
+              <button className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light font-medium">
                 View Guides →
               </button>
             </div>
@@ -295,13 +295,13 @@ export const TutorDashboardPage: React.FC = () => {
           <h2 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4">Upcoming Sessions (Next 7 Days)</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {upcomingSessions.map((session) => (
-              <div key={session.id} className="border-2 border-blue-200 dark:border-blue-800 rounded-lg p-4 bg-blue-50 dark:bg-blue-900/20">
+              <div key={session.id} className="border-2 border-earth-200 dark:border-earth-700 rounded-lg p-4 bg-earth-50 dark:bg-earth-800/20">
                 <div className="flex justify-between items-start mb-3">
                   <div>
                     <p className="font-bold text-earth-900 dark:text-earth-50">{session.learnerName}</p>
                     <p className="text-sm text-earth-600 dark:text-earth-300">{session.scheduledDate} at {session.startTime}</p>
                   </div>
-                  <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-1 rounded text-xs font-medium">
+                  <span className="bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light px-2 py-1 rounded text-xs font-medium">
                     {session.learnerLevel}
                   </span>
                 </div>
@@ -309,7 +309,7 @@ export const TutorDashboardPage: React.FC = () => {
                   <p>📍 {session.location}</p>
                   <p>⏱️ {session.duration} minutes</p>
                 </div>
-                <button className="w-full px-3 py-2 bg-blue-600 text-white rounded font-medium text-sm hover:bg-blue-700">
+                <button className="w-full px-3 py-2 bg-lsc-orange text-white rounded font-medium text-sm hover:bg-lsc-orange/90">
                   Log This Session
                 </button>
               </div>

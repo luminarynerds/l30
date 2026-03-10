@@ -30,7 +30,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           </div>
         </div>
         <p className="text-lg text-sage-100 max-w-3xl">
-          Welcome to Little Schitt Creek, Somewhere North. By using our services, facilities, and resources, you agree to these terms and conditions.
+          Welcome to Library 2030, Somewhere North. By using our services, facilities, and resources, you agree to these terms and conditions.
         </p>
       </div>
 
@@ -40,7 +40,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           Agreement to Terms
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          These Terms of Service govern your use of the Little Schitt Creek's physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.
+          These Terms of Service govern your use of the Library 2030's physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.
         </p>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
           If you do not agree with any part of these terms, please contact us to discuss your concerns or refrain from using our services.
@@ -62,7 +62,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
-              Library cards are free for residents of the Little Schitt Creek service area
+              Library cards are free for residents of the Library 2030 service area
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
@@ -269,7 +269,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           </h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          Little Schitt Creek provides services and resources in good faith but cannot guarantee:
+          Library 2030 provides services and resources in good faith but cannot guarantee:
         </p>
         <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-4">
           <li className="flex items-start gap-2">
@@ -367,16 +367,16 @@ export default function TermsOfServicePage(): React.ReactElement {
         <div className="flex flex-col sm:flex-row gap-4 mb-4">
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Mail aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-            <span>info@littleschitt.com</span>
+            <span>howdy@littleschitt.com</span>
           </div>
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Phone aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-            <span>(555) 867-5309</span>
+            <span>(555) 123-4567</span>
           </div>
         </div>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          Little Schitt Creek, Somewhere North<br />
-          123 Oak Street, Little Schitt Creek, SN 12345
+          Little Schitt Creek Regional Library<br />
+          123 Main Street, Little Schitt Creek, SN 12345
         </p>
       </section>
     </div>

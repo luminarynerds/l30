@@ -205,7 +205,7 @@ export default function ItemIssuesUnifiedPage(): React.ReactElement {
   const getStatusColor = (status: string): string => {
     if (["reported"].includes(status)) return "bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100"
     if (["claimed", "under_review", "search_in_progress", "assessment_pending"].includes(status))
-      return "bg-blue-100 text-blue-900 dark:bg-blue-900 dark:text-blue-100"
+      return "bg-earth-100 text-earth-900 dark:bg-earth-800 dark:text-earth-200"
     if (["resolved", "approved", "denied", "found", "written_off", "repaired", "withdrawn"].includes(status))
       return "bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100"
     return "bg-earth-100 text-earth-900 dark:bg-earth-800 dark:text-earth-100"
@@ -350,7 +350,7 @@ export default function ItemIssuesUnifiedPage(): React.ReactElement {
 
         {/* Bulk Actions */}
         {selectedIssues.length > 0 && (
-          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800 flex items-center justify-between">
+          <div className="bg-earth-50 dark:bg-earth-800/20 rounded-lg p-4 border border-earth-200 dark:border-earth-700 flex items-center justify-between">
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
               {selectedIssues.length} item(s) selected
             </span>

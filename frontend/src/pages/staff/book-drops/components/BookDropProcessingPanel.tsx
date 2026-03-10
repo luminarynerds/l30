@@ -87,11 +87,11 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
           </p>
           <p className="text-xs text-green-700 dark:text-green-300">Successful</p>
         </div>
-        <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 text-center">
-          <p className="text-xl font-bold text-blue-600 dark:text-blue-400">
+        <div className="bg-earth-50 dark:bg-earth-800/20 rounded-lg p-3 text-center">
+          <p className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">
             {session.holds_trapped}
           </p>
-          <p className="text-xs text-blue-700 dark:text-blue-300">Holds</p>
+          <p className="text-xs text-lsc-orange dark:text-lsc-orange-light">Holds</p>
         </div>
         <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-3 text-center">
           <p className="text-xl font-bold text-purple-600 dark:text-purple-400">

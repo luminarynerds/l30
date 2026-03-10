@@ -400,10 +400,10 @@ export function ResourceGridLayout() {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           Contact the library at{' '}
           <a
-            href="mailto:resources@littleschitt.com"
+            href="mailto:howdy@littleschitt.com"
             className="font-bold text-lsc-orange hover:underline"
           >
-            resources@littleschitt.com
+            howdy@littleschitt.com
           </a>
         </p>
       </div>

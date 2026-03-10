@@ -15,7 +15,7 @@ export default function AccessibilityPage(): JSX.Element {
           </div>
         </div>
         <p className="text-lg text-sage-100 max-w-3xl">
-          Little Schitt Creek, Somewhere North is committed to ensuring that our services, facilities, and digital resources are accessible to all members of our community.
+          Library 2030, Somewhere North is committed to ensuring that our services, facilities, and digital resources are accessible to all members of our community.
         </p>
       </div>
 
@@ -212,11 +212,11 @@ export default function AccessibilityPage(): JSX.Element {
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Phone aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-            <span>(555) 867-5309</span>
+            <span>(555) 123-4567</span>
           </div>
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Mail aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-            <span>hello@littleschitt.com</span>
+            <span>howdy@littleschitt.com</span>
           </div>
         </div>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-4">

@@ -232,7 +232,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
           <button
             onClick={() => completeJobMutation.mutate(job.id)}
             disabled={completeJobMutation.isPending}
-            className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm"
+            className="flex items-center gap-1 px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm"
           >
             <CheckCircle className="w-3 h-3" /> Complete
           </button>
@@ -796,7 +796,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                         Equipment usage statistics
                       </p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-lsc-dark/40" />
+                    <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
                   </button>
                   <button className="flex items-center justify-between p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors">
                     <div className="text-left">
@@ -805,7 +805,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                         Income breakdown
                       </p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-lsc-dark/40" />
+                    <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
                   </button>
                   <button className="flex items-center justify-between p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors">
                     <div className="text-left">
@@ -814,7 +814,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                         Safety incident summary
                       </p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-lsc-dark/40" />
+                    <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
                   </button>
                 </div>
       </div>

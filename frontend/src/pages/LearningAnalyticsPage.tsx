@@ -187,8 +187,8 @@ export default function LearningAnalyticsPage() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <div className="w-10 h-10 rounded-full bg-earth-100 dark:bg-earth-800/30 flex items-center justify-center">
+                <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               </div>
               <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Courses</span>
             </div>

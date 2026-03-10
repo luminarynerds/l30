@@ -265,7 +265,7 @@ function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormProps) {
               {form.specialties?.map(s => (
                 <span key={s} className="flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded-lg text-xs text-lsc-dark dark:text-lsc-cream">
                   {s}
-                  <button type="button" onClick={() => removeSpecialty(s)} className="text-lsc-dark/50 hover:text-red-600" aria-label={`Remove specialty: ${s}`}>
+                  <button type="button" onClick={() => removeSpecialty(s)} className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-red-600" aria-label={`Remove specialty: ${s}`}>
                     <X className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </span>
@@ -293,7 +293,7 @@ function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormProps) {
               {form.can_help_with?.map(h => (
                 <span key={h} className="flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded-lg text-xs text-lsc-dark dark:text-lsc-cream">
                   {h}
-                  <button type="button" onClick={() => removeHelp(h)} className="text-lsc-dark/50 hover:text-red-600" aria-label={`Remove topic: ${h}`}>
+                  <button type="button" onClick={() => removeHelp(h)} className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-red-600" aria-label={`Remove topic: ${h}`}>
                     <X className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </span>
@@ -427,7 +427,7 @@ function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
               {form.tags?.map(t => (
                 <span key={t} className="flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded-lg text-xs text-lsc-dark dark:text-lsc-cream">
                   {t}
-                  <button type="button" onClick={() => setForm(p => ({ ...p, tags: p.tags?.filter(x => x !== t) }))} className="text-lsc-dark/50 hover:text-red-600" aria-label={`Remove tag: ${t}`}>
+                  <button type="button" onClick={() => setForm(p => ({ ...p, tags: p.tags?.filter(x => x !== t) }))} className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-red-600" aria-label={`Remove tag: ${t}`}>
                     <X className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </span>
