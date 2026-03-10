@@ -15,7 +15,7 @@ from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
-from ...models.learning import Course, Enrollment, Lesson, LessonProgress, Module, ExternalResource, ExternalResourceEnrollment
+from ...models.learning import Course, Enrollment, Lesson, LessonProgress, Module, ExternalResource, ExternalResourceEnrollment, UserPreferences
 from ...models.user import User, UserRole
 from ...schemas.learning import (
     CourseCreate, CourseListItem, CourseResponse, CourseUpdate,
@@ -1177,4 +1177,97 @@ async def get_external_resources__resource_id__rate(
         raise HTTPException(status_code=404, detail="No rating found for this resource")
 
     return enrollment
+
+
+def _prefs_to_dict(prefs: UserPreferences) -> dict:
+    """Convert UserPreferences model to dict for API response."""
+    return {
+        "id": prefs.id,
+        "user_id": prefs.user_id,
+        "theme": prefs.theme or "system",
+        "font_size": prefs.font_size or "medium",
+        "dyslexia_font": prefs.dyslexia_font or False,
+        "reduced_motion": prefs.reduced_motion or False,
+        "high_contrast": prefs.high_contrast or False,
+        "focus_mode": prefs.focus_mode or "balanced",
+        "hide_streaks": prefs.hide_streaks or False,
+        "hide_gamification": prefs.hide_gamification or False,
+        "preferred_content_variant": prefs.preferred_content_variant or "default",
+        "dashboard_layout": prefs.dashboard_layout or {},
+        "sidebar_collapsed": prefs.sidebar_collapsed or False,
+        "compact_mode": prefs.compact_mode or False,
+        "favorite_actions": prefs.favorite_actions or [],
+        "action_shortcuts": prefs.action_shortcuts or {},
+        "notification_preferences": prefs.notification_preferences or {},
+        "email_digests_enabled": prefs.email_digests_enabled if prefs.email_digests_enabled is not None else True,
+        "digest_frequency": prefs.digest_frequency or "daily",
+        "quiet_hours_start": prefs.quiet_hours_start,
+        "quiet_hours_end": prefs.quiet_hours_end,
+        "workflow_templates": prefs.workflow_templates or [],
+        "default_list_view": prefs.default_list_view or "grid",
+        "auto_expand_details": prefs.auto_expand_details or False,
+        "keyboard_shortcuts_enabled": prefs.keyboard_shortcuts_enabled if prefs.keyboard_shortcuts_enabled is not None else True,
+        "search_filters_saved": prefs.search_filters_saved or {},
+        "focus_timer_duration": prefs.focus_timer_duration or 25,
+        "break_duration": prefs.break_duration or 5,
+        "enable_focus_timer": prefs.enable_focus_timer or False,
+        "enable_break_reminders": prefs.enable_break_reminders or False,
+    }
+
+
+@router.get("/preferences")
+async def get_preferences(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get current user's preferences."""
+    result = await db.execute(
+        select(UserPreferences).where(UserPreferences.user_id == current_user.id)
+    )
+    prefs = result.scalar_one_or_none()
+
+    if not prefs:
+        prefs = UserPreferences(user_id=current_user.id)
+        db.add(prefs)
+        await db.commit()
+        await db.refresh(prefs)
+
+    return _prefs_to_dict(prefs)
+
+
+@router.put("/preferences")
+async def update_preferences(
+    updates: dict,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update current user's preferences."""
+    result = await db.execute(
+        select(UserPreferences).where(UserPreferences.user_id == current_user.id)
+    )
+    prefs = result.scalar_one_or_none()
+
+    if not prefs:
+        prefs = UserPreferences(user_id=current_user.id)
+        db.add(prefs)
+
+    allowed_fields = {
+        "theme", "font_size", "dyslexia_font", "reduced_motion", "high_contrast",
+        "focus_mode", "hide_streaks", "hide_gamification", "preferred_content_variant",
+        "dashboard_layout", "sidebar_collapsed", "compact_mode", "favorite_actions",
+        "action_shortcuts", "notification_preferences", "email_digests_enabled",
+        "digest_frequency", "quiet_hours_start", "quiet_hours_end", "workflow_templates",
+        "default_list_view", "auto_expand_details", "keyboard_shortcuts_enabled",
+        "search_filters_saved", "focus_timer_duration", "break_duration",
+        "enable_focus_timer", "enable_break_reminders",
+    }
+
+    for key, value in updates.items():
+        if key in allowed_fields:
+            setattr(prefs, key, value)
+
+    await db.commit()
+    await db.refresh(prefs)
+
+    return _prefs_to_dict(prefs)
 

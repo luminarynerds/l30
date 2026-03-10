@@ -206,7 +206,7 @@ export default function Footer() {
       {/* Back to Top */}
       <button
         onClick={scrollToTop}
-        className={`fixed bottom-20 right-4 p-2.5 bg-[#111111] text-white border border-[#333330] hover:border-[#C44D2B] z-30 transition-all duration-200 ${
+        className={`fixed bottom-20 right-4 p-2.5 bg-[#111111] text-white border border-[#333330] hover:border-[#A86060] z-30 transition-all duration-200 ${
           showBackToTop
             ? 'opacity-100 translate-y-0'
             : 'opacity-0 translate-y-4 pointer-events-none'

@@ -66,14 +66,11 @@ export interface RevokeAllSessionsResponse {
 // ==================== Auth Functions ====================
 
 export async function login(email: string, password: string): Promise<TokenResponse> {
-  // Backend uses OAuth2PasswordRequestForm which expects form data with username field
-  const formData = new URLSearchParams()
-  formData.append('username', email)
-  formData.append('password', password)
   try {
     return await fetchApi<TokenResponse>('/auth/login', {
       method: 'POST',
-      body: formData,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
     })
   } catch (error: unknown) {
     if (isApiError(error)) {

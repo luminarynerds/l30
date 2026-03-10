@@ -420,7 +420,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
         <button
           type="button"
           onClick={() => setIsExpanded(true)}
-          className="flex items-center justify-center w-10 h-10 rounded-xl text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C44D2B]"
+          className="flex items-center justify-center w-10 h-10 rounded-xl text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A86060]"
           aria-label={t('catalog.searchButton')}
           aria-expanded={isExpanded}
         >
@@ -431,7 +431,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
       <button
         type="button"
         onClick={() => setIsExpanded(true)}
-        className="lg:hidden flex items-center justify-center w-10 h-10 rounded-xl text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C44D2B]"
+        className="lg:hidden flex items-center justify-center w-10 h-10 rounded-xl text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A86060]"
         aria-label={t('catalog.searchButton')}
       >
         <Search aria-hidden="true" className="w-6 h-6" />
@@ -464,7 +464,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
                           ? 'Search catalog, events, announcements...'
                           : t('catalog.searchPlaceholder')}
                       className={clsx(
-                        'w-full pl-10 py-3 bg-[#2A2A28] text-[#F5F5F0] placeholder:text-[#888] text-base rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C44D2B] min-h-[44px]',
+                        'w-full pl-10 py-3 bg-[#2A2A28] text-[#F5F5F0] placeholder:text-[#888] text-base rounded-lg focus:outline-none focus:ring-2 focus:ring-[#A86060] min-h-[44px]',
                         query ? 'pr-10' : 'pr-12'
                       )}
                       aria-label={t('catalog.searchButton')}
@@ -500,14 +500,14 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
                 <button
                   type="button"
                   onClick={() => setSearchScope('catalog')}
-                  className={clsx('px-3 py-1.5 rounded-lg text-sm', searchScope === 'catalog' ? 'bg-[#C44D2B] text-white' : 'bg-[#2A2A28] text-[#CCC]')}
+                  className={clsx('px-3 py-1.5 rounded-lg text-sm', searchScope === 'catalog' ? 'bg-[#A86060] text-white' : 'bg-[#2A2A28] text-[#CCC]')}
                 >
                   Catalog Search
                 </button>
                 <button
                   type="button"
                   onClick={() => setSearchScope('site')}
-                  className={clsx('px-3 py-1.5 rounded-lg text-sm', searchScope === 'site' ? 'bg-[#C44D2B] text-white' : 'bg-[#2A2A28] text-[#CCC]')}
+                  className={clsx('px-3 py-1.5 rounded-lg text-sm', searchScope === 'site' ? 'bg-[#A86060] text-white' : 'bg-[#2A2A28] text-[#CCC]')}
                 >
                   Site Search
                 </button>
@@ -515,7 +515,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
                   <button
                     type="button"
                     onClick={() => setSearchScope('staff')}
-                    className={clsx('px-3 py-1.5 rounded-lg text-sm', searchScope === 'staff' ? 'bg-[#C44D2B] text-white' : 'bg-[#2A2A28] text-[#CCC]')}
+                    className={clsx('px-3 py-1.5 rounded-lg text-sm', searchScope === 'staff' ? 'bg-[#A86060] text-white' : 'bg-[#2A2A28] text-[#CCC]')}
                   >
                     Staff Everything Search
                   </button>
@@ -575,7 +575,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
                   <div className="space-y-3">
                     {didYouMean && (
                       <button type="button" onClick={() => setQuery(didYouMean)} className="flex items-center gap-2 text-sm text-[#CCC] hover:text-white">
-                        <Sparkles className="w-4 h-4 text-[#C44D2B]" aria-hidden="true" />
+                        <Sparkles className="w-4 h-4 text-[#A86060]" aria-hidden="true" />
                         Did you mean <span className="font-semibold">{didYouMean}</span>?
                       </button>
                     )}
@@ -627,7 +627,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
                           className={clsx(
                             'px-2.5 py-1 rounded-lg text-xs flex items-center gap-1',
                             catalogFacetFilter === facet.value
-                              ? 'bg-[#C44D2B] text-white'
+                              ? 'bg-[#A86060] text-white'
                               : 'bg-[#2A2A28] text-[#AAA] hover:bg-[#333]'
                           )}
                         >
@@ -648,7 +648,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
                               className="w-full text-left px-3 py-2 bg-[#2A2A28] hover:bg-[#333] rounded-lg flex items-center gap-3 transition-colors"
                             >
                               {suggestion.suggestion_type === 'author' ? (
-                                <User aria-hidden="true" className="w-4 h-4 text-[#C44D2B] shrink-0" />
+                                <User aria-hidden="true" className="w-4 h-4 text-[#A86060] shrink-0" />
                               ) : (
                                 <BookOpen aria-hidden="true" className="w-4 h-4 text-[#888] shrink-0" />
                               )}
@@ -683,7 +683,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
                       <Search aria-hidden="true" className="w-5 h-5" />
                       <span>
                         Search catalog for &ldquo;{query}&rdquo;
-                        {catalogFacetFilter && <span className="text-[#C44D2B] ml-1">in {catalogFacetFilter}s</span>}
+                        {catalogFacetFilter && <span className="text-[#A86060] ml-1">in {catalogFacetFilter}s</span>}
                       </span>
                     </button>
 
