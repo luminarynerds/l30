@@ -16,6 +16,9 @@ class Settings(BaseSettings):
 
     # Redis
     redis_url: str = Field(default="redis://redis:6379/0", alias="REDIS_URL")
+    redis_ssl: bool = Field(default=False, alias="REDIS_SSL")
+    redis_ssl_cert_reqs: str = Field(default="required", alias="REDIS_SSL_CERT_REQS")
+    redis_ssl_ca_certs: str = Field(default="", alias="REDIS_SSL_CA_CERTS")
 
     # Auth (REQUIRED - no default for security)
     secret_key: str = Field(alias="SECRET_KEY")
@@ -160,6 +163,21 @@ class Settings(BaseSettings):
     )
     palace_library_id: str = Field(default="", alias="PALACE_LIBRARY_ID")
     palace_api_key: str = Field(default="", alias="PALACE_API_KEY")
+
+    # Storage
+    storage_backend: str = Field(default="local", alias="STORAGE_BACKEND")
+    storage_local_path: str = Field(default="/app/uploads", alias="STORAGE_LOCAL_PATH")
+
+    # Email
+    sendgrid_api_key: str = Field(default="", alias="SENDGRID_API_KEY")
+    from_email: str = Field(default="noreply@littleschitt.com", alias="FROM_EMAIL")
+
+    # Database Pool
+    db_pool_size: int = Field(default=10, alias="DB_POOL_SIZE")
+    db_max_overflow: int = Field(default=15, alias="DB_MAX_OVERFLOW")
+    db_pool_timeout: int = Field(default=30, alias="DB_POOL_TIMEOUT")
+    db_pool_recycle: int = Field(default=1800, alias="DB_POOL_RECYCLE")
+    database_require_ssl: bool = Field(default=False, alias="DATABASE_REQUIRE_SSL")
 
     # MetisLib Platform Integration
     metislib_enabled: bool = Field(default=False, alias="METISLIB_ENABLED")
