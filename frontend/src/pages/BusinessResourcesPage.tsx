@@ -35,6 +35,7 @@ import RegistrationModal from '@/components/RegistrationModal'
 import CrossLink from '@/components/CrossLink'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { WorkshopCardSkeletonList } from '@/components/skeletons'
+import { useTranslation } from '@/i18n/I18nContext'
 
 type TabId = 'databases' | 'career' | 'smallbiz' | 'financial' | 'facilities'
 
@@ -350,30 +351,33 @@ const localPartners = [
 
 // Workshops are now fetched dynamically from the events API
 
-function getAccessBadge(access: 'free' | 'library-card' | 'in-library') {
-  switch (access) {
-    case 'free':
-      return (
-        <span className="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded text-xs font-medium">
-          Free Access
-        </span>
-      )
-    case 'library-card':
-      return (
-        <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded text-xs font-medium">
-          Library Card Required
-        </span>
-      )
-    case 'in-library':
-      return (
-        <span className="px-2 py-1 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs font-medium">
-          In-Library Only
-        </span>
-      )
-  }
-}
 
 export default function BusinessResourcesPage(): React.ReactElement {
+  const { t } = useTranslation()
+
+  function getAccessBadge(access: 'free' | 'library-card' | 'in-library') {
+    switch (access) {
+      case 'free':
+        return (
+          <span className="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded text-xs font-medium">
+            {t('business.freeAccess')}
+          </span>
+        )
+      case 'library-card':
+        return (
+          <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded text-xs font-medium">
+            {t('business.libraryCardRequired')}
+          </span>
+        )
+      case 'in-library':
+        return (
+          <span className="px-2 py-1 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs font-medium">
+            {t('business.inLibraryOnly')}
+          </span>
+        )
+    }
+  }
+
   const [activeTab, setActiveTab] = useState<TabId>('databases')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
@@ -385,11 +389,11 @@ export default function BusinessResourcesPage(): React.ReactElement {
   })
 
   const tabs: { id: TabId; label: string; icon: React.ReactNode }[] = [
-    { id: 'databases', label: 'Research Databases', icon: <Database aria-hidden="true" className="w-4 h-4" /> },
-    { id: 'career', label: 'Career Services', icon: <Briefcase aria-hidden="true" className="w-4 h-4" /> },
-    { id: 'smallbiz', label: 'Small Business', icon: <Rocket aria-hidden="true" className="w-4 h-4" /> },
-    { id: 'financial', label: 'Financial Literacy', icon: <PiggyBank aria-hidden="true" className="w-4 h-4" /> },
-    { id: 'facilities', label: 'Rooms & Tech', icon: <Monitor aria-hidden="true" className="w-4 h-4" /> },
+    { id: 'databases', label: t('business.tabs.databases'), icon: <Database aria-hidden="true" className="w-4 h-4" /> },
+    { id: 'career', label: t('business.tabs.career'), icon: <Briefcase aria-hidden="true" className="w-4 h-4" /> },
+    { id: 'smallbiz', label: t('business.tabs.smallBiz'), icon: <Rocket aria-hidden="true" className="w-4 h-4" /> },
+    { id: 'financial', label: t('business.tabs.financial'), icon: <PiggyBank aria-hidden="true" className="w-4 h-4" /> },
+    { id: 'facilities', label: t('business.tabs.facilities'), icon: <Monitor aria-hidden="true" className="w-4 h-4" /> },
   ]
 
   const filterResources = (resources: ResourceCard[]) => {
@@ -409,7 +413,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
       return (
         <div className="text-center py-12">
           <Search aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No resources match your search.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('business.noResults')}</p>
         </div>
       )
     }
@@ -445,7 +449,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                 rel="noopener noreferrer"
                 className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors text-center flex items-center justify-center gap-2"
               >
-                Access Resource
+                {t('business.accessResource')}
                 <ExternalLink aria-hidden="true" className="w-4 h-4" />
               </a>
             )}
@@ -457,8 +461,8 @@ export default function BusinessResourcesPage(): React.ReactElement {
 
   return (
     <StandardPageLayout
-      title="Business Resource Center"
-      subtitle="Free resources, support, and training for small business owners, entrepreneurs, and job seekers"
+      title={t('business.title')}
+      subtitle={t('business.subtitle')}
       icon={Building2}
     >
         {/* Quick Access */}
@@ -466,7 +470,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
           <div className="flex items-center gap-2 mb-6">
             <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
-              Quick Access to Business Resources
+              {t('business.quickAccess')}
             </h2>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -525,8 +529,8 @@ export default function BusinessResourcesPage(): React.ReactElement {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
             <input
               type="text"
-              placeholder="Search resources..."
-              aria-label="Search resources"
+              placeholder={t('business.searchPlaceholder')}
+              aria-label={t('business.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
@@ -726,7 +730,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
         <div className="mt-12">
           <h3 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-6 flex items-center gap-2">
             <Calendar aria-hidden="true" className="w-5 h-5" />
-            Upcoming Business Workshops
+            {t('business.upcomingWorkshops')}
           </h3>
           <div className="space-y-4">
             {eventsLoading ? (
@@ -795,11 +799,11 @@ export default function BusinessResourcesPage(): React.ReactElement {
                         onClick={() => setSelectedEvent(event)}
                         className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors whitespace-nowrap"
                       >
-                        {event.spots_remaining === 0 ? 'Join Waitlist' : 'Register'}
+                        {event.spots_remaining === 0 ? t('business.joinWaitlist') : t('business.register')}
                       </button>
                     ) : (
                       <span className="px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-xl text-sm font-medium whitespace-nowrap">
-                        No Registration Required
+                        {t('business.noRegistrationRequired')}
                       </span>
                     )}
                   </div>
