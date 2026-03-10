@@ -22,9 +22,9 @@ interface Round {
 
 const ROUNDS: Round[] = [
   {
-    topic: 'Library 2030 History',
+    topic: 'Little Schitt Creek History',
     claims: [
-      { text: 'Library 2030 was founded in 1847 by German immigrants.', isReal: false, explanation: 'AI made this up! There\'s no record of this founding date or origin.' },
+      { text: 'Little Schitt Creek was founded in 1847 by German immigrants.', isReal: false, explanation: 'AI made this up! There\'s no record of this founding date or origin.' },
       { text: 'The town library was established in 1952.', isReal: true, explanation: 'This is actually true - we have the records!' },
       { text: 'The creek was originally called "Petit Ruisseau" by French trappers.', isReal: false, explanation: 'Sounds fancy, but completely fabricated. AI loves adding "historical" details.' },
       { text: 'The population is under 5,000 residents.', isReal: true, explanation: 'Correct! Small town vibes.' },

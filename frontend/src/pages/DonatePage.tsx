@@ -196,13 +196,13 @@ export default function DonatePage(): React.ReactElement {
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
               Make a secure online donation using credit card, debit card, or PayPal. One-time or monthly giving options available.
             </p>
-            <a
-              href="/donate"
+            <button
+              onClick={() => window.open('https://littleschitt.com/donate', '_blank')}
               className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors text-sm"
             >
               <Heart aria-hidden="true" className="w-4 h-4" />
               Donate Now
-            </a>
+            </button>
           </div>
 
           {/* By Mail */}
@@ -347,11 +347,11 @@ export default function DonatePage(): React.ReactElement {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a
-              href="tel:5551234567"
+              href="tel:5558675309"
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-500 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
             >
               <Phone aria-hidden="true" className="w-4 h-4" />
-              (555) 123-4567
+              (555) 867-5309
             </a>
             <a
               href="mailto:giving@littleschitt.com"

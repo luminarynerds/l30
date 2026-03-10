@@ -393,7 +393,7 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
               Contact Human Support
             </Link>
             <a
-              href="tel:(555) 123-4567"
+              href="tel:(555) 867-5309"
               className="px-8 py-3 bg-lsc-white hover:bg-lsc-white text-lsc-orange rounded-xl font-medium transition-colors"
             >
               Call Tech Help Hotline

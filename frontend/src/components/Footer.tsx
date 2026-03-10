@@ -102,7 +102,7 @@ export default function Footer() {
   const socialLinks = [
     { href: 'https://bsky.app/profile/library2030.org', label: 'Bluesky', icon: BlueskyIcon },
     { href: 'https://mastodon.social/@library2030', label: 'Mastodon', icon: MastodonIcon },
-    { href: 'mailto:hello@library2030.org', label: t('footer.emailUs'), icon: Mail },
+    { href: 'mailto:hello@littleschitt.com', label: t('footer.emailUs'), icon: Mail },
   ]
 
   return (
@@ -117,7 +117,7 @@ export default function Footer() {
           {/* Top row: branding + status */}
           <div className="flex flex-wrap items-start justify-between gap-6 mb-10">
             <div>
-              <span className="text-white font-semibold text-base tracking-tight">Library 2030</span>
+              <span className="text-white font-semibold text-base tracking-tight">Little Schitt Creek</span>
               <div className="flex items-center gap-2 mt-2">
                 <span
                   className={`inline-flex items-center gap-1.5 text-xs font-mono ${
@@ -133,7 +133,7 @@ export default function Footer() {
                   {t(libraryStatus.statusKey, libraryStatus.statusParams) || libraryStatus.statusText}
                 </span>
               </div>
-              <p className="text-xs text-[#6B6B66] mt-1 font-mono">(555) 123-4567</p>
+              <p className="text-xs text-[#6B6B66] mt-1 font-mono">(555) 867-5309</p>
             </div>
 
             <div className="flex items-center gap-1">

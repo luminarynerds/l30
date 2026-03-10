@@ -23,7 +23,7 @@ interface FAQItem {
 const faqItems: FAQItem[] = [
   {
     question: 'How do I get a library card?',
-    answer: 'Visit us with proof of address (utility bill, lease, or government ID) and a photo ID. Cards are free for all Library 2030 residents. Non-residents can purchase a card for $50/year. You can also start the process online through our Account page.',
+    answer: 'Visit us with proof of address (utility bill, lease, or government ID) and a photo ID. Cards are free for all Little Schitt Creek residents. Non-residents can purchase a card for $50/year. You can also start the process online through our Account page.',
   },
   {
     question: 'What are the loan periods?',
@@ -31,7 +31,7 @@ const faqItems: FAQItem[] = [
   },
   {
     question: 'How do I renew items?',
-    answer: 'You can renew items online through your account, by calling us at (555) 123-4567, or in person. Items can be renewed up to 2 times unless there is a hold placed by another patron.',
+    answer: 'You can renew items online through your account, by calling us, or in person. Items can be renewed up to 2 times unless there is a hold placed by another patron.',
   },
   {
     question: 'Do you offer interlibrary loan?',
@@ -51,7 +51,7 @@ const faqItems: FAQItem[] = [
   },
   {
     question: 'Something seems broken. Where do I report it?',
-    answer: 'First, check our System Status page to see if we already know about the issue. If everything shows "operational" but something still isn\'t working, call us at (555) 123-4567 or email hello@library2030.org. Please describe what you were trying to do - that helps us fix it faster.',
+    answer: 'First, check our System Status page to see if we already know about the issue. If everything shows "operational" but something still isn\'t working, call us at (555) 867-5309 or email hello@littleschitt.com. Please describe what you were trying to do - that helps us fix it faster.',
   },
 ]
 
@@ -88,7 +88,11 @@ export default function ContactPage(): React.ReactElement {
     setSubmitStatus('idle')
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1000))
+      const { fetchApi } = await import('@/lib/api-client')
+      await fetchApi('/contact', {
+        method: 'POST',
+        body: JSON.stringify(formData),
+      })
       setSubmitStatus('success')
       setFormData({ name: '', email: '', subject: '', message: '' })
     } catch {
@@ -136,10 +140,10 @@ export default function ContactPage(): React.ReactElement {
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Phone</h2>
           <a
-            href="tel:5551234567"
+            href="tel:5558675309"
             className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
           >
-            (555) 123-4567
+            (555) 867-5309
           </a>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
             Mon-Thu: 9 AM - 8 PM<br />
@@ -155,10 +159,10 @@ export default function ContactPage(): React.ReactElement {
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Email</h2>
           <a
-            href="mailto:hello@library2030.org"
+            href="mailto:hello@littleschitt.com"
             className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
           >
-            hello@library2030.org
+            hello@littleschitt.com
           </a>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
             We respond within 1-2 business days (Monday through Friday)
@@ -173,7 +177,7 @@ export default function ContactPage(): React.ReactElement {
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Address</h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
             123 Main Street<br />
-            Library 2030, SN<br />
+            Little Schitt Creek, SN<br />
             12345
           </p>
           {/* Map Placeholder */}
@@ -306,7 +310,7 @@ export default function ContactPage(): React.ReactElement {
           {submitStatus === 'error' && (
             <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
               <p className="text-red-700 dark:text-red-400 font-medium">
-                Unable to send your message (this is usually a temporary email issue). Please try again in a moment, or contact us directly at (555) 123-4567.
+                Unable to send your message (this is usually a temporary email issue). Please try again in a moment, or contact us directly at (555) 867-5309.
               </p>
             </div>
           )}
@@ -395,11 +399,11 @@ export default function ContactPage(): React.ReactElement {
           <div>
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Directions</h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-              The library is located in downtown Library 2030, on the corner of Main Street and Library Lane,
+              The library is located in downtown Little Schitt Creek, on the corner of Main Street and Library Lane,
               directly across from the Town Hall. Look for the historic brick building with the green awning.
             </p>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              <strong>From Highway 7:</strong> Take Exit 42 toward Library 2030. Continue on County Road 15
+              <strong>From Highway 7:</strong> Take Exit 42 toward Little Schitt Creek. Continue on County Road 15
               for 3 km, then turn left onto Main Street. The library is 200 meters on your right.
             </p>
           </div>

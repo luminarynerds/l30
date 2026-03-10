@@ -210,7 +210,7 @@ export default function RegisterPatronModal({
             name="phone"
             value={form.formData.phone || ''}
             onChange={form.handleChange}
-            placeholder="(555) 123-4567"
+            placeholder="(555) 867-5309"
             className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
           />
         </div>

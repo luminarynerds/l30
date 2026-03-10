@@ -114,7 +114,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
             onChange={(e) =>
               setFormData({ ...formData, guest_phone: e.target.value })
             }
-            placeholder="(555) 123-4567"
+            placeholder="(555) 867-5309"
             className="w-full pl-10 pr-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-earth-700 dark:text-earth-100"
           />
         </div>

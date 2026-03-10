@@ -281,7 +281,7 @@ export default function StatusPage(): React.ReactElement {
           </h1>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
-          Real-time status of Library 2030 services.
+          Real-time status of Little Schitt Creek services.
           Check here to see if our systems are running smoothly.
         </p>
       </section>
@@ -562,10 +562,10 @@ export default function StatusPage(): React.ReactElement {
             <ArrowRight className="w-4 h-4" />
           </Link>
           <a
-            href="tel:5551234567"
+            href="tel:5558675309"
             className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-500 transition-colors"
           >
-            Call (555) 123-4567
+            Call (555) 867-5309
           </a>
         </div>
       </section>

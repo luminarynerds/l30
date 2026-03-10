@@ -160,6 +160,12 @@ export default function AccountPage(): React.ReactElement {
   // Notification preferences are loaded automatically via PreferencesContext
 
   useEffect(() => {
+    if (isAuthenticated && token && activeTab === 'history') {
+      history.fetch()
+    }
+  }, [isAuthenticated, token, activeTab])
+
+  useEffect(() => {
     if (isAuthenticated && token && activeTab === 'security') {
       sessions.fetch()
     }
@@ -680,6 +686,59 @@ export default function AccountPage(): React.ReactElement {
                     <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">Onboarding & Guidance</h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">Manage welcome tours, tips, and getting started guidance.</p>
                     <OnboardingSettings />
+                  </div>
+
+                  {/* Data Export */}
+                  <div className="mt-8">
+                    <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">Data Export</h3>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Download a copy of your library data including checkout history, holds, and account information.</p>
+                    <button
+                      onClick={async () => {
+                        try {
+                          const { fetchApi } = await import('@/lib/api-client')
+                          const data = await fetchApi<Blob>('/users/me/export', { method: 'GET' })
+                          const url = window.URL.createObjectURL(data instanceof Blob ? data : new Blob([JSON.stringify(data)], { type: 'application/json' }))
+                          const a = document.createElement('a')
+                          a.href = url
+                          a.download = 'my-library-data.json'
+                          a.click()
+                          window.URL.revokeObjectURL(url)
+                          toast.success('Data export downloaded')
+                        } catch {
+                          toast.error('Failed to export data. Please try again.')
+                        }
+                      }}
+                      className="px-4 py-2 bg-sage-500 dark:bg-sage-600 text-white rounded-lg hover:bg-sage-600 dark:hover:bg-sage-700 transition-colors text-sm font-medium"
+                    >
+                      Download My Data
+                    </button>
+                  </div>
+
+                  {/* Account Deletion */}
+                  <div className="mt-8 p-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
+                    <h3 className="text-xl font-bold text-red-700 dark:text-red-300 mb-2">Delete Account</h3>
+                    <p className="text-sm text-red-600 dark:text-red-400 mb-4">
+                      This will permanently delete your account and all associated data including checkout history, holds, favorites, and reading lists. This action cannot be undone.
+                    </p>
+                    <button
+                      onClick={async () => {
+                        if (!window.confirm('Are you sure you want to delete your account? This cannot be undone.')) return
+                        if (!window.confirm('This is your last chance. All your data will be permanently deleted. Continue?')) return
+                        try {
+                          const { fetchApi } = await import('@/lib/api-client')
+                          await fetchApi('/users/me', { method: 'DELETE' })
+                          toast.success('Account deleted. We are sorry to see you go.')
+                          logout()
+                          navigate('/')
+                        } catch {
+                          toast.error('Failed to delete account. Please contact the library for assistance.')
+                        }
+                      }}
+                      className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
+                    >
+                      <Trash2 className="w-4 h-4 inline mr-2" />
+                      Delete My Account
+                    </button>
                   </div>
                 </div>
               )}

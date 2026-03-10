@@ -230,7 +230,7 @@ Option 1: At the Library Desk
 5. They'll give you a new PIN on the spot
 
 Option 2: By Phone
-1. Call the library: (555) 123-4567
+1. Call the library: (555) 867-5309
 2. Ask: "I need to reset my library card PIN"
 3. Staff will ask verification questions
 4. They'll assign you a new PIN over the phone

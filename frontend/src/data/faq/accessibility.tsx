@@ -57,7 +57,7 @@ export const accessibilityCategory: FAQCategory = {
             <li>Help you find your next great read</li>
             <li>Assist with any library service</li>
           </ul>
-          <p className="text-sm mt-3">Just ask at the desk, or call ahead: <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a></p>
+          <p className="text-sm mt-3">Just ask at the desk, or call ahead: <a href="tel:5558675309" className="text-lsc-orange hover:underline">(555) 867-5309</a></p>
         </div>
       ),
     },
@@ -74,7 +74,7 @@ export const accessibilityCategory: FAQCategory = {
             <li>Seniors who have difficulty traveling</li>
           </ul>
           <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
-            <strong>To register:</strong> Sign up online at your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link> page under the Home Delivery tab, or call <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a>.
+            <strong>To register:</strong> Sign up online at your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link> page under the Home Delivery tab, or call <a href="tel:5558675309" className="text-lsc-orange hover:underline">(555) 867-5309</a>.
           </p>
         </div>
       ),

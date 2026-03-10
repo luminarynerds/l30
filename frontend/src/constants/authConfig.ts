@@ -80,7 +80,7 @@ export const AUTH_CONFIG = {
     CARD_INVALID: 'Library card numbers look like LSC followed by 6 digits - for example, LSC123456. Check your physical card!',
     PIN_REQUIRED: 'Your PIN is the 4-6 digit number you created when you signed up',
     PIN_INVALID: 'PINs are 4 to 6 digits, numbers only - like 1234 or 123456',
-    PHONE_INVALID: "That phone number doesn't look quite right. Try a format like (555) 123-4567",
+    PHONE_INVALID: "That phone number doesn't look quite right. Try a format like (555) 867-5309",
     FIRST_NAME_REQUIRED: "What should we call you? Your first name helps us personalize your experience",
     LAST_NAME_REQUIRED: "We'll need your last name too",
   },
@@ -96,11 +96,11 @@ export const AUTH_CONFIG = {
   // Error messages - warm, supportive, and helpful
   ERROR_MESSAGES: {
     RATE_LIMITED: "Whoa, that's a lot of attempts! Let's take a 5-minute breather, then try again. If you're having trouble remembering your password, the 'Forgot Password' link is there for you.",
-    ACCOUNT_LOCKED: "For your security, we've temporarily locked this account after several login attempts. You can try again in 30 minutes, or call us at (555) 123-4567 and we'll help sort it out.",
+    ACCOUNT_LOCKED: "For your security, we've temporarily locked this account after several login attempts. You can try again in 30 minutes, or call us at (555) 867-5309 and we'll help sort it out.",
     INVALID_CREDENTIALS: "Hmm, we couldn't find that combination. Double-check your email and password? If you've forgotten your password, the 'Forgot Password' link can help you get back in.",
-    NETWORK_ERROR: "It looks like we've lost our connection. Here's what you can try:\n1. Check that your WiFi or internet is connected\n2. Refresh the page\n3. Wait a moment and try again\n\nIf you're still having trouble, give us a call at (555) 123-4567 - we're happy to help!",
-    SERVER_ERROR: "Our system is taking a quick break right now. We're working on it! Please try again in a few minutes. If you need immediate assistance, call us at (555) 123-4567.",
+    NETWORK_ERROR: "It looks like we've lost our connection. Here's what you can try:\n1. Check that your WiFi or internet is connected\n2. Refresh the page\n3. Wait a moment and try again\n\nIf you're still having trouble, give us a call at (555) 867-5309 - we're happy to help!",
+    SERVER_ERROR: "Our system is taking a quick break right now. We're working on it! Please try again in a few minutes. If you need immediate assistance, call us at (555) 867-5309.",
     GENERIC_LOGIN_FAILED: "Hmm, we couldn't sign you in. Double-check your email and password? If you've forgotten your password, the 'Forgot Password' link can help you get back in.",
-    GENERIC_REGISTER_FAILED: "We weren't able to create your account just yet. This usually happens when:\n- The email address is already in use\n- The password doesn't meet our requirements\n- There's a connection hiccup\n\nGive it another try, and if it's still not working, we're here to help at (555) 123-4567.",
+    GENERIC_REGISTER_FAILED: "We weren't able to create your account just yet. This usually happens when:\n- The email address is already in use\n- The password doesn't meet our requirements\n- There's a connection hiccup\n\nGive it another try, and if it's still not working, we're here to help at (555) 867-5309.",
   },
 }

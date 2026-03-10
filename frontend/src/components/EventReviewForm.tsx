@@ -67,8 +67,8 @@ export default function EventReviewForm({ event, onClose, onSuccess: _onSuccess 
               </p>
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
                 {t('events.review.feedbackPrefix')}{' '}
-                <a href="mailto:events@library2030.org" className="text-lsc-orange hover:underline">
-                  events@library2030.org
+                <a href="mailto:events@littleschitt.com" className="text-lsc-orange hover:underline">
+                  events@littleschitt.com
                 </a>{' '}
                 {t('events.review.feedbackSuffix')}
               </p>

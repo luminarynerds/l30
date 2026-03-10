@@ -31,7 +31,7 @@ const DEFAULT_MAILCHIMP_CONFIG: MailchimpConfig = {
   mailchimp_list_id: '',
   email_domain: 'library2030.org',
   sendgrid_api_key: '',
-  from_email: 'noreply@library2030.org',
+  from_email: 'noreply@littleschitt.com',
   email_daily_send_cap: 500,
   email_dedup_window_hours: 24,
   email_alert_threshold: 100,

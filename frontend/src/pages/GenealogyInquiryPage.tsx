@@ -349,7 +349,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
                 value={formData.phone}
                 onChange={handleChange}
                 className={inputClass}
-                placeholder="(555) 123-4567"
+                placeholder="(555) 867-5309"
               />
             </div>
           </div>

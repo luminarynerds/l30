@@ -97,10 +97,10 @@ export class ErrorBoundary extends Component<Props, State> {
                 <li className="pl-2">
                   <strong>Contact us</strong> - If the problem continues, please email{' '}
                   <a
-                    href="mailto:hello@library2030.org"
+                    href="mailto:hello@littleschitt.com"
                     className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
                   >
-                    hello@library2030.org
+                    hello@littleschitt.com
                   </a>
                 </li>
               </ol>

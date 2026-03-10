@@ -439,7 +439,7 @@ export default function RoomBookingPage() {
                 type="tel"
                 value={phone}
                 onChange={e => setPhone(e.target.value)}
-                placeholder="(555) 123-4567"
+                placeholder="(555) 867-5309"
                 className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
@@ -488,7 +488,7 @@ export default function RoomBookingPage() {
           Questions about room reservations?
         </h3>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
-          Contact the front desk at <strong>(555) 123-4567</strong> or visit us in person at <strong>123 Main Street</strong>.
+          Contact the front desk at <strong>(555) 867-5309</strong> or visit us in person at <strong>123 Main Street</strong>.
         </p>
         <a href="/contact" className="text-lsc-orange hover:text-lsc-orange/80 font-semibold">
           Contact us &rarr;

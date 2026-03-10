@@ -10,6 +10,7 @@ import {
   Calendar,
   BookOpen,
   Zap,
+  X,
 } from 'lucide-react'
 import { fetchApi } from '@/lib/api-client'
 import { clsx } from '@/utils/helpers'

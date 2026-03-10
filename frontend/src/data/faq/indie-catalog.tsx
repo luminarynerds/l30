@@ -89,7 +89,7 @@ export const indieCatalogCategory: FAQCategory = {
             </div>
           </div>
           <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
-            <strong>Note:</strong> Indie author registration is temporarily paused while we improve the system. Email <a href="mailto:indie@library2030.org" className="text-lsc-orange hover:underline">indie@library2030.org</a> to express interest.
+            <strong>Note:</strong> Indie author registration is temporarily paused while we improve the system. Email <a href="mailto:indie@littleschitt.com" className="text-lsc-orange hover:underline">indie@littleschitt.com</a> to express interest.
           </p>
         </div>
       ),
@@ -110,7 +110,7 @@ export const indieCatalogCategory: FAQCategory = {
             <strong>If changes are needed:</strong> You'll receive clear feedback on exactly what to revise before resubmitting.
           </p>
           <p className="mt-4 text-sm">
-            Questions? Email <a href="mailto:indie@library2030.org" className="text-lsc-orange hover:underline">indie@library2030.org</a> or visit our <Link to="/indie" className="text-lsc-orange hover:underline">Indie Catalog page</Link>.
+            Questions? Email <a href="mailto:indie@littleschitt.com" className="text-lsc-orange hover:underline">indie@littleschitt.com</a> or visit our <Link to="/indie" className="text-lsc-orange hover:underline">Indie Catalog page</Link>.
           </p>
         </div>
       ),
