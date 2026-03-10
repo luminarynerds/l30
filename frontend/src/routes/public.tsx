@@ -1,8 +1,9 @@
 import { lazy } from 'react'
 import { Navigate, Route } from 'react-router-dom'
 import { lazyWithRetry } from '../utils/lazyWithRetry'
-import HomePage from '../pages/HomePage'
 import { withAuth, withFeature, withStreamingFeature } from './routeGuards'
+
+const HomePage = lazy(() => import('../pages/HomePage'))
 
 const EventsPage = lazy(() => import('../pages/EventsPage'))
 const EventDetailPage = lazy(() => import('../pages/EventDetailPage'))
@@ -232,6 +233,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="teacher/family-challenges" element={withFeature('learning_platform_enabled', withAuth(<FamilyReadingChallengesPage />))} />
       <Route path="teacher/library-visits" element={withFeature('learning_platform_enabled', withAuth(<LibraryVisitSchedulingPage />))} />
       <Route path="learning-paths" element={withFeature('learning_platform_enabled', <LearningPathsPage />)} />
+      <Route path="learning" element={<Navigate to="/learning-paths" replace />} />
       <Route path="learning-paths/:id" element={withFeature('learning_platform_enabled', <LearningPathDetailPage />)} />
       <Route path="rubrics" element={withFeature('learning_platform_enabled', <RubricsPage />)} />
       <Route path="rubrics/:rubricId" element={withFeature('learning_platform_enabled', <RubricDetailPage />)} />
@@ -245,8 +247,10 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="public-reading-lists/:id" element={<PublicReadingListDetailPage />} />
       <Route path="tech-support" element={<Navigate to="/tech" replace />} />
       <Route path="self-service-tech" element={<Navigate to="/tech" replace />} />
+      <Route path="hotspot" element={<Navigate to="/tech" replace />} />
       <Route path="guides" element={<GuidesIndexPage />} />
       <Route path="guides/wireless-printing" element={<WirelessPrintingGuide />} />
+      <Route path="printing" element={<Navigate to="/guides/wireless-printing" replace />} />
       <Route path="guides/email-account" element={<EmailAccountGuide />} />
       <Route path="guides/wifi-troubleshooting" element={<WiFiTroubleshootingGuide />} />
       <Route path="guides/password-reset" element={<PasswordResetGuide />} />
