@@ -2253,29 +2253,29 @@
     "exploreProgram": "Explore Program",
     "programs": {
       "homeworkHelp": {
-        "title": "Homework Help & Tutoring",
-        "description": "One-on-one and small group tutoring sessions with trained volunteers. Get help with math, reading, science, and more.",
-        "ageGroup": "Ages 6-18"
+        "title": "Homework Help",
+        "description": "Free tutoring and study support for K-12 students.",
+        "ageGroup": "Ages 5-18"
       },
       "codingTracks": {
         "title": "Coding Tracks",
-        "description": "Learn to code from scratch or level up your skills. From Scratch and Python to web development and game design.",
-        "ageGroup": "Ages 10-18"
+        "description": "Learn to code with hands-on projects, from Scratch to Python.",
+        "ageGroup": "Ages 8-18"
       },
       "teenMentors": {
         "title": "Teen Mentors",
-        "description": "Connect with trained peer mentors who get it. Leadership development, college prep, and real talk about the future.",
-        "ageGroup": "Ages 14-18"
+        "description": "Peer mentorship program where teens support younger readers.",
+        "ageGroup": "Ages 13-18"
       },
       "makerspace": {
         "title": "Youth Makerspace",
-        "description": "3D printers, laser cutters, sewing machines, and more. Bring your ideas to life with hands-on tools and guidance.",
-        "ageGroup": "Ages 8-18"
+        "description": "3D printing, electronics, and creative projects in a supervised space.",
+        "ageGroup": "Ages 10-18"
       },
       "archives": {
-        "title": "Young Archivists",
-        "description": "Discover local history and learn how to preserve it. Digitize photos, record oral histories, and build community archives.",
-        "ageGroup": "Ages 12-18"
+        "title": "Community Archives",
+        "description": "Help preserve local history through oral histories and digitization.",
+        "ageGroup": "Ages 14+"
       }
     }
   },
