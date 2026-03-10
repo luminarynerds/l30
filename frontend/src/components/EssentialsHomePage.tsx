@@ -65,14 +65,14 @@ export default function EssentialsHomePage() {
               className={`inline-flex items-center gap-2 px-2 py-0.5 text-xs font-medium tracking-wide uppercase ${
                 isOpen
                   ? 'text-[#2B7A5F] dark:text-[#4ADE80]'
-                  : 'text-[#C44D2B] dark:text-[#E07254]'
+                  : 'text-[#A86060] dark:text-[#E07254]'
               }`}
               role="status"
               aria-live="polite"
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  isOpen ? 'bg-[#2B7A5F] dark:bg-[#4ADE80]' : 'bg-[#C44D2B] dark:bg-[#E07254]'
+                  isOpen ? 'bg-[#2B7A5F] dark:bg-[#4ADE80]' : 'bg-[#A86060] dark:bg-[#E07254]'
                 }`}
                 aria-hidden="true"
               />
@@ -96,12 +96,12 @@ export default function EssentialsHomePage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Title, author, subject, ISBN..."
-                className="flex-1 px-4 py-3 text-base bg-white dark:bg-[#1E1E1C] border border-[#C8C8C2] dark:border-[#444440] border-r-0 text-[#111111] dark:text-[#F5F5F0] placeholder:text-[#A8A8A2] dark:placeholder:text-[#6B6B66] focus:outline-none focus:border-[#C44D2B] dark:focus:border-[#D4623F] focus:ring-1 focus:ring-[#C44D2B] dark:focus:ring-[#D4623F]"
+                className="flex-1 px-4 py-3 text-base bg-white dark:bg-[#1E1E1C] border border-[#C8C8C2] dark:border-[#444440] border-r-0 text-[#111111] dark:text-[#F5F5F0] placeholder:text-[#A8A8A2] dark:placeholder:text-[#6B6B66] focus:outline-none focus:border-[#A86060] dark:focus:border-[#D49898] focus:ring-1 focus:ring-[#A86060] dark:focus:ring-[#D49898]"
                 autoComplete="off"
               />
               <button
                 type="submit"
-                className="px-5 py-3 bg-[#C44D2B] hover:bg-[#A53D22] text-white font-medium text-sm transition-colors focus-visible:outline-2 focus-visible:outline-[#C44D2B] focus-visible:outline-offset-2"
+                className="px-5 py-3 bg-[#A86060] hover:bg-[#A53D22] text-white font-medium text-sm transition-colors focus-visible:outline-2 focus-visible:outline-[#A86060] focus-visible:outline-offset-2"
                 aria-label="Search"
               >
                 <Search className="w-5 h-5" aria-hidden="true" />
@@ -125,7 +125,7 @@ export default function EssentialsHomePage() {
                 <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Browse Full Catalog</span>
                 <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">Books, audiobooks, DVDs, games, digital media</span>
               </div>
-              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#C44D2B] dark:group-hover:text-[#D4623F] transition-colors" aria-hidden="true">&rarr;</span>
+              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
             </a>
 
             <a
@@ -139,7 +139,7 @@ export default function EssentialsHomePage() {
                   {isAuthenticated ? 'Checkouts, holds, fines, reading history' : 'Sign in to view your account'}
                 </span>
               </div>
-              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#C44D2B] dark:group-hover:text-[#D4623F] transition-colors" aria-hidden="true">&rarr;</span>
+              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
             </a>
 
             <a
@@ -151,7 +151,7 @@ export default function EssentialsHomePage() {
                 <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Events &amp; Programs</span>
                 <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">Classes, readings, kids' programs, community events</span>
               </div>
-              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#C44D2B] dark:group-hover:text-[#D4623F] transition-colors" aria-hidden="true">&rarr;</span>
+              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
             </a>
 
             <a
@@ -163,7 +163,7 @@ export default function EssentialsHomePage() {
                 <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Reserve a Room</span>
                 <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">Study rooms, meeting spaces, recording studio</span>
               </div>
-              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#C44D2B] dark:group-hover:text-[#D4623F] transition-colors" aria-hidden="true">&rarr;</span>
+              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
             </a>
 
             <a
@@ -175,7 +175,7 @@ export default function EssentialsHomePage() {
                 <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Online Resources</span>
                 <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">Databases, streaming, e-books, research tools</span>
               </div>
-              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#C44D2B] dark:group-hover:text-[#D4623F] transition-colors" aria-hidden="true">&rarr;</span>
+              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
             </a>
 
             <a
@@ -187,7 +187,7 @@ export default function EssentialsHomePage() {
                 <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Ask a Librarian</span>
                 <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">Chat, email, or call for research help</span>
               </div>
-              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#C44D2B] dark:group-hover:text-[#D4623F] transition-colors" aria-hidden="true">&rarr;</span>
+              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
             </a>
           </div>
         </nav>
@@ -210,7 +210,7 @@ export default function EssentialsHomePage() {
                         isToday ? 'bg-[#FEF7F5] dark:bg-[#2A1A15]' : ''
                       }`}
                     >
-                      <td className={`px-4 py-2 font-mono text-xs ${isToday ? 'font-semibold text-[#C44D2B] dark:text-[#D4623F]' : 'text-[#6B6B66] dark:text-[#A8A8A2]'}`}>
+                      <td className={`px-4 py-2 font-mono text-xs ${isToday ? 'font-semibold text-[#A86060] dark:text-[#D49898]' : 'text-[#6B6B66] dark:text-[#A8A8A2]'}`}>
                         {DAY_NAMES[day]}
                       </td>
                       <td className={`px-4 py-2 text-right font-mono text-xs ${isToday ? 'font-semibold text-[#111111] dark:text-[#F5F5F0]' : 'text-[#4D4D4A] dark:text-[#C8C8C2]'}`}>
@@ -233,7 +233,7 @@ export default function EssentialsHomePage() {
             </div>
             <button
               onClick={() => navigate('/card-application')}
-              className="px-4 py-2 bg-[#C44D2B] hover:bg-[#A53D22] text-white text-sm font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#C44D2B] focus-visible:outline-offset-2"
+              className="px-4 py-2 bg-[#A86060] hover:bg-[#A53D22] text-white text-sm font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#A86060] focus-visible:outline-offset-2"
             >
               Apply now
             </button>

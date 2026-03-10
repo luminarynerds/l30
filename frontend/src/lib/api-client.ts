@@ -1,3 +1,5 @@
+import { getAccessToken } from '../utils/tokenStore'
+
 const API_BASE = import.meta.env.VITE_API_URL || '/api/v1'
 
 interface RequestOptions {
@@ -5,10 +7,11 @@ interface RequestOptions {
   params?: Record<string, any>
   body?: string
   headers?: Record<string, string>
+  token?: string
 }
 
 export async function apiClient<T = any>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', params, body, headers = {} } = options
+  const { method = 'GET', params, body, headers = {}, token: explicitToken } = options
 
   let url = `${API_BASE}${path}`
   if (params) {
@@ -22,7 +25,7 @@ export async function apiClient<T = any>(path: string, options: RequestOptions =
     if (qs) url += `?${qs}`
   }
 
-  const token = localStorage.getItem('token')
+  const token = explicitToken || getAccessToken()
   const res = await fetch(url, {
     method,
     headers: {
@@ -34,7 +37,15 @@ export async function apiClient<T = any>(path: string, options: RequestOptions =
   })
 
   if (!res.ok) {
-    throw new Error(`API error: ${res.status} ${res.statusText}`)
+    let detail = res.statusText
+    try {
+      const errorBody = await res.json()
+      detail = errorBody.detail || detail
+    } catch { /* ignore parse errors */ }
+    const err = new Error(detail) as any
+    err.status = res.status
+    err.detail = detail
+    throw err
   }
 
   return res.json()

@@ -11,7 +11,7 @@ export const themeColors = {
     axis: '#8B7B6A',
     axisDark: '#A09CA8',
     primary: '#7C6545',
-    primaryDark: '#D4A0A0',
+    primaryDark: '#C88080',
     secondary: '#4A6B5A',
     secondaryDark: '#7BA098',
     accent: '#8B6EA8',
@@ -57,7 +57,7 @@ export const themeColors = {
     bg: '#FAFAF8',
     bgDark: '#232221',
     ring: '#A88B50', // amber-600
-    ringDark: '#D4A0A0',
+    ringDark: '#C88080',
   },
 
   // Section theme backgrounds

@@ -10,23 +10,23 @@ export default {
         'lsc-cream': '#F0ECF0',            // Warm white (light mode base / dark text)
         'lsc-dark': '#1E1A24',              // Deep plum (dark base)
         'lsc-brown': '#2A2530',             // Surface plum
-        'lsc-orange': '#D4A0A0',            // Dusty rose accent
-        'lsc-orange-light': '#E0B4B4',      // Lighter rose
+        'lsc-orange': '#C88080',            // Deepened rose accent (neuro-friendly)
+        'lsc-orange-light': '#D49898',      // Lighter rose
         'lsc-white': 'var(--card-white)',     // Card surface (theme-aware)
         'lsc-border': 'var(--border-light)', // Subtle border (theme-aware)
         'lsc-foundation-green': '#7BA098',  // Muted sage
         sage: {
-          DEFAULT: '#D4A0A0',
-          50: '#FAF5F5',
-          100: '#F5ECEC',
-          200: '#EBDADA',
-          300: '#E0B4B4',
-          400: '#D4A0A0',
-          500: '#C48888',
-          600: '#A86E6E',
-          700: '#8A5656',
-          800: '#6B4242',
-          900: '#4D3030',
+          DEFAULT: '#C88080',
+          50: '#FAF3F3',
+          100: '#F2E0E0',
+          200: '#E6C8C8',
+          300: '#D49898',
+          400: '#C88080',
+          500: '#B07070',
+          600: '#904E4E',
+          700: '#783E3E',
+          800: '#602E2E',
+          900: '#482020',
         },
         earth: {
           DEFAULT: '#8A8690',
@@ -55,17 +55,17 @@ export default {
           900: '#2A2530',
         },
         amber: {
-          DEFAULT: '#D4A0A0',
-          50: '#FAF5F5',
-          100: '#F5ECEC',
-          200: '#EBDADA',
-          300: '#E0B4B4',
-          400: '#D4A0A0',
-          500: '#C48888',
-          600: '#A86E6E',
-          700: '#8A5656',
-          800: '#6B4242',
-          900: '#4D3030',
+          DEFAULT: '#C88080',
+          50: '#FAF3F3',
+          100: '#F2E0E0',
+          200: '#E6C8C8',
+          300: '#D49898',
+          400: '#C88080',
+          500: '#B07070',
+          600: '#904E4E',
+          700: '#783E3E',
+          800: '#602E2E',
+          900: '#482020',
         },
         forest: {
           500: '#7BA098',
@@ -76,19 +76,19 @@ export default {
         },
         education: {
           primary: '#7BA098',
-          secondary: '#D4A0A0',
+          secondary: '#C88080',
         },
         kids: {
-          DEFAULT: '#E0B4B4',
-          light: '#FAF5F5',
-          accent: '#D4A0A0',
-          dark: '#A86E6E',
+          DEFAULT: '#D49898',
+          light: '#FAF3F3',
+          accent: '#C88080',
+          dark: '#904E4E',
         },
         teen: {
-          DEFAULT: '#D4A0A0',
-          light: '#FAF5F5',
+          DEFAULT: '#C88080',
+          light: '#FAF3F3',
           accent: '#7BA098',
-          dark: '#8A5656',
+          dark: '#783E3E',
         },
         staff: {
           DEFAULT: '#7BA098',
@@ -97,10 +97,10 @@ export default {
           dark: '#5B8078',
         },
         resources: {
-          DEFAULT: '#D4A0A0',
-          light: '#FAF5F5',
-          accent: '#E0B4B4',
-          dark: '#A86E6E',
+          DEFAULT: '#C88080',
+          light: '#FAF3F3',
+          accent: '#D49898',
+          dark: '#904E4E',
         },
       },
       fontFamily: {
@@ -122,7 +122,7 @@ export default {
         'soft-md': '0 2px 6px -1px rgba(0, 0, 0, 0.16)',
         'soft-lg': '0 4px 12px -2px rgba(0, 0, 0, 0.2)',
         'soft-xl': '0 8px 24px -4px rgba(0, 0, 0, 0.24)',
-        'glow-rose': '0 0 20px rgba(212, 160, 160, 0.15)',
+        'glow-rose': '0 0 20px rgba(200, 128, 128, 0.15)',
       },
       keyframes: {
         'slide-up': {
@@ -193,25 +193,25 @@ export default {
       const focusUtilities = {
         '.focus-ring': {
           '&:focus-visible': {
-            outline: '2px solid #D4A0A0',
+            outline: '2px solid #C88080',
             'outline-offset': '2px',
           },
         },
         '.focus-ring-strong': {
           '&:focus-visible': {
-            outline: '3px solid #D4A0A0',
+            outline: '3px solid #C88080',
             'outline-offset': '2px',
           },
         },
         '.focus-ring-inset': {
           '&:focus-visible': {
-            outline: '2px solid #D4A0A0',
+            outline: '2px solid #C88080',
             'outline-offset': '-2px',
           },
         },
         '.focus-ring-dark': {
           '&:focus-visible': {
-            outline: '3px solid #D4A0A0',
+            outline: '3px solid #C88080',
             'outline-offset': '2px',
           },
         },

@@ -260,66 +260,66 @@ export default function AccountPage(): React.ReactElement {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-cream flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70" />
+      <div className="min-h-screen bg-cream dark:bg-lsc-dark flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
       </div>
     )
   }
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-cream py-12 px-4">
+      <div className="min-h-screen bg-cream dark:bg-lsc-dark py-12 px-4">
         <div className="max-w-md mx-auto">
-          <div className="bg-white rounded-2xl shadow-md p-8">
+          <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-md p-8">
             <div className="flex items-center justify-center mb-6">
-              <User className="w-12 h-12 text-lsc-dark/70" />
+              <User className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70" />
             </div>
-            <h2 className="text-2xl font-bold text-lsc-dark text-center mb-6">
+            <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream text-center mb-6">
               {mode === 'login' ? 'Sign In' : 'Create Account'}
             </h2>
             
             <form onSubmit={handleAuthSubmit} className="space-y-4">
               {mode === 'register' && (
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark mb-1">Name</label>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Name</label>
                   <input
                     type="text"
                     placeholder="Your name"
                     value={formData.first_name}
                     onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
-                    className="w-full px-4 py-2 bg-white border border-lsc-border rounded-2xl text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-4 py-2 bg-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-2xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                     required
                   />
                 </div>
               )}
               
               <div>
-                <label className="block text-sm font-medium text-lsc-dark mb-1">Email</label>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Email</label>
                 <input
                   type="email"
                   placeholder="your@email.com"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-2 bg-white border border-lsc-border rounded-2xl text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 bg-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-2xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-lsc-dark mb-1">Password</label>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Password</label>
                 <div className="relative">
                   <input
                     type={showPassword ? 'text' : 'password'}
                     placeholder="••••••••"
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="w-full px-4 py-2 bg-white border border-lsc-border rounded-2xl text-lsc-dark placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-4 py-2 bg-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-2xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 hover:text-lsc-dark"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
@@ -350,7 +350,7 @@ export default function AccountPage(): React.ReactElement {
             <div className="mt-4 text-center">
               <button
                 onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
-                className="text-lsc-dark/70 hover:text-lsc-dark text-sm"
+                className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream text-sm"
               >
                 {mode === 'login' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
               </button>
@@ -383,7 +383,7 @@ export default function AccountPage(): React.ReactElement {
           </div>
           <button
             onClick={handleLogout}
-            className="flex items-center gap-2 px-4 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors"
+            className="flex items-center gap-2 px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
           >
             <LogOut className="w-5 h-5" />
             Sign Out
@@ -423,30 +423,30 @@ export default function AccountPage(): React.ReactElement {
                   <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Account Overview</h2>
                   
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-                    <div className="bg-sage/10 rounded-2xl p-4">
+                    <div className="bg-sage/10 dark:bg-sage/20 rounded-2xl p-4">
                       <div className="flex items-center gap-3 mb-2">
-                        <Book className="w-6 h-6 text-lsc-dark/70" />
-                        <span className="text-sm text-lsc-dark/70">Active Checkouts</span>
+                        <Book className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Checkouts</span>
                       </div>
                       <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
                         {checkouts.filter(c => c.status === 'active' || c.status === 'overdue').length}
                       </p>
                     </div>
                     
-                    <div className="bg-amber/10 rounded-2xl p-4">
+                    <div className="bg-amber/10 dark:bg-amber/20 rounded-2xl p-4">
                       <div className="flex items-center gap-3 mb-2">
                         <Clock className="w-6 h-6 text-amber" />
-                        <span className="text-sm text-lsc-dark/70">Active Holds</span>
+                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Holds</span>
                       </div>
                       <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
                         {holds.filter(h => h.status === 'pending' || h.status === 'ready').length}
                       </p>
                     </div>
                     
-                    <div className="bg-red-50 rounded-2xl p-4">
+                    <div className="bg-red-50 dark:bg-red-900/20 rounded-2xl p-4">
                       <div className="flex items-center gap-3 mb-2">
-                        <DollarSign className="w-6 h-6 text-red-600" />
-                        <span className="text-sm text-lsc-dark/70">Outstanding Fines</span>
+                        <DollarSign className="w-6 h-6 text-red-600 dark:text-red-400" />
+                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding Fines</span>
                       </div>
                       <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">${Number(finesSummary.total_outstanding ?? 0).toFixed(2)}</p>
                     </div>
@@ -456,16 +456,16 @@ export default function AccountPage(): React.ReactElement {
                     <div>
                       <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Recent Checkouts</h3>
                       {checkoutsLoading ? (
-                        <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70" />
+                        <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                       ) : checkouts.length === 0 ? (
-                        <p className="text-lsc-dark/70">No active checkouts</p>
+                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active checkouts</p>
                       ) : (
                         <div className="space-y-2">
                           {checkouts.slice(0, 3).map(checkout => (
                             <div key={checkout.id} className="flex items-center justify-between p-3 bg-cream dark:bg-earth-800 rounded-2xl">
                               <div>
                                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">{checkout.item_title}</p>
-                                <p className="text-sm text-lsc-dark/70">Due {formatDate(checkout.due_date)}</p>
+                                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Due {formatDate(checkout.due_date)}</p>
                               </div>
                               {isOverdue(checkout.due_date) && (
                                 <AlertCircle className="w-5 h-5 text-red-600" />
@@ -479,16 +479,16 @@ export default function AccountPage(): React.ReactElement {
                     <div>
                       <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Active Holds</h3>
                       {holdsLoading ? (
-                        <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70" />
+                        <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                       ) : holds.length === 0 ? (
-                        <p className="text-lsc-dark/70">No active holds</p>
+                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active holds</p>
                       ) : (
                         <div className="space-y-2">
                           {holds.slice(0, 3).map(hold => (
                             <div key={hold.id} className="flex items-center justify-between p-3 bg-cream dark:bg-earth-800 rounded-2xl">
                               <div>
                                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">{hold.item_title}</p>
-                                <p className="text-sm text-lsc-dark/70">
+                                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                                   {hold.status === 'ready' ? 'Ready for pickup' : `Position: ${hold.position}`}
                                 </p>
                               </div>
@@ -508,7 +508,7 @@ export default function AccountPage(): React.ReactElement {
                       <div>
                         <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">My Upcoming Events</h3>
                         {eventsLoading ? (
-                          <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70" />
+                          <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                         ) : (
                           <div className="space-y-2">
                             {myEvents.slice(0, 4).map((reg) => {
@@ -596,12 +596,12 @@ export default function AccountPage(): React.ReactElement {
 
                   {checkoutsLoading ? (
                     <div className="flex justify-center py-12">
-                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70" />
+                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
                   ) : checkouts.length === 0 ? (
                     <div className="text-center py-12">
                       <Book className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-                      <p className="text-lsc-dark/70">No active checkouts</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active checkouts</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
@@ -619,7 +619,7 @@ export default function AccountPage(): React.ReactElement {
                                 <p className="text-lsc-dark/70 text-sm mt-1">by {checkout.item_author}</p>
                               )}
                               <div className="flex items-center gap-4 mt-3 text-sm">
-                                <div className="flex items-center gap-1 text-lsc-dark/70">
+                                <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                                   <Calendar className="w-4 h-4" />
                                   <span>Checked out: {formatDate(checkout.checked_out_at)}</span>
                                 </div>
@@ -668,12 +668,12 @@ export default function AccountPage(): React.ReactElement {
 
                   {holdsLoading ? (
                     <div className="flex justify-center py-12">
-                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70" />
+                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
                   ) : holds.length === 0 ? (
                     <div className="text-center py-12">
                       <Clock className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-                      <p className="text-lsc-dark/70">No active holds</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active holds</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
@@ -694,7 +694,7 @@ export default function AccountPage(): React.ReactElement {
                               {hold.item_author && (
                                 <p className="text-lsc-dark/70 text-sm mt-1">by {hold.item_author}</p>
                               )}
-                              <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70">
+                              <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                                 <div className="flex items-center gap-1">
                                   <Calendar className="w-4 h-4" />
                                   <span>Placed: {formatDate(hold.created_at)}</span>
@@ -749,12 +749,12 @@ export default function AccountPage(): React.ReactElement {
 
                   {favoritesLoading ? (
                     <div className="flex justify-center py-12">
-                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70" />
+                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
                   ) : favorites.length === 0 ? (
                     <div className="text-center py-12">
                       <Heart className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-                      <p className="text-lsc-dark/70">No favorites yet</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No favorites yet</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
@@ -769,7 +769,7 @@ export default function AccountPage(): React.ReactElement {
                               {favorite.catalog_item.item_type && (
                                 <p className="text-lsc-dark/70 text-sm mt-1">Type: {favorite.catalog_item.item_type}</p>
                               )}
-                              <div className="flex items-center gap-1 mt-3 text-sm text-lsc-dark/70">
+                              <div className="flex items-center gap-1 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                                 <Calendar className="w-4 h-4" />
                                 <span>Added: {formatDate(favorite.created_at)}</span>
                               </div>
@@ -812,12 +812,12 @@ export default function AccountPage(): React.ReactElement {
 
                   {listsLoading ? (
                     <div className="flex justify-center py-12">
-                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70" />
+                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
                   ) : lists.length === 0 ? (
                     <div className="text-center py-12">
                       <List className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-                      <p className="text-lsc-dark/70">No reading lists yet</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No reading lists yet</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
@@ -829,7 +829,7 @@ export default function AccountPage(): React.ReactElement {
                               {list.description && (
                                 <p className="text-lsc-dark/70 text-sm mt-1">{list.description}</p>
                               )}
-                              <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70">
+                              <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                                 <div className="flex items-center gap-1">
                                   <Book className="w-4 h-4" />
                                   <span>{list.item_count} {list.item_count === 1 ? 'item' : 'items'}</span>
@@ -882,12 +882,12 @@ export default function AccountPage(): React.ReactElement {
 
                   {historyLoading ? (
                     <div className="flex justify-center py-12">
-                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70" />
+                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
                   ) : history.length === 0 ? (
                     <div className="text-center py-12">
                       <History className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-                      <p className="text-lsc-dark/70">No checkout history</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No checkout history</p>
                     </div>
                   ) : (
                     <div className="space-y-3">
@@ -897,7 +897,7 @@ export default function AccountPage(): React.ReactElement {
                           {item.item_author && (
                             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream mt-1">by {item.item_author}</p>
                           )}
-                          <div className="flex items-center gap-4 mt-2 text-sm text-lsc-dark/70">
+                          <div className="flex items-center gap-4 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                             <span>Checked out: {formatDate(item.checked_out_at)}</span>
                             {item.returned_at && <span>Returned: {formatDate(item.returned_at)}</span>}
                           </div>

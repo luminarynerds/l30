@@ -201,11 +201,62 @@ export async function unifiedSearch(
 
   try {
     return await fetchApi<UnifiedSearchResponse>(`/search/unified?${urlParams}`)
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Unified search failed')
+  } catch {
+    // Fallback to /catalog endpoint when unified search is not available
+    const fallbackParams = new URLSearchParams()
+    if (params.query && params.query !== '*') fallbackParams.set('search', params.query)
+    if (params.limit !== undefined) fallbackParams.set('limit', String(params.limit))
+    if (params.offset !== undefined) {
+      const page = Math.floor((params.offset) / (params.limit || 20)) + 1
+      fallbackParams.set('page', String(page))
     }
-    throw new Error('Failed to perform unified search')
+    if (params.formats && params.formats.length > 0) fallbackParams.set('item_type', params.formats[0])
+    if (params.available_only) fallbackParams.set('status', 'available')
+
+    const qs = fallbackParams.toString()
+    const catalogResponse = await fetchApi<{
+      items: Array<Record<string, any>>
+      total: number
+      page: number
+      per_page: number
+      pages: number
+    }>(`/catalog${qs ? `?${qs}` : ''}`)
+
+    const results: UnifiedSearchResult[] = catalogResponse.items.map((item) => ({
+      id: String(item.id),
+      source: 'local',
+      source_id: String(item.id),
+      title: item.title || '',
+      author: item.author || null,
+      authors: item.author ? [item.author] : [],
+      format: item.item_type || 'book',
+      format_details: [],
+      description: item.description || null,
+      cover_url: item.cover_url || null,
+      isbn: item.isbn || null,
+      publisher: item.publisher || null,
+      publication_year: item.publication_year || null,
+      subjects: item.subjects ? item.subjects.split(',').map((s: string) => s.trim()) : [],
+      language: null,
+      is_available: item.status === 'available',
+      copies_available: null,
+      copies_total: null,
+      hold_count: null,
+      estimated_wait_days: null,
+      download_formats: [],
+      relevance_score: 1,
+      related_sources: [],
+    }))
+
+    return {
+      query: params.query,
+      total_results: catalogResponse.total,
+      results,
+      sources_searched: ['local'],
+      source_counts: { local: catalogResponse.total },
+      search_time_ms: 0,
+      has_more: catalogResponse.page < catalogResponse.pages,
+    }
   }
 }
 
