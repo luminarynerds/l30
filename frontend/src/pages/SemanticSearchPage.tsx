@@ -100,8 +100,7 @@ const SEARCH_MODES: SearchModeConfig[] = [
   },
 ]
 
-const SOURCE_CONFIG: Record<string, { label: string;
-import { useTranslation } from '@/i18n' color: string }> = {
+const SOURCE_CONFIG: Record<string, { label: string; color: string }> = {
   local: { label: 'Catalog', color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' },
   gutenberg: { label: 'Gutenberg', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' },
   palace: { label: 'Palace', color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' },

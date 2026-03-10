@@ -1,0 +1,60 @@
+// Re-export barrel for backward compatibility
+export {
+  getMyCheckouts,
+  getMyHolds,
+  getMyHistory,
+  getMyFinesSummary,
+  renewCheckout,
+  cancelHold,
+} from '@/api/domains/circulation/circulation-api'
+export type {
+  Checkout,
+  Hold,
+  FinesSummary,
+} from '@/api/domains/circulation/circulation-api'
+
+export {
+  getMyFavorites,
+  removeFavorite,
+  getMyLists,
+  deleteList,
+} from '@/api/collections-api'
+export type {
+  Favorite,
+  ReadingList,
+} from '@/api/collections-api'
+
+export type { Event } from '@/api/events-api'
+
+export { fetchApi as api } from '@/lib/api-client'
+
+// Stub types and functions for event registration
+export interface MyEventRegistration {
+  id: number
+  event_id: number
+  event_title: string
+  event_date: string
+  status: string
+}
+
+export interface RegistrationCreate {
+  event_id: number
+  name?: string
+  email?: string
+  notes?: string
+}
+
+export type Registration = MyEventRegistration
+
+export async function getMyEventRegistrations(): Promise<MyEventRegistration[]> {
+  const { fetchApi } = await import('@/lib/api-client')
+  return fetchApi<MyEventRegistration[]>('/events/my-registrations')
+}
+
+export async function registerForEvent(data: RegistrationCreate): Promise<Registration> {
+  const { fetchApi } = await import('@/lib/api-client')
+  return fetchApi<Registration>(`/events/${data.event_id}/register`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+}

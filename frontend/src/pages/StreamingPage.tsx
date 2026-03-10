@@ -161,8 +161,7 @@ export default function StreamingPage() {
 }
 
 // Browse Tab Component
-function BrowseTab({ token, onCheckout }: { token: string;
-import { useTranslation } from '@/i18n' onCheckout: () => void }) {
+function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => void }) {
   const searchInputId = useId()
   const contentTypeFilterId = useId()
   const serviceFilterId = useId()
