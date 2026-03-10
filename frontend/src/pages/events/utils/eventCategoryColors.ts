@@ -135,28 +135,51 @@ const categoryColors: Record<string, CategoryColorConfig> = {
   },
 }
 
+// Map raw/snake_case category values to display-name keys
+const categoryAliases: Record<string, string> = {
+  'book_club': 'Book clubs', 'book club': 'Book clubs',
+  'children': "Children's programs", 'childrens_programs': "Children's programs",
+  'social': 'Community', 'workshop': 'Workshop',
+  'community_meetings': 'Community meetings',
+  'crafts_and_maker_events': 'Crafts and maker events',
+  'movie_screenings': 'Movie screenings', 'stem_programs': 'STEM programs',
+  'author_visits': 'Author visits', 'teen_programs': 'Teen programs',
+  'all_ages_events': 'All-ages events', 'tech_class': 'Tech Class',
+  'story_time': 'Story Time', 'storytime': 'Storytime',
+  'makerspace': 'Makerspace', 'reading': 'Reading',
+  'business': 'Business', 'community': 'Community',
+  'sports cards': 'Community', 'wnba': 'Community',
+}
+
 const defaultCategoryColor: CategoryColorConfig = {
-  bg: 'bg-lsc-cream dark:bg-lsc-dark',
-  text: 'text-lsc-orange dark:text-lsc-border',
-  border: 'border-lsc-border dark:border-lsc-brown',
+  bg: 'bg-lsc-cream dark:bg-earth-700/50',
+  text: 'text-lsc-orange dark:text-lsc-cream',
+  border: 'border-lsc-border dark:border-earth-600',
   headerBg: 'from-lsc-orange to-lsc-orange',
   headerBgDark: 'dark:from-lsc-orange dark:to-lsc-orange',
 }
 
+function resolveCategory(category: string): CategoryColorConfig {
+  if (categoryColors[category]) return categoryColors[category]
+  const alias = categoryAliases[category.toLowerCase()]
+  if (alias && categoryColors[alias]) return categoryColors[alias]
+  return defaultCategoryColor
+}
+
 export function getCategoryColorClasses(category: string | null): string {
   if (!category) return `${defaultCategoryColor.bg} ${defaultCategoryColor.text}`
-  const colors = categoryColors[category] || defaultCategoryColor
+  const colors = resolveCategory(category)
   return `${colors.bg} ${colors.text}`
 }
 
 export function getCategoryBorderClasses(category: string | null): string {
   if (!category) return defaultCategoryColor.border
-  const colors = categoryColors[category] || defaultCategoryColor
+  const colors = resolveCategory(category)
   return colors.border
 }
 
 export function getCategoryHeaderGradient(category: string | null): string {
   if (!category) return `${defaultCategoryColor.headerBg} ${defaultCategoryColor.headerBgDark}`
-  const colors = categoryColors[category] || defaultCategoryColor
+  const colors = resolveCategory(category)
   return `${colors.headerBg} ${colors.headerBgDark}`
 }

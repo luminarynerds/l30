@@ -39,3 +39,30 @@ export async function apiClient<T = any>(path: string, options: RequestOptions =
 
   return res.json()
 }
+
+// Alias used by most API modules
+export const fetchApi = apiClient
+
+// Convenience methods
+export function get<T = any>(path: string, params?: Record<string, any>): Promise<T> {
+  return apiClient<T>(path, { method: 'GET', params })
+}
+
+export function post<T = any>(path: string, data?: any): Promise<T> {
+  return apiClient<T>(path, { method: 'POST', body: data ? JSON.stringify(data) : undefined })
+}
+
+// Error utilities
+export function isApiError(error: unknown): error is Error {
+  return error instanceof Error && error.message.startsWith('API error:')
+}
+
+export function getErrorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message
+  return String(error)
+}
+
+export function getUserMessage(error: unknown, fallback: string): string {
+  if (error instanceof Error && error.message.startsWith('API error:')) return fallback
+  return fallback
+}
