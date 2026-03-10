@@ -171,9 +171,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     // Dyslexia-friendly font
     root.classList.toggle('dyslexia-font', preferences.dyslexia_font);
     if (preferences.dyslexia_font) {
-      root.setAttribute('data-dyslexia-font', 'true');
+      root.setAttribute('data-dyslexia-mode', 'true');
     } else {
-      root.removeAttribute('data-dyslexia-font');
+      root.removeAttribute('data-dyslexia-mode');
     }
 
     // High contrast

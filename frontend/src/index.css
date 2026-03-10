@@ -90,6 +90,131 @@ body {
 }
 
 /* ============================================================================
+   High Contrast mode
+   Maximum contrast ratios, bold borders, no subtle/muted colors.
+   Applied when .high-contrast class is on <html>.
+   ============================================================================ */
+
+.high-contrast {
+  color-scheme: light;
+  --bg-cream: #FFFFFF;
+  --text-dark: #000000;
+  --brown-header: #FFFFFF;
+  --accent-orange: #B22222;
+  --accent-orange-light: #CC3333;
+  --card-white: #FFFFFF;
+  --border-light: #000000;
+  --text-muted: #222222;
+  --text-muted-light: #333333;
+  --bg-subtle: #F0F0F0;
+  --bg-muted: #E0E0E0;
+  --text-heading: #000000;
+  --border-medium: #000000;
+  --border-subtle: #555555;
+  --focus-ring-color: #0000FF;
+  --ai-blue: #005500;
+  --foundation-green: #005500;
+  --shadow-soft: 0 1px 0 0 rgba(0, 0, 0, 0.5);
+}
+
+.high-contrast body,
+.high-contrast #root {
+  background-color: #FFFFFF;
+  color: #000000;
+}
+
+/* Force all text to maximum contrast */
+.high-contrast .text-gray-400,
+.high-contrast .text-gray-500,
+.high-contrast .text-gray-600,
+.high-contrast .text-slate-400,
+.high-contrast .text-slate-500,
+.high-contrast .text-slate-600,
+.high-contrast .text-neutral-400,
+.high-contrast .text-neutral-500,
+.high-contrast .text-neutral-600 {
+  color: #222222 !important;
+}
+
+.high-contrast .text-gray-700,
+.high-contrast .text-gray-800,
+.high-contrast .text-gray-900,
+.high-contrast .text-slate-700,
+.high-contrast .text-slate-800,
+.high-contrast .text-slate-900,
+.high-contrast .text-neutral-700,
+.high-contrast .text-neutral-800,
+.high-contrast .text-neutral-900,
+.high-contrast .text-black {
+  color: #000000 !important;
+}
+
+/* Backgrounds: no subtle grays, pure white */
+.high-contrast .bg-white,
+.high-contrast .bg-gray-50,
+.high-contrast .bg-gray-100,
+.high-contrast .bg-slate-50,
+.high-contrast .bg-slate-100,
+.high-contrast .bg-neutral-50,
+.high-contrast .bg-neutral-100 {
+  background-color: #FFFFFF !important;
+}
+
+.high-contrast .bg-gray-200,
+.high-contrast .bg-slate-200,
+.high-contrast .bg-neutral-200 {
+  background-color: #E0E0E0 !important;
+}
+
+/* Bold borders */
+.high-contrast .border-gray-100,
+.high-contrast .border-gray-200,
+.high-contrast .border-gray-300,
+.high-contrast .border-slate-100,
+.high-contrast .border-slate-200,
+.high-contrast .border-slate-300,
+.high-contrast .border-neutral-100,
+.high-contrast .border-neutral-200,
+.high-contrast .border-neutral-300 {
+  border-color: #000000 !important;
+}
+
+/* Links: underlined, high contrast blue */
+.high-contrast a {
+  color: #0000CC !important;
+  text-decoration: underline !important;
+}
+
+.high-contrast a:visited {
+  color: #660099 !important;
+}
+
+.high-contrast a:hover,
+.high-contrast a:focus {
+  color: #0000FF !important;
+  outline: 3px solid #0000FF !important;
+  outline-offset: 2px;
+}
+
+/* Focus indicators: thick and visible */
+.high-contrast :focus-visible {
+  outline: 3px solid #0000FF !important;
+  outline-offset: 2px;
+}
+
+/* Buttons: clear borders */
+.high-contrast button,
+.high-contrast [role="button"] {
+  border: 2px solid #000000 !important;
+}
+
+/* Status badges */
+.high-contrast .bg-green-100 { background-color: #CCFFCC !important; }
+.high-contrast .bg-red-100 { background-color: #FFCCCC !important; }
+.high-contrast .text-green-800 { color: #005500 !important; }
+.high-contrast .text-red-800 { color: #AA0000 !important; }
+
+/* ============================================================================
    Dark mode class overrides
    Force Tailwind light-mode utilities to render dark when .dark is active.
    ============================================================================ */
