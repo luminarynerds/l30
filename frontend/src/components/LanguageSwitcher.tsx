@@ -208,7 +208,7 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
       <button
         ref={buttonRef}
         onClick={() => setIsOpen(!isOpen)}
-        className="p-2 rounded-xl hover:bg-[#F5F5F0] dark:bg-earth-800/20 dark:hover:bg-earth-800/40 text-[#4D4D4A] dark:text-[#A8A8A2] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C44D2B]"
+        className="p-2 rounded-xl hover:bg-[#F5F5F0] dark:bg-earth-800/20 dark:hover:bg-earth-800/40 text-[#4D4D4A] dark:text-[#A8A8A2] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A86060]"
         aria-label={t('header.languageSelector')}
         aria-expanded={isOpen}
         aria-haspopup="menu"

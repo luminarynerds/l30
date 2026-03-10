@@ -58,7 +58,7 @@ const NavLink = memo(function NavLink({
         'flex items-center shrink-0 gap-1.5 px-2 xl:px-2.5 py-2 rounded-xl text-sm font-medium motion-safe:transition-all whitespace-nowrap',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
         isActive
-          ? 'bg-lsc-orange/10 dark:bg-earth-800/20 text-lsc-orange dark:text-[#D4623F] border-b-2 border-lsc-orange'
+          ? 'bg-lsc-orange/10 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light border-b-2 border-lsc-orange'
           : 'text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]'
       )}
       aria-current={isActive ? 'page' : undefined}
@@ -254,6 +254,14 @@ export default function Layout(): React.ReactElement {
 
           <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-2">
             <div className="flex items-center justify-between gap-2 xl:gap-4 lg:min-h-[60px] min-h-0">
+              {/* Library name */}
+              <Link
+                to="/"
+                className="shrink-0 text-lg font-bold text-earth-900 dark:text-white hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors whitespace-nowrap"
+              >
+                Little Schitt Creek Regional Library
+              </Link>
+
               {/* ─── Desktop Navigation ─── */}
               {/* 5 items: 2 direct links + 3 dropdowns (max 5 items each) */}
               <nav
@@ -592,7 +600,13 @@ export default function Layout(): React.ReactElement {
                 />
               </div>
 
-              {/* Mobile: Search and Notifications only - account access via bottom nav More menu */}
+              {/* Mobile: Library name + Search/Notifications */}
+              <Link
+                to="/"
+                className="lg:hidden shrink-0 text-base font-bold text-earth-900 dark:text-white whitespace-nowrap"
+              >
+                Little Schitt Creek Regional Library
+              </Link>
               <div className="flex lg:hidden items-center gap-1">
                 {isStaffUser && <HeaderSOSButton />}
                 <HeaderSearch />

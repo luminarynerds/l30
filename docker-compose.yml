@@ -237,8 +237,6 @@ services:
       - "127.0.0.1:8081:80"
     volumes:
       - l30_nginx_cache:/var/cache/nginx
-      - ./lsc-alt:/usr/share/nginx/alt:ro
-      - ./lsc-nextgen:/usr/share/nginx/nextgen:ro
     environment:
       - DOMAIN=${DOMAIN:-littleschitt.com}
       - API_BACKEND=http://l30-backend:8000
