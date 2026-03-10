@@ -285,14 +285,14 @@ export default function MeetingDetailPage() {
                 <div className="space-y-6">
                   {brief.brief_content && (
                     <div>
-                      <h3 className="font-medium text-lsc-dark dark:text-lsc-border mb-2">Summary</h3>
+                      <h3 className="font-medium text-lsc-dark dark:text-earth-300 mb-2">Summary</h3>
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/90 whitespace-pre-wrap">{brief.brief_content}</p>
                     </div>
                   )}
 
                   {brief.key_discussion_points && brief.key_discussion_points.length > 0 && (
                     <div>
-                      <h3 className="font-medium text-lsc-dark dark:text-lsc-border mb-2">Key Discussion Points</h3>
+                      <h3 className="font-medium text-lsc-dark dark:text-earth-300 mb-2">Key Discussion Points</h3>
                       <ul className="list-disc list-inside space-y-1 text-lsc-dark/70 dark:text-lsc-cream/90">
                         {brief.key_discussion_points.map((point, i) => (
                           <li key={i}>{point}</li>
@@ -303,7 +303,7 @@ export default function MeetingDetailPage() {
 
                   {brief.recommended_questions && brief.recommended_questions.length > 0 && (
                     <div>
-                      <h3 className="font-medium text-lsc-dark dark:text-lsc-border mb-2">Questions to Consider</h3>
+                      <h3 className="font-medium text-lsc-dark dark:text-earth-300 mb-2">Questions to Consider</h3>
                       <ul className="list-disc list-inside space-y-1 text-lsc-dark/70 dark:text-lsc-cream/90">
                         {brief.recommended_questions.map((q, i) => (
                           <li key={i}>{q}</li>
@@ -314,7 +314,7 @@ export default function MeetingDetailPage() {
 
                   {brief.background_context && (
                     <div>
-                      <h3 className="font-medium text-lsc-dark dark:text-lsc-border mb-2">Background Context</h3>
+                      <h3 className="font-medium text-lsc-dark dark:text-earth-300 mb-2">Background Context</h3>
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/90 whitespace-pre-wrap">{brief.background_context}</p>
                     </div>
                   )}

@@ -16,6 +16,25 @@ interface EventFiltersProps {
 // Note: Categories and audiences are now fetched dynamically from the backend
 // and passed as props to this component
 
+const CATEGORY_DISPLAY_NAMES: Record<string, string> = {
+  'book_club': 'Book clubs', 'children': "Children's programs",
+  'childrens_programs': "Children's programs", 'social': 'Community',
+  'workshop': 'Workshop', 'community_meetings': 'Community meetings',
+  'crafts_and_maker_events': 'Crafts and maker events',
+  'movie_screenings': 'Movie screenings', 'stem_programs': 'STEM programs',
+  'author_visits': 'Author visits', 'teen_programs': 'Teen programs',
+  'all_ages_events': 'All-ages events', 'sports cards': 'Community', 'wnba': 'Community',
+}
+
+function deduplicateCategories(categories: string[]): { display: string; value: string }[] {
+  const seen = new Map<string, string>()
+  for (const cat of categories) {
+    const display = CATEGORY_DISPLAY_NAMES[cat.toLowerCase()] ?? cat
+    if (!seen.has(display)) seen.set(display, cat)
+  }
+  return Array.from(seen.entries()).map(([display, value]) => ({ display, value }))
+}
+
 // Chip component for filter selection
 interface FilterChipProps {
   label: string
@@ -287,12 +306,12 @@ export default function EventFilters({
           hasActiveFilter={!!filters.category}
         >
           <div className="flex flex-wrap gap-2">
-            {availableCategories.map((category) => (
+            {deduplicateCategories(availableCategories).map(({ display, value }) => (
               <FilterChip
-                key={category}
-                label={category}
-                isSelected={filters.category === category}
-                onClick={() => handleCategoryClick(category)}
+                key={value}
+                label={display}
+                isSelected={filters.category === value}
+                onClick={() => handleCategoryClick(value)}
               />
             ))}
           </div>

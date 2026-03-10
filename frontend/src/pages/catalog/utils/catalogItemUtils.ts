@@ -122,7 +122,7 @@ export function getStatusConfig(status: string): { label: string; className: str
     default:
       return {
         label: status,
-        className: 'bg-lsc-cream text-lsc-dark dark:bg-lsc-brown dark:text-lsc-border',
+        className: 'bg-lsc-cream text-lsc-dark dark:bg-lsc-brown dark:text-earth-300',
         description: 'Status information is being updated. Please ask staff for current availability.',
       }
   }

@@ -704,7 +704,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
               </h3>
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
-                  <h4 className="font-medium text-lsc-dark dark:text-lsc-border mb-2">How to Book</h4>
+                  <h4 className="font-medium text-lsc-dark dark:text-earth-300 mb-2">How to Book</h4>
                   <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1">
                     <li>- Call (555) 867-5309 to reserve</li>
                     <li>- Book up to 2 weeks in advance</li>
@@ -713,7 +713,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                   </ul>
                 </div>
                 <div>
-                  <h4 className="font-medium text-lsc-dark dark:text-lsc-border mb-2">Policies</h4>
+                  <h4 className="font-medium text-lsc-dark dark:text-earth-300 mb-2">Policies</h4>
                   <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1">
                     <li>- 2-hour maximum per booking</li>
                     <li>- No food in conference rooms</li>

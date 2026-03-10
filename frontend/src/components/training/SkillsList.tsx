@@ -223,7 +223,7 @@ export const SkillsList: React.FC<{
                           key={level}
                           className={`inline-block rounded-full px-2 py-1 text-xs font-medium capitalize ${
                             level === 'beginner'
-                              ? 'bg-lsc-cream text-lsc-dark dark:bg-lsc-brown dark:text-lsc-border'
+                              ? 'bg-lsc-cream text-lsc-dark dark:bg-lsc-brown dark:text-earth-300'
                               : level === 'intermediate'
                               ? 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light'
                               : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown/30 dark:text-lsc-orange-light'

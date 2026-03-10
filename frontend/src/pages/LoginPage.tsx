@@ -115,7 +115,7 @@ export default function LoginPage(): React.ReactElement {
           <h1 className="text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
             {t('auth.welcomeBack')}
           </h1>
-          <p className="text-lg text-lsc-dark/70 dark:text-lsc-border">
+          <p className="text-lg text-lsc-dark/70 dark:text-earth-300">
             {t('auth.signInToAccount')}
           </p>
         </div>
@@ -154,7 +154,7 @@ export default function LoginPage(): React.ReactElement {
                 className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium transition-all ${
                   loginMethod === 'email'
                     ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
-                    : 'text-lsc-dark/70 dark:text-lsc-border hover:text-lsc-dark dark:hover:text-lsc-cream'
+                    : 'text-lsc-dark/70 dark:text-earth-300 hover:text-lsc-dark dark:hover:text-lsc-cream'
                 }`}
               >
                 <Mail className="w-4 h-4" aria-hidden="true" />
@@ -169,7 +169,7 @@ export default function LoginPage(): React.ReactElement {
                 className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium transition-all ${
                   loginMethod === 'card'
                     ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
-                    : 'text-lsc-dark/70 dark:text-lsc-border hover:text-lsc-dark dark:hover:text-lsc-cream'
+                    : 'text-lsc-dark/70 dark:text-earth-300 hover:text-lsc-dark dark:hover:text-lsc-cream'
                 }`}
               >
                 <CreditCard className="w-4 h-4" aria-hidden="true" />
@@ -184,7 +184,7 @@ export default function LoginPage(): React.ReactElement {
                 className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium transition-all ${
                   loginMethod === 'magic'
                     ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
-                    : 'text-lsc-dark/70 dark:text-lsc-border hover:text-lsc-dark dark:hover:text-lsc-cream'
+                    : 'text-lsc-dark/70 dark:text-earth-300 hover:text-lsc-dark dark:hover:text-lsc-cream'
                 }`}
               >
                 <Mail className="w-4 h-4" aria-hidden="true" />
@@ -364,7 +364,7 @@ export default function LoginPage(): React.ReactElement {
 
             {/* Links */}
             <div className="space-y-3 text-center pt-4 border-t border-lsc-border dark:border-earth-700">
-              <p className="text-lsc-dark/70 dark:text-lsc-border">
+              <p className="text-lsc-dark/70 dark:text-earth-300">
                 {t('auth.dontHaveAccount')}{' '}
                 <a href="/register" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
                   {t('auth.createAccountNow')}

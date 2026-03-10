@@ -59,8 +59,7 @@ export default function StreamingReportsPage() {
     if (!report) return
 
     const csvContent = generateCSV(report)
-    const blob = new Blob([csvContent], { type: 'text/csv;
-import { useTranslation } from '@/i18n'charset=utf-8;' })
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const link = document.createElement('a')
     const url = URL.createObjectURL(blob)
     link.setAttribute('href', url)

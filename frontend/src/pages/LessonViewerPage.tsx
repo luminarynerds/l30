@@ -764,7 +764,7 @@ export default function LessonViewerPage() {
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                   activeVariant === 'default'
                     ? 'bg-lsc-orange text-white'
-                    : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-border hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
+                    : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-earth-300 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
                 }`}
               >
                 <FileText aria-hidden="true" className="w-4 h-4" />
@@ -779,7 +779,7 @@ export default function LessonViewerPage() {
                     className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                       activeVariant === variant.variant_type
                         ? 'bg-lsc-orange text-white'
-                        : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-border hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
+                        : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-earth-300 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
                     }`}
                   >
                     <Icon aria-hidden="true" className="w-4 h-4" />
@@ -874,7 +874,7 @@ export default function LessonViewerPage() {
                                 }`}>
                                   {String.fromCharCode(65 + oIndex)}
                                 </span>
-                                <span className="text-lsc-dark dark:text-lsc-border">{option.text}</span>
+                                <span className="text-lsc-dark dark:text-earth-300">{option.text}</span>
                                 {showCorrect && <CheckCircle aria-hidden="true" className="w-5 h-5 text-green-500 dark:text-green-400 ml-auto" />}
                               </span>
                             </button>
