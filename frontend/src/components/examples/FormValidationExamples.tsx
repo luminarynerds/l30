@@ -273,7 +273,7 @@ const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
             validateOnBlur={true}
             showSuccessState={true}
             helperText="Optional - we only use this to text you when your holds are ready"
-            placeholder="(555) 123-4567"
+            placeholder="(555) 867-5309"
           />
 
           <ValidatedInput

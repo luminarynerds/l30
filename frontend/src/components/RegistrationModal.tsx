@@ -215,7 +215,7 @@ export default function RegistrationModal({ event, onClose, onRegistrationSucces
                     value={formData.patron_phone}
                     onChange={handleChange}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                    placeholder="(555) 123-4567"
+                    placeholder="(555) 867-5309"
                   />
                 </div>
 

@@ -19,7 +19,7 @@ export const facilitiesCategory: FAQCategory = {
           <p className="font-medium">How to book:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
             <li>Online through our <Link to="/events" className="text-lsc-orange hover:underline">Events page</Link></li>
-            <li>Call <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a></li>
+            <li>Call <a href="tel:5558675309" className="text-lsc-orange hover:underline">(555) 867-5309</a></li>
           </ul>
           <p className="font-medium mt-4">Cost:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
@@ -86,7 +86,7 @@ export const facilitiesCategory: FAQCategory = {
             </div>
           </div>
           <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
-            <strong>Print from your phone/laptop:</strong> Email your document to <a href="mailto:print@library2030.org" className="text-lsc-orange hover:underline">print@library2030.org</a>
+            <strong>Print from your phone/laptop:</strong> Email your document to <a href="mailto:print@littleschitt.com" className="text-lsc-orange hover:underline">print@littleschitt.com</a>
           </p>
         </div>
       ),
@@ -191,7 +191,7 @@ export const facilitiesCategory: FAQCategory = {
           </ul>
           <p className="font-medium mt-4">How to submit:</p>
           <ol className="list-decimal list-inside space-y-2 ml-2">
-            <li>Bring your file on a USB drive, or email it to <a href="mailto:makerspace@library2030.org" className="text-lsc-orange hover:underline">makerspace@library2030.org</a></li>
+            <li>Bring your file on a USB drive, or email it to <a href="mailto:makerspace@littleschitt.com" className="text-lsc-orange hover:underline">makerspace@littleschitt.com</a></li>
             <li>Staff review your file and add it to the print queue</li>
             <li>You'll be notified when your print is ready for pickup</li>
           </ol>

@@ -23,7 +23,7 @@ export const libraryCardsCategory: FAQCategory = {
           </ul>
           <p className="font-medium mt-4">Cost:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
-            <li><strong>Library 2030 residents:</strong> Free</li>
+            <li><strong>Little Schitt Creek residents:</strong> Free</li>
             <li><strong>Non-residents:</strong> $50/year</li>
           </ul>
           <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
@@ -61,13 +61,13 @@ export const libraryCardsCategory: FAQCategory = {
             <li>Use digital resources (eBooks, audiobooks, etc.)</li>
           </ul>
           <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
-            <strong>Need help?</strong> Ask for a supervisor at the circulation desk, or call ahead: <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a>. We're here to help, not judge.
+            <strong>Need help?</strong> Ask for a supervisor at the circulation desk, or call ahead: <a href="tel:5558675309" className="text-lsc-orange hover:underline">(555) 867-5309</a>. We're here to help, not judge.
           </p>
         </div>
       ),
     },
     {
-      question: "Can I get a library card if I don't live in Library 2030?",
+      question: "Can I get a library card if I don't live in Little Schitt Creek?",
       quickAnswer: 'Yes! $50/year, or free if you live in Elmdale or Thornbury.',
       answer: (
         <div className="space-y-3">
@@ -148,7 +148,7 @@ export const libraryCardsCategory: FAQCategory = {
           <ul className="list-disc list-inside space-y-1 ml-2">
             <li>Home address (bring proof of new address)</li>
           </ul>
-          <p className="mt-4 text-sm">Or call us: <a href="tel:5551234567" className="text-lsc-orange hover:underline font-medium">(555) 123-4567</a></p>
+          <p className="mt-4 text-sm">Or call us: <a href="tel:5558675309" className="text-lsc-orange hover:underline font-medium">(555) 867-5309</a></p>
         </div>
       ),
     },

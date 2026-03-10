@@ -28,6 +28,8 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   const handleSearch = () => {
     if (onSearch) {
       onSearch(searchQuery)
+    } else if (searchQuery.trim()) {
+      navigate(`/catalog?q=${encodeURIComponent(searchQuery.trim())}`)
     }
   }
 

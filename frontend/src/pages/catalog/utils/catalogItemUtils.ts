@@ -81,7 +81,7 @@ export function getStatusConfig(status: string): { label: string; className: str
       return {
         label: 'Damaged',
         className: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-200',
-        description: 'This copy is damaged and being evaluated for repair. Ask a staff member if we have another copy available, or call (555) 123-4567.',
+        description: 'This copy is damaged and being evaluated for repair. Ask a staff member if we have another copy available.',
       }
     case 'on_order':
       return {

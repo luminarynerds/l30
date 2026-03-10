@@ -63,7 +63,7 @@ export function validatePhone(phone: string, isRequired = false): string | null 
 
   // Must have between 10-15 digits
   if (digitsOnly.length < 10 || digitsOnly.length > 15) {
-    return "That phone number doesn't look quite right. It should have 10 to 15 digits - like (555) 123-4567"
+    return "That phone number doesn't look quite right. It should have 10 to 15 digits - like (555) 867-5309"
   }
 
   return null

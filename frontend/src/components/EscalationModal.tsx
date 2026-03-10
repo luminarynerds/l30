@@ -160,7 +160,7 @@ export default function EscalationModal({
                   <div>
                     <p className="font-medium text-lsc-dark dark:text-earth-50">Phone Support</p>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                      Call (555) 123-4567 ext. 5
+                      Call (555) 867-5309 ext. 5
                     </p>
                   </div>
                 </div>
@@ -225,7 +225,7 @@ export default function EscalationModal({
                     type="tel"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder="(555) 123-4567"
+                    placeholder="(555) 867-5309"
                     className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>

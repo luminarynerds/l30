@@ -1,4 +1,4 @@
-// Training Skills API for Library 2030
+// Training Skills API for Little Schitt Creek
 
 import { API_BASE as API_ROOT } from '@/api/types';
 import type {

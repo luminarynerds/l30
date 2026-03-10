@@ -690,7 +690,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                     type="tel"
                     value={contactForm.contact_phone}
                     onChange={(e) => setContactForm({ ...contactForm, contact_phone: e.target.value })}
-                    placeholder="(555) 123-4567"
+                    placeholder="(555) 867-5309"
                     className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-purple-500 outline-none"
                   />
                 </div>

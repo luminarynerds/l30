@@ -321,7 +321,7 @@ export default function AskGenealogyPage(): React.ReactElement {
         <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 flex gap-3">
           <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <p className="text-sm text-blue-900 dark:text-blue-100">
-            <strong>Accessibility:</strong> Need extra time or prefer a different format? Email hello@library2030.org directly and let her know how she can help.
+            <strong>Accessibility:</strong> Need extra time or prefer a different format? Email hello@littleschitt.com directly and let her know how she can help.
           </p>
         </div>
 

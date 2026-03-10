@@ -255,7 +255,7 @@ Remember:
 • Call us with questions
 
 Contact Info:
-Phone: (555) 123-4567
+Phone: (555) 867-5309
 Hours: Mon-Fri 9am-8pm, Sat 10am-5pm, Sun 1pm-5pm
 Website: Check your confirmation email
 
