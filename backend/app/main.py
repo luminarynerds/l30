@@ -13,7 +13,7 @@ from .api.v1 import auth, catalog, releases, events, circulation, learning, staf
 from .api.v1 import reading, favorites, lifecycle, reading_programs
 from .api.v1 import ai_tools, knowledge_base, announcements, community, organization_features, learning_paths
 from .api.v1 import metislib_ebooks, site_search
-from .api.v1 import rooms, system_status, panic_alert
+from .api.v1 import rooms, system_status, panic_alert, library_agents
 from .api.v1.indie import catalog as indie_catalog, lending as indie_lending, authors as indie_authors
 
 # Initialize logging and monitoring
@@ -82,6 +82,7 @@ app.include_router(indie_lending.router, prefix="/api/v1")
 app.include_router(indie_authors.router, prefix="/api/v1")
 app.include_router(system_status.router, prefix="/api/v1")
 app.include_router(panic_alert.router, prefix="/api/v1")
+app.include_router(library_agents.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
