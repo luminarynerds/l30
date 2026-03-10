@@ -260,12 +260,6 @@ export default function Layout(): React.ReactElement {
                 className="flex items-center gap-3 flex-shrink-0 rounded-xl px-2 py-1 -mx-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                 aria-label={`${t('header.libraryFullName')} - ${t('navigation.home')}`}
               >
-                <img
-                  src="/logo.svg"
-                  alt=""
-                  className="w-8 h-8 rounded-lg flex-shrink-0 object-contain"
-                  aria-hidden="true"
-                />
                 <div className="hidden sm:block">
                   <span className="text-lg font-serif font-bold leading-tight block">
                     {t('header.libraryName')}
