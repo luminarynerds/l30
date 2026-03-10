@@ -1,4 +1,5 @@
 import type { CatalogItem } from '@/api/api'
+import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
 import { formatItemType } from './ItemOverview'
 import { Button } from '@/components/ui/Button'
 
@@ -31,45 +32,69 @@ function formatStatusLabel(status: CatalogItem['status']): string {
 interface ItemAvailabilityProps {
   item: CatalogItem
   isStaffUser: boolean
+  /** Content source (e.g. 'local', 'indie', 'overdrive'). Defaults to 'local'. */
+  source?: string
   onRequestFromShelf?: () => void
+}
+
+/** Returns true when the item comes from a digital / non-local source. */
+function isDigitalSource(source: string | undefined): boolean {
+  return !!source && source !== 'local'
 }
 
 export function ItemAvailability({
   item,
   isStaffUser,
+  source,
   onRequestFromShelf,
 }: ItemAvailabilityProps): React.ReactElement {
   const { branchName, shelfLocation } = getLocationDetails(item)
   const statusLabel = formatStatusLabel(item.status)
+  const digital = isDigitalSource(source)
 
   return (
     <>
-      <div className="mb-6 p-4 bg-lsc-cream/60 dark:bg-lsc-dark/60 border border-lsc-border dark:border-earth-700 rounded-xl">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
-          Location
-        </h2>
-        <dl className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-          <div>
-            <dt className="font-medium text-lsc-dark dark:text-lsc-cream">Branch</dt>
-            <dd className="text-lsc-dark/80 dark:text-lsc-cream/80">{branchName}</dd>
-          </div>
-          <div>
-            <dt className="font-medium text-lsc-dark dark:text-lsc-cream">Shelf location</dt>
-            <dd className="text-lsc-dark/80 dark:text-lsc-cream/80">{shelfLocation}</dd>
-          </div>
-        </dl>
+      {/* Location section -- only shown for physical (local) items */}
+      {!digital && (
+        <div className="mb-6 p-4 bg-lsc-cream/60 dark:bg-lsc-dark/60 border border-lsc-border dark:border-earth-700 rounded-xl">
+          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+            Location
+          </h2>
+          <dl className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+            <div>
+              <dt className="font-medium text-lsc-dark dark:text-lsc-cream">Branch</dt>
+              <dd className="text-lsc-dark/80 dark:text-lsc-cream/80">{branchName}</dd>
+            </div>
+            <div>
+              <dt className="font-medium text-lsc-dark dark:text-lsc-cream">Shelf location</dt>
+              <dd className="text-lsc-dark/80 dark:text-lsc-cream/80">{shelfLocation}</dd>
+            </div>
+          </dl>
 
-        {isStaffUser && onRequestFromShelf && (
-          <Button
-            className="mt-4"
-            variant="primary"
-            type="button"
-            onClick={onRequestFromShelf}
-          >
-            Request from shelf
-          </Button>
-        )}
-      </div>
+          {isStaffUser && onRequestFromShelf && (
+            <Button
+              className="mt-4"
+              variant="primary"
+              type="button"
+              onClick={onRequestFromShelf}
+            >
+              Request from shelf
+            </Button>
+          )}
+        </div>
+      )}
+
+      {/* Digital source info -- shown for non-local items */}
+      {digital && (
+        <div className="mb-6 p-4 bg-lsc-cream/60 dark:bg-lsc-dark/60 border border-lsc-border dark:border-earth-700 rounded-xl">
+          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+            Source
+          </h2>
+          <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+            Available digitally via <strong>{getSourceLabel(source!)}</strong>.
+          </p>
+        </div>
+      )}
 
       {/* Availability table */}
       <div className="mb-6">
@@ -83,14 +108,16 @@ export function ItemAvailability({
             </caption>
             <thead className="text-sm uppercase text-lsc-dark/80 dark:text-lsc-cream/80">
               <tr>
-                <th scope="col" className="px-3 py-2">Location</th>
+                <th scope="col" className="px-3 py-2">{digital ? 'Source' : 'Location'}</th>
                 <th scope="col" className="px-3 py-2">Status</th>
                 <th scope="col" className="px-3 py-2">Format</th>
               </tr>
             </thead>
             <tbody>
               <tr className="border-t border-lsc-border dark:border-earth-700">
-                <td className="px-3 py-2">{item.location?.trim() || UNKNOWN_VALUE}</td>
+                <td className="px-3 py-2">
+                  {digital ? getSourceLabel(source!) : (item.location?.trim() || UNKNOWN_VALUE)}
+                </td>
                 <td className="px-3 py-2">{statusLabel}</td>
                 <td className="px-3 py-2">{formatItemType(item.item_type)}</td>
               </tr>

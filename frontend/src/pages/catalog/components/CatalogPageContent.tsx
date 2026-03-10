@@ -12,7 +12,8 @@ import {
   Smartphone,
   AlertTriangle,
 } from 'lucide-react'
-import { type CatalogItem, type CatalogSortBy, type CatalogSortDirection, searchCatalog } from '@/api/api'
+import { type CatalogItem, type CatalogSortBy, type CatalogSortDirection } from '@/api/api'
+import { unifiedSearch, getSourceLabel, type UnifiedSearchResult, type ContentFormat } from '@/api/domains/catalog/unified-search-api'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
@@ -84,6 +85,61 @@ function getEmptyStateHeadline(activeQuery: string, hasFilters: boolean): string
     return `No items matched '${activeQuery}'.`
   }
   return 'No items matched your current filters.'
+}
+
+// ---------------------------------------------------------------------------
+// Unified search adapter
+// ---------------------------------------------------------------------------
+
+/** Shape returned by the adapter — a CatalogItem with an optional `source` tag. */
+export type CatalogDisplayItem = CatalogItem & { source?: string }
+
+/** Convert a UnifiedSearchResult into the CatalogItem shape consumed by card components. */
+function toDisplayItem(r: UnifiedSearchResult): CatalogDisplayItem {
+  return {
+    id: Number(r.source_id) || 0,
+    title: r.title,
+    author: r.author,
+    item_type: r.format as CatalogItem['item_type'],
+    status: r.is_available ? 'available' : 'checked_out',
+    isbn: r.isbn,
+    publisher: r.publisher,
+    publication_year: r.publication_year,
+    description: r.description,
+    subjects: r.subjects?.join(', ') || null,
+    cover_url: r.cover_url,
+    page_count: null,
+    location: r.source === 'local' ? null : null, // non-local items have no shelf location
+    barcode: null,
+    created_at: '',
+    is_large_print: false,
+    images: [],
+    series_name: null,
+    series_number: null,
+    call_number: null,
+    dewey_decimal: null,
+    total_checkouts: 0,
+    director: null,
+    actors: null,
+    runtime_minutes: null,
+    media_format: null,
+    content_rating: null,
+    disc_count: null,
+    studio: null,
+    artist: null,
+    track_count: null,
+    music_genre: null,
+    platform: null,
+    player_count: null,
+    game_genre: null,
+    brand: null,
+    model_number: null,
+    dimensions: null,
+    material: null,
+    kit_contents: null,
+    // Extra field for source badge
+    source: r.source,
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -349,24 +405,35 @@ export default function CatalogPage(): React.ReactElement {
   const hasActiveFilters = Object.values(filters).some(v => v) || showNewArrivals || showLargePrintOnly
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['catalog', activeQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection],
-    queryFn: () => searchCatalog({
-      query: activeQuery || undefined,
-      item_type: debouncedFilters.item_type || undefined,
-      status: debouncedFilters.status || undefined,
-      year_min: debouncedFilters.year_min || undefined,
-      year_max: debouncedFilters.year_max || undefined,
-      location: debouncedFilters.location || undefined,
-      character: debouncedFilters.character || undefined,
-      publisher: debouncedFilters.publisher || undefined,
-      is_new: showNewArrivals || undefined,
-      is_large_print: showLargePrintOnly || undefined,
-      page: preferPagination ? currentPage : undefined,
-      per_page: preferPagination ? 20 : undefined,
-      sort_by: sortBy,
-      sort_direction: sortDirection,
-      include_facets: true,
-    }),
+    queryKey: ['catalog-unified', activeQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection],
+    queryFn: async () => {
+      const formats = debouncedFilters.item_type
+        ? [debouncedFilters.item_type as ContentFormat]
+        : undefined
+      const availableOnly = debouncedFilters.status === 'available' ? true : undefined
+      const limit = preferPagination ? 20 : 100
+      const offset = preferPagination ? (currentPage - 1) * 20 : 0
+
+      const response = await unifiedSearch({
+        query: activeQuery || '*',
+        formats,
+        available_only: availableOnly,
+        limit,
+        offset,
+      })
+
+      const items: CatalogDisplayItem[] = response.results.map(toDisplayItem)
+
+      return {
+        items,
+        total: response.total_results,
+        page: preferPagination ? currentPage : 1,
+        per_page: limit,
+        pages: Math.ceil(response.total_results / limit),
+        facets: undefined as undefined,
+        source_counts: response.source_counts,
+      }
+    },
     enabled: true,
   })
 
@@ -374,7 +441,7 @@ export default function CatalogPage(): React.ReactElement {
   // Virtualizer
   // -----------------------------------------------------------------------
 
-  const items = data?.items ?? []
+  const items: CatalogDisplayItem[] = data?.items ?? []
   const shouldVirtualize = !preferPagination && items.length > 20 && viewMode === 'list'
   const ITEM_HEIGHT = 160
 
@@ -553,10 +620,11 @@ export default function CatalogPage(): React.ReactElement {
       // Quiet mode: compact stacked cards with dividers, no gap
       return (
         <div className="divide-y divide-lsc-border dark:divide-earth-700 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
-          {items.map((item: CatalogItem) => (
+          {items.map((item: CatalogDisplayItem) => (
             <CatalogListCard
-              key={item.id}
+              key={`${item.source}-${item.id}`}
               item={item}
+              source={item.source}
               simplifiedView={effectiveSimplifiedView}
               quietMode={true}
               showImages={effectiveShowImages}
@@ -588,7 +656,7 @@ export default function CatalogPage(): React.ReactElement {
               const item = items[virtualRow.index]!
               return (
                 <div
-                  key={item.id}
+                  key={`${item.source}-${item.id}`}
                   role="listitem"
                   style={{
                     position: 'absolute',
@@ -602,6 +670,7 @@ export default function CatalogPage(): React.ReactElement {
                 >
                   <CatalogListCard
                     item={item}
+                    source={item.source}
                     simplifiedView={effectiveSimplifiedView}
                     quietMode={false}
                     showImages={effectiveShowImages}
@@ -619,10 +688,11 @@ export default function CatalogPage(): React.ReactElement {
 
     return (
       <div className="flex flex-col gap-3" role="list">
-        {items.map((item: CatalogItem) => (
-          <div key={item.id} role="listitem">
+        {items.map((item: CatalogDisplayItem) => (
+          <div key={`${item.source}-${item.id}`} role="listitem">
             <CatalogListCard
               item={item}
+              source={item.source}
               simplifiedView={effectiveSimplifiedView}
               quietMode={false}
               showImages={effectiveShowImages}
@@ -638,9 +708,9 @@ export default function CatalogPage(): React.ReactElement {
 
   const renderGridItems = () => (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[18px]" role="list">
-      {items.map((item: CatalogItem) => (
-        <div key={item.id} role="listitem">
-          <CatalogGridCard item={item} />
+      {items.map((item: CatalogDisplayItem) => (
+        <div key={`${item.source}-${item.id}`} role="listitem">
+          <CatalogGridCard item={item} source={item.source} />
         </div>
       ))}
     </div>
