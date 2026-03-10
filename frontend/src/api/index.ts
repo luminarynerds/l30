@@ -13,13 +13,11 @@ export * from './domains/services'
 
 // Core/shared APIs.
 export * from './auth-api'
-export * from './api-status-api'
 export * from './organization-features-api'
 export * from './announcements-api'
 export * from './notifications-api'
 export * from './events-api'
 export * from './community-api'
-export * from './knowledge-base-api'
 export * from './training-api'
 export * from './panic-alert-api'
 export * from './library-agents-api'
@@ -28,11 +26,7 @@ export * from './tech-support-api'
 export * from './branch-api'
 export * from './legal-api'
 export * from './book-challenges-api'
-export * from './public-records-api'
-export * from './cipa-compliance-api'
 export * from './sms-api'
-export * from './ai-settings-api'
-export * from './ai-tools-api'
 export * from './analytics-api'
 export * from './inventory-api'
 export * from './collections-api'
@@ -42,7 +36,6 @@ export * from './learning-paths-api'
 export * from './certificates-api'
 export * from './courses-api'
 export * from './databases-api'
-export * from './database-subscriptions-api'
 export * from './consortium-api'
 export * from './contentFlagService'
 export * from './guide-feedback-api'
@@ -89,15 +82,6 @@ export { type ClaimDisputeStatus, fileClaim } from './domains/patron/patron-clai
 export { updateTag } from './domains/patron/patron-segmentation-api'
 
 export {
-  type KnowledgeBaseEntry,
-  type KnowledgeBaseCreateData,
-  type KnowledgeBaseUpdateData,
-  createKnowledgeBaseEntry,
-  updateKnowledgeBaseEntry,
-  deleteKnowledgeBaseEntry,
-} from './knowledge-base-api'
-
-export {
   type PlatformBreakdown,
   type ShareTrendDataPoint,
   type SharedResource,
@@ -107,24 +91,6 @@ export {
   type TrendData,
   getSharingDashboard,
 } from './sharing-analytics-api'
-
-export {
-  type DatabaseCategory,
-  type DatabaseSubscription,
-  type DatabaseUsageStats,
-  type DatabaseVendor,
-  type DatabaseAZListResponse,
-  type SubscriptionDashboard,
-  type SubscriptionStatus,
-  type VendorBrief,
-  createSubscription,
-  updateSubscription,
-  deleteSubscription,
-  getSubscription,
-  getPublicDatabase,
-  getPublicDatabaseList,
-  logDatabaseAccess,
-} from './database-subscriptions-api'
 
 export { type SparqlBinding, type SparqlResults } from './sparql-api'
 
@@ -140,7 +106,6 @@ export { type EventReviewEditRequest } from './events-api'
 export { recordGuideHelpful } from './legal-api'
 
 export { type AlertSeverity, ALERT_SEVERITIES, getSeverityColor } from './link-health-api'
-export { getStatusLabel } from './api-status-api'
 
 export { type FinancialSummary } from './consortium-api'
 
