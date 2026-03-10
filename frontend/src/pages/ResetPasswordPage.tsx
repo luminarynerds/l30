@@ -80,7 +80,7 @@ export default function ResetPasswordPage(): React.ReactElement {
             </svg>
           </div>
           <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('auth.passwordResetSuccess')}</h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-border mb-6">
+          <p className="text-lsc-dark/70 dark:text-earth-300 mb-6">
             {t('auth.passwordResetSuccessMessage')}
           </p>
           <Link
@@ -100,7 +100,7 @@ export default function ResetPasswordPage(): React.ReactElement {
         <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2 text-center">
           {t('auth.resetPassword')}
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-border mb-6 text-center">
+        <p className="text-lsc-dark/70 dark:text-earth-300 mb-6 text-center">
           {t('auth.enterNewPassword')}
         </p>
 
@@ -126,7 +126,7 @@ export default function ResetPasswordPage(): React.ReactElement {
               minLength={8}
               aria-describedby="password-requirements"
             />
-            <p id="password-requirements" className="mt-1.5 text-xs text-lsc-dark/70 dark:text-lsc-border">
+            <p id="password-requirements" className="mt-1.5 text-xs text-lsc-dark/70 dark:text-earth-300">
               {t('auth.passwordRequirements')}
             </p>
           </div>
@@ -155,7 +155,7 @@ export default function ResetPasswordPage(): React.ReactElement {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-lsc-dark/70 dark:text-lsc-border">
+        <p className="mt-6 text-center text-lsc-dark/70 dark:text-earth-300">
           <Link to="/login" className="text-lsc-orange hover:text-lsc-orange dark:text-lsc-orange-light underline decoration-lsc-orange/30 hover:decoration-lsc-orange transition-colors">
             {t('auth.backToLogin')}
           </Link>

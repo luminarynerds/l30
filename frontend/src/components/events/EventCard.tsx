@@ -120,7 +120,7 @@ export default function EventCard({
             )}
             <div className="flex flex-wrap items-center gap-2 mt-3">
               {event.category && (
-                <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-lsc-border rounded">
+                <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-earth-300 rounded">
                   {event.category}
                 </span>
               )}

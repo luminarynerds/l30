@@ -163,7 +163,7 @@ export default function AISaidWhatLab() {
                "Don't worry - even experts get fooled. That's the point!"}
             </p>
             <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 mb-6 text-left">
-              <p className="font-medium text-lsc-dark dark:text-lsc-border mb-2">What you learned:</p>
+              <p className="font-medium text-lsc-dark dark:text-earth-300 mb-2">What you learned:</p>
               <ul className="text-sm text-lsc-orange dark:text-lsc-cream/70 space-y-1">
                 <li>• AI confidently makes up "facts" - always verify important info</li>
                 <li>• Specific details (dates, names) are often fabricated</li>
@@ -279,7 +279,7 @@ export default function AISaidWhatLab() {
                                 ? option === 'real' ? 'bg-green-500 text-white' :
                                   option === 'fake' ? 'bg-red-500 text-white' :
                                   'bg-lsc-orange text-white'
-                                : 'bg-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-border hover:bg-lsc-cream dark:hover:bg-lsc-orange'
+                                : 'bg-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-earth-300 hover:bg-lsc-cream dark:hover:bg-lsc-orange'
                             )}
                           >
                             {label}

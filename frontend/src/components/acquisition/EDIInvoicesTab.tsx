@@ -287,7 +287,7 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
         <button
           onClick={handleBatchReconcile}
           disabled={batchReconciling}
-          className="flex items-center gap-2 px-3 py-2 bg-lsc-cream hover:bg-lsc-cream/80 dark:bg-lsc-brown dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-lsc-border rounded-xl text-sm font-medium disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-2 bg-lsc-cream hover:bg-lsc-cream/80 dark:bg-lsc-brown dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-earth-300 rounded-xl text-sm font-medium disabled:opacity-50"
         >
           {batchReconciling ? (
             <Loader2 aria-hidden="true" className="w-4 h-4 motion-safe:animate-spin" />
@@ -707,7 +707,7 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
                     handleReconcile(detailInvoice.id)
                     setDetailInvoice(null)
                   }}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-cream hover:bg-lsc-cream/80 dark:bg-lsc-brown dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-lsc-border rounded-xl text-sm font-medium"
+                  className="flex items-center gap-2 px-4 py-2 bg-lsc-cream hover:bg-lsc-cream/80 dark:bg-lsc-brown dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-earth-300 rounded-xl text-sm font-medium"
                 >
                   <RefreshCw className="w-4 h-4" />
                   Reconcile

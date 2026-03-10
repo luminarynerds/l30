@@ -68,7 +68,7 @@ export function MicroTasks({ tasks, onTaskComplete, showProgress = true }: Micro
       </ul>
 
       {completedCount === totalCount && totalCount > 0 && (
-        <div className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/40 border border-earth-300 dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-border text-sm">
+        <div className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/40 border border-earth-300 dark:border-earth-700 rounded-xl text-lsc-dark dark:text-earth-300 text-sm">
           Great job! You've completed all the steps!
         </div>
       )}

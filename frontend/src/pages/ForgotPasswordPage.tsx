@@ -46,7 +46,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
             </svg>
           </div>
           <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('auth.checkYourEmail')}</h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-border mb-6">
+          <p className="text-lsc-dark/70 dark:text-earth-300 mb-6">
             {t('auth.passwordResetInstructions')}
           </p>
           <Link
@@ -66,7 +66,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
         <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2 text-center">
           {t('auth.forgotPassword')}
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-border mb-6 text-center">
+        <p className="text-lsc-dark/70 dark:text-earth-300 mb-6 text-center">
           {t('auth.enterEmailForReset')}
         </p>
 
@@ -109,7 +109,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-lsc-dark/70 dark:text-lsc-border">
+        <p className="mt-6 text-center text-lsc-dark/70 dark:text-earth-300">
           {t('auth.rememberPassword')}{' '}
           <Link to="/login" className="text-lsc-orange hover:text-lsc-orange/90 dark:text-lsc-orange-light font-medium underline decoration-lsc-orange/30 hover:decoration-lsc-orange transition-colors">
             {t('auth.login')}

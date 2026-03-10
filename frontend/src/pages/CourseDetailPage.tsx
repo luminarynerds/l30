@@ -374,11 +374,11 @@ export default function CourseDetailPage() {
                           <Link to={`/learn/course/${course.id}/lesson/${lesson.id}`} className="flex items-center gap-3 py-3 hover:bg-white dark:bg-earth-800 dark:hover:bg-lsc-brown rounded-xl px-3 -mx-3 group">
                             <span className="w-6 h-6 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center text-xs">{idx + 1}</span>
                             <FileText aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" />
-                            <span className="flex-1 text-lsc-dark dark:text-lsc-border group-hover:text-lsc-orange dark:text-lsc-orange-light">{lesson.title}</span>
+                            <span className="flex-1 text-lsc-dark dark:text-earth-300 group-hover:text-lsc-orange dark:text-lsc-orange-light">{lesson.title}</span>
                             {lesson.estimated_minutes && <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{lesson.estimated_minutes} min</span>}
                           </Link>
                         ) : (
-                          <div className="flex items-center gap-3 py-3 px-3 -mx-3 opacity-60"><span className="w-6 h-6 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center text-xs">{idx + 1}</span><FileText aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" /><span className="flex-1 text-lsc-dark dark:text-lsc-border">{lesson.title}</span><Lock aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" /></div>
+                          <div className="flex items-center gap-3 py-3 px-3 -mx-3 opacity-60"><span className="w-6 h-6 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center text-xs">{idx + 1}</span><FileText aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" /><span className="flex-1 text-lsc-dark dark:text-earth-300">{lesson.title}</span><Lock aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" /></div>
                         )}
                       </div>
                     ))}

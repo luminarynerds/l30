@@ -493,7 +493,7 @@ export default function LearnPage() {
                     >
                       <Award aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-medium text-lsc-dark dark:text-lsc-border truncate">{course.title}</h3>
+                        <h3 className="font-medium text-lsc-dark dark:text-earth-300 truncate">{course.title}</h3>
                         <p className="text-xs text-lsc-orange dark:text-lsc-orange-light">View certificate</p>
                       </div>
                       <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
