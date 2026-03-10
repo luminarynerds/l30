@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { StaffLayout } from '../components/staff/StaffLayout';
+import { AdminLayout } from "../components/admin/AdminLayout";
 import {
   Search,
   Settings,
@@ -12,7 +12,6 @@ import {
   Building2,
   ChevronRight,
   Globe,
-  Zap,
 } from "lucide-react";
 
 interface SettingsItem {
@@ -32,94 +31,95 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
     title: "Library Operations",
     icon: Building2,
     items: [
-      { label: "Site Settings", path: "/staff/admin/site-settings", description: "General library configuration" },
-      { label: "Organization Features", path: "/staff/admin/features", description: "Enable or disable system features" },
-      { label: "Financial Configuration", path: "/staff/admin/financial-config", description: "Fines, fees, and payment settings" },
-      { label: "User Management", path: "/staff/admin/users", description: "Patron accounts and roles" },
-      { label: "Staff Management", path: "/staff/admin/staff", description: "Staff accounts and permissions" },
-      { label: "System Limits", path: "/staff/admin/system-limits", description: "Checkout, hold, and renewal limits" },
-      { label: "Material Costs", path: "/staff/admin/material-costs", description: "Replacement and processing costs" },
+      { label: "Site Settings", path: "/admin/site-settings", description: "General library configuration" },
+      { label: "Organization Features", path: "/admin/features", description: "Enable or disable system features" },
+      { label: "Financial Configuration", path: "/admin/financial-config", description: "Fines, fees, and payment settings" },
+      { label: "User Management", path: "/admin/users", description: "Patron accounts and roles" },
+      { label: "Staff Management", path: "/admin/staff", description: "Staff accounts and permissions" },
+      { label: "System Limits", path: "/admin/system-limits", description: "Checkout, hold, and renewal limits" },
+      { label: "Material Costs", path: "/admin/material-costs", description: "Replacement and processing costs" },
     ],
   },
   {
     title: "Technology & AI",
-    icon: Zap,
+    icon: Cpu,
     items: [
-      { label: "AI Settings", path: "/staff/admin/ai", description: "AI features and model configuration" },
-      { label: "Library AI Agents", path: "/staff/admin/ai/agents", description: "Manage AI agent behaviors" },
-      { label: "Semantic Search", path: "/staff/admin/semantic-search", description: "Vector search and recommendations" },
+      { label: "AI Settings", path: "/admin/ai", description: "AI features and model configuration" },
+      { label: "Library AI Agents", path: "/admin/ai/agents", description: "Manage AI agent behaviors" },
+      { label: "Semantic Search", path: "/admin/semantic-search", description: "Vector search and recommendations" },
     ],
   },
   {
     title: "Communication",
     icon: MessageSquare,
     items: [
-      { label: "Email & Notifications", path: "/staff/admin/email-notifications", description: "Email templates, delivery, and marketing" },
-      { label: "SMS Settings", path: "/staff/admin/sms", description: "Text message notifications" },
-      { label: "Personalization", path: "/staff/admin/personalization", description: "Patron experience customization" },
+      { label: "Email & Notifications", path: "/admin/email-notifications", description: "Email templates, delivery, and marketing" },
+      { label: "SMS Settings", path: "/admin/sms", description: "Text message notifications" },
+      { label: "Personalization", path: "/admin/personalization", description: "Patron experience customization" },
     ],
   },
   {
     title: "Content & Programs",
     icon: BookOpen,
     items: [
-      { label: "Learning Paths", path: "/staff/admin/learning-paths", description: "Guided learning sequences" },
-      { label: "Courses", path: "/staff/admin/courses", description: "Course catalog management" },
-      { label: "Databases", path: "/staff/admin/databases", description: "Database subscriptions and access" },
-      { label: "Reading Programs", path: "/staff/admin/reading-programs", description: "Reading challenges and tracking" },
-      { label: "EDI Settings", path: "/staff/admin/edi", description: "Electronic data interchange" },
-      { label: "Seed Library", path: "/staff/admin/seed-library", description: "Seed lending collection" },
+      { label: "Learning Paths", path: "/admin/learning-paths", description: "Guided learning sequences" },
+      { label: "Courses", path: "/admin/courses", description: "Course catalog management" },
+      { label: "Databases", path: "/admin/databases", description: "Database subscriptions and access" },
+      { label: "Reading Programs", path: "/admin/reading-programs", description: "Reading challenges and tracking" },
+      { label: "OverDrive Settings", path: "/admin/overdrive", description: "OverDrive and audiobook integration" },
+      { label: "EDI Settings", path: "/admin/edi", description: "Electronic data interchange" },
+      { label: "Seed Library", path: "/admin/seed-library", description: "Seed lending collection" },
     ],
   },
   {
     title: "Web & SEO",
     icon: Globe,
     items: [
-      { label: "About Us Page", path: "/staff/admin/about", description: "Public about page content" },
-      { label: "Meta Tags", path: "/staff/admin/meta-tags", description: "SEO and metadata settings" },
-      { label: "Social Sharing", path: "/staff/admin/social-sharing", description: "Social media sharing config" },
-      { label: "Link Health", path: "/staff/admin/link-health", description: "Broken link detection" },
+      { label: "About Us Page", path: "/admin/about", description: "Public about page content" },
+      { label: "Meta Tags", path: "/admin/meta-tags", description: "SEO and metadata settings" },
+      { label: "Social Sharing", path: "/admin/social-sharing", description: "Social media sharing config" },
+      { label: "Link Health", path: "/admin/link-health", description: "Broken link detection" },
     ],
   },
   {
     title: "Compliance & Legal",
     icon: Shield,
     items: [
-      { label: "Legal", path: "/staff/admin/legal", description: "Legal policies and documents" },
-      { label: "Unified Compliance Audit", path: "/staff/admin/unified-compliance", description: "Cross-regulation compliance" },
-      { label: "CIPA Compliance", path: "/staff/admin/cipa", description: "Internet filtering compliance" },
-      { label: "State Compliance", path: "/staff/admin/state-compliance", description: "State reporting requirements" },
-      { label: "Law Enforcement", path: "/staff/admin/law-enforcement", description: "Law enforcement request handling" },
-      { label: "Ban Tracker", path: "/staff/admin/ban-tracker", description: "Book challenge and ban tracking" },
-      { label: "Public Records", path: "/staff/admin/public-records", description: "Public records requests" },
+      { label: "Legal", path: "/admin/legal", description: "Legal policies and documents" },
+      { label: "Unified Compliance Audit", path: "/admin/unified-compliance", description: "Cross-regulation compliance" },
+      { label: "CIPA Compliance", path: "/admin/cipa", description: "Internet filtering compliance" },
+      { label: "State Compliance", path: "/admin/state-compliance", description: "State reporting requirements" },
+      { label: "Law Enforcement", path: "/admin/law-enforcement", description: "Law enforcement request handling" },
+      { label: "Ban Tracker", path: "/admin/ban-tracker", description: "Book challenge and ban tracking" },
+      { label: "Public Records", path: "/admin/public-records", description: "Public records requests" },
     ],
   },
   {
     title: "Analytics & Reports",
     icon: BarChart3,
     items: [
-      { label: "Analytics Dashboard", path: "/staff/admin/analytics", description: "Usage statistics, sharing, and trends" },
-      { label: "Financial Reports", path: "/staff/admin/financial", description: "Budget and financial data" },
-      { label: "Annual Reports", path: "/staff/admin/annual-reports", description: "Yearly performance reports" },
+      { label: "Analytics Dashboard", path: "/admin/analytics", description: "Usage statistics, sharing, and trends" },
+      { label: "Financial Reports", path: "/admin/financial", description: "Budget and financial data" },
+      { label: "Annual Reports", path: "/admin/annual-reports", description: "Yearly performance reports" },
     ],
   },
   {
     title: "Board & Finance",
     icon: Settings,
     items: [
-      { label: "Board Management", path: "/staff/admin/board", description: "Board members and meetings" },
-      { label: "Strategic Planning", path: "/staff/admin/strategic", description: "Strategic goals and initiatives" },
-      { label: "Treasury", path: "/staff/admin/treasurer", description: "Treasury, fund management, and oversight" },
+      { label: "Board Management", path: "/admin/board", description: "Board members and meetings" },
+      { label: "Strategic Planning", path: "/admin/strategic", description: "Strategic goals and initiatives" },
+      { label: "Treasury", path: "/admin/treasurer", description: "Treasury, fund management, and oversight" },
     ],
   },
   {
     title: "System & Monitoring",
     icon: Cpu,
     items: [
-      { label: "System Health", path: "/staff/admin/system-health", description: "Server and service health checks" },
-      { label: "Monitoring", path: "/staff/admin/monitoring", description: "Performance monitoring and API status" },
-      { label: "Cache Metrics", path: "/staff/admin/cache", description: "Cache hit rates and memory usage" },
-      { label: "Virus Scanning", path: "/staff/admin/virus-scan", description: "File upload scanning config" },
+      { label: "System Health", path: "/admin/system-health", description: "Server and service health checks" },
+      { label: "Monitoring", path: "/admin/monitoring", description: "Performance monitoring and API status" },
+      { label: "Cache Metrics", path: "/admin/cache", description: "Cache hit rates and memory usage" },
+      { label: "Virus Scanning", path: "/admin/virus-scan", description: "File upload scanning config" },
     ],
   },
 ];
@@ -146,7 +146,7 @@ export default function AdminSettingsHubPage() {
   const filteredItems = filteredCategories.reduce((sum, c) => sum + c.items.length, 0);
 
   return (
-    <StaffLayout title="Settings Hub">
+    <AdminLayout title="Settings Hub">
       <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-earth-800 dark:to-earth-700 border-b border-lsc-border dark:border-earth-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -241,6 +241,6 @@ export default function AdminSettingsHubPage() {
           </div>
         )}
       </div>
-    </StaffLayout>
+    </AdminLayout>
   );
 }
