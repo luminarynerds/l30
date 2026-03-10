@@ -203,7 +203,7 @@ export function TrialServicesOverview() {
           If you have questions about canceling any service, the library is here to help.
         </p>
         <a
-          href="mailto:support@library2030.org"
+          href="mailto:howdy@littleschitt.com"
           className="text-lsc-orange hover:underline font-bold"
         >
           Contact Library Support

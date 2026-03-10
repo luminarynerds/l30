@@ -203,10 +203,10 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
             },
           }}
         >
-          <div className="fixed inset-0 z-50 flex flex-col justify-end">
+          <div className="fixed inset-0 z-50 flex flex-col justify-end pointer-events-none">
             {/* Semi-transparent backdrop - click to dismiss */}
             <div
-              className="absolute inset-0 bg-black/30 dark:bg-black/50 motion-safe:animate-backdrop-fade"
+              className="absolute inset-0 bg-black/30 dark:bg-black/50 motion-safe:animate-backdrop-fade pointer-events-auto"
               onClick={() => {
                 haptic.light()
                 handleClose()
@@ -219,7 +219,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
               role="dialog"
               aria-label={t('navigation.menu')}
               aria-modal="true"
-              className="relative bg-lsc-cream dark:bg-lsc-brown rounded-t-3xl max-h-[70vh] flex flex-col motion-safe:animate-slide-up-half shadow-soft-xl"
+              className="relative bg-lsc-cream dark:bg-lsc-brown rounded-t-3xl max-h-[70vh] flex flex-col motion-safe:animate-slide-up-half shadow-soft-xl pointer-events-auto"
               style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
               onTouchStart={handleTouchStart}
               onTouchMove={handleTouchMove}
