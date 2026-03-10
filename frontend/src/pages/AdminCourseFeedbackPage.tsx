@@ -59,7 +59,7 @@ const FEEDBACK_TYPE_CONFIG: Record<string, { label: string; icon: React.ElementT
 
 const STATUS_CONFIG: Record<string, { label: string; icon: React.ElementType; classes: string }> = {
   pending: { label: 'Pending', icon: Clock, classes: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400' },
-  reviewed: { label: 'Reviewed', icon: Eye, classes: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400' },
+  reviewed: { label: 'Reviewed', icon: Eye, classes: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light' },
   resolved: { label: 'Resolved', icon: CheckCircle, classes: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' },
   dismissed: { label: 'Dismissed', icon: XCircle, classes: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400' },
 };
@@ -341,7 +341,7 @@ export default function AdminCourseFeedbackPage() {
                         <button
                           onClick={() => handleStatusUpdate(fb.id, 'reviewed')}
                           disabled={updating === fb.id}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-lg hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-lg hover:bg-earth-200 dark:hover:bg-earth-800/50 transition-colors disabled:opacity-50"
                         >
                           <Eye className="w-3.5 h-3.5" /> Mark Reviewed
                         </button>

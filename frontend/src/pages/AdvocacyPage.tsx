@@ -149,7 +149,7 @@ const RESOURCES: ResourceItem[] = [
 
 function getPartyColor(party: string): string {
   const p = party?.toLowerCase() ?? ''
-  if (p.startsWith('d') || p.includes('democrat')) return 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
+  if (p.startsWith('d') || p.includes('democrat')) return 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
   if (p.startsWith('r') || p.includes('republican')) return 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
   return 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
 }
@@ -169,7 +169,7 @@ function getLevelLabel(level: string): string {
 }
 
 function getTargetLevelBadge(level: string): string {
-  if (level === 'federal') return 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
+  if (level === 'federal') return 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
   if (level === 'state') return 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300'
   if (level === 'local') return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
   return 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'

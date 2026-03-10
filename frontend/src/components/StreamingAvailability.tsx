@@ -92,7 +92,7 @@ export default function StreamingAvailability({
   if (loading) {
     return (
       <div className={`flex items-center gap-2 ${compact ? 'text-sm' : ''}`} role="status" aria-live="polite" aria-label="Checking streaming availability">
-        <Loader2 className="w-4 h-4 motion-safe:animate-spin motion-reduce:animate-none text-blue-500" aria-hidden="true" />
+        <Loader2 className="w-4 h-4 motion-safe:animate-spin motion-reduce:animate-none text-earth-500" aria-hidden="true" />
         <span className="text-earth-600 dark:text-earth-300">Checking streaming...</span>
       </div>
     )
@@ -128,7 +128,7 @@ export default function StreamingAvailability({
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                 option.service_name === 'hoopla'
                   ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 hover:bg-purple-200 dark:hover:bg-purple-900/50'
-                  : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-900/50'
+                  : 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-200 dark:hover:bg-earth-800/50'
               }`}
               aria-label={`Stream on ${serviceLabel}`}
             >
@@ -159,12 +159,12 @@ export default function StreamingAvailability({
             <div className="flex items-center gap-4">
               <div
                 className={`w-12 h-12 rounded-lg flex items-center justify-center ${
-                  option.service_name === 'hoopla' ? 'bg-purple-100 dark:bg-purple-900/30' : 'bg-blue-100 dark:bg-blue-900/30'
+                  option.service_name === 'hoopla' ? 'bg-purple-100 dark:bg-purple-900/30' : 'bg-earth-100 dark:bg-earth-800/30'
                 }`}
               >
                 <Play
                   className={`w-6 h-6 ${
-                    option.service_name === 'hoopla' ? 'text-purple-600' : 'text-blue-600'
+                    option.service_name === 'hoopla' ? 'text-purple-600' : 'text-lsc-orange dark:text-lsc-orange-light'
                   }`}
                 />
               </div>
@@ -202,7 +202,7 @@ export default function StreamingAvailability({
                     aria-label={`Borrow on ${serviceLabel}`}
                     className={`px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors ${
                       option.is_available
-                        ? 'bg-blue-600 text-white hover:bg-blue-700'
+                        ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
                         : 'bg-earth-200 dark:bg-earth-600 text-earth-600 dark:text-earth-300 cursor-not-allowed'
                     }`}
                   >

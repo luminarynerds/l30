@@ -217,18 +217,18 @@ export default function PublicCommentsPage() {
             </div>
 
             {/* Form temporarily disabled */}
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-8 text-center">
-              <CheckCircle className="h-16 w-16 text-blue-500 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-blue-800 dark:text-blue-200 mb-2">
+            <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-8 text-center">
+              <CheckCircle className="h-16 w-16 text-earth-500 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-earth-800 dark:text-lsc-orange-light/80 mb-2">
                 Thank You for Your Interest
               </h3>
-              <p className="text-blue-700 dark:text-blue-300 mb-4">
+              <p className="text-lsc-orange dark:text-lsc-orange-light mb-4">
                 Online public comment submission is temporarily unavailable while we improve our system.
               </p>
-              <p className="text-blue-600 dark:text-blue-400 text-sm">
+              <p className="text-lsc-orange dark:text-lsc-orange-light text-sm">
                 To submit a public comment, please email{' '}
-                <a href="mailto:hello@library2030.org" className="underline hover:no-underline font-medium">
-                  hello@library2030.org
+                <a href="mailto:howdy@littleschitt.com" className="underline hover:no-underline font-medium">
+                  howdy@littleschitt.com
                 </a>{' '}
                 or attend the meeting in person.
               </p>
@@ -321,25 +321,25 @@ export default function PublicCommentsPage() {
             <div className="space-y-2">
               <Link
                 to={`/board/meetings/${meetingId}`}
-                className="block text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
               >
                 View Meeting Details
               </Link>
               <Link
                 to="/board/meetings"
-                className="block text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
               >
                 All Board Meetings
               </Link>
               <Link
                 to="/board/documents"
-                className="block text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
               >
                 Meeting Documents
               </Link>
               <Link
                 to="/board/members"
-                className="block text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
               >
                 Board Members
               </Link>

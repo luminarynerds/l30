@@ -56,7 +56,7 @@ export default function WalkInRoomManagementPage() {
           onClick={() => setShowBookingFlow(false)}
           className={`px-4 py-2 font-medium border-b-2 transition ${
             !showBookingFlow
-              ? 'border-blue-600 text-blue-600'
+              ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
               : 'border-transparent text-earth-600 dark:text-earth-300'
           }`}
         >
@@ -66,7 +66,7 @@ export default function WalkInRoomManagementPage() {
           onClick={() => setShowBookingFlow(true)}
           className={`px-4 py-2 font-medium border-b-2 transition ${
             showBookingFlow
-              ? 'border-blue-600 text-blue-600'
+              ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
               : 'border-transparent text-earth-600 dark:text-earth-300'
           }`}
         >
@@ -84,7 +84,7 @@ export default function WalkInRoomManagementPage() {
                 <MapPin className="w-6 h-6" />
                 Rooms Available NOW
               </h2>
-              <p className="text-blue-100 text-sm mt-1">
+              <p className="text-earth-100 text-sm mt-1">
                 Click any room below to book instantly
               </p>
             </div>

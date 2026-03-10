@@ -85,7 +85,7 @@ const statusColors: Record<string, { bg: string; text: string; ring: string }> =
   on_track: { bg: "bg-green-100 dark:bg-green-900/30", text: "text-green-700 dark:text-green-300", ring: "ring-green-300" },
   at_risk: { bg: "bg-yellow-100 dark:bg-yellow-900/30", text: "text-yellow-700 dark:text-yellow-300", ring: "ring-yellow-300" },
   delayed: { bg: "bg-red-100 dark:bg-red-900/30", text: "text-red-700 dark:text-red-300", ring: "ring-red-300" },
-  completed: { bg: "bg-blue-100 dark:bg-blue-900/30", text: "text-blue-700 dark:text-blue-300", ring: "ring-blue-300" },
+  completed: { bg: "bg-earth-100 dark:bg-earth-800/30", text: "text-lsc-orange dark:text-lsc-orange-light", ring: "ring-lsc-orange/60" },
 };
 
 const statusLabels: Record<string, string> = {
@@ -161,7 +161,7 @@ function SummaryCard({
     green: "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400",
     yellow: "bg-yellow-100 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400",
     red: "bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400",
-    blue: "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400",
+    blue: "bg-earth-100 text-lsc-orange dark:text-lsc-orange-light dark:bg-earth-800/30 dark:text-lsc-orange-light",
     purple: "bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400",
   };
 
@@ -187,7 +187,7 @@ function HorizontalBarChart({ data, maxValue }: { data: Record<string, number>; 
   const max = maxValue || Math.max(...Object.values(data), 1);
   const colors = [
     "bg-lsc-orange",
-    "bg-blue-500",
+    "bg-earth-500",
     "bg-green-500",
     "bg-purple-500",
     "bg-pink-500",
@@ -798,7 +798,7 @@ export default function StrategicAnalyticsPage() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 mb-8">
           <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700">
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-blue-500" />
+              <Calendar className="w-5 h-5 text-earth-500" />
               Upcoming Deadlines (Next 30 Days)
             </h2>
           </div>

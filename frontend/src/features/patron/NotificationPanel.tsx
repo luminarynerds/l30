@@ -19,7 +19,7 @@ interface DashboardAlert {
 const SEVERITY_STYLES: Record<AlertSeverity, string> = {
   error: 'bg-red-50 border-red-200 text-red-800',
   warning: 'bg-amber-50 border-amber-200 text-amber-800',
-  info: 'bg-blue-50 border-blue-200 text-blue-800',
+  info: 'bg-earth-50 border-earth-200 text-earth-800',
 }
 
 const SEVERITY_ICON: Record<AlertSeverity, string> = {
@@ -31,7 +31,7 @@ const SEVERITY_ICON: Record<AlertSeverity, string> = {
 const SEVERITY_ICON_STYLES: Record<AlertSeverity, string> = {
   error: 'bg-red-200 text-red-700',
   warning: 'bg-amber-200 text-amber-700',
-  info: 'bg-blue-200 text-blue-700',
+  info: 'bg-earth-200 text-lsc-orange',
 }
 
 export function NotificationPanel() {

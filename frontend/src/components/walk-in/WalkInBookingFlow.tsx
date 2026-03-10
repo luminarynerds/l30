@@ -104,7 +104,7 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
               </h4>
               <button
                 onClick={() => setShowQR(!showQR)}
-                className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-300 font-medium"
+                className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light font-medium"
               >
                 {showQR ? 'Hide' : 'Show'}
               </button>
@@ -117,7 +117,7 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
           <div className="flex gap-3 pt-4">
             <button
               onClick={() => setShowQR(!showQR)}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition"
+              className="flex-1 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition"
             >
               <QrCode className="w-5 h-5" />
               {showQR ? 'Hide QR Code' : 'Show QR Code'}
@@ -135,9 +135,9 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
           </div>
 
           {/* Tips */}
-          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mt-6">
-            <h4 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">Quick Tips</h4>
-            <ul className="text-sm text-blue-800 dark:text-blue-300 space-y-1">
+          <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 mt-6">
+            <h4 className="font-semibold text-earth-900 dark:text-earth-200 mb-2">Quick Tips</h4>
+            <ul className="text-sm text-earth-800 dark:text-lsc-orange-light space-y-1">
               <li>✓ Release early if you're done to help others</li>
               <li>✓ Extend your booking if the next slot is free</li>
               <li>✓ Show this QR code at the room entrance to check in</li>
@@ -180,7 +180,7 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
           <div className="space-y-3">
             <div className="flex justify-between py-2 border-b border-earth-100 dark:border-earth-700">
               <span className="text-earth-600 dark:text-earth-300">Position in Queue</span>
-              <span className="font-bold text-blue-600 text-lg">#{queuePosition}</span>
+              <span className="font-bold text-lsc-orange dark:text-lsc-orange-light text-lg">#{queuePosition}</span>
             </div>
             <div className="flex justify-between py-2 border-b border-earth-100 dark:border-earth-700">
               <span className="text-earth-600 dark:text-earth-300">Estimated Wait</span>
@@ -195,8 +195,8 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
           </div>
 
           {/* Notification Setup */}
-          <div className="border-t border-earth-200 dark:border-earth-700 pt-6 bg-blue-50 dark:bg-blue-900/20 rounded p-4">
-            <p className="text-sm text-blue-900 dark:text-blue-200">
+          <div className="border-t border-earth-200 dark:border-earth-700 pt-6 bg-earth-50 dark:bg-earth-800/20 rounded p-4">
+            <p className="text-sm text-earth-900 dark:text-lsc-orange-light/80">
               <strong>You'll be notified by text message</strong> when {room.name} is ready for you.
               You'll have 5 minutes to check in.
             </p>
@@ -210,7 +210,7 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
             </div>
             <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-3">
               <div
-                className="bg-blue-600 h-3 rounded-full transition-all duration-500"
+                className="bg-lsc-orange h-3 rounded-full transition-all duration-500"
                 style={{
                   width: `${Math.min(queuePosition || 1, 100) * 10}%`,
                 }}
@@ -257,7 +257,7 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
               {room.amenities.length > 0 && (
                 <div className="flex flex-wrap gap-2 mt-3">
                   {room.amenities.map((amenity) => (
-                    <span key={amenity} className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-3 py-1 rounded text-xs">
+                    <span key={amenity} className="bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light px-3 py-1 rounded text-xs">
                       {amenity}
                     </span>
                   ))}

@@ -453,7 +453,7 @@ export default function TechSupportPage(): React.ReactElement {
                       <span className={`px-2 py-0.5 rounded text-xs font-medium ${
                         cls.level === 'Beginner'
                           ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                          : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
+                          : 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
                       }`}>
                         {cls.level}
                       </span>

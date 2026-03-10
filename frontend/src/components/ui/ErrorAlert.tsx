@@ -77,7 +77,7 @@ export function ErrorAlert({
   onAction,
   actionText = 'Go back',
   showSupport = false,
-  supportLink = 'mailto:hello@library2030.org',
+  supportLink = 'mailto:howdy@littleschitt.com',
   errorCode,
   dismissible = false,
   onDismiss,
@@ -112,13 +112,13 @@ export function ErrorAlert({
       buttonOutline: 'border-amber-600 text-amber-600 hover:bg-amber-600 hover:text-white dark:border-amber-400 dark:text-amber-400 dark:hover:bg-amber-400 dark:hover:text-white',
     },
     info: {
-      container: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800',
-      icon: 'text-blue-600 dark:text-blue-400',
-      title: 'text-blue-900 dark:text-blue-100',
-      message: 'text-blue-800 dark:text-blue-200',
-      code: 'text-blue-600/70 dark:text-blue-400/70',
-      button: 'bg-blue-600 hover:bg-blue-700 text-white',
-      buttonOutline: 'border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-400 dark:hover:text-white',
+      container: 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700',
+      icon: 'text-lsc-orange dark:text-lsc-orange-light',
+      title: 'text-earth-900 dark:text-earth-200',
+      message: 'text-earth-800 dark:text-lsc-orange-light/80',
+      code: 'text-lsc-orange dark:text-lsc-orange-light/70 dark:text-lsc-orange-light/70',
+      button: 'bg-lsc-orange hover:bg-lsc-orange/90 text-white',
+      buttonOutline: 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-orange hover:text-white dark:border-earth-400 dark:text-lsc-orange-light dark:hover:bg-earth-400 dark:hover:text-white',
     },
   }
 
@@ -230,7 +230,7 @@ export function ErrorAlertCompact({
   const variantStyles = {
     error: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200',
     warning: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200',
-    info: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200',
+    info: 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700 text-earth-800 dark:text-lsc-orange-light/80',
   }
 
   return (

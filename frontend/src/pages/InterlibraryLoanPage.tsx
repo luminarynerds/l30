@@ -54,17 +54,17 @@ import {
 
 const STATUS_COLORS: Record<ILLRequestStatus, string> = {
   pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-  searching: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+  searching: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
   located: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400',
   not_found: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
   submitted: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
   approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
   denied: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
-  in_transit: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+  in_transit: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
   received: 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400',
   checked_out: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
   returned: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
-  return_in_transit: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+  return_in_transit: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
   completed: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
   cancelled: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
   lost: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
@@ -73,7 +73,7 @@ const STATUS_COLORS: Record<ILLRequestStatus, string> = {
 function StatusBadge({ status }: { status: ILLRequestStatus }) {
   const label = status.replace(/_/g, ' ')
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${STATUS_COLORS[status] || 'bg-earth-100 text-earth-800'}`}>
+    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${STATUS_COLORS[status] || 'bg-earth-100 text-earth-800 dark:text-earth-100'}`}>
       {label}
     </span>
   )
@@ -126,7 +126,7 @@ function NewRequestForm({ token, onClose }: { token: string; onClose: () => void
         <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
           Request from Another Library
         </h3>
-        <button onClick={onClose} className="text-earth-400 hover:text-earth-600 dark:hover:text-earth-300">
+        <button onClick={onClose} className="text-earth-400 hover:text-earth-600 dark:text-earth-200 dark:hover:text-earth-300">
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -502,7 +502,7 @@ function StaffRequestRow({
           {request.status === 'approved' && (
             <button
               onClick={() => advanceStatus('in_transit')}
-              className="p-1 rounded text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30"
+              className="p-1 rounded text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-50 dark:hover:bg-earth-800/30"
               title="Mark as shipped"
             >
               <Truck className="w-4 h-4" />
@@ -549,7 +549,7 @@ function StaffRequestRow({
             <button
               onClick={() => printLabelMutation.mutate()}
               disabled={printLabelMutation.isPending}
-              className="p-1 rounded text-earth-600 hover:bg-earth-50 dark:hover:bg-earth-900/30"
+              className="p-1 rounded text-earth-600 dark:text-earth-200 hover:bg-earth-50 dark:hover:bg-earth-900/30"
               title="Print return shipping label"
             >
               <Printer className="w-4 h-4" />
@@ -558,7 +558,7 @@ function StaffRequestRow({
           {request.status === 'returned' && (
             <button
               onClick={() => advanceStatus('return_in_transit')}
-              className="p-1 rounded text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30"
+              className="p-1 rounded text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-50 dark:hover:bg-earth-800/30"
               title="Ship back to lender"
             >
               <Truck className="w-4 h-4" />

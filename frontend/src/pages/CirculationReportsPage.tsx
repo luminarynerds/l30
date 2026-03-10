@@ -607,7 +607,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                 </h2>
                 <button
                   onClick={() => exportToCSV(popularItems, "popular-items.csv")}
-                  className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
+                  className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
                 >
                   <Download aria-hidden="true" className="w-4 h-4" />
                   Export
@@ -631,7 +631,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                   ))}
                 </div>
               ) : (
-                <p className="text-lsc-dark/70 text-center py-8">No checkout data available</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">No checkout data available</p>
               )}
             </div>
 
@@ -644,7 +644,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                 </h2>
                 <button
                   onClick={() => exportToCSV(overdueItems, "overdue-items.csv")}
-                  className="text-sm text-lsc-dark/70 hover:text-lsc-orange flex items-center gap-1"
+                  className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
                 >
                   <Download aria-hidden="true" className="w-4 h-4" />
                   Export

@@ -135,7 +135,7 @@ export function CatalogDetailModal({ item, isLoading, onClose }: CatalogDetailMo
               </div>
 
               {/* Metadata */}
-              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/30 rounded-lg p-4 text-sm text-blue-700 dark:text-blue-300">
+              <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700/30 rounded-lg p-4 text-sm text-lsc-orange dark:text-lsc-orange-light">
                 <p>
                   This catalog item information is synced with the main library system. Changes
                   made here will be reflected across all library services.

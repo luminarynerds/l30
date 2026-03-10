@@ -26,7 +26,7 @@ interface BoardMembersSectionProps {
 
 const ROLE_COLORS: Record<BoardMember['role'], string> = {
   CHAIR: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
-  VICE_CHAIR: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
+  VICE_CHAIR: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
   SECRETARY: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
   TREASURER: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
   MEMBER: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
@@ -276,10 +276,10 @@ export default function BoardMembersSection({
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => setEditingMember(member)}
-                            className="p-2 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+                            className="p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                             aria-label={`Edit member ${member.first_name} ${member.last_name}`}
                           >
-                            <Edit2 className="w-4 h-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                            <Edit2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
                           </button>
                           <button
                             onClick={() =>

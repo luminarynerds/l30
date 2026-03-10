@@ -26,7 +26,7 @@ const STATUS_OPTIONS: { value: PurchaseRequestStatus | ''; label: string }[] = [
 function StatusBadge({ status }: { status: PurchaseRequestStatus }) {
   const styles: Record<string, string> = {
     pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-    under_review: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
     approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
     ordered: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400',
     received: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
@@ -396,7 +396,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 italic">"{req.patron_notes}"</p>
                       )}
                       {req.staff_notes && (
-                        <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">Staff note: {req.staff_notes}</p>
+                        <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1">Staff note: {req.staff_notes}</p>
                       )}
                     </div>
 
@@ -484,7 +484,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               {[
                 { label: 'Total Requests', value: stats.total_requests, color: 'text-gray-900' },
                 { label: 'Pending', value: stats.pending_count, color: 'text-yellow-600' },
-                { label: 'Under Review', value: stats.under_review_count, color: 'text-blue-600' },
+                { label: 'Under Review', value: stats.under_review_count, color: 'text-lsc-orange dark:text-lsc-orange-light' },
                 { label: 'Approved', value: stats.approved_count, color: 'text-green-600' },
                 { label: 'Ordered', value: stats.ordered_count, color: 'text-indigo-600' },
                 { label: 'Received', value: stats.received_count, color: 'text-emerald-600' },
@@ -565,7 +565,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                     {(declineModal || showBulkDecline) && (
                       <button
                         onClick={() => useTemplate(t.message)}
-                        className="px-3 py-1.5 text-xs bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                        className="px-3 py-1.5 text-xs bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
                       >
                         Use
                       </button>

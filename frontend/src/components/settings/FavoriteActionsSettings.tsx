@@ -76,8 +76,8 @@ export function FavoriteActionsSettings() {
         Favorite Actions
       </h2>
 
-      <div className="bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700 rounded-lg p-4">
-        <p className="text-blue-800 dark:text-blue-100 text-sm">
+      <div className="bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-600 rounded-lg p-4">
+        <p className="text-earth-800 dark:text-earth-200 text-sm">
           Pin your most-used actions to the action menu for quick access
           throughout the app.
         </p>
@@ -96,7 +96,7 @@ export function FavoriteActionsSettings() {
                 onClick={() => handleToggleFavorite(action)}
                 className={`p-4 rounded-lg border-2 transition-all text-left ${
                   favorited
-                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30'
+                    ? 'border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/30'
                     : 'border-earth-200 dark:border-earth-500 bg-earth-50 dark:bg-earth-700/50 hover:border-earth-300 dark:hover:border-earth-500'
                 }`}
               >
@@ -112,7 +112,7 @@ export function FavoriteActionsSettings() {
                   <div
                     className={`text-xl ${
                       favorited
-                        ? 'text-blue-600 dark:text-blue-400'
+                        ? 'text-lsc-orange dark:text-lsc-orange-light'
                         : 'text-earth-300 dark:text-earth-300'
                     }`}
                   >

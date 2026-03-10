@@ -112,7 +112,7 @@ export default function DatabasesPage(): React.ReactElement {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-earth-900 dark:text-white flex items-center gap-3">
-          <Database className="h-8 w-8 text-blue-600" />
+          <Database className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light" />
           Research Databases
         </h1>
         <p className="mt-2 text-earth-600 dark:text-earth-300">
@@ -133,7 +133,7 @@ export default function DatabasesPage(): React.ReactElement {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search databases"
-              className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder-earth-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
 
@@ -144,7 +144,7 @@ export default function DatabasesPage(): React.ReactElement {
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               aria-label="Filter by category"
-              className="pl-10 pr-8 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none cursor-pointer min-w-[200px]"
+              className="pl-10 pr-8 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white focus:ring-2 focus:ring-lsc-orange focus:border-transparent appearance-none cursor-pointer min-w-[200px]"
             >
               <option value="">All Categories</option>
               {data?.categories.map((cat) => (
@@ -162,7 +162,7 @@ export default function DatabasesPage(): React.ReactElement {
               type="checkbox"
               checked={showFeaturedOnly}
               onChange={(e) => setShowFeaturedOnly(e.target.checked)}
-              className="w-4 h-4 text-blue-600 border-earth-300 dark:border-earth-500 rounded focus:ring-blue-500"
+              className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light border-earth-300 dark:border-earth-500 rounded focus:ring-lsc-orange"
             />
             <span className="text-earth-700 dark:text-earth-300 flex items-center gap-1">
               <Star className="h-4 w-4 text-yellow-500" />
@@ -227,7 +227,7 @@ export default function DatabasesPage(): React.ReactElement {
               disabled={!groupedDatabases[letter]}
               className={`w-8 h-8 rounded font-medium text-sm transition-colors ${
                 groupedDatabases[letter]
-                  ? 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-200 hover:bg-blue-200 dark:hover:bg-blue-800'
+                  ? 'bg-earth-100 dark:bg-earth-800 text-lsc-orange dark:text-lsc-orange-light/80 hover:bg-earth-200 dark:hover:bg-earth-800'
                   : 'bg-earth-100 dark:bg-earth-800 text-earth-500 dark:text-earth-300 cursor-not-allowed'
               }`}
             >
@@ -279,12 +279,12 @@ export default function DatabasesPage(): React.ReactElement {
       )}
 
       {/* Help Section */}
-      <div className="mt-12 bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
-        <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-100 flex items-center gap-2">
+      <div className="mt-12 bg-earth-50 dark:bg-earth-800/20 rounded-lg p-6">
+        <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-200 flex items-center gap-2">
           <Info className="h-5 w-5" />
           Need Help?
         </h3>
-        <div className="mt-3 text-blue-800 dark:text-blue-200 space-y-2">
+        <div className="mt-3 text-earth-800 dark:text-lsc-orange-light/80 space-y-2">
           <p>
             <strong>From home:</strong> You'll need your library card number and
             PIN to access these databases remotely.
@@ -297,10 +297,10 @@ export default function DatabasesPage(): React.ReactElement {
             <strong>Questions?</strong> Contact the Reference Desk at (555)
             123-4567 or{' '}
             <a
-              href="mailto:hello@library2030.org"
+              href="mailto:howdy@littleschitt.com"
               className="underline hover:no-underline"
             >
-              hello@library2030.org
+              howdy@littleschitt.com
             </a>
           </p>
         </div>
@@ -328,7 +328,7 @@ function DatabaseCard({
       className={`text-left p-4 rounded-lg border transition-all hover:shadow-md ${
         featured
           ? 'bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/20 border-yellow-200 dark:border-yellow-800 hover:border-yellow-300'
-          : 'bg-white dark:bg-earth-800 border-earth-200 dark:border-earth-700 hover:border-blue-300'
+          : 'bg-white dark:bg-earth-800 border-earth-200 dark:border-earth-700 hover:border-earth-300'
       }`}
     >
       <div className="flex items-start gap-3">
@@ -339,8 +339,8 @@ function DatabaseCard({
             className="w-12 h-12 object-contain rounded"
           />
         ) : (
-          <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded flex items-center justify-center">
-            <BookOpen className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+          <div className="w-12 h-12 bg-earth-100 dark:bg-earth-800 rounded flex items-center justify-center">
+            <BookOpen className="h-6 w-6 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
         )}
         <div className="flex-1 min-w-0">
@@ -384,8 +384,8 @@ function DatabaseListItem({
             className="w-10 h-10 object-contain rounded mr-4"
           />
         ) : (
-          <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded flex items-center justify-center mr-4">
-            <Globe className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+          <div className="w-10 h-10 bg-earth-100 dark:bg-earth-800 rounded flex items-center justify-center mr-4">
+            <Globe className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
         )}
 
@@ -425,7 +425,7 @@ function DatabaseListItem({
           </button>
           <button
             onClick={onClick}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors flex items-center gap-2"
+            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg transition-colors flex items-center gap-2"
           >
             Access
             <ExternalLink className="h-4 w-4" />
@@ -447,7 +447,7 @@ function DatabaseListItem({
                 href={database.help_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 dark:text-blue-400 hover:underline"
+                className="text-lsc-orange dark:text-lsc-orange-light hover:underline"
               >
                 Help Guide
               </a>
@@ -457,7 +457,7 @@ function DatabaseListItem({
                 href={database.mobile_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 dark:text-blue-400 hover:underline"
+                className="text-lsc-orange dark:text-lsc-orange-light hover:underline"
               >
                 Mobile Version
               </a>

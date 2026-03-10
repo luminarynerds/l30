@@ -100,7 +100,7 @@ export function ClaimsReturnedTab({
                         {!claim.status.startsWith("resolved") && (
                           <button
                             onClick={() => { setSelectedClaim(claim); setShowResolveClaimModal(true) }}
-                            className="p-1.5 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+                            className="p-1.5 text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                             title="Resolve Claim"
                           >
                             <CheckCircle className="w-4 h-4" />

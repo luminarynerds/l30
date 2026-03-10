@@ -60,7 +60,7 @@ const CONTENT_RATING_LABELS: Record<ContentRating, string> = {
 const AI_ISSUE_COLORS: Record<string, string> = {
   plagiarism: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
   low_quality: 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200',
-  public_domain: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+  public_domain: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-lsc-orange-light/80',
   content_violation: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
   spam: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
 }
@@ -442,7 +442,7 @@ function AuthorVerificationCard({ author, onVerify }: {
           </p>
           <div className="flex flex-wrap gap-2 mt-2">
             {author.website_url && (
-              <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200 rounded">
+              <span className="text-xs px-2 py-0.5 bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80 rounded">
                 Has website
               </span>
             )}

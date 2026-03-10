@@ -61,7 +61,7 @@ export function AddFundsModal({ isOpen, onClose, onSuccess }: AddFundsModalProps
                   type="button"
                   onClick={() => { setAmount(preset); setCustomAmount('') }}
                   className={`p-2 border border-earth-200 dark:border-earth-700 rounded text-center ${
-                    amount === preset && !customAmount ? 'bg-blue-600 text-white' : 'hover:bg-earth-50 dark:hover:bg-earth-700 text-earth-700 dark:text-earth-200'
+                    amount === preset && !customAmount ? 'bg-lsc-orange text-white' : 'hover:bg-earth-50 dark:hover:bg-earth-700 text-earth-700 dark:text-earth-200'
                   }`}
                 >
                   ${preset}
@@ -108,7 +108,7 @@ export function AddFundsModal({ isOpen, onClose, onSuccess }: AddFundsModalProps
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
+              className="px-4 py-2 bg-lsc-orange text-white rounded hover:bg-lsc-orange/90 disabled:opacity-50"
             >
               {submitting ? 'Processing...' : `Add $${customAmount || amount}`}
             </button>

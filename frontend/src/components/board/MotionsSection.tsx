@@ -213,7 +213,7 @@ export default function MotionsSection({
         return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
       case 'under_discussion':
       case 'called_to_vote':
-        return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
       case 'pending':
       case 'seconded':
         return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
@@ -449,10 +449,10 @@ export default function MotionsSection({
                       {isAdmin && motion.status === 'draft' && (
                         <button
                           onClick={() => setEditingMotion(motion)}
-                          className="p-2 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+                          className="p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                           aria-label={`Edit motion ${motion.title}`}
                         >
-                          <Edit2 className="w-4 h-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                          <Edit2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
                         </button>
                       )}
                     </div>

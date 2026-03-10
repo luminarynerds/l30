@@ -19,7 +19,7 @@ interface ExternalResourceProps {
 
 const DIFFICULTY_COLORS = {
   beginner: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
-  intermediate: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+  intermediate: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
   advanced: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
 };
 
@@ -75,7 +75,7 @@ export default function ExternalResourceCard({
     <div
       className={`flex flex-col h-full border rounded-lg overflow-hidden transition-all duration-300 ${
         isHovered
-          ? 'shadow-lg border-blue-300 dark:border-blue-600'
+          ? 'shadow-lg border-earth-300 dark:border-earth-600'
           : 'shadow-md border-earth-200 dark:border-earth-700'
       } bg-white dark:bg-earth-900`}
       onMouseEnter={() => setIsHovered(true)}
@@ -164,8 +164,8 @@ export default function ExternalResourceCard({
           onClick={handleClick}
           className={`w-full py-2 px-3 rounded-lg font-medium flex items-center justify-center gap-2 transition-all duration-300 ${
             isHovered
-              ? 'bg-blue-600 text-white dark:bg-blue-500'
-              : 'bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400'
+              ? 'bg-lsc-orange text-white dark:bg-earth-500'
+              : 'bg-earth-50 text-lsc-orange dark:text-lsc-orange-light dark:bg-earth-800/20 dark:text-lsc-orange-light'
           }`}
         >
           <ExternalLink className="w-4 h-4" />

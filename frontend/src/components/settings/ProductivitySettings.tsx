@@ -64,7 +64,7 @@ export function ProductivitySettings() {
                     focus_timer_duration: parseInt(e.target.value) || 25,
                   })
                 }
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
               />
               <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
                 Recommended: 25 minutes
@@ -86,7 +86,7 @@ export function ProductivitySettings() {
                     break_duration: parseInt(e.target.value) || 5,
                   })
                 }
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
               />
               <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
                 Recommended: 5 minutes
@@ -105,11 +105,11 @@ export function ProductivitySettings() {
         )}
       </SettingsSection>
 
-      <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded-lg p-4">
-        <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-2">
+      <div className="bg-earth-50 dark:bg-earth-800/30 border border-earth-200 dark:border-earth-600 rounded-lg p-4">
+        <h4 className="font-medium text-earth-900 dark:text-earth-200 mb-2">
           About the Focus Timer
         </h4>
-        <p className="text-sm text-blue-800 dark:text-blue-100">
+        <p className="text-sm text-earth-800 dark:text-earth-200">
           The Pomodoro Technique breaks your work into focused 25-minute
           intervals separated by short breaks. After 4 sessions, take a longer
           break for sustained productivity.

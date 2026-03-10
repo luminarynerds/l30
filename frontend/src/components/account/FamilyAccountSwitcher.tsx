@@ -117,7 +117,7 @@ export const FamilyAccountSwitcher: React.FC<FamilyAccountSwitcherProps> = ({
                       <p className="text-sm font-medium text-earth-900 dark:text-earth-50">{account.name}</p>
                       <p className="text-xs text-earth-600 dark:text-earth-300">{account.email}</p>
                     </div>
-                    <span className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 px-2 py-1 rounded">
+                    <span className="text-xs bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light px-2 py-1 rounded">
                       {getRelationshipLabel(account.relationship)}
                     </span>
                   </div>

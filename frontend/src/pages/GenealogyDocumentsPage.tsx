@@ -29,7 +29,7 @@ const DOCUMENT_TYPES = [
 
 const STATUS_COLORS: Record<string, string> = {
   pending: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
-  processing: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+  processing: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
   ocr_complete: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
   verified: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
   needs_review: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
@@ -43,7 +43,7 @@ const DOC_TYPE_ICONS: Record<string, React.ReactNode> = {
 }
 
 function getDocIcon(docType: string) {
-  return DOC_TYPE_ICONS[docType] || <FileText className="w-5 h-5 text-blue-500" />
+  return DOC_TYPE_ICONS[docType] || <FileText className="w-5 h-5 text-earth-500" />
 }
 
 export default function GenealogyDocumentsPage({ projectId }: GenealogyDocumentsPageProps) {
@@ -351,7 +351,7 @@ function DocumentCard({ doc, onView, onOCR, ocrLoading }: {
             <button
               onClick={onOCR}
               disabled={ocrLoading}
-              className="p-1.5 text-blue-500 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 rounded text-xs flex items-center gap-1 disabled:opacity-50"
+              className="p-1.5 text-earth-500 hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 rounded text-xs flex items-center gap-1 disabled:opacity-50"
               title="Run OCR"
             >
               {ocrLoading ? <Loader className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
@@ -412,9 +412,9 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
       </div>
 
       {processing.length > 0 && (
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 flex items-center gap-3">
-          <Loader className="w-4 h-4 animate-spin text-blue-500 flex-shrink-0" />
-          <p className="text-sm text-blue-800 dark:text-blue-300">
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 flex items-center gap-3">
+          <Loader className="w-4 h-4 animate-spin text-earth-500 flex-shrink-0" />
+          <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
             {processing.length} document{processing.length !== 1 ? 's are' : ' is'} currently being processed by OCR. Results will appear shortly.
           </p>
         </div>
@@ -443,7 +443,7 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
                   <button
                     onClick={() => onTriggerOCR(doc.id)}
                     disabled={ocrLoading === doc.id}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm disabled:opacity-50"
                   >
                     {ocrLoading === doc.id ? <Loader className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
                     Run OCR
@@ -501,7 +501,7 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
 function StatusSummary({ label, count, color }: { label: string; count: number; color: string }) {
   const colorClasses: Record<string, string> = {
     amber: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300',
-    blue: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light',
     green: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-300',
   }
   return (
@@ -539,7 +539,7 @@ function RecordLinkingTab({ projectId, links, persons, documents, loading, onAna
   }
 
   function getEntityIcon(personId: number | null, docId: number | null) {
-    if (personId) return <Users className="w-4 h-4 text-blue-500" />
+    if (personId) return <Users className="w-4 h-4 text-earth-500" />
     if (docId) return <FileText className="w-4 h-4 text-amber-500" />
     return null
   }
@@ -837,7 +837,7 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
           </span>
           {doc.status === 'pending' && (
             <button onClick={onOCR} disabled={ocrLoading}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm disabled:opacity-50">
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm disabled:opacity-50">
               {ocrLoading ? <Loader className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
               Run OCR
             </button>
@@ -873,7 +873,7 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
           <div className="mb-4">
             <button
               onClick={() => setShowOCR(!showOCR)}
-              className="flex items-center gap-2 text-sm font-medium text-blue-600 dark:text-blue-400 mb-2"
+              className="flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light mb-2"
             >
               <Eye className="w-4 h-4" />
               {showOCR ? 'Hide' : 'View'} OCR Text
@@ -893,7 +893,7 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
         <div className="border-t border-earth-200 dark:border-earth-700 pt-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-medium text-earth-900 dark:text-white flex items-center gap-2">
-              <Link2 className="w-4 h-4 text-blue-500" />
+              <Link2 className="w-4 h-4 text-earth-500" />
               Link People to Document
             </h3>
             <button onClick={() => setShowLinkPerson(!showLinkPerson)}

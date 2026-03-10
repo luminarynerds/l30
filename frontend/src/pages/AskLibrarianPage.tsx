@@ -271,7 +271,7 @@ export default function AskLibrarianPage() {
                     className="bg-white dark:bg-earth-800 rounded-xl p-6 shadow-sm hover:shadow-lg hover:scale-105 transition-all text-left"
                   >
                     <div
-                      className={`w-16 h-16 ${agent.avatar_color} rounded-full flex items-center justify-center mx-auto mb-4`}
+                      style={{ backgroundColor: agent.avatar_color || "#6B7280" }} className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
                     >
                       <span className="text-2xl font-bold text-white">{agent.initials}</span>
                     </div>
@@ -282,7 +282,7 @@ export default function AskLibrarianPage() {
                           {agent.name}
                         </h3>
                         <span className="text-lsc-orange dark:text-lsc-orange-light">
-                          {getAgentIcon(agent.emoji, "w-5 h-5")}
+                          {getAgentIcon(agent.emoji || "", "w-5 h-5")}
                         </span>
                       </div>
                       <p className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium mb-3">

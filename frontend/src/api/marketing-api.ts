@@ -737,7 +737,7 @@ export function getCampaignStatusColor(status: MarketingCampaign['status']): str
     case 'draft':
       return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300'
     case 'scheduled':
-      return 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
+      return 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
     case 'sending':
       return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400'
     case 'sent':

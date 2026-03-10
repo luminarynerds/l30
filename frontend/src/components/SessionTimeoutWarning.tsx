@@ -100,11 +100,11 @@ export default function SessionTimeoutWarning({
             <p>
               For your security, you'll be automatically signed out if you don't take action.
             </p>
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-3">
-              <p className="text-blue-900 dark:text-blue-100 font-medium mb-1">
+            <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-3">
+              <p className="text-earth-900 dark:text-earth-200 font-medium mb-1">
                 Don't worry - your work is safe
               </p>
-              <p className="text-blue-800 dark:text-blue-200 text-xs">
+              <p className="text-earth-800 dark:text-lsc-orange-light/80 text-xs">
                 Any changes you've made have been automatically saved. You can sign back in anytime to continue.
               </p>
             </div>

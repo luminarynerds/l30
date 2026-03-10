@@ -258,7 +258,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                     <>
                       <button
                         onClick={() => startEdit(comment)}
-                        className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                        className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
                       >
                         <Edit2 className="h-3.5 w-3.5" />
                         Edit

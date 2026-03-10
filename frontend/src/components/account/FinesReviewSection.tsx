@@ -39,7 +39,7 @@ const STATUS_STYLES: Record<string, { bg: string; text: string; icon: React.Reac
   unpaid: { bg: 'bg-red-50 dark:bg-red-900/20', text: 'text-red-700 dark:text-red-400', icon: <AlertCircle className="w-3 h-3" /> },
   partial: { bg: 'bg-amber-50 dark:bg-amber-900/20', text: 'text-amber-700 dark:text-amber-400', icon: <Clock className="w-3 h-3" /> },
   paid: { bg: 'bg-green-50 dark:bg-green-900/20', text: 'text-green-700 dark:text-green-400', icon: <CheckCircle className="w-3 h-3" /> },
-  waived: { bg: 'bg-blue-50 dark:bg-blue-900/20', text: 'text-blue-700 dark:text-blue-400', icon: <CheckCircle className="w-3 h-3" /> },
+  waived: { bg: 'bg-earth-50 dark:bg-earth-800/20', text: 'text-lsc-orange dark:text-lsc-orange-light', icon: <CheckCircle className="w-3 h-3" /> },
 }
 
 function formatCurrency(amount: number): string {
@@ -191,9 +191,9 @@ export function FinesReviewSection() {
                   )}
                 </div>
                 {isExpanded ? (
-                  <ChevronUp className="w-4 h-4 ml-2 text-lsc-dark/40" />
+                  <ChevronUp className="w-4 h-4 ml-2 text-lsc-dark/40 dark:text-lsc-cream/40" />
                 ) : (
-                  <ChevronDown className="w-4 h-4 ml-2 text-lsc-dark/40" />
+                  <ChevronDown className="w-4 h-4 ml-2 text-lsc-dark/40 dark:text-lsc-cream/40" />
                 )}
               </button>
 

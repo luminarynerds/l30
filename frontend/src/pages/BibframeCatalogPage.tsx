@@ -140,7 +140,7 @@ function CirculationBadge({ status }: { status: string | null }): React.ReactEle
     },
     on_hold: {
       label: 'On Hold',
-      className: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
+      className: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/40 dark:text-lsc-orange-light',
       icon: <Clock className="w-3 h-3" aria-hidden="true" />,
     },
     lost: {
@@ -440,7 +440,7 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
             {/* ── INSTANCE LEVEL ── */}
             <section aria-labelledby="instances-heading">
               <div className="flex items-center gap-2 mb-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-semibold uppercase tracking-wide">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lsc-orange text-white text-xs font-semibold uppercase tracking-wide">
                   <Package className="w-3.5 h-3.5" aria-hidden="true" />
                   <BibframeTooltip
                     term="Instances"
@@ -514,7 +514,7 @@ function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
           <div className="flex items-center gap-1.5 flex-shrink-0">
             {typeof work.instance_count === 'number' && (
               <span
-                className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 font-medium"
+                className="text-xs px-2 py-0.5 rounded-full bg-earth-50 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light font-medium"
                 title={`${work.instance_count} edition(s) / format(s)`}
               >
                 {work.instance_count} ed.
@@ -759,7 +759,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
             Work — abstract content
           </span>
           <span className="text-lsc-dark/40 dark:text-lsc-cream/70 text-sm" aria-hidden="true">→</span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-semibold">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lsc-orange text-white text-xs font-semibold">
             <Package className="w-3 h-3" aria-hidden="true" />
             Instance — edition / format
           </span>

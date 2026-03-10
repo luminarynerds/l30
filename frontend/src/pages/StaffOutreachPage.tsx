@@ -519,11 +519,11 @@ export default function StaffOutreachPage(): React.ReactElement {
                       </p>
                       <p className="text-sm text-green-800 dark:text-green-300">High</p>
                     </div>
-                    <div className="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                      <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                    <div className="text-center p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
+                      <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                         {engagementAudit.engagement_breakdown.medium}
                       </p>
-                      <p className="text-sm text-blue-800 dark:text-blue-300">Medium</p>
+                      <p className="text-sm text-earth-800 dark:text-lsc-orange-light">Medium</p>
                     </div>
                     <div className="text-center p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
                       <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
@@ -607,7 +607,7 @@ export default function StaffOutreachPage(): React.ReactElement {
               <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div className="flex items-center gap-4 flex-1">
                   <div className="relative flex-1 max-w-md">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
                     <input
                       type="text"
                       placeholder="Search partners..."
@@ -706,7 +706,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                             <td className="px-4 py-3">
                               <span className={`px-2 py-1 text-xs font-medium rounded-full ${
                                 partner.engagement_score >= 50 ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400" :
-                                partner.engagement_score >= 20 ? "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400" :
+                                partner.engagement_score >= 20 ? "bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light" :
                                 partner.engagement_score > 0 ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400" :
                                 "bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300"
                               }`}>
@@ -1024,7 +1024,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                             {!template.is_default && (
                               <button
                                 onClick={() => setDefaultTemplateMutation.mutate(template.id)}
-                                className="px-2 py-1 text-xs bg-blue-600 hover:bg-blue-700 text-white rounded"
+                                className="px-2 py-1 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded"
                               >
                                 Set Default
                               </button>

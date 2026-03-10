@@ -196,7 +196,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       case "create":
         return "text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30"
       case "update":
-        return "text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/30"
+        return "text-lsc-orange dark:text-lsc-orange-light bg-earth-100 dark:bg-earth-800/30"
       case "delete":
         return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
       default:

@@ -122,7 +122,7 @@ export default function AdminDatabasesPage(): React.ReactElement {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-earth-900 dark:text-white flex items-center gap-3">
-          <Database className="h-8 w-8 text-blue-600" />
+          <Database className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light" />
           Database Management
         </h1>
         <p className="mt-2 text-earth-600 dark:text-earth-300">
@@ -139,7 +139,7 @@ export default function AdminDatabasesPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-3 font-medium text-sm border-b-2 transition-colors ${
                 activeTab === tab.id
-                  ? 'border-blue-600 text-blue-600'
+                  ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
                   : 'border-transparent text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-200'
               }`}
             >
@@ -199,7 +199,7 @@ function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React.ReactE
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <RefreshCw className="h-8 w-8 text-blue-600 motion-safe:animate-spin" />
+        <RefreshCw className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin" />
       </div>
     )
   }
@@ -271,7 +271,7 @@ function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React.ReactE
                         ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300'
                         : alert.days_until_expiry <= 30
                         ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300'
-                        : 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300'
+                        : 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light'
                     }`}
                   >
                     {alert.days_until_expiry} days left
@@ -303,7 +303,7 @@ function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.Rea
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
     yellow: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 dark:text-yellow-400',
     red: 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400',
-    blue: 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light',
   }
 
   return (
@@ -386,7 +386,7 @@ function SubscriptionsTab({
           <option value="health">Health</option>
           <option value="business">Business</option>
         </select>
-        <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg flex items-center gap-2">
+        <button className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2">
           <Plus className="h-4 w-4" />
           Add Subscription
         </button>
@@ -395,7 +395,7 @@ function SubscriptionsTab({
       {/* Table */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <RefreshCw className="h-8 w-8 text-blue-600 motion-safe:animate-spin" />
+          <RefreshCw className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin" />
         </div>
       ) : (
         <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
@@ -480,7 +480,7 @@ function SubscriptionsTab({
                         <ExternalLink className="h-4 w-4" />
                       </a>
                       <button
-                        className="p-2 text-earth-500 dark:text-earth-300 hover:text-blue-600"
+                        className="p-2 text-earth-500 dark:text-earth-300 hover:text-lsc-orange"
                         title="Edit"
                       >
                         <Edit className="h-4 w-4" />
@@ -528,7 +528,7 @@ function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): React.Rea
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <RefreshCw className="h-8 w-8 text-blue-600 motion-safe:animate-spin" />
+        <RefreshCw className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin" />
       </div>
     )
   }
@@ -536,7 +536,7 @@ function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): React.Rea
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg flex items-center gap-2">
+        <button className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2">
           <Plus className="h-4 w-4" />
           Add Vendor
         </button>
@@ -551,8 +551,8 @@ function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): React.Rea
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                    <Building2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                  <div className="p-2 bg-earth-100 dark:bg-earth-800 rounded-lg">
+                    <Building2 className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
                   </div>
                   <div>
                     <h3 className="font-medium text-earth-900 dark:text-white">
@@ -604,7 +604,7 @@ function ProxyConfigTab({
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <RefreshCw className="h-8 w-8 text-blue-600 motion-safe:animate-spin" />
+        <RefreshCw className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin" />
       </div>
     )
   }
@@ -622,7 +622,7 @@ function ProxyConfigTab({
     <div className="space-y-4">
       {isAdmin && (
         <div className="flex justify-end">
-          <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg flex items-center gap-2">
+          <button className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2">
             <Plus className="h-4 w-4" />
             Add Proxy Configuration
           </button>
@@ -644,7 +644,7 @@ function ProxyConfigTab({
                   <h3 className="font-medium text-earth-900 dark:text-white flex items-center gap-2">
                     {config.name}
                     {config.is_default && (
-                      <span className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded">
+                      <span className="text-xs bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light px-2 py-0.5 rounded">
                         Default
                       </span>
                     )}
@@ -674,7 +674,7 @@ function ProxyConfigTab({
 
             {isAdmin && (
               <div className="mt-4 flex gap-2">
-                <button className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-300">
+                <button className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light">
                   Edit
                 </button>
                 <button className="text-sm text-red-600 hover:text-red-700 dark:text-red-300">

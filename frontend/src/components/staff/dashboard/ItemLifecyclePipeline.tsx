@@ -45,9 +45,9 @@ const PIPELINE_STAGES: PipelineStage[] = [
     description: "Order and receive materials",
     icon: ShoppingCart,
     path: "/staff/acquisition",
-    color: "text-blue-700 dark:text-blue-400",
-    bgColor: "bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/40",
-    borderColor: "border-blue-200 dark:border-blue-800",
+    color: "text-lsc-orange dark:text-lsc-orange-light",
+    bgColor: "bg-earth-50 dark:bg-earth-800/20 hover:bg-earth-100 dark:hover:bg-earth-800/40",
+    borderColor: "border-earth-200 dark:border-earth-700",
   },
   {
     id: "cataloging",

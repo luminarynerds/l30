@@ -32,7 +32,7 @@ const SERVICES: ServiceCard[] = [
     title: 'Citizenship Resources',
     description: 'Collection of citizenship and immigration resources for patrons',
     icon: '🏛️',
-    color: 'bg-blue-100 dark:bg-blue-900/30',
+    color: 'bg-earth-100 dark:bg-earth-800/30',
     route: '/immigrant-services/citizenship-resources',
   },
   {
@@ -185,7 +185,7 @@ export default function ImmigrantServicesPage() {
             title="Citizenship Information"
             description="Learn about the citizenship process, requirements, and resources"
             link="Check Resources"
-            color="bg-blue-50 dark:bg-blue-900/20"
+            color="bg-earth-50 dark:bg-earth-800/20"
           />
           <ResourceCard
             title="ESL Programs"

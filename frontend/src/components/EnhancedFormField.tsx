@@ -50,7 +50,7 @@ function calculatePasswordStrength(password: string): {
 
   if (score < 40) return { strength: 'weak', label: 'Weak', color: 'bg-red-500', percentage: score }
   if (score < 60) return { strength: 'fair', label: 'Fair', color: 'bg-yellow-500', percentage: score }
-  if (score < 80) return { strength: 'good', label: 'Good', color: 'bg-blue-500', percentage: score }
+  if (score < 80) return { strength: 'good', label: 'Good', color: 'bg-earth-500', percentage: score }
   return { strength: 'strong', label: 'Strong', color: 'bg-green-500', percentage: 100 }
 }
 
@@ -222,7 +222,7 @@ export function EnhancedFormField({
             <span className={`text-xs font-medium ${
               strength.strength === 'weak' ? 'text-red-600 dark:text-red-400' :
               strength.strength === 'fair' ? 'text-yellow-600 dark:text-yellow-400' :
-              strength.strength === 'good' ? 'text-blue-600 dark:text-blue-400' :
+              strength.strength === 'good' ? 'text-lsc-orange dark:text-lsc-orange-light' :
               'text-green-600 dark:text-green-400'
             }`}>
               {strength.label}

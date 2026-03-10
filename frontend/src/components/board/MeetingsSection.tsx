@@ -138,7 +138,7 @@ export default function MeetingsSection({
       case 'COMPLETED':
         return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
       case 'IN_PROGRESS':
-        return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
       case 'SCHEDULED':
         return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
       case 'CANCELLED':
@@ -288,10 +288,10 @@ export default function MeetingsSection({
                     <>
                       <button
                         onClick={() => setEditingMeeting(meeting)}
-                        className="p-2 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+                        className="p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                         aria-label={`Edit meeting ${meeting.title}`}
                       >
-                        <Edit2 className="w-4 h-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                        <Edit2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
                       </button>
                       <button
                         onClick={() =>

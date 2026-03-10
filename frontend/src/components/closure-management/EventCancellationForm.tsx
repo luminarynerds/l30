@@ -120,7 +120,7 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
             </h4>
             <button
               onClick={handleSelectAll}
-              className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-300 font-medium"
+              className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light font-medium"
             >
               {selectedEvents.length === remainingEvents.length
                 ? 'Deselect All'
@@ -139,7 +139,7 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
                     type="checkbox"
                     checked={selectedEvents.includes(event.event_id)}
                     onChange={() => handleToggleEvent(event.event_id)}
-                    className="w-5 h-5 rounded border-earth-300 dark:border-earth-500 text-blue-600 cursor-pointer mt-0.5"
+                    className="w-5 h-5 rounded border-earth-300 dark:border-earth-500 text-lsc-orange dark:text-lsc-orange-light cursor-pointer mt-0.5"
                   />
                   <div className="flex-1">
                     <h4 className="font-medium text-earth-900 dark:text-earth-50">
@@ -191,7 +191,7 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
               onChange={(e) => setCancellationMessage(e.target.value)}
               rows={4}
               placeholder="Message to send to event attendees..."
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 font-sm dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light font-sm dark:bg-earth-800 dark:text-earth-50"
             />
             <p className="text-xs text-earth-600 dark:text-earth-300">
               This message will be sent to all registered attendees via email.

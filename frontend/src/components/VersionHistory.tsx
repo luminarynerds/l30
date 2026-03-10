@@ -57,7 +57,7 @@ export function VersionHistory({
       case 'CREATE':
         return 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800';
       case 'UPDATE':
-        return 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800';
+        return 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700';
       case 'DELETE':
         return 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800';
       case 'RESTORE':
@@ -207,7 +207,7 @@ export function VersionHistory({
                 {onRestore && entry.version_number > 1 && (
                   <button
                     onClick={() => onRestore(entry.version_number)}
-                    className="w-full mt-3 px-3 py-2 text-sm font-medium text-blue-600 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 rounded flex items-center justify-center gap-2"
+                    className="w-full mt-3 px-3 py-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light bg-earth-50 dark:bg-earth-800/20 hover:bg-earth-100 rounded flex items-center justify-center gap-2"
                   >
                     <Undo2 size={16} />
                     Restore to this version

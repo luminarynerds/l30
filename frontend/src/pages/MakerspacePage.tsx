@@ -360,7 +360,7 @@ export default function MakerspacePage(): React.ReactElement {
   const getJobStatusBadge = (status: string) => {
     const statusMap: Record<string, { bg: string; text: string; label: string }> = {
       pending_review: { bg: 'bg-yellow-100 dark:bg-yellow-900/30', text: 'text-yellow-700 dark:text-yellow-400', label: 'Pending Review' },
-      approved: { bg: 'bg-blue-100 dark:bg-blue-900/30', text: 'text-blue-700 dark:text-blue-400', label: 'Approved' },
+      approved: { bg: 'bg-earth-100 dark:bg-earth-800/30', text: 'text-lsc-orange dark:text-lsc-orange-light', label: 'Approved' },
       queued: { bg: 'bg-purple-100 dark:bg-purple-900/30', text: 'text-purple-700 dark:text-purple-400', label: 'In Queue' },
       in_progress: { bg: 'bg-orange-100 dark:bg-orange-900/30', text: 'text-orange-700 dark:text-orange-400', label: 'Printing' },
       completed: { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-700 dark:text-green-400', label: 'Completed' },
@@ -491,11 +491,11 @@ export default function MakerspacePage(): React.ReactElement {
 
         {/* Queue Status Banner */}
         {queueData && queueData.total_jobs > 0 && (
-          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 mb-6">
+          <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4 mb-6">
             <div className="flex items-center gap-3">
-              <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <Clock className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
               <div>
-                <p className="text-sm font-medium text-blue-800 dark:text-blue-200">
+                <p className="text-sm font-medium text-earth-800 dark:text-lsc-orange-light/80">
                   Current Print Queue: {queueData.total_jobs} job{queueData.total_jobs > 1 ? 's' : ''} waiting
                 </p>
               </div>
@@ -1123,7 +1123,7 @@ export default function MakerspacePage(): React.ReactElement {
                                 ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
                                 : event.skill_level === 'intermediate'
                                 ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400'
-                                : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
+                                : 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
                             }`}
                           >
                             {event.skill_level}

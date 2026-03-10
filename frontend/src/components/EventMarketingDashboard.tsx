@@ -159,7 +159,7 @@ const CampaignList: React.FC<CampaignListProps> = ({
 
   if (campaigns.length === 0) {
     return (
-      <div className="flex items-center gap-3 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20 px-4 py-3 text-sm text-blue-800 dark:text-blue-300">
+      <div className="flex items-center gap-3 rounded-lg border border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800/20 px-4 py-3 text-sm text-earth-800 dark:text-lsc-orange-light">
         <AlertCircle className="w-5 h-5 shrink-0" />
         No campaigns found. Create a new campaign to get started.
       </div>

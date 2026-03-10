@@ -74,7 +74,7 @@ export function WorkflowSettings() {
               }
               className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all border-2 ${
                 draft.default_list_view === view
-                  ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-200'
+                  ? 'border-lsc-orange bg-earth-50 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light/80'
                   : 'border-earth-200 dark:border-earth-500 bg-earth-50 dark:bg-earth-700/30 text-earth-700 dark:text-earth-300 hover:border-earth-300 dark:hover:border-earth-500'
               }`}
             >
@@ -109,7 +109,7 @@ export function WorkflowSettings() {
               focus_mode: e.target.value as any,
             })
           }
-          className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
         >
           <option value="balanced">
             Balanced - Show all features (recommended)
@@ -145,7 +145,7 @@ export function WorkflowSettings() {
                 onClick={() => toggleTemplate(template.id)}
                 className={`rounded-lg border p-3 text-left transition-colors ${
                   enabled
-                    ? 'border-blue-400 bg-blue-50 dark:bg-blue-900/30'
+                    ? 'border-earth-400 bg-earth-50 dark:bg-earth-800/30'
                     : 'border-earth-200 dark:border-earth-500 bg-earth-50 dark:bg-earth-700/30'
                 }`}
               >

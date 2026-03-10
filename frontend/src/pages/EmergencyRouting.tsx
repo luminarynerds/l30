@@ -106,7 +106,7 @@ const EmergencyRouting: React.FC = () => {
       case 'medium':
         return <AlertCircle className="w-5 h-5 text-yellow-600" />;
       case 'low':
-        return <Shield className="w-5 h-5 text-blue-600" />;
+        return <Shield className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />;
       default:
         return null;
     }
@@ -187,7 +187,7 @@ const EmergencyRouting: React.FC = () => {
                 {dashboard?.current_oncall_manager?.manager_name || 'None'}
               </p>
             </div>
-            <Shield className="w-12 h-12 text-blue-200" />
+            <Shield className="w-12 h-12 text-earth-200" />
           </div>
         </div>
 
@@ -306,7 +306,7 @@ const EmergencyRouting: React.FC = () => {
                 href={dashboard.system_security_status.camera_review_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-lsc-orange dark:text-lsc-orange-light hover:underline"
               >
                 Review Camera Footage
               </a>

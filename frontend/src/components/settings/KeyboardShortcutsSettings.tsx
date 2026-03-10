@@ -152,7 +152,7 @@ export function KeyboardShortcutsSettings() {
                   setRecordingKey(e.target.value || null);
                   setCapturedKeys([]);
                 }}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
               >
                 <option value="">Select an action</option>
                 {CUSTOM_SHORTCUT_ACTIONS.map((action) => (
@@ -178,15 +178,15 @@ export function KeyboardShortcutsSettings() {
                 className={`w-full px-4 py-3 rounded-lg font-medium transition-colors ${
                   !recordingKey || capturedKeys.length === 0
                     ? 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300 cursor-not-allowed'
-                    : 'bg-blue-600 hover:bg-blue-700 text-white'
+                    : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
                 }`}
               >
                 Save Captured Shortcut
               </button>
 
               {recordingKey && (
-                <div className="bg-blue-50 dark:bg-blue-900/30 border-2 border-blue-400 rounded-lg p-6 text-center">
-                  <p className="text-blue-800 dark:text-blue-100 font-medium mb-4">
+                <div className="bg-earth-50 dark:bg-earth-800/30 border-2 border-earth-400 rounded-lg p-6 text-center">
+                  <p className="text-earth-800 dark:text-earth-200 font-medium mb-4">
                     Press keys to capture shortcut for{' '}
                     {CUSTOM_SHORTCUT_ACTIONS.find((action) => action.id === recordingKey)?.label}
                   </p>
@@ -194,11 +194,11 @@ export function KeyboardShortcutsSettings() {
                     <div className="flex items-center justify-center gap-2">
                       {capturedKeys.map((key, idx) => (
                         <span key={idx}>
-                          <kbd className="px-3 py-2 bg-blue-600 text-white font-semibold rounded border-2 border-blue-700">
+                          <kbd className="px-3 py-2 bg-lsc-orange text-white font-semibold rounded border-2 border-earth-600">
                             {key}
                           </kbd>
                           {idx < capturedKeys.length - 1 && (
-                            <span className="mx-2 text-blue-600">+</span>
+                            <span className="mx-2 text-lsc-orange dark:text-lsc-orange-light">+</span>
                           )}
                         </span>
                       ))}

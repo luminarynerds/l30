@@ -10,7 +10,7 @@ interface FocusTimeStatusIndicatorProps {
 }
 
 const WORK_TYPE_COLORS: Record<FocusWorkType, string> = {
-  cataloging: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300',
+  cataloging: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light',
   programming: 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300',
   writing: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
   analysis: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300',

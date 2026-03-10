@@ -150,7 +150,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
             {statusConfig.label}
           </span>
           {item.is_large_print && (
-            <span className="text-sm px-3 py-1 bg-blue-50 text-blue-700 dark:bg-blue-900 dark:text-blue-200 rounded-full font-medium">
+            <span className="text-sm px-3 py-1 bg-earth-50 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80 rounded-full font-medium">
               Large Print
             </span>
           )}

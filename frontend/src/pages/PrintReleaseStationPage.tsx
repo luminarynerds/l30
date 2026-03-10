@@ -108,9 +108,9 @@ export default function PrintReleaseStationPage() {
   return (
     <div className="h-screen bg-gradient-to-br from-blue-50 to-blue-100 flex flex-col">
       {/* Header */}
-      <div className="bg-blue-600 text-white px-8 py-4 shadow-lg">
+      <div className="bg-lsc-orange text-white px-8 py-4 shadow-lg">
         <h1 className="text-3xl font-bold">Print Release Station</h1>
-        <p className="text-blue-100 mt-1">Release your print jobs with a code or library card</p>
+        <p className="text-earth-100 mt-1">Release your print jobs with a code or library card</p>
       </div>
 
       {/* Main Two-Panel Layout */}
@@ -118,7 +118,7 @@ export default function PrintReleaseStationPage() {
         {/* Left Panel: Lookup Form & Job Details */}
         <div className="flex-1 flex flex-col bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
           {/* Lookup Form */}
-          <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-6 border-b border-blue-200 dark:border-blue-800">
+          <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-6 border-b border-earth-200 dark:border-earth-700">
             <h2 className="text-xl font-bold text-earth-800 dark:text-earth-100 mb-4">Find Your Job</h2>
 
             {lookupError && (
@@ -142,7 +142,7 @@ export default function PrintReleaseStationPage() {
                   maxLength={6}
                   autoFocus
                   disabled={!!selectedJob}
-                  className="w-full px-4 py-4 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:border-blue-500 text-center text-3xl font-mono font-bold tracking-widest disabled:bg-earth-100 dark:bg-earth-700"
+                  className="w-full px-4 py-4 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:border-lsc-orange text-center text-3xl font-mono font-bold tracking-widest disabled:bg-earth-100 dark:bg-earth-700"
                 />
               </div>
 
@@ -164,7 +164,7 @@ export default function PrintReleaseStationPage() {
                   onChange={(e) => setCardNumber(e.target.value)}
                   placeholder="Scan your library card..."
                   disabled={!!selectedJob}
-                  className="w-full px-4 py-4 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:border-blue-500 text-lg disabled:bg-earth-100 dark:bg-earth-700"
+                  className="w-full px-4 py-4 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:border-lsc-orange text-lg disabled:bg-earth-100 dark:bg-earth-700"
                 />
               </div>
 
@@ -172,7 +172,7 @@ export default function PrintReleaseStationPage() {
               <button
                 type="submit"
                 disabled={lookupLoading || !!selectedJob}
-                className="w-full px-4 py-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-earth-400 font-bold text-lg transition-colors"
+                className="w-full px-4 py-4 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:bg-earth-400 font-bold text-lg transition-colors"
               >
                 {lookupLoading ? 'Looking up...' : 'Find Job'}
               </button>

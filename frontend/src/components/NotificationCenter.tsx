@@ -48,8 +48,8 @@ const channelConfig: Record<
   },
   catalog: {
     icon: Library,
-    colorClass: 'text-blue-600 dark:text-blue-400',
-    bgClass: 'bg-blue-100 dark:bg-blue-900/30',
+    colorClass: 'text-lsc-orange dark:text-lsc-orange-light',
+    bgClass: 'bg-earth-100 dark:bg-earth-800/30',
   },
 }
 
@@ -131,7 +131,7 @@ function NotificationItem({
       className={`flex items-start gap-3 border-b border-earth-100 px-4 py-3 dark:border-earth-700 ${
         notification.read
           ? 'bg-white dark:bg-earth-800'
-          : 'bg-blue-50/50 dark:bg-blue-900/10'
+          : 'bg-earth-50/50 dark:bg-earth-800/10'
       }`}
     >
       <div className={`mt-0.5 flex-shrink-0 rounded-full p-1.5 ${info.bgClass}`}>
@@ -159,7 +159,7 @@ function NotificationItem({
       {!notification.read && (
         <button
           onClick={() => onMarkRead(notification.id)}
-          className="mt-1 flex-shrink-0 rounded p-1 text-earth-600 hover:bg-earth-100 dark:bg-earth-700 hover:text-blue-600 dark:text-earth-300 dark:hover:bg-earth-700"
+          className="mt-1 flex-shrink-0 rounded p-1 text-earth-600 hover:bg-earth-100 dark:bg-earth-700 hover:text-lsc-orange dark:text-earth-300 dark:hover:bg-earth-700"
           aria-label="Mark as read"
           title="Mark as read"
         >
@@ -301,7 +301,7 @@ export default function NotificationCenter({
                 {unreadCount > 0 && (
                   <button
                     onClick={markAllRead}
-                    className="flex items-center gap-1 rounded px-2 py-1 text-xs text-blue-600 hover:bg-blue-50 dark:bg-blue-900/20 dark:text-blue-400 dark:hover:bg-blue-900/20"
+                    className="flex items-center gap-1 rounded px-2 py-1 text-xs text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-50 dark:bg-earth-800/20 dark:text-lsc-orange-light dark:hover:bg-earth-800/20"
                     title="Mark all as read"
                   >
                     <CheckCheck aria-hidden="true" className="h-3 w-3" />

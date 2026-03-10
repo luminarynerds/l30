@@ -50,7 +50,7 @@ export function ComputerKiosk() {
         <button
           onClick={handleLogin}
           disabled={loading || !computerId}
-          className="w-full py-3 bg-blue-600 text-white rounded-lg text-lg hover:bg-blue-700 disabled:opacity-50"
+          className="w-full py-3 bg-lsc-orange text-white rounded-lg text-lg hover:bg-lsc-orange/90 disabled:opacity-50"
         >
           {loading ? 'Starting...' : 'Start Session'}
         </button>

@@ -79,15 +79,15 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
 
       {/* Registration Form - Temporarily Disabled */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 space-y-6">
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-8 text-center">
-          <CheckCircle className="h-16 w-16 text-blue-500 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-blue-800 dark:text-blue-200 mb-2">
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-8 text-center">
+          <CheckCircle className="h-16 w-16 text-earth-500 mx-auto mb-4" />
+          <h2 className="text-xl font-semibold text-earth-800 dark:text-lsc-orange-light/80 mb-2">
             Thank You for Your Interest
           </h2>
-          <p className="text-blue-700 dark:text-blue-300 mb-4">
+          <p className="text-lsc-orange dark:text-lsc-orange-light mb-4">
             Author registration is temporarily unavailable while we improve our submission system.
           </p>
-          <p className="text-blue-600 dark:text-blue-400 text-sm">
+          <p className="text-lsc-orange dark:text-lsc-orange-light text-sm">
             Want to share your book with us? Email{' '}
             <a href="mailto:indie@library2030.org" className="underline hover:no-underline font-medium">
               indie@library2030.org

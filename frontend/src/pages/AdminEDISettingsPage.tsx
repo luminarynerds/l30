@@ -213,7 +213,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
         return "text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30"
       case "pending":
       case "sent":
-        return "text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/30"
+        return "text-lsc-orange dark:text-lsc-orange-light bg-earth-100 dark:bg-earth-800/30"
       case "failed":
         return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
       case "retry":
@@ -397,17 +397,17 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                           </div>
                           <div className="flex flex-wrap items-center gap-2 mt-2">
                             {profile.supports_orders && (
-                              <span className="px-2 py-0.5 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded">
+                              <span className="px-2 py-0.5 text-xs bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
                                 Orders
                               </span>
                             )}
                             {profile.supports_invoic && (
-                              <span className="px-2 py-0.5 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded">
+                              <span className="px-2 py-0.5 text-xs bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
                                 Invoices
                               </span>
                             )}
                             {profile.supports_desadv && (
-                              <span className="px-2 py-0.5 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded">
+                              <span className="px-2 py-0.5 text-xs bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
                                 Shipments
                               </span>
                             )}

@@ -15,7 +15,7 @@ import {
 function StatusBadge({ status }: { status: CardApplicationStatus }) {
   const styles = {
     pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-    under_review: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
     approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
     denied: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
   }
@@ -184,7 +184,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <StatCard title="Pending" value={stats.total_pending} icon={Clock} color="bg-yellow-500" />
-          <StatCard title="Under Review" value={stats.total_under_review} icon={Eye} color="bg-blue-500" />
+          <StatCard title="Under Review" value={stats.total_under_review} icon={Eye} color="bg-earth-500" />
           <StatCard title="Approved" value={stats.total_approved} icon={CheckCircle} color="bg-green-500" />
           <StatCard title="Denied" value={stats.total_denied} icon={XCircle} color="bg-red-500" />
         </div>
@@ -465,7 +465,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                       <button
                         onClick={() => handleReview('under_review')}
                         disabled={isReviewing}
-                        className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-blue-500 hover:bg-blue-600 disabled:bg-blue-300 text-white rounded-lg transition-colors"
+                        className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-earth-500 hover:bg-lsc-orange disabled:bg-earth-300 text-white rounded-lg transition-colors"
                       >
                         <Eye className="w-4 h-4" />
                         Mark Under Review

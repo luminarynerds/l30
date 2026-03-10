@@ -650,7 +650,7 @@ export default function CashDrawerPage() {
                     </h3>
                     <button
                       onClick={refreshAll}
-                      className="text-earth-500 hover:text-earth-700 dark:hover:text-earth-300 transition"
+                      className="text-earth-500 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300 transition"
                     >
                       <RotateCcw size={16} />
                     </button>
@@ -733,7 +733,7 @@ export default function CashDrawerPage() {
                       </h3>
                       <button
                         onClick={() => setShowReconcile(false)}
-                        className="text-earth-400 hover:text-earth-600"
+                        className="text-earth-400 hover:text-earth-600 dark:text-earth-200"
                       >
                         <X size={20} />
                       </button>
@@ -864,14 +864,14 @@ export default function CashDrawerPage() {
                         <div className="flex gap-2">
                           <button
                             onClick={() => downloadPdf("reconciliation", s.id)}
-                            className="text-earth-500 hover:text-earth-700 dark:hover:text-earth-300 transition"
+                            className="text-earth-500 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300 transition"
                             title="Download reconciliation report"
                           >
                             <FileText size={16} />
                           </button>
                           <button
                             onClick={() => downloadPdf("deposit", s.id)}
-                            className="text-earth-500 hover:text-earth-700 dark:hover:text-earth-300 transition"
+                            className="text-earth-500 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300 transition"
                             title="Download deposit slip"
                           >
                             <Download size={16} />

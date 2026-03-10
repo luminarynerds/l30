@@ -455,17 +455,17 @@ export default function RegisterPage(): React.ReactElement {
               </div>
 
               {/* Email verification notice */}
-              <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
+              <div className="bg-earth-50 dark:bg-earth-800/20 p-4 rounded-lg border border-earth-200 dark:border-earth-700">
                 <div className="flex items-center justify-center gap-2 mb-2">
-                  <Mail className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
-                  <p className="text-sm font-medium text-blue-800 dark:text-blue-200">
+                  <Mail className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                  <p className="text-sm font-medium text-earth-800 dark:text-lsc-orange-light/80">
                     Check your email
                   </p>
                 </div>
-                <p className="text-sm text-blue-700 dark:text-blue-300 mb-2">
+                <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mb-2">
                   We've sent a verification link to <strong>{formData.email}</strong>
                 </p>
-                <p className="text-xs text-blue-600 dark:text-blue-400 mb-3">
+                <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mb-3">
                   Can't find it? Check your spam or junk folder.
                 </p>
                 {resendSuccess ? (
@@ -477,7 +477,7 @@ export default function RegisterPage(): React.ReactElement {
                     type="button"
                     onClick={handleResendVerification}
                     disabled={resendingEmail}
-                    className="text-sm text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50"
+                    className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline disabled:opacity-50"
                   >
                     {resendingEmail ? 'Sending...' : "Didn't receive it? Resend verification email"}
                   </button>
@@ -627,7 +627,7 @@ export default function RegisterPage(): React.ReactElement {
                     </div>
                   </div>
                 ) : duplicateChecking ? (
-                  <p className="mt-2 text-sm text-blue-600 dark:text-blue-400 flex items-center gap-1">
+                  <p className="mt-2 text-sm text-lsc-orange dark:text-lsc-orange-light flex items-center gap-1">
                     <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                     Checking availability...
                   </p>
@@ -757,7 +757,7 @@ export default function RegisterPage(): React.ReactElement {
               {/* Card Delivery Preference */}
               <div className="bg-lsc-cream/30 dark:bg-lsc-dark/50 p-4 rounded-lg border border-lsc-border dark:border-earth-700">
                 <label className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-3">
-                  How would you like your library card? <span className="text-lsc-dark/70 text-sm">(Optional)</span>
+                  How would you like your library card? <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">(Optional)</span>
                 </label>
                 <div className="space-y-2">
                   <label className="flex items-center p-3 border border-lsc-border dark:border-earth-700 rounded-lg cursor-pointer hover:bg-lsc-cream dark:hover:bg-lsc-dark/70 transition-colors"
@@ -796,7 +796,7 @@ export default function RegisterPage(): React.ReactElement {
                 <div className="mt-4 space-y-4">
                   <div>
                     <label htmlFor="phone" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
-                      {t('auth.phoneNumber')} <span className="text-lsc-dark/70 text-sm">({t('common.optional')})</span>
+                      {t('auth.phoneNumber')} <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">({t('common.optional')})</span>
                     </label>
                     <div className="relative">
                       <input
@@ -824,7 +824,7 @@ export default function RegisterPage(): React.ReactElement {
 
                   <div className="relative">
                     <label htmlFor="address" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
-                      {t('auth.address')} <span className="text-lsc-dark/70 text-sm">({t('common.optional')})</span>
+                      {t('auth.address')} <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">({t('common.optional')})</span>
                     </label>
                     <input
                       id="address"
@@ -903,7 +903,7 @@ export default function RegisterPage(): React.ReactElement {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="flex-1 py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+                  className="flex-1 py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 dark:text-lsc-cream/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
                 >
                   {isLoading ? (
                     <>

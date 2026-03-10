@@ -34,7 +34,7 @@ const guides: Guide[] = [
     description: 'Connect your phone, tablet, or laptop to the library printers and print wirelessly.',
     href: '/guides/wireless-printing',
     icon: <Printer className="w-6 h-6" />,
-    color: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400',
+    color: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
   },
   {
     title: 'Check Print Jobs',

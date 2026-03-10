@@ -145,7 +145,7 @@
     "address": "123 Main Street",
     "city": "Library 2030, SN 12345",
     "phone": "(555) 123-4567",
-    "email": "hello@library2030.org",
+    "email": "howdy@littleschitt.com",
     "hoursMonThu": "Lun–Jue",
     "hoursFriSat": "Vie–Sáb",
     "hoursSunday": "Domingo",
@@ -1208,7 +1208,7 @@
       "address": "123 Main Street",
       "cityState": "Library 2030, SN 12345",
       "phone": "(555) 123-4567",
-      "email": "hello@library2030.org",
+      "email": "howdy@littleschitt.com",
       "parkingNote": "Estacionamiento en la parte trasera. Entrada accesible en Main St."
     },
     "quickLinks": {

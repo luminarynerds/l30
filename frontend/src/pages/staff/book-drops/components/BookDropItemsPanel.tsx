@@ -34,7 +34,7 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
               result.status === "exception" || result.status === "not_found"
                 ? "bg-red-50/50 dark:bg-red-900/10"
                 : result.status === "hold_triggered"
-                ? "bg-blue-50/50 dark:bg-blue-900/10"
+                ? "bg-earth-50/50 dark:bg-earth-800/10"
                 : result.status === "transit"
                 ? "bg-purple-50/50 dark:bg-purple-900/10"
                 : ""
@@ -46,7 +46,7 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
                   result.status === "success"
                     ? "bg-green-100 dark:bg-green-900/30"
                     : result.status === "hold_triggered"
-                    ? "bg-blue-100 dark:bg-blue-900/30"
+                    ? "bg-earth-100 dark:bg-earth-800/30"
                     : result.status === "transit"
                     ? "bg-purple-100 dark:bg-purple-900/30"
                     : "bg-red-100 dark:bg-red-900/30"
@@ -55,7 +55,7 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
                 {result.status === "success" ? (
                   <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
                 ) : result.status === "hold_triggered" ? (
-                  <Users className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                  <Users className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
                 ) : result.status === "transit" ? (
                   <ArrowRight className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                 ) : (
@@ -78,7 +78,7 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
                   result.status === "success"
                     ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
                     : result.status === "hold_triggered"
-                    ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
+                    ? "bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light"
                     : result.status === "transit"
                     ? "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400"
                     : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
@@ -87,7 +87,7 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
                 {getResultStatusLabel(result.status)}
               </span>
               {result.hold_patron_name && (
-                <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">
+                <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1">
                   Hold for: {result.hold_patron_name}
                 </p>
               )}

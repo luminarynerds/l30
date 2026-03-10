@@ -313,7 +313,7 @@ export default function AdminLessonEditorPage() {
           onClick={() => setPreviewMode(!previewMode)}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
             previewMode
-              ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400'
+              ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
               : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
           }`}
         >

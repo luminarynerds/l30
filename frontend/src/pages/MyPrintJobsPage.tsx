@@ -8,7 +8,7 @@ import type { PrintJob } from '../features/printing/usePrintJobs'
 type Tab = 'active' | 'history'
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: typeof Clock }> = {
-  submitted: { label: 'Submitted', color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', icon: Clock },
+  submitted: { label: 'Submitted', color: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light', icon: Clock },
   held: { label: 'Held', color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300', icon: AlertCircle },
   queued: { label: 'Queued', color: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300', icon: Loader2 },
   printing: { label: 'Printing', color: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300', icon: Printer },

@@ -205,7 +205,7 @@ export default function BoardMeetingsPage() {
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300">Cancelled</span>
           )}
         </div>
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-dark mt-2">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-dark dark:text-lsc-cream mt-2">
           {meetingTypeLabels[meeting.meeting_type] || meeting.meeting_type}
         </span>
       </div>
@@ -230,7 +230,7 @@ export default function BoardMeetingsPage() {
           </div>
         )}
         {meeting.is_virtual && meeting.virtual_meeting_url && (
-          <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
+          <div className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light">
             <Video className="h-4 w-4" />
             <a
               href={meeting.virtual_meeting_url}

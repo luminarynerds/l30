@@ -69,7 +69,7 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
   return (
     <div className="space-y-4">
       {/* Active Booking Card */}
-      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-6">
+      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-earth-200 dark:border-earth-700 rounded-lg p-6">
         <div className="flex items-start justify-between mb-4">
           <div>
             <h3 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-1">{booking.room_name}</h3>
@@ -86,7 +86,7 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-earth-600 dark:text-earth-300 mb-1">Time Remaining</p>
-              <p className="text-4xl font-bold text-blue-600 font-mono">{timeRemaining}</p>
+              <p className="text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light font-mono">{timeRemaining}</p>
             </div>
             <div className="text-right">
               <p className="text-sm text-earth-600 dark:text-earth-300 mb-1">Check-out Time</p>
@@ -126,7 +126,7 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
               <button
                 onClick={() => extendBooking.mutate()}
                 disabled={!canExtend || extendBooking.isPending}
-                className="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-earth-400 text-white font-semibold py-3 px-4 rounded-lg transition"
+                className="flex-1 flex items-center justify-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 text-white font-semibold py-3 px-4 rounded-lg transition"
               >
                 <Plus className="w-5 h-5" />
                 Extend {extendMinutes} min
@@ -177,7 +177,7 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
                   onClick={() => setExtendMinutes(mins)}
                   className={`px-3 py-1 rounded text-sm font-medium transition ${
                     extendMinutes === mins
-                      ? 'bg-blue-600 text-white'
+                      ? 'bg-lsc-orange text-white'
                       : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 hover:bg-earth-200 dark:hover:bg-earth-600'
                   }`}
                 >
@@ -205,12 +205,12 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
       </div>
 
       {/* Tips Section */}
-      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-        <h4 className="font-semibold text-blue-900 dark:text-blue-100 mb-2 flex items-center gap-2">
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
+        <h4 className="font-semibold text-earth-900 dark:text-earth-200 mb-2 flex items-center gap-2">
           <Clock className="w-5 h-5" />
           Tips for Your Booking
         </h4>
-        <ul className="text-sm text-blue-800 dark:text-blue-300 space-y-1">
+        <ul className="text-sm text-earth-800 dark:text-lsc-orange-light space-y-1">
           <li>✓ Releasing early helps others find available rooms</li>
           <li>✓ You can extend booking if the next slot is free</li>
           <li>✓ The room auto-releases if you don't extend</li>

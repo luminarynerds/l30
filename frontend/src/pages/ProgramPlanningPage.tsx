@@ -157,7 +157,7 @@ function QuickStats() {
   })
 
   const stats = [
-    { label: 'Templates', value: templates?.length ?? 0, icon: BookOpen, color: 'text-blue-600' },
+    { label: 'Templates', value: templates?.length ?? 0, icon: BookOpen, color: 'text-lsc-orange dark:text-lsc-orange-light' },
     { label: 'Upcoming Reminders', value: reminders?.length ?? 0, icon: Bell, color: 'text-amber-600' },
   ]
 
@@ -260,7 +260,7 @@ function TemplateLibraryTab({
       {/* Templates Grid */}
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-earth-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-earth-600 dark:text-earth-200" />
         </div>
       ) : filteredTemplates.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
@@ -465,7 +465,7 @@ function TemplateDetailModal({
                 <h3 className="text-sm font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase mb-2">Equipment Needed</h3>
                 <div className="flex flex-wrap gap-1">
                   {template.equipment_needed.map(e => (
-                    <span key={e} className="px-2 py-0.5 rounded-full text-xs bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-200">
+                    <span key={e} className="px-2 py-0.5 rounded-full text-xs bg-earth-100 dark:bg-earth-800 text-lsc-orange dark:text-lsc-orange-light/80">
                       {e}
                     </span>
                   ))}
@@ -668,7 +668,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
               type="checkbox"
               checked={formData.registration_required}
               onChange={e => setFormData(d => ({ ...d, registration_required: e.target.checked }))}
-              className="rounded border-earth-300 text-earth-600"
+              className="rounded border-earth-300 text-earth-600 dark:text-earth-200"
             />
             <label className="text-sm text-lsc-dark dark:text-lsc-cream">Registration required</label>
           </div>
@@ -806,7 +806,7 @@ function MarketingRemindersTab() {
 
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-earth-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-earth-600 dark:text-earth-200" />
         </div>
       ) : !reminders?.length ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
@@ -902,7 +902,7 @@ function SuccessMetricsTab() {
       {/* Comparison Table */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-earth-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-earth-600 dark:text-earth-200" />
         </div>
       ) : !metricsData?.programs.length ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
@@ -949,7 +949,7 @@ function SuccessMetricsTab() {
                     {p.overall_rating ? (
                       <span className={`px-2 py-0.5 rounded-full text-xs ${
                         p.overall_rating === 'excellent' ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' :
-                        p.overall_rating === 'good' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' :
+                        p.overall_rating === 'good' ? 'bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80' :
                         'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200'
                       }`}>
                         {p.overall_rating}

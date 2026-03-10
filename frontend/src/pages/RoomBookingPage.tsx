@@ -229,8 +229,8 @@ export default function RoomBookingPage() {
       )}
 
       {!roomsLoading && !roomsError && rooms.length === 0 && (
-        <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-8 text-center border border-blue-200 dark:border-blue-800">
-          <Calendar className="w-12 h-12 text-blue-500 mx-auto mb-4 opacity-50" />
+        <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-8 text-center border border-earth-200 dark:border-earth-700">
+          <Calendar className="w-12 h-12 text-earth-500 mx-auto mb-4 opacity-50" />
           <p className="text-lsc-dark dark:text-lsc-cream font-medium">No rooms available at this time</p>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">Please check back later or contact the front desk.</p>
         </div>
@@ -456,9 +456,9 @@ export default function RoomBookingPage() {
           )}
 
           {/* Reservation Policy */}
-          <div className="bg-blue-50 dark:bg-blue-950/20 rounded-xl p-4 border border-blue-200 dark:border-blue-900/30 flex gap-3">
-            <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-blue-900 dark:text-blue-100">
+          <div className="bg-earth-50 dark:bg-earth-900/20 rounded-xl p-4 border border-earth-200 dark:border-earth-800/30 flex gap-3">
+            <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-earth-900 dark:text-earth-200">
               <strong>Reservation Policy:</strong> Please arrive on time. Check in within 15 minutes of your start time or the reservation may be marked as a no-show.
             </p>
           </div>

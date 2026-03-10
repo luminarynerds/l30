@@ -230,13 +230,13 @@ export default function GenealogyTrainingPage(): React.ReactElement {
       </div>
 
       {/* Key Information */}
-      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-5 flex gap-4">
-        <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-5 flex gap-4">
+        <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
         <div className="text-sm">
-          <p className="font-medium text-blue-900 dark:text-blue-100 mb-2">
+          <p className="font-medium text-earth-900 dark:text-earth-200 mb-2">
             Getting Started
           </p>
-          <ul className="space-y-1 text-blue-800 dark:text-blue-200 list-disc list-inside">
+          <ul className="space-y-1 text-earth-800 dark:text-lsc-orange-light/80 list-disc list-inside">
             <li>
               All courses are <strong>free</strong> for library cardholders
             </li>

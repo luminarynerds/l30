@@ -64,7 +64,7 @@ const SCENES: DemoScene[] = [
     title: 'Patron Checkout',
     subtitle: 'Smooth, Fast, Delightful',
     icon: Zap,
-    color: 'text-blue-600',
+    color: 'text-lsc-orange dark:text-lsc-orange-light',
     bgGradient: 'from-blue-50 to-cyan-50 dark:from-blue-950/30 dark:to-cyan-950/30',
     durationMinutes: 4,
     talkingPoints: [
@@ -429,7 +429,7 @@ function WelcomeScene() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
         <StaggeredList staggerMs={120}>
           {[
-            { label: 'Active Patrons', value: 2847, icon: Users, color: 'text-blue-600' },
+            { label: 'Active Patrons', value: 2847, icon: Users, color: 'text-lsc-orange dark:text-lsc-orange-light' },
             { label: 'Items in Collection', value: 31450, icon: BookOpen, color: 'text-emerald-600' },
             { label: 'Checkouts This Year', value: 48293, icon: TrendingUp, color: 'text-amber-600' },
             { label: 'Programs Run', value: 186, icon: Star, color: 'text-violet-600' },
@@ -515,8 +515,8 @@ function CheckoutScene() {
               key={i}
               className={`flex items-start gap-2 transition-all duration-300 ${i === step ? 'text-green-400' : 'text-earth-400'}`}
             >
-              <span className="text-earth-600 w-10 shrink-0">{event.time}</span>
-              <span className="text-blue-400">&gt;</span>
+              <span className="text-earth-600 dark:text-earth-200 w-10 shrink-0">{event.time}</span>
+              <span className="text-earth-400">&gt;</span>
               <span>{event.result}</span>
             </div>
           ))}
@@ -534,7 +534,7 @@ function CheckoutScene() {
           { label: 'Self-Checkout %', value: '34%', detail: 'and growing', icon: Monitor },
         ].map((m) => (
           <div key={m.label} className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700 text-center">
-            <m.icon className="w-5 h-5 text-blue-500 mx-auto mb-1" />
+            <m.icon className="w-5 h-5 text-earth-500 mx-auto mb-1" />
             <div className="text-xl font-bold text-earth-900 dark:text-earth-50">{m.value}</div>
             <div className="text-xs text-earth-500 dark:text-earth-300">{m.label}</div>
             <div className="text-xs text-earth-400 dark:text-earth-300">{m.detail}</div>
@@ -655,7 +655,7 @@ function DashboardScene() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StaggeredList staggerMs={100}>
           {metrics.map((m) => {
-            const colorMap = { blue: 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400', green: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400', purple: 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400', orange: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400' }
+            const colorMap = { blue: 'bg-earth-100 text-lsc-orange dark:text-lsc-orange-light dark:bg-earth-800/30 dark:text-lsc-orange-light', green: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400', purple: 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400', orange: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400' }
             return (
               <div key={m.label} className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-4 border border-earth-200 dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
                 <div className="flex items-center justify-between">
@@ -723,7 +723,7 @@ function DashboardScene() {
       {/* Recharts bar chart */}
       <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
         <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-blue-600" />
+          <TrendingUp className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
           Monthly Checkouts Trend
         </h4>
         <ResponsiveContainer width="100%" height={180}>
@@ -1055,7 +1055,7 @@ function SecurityScene() {
           <div className="text-earth-400 mb-3"># Privacy Ledger - What gets logged when patron data is accessed:</div>
           <div className="space-y-2">
             <div className="text-green-400">
-              <span className="text-earth-500">2026-02-27 09:14:22</span> STAFF_LOOKUP patron_id=4821 by=staff_jsmith reason=&quot;checkout&quot; <span className="text-blue-400">[ROUTINE]</span>
+              <span className="text-earth-500">2026-02-27 09:14:22</span> STAFF_LOOKUP patron_id=4821 by=staff_jsmith reason=&quot;checkout&quot; <span className="text-earth-400">[ROUTINE]</span>
             </div>
             <div className="text-yellow-400">
               <span className="text-earth-500">2026-02-27 09:30:01</span> ADMIN_EXPORT type=&quot;reading_history&quot; patron_id=4821 <span className="text-red-400">[REQUIRES_CONSENT]</span> status=BLOCKED
