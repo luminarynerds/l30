@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/consortium_service.py
+# hypothesis_version: 6.151.8
+
+['.', '0.00', 'Patron not found', 'checkout_limit', 'hold_limit']

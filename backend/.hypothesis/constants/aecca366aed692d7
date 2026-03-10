@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/board/main.py
+# hypothesis_version: 6.151.8
+
+[100, '/board/minutes', 'board']

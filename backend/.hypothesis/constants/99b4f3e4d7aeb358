@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/reports/builders/circulation.py
+# hypothesis_version: 6.151.8
+
+[0.0, 100, 500, 'Circulation Report', 'active', 'active_checkouts', 'by_type', 'catalog_item_id', 'checkout_breakdown', 'checkout_count', 'checkout_id', 'checkouts', 'circulation', 'count', 'days_overdue', 'due_date', 'fill_rate', 'filled', 'hold_fill_rate', 'holds', 'holds_filled', 'holds_placed', 'item_copy_id', 'overdue', 'overdue_items', 'patron_id', 'placed', 'popular_items', 'returns', 'title', 'total', 'total_checkouts', 'total_returns', 'value']

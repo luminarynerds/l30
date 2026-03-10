@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/legal/calculators.py
+# hypothesis_version: 6.151.8
+
+['/deadlines/calculate', '/deadlines/rules', '/expungement/check', '/fee-waiver/check', 'Unknown', 'court_type', 'days', 'days_until_deadline', 'deadline_date', 'deadline_type', 'description', 'exclude_holidays', 'id', 'jurisdiction', 'legal-compliance', 'legal_citation', 'name', 'ok', 'reminders_enabled', 'rule_name', 'slug', 'start_date', 'start_event', 'status', 'use_business_days', 'user_notes', 'warning_dates']

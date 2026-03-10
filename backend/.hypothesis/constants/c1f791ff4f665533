@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/knowledge_base.py
+# hypothesis_version: 6.151.8
+
+[100, 200, 250, 500, 'ArticleBookmark', 'ArticleVersion', 'CASCADE', 'KnowledgeContentFlag', 'SET NULL', 'StaffQA', 'all, delete-orphan', 'article', 'article_bookmarks', 'article_versions', 'bookmarks', 'decision_tree', 'decision_trees', 'dismissed', 'faq', 'faq_analytics', 'faq_patterns', 'faq_patterns.id', 'flags', 'how_to', 'idx_article_search', 'joined', 'knowledge_entries', 'knowledge_entries.id', 'onboarding', 'pending', 'policy', 'procedure', 'qa_entries', 'related_article', 'resolved', 'seasonal_faqs', 'staff_qa', 'support_tickets.id', 'under_review', 'users.id', 'versions', 'video_tutorial', 'video_tutorials']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/release_tracker.py
+# hypothesis_version: 6.151.8
+
+[255, 500, 'adult', 'cancelled', 'child', 'delayed', 'following', 'new', 'on_order', 'owned', 'parent', 'released', 'teen', 'upcoming']

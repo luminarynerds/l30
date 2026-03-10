@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/staff/error_recovery.py
+# hypothesis_version: 6.151.8
+
+[100, 300, '/checkout/undo', '/confirm-action', '/fine/undo-waiver', '/item/revert-status', '/patron/restore', '/patron/unblock', '/patron/unsuspend', '/patrons/recoverable', 'Accidental checkout', 'Account restoration', 'Block removal', 'ID of item to revert', 'Mistaken return', 'Reason for reversal', 'Reason for reversion', 'Reason for undoing', 'Staff correction', 'Suspension removal', 'Waiver error', 'critical', 'delete_checkout', 'delete_item', 'high', 'medium', 'reverse_return', 'staff-error-recovery', 'waive_fine']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/card_application.py
+# hypothesis_version: 6.151.8
+
+[100, 200, 1000, 2000, 'denial_reason', 'id_number_last4', 'status']

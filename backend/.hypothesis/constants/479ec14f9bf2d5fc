@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/support_ticket.py
+# hypothesis_version: 6.151.8
+
+[255, 'closed', 'email', 'in_progress', 'open', 'phone', 'resolved', 'support_tickets', 'users.id', 'visit']

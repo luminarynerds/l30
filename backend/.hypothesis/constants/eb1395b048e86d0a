@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/patron_claims_returned.py
+# hypothesis_version: 6.151.8
+
+[100, 400, 403, 404, 501, 2000, '/', '/eligible-checkouts', '/file', '/policy', '/{claim_id}', 'Approved', 'Checkout not found', 'Claim not found', 'Denied', 'Item Found', 'Pending Review', 'Search in Progress', 'Under Review', 'Unknown', 'checkout_id', 'due_date', 'has_active_dispute', 'item_author', 'item_title', 'status']

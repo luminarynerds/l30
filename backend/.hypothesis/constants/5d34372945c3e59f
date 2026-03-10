@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/patron_onboarding_service.py
+# hypothesis_version: 6.151.8
+
+['%summer%', '-', '62701', '62702', 'City is required', 'IL', 'Springfield', 'address', 'address_line1', 'address_line2', 'adult', 'child', 'city', 'normalized', 'state', 'teen', 'valid', 'warnings', 'zip_code']

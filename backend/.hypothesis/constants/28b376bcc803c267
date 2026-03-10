@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/board/vote.py
+# hypothesis_version: 6.151.8
+
+[500, 'BoardMeeting', 'BoardVote', 'BoardVoteCast', 'CASCADE', 'SET NULL', 'User', 'abstain', 'all, delete-orphan', 'board_meetings.id', 'board_votes', 'board_votes.id', 'board_votes_cast', 'closed', 'no', 'open', 'simple_majority', 'two_thirds', 'unanimous', 'upcoming', 'users.id', 'vote', 'votes_cast', 'yes']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/rooms.py
+# hypothesis_version: 6.151.8
+
+[100, 500, '%Y-%m-%d', '/amenities', '/equipment', '/my/reservations', '/my/waitlist', '/room-types', '/rooms', '/waitlist', '/{room_id}', '10/minute', '120/minute', '30/minute', '60/minute', '; ', 'Computer Lab', 'Event Space', 'Filter by branch', 'Filter by room type', 'Filter by status', 'Invalid time range', 'Meeting Room', 'Minimum capacity', 'Required amenity', 'Room not found', 'Study Room', '_', 'description', 'duration_minutes', 'end_time', 'items', 'name', 'notified', 'page', 'patron_id', 'pending', 'per_page', 'requires_approval', 'reservation_id', 'room_id', 'rooms', 'start_time', 'status', 'total', 'value']

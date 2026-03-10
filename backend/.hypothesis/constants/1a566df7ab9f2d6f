@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/catalog.py
+# hypothesis_version: 6.151.8
+
+[100, 255, 500, 1000, 'AO', 'Checkout', 'Clean', 'E', 'E10+', 'Explicit', 'Favorite', 'G', 'Hold', 'ListItem', 'M', 'NC-17', 'Not Rated', 'PG', 'PG-13', 'R', 'SET NULL', 'T', 'Unrated', 'all, delete-orphan', 'audiobook', 'available', 'bluray', 'book', 'cassette', 'catalog_item', 'catalog_items', 'cataloged', 'catalogingstatus', 'cd', 'checked_out', 'claims_returned', 'confidential', 'contentrating', 'damaged', 'damaged_repairable', 'damaged_withdrawn', 'dvd', 'ebook', 'equipment', 'false', 'game', 'in_mending', 'in_processing', 'in_progress', 'in_transit', 'item', 'itemstatus', 'itemtype', 'kit', 'laserdisc', 'lost', 'lost_by_patron', 'lost_in_transit', 'magazine', 'mediaformat', 'missing', 'on_hold', 'on_order', 'other', 'public', 'reference', 'restricted', 'sensitive', 'sensitivitylevel', 'uncataloged', 'users.id', 'vhs', 'vinyl', 'vinyl_45', 'vinyl_lp', 'withdrawn']

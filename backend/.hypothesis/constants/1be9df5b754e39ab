@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/genealogy.py
+# hypothesis_version: 6.151.8
+
+[100, 255, 500, 'CC-BY-4.0', 'CourseEnrollment', 'User', 'advanced', 'beginner', 'census', 'course', 'course_enrollments', 'course_id', 'dna', 'email', 'enrollments', 'genealogy_inquiries', 'getting-started', 'immigration', 'intermediate', 'local-resources', 'new', 'other', 'public', 'registered', 'roadblock', 'submitted', 'unique_enrollment', 'user_id', 'users.id', 'using-databases', 'vital-records']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/edi/edi_generator.py
+# hypothesis_version: 6.151.8
+
+['%H%M', '%Y%m%d', '%Y%m%d%H%M', '%Y%m%d%H%M%S', '%y%m%d', "'", '+', '-', '.', '/', '0', '1', '102', '137', '2', '203', '220', '3', '9', '96A', ':', '?', 'D', 'LIBRARY', 'ORDERS', 'UN', 'UNB', 'UNOC', 'USD', '_', 'currency', 'decimal_notation', 'strftime']

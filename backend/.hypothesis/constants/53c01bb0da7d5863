@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/board/document.py
+# hypothesis_version: 6.151.8
+
+[100, 500, 1000, 'BoardDocument', 'BoardMeeting', 'Committee', 'SET NULL', 'User', 'agenda', 'approved', 'archived', 'board_committees.id', 'board_documents', 'board_documents.id', 'board_meetings.id', 'documents', 'draft', 'financial_report', 'minutes', 'other', 'packet', 'policy', 'presentation', 'published', 'resolution', 'under_review', 'users.id']

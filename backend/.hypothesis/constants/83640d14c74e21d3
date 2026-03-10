@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/rfid_websocket.py
+# hypothesis_version: 6.151.8
+
+[100, 300, 600, '...', 'all', 'batch_progress', 'created_at', 'event_type', 'is_connected', 'is_reconnection', 'is_stale', 'last_connected_at', 'last_disconnected_at', 'message_ttl_seconds', 'messages_delivered', 'queue_config', 'queue_delivered', 'queued_message_count', 'queued_messages', 'reader_status', 'scan', 'security', 'security_alert', 'session_id', 'session_init', 'session_status', 'session_ttl_seconds', 'sessions', 'subscriptions', 'timestamp', 'total_connections', 'total_sessions']

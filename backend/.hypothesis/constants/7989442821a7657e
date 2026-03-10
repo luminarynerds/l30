@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/equipment.py
+# hypothesis_version: 6.151.8
+
+[100, 255, 365, 500, '0.00', '5.00', 'end_date', 'signature', 'start_date']

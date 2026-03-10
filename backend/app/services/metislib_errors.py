@@ -1,28 +1,40 @@
-"""Error types for MetisLib API client."""
+"""MetisLib platform error types."""
 
 
 class MetisLibError(Exception):
-    """Base error for MetisLib API failures."""
+    """Base exception for MetisLib errors."""
+
     def __init__(self, message: str, status_code: int | None = None):
-        self.status_code = status_code
         super().__init__(message)
+        self.message = message
+        self.status_code = status_code
 
 
 class MetisLibUnavailable(MetisLibError):
-    """MetisLib API is down or unreachable."""
+    """MetisLib service is unreachable."""
+
+    pass
 
 
 class MetisLibTimeout(MetisLibError):
-    """Request to MetisLib timed out."""
+    """MetisLib request timed out."""
+
+    pass
 
 
 class MetisLibNotFound(MetisLibError):
-    """Resource not found on MetisLib."""
+    """Requested resource not found."""
+
+    pass
 
 
 class MetisLibAuthError(MetisLibError):
-    """API key rejected or expired."""
+    """Authentication/authorization failed."""
+
+    pass
 
 
 class MetisLibValidationError(MetisLibError):
-    """Request validation failed on MetisLib side."""
+    """Request validation failed."""
+
+    pass

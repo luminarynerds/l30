@@ -1,4 +1,4 @@
-import { fetchApi } from '@/lib/api-client'
+import { apiClient } from '@/lib/api-client'
 
 export interface MetisLibEbook {
   id: number
@@ -13,7 +13,7 @@ export interface MetisLibEbook {
   page_count: number | null
   average_rating: number | null
   total_ratings: number
-  entry_type: 'ebook' | 'indie_ebook'
+  entry_type?: 'ebook' | 'indie_ebook'
 }
 
 export interface MetisLibCatalogResponse {
@@ -25,44 +25,10 @@ export interface MetisLibCatalogResponse {
 
 export interface MetisLibBorrowResponse {
   access_id: number
+  ebook_id: number
   status: string
   expires_at: string | null
   download_url: string
-}
-
-export async function browseMetisLibEbooks(params: {
-  q?: string
-  source_type?: 'open_access' | 'indie'
-  page?: number
-  per_page?: number
-}): Promise<MetisLibCatalogResponse> {
-  const query = new URLSearchParams()
-  if (params.q) query.set('q', params.q)
-  if (params.source_type) query.set('source_type', params.source_type)
-  if (params.page) query.set('page', String(params.page))
-  if (params.per_page) query.set('per_page', String(params.per_page))
-  const qs = query.toString()
-  return fetchApi<MetisLibCatalogResponse>(`/ebooks${qs ? `?${qs}` : ''}`)
-}
-
-export async function getMetisLibEbook(id: number): Promise<MetisLibEbook> {
-  return fetchApi<MetisLibEbook>(`/ebooks/${id}`)
-}
-
-export async function getMetisLibFeatured(): Promise<MetisLibCatalogResponse> {
-  return fetchApi<MetisLibCatalogResponse>('/ebooks/featured')
-}
-
-export async function getMetisLibPopular(limit = 20): Promise<MetisLibCatalogResponse> {
-  return fetchApi<MetisLibCatalogResponse>(`/ebooks/popular?limit=${limit}`)
-}
-
-export async function borrowMetisLibEbook(ebookId: number): Promise<MetisLibBorrowResponse> {
-  return fetchApi<MetisLibBorrowResponse>(`/ebooks/${ebookId}/borrow`, { method: 'POST' })
-}
-
-export async function placeMetisLibHold(ebookId: number): Promise<{ hold_id: number; position: number; status: string }> {
-  return fetchApi(`/ebooks/${ebookId}/hold`, { method: 'POST' })
 }
 
 export interface MetisLibCheckout {
@@ -77,6 +43,49 @@ export interface MetisLibCheckout {
   download_url: string | null
 }
 
+export async function browseMetisLibEbooks(params: {
+  q?: string
+  source_type?: 'open_access' | 'indie'
+  page?: number
+  per_page?: number
+}): Promise<MetisLibCatalogResponse> {
+  return apiClient<MetisLibCatalogResponse>('/ebooks', { params: params as any })
+}
+
+export async function getMetisLibEbook(id: number): Promise<MetisLibEbook> {
+  return apiClient<MetisLibEbook>(`/ebooks/${id}`)
+}
+
+export async function getMetisLibFeatured(): Promise<MetisLibCatalogResponse> {
+  return apiClient<MetisLibCatalogResponse>('/ebooks/featured')
+}
+
+export async function getMetisLibPopular(limit = 20): Promise<MetisLibCatalogResponse> {
+  return apiClient<MetisLibCatalogResponse>(`/ebooks/popular?limit=${limit}`)
+}
+
+export async function getMetisLibCollections(): Promise<{ items: Array<{ id: number; title: string; description: string }>; total: number }> {
+  return apiClient('/ebooks/collections')
+}
+
+export async function borrowMetisLibEbook(ebookId: number): Promise<MetisLibBorrowResponse> {
+  return apiClient<MetisLibBorrowResponse>(`/ebooks/${ebookId}/borrow`, { method: 'POST' })
+}
+
+export async function placeMetisLibHold(ebookId: number): Promise<{ hold_id: number; position: number; status: string }> {
+  return apiClient(`/ebooks/${ebookId}/hold`, { method: 'POST' })
+}
+
+export async function getMetisLibDownloadUrl(ebookId: number): Promise<{ download_url: string }> {
+  return apiClient(`/ebooks/${ebookId}/download`)
+}
+
+export async function returnMetisLibEbook(accessId: number, rating?: number): Promise<{ status: string }> {
+  const body = rating ? { rating } : {}
+  return apiClient(`/ebooks/${accessId}/return`, { method: 'POST', body: JSON.stringify(body) })
+}
+
 export async function getMyMetisLibCheckouts(): Promise<MetisLibCheckout[]> {
-  return fetchApi<MetisLibCheckout[]>('/ebooks/me/checkouts')
+  const result = await apiClient<MetisLibCheckout[] | { items: MetisLibCheckout[] }>('/ebooks/me/checkouts')
+  return Array.isArray(result) ? result : result.items || []
 }

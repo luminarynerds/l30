@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/_core/indie_common.py
+# hypothesis_version: 6.151.8
+
+[200, 404, 409, '-', '...', 'ACTIVE', 'Author not found', 'Book not found', 'Ebook not found', 'Invalid slug format', 'Unknown', '[^a-z0-9]+', 'action', 'author_id', 'author_pen_name', 'available_copies', 'average_rating', 'borrow_duration_days', 'content_rating', 'content_warnings', 'cover_url', 'description', 'ebook_id', 'error', 'genre', 'id', 'info', 'isbn', 'language', 'page', 'pages', 'per_page', 'publication_year', 'rating_count', 'slug', 'subjects', 'title', 'total', 'total_borrows', 'total_copies', 'user_id', 'warning', 'word_count']

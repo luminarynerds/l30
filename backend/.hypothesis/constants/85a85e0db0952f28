@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/indie/engagement.py
+# hypothesis_version: 6.151.8
+
+[400, 404, 1000, '/api/v1/indie', '/authors/followed', '/authors/{author_id}', 'Author not found', 'Book not found', 'Unfollowed author', 'author_id', 'author_name', 'average_rating', 'avg_rating', 'book_title', 'can_rate', 'count', 'ebook_id', 'indie-engagement', 'is_following', 'max_rating', 'message', 'min_rating', 'rated_at', 'rating', 'review_text', 'total_followers', 'total_ratings', 'user_has_rated', 'user_id', 'user_rating']

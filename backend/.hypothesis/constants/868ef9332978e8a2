@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/notifications/emergency.py
+# hypothesis_version: 6.151.8
+
+['+1-555-SEC-COMPANY', '911', '911 Dispatch', 'Bomb Threat', 'EMERGENCY ALERT', 'Emergency Alert', 'Fire Alarm', 'Medical Emergency', 'Security Threat', 'security_emergency', 'staff_member']

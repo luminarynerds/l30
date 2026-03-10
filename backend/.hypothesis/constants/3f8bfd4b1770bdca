@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/consortium_invoice_export_service.py
+# hypothesis_version: 6.151.8
+
+[0.2, 0.3, 0.75, 1.3, 1.4, 1.5, 3.25, '#1f4788', '#f0f0f0', '%B %d, %Y', 'ALIGN', 'Amount', 'BACKGROUND', 'BILLED TO (Debtor):', 'Billed Member', 'Billing Member', 'CENTER', 'CustomTitle', 'Date', 'Date:', 'Description', 'Due Date', 'Due Date:', 'FONTNAME', 'FONTSIZE', 'Footer', 'GRID', 'Heading1', 'Heading2', 'Helvetica-Bold', 'INVOICE', 'Invoice Date', 'Invoice Number', 'Invoice Number:', 'Item Type', 'LEFT', 'MIDDLE', 'Member', 'N/A', 'Normal', 'PADDING', 'Payment Reference', 'Period', 'Period End', 'Period Start', 'Quantity', 'ROWBACKGROUNDS', 'Status', 'Status:', 'TEXTCOLOR', 'TOP', 'Total Amount', 'TotalAmount', 'Unit Amount', 'VALIGN', '_']

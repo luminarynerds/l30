@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/staff/patrons_schemas.py
+# hypothesis_version: 6.151.8
+
+['0.00', 'Member', 'all', 'asc', 'checkout_count', 'desc', 'fines_balance', 'general', 'has_overdue', 'image/jpeg', 'member_date', 'name', 'no_overdue']

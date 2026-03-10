@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/core/pii_scope.py
+# hypothesis_version: 6.151.8
+
+['***', '@', '[REDACTED]', '\\D', 'address', 'address_line1', 'address_line2', 'card_number', 'checkout_history', 'city', 'date_of_birth', 'email', 'email_masked', 'first_name', 'last_name', 'library_card', 'library_card_last4', 'linked_accounts', 'name', 'notice_preference', 'patron_address', 'patron_email', 'patron_email_masked', 'patron_id', 'patron_library_card', 'patron_name', 'patron_phone', 'patron_type', 'phone', 'ssn', 'state', 'zip_code']

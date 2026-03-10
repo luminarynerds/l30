@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/panic_alert.py
+# hypothesis_version: 6.151.8
+
+['CASCADE', 'PanicAlert', 'SET NULL', 'User', 'acknowledged', 'active', 'cancelled', 'hidden_ui_button', 'history_entries', 'keyboard_shortcut', 'mobile_gesture', 'panic_alert_history', 'panic_alerts', 'panic_alerts.id', 'panicalertsource', 'panicalertstatus', 'physical_button', 'resolved', 'users.id']

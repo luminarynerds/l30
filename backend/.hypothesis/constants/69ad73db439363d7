@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/book_challenge_service.py
+# hypothesis_version: 6.151.8
+
+['UNKNOWN', 'outcome', 'outcomes', 'pending_challenges', 'reasons', 'resolved_this_year', 'total_challenges']

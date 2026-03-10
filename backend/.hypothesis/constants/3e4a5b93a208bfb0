@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/api/v1/board/minutes.py
+# hypothesis_version: 6.151.8
+
+[400, 403, 404, 500, '/board/meetings', 'ADMIN', 'BoardMinutes', 'DIRECTOR', 'Meeting not found', 'STAFF', 'SUPER_ADMIN', 'Unknown', 'approved', 'approved_at', 'approved_by', 'board-minutes', 'created_by_id', 'meeting_id', 'meeting_title', 'viewed_at', 'vote_result']

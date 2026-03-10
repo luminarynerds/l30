@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/middleware/rate_limit_middleware.py
+# hypothesis_version: 6.151.8
+
+[429, 1000, ',', '/api', '/api/v1/health', '/api/v1/health/db', '/docs', '/health', '/openapi.json', '/redoc', '/status', '0', 'RATE_LIMIT_EXCEEDED', 'Retry-After', 'X-RateLimit-Category', 'X-RateLimit-Limit', 'category', 'code', 'error', 'error_type', 'limit', 'message', 'path', 'rl:cat', 'unknown', 'window_seconds', 'x-forwarded-for']

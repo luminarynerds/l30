@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/printer_management_service.py
+# hypothesis_version: 6.151.8
+
+['Unknown', 'alert_type', 'created_at', 'id', 'jobs_last_30_days', 'low_color_toner', 'low_paper', 'low_toner', 'message', 'pages_last_30_days', 'printer_id', 'printer_location', 'printer_name', 'severity', 'total_jobs_all_time', 'total_pages_all_time', 'total_revenue', 'warning']

@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/schemas/board.py
+# hypothesis_version: 6.151.8
+
+[100, 180, 200, 255, 500, 1000, 5000, 'BoardMeetingResponse', '^(yes|no|abstain)$', 'active', 'both', 'main', 'medium', 'member', 'no_response', 'not_posted', 'not_started', 'present', 'regular', 'simple_majority', 'standing', 'written']

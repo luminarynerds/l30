@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/models/mixins.py
+# hypothesis_version: 6.151.8
+
+['SET NULL', 'User', 'users.id']

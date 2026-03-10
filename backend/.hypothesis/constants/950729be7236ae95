@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/legal/_utils.py
+# hypothesis_version: 6.151.8
+
+['count', 'query']

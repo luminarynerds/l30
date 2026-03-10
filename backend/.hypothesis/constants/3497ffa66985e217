@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/indie_royalty_service.py
+# hypothesis_version: 6.151.8
+
+[0.0, 0.15, 0.2, 100, 'RoyaltyTransaction', 'amount', 'available_balance', 'checkout_count', 'ebook_id', 'id', 'last_payout_date', 'lifetime_earnings', 'paid_balance', 'recent_transactions', 'status', 'title', 'total_checkouts', 'total_earnings', 'total_transactions', 'transaction_date']

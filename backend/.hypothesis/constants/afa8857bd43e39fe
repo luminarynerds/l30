@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/reports/factory.py
+# hypothesis_version: 6.151.8
+
+[200, 300, 600, 900, 3600, 14400, 'Aggregating results', 'Cache hit for %s', 'Formatting output', 'Querying data', 'ascii', 'circulation', 'collection', 'completed', 'compliance', 'failed', 'financial', 'lsc:report:cache:*', 'patron_activity', 'running']

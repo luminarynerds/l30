@@ -1,0 +1,4 @@
+# file: /opt/lsc/backend/app/services/prize_service.py
+# hypothesis_version: 6.151.8
+
+[100, 300, 365, 'Prize not found', 'User meets threshold', 'books', 'delivery_address', 'delivery_method', 'eligible', 'minutes', 'pages', 'reason', 'streak', 'threshold_required', 'tracking_info', 'user_current', 'user_progress']
