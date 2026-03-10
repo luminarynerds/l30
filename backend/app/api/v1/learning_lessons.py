@@ -16,7 +16,8 @@ from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
 from ...models.learning import (
-    Course, Enrollment, Lesson, LessonProgress, Module, UserPreferences
+    Course, CourseView, Enrollment, Lesson, LessonBookmark,
+    LessonProgress, Module, UserPreferences
 )
 from ...models.user import User, UserRole
 from ...schemas.learning import (
@@ -276,4 +277,171 @@ async def get_lesson_completion_status(
         )
 
     return progress
+
+
+# ============ RECENTLY VIEWED COURSES ============
+
+
+@router.get("/my-recent-courses")
+async def get_recent_courses(
+    limit: int = 5,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get user's recently viewed courses."""
+    result = await db.execute(
+        select(CourseView)
+        .options(selectinload(CourseView.course))
+        .where(CourseView.user_id == current_user.id)
+        .order_by(CourseView.viewed_at.desc())
+        .limit(limit)
+    )
+    views = result.scalars().all()
+
+    return [
+        {
+            "id": v.course.id,
+            "title": v.course.title,
+            "viewedAt": v.viewed_at.isoformat() if v.viewed_at else None,
+        }
+        for v in views
+        if v.course
+    ]
+
+
+@router.post("/courses/{course_id}/view")
+async def track_course_view(
+    course_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Record that the user viewed a course."""
+    course = await db.get(Course, course_id)
+    if not course:
+        raise HTTPException(status_code=404, detail="Course not found")
+
+    result = await db.execute(
+        select(CourseView).where(
+            CourseView.user_id == current_user.id,
+            CourseView.course_id == course_id,
+        )
+    )
+    existing = result.scalar_one_or_none()
+
+    if existing:
+        existing.viewed_at = datetime.now(timezone.utc)
+    else:
+        db.add(CourseView(
+            user_id=current_user.id,
+            course_id=course_id,
+            viewed_at=datetime.now(timezone.utc),
+        ))
+
+    await db.commit()
+    return {"message": "Course view recorded"}
+
+
+# ============ LESSON POSITION (RESUME) ============
+
+
+@router.put("/lessons/{lesson_id}/position")
+async def save_lesson_position(
+    lesson_id: int,
+    body: dict,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Save user's scroll/resume position in a lesson."""
+    position = body.get("position", 0)
+
+    result = await db.execute(
+        select(LessonProgress).where(
+            LessonProgress.user_id == current_user.id,
+            LessonProgress.lesson_id == lesson_id,
+        )
+    )
+    progress = result.scalar_one_or_none()
+
+    if not progress:
+        progress = LessonProgress(
+            user_id=current_user.id,
+            lesson_id=lesson_id,
+            status="in_progress",
+            scroll_position=position,
+            started_at=datetime.now(timezone.utc),
+        )
+        db.add(progress)
+    else:
+        progress.scroll_position = position
+
+    await db.commit()
+    return {"message": "Position saved", "position": position}
+
+
+# ============ BOOKMARKS ============
+
+
+@router.get("/my-bookmarks")
+async def get_bookmarks(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get user's bookmarked lesson IDs."""
+    result = await db.execute(
+        select(LessonBookmark.lesson_id)
+        .where(LessonBookmark.user_id == current_user.id)
+        .order_by(LessonBookmark.created_at.desc())
+    )
+    return list(result.scalars().all())
+
+
+@router.post("/lessons/{lesson_id}/bookmark")
+async def add_bookmark(
+    lesson_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Bookmark a lesson."""
+    lesson = await db.get(Lesson, lesson_id)
+    if not lesson:
+        raise HTTPException(status_code=404, detail="Lesson not found")
+
+    result = await db.execute(
+        select(LessonBookmark).where(
+            LessonBookmark.user_id == current_user.id,
+            LessonBookmark.lesson_id == lesson_id,
+        )
+    )
+    if result.scalar_one_or_none():
+        return {"message": "Already bookmarked"}
+
+    db.add(LessonBookmark(
+        user_id=current_user.id,
+        lesson_id=lesson_id,
+    ))
+    await db.commit()
+    return {"message": "Bookmark added"}
+
+
+@router.delete("/lessons/{lesson_id}/bookmark")
+async def remove_bookmark(
+    lesson_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Remove a lesson bookmark."""
+    result = await db.execute(
+        select(LessonBookmark).where(
+            LessonBookmark.user_id == current_user.id,
+            LessonBookmark.lesson_id == lesson_id,
+        )
+    )
+    bookmark = result.scalar_one_or_none()
+
+    if not bookmark:
+        raise HTTPException(status_code=404, detail="Bookmark not found")
+
+    await db.delete(bookmark)
+    await db.commit()
+    return {"message": "Bookmark removed"}
 
