@@ -6,7 +6,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ...db import get_db
+from ...core.database import get_db
 from ...services.site_search_service import get_site_search_service
 
 logger = logging.getLogger(__name__)
