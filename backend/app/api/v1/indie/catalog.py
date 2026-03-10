@@ -36,6 +36,12 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/indie", tags=["indie-catalog"])
 
 
+async def _get_local_author_names(db: AsyncSession) -> set[str]:
+    """Get pen names of indie authors registered locally at this library."""
+    result = await db.execute(select(IndieAuthor.pen_name))
+    return {row[0] for row in result.all()}
+
+
 # ============================================================================
 # Public Catalog Endpoints
 # ============================================================================
@@ -62,7 +68,16 @@ async def browse_indie_catalog(
                 filters["content_rating"] = content_rating.value
             if author_id:
                 filters["author_id"] = author_id
-            return await client.search_catalog(q=q, filters=filters, page=page, per_page=per_page)
+            data = await client.search_catalog(q=q, filters=filters, page=page, per_page=per_page)
+
+            # Tag items as "from our community" vs "from the network"
+            local_authors = await _get_local_author_names(db)
+            for item in data.get("items", []):
+                author = item.get("author_pen_name") or item.get("author_name", "")
+                item["from_our_community"] = author in local_authors
+                item["source_label"] = "From our community" if item["from_our_community"] else "From the network"
+
+            return data
         except MetisLibNotFound:
             raise HTTPException(status_code=404, detail="Not found")
         except MetisLibUnavailable:

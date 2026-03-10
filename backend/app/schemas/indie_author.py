@@ -540,6 +540,10 @@ class IndieEbookPublicResponse(BaseModel):
     rating_count: int
     total_borrows: int
 
+    # Community tagging (populated when served via MetisLib)
+    from_our_community: bool = False
+    source_label: str = "From the network"
+
     class Config:
         from_attributes = True
 
