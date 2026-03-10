@@ -85,7 +85,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
   if (isLoading) {
     return (
       <div className="text-center py-12">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-orange"></div>
       </div>
     );
   }
@@ -248,7 +248,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
       <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
         <button
           onClick={() => setShowVersionHistory(!showVersionHistory)}
-          className="flex items-center gap-2 font-semibold text-earth-900 dark:text-earth-50 hover:text-blue-600 transition"
+          className="flex items-center gap-2 font-semibold text-earth-900 dark:text-earth-50 hover:text-lsc-orange transition"
         >
           <History className="w-5 h-5" />
           Version History
@@ -257,7 +257,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
         {showVersionHistory && article.versions && (
           <div className="mt-4 space-y-3">
             {article.versions.map(version => (
-              <div key={version.id} className="border-l-4 border-blue-300 dark:border-blue-700 pl-4 py-2">
+              <div key={version.id} className="border-l-4 border-earth-300 dark:border-earth-600 pl-4 py-2">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="font-medium text-earth-900 dark:text-earth-50">v{version.version_number}</span>
                   <span className="text-sm text-earth-600 dark:text-earth-300">

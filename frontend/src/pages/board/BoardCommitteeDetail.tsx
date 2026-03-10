@@ -392,25 +392,25 @@ export default function BoardCommitteeDetail() {
               <div className="space-y-2">
                 <Link
                   to="/board/members"
-                  className="block text-sm text-blue-600 hover:underline"
+                  className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
                 >
                   Board Members
                 </Link>
                 <Link
                   to="/board/meetings"
-                  className="block text-sm text-blue-600 hover:underline"
+                  className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
                 >
                   All Board Meetings
                 </Link>
                 <Link
                   to="/board/documents"
-                  className="block text-sm text-blue-600 hover:underline"
+                  className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
                 >
                   Board Documents
                 </Link>
                 <Link
                   to="/board/minutes"
-                  className="block text-sm text-blue-600 hover:underline"
+                  className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
                 >
                   Meeting Minutes
                 </Link>
@@ -609,7 +609,7 @@ function MeetingCard({
           </div>
         )}
         {meeting.is_virtual && meeting.virtual_meeting_url && (
-          <div className="flex items-center gap-2 text-blue-600">
+          <div className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light">
             <Video className="h-4 w-4" />
             <a
               href={meeting.virtual_meeting_url}

@@ -365,7 +365,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
         )
       case 'library-card':
         return (
-          <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded text-xs font-medium">
+          <span className="px-2 py-1 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs font-medium">
             {t('business.libraryCardRequired')}
           </span>
         )
@@ -541,9 +541,9 @@ export default function BusinessResourcesPage(): React.ReactElement {
         {/* Tab Content */}
         {activeTab === 'databases' && (
           <div>
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6 mb-8">
-              <h3 className="font-semibold text-blue-800 dark:text-blue-200 mb-2">Need Help Getting Started?</h3>
-              <p className="text-blue-700 dark:text-blue-300 text-sm">
+            <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6 mb-8">
+              <h3 className="font-semibold text-earth-800 dark:text-lsc-orange-light/80 mb-2">Need Help Getting Started?</h3>
+              <p className="text-lsc-orange dark:text-lsc-orange-light text-sm">
                 Our reference librarians can help you navigate these databases and find the information you need.
                 Stop by the reference desk or call (555) 867-5309 for assistance.
               </p>

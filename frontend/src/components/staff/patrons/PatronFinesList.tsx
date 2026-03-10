@@ -18,7 +18,7 @@ function fineStatusBadgeClass(status: string): string {
     case 'partial':
       return 'bg-yellow-100 dark:bg-yellow-950 text-yellow-800 dark:text-yellow-200'
     case 'waived':
-      return 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-200'
+      return 'bg-earth-100 dark:bg-earth-900 text-earth-800 dark:text-lsc-orange-light/80'
     case 'unpaid':
       return 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-200'
     default:

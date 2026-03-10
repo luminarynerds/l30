@@ -116,9 +116,9 @@ export const PTOManagementPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-earth-800 rounded-lg p-6 shadow-md border-l-4 border-blue-500">
+          <div className="bg-white dark:bg-earth-800 rounded-lg p-6 shadow-md border-l-4 border-lsc-orange/50">
             <div className="flex items-start gap-3">
-              <Lightbulb className="w-6 h-6 text-blue-600 flex-shrink-0 mt-1" />
+              <Lightbulb className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-1" />
               <div>
                 <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-1">Coverage is Manageable</h3>
                 <p className="text-sm text-earth-600 dark:text-earth-300">

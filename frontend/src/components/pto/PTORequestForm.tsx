@@ -121,8 +121,8 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
 
       {/* PTO Balance Summary */}
       {userBalance && (
-        <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-          <p className="text-xs text-blue-600 dark:text-blue-400 font-medium mb-2">Your PTO Balance</p>
+        <div className="p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg">
+          <p className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium mb-2">Your PTO Balance</p>
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div>Vacation: <span className="font-bold">{userBalance.vacation || 0}</span> days</div>
             <div>Sick: <span className="font-bold">{userBalance.sick || 0}</span> days</div>
@@ -236,8 +236,8 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
 
       {/* Days Summary */}
       {daysRequested > 0 && (
-        <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-          <p className="text-sm text-blue-900 dark:text-blue-100">
+        <div className="p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg">
+          <p className="text-sm text-earth-900 dark:text-earth-200">
             <span className="font-semibold">{daysRequested}</span> business days requested
           </p>
         </div>

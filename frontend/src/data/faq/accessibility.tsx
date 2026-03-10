@@ -101,7 +101,7 @@ export const accessibilityCategory: FAQCategory = {
       quickAnswer: 'Yes! Quiet Reading Room always available. Sensory-friendly hours: Tues/Thurs 9-11 AM.',
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200">
+          <p className="p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80">
             <strong>We understand that libraries can be overwhelming.</strong> We have options for those who need a calmer environment.
           </p>
           <p className="font-medium mt-4">Quiet spaces:</p>

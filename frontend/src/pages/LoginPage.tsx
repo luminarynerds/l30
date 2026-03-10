@@ -350,7 +350,7 @@ export default function LoginPage(): React.ReactElement {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+              className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 dark:text-lsc-cream/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
             >
               {isLoading ? (
                 <>

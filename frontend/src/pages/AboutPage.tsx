@@ -65,7 +65,7 @@ const timelineEvents: TimelineEvent[] = [
 
 const STAFF_COLORS = [
   'bg-lsc-orange',
-  'bg-blue-500',
+  'bg-earth-500',
   'bg-amber-600',
   'bg-pink-500',
   'bg-green-600',
@@ -555,7 +555,7 @@ export default function AboutPage(): React.ReactElement {
 
           <p className="text-earth-600 dark:text-earth-300 text-sm leading-relaxed max-w-3xl">
             We subscribe to the American Library Association's <em>Library Bill of Rights</em> and the <em>Freedom to Read Statement</em>. These aren't just posters on our wall. They're how we operate. If you have concerns about something in our collection, we genuinely want to hear from you. Start the conversation at the front desk or email us at{' '}
-            <a href="mailto:hello@littleschitt.com" className="text-lsc-orange hover:underline">hello@littleschitt.com</a>.
+            <a href="mailto:howdy@littleschitt.com" className="text-lsc-orange hover:underline">howdy@littleschitt.com</a>.
           </p>
         </div>
       </section>
@@ -697,13 +697,13 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           <div className="flex items-center justify-center gap-6 text-sm text-earth-600 dark:text-earth-300">
-            <a href="mailto:hello@littleschitt.com" className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
+            <a href="mailto:howdy@littleschitt.com" className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
               <Mail className="w-4 h-4" />
-              hello@littleschitt.com
+              howdy@littleschitt.com
             </a>
-            <a href="tel:5558675309" className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
+            <a href="tel:5551234567" className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
               <Phone className="w-4 h-4" />
-              (555) 867-5309
+              (555) 123-4567
             </a>
           </div>
         </div>

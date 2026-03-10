@@ -256,7 +256,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
                   icon={Users}
                   title="Registered Patrons"
                   value={formatNumber(dashboard.patron.total_registered)}
-                  color="text-blue-600"
+                  color="text-lsc-orange dark:text-lsc-orange-light"
                 />
                 <StatCard
                   icon={Activity}

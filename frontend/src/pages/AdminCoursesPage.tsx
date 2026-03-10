@@ -57,7 +57,7 @@ function AccessLevelBadge({ level }: { level: string }) {
     patron: {
       icon: Users,
       label: 'Patron',
-      classes: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+      classes: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
     },
     staff: {
       icon: Shield,

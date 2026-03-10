@@ -237,7 +237,7 @@ export default function InsuranceManagement(): React.ReactElement {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 mb-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="relative">
-              <Search className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/40" />
+              <Search className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
               <input
                 type="text"
                 placeholder="Search policies..."
@@ -424,7 +424,7 @@ export default function InsuranceManagement(): React.ReactElement {
               </h2>
               <button
                 onClick={resetForm}
-                className="p-2 text-lsc-dark/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg"
+                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>

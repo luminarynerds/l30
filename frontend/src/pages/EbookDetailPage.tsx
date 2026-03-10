@@ -120,7 +120,7 @@ export default function EbookDetailPage(): React.ReactElement {
   const isOpenAccess = ebook.source_type === 'open_access'
   const sourceLabel = isOpenAccess ? 'Public Domain' : 'Indie Author'
   const sourceColor = isOpenAccess
-    ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200'
+    ? 'bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80'
     : 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200'
   const SourceIcon = isOpenAccess ? Globe : Feather
 
@@ -302,11 +302,11 @@ export default function EbookDetailPage(): React.ReactElement {
 
           {/* Availability notice for open access */}
           {isOpenAccess && (
-            <div className="flex items-start gap-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
-              <CheckCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+            <div className="flex items-start gap-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4">
+              <CheckCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium text-blue-800 dark:text-blue-200">Free to read</p>
-                <p className="text-sm text-blue-600 dark:text-blue-300 mt-0.5">
+                <p className="font-medium text-earth-800 dark:text-lsc-orange-light/80">Free to read</p>
+                <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-0.5">
                   This is a public domain work. You can read it anytime, no limits.
                 </p>
               </div>

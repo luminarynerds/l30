@@ -241,7 +241,7 @@ function DashboardTab(): React.ReactElement {
             href="/transparency/material-costs"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light rounded-lg hover:bg-earth-100 dark:hover:bg-earth-800/30 transition-colors"
           >
             <ExternalLink className="h-4 w-4" />
             View Public Page
@@ -275,7 +275,7 @@ interface StatCardProps {
 function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.ReactElement {
   const colorClasses = {
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
-    blue: 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light',
     amber: 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400',
     purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
     red: 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400',
@@ -496,7 +496,7 @@ function CostEntriesTab({
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => setEditingEntry(cost)}
-                          className="p-2 text-earth-500 dark:text-earth-300 hover:text-blue-600"
+                          className="p-2 text-earth-500 dark:text-earth-300 hover:text-lsc-orange"
                           title="Edit"
                         >
                           <Edit className="h-4 w-4" />
@@ -1030,7 +1030,7 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
                   <div className="flex gap-1">
                     <button
                       onClick={() => setEditingCategory(category)}
-                      className="p-1 text-earth-500 dark:text-earth-300 hover:text-blue-600"
+                      className="p-1 text-earth-500 dark:text-earth-300 hover:text-lsc-orange"
                     >
                       <Edit className="h-4 w-4" />
                     </button>
@@ -1119,7 +1119,7 @@ function ReportsTab(): React.ReactElement {
           </button>
           <button
             onClick={() => handleExport('xlsx')}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center gap-2"
+            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg flex items-center gap-2"
           >
             <Download className="h-4 w-4" />
             Export Excel

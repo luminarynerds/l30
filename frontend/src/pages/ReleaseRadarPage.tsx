@@ -87,7 +87,7 @@ const getDaysLabel = (days: number | null): string => {
 
 const getAgeIcon = (rating: string) => {
   if (rating === "child") return <Baby aria-hidden="true" className="w-4 h-4 text-green-600" />
-  if (rating === "teen") return <User aria-hidden="true" className="w-4 h-4 text-blue-600" />
+  if (rating === "teen") return <User aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
   return null
 }
 
@@ -483,7 +483,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
             </div>
           ) : releases.length === 0 ? (
             <div className="text-center py-12 bg-lsc-cream dark:bg-earth-800 rounded-xl">
-              <BookOpen aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 mb-4" />
+              <BookOpen aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-4" />
               <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No upcoming releases</h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">Follow some authors to see their upcoming books</p>
               <button onClick={() => setActiveTab("authors")} className="text-lsc-orange hover:text-lsc-orange-light font-medium">
@@ -576,7 +576,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
               </div>
             ) : followedAuthors.length === 0 ? (
               <div className="text-center py-8 bg-lsc-cream dark:bg-earth-800 rounded-xl">
-                <Heart aria-hidden="true" className="w-10 h-10 mx-auto text-lsc-dark/70 mb-3" />
+                <Heart aria-hidden="true" className="w-10 h-10 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-3" />
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80">You haven't followed any authors yet</p>
               </div>
             ) : (

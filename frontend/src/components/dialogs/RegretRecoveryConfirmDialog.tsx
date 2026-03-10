@@ -42,7 +42,7 @@ function DifficultyIcon({ difficulty }: { difficulty: RecoveryWindow['difficulty
     case 'self_service':
       return <User className="w-4 h-4 text-green-600 dark:text-green-400" />
     case 'staff_help':
-      return <UserCog className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+      return <UserCog className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
     case 'admin_help':
       return <Shield className="w-4 h-4 text-amber-600 dark:text-amber-400" />
     case 'it_help':
@@ -293,9 +293,9 @@ export function RegretRecoveryConfirmDialog({
 
               {/* Reassurance */}
               {timeline.reassurance && (
-                <div className="flex items-start gap-2 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                  <HelpCircle className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
-                  <p className="text-xs text-blue-800 dark:text-blue-200">
+                <div className="flex items-start gap-2 p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg">
+                  <HelpCircle className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+                  <p className="text-xs text-earth-800 dark:text-lsc-orange-light/80">
                     {timeline.reassurance}
                   </p>
                 </div>

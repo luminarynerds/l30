@@ -235,8 +235,8 @@ export const PTOManagementPage: React.FC = () => {
           <div className="space-y-3">
             {/* Pending Requests */}
             {pendingRequests.length > 0 && (
-              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-                <h3 className="font-bold text-blue-900 dark:text-blue-100 mb-3">
+              <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
+                <h3 className="font-bold text-earth-900 dark:text-earth-200 mb-3">
                   Pending Approval ({pendingRequests.length})
                 </h3>
                 <div className="space-y-2">

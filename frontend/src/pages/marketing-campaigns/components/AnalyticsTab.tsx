@@ -100,13 +100,13 @@ export default function AnalyticsTab({ token }: { token: string }): React.ReactE
             </div>
             <div className="flex items-center justify-between">
               <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Average Click Rate</span>
-              <span className="text-xl font-bold text-blue-600 dark:text-blue-400">
+              <span className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                 {analytics.average_click_rate.toFixed(1)}%
               </span>
             </div>
             <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
               <div
-                className="bg-blue-500 h-2 rounded-full"
+                className="bg-earth-500 h-2 rounded-full"
                 style={{ width: `${Math.min(100, analytics.average_click_rate * 5)}%` }}
               />
             </div>

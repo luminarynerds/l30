@@ -226,10 +226,10 @@ export default function CertificateVerificationPage(): React.ReactElement {
         )}
 
         {/* Info Box */}
-        <div className="mt-8 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800 p-4">
-          <h4 className="font-medium text-blue-800 dark:text-blue-200 mb-2">About Certificate Verification</h4>
-          <p className="text-sm text-blue-700 dark:text-blue-300">
-            Each certificate issued by Little Schitt Creek has a unique certificate number.
+        <div className="mt-8 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-earth-200 dark:border-earth-700 p-4">
+          <h4 className="font-medium text-earth-800 dark:text-lsc-orange-light/80 mb-2">About Certificate Verification</h4>
+          <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">
+            Each certificate issued by Library 2030 has a unique certificate number.
             Employers, institutions, or other parties can use this page to verify the authenticity
             of any certificate by entering its unique number.
           </p>

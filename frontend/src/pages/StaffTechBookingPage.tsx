@@ -200,12 +200,12 @@ function ExpertiseCard({ staffExpertise }: { staffExpertise?: techBookingAPI.Tec
   }
 
   return (
-    <Card className="border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20">
+    <Card className="border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800/20">
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="text-blue-900 dark:text-blue-200">Your Expertise</CardTitle>
-            <CardDescription className="text-blue-700 dark:text-blue-300">
+            <CardTitle className="text-earth-900 dark:text-lsc-orange-light/80">Your Expertise</CardTitle>
+            <CardDescription className="text-lsc-orange dark:text-lsc-orange-light">
               Manage topics you can teach and volunteer coordination
             </CardDescription>
           </div>
@@ -213,7 +213,7 @@ function ExpertiseCard({ staffExpertise }: { staffExpertise?: techBookingAPI.Tec
             variant="outline"
             size="sm"
             onClick={() => setIsEditing(!isEditing)}
-            className="text-blue-600 border-blue-200 dark:border-blue-800"
+            className="text-lsc-orange dark:text-lsc-orange-light border-earth-200 dark:border-earth-700"
           >
             {isEditing ? 'Cancel' : 'Edit'}
           </Button>
@@ -230,7 +230,7 @@ function ExpertiseCard({ staffExpertise }: { staffExpertise?: techBookingAPI.Tec
                   {staffExpertise.expertise_topics.map((topic) => (
                     <span
                       key={topic}
-                      className="px-3 py-1 rounded-full bg-blue-200 text-blue-900 dark:text-blue-200 text-sm"
+                      className="px-3 py-1 rounded-full bg-earth-200 text-earth-900 dark:text-lsc-orange-light/80 text-sm"
                     >
                       {topic.replace(/_/g, ' ')}
                     </span>
@@ -247,7 +247,7 @@ function ExpertiseCard({ staffExpertise }: { staffExpertise?: techBookingAPI.Tec
                 Max Concurrent: <span className="font-medium">{staffExpertise.max_concurrent_sessions}</span>
               </div>
               {staffExpertise.is_volunteer_coordinator && (
-                <div className="text-sm text-blue-700 dark:text-blue-300 font-medium">
+                <div className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium">
                   Volunteer Coordinator
                 </div>
               )}
@@ -472,7 +472,7 @@ function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailRespons
         <span
           className={`px-3 py-1 rounded-full text-sm font-medium ${
             booking.status === 'in_progress'
-              ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300'
+              ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light'
               : booking.status === 'confirmed'
                 ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
                 : booking.status === 'completed'
@@ -517,7 +517,7 @@ function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailRespons
             <div key={note.id} className="text-earth-600 dark:text-earth-300">
               {note.content}
               {note.recommendations && (
-                <div className="text-blue-600 mt-1">Next: {note.recommendations}</div>
+                <div className="text-lsc-orange dark:text-lsc-orange-light mt-1">Next: {note.recommendations}</div>
               )}
             </div>
           ))}
@@ -590,7 +590,7 @@ function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailRespons
           <Button
             size="sm"
             variant="outline"
-            className="bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800 hover:bg-blue-100"
+            className="bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light border-earth-200 dark:border-earth-700 hover:bg-earth-100"
             disabled={sendResourcesMutation.isPending}
             onClick={() => sendResourcesMutation.mutate()}
           >
@@ -760,8 +760,8 @@ function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailRespons
 
       {/* Add Resource Panel */}
       {activePanel === 'resource' && (
-        <div className="space-y-2 p-3 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800 mt-2">
-          <h4 className="font-semibold text-blue-900 dark:text-blue-200 text-sm">Add Resource Handout</h4>
+        <div className="space-y-2 p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-earth-200 dark:border-earth-700 mt-2">
+          <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 text-sm">Add Resource Handout</h4>
           <Input value={resourceTitle} onChange={(e) => setResourceTitle(e.target.value)}
             placeholder="Resource title..." className="text-sm" />
           <Input value={resourceUrl} onChange={(e) => setResourceUrl(e.target.value)}
@@ -805,7 +805,7 @@ function BookingCard({ booking }: { booking: techBookingAPI.BookingDetailRespons
                     <div key={n.id} className="text-earth-600 dark:text-earth-300 mt-1">
                       <p>{n.content}</p>
                       {n.recommendations && (
-                        <p className="text-blue-600">Rec: {n.recommendations}</p>
+                        <p className="text-lsc-orange dark:text-lsc-orange-light">Rec: {n.recommendations}</p>
                       )}
                       {n.patron_comprehension_level && (
                         <p className="text-earth-600 dark:text-earth-300">Comprehension: {n.patron_comprehension_level}/5</p>
@@ -872,7 +872,7 @@ function AllBookingsView() {
                   </div>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                     booking.status === 'confirmed' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
-                    : booking.status === 'completed' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300'
+                    : booking.status === 'completed' ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light'
                     : booking.status === 'cancelled' ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300'
                     : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300'
                   }`}>
@@ -896,7 +896,7 @@ function StatisticsView({ workloadStats }: { workloadStats?: any }) {
           <CardTitle className="text-lg">Total Sessions</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-3xl font-bold text-blue-600">
+          <div className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">
             {workloadStats?.total_sessions || 0}
           </div>
           <p className="text-sm text-earth-600 dark:text-earth-300 mt-2">Last 30 days</p>

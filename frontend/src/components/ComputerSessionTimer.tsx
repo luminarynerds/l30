@@ -54,17 +54,17 @@ export function ComputerSessionTimer({
     ? "bg-red-50 dark:bg-red-900/20"
     : isWarning
       ? "bg-yellow-50 dark:bg-yellow-900/20"
-      : "bg-blue-50 dark:bg-blue-900/20";
+      : "bg-earth-50 dark:bg-earth-800/20";
   const borderColor = isExpired
     ? "border-red-200 dark:border-red-800"
     : isWarning
       ? "border-yellow-200 dark:border-yellow-800"
-      : "border-blue-200 dark:border-blue-800";
+      : "border-earth-200 dark:border-earth-700";
   const textColor = isExpired
     ? "text-red-700 dark:text-red-300"
     : isWarning
       ? "text-yellow-700 dark:text-yellow-300"
-      : "text-blue-700 dark:text-blue-300";
+      : "text-lsc-orange dark:text-lsc-orange-light";
 
   return (
     <div className={`${bgColor} border ${borderColor} rounded-lg p-6`}>
@@ -104,7 +104,7 @@ export function ComputerSessionTimer({
       {/* Progress Bar */}
       <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2 mb-4 overflow-hidden">
         <div
-          className={`h-full ${isExpired ? "bg-red-500" : isWarning ? "bg-yellow-500" : "bg-blue-500"} rounded-full transition-all`}
+          className={`h-full ${isExpired ? "bg-red-500" : isWarning ? "bg-yellow-500" : "bg-earth-500"} rounded-full transition-all`}
           style={{ width: `${Math.min(100, getProgressPercentage())}%` }}
         />
       </div>

@@ -80,12 +80,12 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
                     {favorite.catalog_item.title}
                   </h3>
                   {favorite.catalog_item.author && (
-                    <p className="text-lsc-dark/70 text-sm mt-1">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">
                       by {favorite.catalog_item.author}
                     </p>
                   )}
                   {favorite.catalog_item.item_type && (
-                    <p className="text-lsc-dark/70 text-sm mt-1">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">
                       Type: {favorite.catalog_item.item_type}
                     </p>
                   )}

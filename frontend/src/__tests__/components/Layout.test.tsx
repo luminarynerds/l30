@@ -136,7 +136,7 @@ vi.mock("../../components/Footer", () => ({
   default: () => (
     <footer id="footer" role="contentinfo">
       <div>(555) 123-4567</div>
-      <div>hello@library2030.org</div>
+      <div>howdy@littleschitt.com</div>
       <a href="/catalog">Catalog</a>
       <div>2026 Library 2030</div>
     </footer>
@@ -230,7 +230,7 @@ describe("Layout Component", () => {
 
       const footer = screen.getByRole("contentinfo")
       expect(within(footer).getByText(/123-4567/i)).toBeInTheDocument()
-      expect(within(footer).getByText(/hello@library2030.org/i)).toBeInTheDocument()
+      expect(within(footer).getByText(/howdy@littleschitt.com/i)).toBeInTheDocument()
     })
 
     it("should render footer explore links section", () => {

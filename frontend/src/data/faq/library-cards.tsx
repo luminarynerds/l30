@@ -26,7 +26,7 @@ export const libraryCardsCategory: FAQCategory = {
             <li><strong>Little Schitt Creek residents:</strong> Free</li>
             <li><strong>Non-residents:</strong> $50/year</li>
           </ul>
-          <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
             <strong>No permanent address?</strong> We have options for you - see the next question below.
           </p>
           <p className="mt-3 text-sm">You can also start online through our <Link to="/account" className="text-lsc-orange hover:underline">Account page</Link>.</p>
@@ -119,7 +119,7 @@ export const libraryCardsCategory: FAQCategory = {
       quickAnswer: 'Renewing is free and easy. Your holds and account data are never lost.',
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200">
+          <p className="p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80">
             <strong>Don't worry!</strong> Your account data, holds, and reading history are all preserved even if your card expires.
           </p>
           <p className="font-medium mt-3">Key facts:</p>

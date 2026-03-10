@@ -299,7 +299,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
       case "items_selected":
       case "packed":
       case "in_progress":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400"
+        return "bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light"
       case "out_for_delivery":
         return "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400"
       default:
@@ -416,7 +416,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4 flex-1">
                   <div className="relative flex-1 max-w-md">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
                     <input
                       type="text"
                       placeholder="Search patrons..."
@@ -522,7 +522,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4 flex-1">
                   <div className="relative flex-1 max-w-md">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
                     <input
                       type="text"
                       placeholder="Search patrons..."
@@ -641,7 +641,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4 flex-1">
                   <div className="relative flex-1 max-w-md">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
                     <input
                       type="text"
                       placeholder="Search patrons..."
@@ -720,7 +720,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                                 {delivery.status === "scheduled" && (
                                   <button
                                     onClick={() => updateDeliveryStatusMutation.mutate({ id: delivery.id, status: "items_selected" })}
-                                    className="px-2 py-1 text-xs bg-blue-600 hover:bg-blue-700 text-white rounded"
+                                    className="px-2 py-1 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded"
                                   >
                                     Select Items
                                   </button>
@@ -728,7 +728,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                                 {delivery.status === "items_selected" && (
                                   <button
                                     onClick={() => updateDeliveryStatusMutation.mutate({ id: delivery.id, status: "packed" })}
-                                    className="px-2 py-1 text-xs bg-blue-600 hover:bg-blue-700 text-white rounded"
+                                    className="px-2 py-1 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded"
                                   >
                                     Pack
                                   </button>
@@ -839,7 +839,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                           <>
                             <button
                               onClick={() => optimizeRouteMutation.mutate(route.id)}
-                              className="px-2 py-1 text-xs bg-blue-600 hover:bg-blue-700 text-white rounded"
+                              className="px-2 py-1 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded"
                             >
                               Optimize
                             </button>
@@ -929,8 +929,8 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                       .map((route) => (
                         <div key={route.id} className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center">
-                              <MapPin className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                            <div className="w-10 h-10 bg-earth-100 dark:bg-earth-800/30 rounded-full flex items-center justify-center">
+                              <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                             </div>
                             <div>
                               <p className="font-medium text-lsc-dark dark:text-lsc-cream">{route.name}</p>
@@ -968,7 +968,7 @@ export default function StaffHomeDeliveryPage(): React.ReactElement {
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Overall Rating</p>
                     </div>
                     <div className="text-center p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
-                      <BookOpen className="w-8 h-8 mx-auto mb-2 text-blue-500" />
+                      <BookOpen className="w-8 h-8 mx-auto mb-2 text-earth-500" />
                       <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                         {satisfactionMetrics.overall_ratings.item_satisfaction?.toFixed(1) || "N/A"}
                       </p>

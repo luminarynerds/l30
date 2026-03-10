@@ -135,7 +135,7 @@ function getStatusColor(status: Submission['status']): string {
     case 'pending':
       return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300'
     case 'archived':
-      return 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300'
+      return 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light'
     default:
       return 'bg-earth-100 dark:bg-earth-900/30 text-earth-800 dark:text-earth-300'
   }
@@ -205,15 +205,15 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
 
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Info Banner */}
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6 mb-8">
+        <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6 mb-8">
           <div className="flex gap-3">
-            <AlertCircle aria-hidden="true" className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+            <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-1">Help Preserve Our History</h3>
-              <p className="text-blue-800 dark:text-blue-300 text-sm mb-3">
+              <h3 className="font-semibold text-earth-900 dark:text-earth-200 mb-1">Help Preserve Our History</h3>
+              <p className="text-earth-800 dark:text-lsc-orange-light text-sm mb-3">
                 Do you have photographs, documents, or recordings that tell the story of our community? We'd love to include them in our digital archives!
               </p>
-              <p className="text-blue-800 dark:text-blue-300 text-sm">
+              <p className="text-earth-800 dark:text-lsc-orange-light text-sm">
                 All submissions are reviewed by our archivists and made available to the public with proper attribution.
               </p>
             </div>

@@ -540,8 +540,8 @@ export default function BulkPatronOperations({
             className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full p-6"
           >
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 rounded-full bg-blue-100 dark:bg-blue-900/30">
-                <Bell className="w-6 h-6 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              <div className="p-2 rounded-full bg-earth-100 dark:bg-earth-800/30">
+                <Bell className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
               </div>
               <div>
                 <h3

@@ -61,7 +61,7 @@ export default function KeyboardShortcutsHelpModal({
               {/* Navigation Shortcuts */}
               <div className="mb-6">
                 <div className="flex items-center gap-2 mb-3">
-                  <Navigation className="w-4 h-4 text-blue-500 dark:text-blue-400" aria-hidden="true" />
+                  <Navigation className="w-4 h-4 text-earth-500 dark:text-lsc-orange-light" aria-hidden="true" />
                   <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
                     Navigation
                   </h3>
@@ -98,10 +98,10 @@ export default function KeyboardShortcutsHelpModal({
               </div>
 
               {/* Tip */}
-              <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800">
-                <p className="text-sm text-blue-800 dark:text-blue-200">
+              <div className="p-4 bg-earth-50 dark:bg-earth-800/20 rounded-xl border border-earth-200 dark:border-earth-700">
+                <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">
                   <strong>Tip:</strong> Shortcuts only work when not typing in an input field.
-                  Press <kbd className="px-1.5 py-0.5 mx-0.5 text-xs font-mono bg-blue-100 dark:bg-blue-800 rounded">Escape</kbd> to
+                  Press <kbd className="px-1.5 py-0.5 mx-0.5 text-xs font-mono bg-earth-100 dark:bg-earth-800 rounded">Escape</kbd> to
                   unfocus inputs and enable shortcuts.
                 </p>
               </div>

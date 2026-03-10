@@ -100,7 +100,7 @@ export function PasswordHistoryPanel({ patronId, token }: PasswordHistoryPanelPr
       </div>
 
       {/* Info Note */}
-      <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/30 rounded-lg text-xs text-blue-700 dark:text-blue-300">
+      <div className="p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700/30 rounded-lg text-xs text-lsc-orange dark:text-lsc-orange-light">
         <p>
           Password history helps verify account security and track potential unauthorized access
           attempts.

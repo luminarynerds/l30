@@ -90,13 +90,13 @@ export function UndoNotification({
   }
 
   return (
-    <div className="fixed bottom-4 right-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 shadow-lg max-w-sm" role="alert">
+    <div className="fixed bottom-4 right-4 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 shadow-lg max-w-sm" role="alert">
       <div className="flex items-start gap-3">
-        <AlertCircle aria-hidden="true" className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
+        <AlertCircle aria-hidden="true" className="text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" size={20} />
 
         <div className="flex-1">
-          <p className="text-sm font-medium text-blue-900 dark:text-blue-200">{actionDescription}</p>
-          <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
+          <p className="text-sm font-medium text-earth-900 dark:text-lsc-orange-light/80">{actionDescription}</p>
+          <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1">
             Undo window expires in{' '}
             <span className="font-semibold">
               {timeRemaining} {timeRemaining === 1 ? 'second' : 'seconds'}
@@ -104,14 +104,14 @@ export function UndoNotification({
           </p>
 
           {isExpired && (
-            <p className="text-xs text-blue-700 dark:text-blue-300 font-semibold mt-2">
+            <p className="text-xs text-lsc-orange dark:text-lsc-orange-light font-semibold mt-2">
               ⏰ Undo window has expired
             </p>
           )}
 
-          <div className="mt-3 w-full bg-blue-200 rounded-full h-1.5">
+          <div className="mt-3 w-full bg-earth-200 rounded-full h-1.5">
             <div
-              className="bg-blue-600 h-1.5 rounded-full transition-all duration-1000"
+              className="bg-lsc-orange h-1.5 rounded-full transition-all duration-1000"
               style={{
                 width: `${(timeRemaining / timeWindowMinutes) * 100}%`,
               }}
@@ -126,8 +126,8 @@ export function UndoNotification({
               disabled={isLoading || isExpired}
               className={`px-3 py-1 text-sm font-medium rounded ${
                 isLoading || isExpired
-                  ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-400 cursor-not-allowed'
-                  : 'bg-blue-600 text-white hover:bg-blue-700'
+                  ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-400 cursor-not-allowed'
+                  : 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
               }`}
             >
               {isLoading ? 'Undoing...' : 'Undo'}
@@ -136,7 +136,7 @@ export function UndoNotification({
 
           <button
             onClick={onDismiss}
-            className="text-blue-600 hover:text-blue-900 dark:text-blue-200"
+            className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light/80"
             aria-label="Dismiss notification"
           >
             <span aria-hidden="true">✕</span>

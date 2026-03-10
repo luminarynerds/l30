@@ -37,14 +37,14 @@ const variantStyles = {
   default: 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream',
   danger: 'text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300',
   success: 'text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300',
-  info: 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300',
+  info: 'text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange',
 }
 
 const backgroundStyles = {
   default: 'hover:bg-lsc-cream dark:hover:bg-lsc-brown/30',
   danger: 'hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20',
   success: 'hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20',
-  info: 'hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20',
+  info: 'hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20',
 }
 
 const sizeStyles = {

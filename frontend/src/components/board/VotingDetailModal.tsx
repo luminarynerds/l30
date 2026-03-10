@@ -198,7 +198,7 @@ export default function VotingDetailModal({
 function getStatusColor(status: string) {
   switch (status) {
     case 'OPEN':
-      return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
+      return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
     case 'CLOSED':
       return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
     case 'PENDING':

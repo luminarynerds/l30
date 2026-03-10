@@ -96,12 +96,12 @@ function DeadlineCalculator() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4">
         <div className="flex items-start gap-3">
-          <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+          <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold text-blue-800 dark:text-blue-200 text-sm">How this works</p>
-            <p className="text-sm text-blue-700 dark:text-blue-300 mt-1">
+            <p className="font-semibold text-earth-800 dark:text-lsc-orange-light/80 text-sm">How this works</p>
+            <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-1">
               Select a deadline rule and enter your start date (e.g., the date you were served, the incident date, or the date of a court order).
               The calculator accounts for weekends, court holidays, and jurisdiction-specific rules.
             </p>
@@ -451,8 +451,8 @@ function FeeWaiverCalculator() {
           )}
 
           {result.partial_waiver_available && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-3 mb-4">
-              <p className="text-sm text-blue-700 dark:text-blue-300">
+            <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-3 mb-4">
+              <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">
                 A partial fee waiver may be available even if you don't qualify for a full waiver.
               </p>
             </div>

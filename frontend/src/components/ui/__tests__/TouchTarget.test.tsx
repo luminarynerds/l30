@@ -540,14 +540,14 @@ describe('TouchTarget Component', () => {
     it('combines with custom classes properly', () => {
       render(
         <TouchTarget
-          className="bg-blue-500 text-white rounded-full"
+          className="bg-earth-500 text-white rounded-full"
           data-testid="target"
         >
           Test
         </TouchTarget>
       )
       const element = screen.getByTestId('target')
-      expect(element).toHaveClass('bg-blue-500')
+      expect(element).toHaveClass('bg-earth-500')
       expect(element).toHaveClass('min-w-[44px]')
       expect(element).toHaveClass('min-h-[44px]')
     })

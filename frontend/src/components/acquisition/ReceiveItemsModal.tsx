@@ -134,11 +134,11 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
             </div>
           ) : (
             <>
-              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 flex items-center gap-3">
-                <AlertCircle className="w-5 h-5 text-blue-600" />
+              <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 flex items-center gap-3">
+                <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 <div>
-                  <p className="font-medium text-blue-900 dark:text-blue-100">{remainingItems.length} items awaiting delivery</p>
-                  <p className="text-sm text-blue-800 dark:text-blue-200">Enter quantities received to update inventory and move budget from encumbered to spent</p>
+                  <p className="font-medium text-earth-900 dark:text-earth-200">{remainingItems.length} items awaiting delivery</p>
+                  <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">Enter quantities received to update inventory and move budget from encumbered to spent</p>
                 </div>
               </div>
 

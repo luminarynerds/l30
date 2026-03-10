@@ -612,7 +612,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       case "rejected":
         return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
       default:
-        return "text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/30"
+        return "text-lsc-orange dark:text-lsc-orange-light bg-earth-100 dark:bg-earth-800/30"
     }
   }
 
@@ -695,7 +695,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   <Scale className="w-4 h-4" />
                   <span className="text-xs uppercase">In Progress</span>
                 </div>
-                <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                   {stats.in_progress}
                 </p>
               </div>
@@ -976,7 +976,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                           })
                           setShowWorkflowModal(true)
                         }}
-                        className="px-3 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-lg text-sm font-medium hover:bg-blue-200 dark:hover:bg-blue-900/50"
+                        className="px-3 py-2 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-lg text-sm font-medium hover:bg-earth-200 dark:hover:bg-earth-800/50"
                       >
                         Change Status
                       </button>

@@ -519,7 +519,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                       <div className="flex items-start gap-3 mb-2">
                         <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">{clinic.title}</h3>
                         {clinic.is_virtual && (
-                          <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs">
+                          <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs">
                             Virtual
                           </span>
                         )}
@@ -713,7 +713,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
                           <h3 className="font-medium text-lsc-dark dark:text-earth-50">{resource.name}</h3>
-                          <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs font-medium">
+                          <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs font-medium">
                             Official
                           </span>
                         </div>
@@ -786,7 +786,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                           <h3 className="font-medium text-lsc-dark dark:text-earth-50">{resource.name}</h3>
                           <span className={`px-2 py-0.5 rounded text-xs font-medium ${
                             resource.type === 'official'
-                              ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
+                              ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
                               : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
                           }`}>
                             {resource.type === 'official' ? 'Official' : 'Tool'}

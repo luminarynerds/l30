@@ -34,10 +34,10 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   }
 
   const highlights = [
-    { icon: IdCard, label: 'Get Your Card', link: '/card-application' },
-    { icon: DoorOpen, label: 'Book a Space', link: '/rooms' },
-    { icon: Wifi, label: 'Borrow a Hotspot', link: '/digital' },
-    { icon: Printer, label: 'Print & Scan', link: '/guides/wireless-printing' },
+    { icon: IdCard, label: t('home.hero.highlights.getCard'), link: '/card-application' },
+    { icon: DoorOpen, label: t('home.hero.highlights.bookSpace'), link: '/rooms' },
+    { icon: Wifi, label: t('home.hero.highlights.borrowHotspot'), link: '/digital' },
+    { icon: Printer, label: t('home.hero.highlights.printScan'), link: '/guides/wireless-printing' },
   ]
 
   const quickChips = [
@@ -51,7 +51,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       {/* Editorial hero */}
       <div className="mb-16 motion-safe:animate-hero-fade-up-0">
         <p className="font-mono text-xs tracking-[0.2em] uppercase text-sage-600 dark:text-lsc-orange mb-6 motion-safe:animate-hero-fade-up-0">
-          Free for everyone. Open to all.
+          {t('home.hero.tagline')}
         </p>
 
         <h1 className="font-serif text-5xl md:text-6xl lg:text-7xl text-lsc-dark dark:text-lsc-cream leading-[1.1] mb-8 motion-safe:animate-hero-fade-up-1">
@@ -88,7 +88,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       </div>
 
       {/* Quick actions */}
-      <div className="flex flex-wrap gap-3 mb-12 motion-safe:animate-hero-fade-up-2">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 mb-12 motion-safe:animate-hero-fade-up-2">
         {highlights.map((item) => (
           <button
             key={item.label}

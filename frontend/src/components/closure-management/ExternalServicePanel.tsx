@@ -121,10 +121,10 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+      <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
         <div className="flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-          <div className="text-sm text-blue-800 dark:text-blue-300">
+          <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-earth-800 dark:text-lsc-orange-light">
             <p className="font-medium">Update all external services</p>
             <p className="mt-1">
               Click on each service to open it in a new window. Mark as complete when done.
@@ -188,7 +188,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
                       href={service.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium transition"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded font-medium transition"
                     >
                       {service.linkLabel}
                       <ExternalLink className="w-4 h-4" />

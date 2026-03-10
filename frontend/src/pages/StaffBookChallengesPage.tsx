@@ -123,7 +123,7 @@ export default function StaffBookChallengesPage() {
     if (status === 'WITHDRAWN') return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
     if (status === 'BOARD_REVIEW') return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
     if (status === 'COMMITTEE_REVIEW') return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
-    return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
+    return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
   }
 
   return (
@@ -162,10 +162,10 @@ export default function StaffBookChallengesPage() {
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
-              <Loader2 className="w-5 h-5 text-blue-500" />
+              <Loader2 className="w-5 h-5 text-earth-500" />
               <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Pending</span>
             </div>
-            <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
               {stats.pending_challenges}
             </div>
           </div>

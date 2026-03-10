@@ -76,7 +76,7 @@ const formatDate = (d: string | null, isExact: boolean) => {
 
 const getStatusBadge = (status: string) => {
   const styles: Record<string, string> = {
-    new: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
+    new: "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light",
     owned: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
     on_order: "bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light",
   }
@@ -324,12 +324,12 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
           </div>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{stats.total}</p>
         </div>
-        <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4">
-          <div className="flex items-center gap-2 text-sm text-blue-600 dark:text-blue-400">
+        <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-4">
+          <div className="flex items-center gap-2 text-sm text-lsc-orange dark:text-lsc-orange-light">
             <Clock aria-hidden="true" className="w-4 h-4" />
             This Week
           </div>
-          <p className="text-2xl font-bold text-blue-700 dark:text-blue-300 mt-1">{stats.thisWeek}</p>
+          <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light mt-1">{stats.thisWeek}</p>
         </div>
         <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4">
           <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
@@ -506,7 +506,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                             />
                           ) : (
                             <div className="w-8 h-12 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center flex-shrink-0">
-                              <BookOpen className="w-4 h-4 text-lsc-dark/30" />
+                              <BookOpen className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
                             </div>
                           )}
                           <div className="min-w-0">
@@ -529,7 +529,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                             (release.book.age_rating === "child"
                               ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
                               : release.book.age_rating === "teen"
-                                ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+                                ? "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light"
                                 : "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200")
                           }
                         >
@@ -622,7 +622,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                   />
                 ) : (
                   <div className="w-24 h-36 bg-lsc-cream dark:bg-lsc-brown rounded-lg flex items-center justify-center flex-shrink-0">
-                    <BookOpen className="w-8 h-8 text-lsc-dark/20" />
+                    <BookOpen className="w-8 h-8 text-lsc-dark/20 dark:text-lsc-cream/20" />
                   </div>
                 )}
                 <div className="min-w-0">
@@ -645,8 +645,8 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                         (detailRelease.book.age_rating === "child"
                           ? "bg-green-100 text-green-700"
                           : detailRelease.book.age_rating === "teen"
-                            ? "bg-blue-100 text-blue-700"
-                            : "bg-earth-100 text-earth-700")
+                            ? "bg-earth-100 text-lsc-orange"
+                            : "bg-earth-100 text-earth-700 dark:text-earth-200")
                       }
                     >
                       {detailRelease.book.age_rating}
@@ -664,9 +664,9 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                     {(() => {
                       const d = daysUntil(detailRelease.book.release_date)
                       if (d === null) return null
-                      if (d < 0) return <span className="text-xs text-lsc-dark/50 ml-1">(released)</span>
+                      if (d < 0) return <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-1">(released)</span>
                       if (d === 0) return <span className="text-xs text-lsc-orange ml-1">(today)</span>
-                      return <span className="text-xs text-lsc-dark/50 ml-1">({d} days)</span>
+                      return <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-1">({d} days)</span>
                     })()}
                   </p>
                 </div>
@@ -783,7 +783,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
               </h2>
               <button
                 onClick={() => setShowPOModal(false)}
-                className="p-2 text-lsc-dark/70 hover:text-lsc-dark rounded-xl"
+                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark rounded-xl"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />

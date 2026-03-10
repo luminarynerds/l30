@@ -43,8 +43,8 @@ function getLevelDisplay(level: WCAGLevel) {
     case 'AA':
       return {
         icon: Check,
-        color: 'text-blue-600 dark:text-blue-400',
-        bg: 'bg-blue-100 dark:bg-blue-900/30',
+        color: 'text-lsc-orange dark:text-lsc-orange-light',
+        bg: 'bg-earth-100 dark:bg-earth-800/30',
         label: 'AA - Good',
       };
     case 'AA-large':

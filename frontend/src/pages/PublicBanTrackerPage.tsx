@@ -143,7 +143,7 @@ function getBanTypeBadge(banType: string): { label: string; className: string } 
     case 'PENDING':
       return {
         label: 'Pending',
-        className: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300',
+        className: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
       }
     default:
       return {

@@ -74,11 +74,11 @@ const LIBRARY_ZONES: LibraryZone[] = [
     icon: Cpu,
     description: '3D printing, digital tools & innovation',
     colors: {
-      accent: 'border-blue-500 dark:border-blue-400',
-      bg: 'bg-blue-50/50 dark:bg-blue-900/10',
-      iconBg: 'bg-blue-100 dark:bg-blue-900/30',
-      iconText: 'text-blue-600 dark:text-blue-400',
-      text: 'text-blue-700 dark:text-blue-300',
+      accent: 'border-lsc-orange/50 dark:border-earth-400',
+      bg: 'bg-earth-50/50 dark:bg-earth-800/10',
+      iconBg: 'bg-earth-100 dark:bg-earth-800/30',
+      iconText: 'text-lsc-orange dark:text-lsc-orange-light',
+      text: 'text-lsc-orange dark:text-lsc-orange-light',
     },
     gridClass: 'md:col-span-2',
     matchAgent: (a) => a.department === 'Technology',
@@ -193,7 +193,7 @@ function assignAgentsToZones(agents: LibraryAgent[]): Map<string, LibraryAgent[]
 
 function getAvatarStyles(agent: LibraryAgent): { bg: string; text: string } {
   const colorMap: Record<string, { bg: string; text: string }> = {
-    blue: { bg: 'bg-blue-100 dark:bg-blue-900/30', text: 'text-blue-700 dark:text-blue-300' },
+    blue: { bg: 'bg-earth-100 dark:bg-earth-800/30', text: 'text-lsc-orange dark:text-lsc-orange-light' },
     green: { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-700 dark:text-green-300' },
     purple: { bg: 'bg-purple-100 dark:bg-purple-900/30', text: 'text-purple-700 dark:text-purple-300' },
     orange: { bg: 'bg-lsc-cream dark:bg-lsc-brown', text: 'text-lsc-orange dark:text-lsc-orange-light' },
@@ -206,7 +206,7 @@ function getAvatarStyles(agent: LibraryAgent): { bg: string; text: string } {
     amber: { bg: 'bg-amber-100 dark:bg-amber-900/30', text: 'text-amber-700 dark:text-amber-300' },
     lsc: { bg: 'bg-lsc-cream dark:bg-lsc-brown', text: 'text-lsc-orange dark:text-lsc-orange-light' },
   }
-  // Extract base color name from e.g. "bg-blue-500" -> "blue"
+  // Extract base color name from e.g. "bg-earth-500" -> "blue"
   const raw = agent.avatar_color?.replace(/^bg-/, '').replace(/-\d+$/, '') || 'orange'
   return colorMap[raw] || colorMap['orange']
 }

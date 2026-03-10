@@ -521,7 +521,7 @@ export default function AdminLegalPage(): React.ReactElement {
       {/* Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: 'Clinics Scheduled', value: clinicsData?.total ?? 0, icon: <Calendar className="w-5 h-5" />, color: 'text-blue-600' },
+          { label: 'Clinics Scheduled', value: clinicsData?.total ?? 0, icon: <Calendar className="w-5 h-5" />, color: 'text-lsc-orange dark:text-lsc-orange-light' },
           { label: 'Service Providers', value: providersData?.total ?? 0, icon: <Users className="w-5 h-5" />, color: 'text-green-600' },
           { label: 'Legal Forms', value: formsData?.total ?? 0, icon: <FileText className="w-5 h-5" />, color: 'text-purple-600' },
           { label: 'Guides Published', value: (guidesData?.guides || []).filter(g => g.is_published).length, icon: <BookOpen className="w-5 h-5" />, color: 'text-lsc-orange' },
@@ -547,7 +547,7 @@ export default function AdminLegalPage(): React.ReactElement {
           </button>
           <button
             onClick={() => { setActiveTab('guides'); setShowGuideModal(true) }}
-            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
           >
             <Plus className="w-4 h-4" />
             New Guide
@@ -587,7 +587,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   <p className="font-medium text-lsc-dark dark:text-earth-50 text-sm">{clinic.title}</p>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{formatDate(clinic.date)} &bull; {clinic.spots_available} spots left</p>
                 </div>
-                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${clinic.is_virtual ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300' : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'}`}>
+                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${clinic.is_virtual ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light' : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'}`}>
                   {clinic.is_virtual ? 'Virtual' : 'In-Person'}
                 </span>
               </div>
@@ -640,7 +640,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   <div className="flex items-center gap-2 mb-1">
                     <h3 className="font-medium text-lsc-dark dark:text-earth-50">{clinic.title}</h3>
                     {clinic.is_virtual && (
-                      <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs">Virtual</span>
+                      <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs">Virtual</span>
                     )}
                     <span className={`px-2 py-0.5 rounded text-xs ${clinic.status === 'scheduled' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300'}`}>
                       {clinic.status}
@@ -929,7 +929,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
                     <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{court.city}, {court.state}</span>
                     {court.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{court.phone}</span>}
-                    {court.has_self_help_center && <span className="text-blue-600 dark:text-blue-400">Self-Help Center</span>}
+                    {court.has_self_help_center && <span className="text-lsc-orange dark:text-lsc-orange-light">Self-Help Center</span>}
                     {court.e_filing_available && <span className="text-green-600 dark:text-green-400">E-Filing</span>}
                   </div>
                 </div>
@@ -974,7 +974,7 @@ export default function AdminLegalPage(): React.ReactElement {
             description: 'Calculate legal deadlines accounting for business days, court holidays, and jurisdiction rules.',
             endpoint: '/legal/deadlines/calculate',
             icon: <Clock className="w-6 h-6" />,
-            color: 'text-blue-600',
+            color: 'text-lsc-orange dark:text-lsc-orange-light',
           },
           {
             title: 'Fee Waiver Eligibility',
@@ -1072,7 +1072,7 @@ export default function AdminLegalPage(): React.ReactElement {
                       <span>{cycle.review_count} reviews</span>
                     </div>
                   </div>
-                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${cycle.status === 'completed' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : cycle.status === 'in_progress' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300' : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300'}`}>
+                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${cycle.status === 'completed' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : cycle.status === 'in_progress' ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light' : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300'}`}>
                     {cycle.status.replace('_', ' ')}
                   </span>
                 </div>
@@ -1129,7 +1129,7 @@ export default function AdminLegalPage(): React.ReactElement {
             description: 'Track which legal forms are most frequently downloaded.',
             metric: `${formsData?.total ?? 0} forms available`,
             icon: <FileText className="w-5 h-5" />,
-            color: 'text-blue-600',
+            color: 'text-lsc-orange dark:text-lsc-orange-light',
           },
           {
             title: 'Clinic Registrations',

@@ -75,7 +75,7 @@ interface CourseFormData {
 
 // Lesson type configuration with icons and labels
 const lessonTypeConfig = {
-  article: { icon: FileText, label: 'Article', color: 'text-blue-600 dark:text-blue-400' },
+  article: { icon: FileText, label: 'Article', color: 'text-lsc-orange dark:text-lsc-orange-light' },
   video: { icon: Video, label: 'Video', color: 'text-purple-600 dark:text-purple-400' },
   quiz: { icon: HelpCircle, label: 'Quiz', color: 'text-amber-600 dark:text-amber-400' },
   sandbox: { icon: Code, label: 'Sandbox', color: 'text-green-600 dark:text-green-400' },
@@ -913,7 +913,7 @@ export default function AdminCourseFormPage() {
                             className="
                               w-full bg-transparent border-0 p-0
                               text-lsc-dark dark:text-lsc-cream font-medium
-                              placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40
+                              placeholder:text-lsc-dark/40 dark:text-lsc-cream/40 dark:placeholder:text-lsc-cream/40
                               focus:outline-none focus:ring-0
                             "
                           />
@@ -1013,7 +1013,7 @@ export default function AdminCourseFormPage() {
                             className="
                               w-full bg-transparent border-0 p-0
                               text-sm text-lsc-dark/70 dark:text-lsc-cream/70
-                              placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40
+                              placeholder:text-lsc-dark/40 dark:text-lsc-cream/40 dark:placeholder:text-lsc-cream/40
                               focus:outline-none focus:ring-0
                             "
                           />

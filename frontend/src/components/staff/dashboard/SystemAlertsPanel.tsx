@@ -78,10 +78,10 @@ const SystemAlertsPanel: React.FC = () => {
       badge: 'bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200',
     },
     info: {
-      bg: 'bg-blue-50 dark:bg-blue-900/20',
-      border: 'border-blue-200 dark:border-blue-800',
-      icon: <Info className="h-5 w-5 text-blue-600 dark:text-blue-400 flex-shrink-0" />,
-      badge: 'bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200',
+      bg: 'bg-earth-50 dark:bg-earth-800/20',
+      border: 'border-earth-200 dark:border-earth-700',
+      icon: <Info className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />,
+      badge: 'bg-earth-100 dark:bg-earth-800/40 text-earth-800 dark:text-lsc-orange-light/80',
     },
   } as const;
 
@@ -117,7 +117,7 @@ const SystemAlertsPanel: React.FC = () => {
               {alert.action_url && (
                 <a
                   href={alert.action_url}
-                  className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                  className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
                 >
                   Take action →
                 </a>
@@ -147,7 +147,7 @@ const SystemAlertsPanel: React.FC = () => {
               setDismissed(new Set());
               localStorage.removeItem('dismissed_alerts');
             }}
-            className="text-blue-600 dark:text-blue-400 hover:underline"
+            className="text-lsc-orange dark:text-lsc-orange-light hover:underline"
           >
             Reset
           </button>

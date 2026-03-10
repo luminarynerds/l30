@@ -42,7 +42,7 @@ interface ShiftSession {
 const CATEGORY_CONFIG = {
   wrap_up: {
     icon: Zap,
-    color: 'bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-200',
+    color: 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-orange-light/80',
     label: 'Wrap Up',
     emoji: '✅',
   },
@@ -362,7 +362,7 @@ export function EndOfShiftChecklist() {
                         </div>
 
                         {item.notes && (
-                          <div className="mt-2 p-2 bg-blue-50 dark:bg-blue-900/20 rounded text-sm text-blue-900 dark:text-blue-200">
+                          <div className="mt-2 p-2 bg-earth-50 dark:bg-earth-800/20 rounded text-sm text-earth-900 dark:text-lsc-orange-light/80">
                             {item.notes}
                           </div>
                         )}
@@ -464,9 +464,9 @@ export function EndOfShiftChecklist() {
 
       {/* Permission to leave */}
       {session.is_completed && (
-        <Alert className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
-          <Heart className="h-4 w-4 text-blue-600" />
-          <AlertDescription className="text-blue-900 dark:text-blue-200">
+        <Alert className="bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700">
+          <Heart className="h-4 w-4 text-lsc-orange dark:text-lsc-orange-light" />
+          <AlertDescription className="text-earth-900 dark:text-lsc-orange-light/80">
             <strong>Permission to leave on time granted.</strong> You've completed your end-of-shift
             wrap-up. Leave work at work and enjoy your time off! 👋
           </AlertDescription>

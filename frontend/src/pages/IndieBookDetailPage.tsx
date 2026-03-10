@@ -371,7 +371,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 <User className="w-5 h-5" />
                 {book.author_pen_name}
                 {book.author_verified && (
-                  <ShieldCheck className="w-4 h-4 text-blue-500" title="Verified Author" />
+                  <ShieldCheck className="w-4 h-4 text-earth-500" title="Verified Author" />
                 )}
               </Link>
             </div>

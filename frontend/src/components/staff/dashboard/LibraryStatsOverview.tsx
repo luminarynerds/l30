@@ -164,7 +164,7 @@ const LibraryStatsOverview: React.FC = () => {
             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
               Today's Returns
             </h3>
-            <BookOpen className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            <BookOpen className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
             {comparison?.returns_today || 0}

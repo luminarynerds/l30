@@ -92,7 +92,7 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
                     {checkout.item_title}
                   </h3>
                   {checkout.item_author && (
-                    <p className="text-lsc-dark/70 text-sm mt-1">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">
                       by {checkout.item_author}
                     </p>
                   )}
@@ -105,7 +105,7 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
                       className={`flex items-center gap-1 ${
                         isOverdue(checkout.due_date)
                           ? 'text-red-600 font-semibold'
-                          : 'text-lsc-dark/70'
+                          : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}
                     >
                       <Clock className="w-4 h-4" />

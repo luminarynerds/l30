@@ -181,7 +181,7 @@ export default function InventoryManagementPage(): React.ReactElement {
   const getStatusBadge = (status: string) => {
     const colors: Record<string, string> = {
       available: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-      checked_out: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+      checked_out: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
       on_hold: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
       in_transit: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
       in_repair: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
@@ -194,7 +194,7 @@ export default function InventoryManagementPage(): React.ReactElement {
   const getConditionBadge = (condition: string) => {
     const colors: Record<string, string> = {
       new: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-      good: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+      good: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
       fair: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
       poor: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
       damaged: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
@@ -492,7 +492,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                           </div>
                           <span className={`px-3 py-1 rounded-full text-sm font-medium ${
                             audit.status === 'completed' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' :
-                            audit.status === 'in_progress' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400' :
+                            audit.status === 'in_progress' ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light' :
                             'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
                           }`}>
                             {audit.status.replace('_', ' ')}

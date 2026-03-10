@@ -93,8 +93,8 @@ const AVAILABLE_FONTS: OptionConfig[] = [
     value: 'dyslexia-friendly',
     description: 'OpenDyslexic font designed for dyslexic users',
     preview: (
-      <div className="flex items-center justify-center h-16 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded">
-        <span className="text-blue-900 dark:text-blue-200">Aa Dyslexia-Friendly</span>
+      <div className="flex items-center justify-center h-16 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded">
+        <span className="text-earth-900 dark:text-lsc-orange-light/80">Aa Dyslexia-Friendly</span>
       </div>
     ),
   },
@@ -447,7 +447,7 @@ export default function AdminPersonalizationConfigPage() {
                               <span className="font-semibold text-earth-900 dark:text-white">
                                 {option.value}
                               </span>
-                              <span className="px-2 py-1 text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded">
+                              <span className="px-2 py-1 text-xs bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-orange-light/80 rounded">
                                 Position {index + 1}
                               </span>
                             </div>

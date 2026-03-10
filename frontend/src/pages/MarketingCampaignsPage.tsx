@@ -721,7 +721,7 @@ function CampaignViewModal({
                   <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Open Rate</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                  <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                     {campaign.stats.click_rate.toFixed(1)}%
                   </p>
                   <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Click Rate</p>
@@ -992,13 +992,13 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
             </div>
             <div className="flex items-center justify-between">
               <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Average Click Rate</span>
-              <span className="text-xl font-bold text-blue-600 dark:text-blue-400">
+              <span className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                 {analytics.average_click_rate.toFixed(1)}%
               </span>
             </div>
             <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
               <div
-                className="bg-blue-500 h-2 rounded-full"
+                className="bg-earth-500 h-2 rounded-full"
                 style={{ width: `${Math.min(100, analytics.average_click_rate * 5)}%` }}
               />
             </div>
@@ -1295,7 +1295,7 @@ function StatCard({
   trend?: number
 }): React.ReactElement {
   const colorClasses = {
-    blue: 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400',
+    blue: 'bg-earth-100 text-lsc-orange dark:text-lsc-orange-light dark:bg-earth-800/30 dark:text-lsc-orange-light',
     green: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400',
     orange: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400',
     red: 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400',

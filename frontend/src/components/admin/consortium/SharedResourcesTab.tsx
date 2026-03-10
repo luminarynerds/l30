@@ -89,8 +89,8 @@ function SharedResourcesTab({
         {/* Catalog Sharing */}
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-              <Search className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <div className="p-2 bg-earth-100 dark:bg-earth-800/30 rounded-lg">
+              <Search className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
               Catalog Sharing

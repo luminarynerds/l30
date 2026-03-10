@@ -22,7 +22,7 @@ export const systemStatusCategory: FAQCategory = {
             <li><strong>Database status:</strong> Can we reach our database?</li>
             <li><strong>Each API:</strong> Which specific services are online/offline</li>
           </ul>
-          <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
             <strong>No login needed.</strong> Anyone can view the status page anytime.
           </p>
         </div>
@@ -55,8 +55,8 @@ export const systemStatusCategory: FAQCategory = {
           <p className="font-medium mt-4">Step 2: If everything shows "operational" but something still seems broken</p>
           <p>Contact us directly:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
-            <li>Call: <a href="tel:5558675309" className="text-lsc-orange hover:underline">(555) 867-5309</a></li>
-            <li>Email: <a href="mailto:hello@littleschitt.com" className="text-lsc-orange hover:underline">hello@littleschitt.com</a></li>
+            <li>Call: <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a></li>
+            <li>Email: <a href="mailto:howdy@littleschitt.com" className="text-lsc-orange hover:underline">howdy@littleschitt.com</a></li>
             <li>Ask staff at the library</li>
           </ul>
           <p className="mt-4 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200 text-sm">

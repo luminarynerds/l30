@@ -208,8 +208,8 @@ export default function MigrationWizardPage() {
     <div className="space-y-6">
       {analysis && (
         <>
-          <div className="bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-700 p-4 rounded-lg">
-            <p className="text-sm text-blue-800 dark:text-blue-200">
+          <div className="bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-600 p-4 rounded-lg">
+            <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">
               Found <strong>{analysis.detected_columns.length}</strong> columns across{' '}
               <strong>{analysis.total_rows}</strong> rows
             </p>
@@ -301,11 +301,11 @@ export default function MigrationWizardPage() {
               </div>
               <div className="text-sm text-green-600 dark:text-green-400">Would create</div>
             </div>
-            <div className="bg-blue-50 dark:bg-blue-950 p-4 rounded-lg">
-              <div className="text-2xl font-bold text-blue-700 dark:text-blue-300">
+            <div className="bg-earth-50 dark:bg-earth-900 p-4 rounded-lg">
+              <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
                 {dryRunResult.would_update}
               </div>
-              <div className="text-sm text-blue-600 dark:text-blue-400">Would update</div>
+              <div className="text-sm text-lsc-orange dark:text-lsc-orange-light">Would update</div>
             </div>
             <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
               <div className="text-2xl font-bold text-gray-700 dark:text-gray-300">

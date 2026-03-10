@@ -209,7 +209,7 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
 
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <div className="bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
+                <div className="bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
                   1
                 </div>
                 <div>
@@ -222,7 +222,7 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
+                <div className="bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
                   2
                 </div>
                 <div>
@@ -237,7 +237,7 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
+                <div className="bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
                   3
                 </div>
                 <div>
@@ -252,7 +252,7 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
+                <div className="bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
                   4
                 </div>
                 <div>
@@ -267,7 +267,7 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
+                <div className="bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
                   5
                 </div>
                 <div>
@@ -282,7 +282,7 @@ export const ClosureManagementPage: React.FC<ClosureManagementPageProps> = ({
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
+                <div className="bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 font-bold text-sm mt-0.5">
                   6
                 </div>
                 <div>

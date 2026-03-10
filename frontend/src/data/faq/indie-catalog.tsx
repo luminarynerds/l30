@@ -88,7 +88,7 @@ export const indieCatalogCategory: FAQCategory = {
               <strong>PDF</strong> – accepted but may not reflow well on small screens
             </div>
           </div>
-          <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
             <strong>Note:</strong> Indie author registration is temporarily paused while we improve the system. Email <a href="mailto:indie@littleschitt.com" className="text-lsc-orange hover:underline">indie@littleschitt.com</a> to express interest.
           </p>
         </div>
@@ -133,7 +133,7 @@ export const indieCatalogCategory: FAQCategory = {
             <li>Appropriate for public library audiences</li>
             <li>Accurate metadata (title, description, genre)</li>
           </ul>
-          <p className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-800 dark:text-blue-200 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
             <strong>What we don't do:</strong> We don't reject books based on viewpoint, genre, or literary style. Our criteria focus on quality and authenticity, not personal taste. We follow ALA intellectual freedom principles.
           </p>
         </div>

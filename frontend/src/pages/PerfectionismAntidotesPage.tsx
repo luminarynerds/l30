@@ -113,7 +113,7 @@ export default function PerfectionismAntidotesPage() {
               onClick={() => setTab(t)}
               className={`px-4 py-3 font-medium ${
                 tab === t
-                  ? 'border-b-2 border-blue-500 text-blue-600'
+                  ? 'border-b-2 border-lsc-orange/50 text-lsc-orange dark:text-lsc-orange-light'
                   : 'text-earth-600 hover:text-earth-900 dark:text-earth-50 dark:hover:text-earth-100'
               }`}
             >
@@ -135,7 +135,7 @@ export default function PerfectionismAntidotesPage() {
                   {antidote.title}
                 </h3>
                 <p className="text-earth-600 dark:text-earth-300 mb-4">{antidote.description}</p>
-                <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded mb-4 border-l-4 border-blue-400">
+                <div className="bg-earth-50 dark:bg-earth-800/20 p-4 rounded mb-4 border-l-4 border-earth-400">
                   <p className="text-sm font-semibold text-earth-900 dark:text-earth-50 mb-1">Reminder:</p>
                   <p className="text-earth-700 dark:text-earth-200">{antidote.reminder_text}</p>
                 </div>
@@ -148,7 +148,7 @@ export default function PerfectionismAntidotesPage() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleApplyAntidote(antidote.id, 'acknowledged')}
-                    className="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded"
+                    className="flex-1 bg-earth-500 hover:bg-lsc-orange text-white py-2 rounded"
                   >
                     Got It
                   </button>
@@ -211,7 +211,7 @@ export default function PerfectionismAntidotesPage() {
             <p className="text-earth-600 dark:text-earth-300 mb-6">
               Work with a coach or mentor to overcome perfectionism challenges.
             </p>
-            <button className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold">
+            <button className="bg-earth-500 hover:bg-lsc-orange text-white px-6 py-3 rounded-lg font-semibold">
               Schedule a Session
             </button>
           </div>

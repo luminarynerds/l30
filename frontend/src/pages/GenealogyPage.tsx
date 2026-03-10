@@ -209,7 +209,7 @@ export default function GenealogyPage(): React.ReactElement {
       icon: <Search className="w-6 h-6 text-white" aria-hidden="true" />,
       href: '/genealogy/research',
       cta: 'Start a Research Project',
-      color: 'bg-blue-700 dark:bg-blue-800',
+      color: 'bg-lsc-orange/90 dark:bg-earth-800',
       highlights: [
         'Collaborative family tree builder',
         'Document management and OCR',

@@ -227,7 +227,7 @@ export default function AdminIndieFinancialsPage() {
                           <span className={`text-xs px-2 py-0.5 rounded-full ${
                             tx.status === 'completed' ? 'bg-sage-100 text-sage-700' :
                             tx.status === 'pending' ? 'bg-amber-100 text-amber-700' :
-                            'bg-earth-100 text-earth-600'
+                            'bg-earth-100 text-earth-600 dark:text-earth-200'
                           }`}>{tx.status}</span>
                         </td>
                         <td className="px-4 py-2 text-right text-earth-500">{new Date(tx.created_at).toLocaleDateString()}</td>

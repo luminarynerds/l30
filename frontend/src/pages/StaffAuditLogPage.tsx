@@ -342,7 +342,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
                             </span>
                           </div>
                           <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2">
-                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
                               {getStaffActionLabel(log.action)}
                             </span>
                           </div>
@@ -407,7 +407,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
                               {getStaffActionLabel(log.action)}
                             </span>
                           </div>
@@ -501,7 +501,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
               <div>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Action</p>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="inline-block px-3 py-1 text-sm font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+                  <span className="inline-block px-3 py-1 text-sm font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
                     {getStaffActionLabel(selectedLog.action)}
                   </span>
                 </div>
