@@ -108,7 +108,7 @@ export default function AboutUsPage() {
                 <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                   {t('aboutUs.spotted')}: {ernieSighting.location}
                 </h3>
-                <p className="text-lsc-dark dark:text-lsc-border mb-3">{ernieSighting.activity}</p>
+                <p className="text-lsc-dark dark:text-earth-300 mb-3">{ernieSighting.activity}</p>
                 <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   <span>{t('aboutUs.reportedBy')}: {ernieSighting.reported_by}</span>
                   <span>•</span>

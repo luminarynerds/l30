@@ -138,7 +138,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
 
         {/* Badges row */}
         <div className="flex flex-wrap items-center gap-2 mt-3">
-          <span className="text-sm px-3 py-1 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-lsc-border rounded-full font-medium flex items-center gap-1">
+          <span className="text-sm px-3 py-1 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-earth-300 rounded-full font-medium flex items-center gap-1">
             {FORMAT_ICONS[item.item_type] ? (
               <span className="scale-[0.3] -my-2 -mx-1">
                 {FORMAT_ICONS[item.item_type]?.icon}

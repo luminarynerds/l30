@@ -53,7 +53,6 @@ function getNestedValue(obj: unknown, path: string): unknown {
 
 /**
  * Simple ICU message format parser for plurals and variables
-<<<<<<< HEAD
  * Supports:
  * - Variables: {name}, {count}
  * - Plurals: {count, plural, =0 {no items} =1 {1 item} other {# items}}

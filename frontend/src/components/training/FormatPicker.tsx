@@ -108,7 +108,7 @@ export function FormatPicker({
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
-      <p className="text-lsc-dark dark:text-lsc-border mb-4 font-medium">
+      <p className="text-lsc-dark dark:text-earth-300 mb-4 font-medium">
         How do you want to learn this?
       </p>
 

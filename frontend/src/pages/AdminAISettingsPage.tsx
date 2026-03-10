@@ -558,7 +558,7 @@ export default function AdminAISettingsPage() {
         <div className="grid md:grid-cols-2 gap-6">
           <div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Server URL</p>
-            <p className="font-mono text-lsc-dark dark:text-lsc-border">{ollamaStatus?.base_url}</p>
+            <p className="font-mono text-lsc-dark dark:text-earth-300">{ollamaStatus?.base_url}</p>
             {ollamaStatus?.error && (
               <p className="text-red-600 text-sm mt-2 flex items-center gap-1">
                 <AlertCircle className="h-4 w-4" /> {ollamaStatus.error}
@@ -617,7 +617,7 @@ export default function AdminAISettingsPage() {
           <div className="mt-4 grid md:grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Avg Generation Time</p>
-              <p className="font-semibold text-lsc-dark dark:text-lsc-border">
+              <p className="font-semibold text-lsc-dark dark:text-earth-300">
                 {stats.average_generation_time_ms > 0 ? `${(stats.average_generation_time_ms / 1000).toFixed(1)}s` : "No data"}
               </p>
             </div>

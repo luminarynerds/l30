@@ -292,7 +292,7 @@ export function LessonViewer({
                 Key Takeaways
               </h3>
               <div
-                className="text-lsc-dark dark:text-lsc-border"
+                className="text-lsc-dark dark:text-earth-300"
                 dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(getQuickScanContent(), DOMPURIFY_CONFIG) }}
               />
             </div>

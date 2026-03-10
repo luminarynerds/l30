@@ -432,7 +432,7 @@ export default function RegisterPage(): React.ReactElement {
           <h1 className="text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
             {success ? t('auth.welcome') : t('auth.joinOurLibrary')}
           </h1>
-          <p className="text-lg text-lsc-dark/70 dark:text-lsc-border">
+          <p className="text-lg text-lsc-dark/70 dark:text-earth-300">
             {success ? t('auth.accountCreated') : registrationStep === 1 ? t('auth.createFreeAccount') : 'Almost done! Set your preferences.'}
           </p>
         </div>
@@ -446,7 +446,7 @@ export default function RegisterPage(): React.ReactElement {
                 {t('auth.youreAllSet')}
               </p>
               <div className="bg-lsc-cream dark:bg-lsc-dark/20 p-6 rounded-lg border-2 border-earth-500">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-border mb-2">
+                <p className="text-sm text-lsc-dark/70 dark:text-earth-300 mb-2">
                   {t('auth.yourLibraryCardNumber')}
                 </p>
                 <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light font-mono tracking-wider">
@@ -484,7 +484,7 @@ export default function RegisterPage(): React.ReactElement {
                 )}
               </div>
 
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-border">
+              <p className="text-sm text-lsc-dark/70 dark:text-earth-300">
                 {showWelcomeWizard ? t('auth.startingWelcomeTour') : t('auth.preparingWelcomeTour')}
               </p>
             </div>
@@ -742,7 +742,7 @@ export default function RegisterPage(): React.ReactElement {
 
               {/* Switch to Login */}
               <div className="text-center pt-4 border-t border-lsc-border dark:border-earth-700">
-                <p className="text-lsc-dark/70 dark:text-lsc-border">
+                <p className="text-lsc-dark/70 dark:text-earth-300">
                   {t('auth.alreadyHaveAccount')}{' '}
                   <a href="/login" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
                     {t('auth.login')}

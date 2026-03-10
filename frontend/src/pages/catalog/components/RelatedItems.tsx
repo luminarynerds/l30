@@ -41,7 +41,7 @@ export function RelatedItems({ items }: RelatedItemsProps): React.ReactElement {
             {/* Content */}
             <div className="flex-1 min-w-0">
               <div className="flex items-start gap-2 mb-1">
-                <span className="text-xs px-2 py-0.5 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-lsc-border rounded-full font-medium flex-shrink-0">
+                <span className="text-xs px-2 py-0.5 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-earth-300 rounded-full font-medium flex-shrink-0">
                   {formatItemType(candidate.item_type)}
                 </span>
               </div>
