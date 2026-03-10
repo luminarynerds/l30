@@ -27,7 +27,6 @@ from sqlalchemy.orm import joinedload
 from ..models.fine import Fine, FineStatus, FineType, FinePaymentHistory, PaymentMethod
 from ..models.user import User
 from ..models.circulation import Checkout
-from ..models.acquisition import Fund, FundStatus, PurchaseOrder, PurchaseOrderStatus, PurchaseOrderItem, Vendor
 
 logger = logging.getLogger(__name__)
 
@@ -725,72 +724,69 @@ class FinancialReportsService:
         - Spending to date
         - Remaining balance
         """
-        cache_key = "fund_overview"
+        from ..models.acquisition import Fund, FundStatus
 
-        async def compute_fund_overview() -> Dict[str, Any]:
-            query = select(Fund).order_by(Fund.fiscal_year.desc(), Fund.name)
-            result = await self.db.execute(query)
+        try:
+            current_year = datetime.now().year
+
+            result = await self.db.execute(
+                select(Fund)
+                .where(Fund.fiscal_year == current_year)
+                .order_by(Fund.name)
+            )
             funds = result.scalars().all()
 
-            funds_list = []
-            totals = {
-                "total_allocated": Decimal("0"),
-                "total_encumbered": Decimal("0"),
-                "total_spent": Decimal("0"),
-                "total_available": Decimal("0"),
-            }
+            fund_list = []
+            total_allocated = Decimal("0")
+            total_spent = Decimal("0")
+            total_encumbered = Decimal("0")
 
-            for fund in funds:
-                allocated = Decimal(str(fund.allocated_amount or 0))
-                encumbered = Decimal(str(fund.encumbered_amount or 0))
-                spent = Decimal(str(fund.spent_amount or 0))
-                available = allocated - encumbered - spent
+            for f in funds:
+                allocated = Decimal(str(f.allocated_amount or 0))
+                spent = Decimal(str(f.spent_amount or 0))
+                encumbered = Decimal(str(f.encumbered_amount or 0))
+                available = allocated - spent - encumbered
 
-                utilization = float(
-                    ((encumbered + spent) / allocated * 100) if allocated > 0 else 0
-                )
+                total_allocated += allocated
+                total_spent += spent
+                total_encumbered += encumbered
 
-                funds_list.append({
-                    "id": fund.id,
-                    "code": fund.code,
-                    "name": fund.name,
-                    "description": fund.description,
-                    "fiscal_year": fund.fiscal_year,
-                    "status": fund.status.value if fund.status else "unknown",
+                fund_list.append({
+                    "id": f.id,
+                    "code": f.code,
+                    "name": f.name,
+                    "description": f.description,
+                    "fiscal_year": f.fiscal_year,
                     "allocated_amount": float(allocated),
-                    "encumbered_amount": float(encumbered),
                     "spent_amount": float(spent),
+                    "encumbered_amount": float(encumbered),
                     "available_amount": float(available),
-                    "utilization_percentage": round(utilization, 1),
+                    "utilization_percentage": float(
+                        ((spent + encumbered) / allocated * 100) if allocated > 0 else 0
+                    ),
+                    "status": f.status.value if f.status else "active",
                 })
 
-                if fund.status == FundStatus.ACTIVE:
-                    totals["total_allocated"] += allocated
-                    totals["total_encumbered"] += encumbered
-                    totals["total_spent"] += spent
-                    totals["total_available"] += available
-
-            active_count = sum(1 for f in funds_list if f["status"] == "active")
-            overall_utilization = float(
-                ((totals["total_encumbered"] + totals["total_spent"])
-                 / totals["total_allocated"] * 100)
-                if totals["total_allocated"] > 0 else 0
-            )
+            total_available = total_allocated - total_spent - total_encumbered
 
             return {
-                "funds": funds_list,
+                "fiscal_year": current_year,
+                "funds": fund_list,
                 "summary": {
-                    "total_funds": len(funds_list),
-                    "active_funds": active_count,
-                    "total_allocated": float(totals["total_allocated"]),
-                    "total_encumbered": float(totals["total_encumbered"]),
-                    "total_spent": float(totals["total_spent"]),
-                    "total_available": float(totals["total_available"]),
-                    "overall_utilization_percentage": round(overall_utilization, 1),
+                    "total_funds": len(fund_list),
+                    "total_allocated": float(total_allocated),
+                    "total_spent": float(total_spent),
+                    "total_encumbered": float(total_encumbered),
+                    "total_available": float(total_available),
+                    "overall_utilization": float(
+                        ((total_spent + total_encumbered) / total_allocated * 100)
+                        if total_allocated > 0 else 0
+                    ),
                 },
             }
-
-        return await _financial_cache.get_or_compute(cache_key, compute_fund_overview)
+        except Exception as e:
+            logger.error(f"Error getting fund overview: {e}")
+            raise
 
     async def get_acquisition_spending(self, year: Optional[int] = None) -> Dict[str, Any]:
         """Get acquisition spending analysis by category and vendor.
@@ -801,164 +797,121 @@ class FinancialReportsService:
         - Monthly trends
         - Budget utilization
         """
-        if year is None:
-            year = datetime.now(timezone.utc).year
+        from ..models.acquisition import (
+            Fund, PurchaseOrder, PurchaseOrderItem, Vendor, PurchaseOrderStatus
+        )
 
-        cache_key = f"acquisition_spending_{year}"
+        try:
+            target_year = year or datetime.now().year
 
-        async def compute_acquisition_spending() -> Dict[str, Any]:
-            start_date = date(year, 1, 1)
-            end_date = date(year, 12, 31)
-
-            # Spending by vendor
+            # Top vendors by spending
             vendor_query = (
                 select(
-                    Vendor.id,
                     Vendor.name,
-                    func.count(PurchaseOrder.id).label("order_count"),
                     func.sum(PurchaseOrder.total_amount).label("total_spent"),
+                    func.count(PurchaseOrder.id).label("order_count"),
                 )
                 .join(PurchaseOrder, PurchaseOrder.vendor_id == Vendor.id)
-                .where(
-                    and_(
-                        PurchaseOrder.order_date >= start_date,
-                        PurchaseOrder.order_date <= end_date,
-                        PurchaseOrder.status.notin_([
-                            PurchaseOrderStatus.DRAFT,
-                            PurchaseOrderStatus.REJECTED,
-                            PurchaseOrderStatus.CANCELLED,
-                        ]),
-                    )
-                )
-                .group_by(Vendor.id, Vendor.name)
+                .where(extract("year", PurchaseOrder.order_date) == target_year)
+                .where(PurchaseOrder.status.notin_([
+                    PurchaseOrderStatus.DRAFT,
+                    PurchaseOrderStatus.REJECTED,
+                    PurchaseOrderStatus.CANCELLED,
+                ]))
+                .group_by(Vendor.name)
                 .order_by(func.sum(PurchaseOrder.total_amount).desc())
+                .limit(10)
             )
-            result = await self.db.execute(vendor_query)
-            vendor_data = result.all()
-
+            vendor_result = await self.db.execute(vendor_query)
             top_vendors = [
                 {
-                    "vendor_id": vid,
-                    "vendor_name": vname,
-                    "order_count": ocount,
-                    "total_spent": float(total or Decimal("0")),
+                    "vendor_name": row.name,
+                    "total_spent": float(row.total_spent or 0),
+                    "order_count": row.order_count,
                 }
-                for vid, vname, ocount, total in vendor_data
+                for row in vendor_result
             ]
 
-            # Spending by fund
+            # Monthly spending trends
+            monthly_query = (
+                select(
+                    extract("month", PurchaseOrder.order_date).label("month"),
+                    func.sum(PurchaseOrder.total_amount).label("total_spent"),
+                    func.count(PurchaseOrder.id).label("order_count"),
+                )
+                .where(extract("year", PurchaseOrder.order_date) == target_year)
+                .where(PurchaseOrder.status.notin_([
+                    PurchaseOrderStatus.DRAFT,
+                    PurchaseOrderStatus.REJECTED,
+                    PurchaseOrderStatus.CANCELLED,
+                ]))
+                .group_by(extract("month", PurchaseOrder.order_date))
+                .order_by(extract("month", PurchaseOrder.order_date))
+            )
+            monthly_result = await self.db.execute(monthly_query)
+            monthly_trends = [
+                {
+                    "month": int(row.month),
+                    "total_spent": float(row.total_spent or 0),
+                    "order_count": row.order_count,
+                }
+                for row in monthly_result
+            ]
+
+            # Spending by fund (as proxy for category)
             fund_query = (
                 select(
-                    Fund.id,
-                    Fund.code,
                     Fund.name,
                     Fund.allocated_amount,
                     func.sum(PurchaseOrder.total_amount).label("total_spent"),
                     func.count(PurchaseOrder.id).label("order_count"),
                 )
                 .join(PurchaseOrder, PurchaseOrder.fund_id == Fund.id)
-                .where(
-                    and_(
-                        PurchaseOrder.order_date >= start_date,
-                        PurchaseOrder.order_date <= end_date,
-                        PurchaseOrder.status.notin_([
-                            PurchaseOrderStatus.DRAFT,
-                            PurchaseOrderStatus.REJECTED,
-                            PurchaseOrderStatus.CANCELLED,
-                        ]),
-                    )
-                )
-                .group_by(Fund.id, Fund.code, Fund.name, Fund.allocated_amount)
+                .where(extract("year", PurchaseOrder.order_date) == target_year)
+                .where(PurchaseOrder.status.notin_([
+                    PurchaseOrderStatus.DRAFT,
+                    PurchaseOrderStatus.REJECTED,
+                    PurchaseOrderStatus.CANCELLED,
+                ]))
+                .group_by(Fund.name, Fund.allocated_amount)
                 .order_by(func.sum(PurchaseOrder.total_amount).desc())
             )
-            result = await self.db.execute(fund_query)
-            fund_data = result.all()
-
-            by_fund = []
-            for fid, fcode, fname, allocated, spent, ocount in fund_data:
-                allocated_dec = Decimal(str(allocated or 0))
-                spent_dec = Decimal(str(spent or 0))
-                utilization = float(
-                    (spent_dec / allocated_dec * 100) if allocated_dec > 0 else 0
-                )
-                by_fund.append({
-                    "fund_id": fid,
-                    "fund_code": fcode,
-                    "fund_name": fname,
-                    "allocated": float(allocated_dec),
-                    "spent": float(spent_dec),
-                    "order_count": ocount,
-                    "utilization_percentage": round(utilization, 1),
-                })
-
-            # Monthly trend
-            monthly_query = (
-                select(
-                    extract("month", PurchaseOrder.order_date).label("month"),
-                    func.count(PurchaseOrder.id).label("order_count"),
-                    func.sum(PurchaseOrder.total_amount).label("total_spent"),
-                )
-                .where(
-                    and_(
-                        PurchaseOrder.order_date >= start_date,
-                        PurchaseOrder.order_date <= end_date,
-                        PurchaseOrder.status.notin_([
-                            PurchaseOrderStatus.DRAFT,
-                            PurchaseOrderStatus.REJECTED,
-                            PurchaseOrderStatus.CANCELLED,
-                        ]),
-                    )
-                )
-                .group_by(extract("month", PurchaseOrder.order_date))
-                .order_by(extract("month", PurchaseOrder.order_date))
-            )
-            result = await self.db.execute(monthly_query)
-            monthly_data = result.all()
-
-            monthly_trends = [
+            fund_result = await self.db.execute(fund_query)
+            spending_by_fund = [
                 {
-                    "month": f"{year}-{int(m):02d}",
-                    "order_count": ocount,
-                    "total_spent": float(total or Decimal("0")),
+                    "fund_name": row.name,
+                    "allocated": float(row.allocated_amount or 0),
+                    "spent": float(row.total_spent or 0),
+                    "order_count": row.order_count,
+                    "utilization_percentage": float(
+                        (row.total_spent / row.allocated_amount * 100)
+                        if row.allocated_amount and row.allocated_amount > 0
+                        else 0
+                    ),
                 }
-                for m, ocount, total in monthly_data
+                for row in fund_result
             ]
 
-            grand_total = sum(v["total_spent"] for v in top_vendors)
-
-            # Order status breakdown
-            status_query = (
-                select(
-                    PurchaseOrder.status,
-                    func.count(PurchaseOrder.id).label("count"),
-                    func.sum(PurchaseOrder.total_amount).label("total"),
-                )
-                .where(
-                    and_(
-                        PurchaseOrder.order_date >= start_date,
-                        PurchaseOrder.order_date <= end_date,
-                    )
-                )
-                .group_by(PurchaseOrder.status)
-            )
-            result = await self.db.execute(status_query)
-            status_data = result.all()
-
-            by_status = {
-                s.value: {"count": c, "total": float(t or Decimal("0"))}
-                for s, c, t in status_data
-            }
+            # Overall totals
+            total_spent = sum(v["total_spent"] for v in top_vendors)
+            total_orders = sum(v["order_count"] for v in top_vendors)
 
             return {
-                "year": year,
-                "grand_total_spent": grand_total,
+                "year": target_year,
                 "top_vendors": top_vendors,
-                "by_fund": by_fund,
                 "monthly_trends": monthly_trends,
-                "by_status": by_status,
+                "spending_by_fund": spending_by_fund,
+                "summary": {
+                    "total_spent": total_spent,
+                    "total_orders": total_orders,
+                    "average_order_value": (
+                        total_spent / total_orders if total_orders > 0 else 0
+                    ),
+                },
             }
-
-        return await _financial_cache.get_or_compute(cache_key, compute_acquisition_spending)
+        except Exception as e:
+            logger.error(f"Error getting acquisition spending: {e}")
+            raise
 
     async def get_financial_health_metrics(self) -> Dict[str, Any]:
         """Get overall financial health metrics and indicators.
@@ -970,55 +923,27 @@ class FinancialReportsService:
         - Liquidity ratios
         - Fund utilization rates
         """
-        cache_key = "financial_health_metrics"
+        try:
+            # Get current financial data
+            await self.get_revenue_summary(None, None, use_cache=True)
+            trends = await self.get_fine_trends(90, use_cache=True)
+            balances = await self.get_outstanding_balances(Decimal("0.01"), use_cache=False)
 
-        async def compute_health() -> Dict[str, Any]:
-            # Revenue collected in last 90 days
-            revenue = await self.get_revenue_summary(None, None, use_cache=True)
-            total_collected = Decimal(str(revenue.get("total_revenue", 0)))
-
-            # Outstanding balances
-            balances = await self.get_outstanding_balances(Decimal("0.01"), limit=10000)
-            aging = balances.get("aging_report", {})
-
-            outstanding_by_bucket = {}
-            total_outstanding = Decimal("0")
-            for bucket_key, bucket_data in aging.items():
-                summary = bucket_data.get("summary", {})
-                bucket_total = Decimal(str(summary.get("total", 0)))
-                bucket_count = summary.get("count", 0)
-                outstanding_by_bucket[bucket_key] = {
-                    "count": bucket_count,
-                    "total": float(bucket_total),
-                }
-                total_outstanding += bucket_total
-
+            total_collected = trends.get("total_collected", 0)
+            total_outstanding = trends.get("total_outstanding", 0)
             total_receivable = total_collected + total_outstanding
 
-            collection_rate = float(
+            # Calculate health metrics
+            collection_rate = (
                 (total_collected / total_receivable * 100)
-                if total_receivable > 0 else 0
+                if total_receivable > 0
+                else 0
             )
             days_outstanding = 30 if collection_rate > 80 else 60 if collection_rate > 60 else 90
 
-            # Fund utilization
-            try:
-                fund_data = await self.get_fund_overview()
-                fund_summary = fund_data.get("summary", {})
-                fund_utilization = fund_summary.get("overall_utilization_percentage", 0)
-            except Exception:
-                fund_utilization = 0
-
-            overall_score = (
-                (collection_rate / 100) * 0.4 +
-                (1 - min(float(total_outstanding) / max(float(total_receivable), 1), 1)) * 0.3 +
-                min(float(total_collected) / 50000, 1) * 0.2 +
-                min(fund_utilization / 100, 1) * 0.1
-            ) * 100
-
             return {
                 "collection_effectiveness": {
-                    "rate": round(collection_rate, 1),
+                    "rate": collection_rate,
                     "status": (
                         "Excellent" if collection_rate >= 90
                         else "Good" if collection_rate >= 80
@@ -1028,21 +953,34 @@ class FinancialReportsService:
                 },
                 "days_sales_outstanding": days_outstanding,
                 "cash_flow_status": {
-                    "collected": float(total_collected),
-                    "outstanding": float(total_outstanding),
-                    "receivables": float(total_receivable),
+                    "collected": total_collected,
+                    "outstanding": total_outstanding,
+                    "receivables": total_receivable,
                 },
                 "liquidity_indicators": {
-                    "current_ratio": round(float(total_collected) / max(float(total_outstanding), 1), 2),
-                    "quick_ratio": round(float(total_collected) / max(float(total_outstanding) * 0.8, 1), 2),
+                    "current_ratio": (total_collected / max(total_outstanding, 1)),
+                    "quick_ratio": (total_collected / max(total_outstanding * 0.8, 1)),
                 },
-                "delinquency_status": outstanding_by_bucket,
-                "fund_utilization_percentage": fund_utilization,
-                "overall_health_score": round(overall_score, 1),
+                "delinquency_status": {
+                    "accounts_30_days": len([
+                        a for a in balances.get("delinquent_accounts", [])
+                        if a.get("days_overdue", 0) <= 30
+                    ]),
+                    "accounts_60_days": len([
+                        a for a in balances.get("delinquent_accounts", [])
+                        if 30 < a.get("days_overdue", 0) <= 60
+                    ]),
+                    "accounts_90_plus_days": len([
+                        a for a in balances.get("delinquent_accounts", [])
+                        if a.get("days_overdue", 0) > 90
+                    ]),
+                },
+                "overall_health_score": (
+                    (collection_rate / 100) * 0.5 +
+                    (1 - min(total_outstanding / max(total_receivable, 1), 1)) * 0.3 +
+                    min(total_collected / 50000, 1) * 0.2
+                ) * 100,
             }
-
-        try:
-            return await _financial_cache.get_or_compute(cache_key, compute_health)
         except Exception as e:
             logger.error(f"Error getting financial health metrics: {e}")
             return {
@@ -1050,8 +988,11 @@ class FinancialReportsService:
                 "days_sales_outstanding": 0,
                 "cash_flow_status": {"collected": 0, "outstanding": 0, "receivables": 0},
                 "liquidity_indicators": {"current_ratio": 0, "quick_ratio": 0},
-                "delinquency_status": {},
-                "fund_utilization_percentage": 0,
+                "delinquency_status": {
+                    "accounts_30_days": 0,
+                    "accounts_60_days": 0,
+                    "accounts_90_plus_days": 0,
+                },
                 "overall_health_score": 0,
             }
 
@@ -1090,26 +1031,62 @@ class FinancialReportsService:
     async def list_monthly_reports(
         self, year: Optional[int] = None, limit: int = 12, offset: int = 0
     ) -> List[Dict[str, Any]]:
-        """List available monthly reports from cache.
+        """List available monthly reports.
 
         Returns list of previously generated reports with metadata.
+        Checks both the in-memory cache and the BoardReport database table.
         """
         reports = []
-        for key, (value, timestamp) in _financial_cache._cache.items():
+
+        # Gather reports from in-memory cache (generated via generate_monthly_report)
+        for key, (value, timestamp) in list(_financial_cache._cache.items()):
             if not key.startswith("report_"):
                 continue
             report_data = value
-            if year and report_data.get("year") != year:
+            if not isinstance(report_data, dict):
+                continue
+            report_year = report_data.get("year")
+            if year is not None and report_year != year:
                 continue
             reports.append({
-                "report_id": report_data.get("report_id"),
-                "year": report_data.get("year"),
+                "report_id": report_data.get("report_id", key.replace("report_", "")),
+                "year": report_year,
                 "month": report_data.get("month"),
                 "generated_date": report_data.get("generated_date"),
-                "cached_at": timestamp.isoformat(),
+                "source": "cache",
             })
 
-        reports.sort(key=lambda r: r.get("generated_date", ""), reverse=True)
+        # Also check BoardReport table for persisted reports
+        try:
+            from ..models.board.report import BoardReport
+
+            query = select(BoardReport).where(
+                BoardReport.frequency == "monthly"
+            )
+            if year is not None:
+                query = query.where(
+                    extract("year", BoardReport.report_period_start) == year
+                )
+            query = query.order_by(BoardReport.report_period_start.desc())
+
+            result = await self.db.execute(query)
+            db_reports = result.scalars().all()
+
+            for r in db_reports:
+                reports.append({
+                    "report_id": str(r.id),
+                    "year": r.report_period_start.year if r.report_period_start else None,
+                    "month": r.report_period_start.month if r.report_period_start else None,
+                    "generated_date": r.generated_at.isoformat() if r.generated_at else None,
+                    "title": r.title,
+                    "status": r.status,
+                    "source": "database",
+                })
+        except Exception as e:
+            logger.warning(f"Could not query BoardReport table: {e}")
+
+        # Sort by generated_date descending, apply pagination
+        reports.sort(key=lambda r: r.get("generated_date") or "", reverse=True)
         return reports[offset:offset + limit]
 
     async def get_monthly_report(self, report_id: str, format: str = "pdf") -> Any:
