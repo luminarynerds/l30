@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useId } from 'react'
+import { useTranslation } from '@/i18n'
 import { useAuth } from '../contexts/AuthContext'
 import {
   getPatronStreamingDashboard,

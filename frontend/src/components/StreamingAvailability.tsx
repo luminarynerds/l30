@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
-import { useTranslation } from '@/i18n';
+
 import {
   getStreamingAvailability,
   checkoutStreamingContent,

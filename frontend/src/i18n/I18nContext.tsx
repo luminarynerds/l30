@@ -29,7 +29,7 @@ function getInitialLanguage(): Language {
     }
 
     // Check browser language
-    const browserLang = navigator.language.split('-')[0]
+    const browserLang = navigator.language.split('-')[0] ?? ''
     if (isValidLanguage(browserLang)) {
       return browserLang as Language
     }
