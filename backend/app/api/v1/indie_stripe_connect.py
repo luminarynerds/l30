@@ -329,15 +329,19 @@ async def update_fiscal_sponsor(
 # Patron Type & Buy Now Status (Tasks 3, 7)
 # ============================================================================
 
+from fastapi.security import OAuth2PasswordBearer
+
+_optional_oauth2 = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
+
+
 async def get_optional_current_user(
-    token: Optional[str] = Depends(lambda: None),
+    token: Optional[str] = Depends(_optional_oauth2),
     db: AsyncSession = Depends(get_db),
 ) -> Optional[User]:
     """Like get_current_user but returns None for unauthenticated requests."""
+    if not token:
+        return None
     try:
-        from fastapi.security import OAuth2PasswordBearer
-        from fastapi import Request
-        # Re-use the existing auth logic
         return await get_current_user(token=token, db=db)
     except (HTTPException, Exception):
         return None

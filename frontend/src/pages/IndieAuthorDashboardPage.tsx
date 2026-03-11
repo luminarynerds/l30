@@ -20,6 +20,7 @@ import {
   FileText,
   Award,
   Coffee,
+  CreditCard,
   Headphones,
   Printer,
   Package,
@@ -375,6 +376,18 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
           </p>
         </div>
       )}
+
+      {/* My Cards Link */}
+      <Link
+        to="/indie/my-cards"
+        className="flex items-center gap-3 bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange transition-colors"
+      >
+        <CreditCard className="w-6 h-6 text-lsc-orange" />
+        <div>
+          <span className="font-medium text-lsc-dark dark:text-lsc-cream">{t('indieMyCards.title')}</span>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('indieMyCards.noCardsDesc')}</p>
+        </div>
+      </Link>
 
       {/* Books List */}
       <div>
