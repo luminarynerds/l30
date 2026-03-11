@@ -1,14 +1,12 @@
 /**
  * Translation system with ICU message format support
+ *
+ * Performance: Only English is bundled in the main chunk (~386 KB raw).
+ * Other languages (~870 KB combined) are lazy-loaded on demand via
+ * dynamic import() when the user switches language.
  */
 
 import enTranslations from './translations/en.json'
-import esTranslations from './translations/es.json'
-import frTranslations from './translations/fr.json'
-import deTranslations from './translations/de.json'
-import zhTranslations from './translations/zh.json'
-import arTranslations from './translations/ar.json'
-import ruTranslations from './translations/ru.json'
 
 export type Language = 'en' | 'es' | 'fr' | 'de' | 'zh' | 'ar' | 'ru'
 
@@ -34,14 +32,55 @@ export const LANGUAGES = languages
 // Translation storage
 type TranslationObject = Record<string, unknown>
 
+// Only English is eagerly loaded; other languages loaded on demand
 const translations: Record<Language, TranslationObject> = {
   en: enTranslations,
-  es: esTranslations,
-  fr: frTranslations,
-  de: deTranslations,
-  zh: zhTranslations,
-  ar: arTranslations,
-  ru: ruTranslations,
+  es: {},
+  fr: {},
+  de: {},
+  zh: {},
+  ar: {},
+  ru: {},
+}
+
+// Track which languages have been loaded
+const loadedLanguages = new Set<Language>(['en'])
+
+// Dynamic import loaders for each non-English language
+const languageLoaders: Record<string, () => Promise<{ default: TranslationObject }>> = {
+  es: () => import('./translations/es.json'),
+  fr: () => import('./translations/fr.json'),
+  de: () => import('./translations/de.json'),
+  zh: () => import('./translations/zh.json'),
+  ar: () => import('./translations/ar.json'),
+  ru: () => import('./translations/ru.json'),
+}
+
+/**
+ * Load a language's translations on demand.
+ * Returns immediately if already loaded. Safe to call multiple times.
+ */
+export async function loadLanguage(lang: Language): Promise<void> {
+  if (loadedLanguages.has(lang)) return
+
+  const loader = languageLoaders[lang]
+  if (!loader) return
+
+  try {
+    const mod = await loader()
+    translations[lang] = mod.default
+    loadedLanguages.add(lang)
+  } catch (err) {
+    console.error(`[i18n] Failed to load language: ${lang}`, err)
+    // Fallback to English silently -- getTranslation already handles this
+  }
+}
+
+/**
+ * Check if a language's translations are loaded
+ */
+export function isLanguageLoaded(lang: Language): boolean {
+  return loadedLanguages.has(lang)
 }
 
 /**
