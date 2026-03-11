@@ -22,14 +22,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.indie_author import IndieAuthor, RoyaltyTransaction, RoyaltyTransactionStatus, AuthorBalance, AuthorPayoutHistory
 from .notifications import notification_factory, NotificationType
+from .fiscal_sponsor import get_fiscal_sponsor_config
 
 logger = logging.getLogger(__name__)
 
 # Initialize Stripe API
 if stripe:
     stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
-STRIPE_CLIENT_ID = os.getenv("STRIPE_CLIENT_ID")
-STRIPE_ACCOUNT_ID = os.getenv("STRIPE_ACCOUNT_ID")  # Library's Stripe account
+# STRIPE_CLIENT_ID and STRIPE_ACCOUNT_ID now resolved per-request
+# via get_fiscal_sponsor_config() (supports library/friends/shared modes)
 REDIRECT_URI = os.getenv("STRIPE_REDIRECT_URI", "http://localhost:8000/api/v1/indie/stripe/callback")
 
 
@@ -37,7 +38,7 @@ class StripeConnectService:
     """Service for managing Stripe Connect OAuth and royalty transfers."""
 
     @staticmethod
-    def generate_oauth_url(state: str) -> str:
+    def generate_oauth_url(state: str, client_id: str) -> str:
         """
         Generate a Stripe Connect OAuth URL for the author to authorize.
 
@@ -48,7 +49,7 @@ class StripeConnectService:
             OAuth authorization URL
         """
         params = {
-            "client_id": STRIPE_CLIENT_ID,
+            "client_id": client_id,
             "state": state,
             "stripe_landing": "login",
             "redirect_uri": REDIRECT_URI,
@@ -202,7 +203,8 @@ class StripeConnectService:
         author_id: int,
         amount_cents: int,
         db: AsyncSession,
-        description: str = "Royalty payout"
+        description: str = "Royalty payout",
+        stripe_account_id: str = ""
     ) -> Tuple[bool, str, Optional[str]]:
         """
         Transfer earned royalties to author's Stripe account.
@@ -241,7 +243,7 @@ class StripeConnectService:
                 destination=author.stripe_account_id,
                 description=description,
                 # Use library account as the source (connected account)
-                stripe_account=STRIPE_ACCOUNT_ID,
+                stripe_account=stripe_account_id,
                 idempotency_key=idempotency_key,
             )
 
@@ -357,6 +359,8 @@ class StripeConnectService:
         Returns:
             Dict with payout summary
         """
+        sponsor = await get_fiscal_sponsor_config(db)
+
         # Get all earned royalty transactions
         result = await db.execute(
             select(RoyaltyTransaction).where(
@@ -407,7 +411,8 @@ class StripeConnectService:
                 author_id=author_id,
                 amount_cents=amount_cents,
                 db=db,
-                description=f"Royalty payout for {len(data['transactions'])} checkouts"
+                description=f"Royalty payout for {len(data['transactions'])} checkouts",
+                stripe_account_id=sponsor.stripe_account_id
             )
 
             if success:
@@ -474,9 +479,13 @@ class StripeConnectService:
 
         # Deauthorize the account
         stripe_account_id = author.stripe_account_id
+        sponsor = await get_fiscal_sponsor_config(db)
 
         try:
-            stripe.OAuth.deauthorize(stripe_account_id)
+            stripe.OAuth.deauthorize(
+                client_id=sponsor.stripe_client_id,
+                stripe_user_id=stripe_account_id
+            )
 
             # Clear all Stripe fields
             author.stripe_account_id = None
