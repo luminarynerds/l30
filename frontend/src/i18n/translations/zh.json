@@ -964,7 +964,143 @@
     "unableToLoad": "Unable to load search results right now.",
     "viewDetails": "View details",
     "yearFrom": "Year From",
-    "yearTo": "Year To"
+    "yearTo": "年份至",
+    "formatSubtitles": {
+      "books": "20个书目",
+      "audiobooks": "收听",
+      "movies": "观看",
+      "games": "游玩",
+      "kits": "借阅",
+      "equipment": "借阅"
+    },
+    "formatChipLabels": {
+      "book": "图书",
+      "audiobook": "有声书",
+      "dvd": "电影",
+      "game": "游戏",
+      "kit": "套件",
+      "equipment": "设备"
+    },
+    "browseByFormat": "按格式浏览",
+    "filterGroups": {
+      "availability": "可用性",
+      "format": "格式",
+      "readingTime": "阅读时间",
+      "accessSensory": "无障碍与感官",
+      "topic": "主题"
+    },
+    "filterOptions": {
+      "allItems": "所有项目",
+      "availableNow": "现在可借",
+      "under2Hours": "2小时以内",
+      "2to4Hours": "2–4小时",
+      "over4Hours": "4小时以上",
+      "hasAudio": "有音频版本",
+      "visualGraphic": "视觉/图画",
+      "shortGentle": "短篇温和（200页以内）",
+      "fiction": "小说",
+      "nonfiction": "非虚构",
+      "sciFi": "科幻",
+      "memoir": "回忆录",
+      "poetry": "诗歌",
+      "lgbtq": "LGBTQ+",
+      "neurodiversity": "神经多样性",
+      "youngAdult": "青少年",
+      "stemScience": "STEM与科学",
+      "healthWellness": "健康与养生",
+      "homeGarden": "家居与园艺"
+    },
+    "advisor": {
+      "notSureWhatToRead": "不确定读什么？",
+      "letsFindSomething": "让我们为你找点什么",
+      "close": "关闭",
+      "howMuchTime": "你有多少时间？",
+      "timeShort": "一点点（3小时以内）",
+      "timeMedium": "一些时间（3-6小时）",
+      "timeLong": "很多时间（6小时以上）",
+      "timeAny": "没有偏好",
+      "whatMood": "你现在的心情如何？",
+      "moodCalm": "平静温和",
+      "moodIntense": "扣人心弦",
+      "moodHopeful": "充满希望",
+      "moodFunny": "有趣惊喜",
+      "moodAny": "给我惊喜",
+      "howEnjoy": "你想怎样享受？",
+      "formatBook": "阅读书籍",
+      "formatAudio": "收听",
+      "formatVisual": "观看或游玩",
+      "formatAny": "任何格式",
+      "picksForYou": "为你推荐：",
+      "noExactMatches": "没有完全匹配——试试不同的选择！",
+      "startOver": "重新开始",
+      "tryAgain": "再试一次"
+    },
+    "shelves": {
+      "quickAndGentle": "快速温和",
+      "storiesToGetLostIn": "沉浸其中的故事",
+      "learnSomethingNew": "学习新知识",
+      "seeYourselfHere": "在这里找到自己"
+    },
+    "shelf": {
+      "available": "可借",
+      "checkedOut": "已借出",
+      "scrollLeft": "向左滚动{title}",
+      "scrollRight": "向右滚动{title}"
+    },
+    "landing": {
+      "moreToExplore": "更多探索",
+      "everythingAvailable": "所有可用资源",
+      "ebooksAndAudiobooks": "电子书与有声书",
+      "ebooksDesc": "随时随地从家借阅数字书目",
+      "readingPrograms": "阅读计划",
+      "readingProgramsDesc": "适合所有年龄的阅读挑战和书单",
+      "localAuthors": "本地作者",
+      "localAuthorsDesc": "发现我们社区的作家",
+      "eventsAndPrograms": "活动与项目",
+      "eventsDesc": "工作坊、故事时间和社区活动",
+      "learningAndClasses": "学习与课程",
+      "learningDesc": "英语学习、电脑技能和终身学习",
+      "makerspace": "创客空间",
+      "makerspaceDesc": "3D打印机、激光切割机和创意工具"
+    },
+    "banner": {
+      "quietModeText": "感到不知所措？试试<strong>安静模式</strong>，获得更平静的体验。",
+      "enable": "启用",
+      "dismiss": "忽略安静模式建议"
+    },
+    "results": {
+      "showingOf": "显示 {showing} / {total}",
+      "viewAllResults": "查看全部 {total} 个结果",
+      "backToTop": "返回顶部",
+      "didYouMean": "你是不是想找",
+      "exploreByType": "你也可以按类型浏览："
+    },
+    "sort": {
+      "relevance": "相关性",
+      "titleAZ": "标题 (A-Z)",
+      "titleZA": "标题 (Z-A)",
+      "authorAZ": "作者 (A-Z)",
+      "authorZA": "作者 (Z-A)",
+      "yearNewest": "年份（最新）",
+      "yearOldest": "年份（最早）"
+    },
+    "similarItems": {
+      "showSimilarItems": "显示相似项目",
+      "similarItemsSettings": "相似项目设置",
+      "numberOfItems": "显示项目数量",
+      "matchingStrategy": "匹配策略",
+      "hideSimilarItems": "隐藏相似项目部分",
+      "noSimilarItems": "目前未找到相似项目。",
+      "foundSimilar": "找到 {count} 个相似项目",
+      "strategyMixed": "混合（推荐）",
+      "strategyMixedDesc": "先按主题，再按作者，再按类型",
+      "strategySubject": "按主题",
+      "strategySubjectDesc": "仅按主题标签匹配",
+      "strategyAuthor": "按作者",
+      "strategyAuthorDesc": "仅按同一作者匹配",
+      "strategyType": "按类型",
+      "strategyTypeDesc": "仅按项目类型匹配"
+    }
   },
   "catalogItem": {
     "backToCatalog": "Back to Catalog",
@@ -1281,7 +1417,7 @@
         "q": "Do you offer interlibrary loan?"
       },
       "libraryCard": {
-        "a": "Visit us with proof of address (utility bill, lease, or government ID) and a photo ID. Cards are free for all Library 2030 residents. Non-residents can purchase a card for $50/year. You can also start the process online through our Account page.",
+        "a": "Visit us with proof of address (utility bill, lease, or government ID) and a photo ID. Cards are free for all Little Schitt Creek residents. Non-residents can purchase a card for $50/year. You can also start the process online through our Account page.",
         "q": "How do I get a library card?"
       },
       "loanPeriods": {
@@ -1313,7 +1449,7 @@
     "faqTitle": "Frequently Asked Questions",
     "friSat": "Friday - Saturday",
     "fromHighway": "From Highway 7: Take Exit 42 toward Little Schitt Creek. Continue on County Road 15 for 3 km, then turn left onto Main Street. The library is 200 meters on your right.",
-    "fromHighwayText": "Take Exit 42 toward Library 2030. Continue on County Road 15 for 3 km, then turn left onto Main Street. The library is 200 meters on your right.",
+    "fromHighwayText": "Take Exit 42 toward Little Schitt Creek. Continue on County Road 15 for 3 km, then turn left onto Main Street. The library is 200 meters on your right.",
     "gettingHere": "Getting Here",
     "holidays": "Holidays",
     "holidaysNote": "Closed on statutory holidays. Check our Events page for special hours.",
@@ -1781,7 +1917,7 @@
     "collapseSectionsDesc": "Keep footer sections collapsed until you expand them",
     "contact": "Contact",
     "contactUs": "Contact Us",
-    "copyright": "© 2026 Library 2030地区图书馆",
+    "copyright": "© 2026 Little Schitt Creek Regional Library地区图书馆",
     "days": {
       "friday": "Friday",
       "monday": "Monday",
@@ -1890,8 +2026,8 @@
     "essentialsMode": "Calm",
     "fullMode": "Enhanced",
     "languageSelector": "Select language",
-    "libraryFullName": "Library 2030地区图书馆",
-    "libraryName": "Library 2030",
+    "libraryFullName": "Little Schitt Creek Regional Library地区图书馆",
+    "libraryName": "Little Schitt Creek Regional Library",
     "librarySubtitle": "地区图书馆",
     "switchToDarkMode": "Switch to dark mode",
     "switchToEssentialsMode": "Switch to calm mode",
@@ -2442,7 +2578,7 @@
       "staffTraining": "Staff training on privacy and confidentiality"
     },
     "headerDescription": "Little Schitt Creek Library is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
-    "headerText": "Library 2030, Somewhere North is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
+    "headerText": "Little Schitt Creek, Somewhere North is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
     "howWeUse": "How We Use Your Information",
     "howWeUseItems": {
       "complyLegal": "To comply with legal requirements",
@@ -2542,7 +2678,7 @@
   },
   "terms": {
     "accountTermination": "Account Termination",
-    "agreementText1": "These Terms of Service govern your use of the Library 2030's physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.",
+    "agreementText1": "These Terms of Service govern your use of the Little Schitt Creek Regional Library's physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.",
     "agreementText2": "If you do not agree with any part of these terms, please contact us to discuss your concerns or refrain from using our services.",
     "agreementToTerms": "Agreement to Terms",
     "borrow1": "Standard loan period is 21 days for books and 7 days for high-demand items",
@@ -2551,7 +2687,7 @@
     "borrow4": "You are responsible for replacement costs for lost or damaged materials",
     "borrow5": "Accounts with fines over $10.00 will have borrowing privileges suspended",
     "borrowingPolicies": "Borrowing Policies and Fines",
-    "card1": "Library cards are free for residents of the Library 2030 service area",
+    "card1": "Library cards are free for residents of the Little Schitt Creek service area",
     "card2": "Your library card is for your personal use only and may not be shared with others",
     "card3": "You are responsible for all materials checked out using your card",
     "card4": "Report lost or stolen cards immediately to prevent unauthorized use",
@@ -2573,7 +2709,7 @@
     "conduct3": "Children under 10 must be accompanied by a responsible adult or guardian",
     "conduct4": "Handle library materials and property with care",
     "conduct5": "Food and covered beverages are permitted; please clean up after yourself",
-    "headerText": "Welcome to Library 2030, Somewhere North. By using our services, facilities, and resources, you agree to these terms and conditions.",
+    "headerText": "Welcome to Little Schitt Creek, Somewhere North. By using our services, facilities, and resources, you agree to these terms and conditions.",
     "intellectualProperty": "Intellectual Property",
     "ip1": "Use materials for personal, non-commercial purposes",
     "ip2": "Share links to our website and resources",
@@ -2585,7 +2721,7 @@
     "liability2": "The accuracy, completeness, or currency of information in our collection",
     "liability3": "Security of personal property left unattended on library premises",
     "liability4": "Content accessed through external links or third-party databases",
-    "liabilityIntro": "Library 2030 provides services and resources in good faith but cannot guarantee:",
+    "liabilityIntro": "Little Schitt Creek Regional Library provides services and resources in good faith but cannot guarantee:",
     "liabilityLimit": "The library shall not be liable for any indirect, incidental, or consequential damages arising from your use of our services. Our total liability is limited to the amount of any fees you have paid to the library.",
     "libraryCardUsage": "Library Card Usage",
     "limitationOfLiability": "Limitation of Liability",

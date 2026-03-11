@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Sparkles, ArrowRight, RotateCcw, CircleCheck } from 'lucide-react'
+import { useTranslation } from '@/i18n/I18nContext'
 
 const CATALOG_ITEMS = [
   { id: 1, title: 'The Ministry of Time', author: 'Kaliane Bradley', type: 'book', pages: 368, mood: ['Mind-bending', 'Hopeful'] },
@@ -36,6 +37,7 @@ type MoodChoice = 'calm' | 'intense' | 'hopeful' | 'funny' | 'any'
 type FormatChoice = 'book' | 'audio' | 'visual' | 'any'
 
 export default function ReadingAdvisor() {
+  const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
   const [step, setStep] = useState<Step>('time')
   const [time, setTime] = useState<TimeChoice | null>(null)
@@ -78,7 +80,7 @@ export default function ReadingAdvisor() {
         className="flex items-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-purple-300 dark:border-purple-700 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors w-full sm:w-auto"
       >
         <Sparkles className="w-5 h-5" aria-hidden="true" />
-        <span className="text-sm font-semibold">Not sure what to read?</span>
+        <span className="text-sm font-semibold">{t('catalog.advisor.notSureWhatToRead')}</span>
       </button>
     )
   }
@@ -88,30 +90,30 @@ export default function ReadingAdvisor() {
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-base font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <Sparkles className="w-5 h-5 text-purple-500" aria-hidden="true" />
-          Let's find something for you
+          {t('catalog.advisor.letsFindSomething')}
         </h3>
         <button onClick={() => { setIsOpen(false); reset() }} className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream">
-          Close
+          {t('catalog.advisor.close')}
         </button>
       </div>
 
       {/* Step 1: Time */}
       {step === 'time' && (
         <div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">How much time do you have?</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('catalog.advisor.howMuchTime')}</p>
           <div className="flex flex-wrap gap-2">
             {([
-              { value: 'short', label: 'A little (under 3 hours)' },
-              { value: 'medium', label: 'Some time (3-6 hours)' },
-              { value: 'long', label: 'Lots of time (6+ hours)' },
-              { value: 'any', label: 'No preference' },
+              { value: 'short', labelKey: 'catalog.advisor.timeShort' },
+              { value: 'medium', labelKey: 'catalog.advisor.timeMedium' },
+              { value: 'long', labelKey: 'catalog.advisor.timeLong' },
+              { value: 'any', labelKey: 'catalog.advisor.timeAny' },
             ] as const).map(opt => (
               <button
                 key={opt.value}
                 onClick={() => { setTime(opt.value); setStep('mood') }}
                 className="px-4 py-2 rounded-lg text-sm font-medium border border-purple-200 dark:border-purple-700 text-lsc-dark dark:text-lsc-cream hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors"
               >
-                {opt.label}
+                {t(opt.labelKey)}
               </button>
             ))}
           </div>
@@ -121,21 +123,21 @@ export default function ReadingAdvisor() {
       {/* Step 2: Mood */}
       {step === 'mood' && (
         <div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">What mood are you in?</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('catalog.advisor.whatMood')}</p>
           <div className="flex flex-wrap gap-2">
             {([
-              { value: 'calm', label: 'Calm & gentle' },
-              { value: 'intense', label: 'Gripping & intense' },
-              { value: 'hopeful', label: 'Hopeful & uplifting' },
-              { value: 'funny', label: 'Fun & surprising' },
-              { value: 'any', label: 'Surprise me' },
+              { value: 'calm', labelKey: 'catalog.advisor.moodCalm' },
+              { value: 'intense', labelKey: 'catalog.advisor.moodIntense' },
+              { value: 'hopeful', labelKey: 'catalog.advisor.moodHopeful' },
+              { value: 'funny', labelKey: 'catalog.advisor.moodFunny' },
+              { value: 'any', labelKey: 'catalog.advisor.moodAny' },
             ] as const).map(opt => (
               <button
                 key={opt.value}
                 onClick={() => { setMood(opt.value); setStep('format') }}
                 className="px-4 py-2 rounded-lg text-sm font-medium border border-purple-200 dark:border-purple-700 text-lsc-dark dark:text-lsc-cream hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors"
               >
-                {opt.label}
+                {t(opt.labelKey)}
               </button>
             ))}
           </div>
@@ -145,20 +147,20 @@ export default function ReadingAdvisor() {
       {/* Step 3: Format */}
       {step === 'format' && (
         <div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">How do you want to enjoy it?</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('catalog.advisor.howEnjoy')}</p>
           <div className="flex flex-wrap gap-2">
             {([
-              { value: 'book', label: 'Read a book' },
-              { value: 'audio', label: 'Listen' },
-              { value: 'visual', label: 'Watch or play' },
-              { value: 'any', label: 'Any format' },
+              { value: 'book', labelKey: 'catalog.advisor.formatBook' },
+              { value: 'audio', labelKey: 'catalog.advisor.formatAudio' },
+              { value: 'visual', labelKey: 'catalog.advisor.formatVisual' },
+              { value: 'any', labelKey: 'catalog.advisor.formatAny' },
             ] as const).map(opt => (
               <button
                 key={opt.value}
                 onClick={() => { setFormat(opt.value); setStep('results') }}
                 className="px-4 py-2 rounded-lg text-sm font-medium border border-purple-200 dark:border-purple-700 text-lsc-dark dark:text-lsc-cream hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors"
               >
-                {opt.label}
+                {t(opt.labelKey)}
               </button>
             ))}
           </div>
@@ -168,17 +170,17 @@ export default function ReadingAdvisor() {
       {/* Results */}
       {step === 'results' && (
         <div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">Here are some picks for you:</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('catalog.advisor.picksForYou')}</p>
           {(() => {
             const results = getResults()
             if (results.length === 0) {
               return (
                 <div className="text-center py-4">
                   <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">
-                    No exact matches — try different choices!
+                    {t('catalog.advisor.noExactMatches')}
                   </p>
                   <button onClick={reset} className="text-sm text-purple-600 dark:text-purple-400 font-semibold hover:underline">
-                    Start over
+                    {t('catalog.advisor.startOver')}
                   </button>
                 </div>
               )
@@ -191,7 +193,7 @@ export default function ReadingAdvisor() {
                     to={`/catalog/${item.id}`}
                     className="flex items-center gap-3 p-3 rounded-xl bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 hover:border-purple-300 dark:hover:border-purple-700 transition-colors"
                   >
-                    <CircleCheck className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" aria-label="Available" />
+                    <CircleCheck className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" aria-label={t('catalog.shelf.available')} />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-bold text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p>
                       {item.author && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{item.author}</p>}
@@ -209,7 +211,7 @@ export default function ReadingAdvisor() {
                 <div className="flex gap-3 mt-3">
                   <button onClick={reset} className="flex items-center gap-1 text-sm text-purple-600 dark:text-purple-400 font-semibold hover:underline">
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                    Try again
+                    {t('catalog.advisor.tryAgain')}
                   </button>
                 </div>
               </div>

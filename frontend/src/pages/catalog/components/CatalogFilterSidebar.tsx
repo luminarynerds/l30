@@ -1,5 +1,6 @@
 import { X, Filter } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
+import { useTranslation } from '@/i18n/I18nContext'
 import type { FacetValue } from '@/api/domains/catalog/catalog-api'
 import { FORMAT_LABELS } from '@/pages/catalog/utils/catalogHelpers'
 import {
@@ -137,12 +138,41 @@ function FilterContent({
   onFilterChange,
   onToggleAvailableNow,
 }: FilterContentProps) {
+  const { t } = useTranslation()
+
+  // Build translated reading time options
+  const translatedReadingTime = READING_TIME_BRACKETS.map(b => ({
+    ...b,
+    label: b.value === 'under_2h' ? t('catalog.filterOptions.under2Hours')
+         : b.value === '2_to_4h' ? t('catalog.filterOptions.2to4Hours')
+         : t('catalog.filterOptions.over4Hours'),
+  }))
+
+  // Build translated access options
+  const translatedAccess = ACCESS_FILTERS.map(a => ({
+    ...a,
+    label: a.value === 'has_audio' ? t('catalog.filterOptions.hasAudio')
+         : a.value === 'visual_graphic' ? t('catalog.filterOptions.visualGraphic')
+         : t('catalog.filterOptions.shortGentle'),
+  }))
+
+  // Build translated topic options
+  const topicKeyMap: Record<string, string> = {
+    fiction: 'fiction', nonfiction: 'nonfiction', scifi: 'sciFi', memoir: 'memoir',
+    poetry: 'poetry', lgbtq: 'lgbtq', neurodiversity: 'neurodiversity', ya: 'youngAdult',
+    stem: 'stemScience', health: 'healthWellness', home: 'homeGarden',
+  }
+  const translatedTopics = TOPIC_FILTERS.map(tp => ({
+    ...tp,
+    label: t(`catalog.filterOptions.${topicKeyMap[tp.value] || tp.value}`),
+  }))
+
   return (
     <>
       {/* Availability radio group */}
       <div className="mb-5">
         <h3 className="text-[12px] font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-[0.06em] pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700">
-          Availability
+          {t('catalog.filterGroups.availability')}
         </h3>
         <label className="flex items-center gap-[10px] py-[7px] text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer">
           <input
@@ -152,7 +182,7 @@ function FilterContent({
             onChange={() => { if (availableNowOnly) onToggleAvailableNow() }}
             className="w-[18px] h-[18px] accent-lsc-orange cursor-pointer flex-shrink-0"
           />
-          <span>All items</span>
+          <span>{t('catalog.filterOptions.allItems')}</span>
         </label>
         <label className="flex items-center gap-[10px] py-[7px] text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer">
           <input
@@ -162,13 +192,13 @@ function FilterContent({
             onChange={() => { if (!availableNowOnly) onToggleAvailableNow() }}
             className="w-[18px] h-[18px] accent-lsc-orange cursor-pointer flex-shrink-0"
           />
-          <span>Available now</span>
+          <span>{t('catalog.filterOptions.availableNow')}</span>
         </label>
       </div>
 
       {/* Format */}
       <FilterGroup
-        title="Format"
+        title={t('catalog.filterGroups.format')}
         values={FORMAT_FACETS}
         activeValue={filters.item_type}
         formatLabel={(v) => FORMAT_LABELS[v] || v}
@@ -177,8 +207,8 @@ function FilterContent({
 
       {/* Reading Time */}
       <CheckboxGroup
-        title="Reading Time"
-        options={READING_TIME_BRACKETS}
+        title={t('catalog.filterGroups.readingTime')}
+        options={translatedReadingTime}
         activeValue={filters.reading_time}
         filterKey="reading_time"
         onFilterChange={onFilterChange}
@@ -186,8 +216,8 @@ function FilterContent({
 
       {/* Access & Sensory */}
       <CheckboxGroup
-        title="Access & Sensory"
-        options={ACCESS_FILTERS}
+        title={t('catalog.filterGroups.accessSensory')}
+        options={translatedAccess}
         activeValue={filters.access}
         filterKey="access"
         onFilterChange={onFilterChange}
@@ -195,8 +225,8 @@ function FilterContent({
 
       {/* Topic */}
       <CheckboxGroup
-        title="Topic"
-        options={TOPIC_FILTERS}
+        title={t('catalog.filterGroups.topic')}
+        options={translatedTopics}
         activeValue={filters.topic}
         filterKey="topic"
         onFilterChange={onFilterChange}
@@ -216,14 +246,16 @@ export function MobileFilterButton({
   onClick: () => void
   activeCount: number
 }) {
+  const { t } = useTranslation()
+
   return (
     <button
       className="flex lg:hidden items-center justify-center gap-[6px] w-full px-[18px] py-[10px] min-h-[44px] border-2 border-lsc-border dark:border-earth-700 rounded-xl text-sm font-bold text-lsc-dark dark:text-lsc-cream bg-lsc-white dark:bg-earth-800 mb-4"
       onClick={onClick}
-      aria-label="Show filters"
+      aria-label={t('catalog.showFilters')}
     >
       <Filter className="w-[18px] h-[18px]" />
-      Filters
+      {t('catalog.filters')}
       {activeCount > 0 && (
         <span className="bg-lsc-orange text-white text-xs px-2 py-0.5 rounded-full min-w-[1.25rem] text-center">
           {activeCount}
@@ -238,6 +270,7 @@ export function MobileFilterButton({
 // ---------------------------------------------------------------------------
 
 export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
+  const { t } = useTranslation()
   const { isDrawerOpen, onDrawerClose, ...rest } = props
 
   const filterContentProps: FilterContentProps = {
@@ -252,7 +285,7 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
       {/* Desktop sidebar -- hidden on mobile */}
       <aside
         className="hidden lg:block w-[260px] flex-shrink-0 sticky top-[90px] self-start max-h-[calc(100vh-110px)] overflow-y-auto"
-        aria-label="Filters"
+        aria-label={t('catalog.filters')}
       >
         <FilterContent {...filterContentProps} />
       </aside>
@@ -273,13 +306,13 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
           isDrawerOpen ? 'translate-x-0' : '-translate-x-full'
         )}
         role="dialog"
-        aria-label="Filters"
+        aria-label={t('catalog.filters')}
         aria-hidden={!isDrawerOpen}
       >
         <button
           className="flex items-center justify-center w-10 h-10 ml-auto mb-3 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-orange/10"
           onClick={onDrawerClose}
-          aria-label="Close filters"
+          aria-label={t('catalog.closeFilters')}
         >
           <X className="w-5 h-5" />
         </button>
