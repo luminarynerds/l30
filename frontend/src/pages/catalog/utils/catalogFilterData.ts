@@ -1,0 +1,68 @@
+/** Hardcoded format facets matching actual catalog data (25 items). */
+export const FORMAT_FACETS = [
+  { value: 'book', count: 20 },
+  { value: 'audiobook', count: 2 },
+  { value: 'dvd', count: 2 },
+  { value: 'game', count: 1 },
+]
+
+export const READING_TIME_BRACKETS = [
+  { value: 'under_2h', label: 'Under 2 hours', maxPages: 150 },
+  { value: '2_to_4h', label: '2\u20134 hours', minPages: 150, maxPages: 300 },
+  { value: 'over_4h', label: '4+ hours', minPages: 300 },
+] as const
+
+export const ACCESS_FILTERS = [
+  { value: 'has_audio', label: 'Has audio version' },
+  { value: 'visual_graphic', label: 'Visual / graphic' },
+  { value: 'short_gentle', label: 'Short & gentle (under 200 pages)' },
+] as const
+
+export const TOPIC_FILTERS = [
+  { value: 'fiction', label: 'Fiction', match: ['Fiction', 'Historical Fiction', 'Science Fiction', 'Canadian Fiction'] },
+  { value: 'nonfiction', label: 'Nonfiction', match: ['Self-Help', 'Psychology', 'Technology', 'History', 'Cooking', 'Nature', 'Philosophy'] },
+  { value: 'scifi', label: 'Sci-Fi', match: ['Science Fiction'] },
+  { value: 'memoir', label: 'Memoir', match: ['Memoir'] },
+  { value: 'poetry', label: 'Poetry', match: ['Poetry'] },
+  { value: 'lgbtq', label: 'LGBTQ+', match: ['LGBTQ+'] },
+  { value: 'neurodiversity', label: 'Neurodiversity', match: ['Neurodiversity', 'Autism', 'ADHD'] },
+  { value: 'ya', label: 'Young Adult', match: ['YA', 'Middle Grade'] },
+] as const
+
+export function itemMatchesTopic(subjects: string | null, topicValue: string): boolean {
+  if (!subjects) return false
+  const topic = TOPIC_FILTERS.find(t => t.value === topicValue)
+  if (!topic) return false
+  const subjectList = subjects.split(',').map(s => s.trim())
+  return topic.match.some(m => subjectList.some(s => s.toLowerCase().includes(m.toLowerCase())))
+}
+
+export function itemMatchesReadingTime(pageCount: number | null, bracket: string): boolean {
+  if (pageCount === null || pageCount === undefined) return false
+  const b = READING_TIME_BRACKETS.find(r => r.value === bracket)
+  if (!b) return false
+  if ('minPages' in b && 'maxPages' in b) return pageCount >= b.minPages && pageCount < b.maxPages
+  if ('maxPages' in b) return pageCount < b.maxPages
+  if ('minPages' in b) return pageCount >= b.minPages
+  return false
+}
+
+export function itemMatchesAccess(
+  item: { title: string; item_type: string; subjects: string | null; page_count: number | null },
+  accessValue: string,
+  allItems: Array<{ title: string; item_type: string }>
+): boolean {
+  switch (accessValue) {
+    case 'has_audio':
+      return allItems.some(
+        other => other.item_type === 'audiobook' &&
+        other.title.toLowerCase() === item.title.toLowerCase()
+      )
+    case 'visual_graphic':
+      return (item.subjects || '').toLowerCase().includes('graphic novel')
+    case 'short_gentle':
+      return (item.page_count ?? 999) <= 200
+    default:
+      return false
+  }
+}

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Settings, Type, Contrast, RotateCcw, Settings2 } from 'lucide-react'
+import { Settings, Type, Contrast, RotateCcw, Settings2, VolumeX, Volume2 } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
+import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { clsx } from '../utils/helpers'
 
 const FONT_OPTIONS: Array<{ label: string; value: 'small' | 'medium' | 'large' }> = [
@@ -12,6 +13,7 @@ const FONT_OPTIONS: Array<{ label: string; value: 'small' | 'medium' | 'large' }
 
 export default function AccessibilityQuickControls(): React.ReactElement {
   const { preferences, updatePreferences } = usePreferences()
+  const { quietMode, updateSetting: updateA11ySetting } = useUnifiedAccessibility()
   const location = useLocation()
   const [isOpen, setIsOpen] = useState(false)
   const panelRef = useRef<HTMLElement | null>(null)
@@ -73,6 +75,21 @@ export default function AccessibilityQuickControls(): React.ReactElement {
           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 mb-3">
             Adjust text size and contrast without opening a full overlay.
           </p>
+
+          <button
+            onClick={() => updateA11ySetting('quietMode', !quietMode)}
+            className={clsx(
+              'flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm font-medium transition-colors mb-3',
+              quietMode
+                ? 'bg-lsc-orange/15 text-lsc-orange'
+                : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800'
+            )}
+            aria-pressed={quietMode}
+            aria-label={quietMode ? 'Disable quiet mode' : 'Enable quiet mode'}
+          >
+            {quietMode ? <VolumeX className="w-4 h-4" aria-hidden="true" /> : <Volume2 className="w-4 h-4" aria-hidden="true" />}
+            Quiet Mode {quietMode ? 'On' : ''}
+          </button>
 
           <div>
             <p className="text-xs font-medium text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-1.5">

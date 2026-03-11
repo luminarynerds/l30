@@ -1,0 +1,118 @@
+import { useRef } from 'react'
+import { Link } from 'react-router-dom'
+import { ChevronLeft, ChevronRight, CircleCheck, Clock } from 'lucide-react'
+import { clsx } from '@/utils/helpers'
+import CatalogItemThumbnail from './CatalogItemThumbnail'
+
+interface ShelfItem {
+  id: number
+  title: string
+  author: string | null
+  item_type: string
+  status: string
+  cover_url: string | null
+  page_count: number | null
+}
+
+interface CatalogShelfProps {
+  title: string
+  items: ShelfItem[]
+  quietMode?: boolean
+}
+
+function ShelfCard({ item }: { item: ShelfItem }) {
+  const coverSrc = item.cover_url
+  const shortTime = item.page_count
+    ? `~${Math.round(item.page_count * 250 / 200 / 60)} hrs \u00b7 ${item.page_count}p`
+    : null
+
+  return (
+    <Link
+      to={`/catalog/${item.id}`}
+      className="flex-shrink-0 w-[160px] group focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-xl"
+    >
+      <div className="w-[160px] h-[220px] rounded-xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2 relative">
+        {coverSrc ? (
+          <img src={coverSrc} alt="" className="w-full h-full object-cover" loading="lazy" />
+        ) : (
+          <CatalogItemThumbnail title={item.title} itemType={item.item_type} />
+        )}
+        <span className="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center">
+          {item.status === 'available' ? (
+            <CircleCheck className="w-4 h-4 text-green-400" aria-label="Available" />
+          ) : (
+            <Clock className="w-4 h-4 text-amber-400" aria-label="Checked out" />
+          )}
+        </span>
+      </div>
+      <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug line-clamp-2 group-hover:text-lsc-orange transition-colors">
+        {item.title}
+      </h3>
+      {item.author && (
+        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">{item.author}</p>
+      )}
+      {shortTime && (
+        <p className="text-xs text-earth-500 dark:text-earth-400 mt-0.5">{shortTime}</p>
+      )}
+    </Link>
+  )
+}
+
+export default function CatalogShelf({ title, items, quietMode }: CatalogShelfProps) {
+  const scrollRef = useRef<HTMLDivElement>(null)
+
+  if (items.length === 0) return null
+
+  const scroll = (dir: 'left' | 'right') => {
+    if (!scrollRef.current) return
+    scrollRef.current.scrollBy({ left: dir === 'left' ? -320 : 320, behavior: 'smooth' })
+  }
+
+  if (quietMode) {
+    return (
+      <div className="mb-8">
+        <h2 className="text-base font-bold text-lsc-dark dark:text-lsc-cream mb-3">{title}</h2>
+        <div className="space-y-1">
+          {items.map(item => (
+            <Link
+              key={item.id}
+              to={`/catalog/${item.id}`}
+              className="flex items-center gap-3 py-2 px-3 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            >
+              {item.status === 'available' ? (
+                <CircleCheck className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" aria-label="Available" />
+              ) : (
+                <Clock className="w-4 h-4 text-amber-500 dark:text-amber-400 flex-shrink-0" aria-label="Checked out" />
+              )}
+              <span className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">{item.title}</span>
+              {item.author && <span className="text-lsc-dark/50 dark:text-lsc-cream/50 truncate hidden sm:inline">— {item.author}</span>}
+            </Link>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="mb-8">
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">{title}</h2>
+        <div className="flex gap-1">
+          <button onClick={() => scroll('left')} className="w-8 h-8 rounded-lg flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800" aria-label={`Scroll ${title} left`}>
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button onClick={() => scroll('right')} className="w-8 h-8 rounded-lg flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800" aria-label={`Scroll ${title} right`}>
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+      <div ref={scrollRef} className="flex gap-4 overflow-x-auto scrollbar-hide pb-2 snap-x snap-mandatory" role="list" aria-label={title}>
+        {items.map(item => (
+          <div key={item.id} role="listitem" className="snap-start">
+            <ShelfCard item={item} />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}

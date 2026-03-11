@@ -11,6 +11,7 @@ import {
   Film,
   Smartphone,
   AlertTriangle,
+  VolumeX,
 } from 'lucide-react'
 import { type CatalogItem, type CatalogSortBy, type CatalogSortDirection } from '@/api/api'
 import { unifiedSearch, getSourceLabel, type UnifiedSearchResult, type ContentFormat } from '@/api/domains/catalog/unified-search-api'
@@ -25,7 +26,51 @@ import CatalogListCard from '@/pages/catalog/components/CatalogListCard'
 import CatalogGridCard from '@/pages/catalog/components/CatalogGridCard'
 import CatalogFilterSidebar, { MobileFilterButton } from '@/pages/catalog/components/CatalogFilterSidebar'
 import CatalogViewToggle from '@/pages/catalog/components/CatalogViewToggle'
+import CatalogFormatChips from './CatalogFormatChips'
+import CatalogShelf from './CatalogShelf'
+import { itemMatchesReadingTime, itemMatchesTopic, itemMatchesAccess } from '@/pages/catalog/utils/catalogFilterData'
 import { useCatalogViewMode } from '@/pages/catalog/hooks/useCatalogViewMode'
+
+// ---------------------------------------------------------------------------
+// Quiet mode discovery banner
+// ---------------------------------------------------------------------------
+
+const QUIET_BANNER_KEY = 'lsc-quiet-mode-banner-dismissed'
+
+function QuietModeBanner({ onEnable, onDismiss }: { onEnable: () => void; onDismiss: () => void }) {
+  return (
+    <div className="flex items-center gap-3 px-4 py-3 mb-4 rounded-xl bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700" role="status">
+      <VolumeX className="w-5 h-5 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+      <p className="text-sm text-lsc-dark dark:text-lsc-cream flex-1">
+        Feeling overwhelmed? Try <strong>Quiet Mode</strong> for a calmer experience.
+      </p>
+      <button
+        onClick={onEnable}
+        className="px-3 py-1.5 text-sm font-semibold bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex-shrink-0"
+      >
+        Enable
+      </button>
+      <button
+        onClick={onDismiss}
+        className="p-1.5 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream flex-shrink-0"
+        aria-label="Dismiss quiet mode suggestion"
+      >
+        <X className="w-4 h-4" />
+      </button>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Shelf configuration for landing page
+// ---------------------------------------------------------------------------
+
+const SHELF_CONFIG = [
+  { title: 'Quick & gentle', itemIds: [22, 3, 21, 13] },
+  { title: 'Stories to get lost in', itemIds: [1, 2, 9, 6, 7, 8] },
+  { title: 'Learn something new', itemIds: [24, 23, 10, 11] },
+  { title: 'See yourself here', itemIds: [4, 5, 18, 12, 17] },
+]
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -210,6 +255,7 @@ export default function CatalogPage(): React.ReactElement {
     preferPagination,
     noFOMO,
     announceToScreenReader,
+    updateSetting: updateA11ySetting,
   } = useUnifiedAccessibility()
 
   const [searchParams] = useSearchParams()
@@ -223,6 +269,9 @@ export default function CatalogPage(): React.ReactElement {
   const [sortBy, setSortBy] = useState<CatalogSortBy>('relevance')
   const [sortDirection, setSortDirection] = useState<CatalogSortDirection>('desc')
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+  const [showQuietBanner, setShowQuietBanner] = useState(() => {
+    try { return !localStorage.getItem(QUIET_BANNER_KEY) } catch { return true }
+  })
 
   const searchInputRef = useRef<HTMLInputElement>(null)
   const resultsRef = useRef<HTMLDivElement>(null)
@@ -237,6 +286,9 @@ export default function CatalogPage(): React.ReactElement {
     location: '',
     character: '',
     publisher: '',
+    reading_time: '',
+    access: '',
+    topic: '',
   })
 
   // Determine effective settings
@@ -287,6 +339,9 @@ export default function CatalogPage(): React.ReactElement {
             location: typeof prefs.filters.location === 'string' ? prefs.filters.location.slice(0, 50) : '',
             character: typeof prefs.filters.character === 'string' ? prefs.filters.character.slice(0, 100) : '',
             publisher: typeof prefs.filters.publisher === 'string' ? prefs.filters.publisher.slice(0, 100) : '',
+            reading_time: typeof prefs.filters.reading_time === 'string' ? prefs.filters.reading_time : '',
+            access: typeof prefs.filters.access === 'string' ? prefs.filters.access : '',
+            topic: typeof prefs.filters.topic === 'string' ? prefs.filters.topic : '',
           }
           setFilters(validatedFilters)
         }
@@ -442,11 +497,24 @@ export default function CatalogPage(): React.ReactElement {
   // -----------------------------------------------------------------------
 
   const items: CatalogDisplayItem[] = data?.items ?? []
-  const shouldVirtualize = !preferPagination && items.length > 20 && viewMode === 'list'
+
+  // Post-filter items using client-side filter logic
+  const filteredItems = items.filter(item => {
+    if (filters.reading_time && !itemMatchesReadingTime(item.page_count, filters.reading_time)) return false
+    if (filters.topic && !itemMatchesTopic(item.subjects, filters.topic)) return false
+    if (filters.access && !itemMatchesAccess(
+      { title: item.title, item_type: item.item_type, subjects: item.subjects, page_count: item.page_count },
+      filters.access,
+      items.map(i => ({ title: i.title, item_type: i.item_type }))
+    )) return false
+    return true
+  })
+
+  const shouldVirtualize = !preferPagination && filteredItems.length > 20 && viewMode === 'list'
   const ITEM_HEIGHT = 160
 
   const virtualizer = useVirtualizer({
-    count: items.length,
+    count: filteredItems.length,
     getScrollElement: () => virtualScrollRef.current,
     estimateSize: useCallback(() => ITEM_HEIGHT, []),
     overscan: 5,
@@ -482,6 +550,9 @@ export default function CatalogPage(): React.ReactElement {
       location: '',
       character: '',
       publisher: '',
+      reading_time: '',
+      access: '',
+      topic: '',
     })
     setShowNewArrivals(false)
     setShowLargePrintOnly(false)
@@ -512,6 +583,9 @@ export default function CatalogPage(): React.ReactElement {
       location: '',
       character: '',
       publisher: '',
+      reading_time: '',
+      access: '',
+      topic: '',
     })
     setShowNewArrivals(false)
     setCurrentPage(1)
@@ -549,6 +623,12 @@ export default function CatalogPage(): React.ReactElement {
       setFilters(prev => ({ ...prev, character: value }))
     } else if (group === 'publisher') {
       setFilters(prev => ({ ...prev, publisher: value }))
+    } else if (group === 'reading_time') {
+      setFilters(prev => ({ ...prev, reading_time: value }))
+    } else if (group === 'access') {
+      setFilters(prev => ({ ...prev, access: value }))
+    } else if (group === 'topic') {
+      setFilters(prev => ({ ...prev, topic: value }))
     }
     setCurrentPage(1)
     announceToScreenReader(
@@ -589,6 +669,15 @@ export default function CatalogPage(): React.ReactElement {
   if (filters.publisher) {
     activeFilterChips.push({ key: 'publisher', label: `Publisher: ${filters.publisher}` })
   }
+  if (filters.reading_time) {
+    activeFilterChips.push({ key: 'reading_time', label: `Reading Time: ${toTitleCaseLabel(filters.reading_time)}` })
+  }
+  if (filters.access) {
+    activeFilterChips.push({ key: 'access', label: `Access: ${toTitleCaseLabel(filters.access)}` })
+  }
+  if (filters.topic) {
+    activeFilterChips.push({ key: 'topic', label: `Topic: ${toTitleCaseLabel(filters.topic)}` })
+  }
   if (showNewArrivals) {
     activeFilterChips.push({ key: 'new', label: 'New Arrivals' })
   }
@@ -620,7 +709,7 @@ export default function CatalogPage(): React.ReactElement {
       // Quiet mode: compact stacked cards with dividers, no gap
       return (
         <div className="divide-y divide-lsc-border dark:divide-earth-700 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
-          {items.map((item: CatalogDisplayItem) => (
+          {filteredItems.map((item: CatalogDisplayItem) => (
             <CatalogListCard
               key={`${item.source}-${item.id}`}
               item={item}
@@ -653,7 +742,7 @@ export default function CatalogPage(): React.ReactElement {
             }}
           >
             {virtualizer.getVirtualItems().map((virtualRow) => {
-              const item = items[virtualRow.index]!
+              const item = filteredItems[virtualRow.index]!
               return (
                 <div
                   key={`${item.source}-${item.id}`}
@@ -688,7 +777,7 @@ export default function CatalogPage(): React.ReactElement {
 
     return (
       <div className="flex flex-col gap-3" role="list">
-        {items.map((item: CatalogDisplayItem) => (
+        {filteredItems.map((item: CatalogDisplayItem) => (
           <div key={`${item.source}-${item.id}`} role="listitem">
             <CatalogListCard
               item={item}
@@ -708,13 +797,25 @@ export default function CatalogPage(): React.ReactElement {
 
   const renderGridItems = () => (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[18px]" role="list">
-      {items.map((item: CatalogDisplayItem) => (
+      {filteredItems.map((item: CatalogDisplayItem) => (
         <div key={`${item.source}-${item.id}`} role="listitem">
           <CatalogGridCard item={item} source={item.source} />
         </div>
       ))}
     </div>
   )
+
+  const handleEnableQuietFromBanner = () => {
+    updateA11ySetting('quietMode', true)
+    setShowQuietBanner(false)
+    localStorage.setItem(QUIET_BANNER_KEY, 'true')
+    announceToScreenReader('Quiet mode enabled')
+  }
+
+  const handleDismissQuietBanner = () => {
+    setShowQuietBanner(false)
+    localStorage.setItem(QUIET_BANNER_KEY, 'true')
+  }
 
   // -----------------------------------------------------------------------
   // JSX
@@ -782,18 +883,26 @@ export default function CatalogPage(): React.ReactElement {
             : ''}
       </div>
 
+      {showQuietBanner && !effectiveQuietMode && (
+        <div className="max-w-[1200px] mx-auto px-6 pt-4">
+          <QuietModeBanner onEnable={handleEnableQuietFromBanner} onDismiss={handleDismissQuietBanner} />
+        </div>
+      )}
+
       {/* Sidebar + Results flex layout */}
       <div className="flex max-w-[1200px] mx-auto px-6 py-6 gap-8">
 
         {/* Sidebar */}
         <CatalogFilterSidebar
-          facets={data?.facets}
           filters={{
             item_type: filters.item_type,
             status: filters.status,
             location: filters.location,
             character: filters.character,
             publisher: filters.publisher,
+            reading_time: filters.reading_time,
+            access: filters.access,
+            topic: filters.topic,
           }}
           showNewArrivals={showNewArrivals}
           showLargePrintOnly={showLargePrintOnly}
@@ -885,18 +994,18 @@ export default function CatalogPage(): React.ReactElement {
           )}
 
           {/* Results */}
-          {!isLoading && data && items.length > 0 && (
+          {!isLoading && data && filteredItems.length > 0 && (activeQuery || hasActiveFilters) && (
             <>
               {viewMode === 'list' ? renderListItems() : renderGridItems()}
 
               {/* Pagination + back to top */}
               <div className="mt-8 text-center space-y-5">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
-                  Showing {items.length} of {data.total}
+                  Showing {filteredItems.length} of {data.total}
                 </p>
 
                 {/* Load More (non-pagination mode) */}
-                {!preferPagination && items.length < data.total && (
+                {!preferPagination && filteredItems.length < data.total && (
                   <a
                     href={`/catalog?q=${encodeURIComponent(activeQuery || '')}&page=2`}
                     className="inline-block px-7 py-[11px] min-h-[44px] border-2 border-lsc-orange rounded-lg text-lsc-orange text-sm font-bold bg-lsc-white dark:bg-earth-800 hover:bg-lsc-orange/10"
@@ -943,7 +1052,7 @@ export default function CatalogPage(): React.ReactElement {
           )}
 
           {/* Empty state: search / filters active but no results */}
-          {data && items.length === 0 && (activeQuery || hasActiveFilters) && (
+          {data && filteredItems.length === 0 && (activeQuery || hasActiveFilters) && (
             <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
               <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
               <p className="mb-4 text-lg">{getEmptyStateHeadline(activeQuery, hasActiveFilters)}</p>
@@ -984,12 +1093,38 @@ export default function CatalogPage(): React.ReactElement {
             </div>
           )}
 
-          {/* Empty state: no query, no filters */}
-          {!activeQuery && !hasActiveFilters && !isLoading && (!data || items.length === 0) && (
-            <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
-              <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
-              <p className="mb-2 text-lg">Everything we have. All in one place.</p>
-              <p className="text-sm">Search by title, author, or topic — or browse by format to see what's available right now.</p>
+          {/* Landing state: no query, no filters */}
+          {!activeQuery && !hasActiveFilters && !isLoading && (
+            <div>
+              <CatalogFormatChips
+                activeFormat={filters.item_type}
+                onSelect={(format) => handleBrowseFormat(format)}
+              />
+              {data && filteredItems.length > 0 && (
+                <div className="mt-2">
+                  {SHELF_CONFIG.map((shelf) => {
+                    const shelfItems = shelf.itemIds
+                      .map(id => filteredItems.find(i => i.id === id))
+                      .filter((i): i is CatalogDisplayItem => !!i)
+                    return (
+                      <CatalogShelf
+                        key={shelf.title}
+                        title={shelf.title}
+                        items={shelfItems}
+                        quietMode={effectiveQuietMode}
+                      />
+                    )
+                  })}
+                </div>
+              )}
+              {data && filteredItems.length > 0 && (
+                <div className="mt-8 pt-6 border-t border-lsc-border dark:border-earth-700">
+                  <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+                    Everything available
+                  </h2>
+                  {viewMode === 'list' ? renderListItems() : renderGridItems()}
+                </div>
+              )}
             </div>
           )}
         </main>

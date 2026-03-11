@@ -9,6 +9,7 @@ import {
   getItemIcon,
   formatItemType,
   getStatusConfig,
+  getContentTones,
 } from '../utils/catalogItemUtils'
 import CatalogItemThumbnail from './CatalogItemThumbnail'
 
@@ -22,6 +23,12 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
   const [descExpanded, setDescExpanded] = useState(false)
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const statusConfig = getStatusConfig(item.status)
+  const shortTimeLabel = item.page_count
+    ? `~${Math.round(item.page_count * 250 / 200 / 60)} hrs \u00b7 ${item.page_count} pages`
+    : item.runtime_minutes
+      ? `${Math.floor(item.runtime_minutes / 60)}h ${item.runtime_minutes % 60}m`
+      : null
+  const tones = getContentTones(item.subjects)
   const subjects = item.subjects?.split(',').map((s) => s.trim()).filter(Boolean) || []
   const sensoryWarnings = SENSORY_WARNINGS[item.item_type]
 
@@ -154,6 +161,11 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
               Large Print
             </span>
           )}
+          {shortTimeLabel && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-earth-100 dark:bg-earth-800 text-xs font-medium text-earth-600 dark:text-earth-400">
+              {shortTimeLabel}
+            </span>
+          )}
         </div>
 
         {/* Quick info */}
@@ -186,6 +198,21 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
                 {descExpanded ? 'Show less' : 'Read more'}
               </button>
             )}
+          </div>
+        )}
+
+        {/* Content tone pills */}
+        {tones.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mt-3">
+            {tones.map(tone => (
+              <span
+                key={tone.label}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-earth-50 dark:bg-earth-800/50 text-xs text-earth-600 dark:text-earth-400"
+              >
+                <span aria-hidden="true">{tone.emoji}</span>
+                {tone.label}
+              </span>
+            ))}
           </div>
         )}
 
