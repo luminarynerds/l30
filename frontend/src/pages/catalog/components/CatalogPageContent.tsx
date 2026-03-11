@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   Search,
@@ -12,8 +12,14 @@ import {
   Smartphone,
   AlertTriangle,
   VolumeX,
+  Trophy,
+  PenTool,
+  Calendar,
+  GraduationCap,
+  Wrench,
 } from 'lucide-react'
 import { type CatalogItem, type CatalogSortBy, type CatalogSortDirection } from '@/api/api'
+import { getSearchSuggestions, type SearchSuggestion } from '@/api/pg-search-api'
 import { unifiedSearch, getSourceLabel, type UnifiedSearchResult, type ContentFormat } from '@/api/domains/catalog/unified-search-api'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { useTranslation } from '@/i18n/I18nContext'
@@ -64,6 +70,23 @@ function QuietModeBanner({ onEnable, onDismiss }: { onEnable: () => void; onDism
 // ---------------------------------------------------------------------------
 // Shelf configuration for landing page
 // ---------------------------------------------------------------------------
+
+const EXPLORE_ICONS = { Smartphone, Trophy, PenTool, Calendar, GraduationCap, Wrench } as const
+
+function ExploreIcon({ name }: { name: string }) {
+  const Icon = EXPLORE_ICONS[name as keyof typeof EXPLORE_ICONS]
+  if (!Icon) return null
+  return <Icon className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-0.5" aria-hidden="true" />
+}
+
+const EXPLORE_CARDS = [
+  { title: 'E-Books & Audiobooks', desc: 'Borrow digital titles from home, anytime', link: '/digital', icon: 'Smartphone' },
+  { title: 'Reading Programs', desc: 'Challenges and reading lists for all ages', link: '/programs', icon: 'Trophy' },
+  { title: 'Local Authors', desc: 'Discover writers from our community', link: '/local-authors', icon: 'PenTool' },
+  { title: 'Events & Programs', desc: 'Workshops, story times, and community events', link: '/events', icon: 'Calendar' },
+  { title: 'Learning & Classes', desc: 'ESL, computer skills, and lifelong learning', link: '/classes', icon: 'GraduationCap' },
+  { title: 'Makerspace', desc: '3D printers, laser cutters, and creative tools', link: '/makerspace', icon: 'Wrench' },
+] as const
 
 const SHELF_CONFIG = [
   { title: 'Quick & gentle', itemIds: [22, 3, 21, 13] },
@@ -269,6 +292,11 @@ export default function CatalogPage(): React.ReactElement {
   const [sortBy, setSortBy] = useState<CatalogSortBy>('relevance')
   const [sortDirection, setSortDirection] = useState<CatalogSortDirection>('desc')
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+  const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([])
+  const [showSuggestions, setShowSuggestions] = useState(false)
+  const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1)
+  const [didYouMean, setDidYouMean] = useState<string | null>(null)
+  const suggestionsRef = useRef<HTMLDivElement>(null)
   const [showQuietBanner, setShowQuietBanner] = useState(() => {
     try { return !localStorage.getItem(QUIET_BANNER_KEY) } catch { return true }
   })
@@ -528,13 +556,78 @@ export default function CatalogPage(): React.ReactElement {
     }
   }, [data, activeQuery, hasActiveFilters, announceToScreenReader])
 
+  // Fetch autocomplete suggestions as user types
+  useEffect(() => {
+    if (searchQuery.trim().length < 2) {
+      setSuggestions([])
+      return
+    }
+
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await getSearchSuggestions(searchQuery.trim(), 6)
+        setSuggestions(response.suggestions || [])
+      } catch {
+        setSuggestions([])
+      }
+    }, 200)
+
+    return () => window.clearTimeout(timer)
+  }, [searchQuery])
+
+  // Click outside to close suggestions
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (suggestionsRef.current && !suggestionsRef.current.contains(e.target as Node)) {
+        setShowSuggestions(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  // Fetch "did you mean" when results are empty
+  useEffect(() => {
+    if (data && data.total === 0 && activeQuery && activeQuery.trim().length >= 2) {
+      getSearchSuggestions(activeQuery.trim(), 1)
+        .then(response => {
+          if (response.suggestions && response.suggestions.length > 0) {
+            const suggestion = response.suggestions[0]!
+            const sugTitle = suggestion.title
+            if (sugTitle && sugTitle.toLowerCase() !== activeQuery.toLowerCase()) {
+              setDidYouMean(sugTitle)
+            } else {
+              setDidYouMean(null)
+            }
+          } else {
+            setDidYouMean(null)
+          }
+        })
+        .catch(() => setDidYouMean(null))
+    } else {
+      setDidYouMean(null)
+    }
+  }, [data, activeQuery])
+
   // -----------------------------------------------------------------------
   // Handlers
   // -----------------------------------------------------------------------
 
+  const handleSelectSuggestion = (suggestion: SearchSuggestion) => {
+    const term = suggestion.title || ''
+    setSearchQuery(term)
+    setSubmittedQuery(term)
+    setShowSuggestions(false)
+    setSuggestions([])
+    setSelectedSuggestionIndex(-1)
+    setCurrentPage(1)
+  }
+
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault()
     setSubmittedQuery(searchQuery)
+    setShowSuggestions(false)
+    setSuggestions([])
     setCurrentPage(1)
     setTimeout(() => {
       resultsRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' })
@@ -828,17 +921,45 @@ export default function CatalogPage(): React.ReactElement {
 
       {/* Sticky search bar */}
       <div className="sticky top-0 z-40 bg-lsc-cream dark:bg-lsc-dark px-6 py-4 border-b border-lsc-border dark:border-earth-700 shadow-sm">
-        <form onSubmit={handleSearch} className="max-w-[720px] mx-auto flex gap-2">
+        <div ref={suggestionsRef} className="max-w-[720px] mx-auto relative">
+        <form onSubmit={handleSearch} className="flex gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/80 dark:text-lsc-cream/90" aria-hidden="true" />
             <input
               ref={searchInputRef}
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value)
+                setShowSuggestions(true)
+                setSelectedSuggestionIndex(-1)
+              }}
+              onFocus={() => setShowSuggestions(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  if (selectedSuggestionIndex >= 0 && suggestions[selectedSuggestionIndex]) {
+                    e.preventDefault()
+                    handleSelectSuggestion(suggestions[selectedSuggestionIndex])
+                  } else {
+                    handleSearch(e)
+                  }
+                  setShowSuggestions(false)
+                } else if (e.key === 'ArrowDown') {
+                  e.preventDefault()
+                  setSelectedSuggestionIndex(prev => Math.min(prev + 1, suggestions.length - 1))
+                } else if (e.key === 'ArrowUp') {
+                  e.preventDefault()
+                  setSelectedSuggestionIndex(prev => Math.max(prev - 1, -1))
+                } else if (e.key === 'Escape') {
+                  setShowSuggestions(false)
+                }
+              }}
               maxLength={1000}
-              placeholder="Search books, audiobooks, movies, tools, kits, and more..."
-              aria-label="Search for books, audiobooks, and more"
+              placeholder="Search for a book, author, movie, or just a vibe..."
+              aria-label="Search for a book, author, movie, or just a vibe"
+              aria-autocomplete="list"
+              aria-controls="catalog-suggestions"
+              aria-expanded={showSuggestions && suggestions.length > 0}
               className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-600 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
             {searchQuery && (
@@ -863,6 +984,48 @@ export default function CatalogPage(): React.ReactElement {
             {isLoading ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-label={t('common.loading')} /> : t('common.search')}
           </button>
         </form>
+        {showSuggestions && suggestions.length > 0 && searchQuery.trim().length >= 2 && (
+          <div
+            id="catalog-suggestions"
+            role="listbox"
+            aria-label="Search suggestions"
+            className="absolute left-0 right-0 top-full mt-1 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg z-50 overflow-hidden max-h-[320px] overflow-y-auto"
+          >
+            {suggestions.map((suggestion, index) => (
+              <button
+                key={`${suggestion.title}-${suggestion.author}-${index}`}
+                onClick={() => handleSelectSuggestion(suggestion)}
+                className={clsx(
+                  'flex items-center gap-3 w-full px-4 py-3 text-left text-sm transition-colors',
+                  'hover:bg-lsc-cream dark:hover:bg-earth-700',
+                  'focus:outline-none focus:bg-lsc-cream dark:focus:bg-earth-700',
+                  index === selectedSuggestionIndex && 'bg-lsc-cream dark:bg-earth-700'
+                )}
+                role="option"
+                aria-selected={index === selectedSuggestionIndex}
+              >
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">{suggestion.title}</p>
+                  {suggestion.suggestion_type === 'title' && suggestion.author && (
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">{suggestion.author}</p>
+                  )}
+                  {suggestion.suggestion_type === 'author' && suggestion.book_count && (
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{suggestion.book_count} items</p>
+                  )}
+                </div>
+                {suggestion.item_type && (
+                  <span className="text-xs text-earth-500 dark:text-earth-400 flex-shrink-0">
+                    {suggestion.item_type}
+                  </span>
+                )}
+                {suggestion.is_available && (
+                  <span className="w-2 h-2 rounded-full bg-green-400 flex-shrink-0" title="Available" />
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+        </div>
         <div className="max-w-[720px] mx-auto text-center pt-[6px] text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1">
           Tip: press{' '}
           <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">/</kbd>{' '}
@@ -1042,7 +1205,7 @@ export default function CatalogPage(): React.ReactElement {
                 <div className="pt-3 border-t border-dashed border-lsc-border dark:border-earth-700">
                   <a
                     href="#results-top"
-                    className="inline-block text-[13px] font-semibold text-lsc-orange hover:opacity-70"
+                    className="inline-block text-[13px] font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
                   >
                     &uarr; Back to top
                   </a>
@@ -1060,6 +1223,24 @@ export default function CatalogPage(): React.ReactElement {
               {activeQuery && (
                 <p className="text-sm mb-4">
                   Try checking your spelling, or search with fewer or different words.
+                </p>
+              )}
+
+              {didYouMean && (
+                <p className="text-sm mb-4">
+                  Did you mean{' '}
+                  <button
+                    onClick={() => {
+                      setSearchQuery(didYouMean)
+                      setSubmittedQuery(didYouMean)
+                      setDidYouMean(null)
+                      setCurrentPage(1)
+                    }}
+                    className="text-lsc-orange font-semibold hover:underline"
+                  >
+                    &ldquo;{didYouMean}&rdquo;
+                  </button>
+                  ?
                 </p>
               )}
 
@@ -1115,6 +1296,26 @@ export default function CatalogPage(): React.ReactElement {
                       />
                     )
                   })}
+                </div>
+              )}
+              {!effectiveQuietMode && (
+                <div className="mt-8 mb-8">
+                  <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">More to explore</h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {EXPLORE_CARDS.map(card => (
+                      <Link
+                        key={card.link}
+                        to={card.link}
+                        className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50 hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                      >
+                        <ExploreIcon name={card.icon} />
+                        <div>
+                          <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream">{card.title}</h3>
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{card.desc}</p>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
                 </div>
               )}
               {data && filteredItems.length > 0 && (
