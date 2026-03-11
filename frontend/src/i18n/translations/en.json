@@ -1018,7 +1018,10 @@
       "learningAndClasses": "Learning & Classes",
       "learningDesc": "ESL, computer skills, and lifelong learning",
       "makerspace": "Makerspace",
-      "makerspaceDesc": "3D printers, laser cutters, and creative tools"
+      "makerspaceDesc": "3D printers, laser cutters, and creative tools",
+      "curatedLists": "Curated Lists",
+      "viewAllLists": "View all lists",
+      "items": "items"
     },
     "banner": {
       "quietModeText": "Feeling overwhelmed? Try <strong>Quiet Mode</strong> for a calmer experience.",
