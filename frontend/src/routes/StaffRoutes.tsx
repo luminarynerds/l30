@@ -88,6 +88,9 @@ const StaffFineManagementPage = lazy(() => import("../pages/StaffFineManagementP
 const MobileInventoryScanPage = lazy(() => import('../pages/MobileInventoryScanPage'))
 const StaffMessageBoardPage = lazy(() => import('../pages/StaffMessageBoardPage'))
 const StaffPrintManagementPage = lazy(() => import('../pages/StaffPrintManagementPage'))
+const StaffDmcaReviewPage = lazy(() => import('../pages/StaffDmcaReviewPage'))
+const StaffVerificationReviewPage = lazy(() => import('../pages/StaffVerificationReviewPage'))
+const StaffDownloadMonitorPage = lazy(() => import('../pages/StaffDownloadMonitorPage'))
 
 // ─── Admin page imports (moved from AdminRoutes) ───
 const AdminDashboardPage = lazy(() => import('../pages/AdminDashboardPage'))
@@ -166,11 +169,11 @@ const AdminMigrationWizardPage = lazy(() => import('../pages/AdminMigrationWizar
 const AdminMaterialCostsPage = lazy(() => import('../pages/AdminMaterialCostsPage'))
 
 const Auth = ({ children }: { children: React.ReactElement }) => (
-  <RequireAuth requiredRoles={['STAFF', 'ADMIN']}>{children}</RequireAuth>
+  <RequireAuth requiredRoles={['STAFF', 'ADMIN', 'DIRECTOR']}>{children}</RequireAuth>
 )
 
 const AdminAuth = ({ children }: { children: React.ReactElement }) => (
-  <RequireAuth requiredRoles={['ADMIN']}>{children}</RequireAuth>
+  <RequireAuth requiredRoles={['ADMIN', 'DIRECTOR']}>{children}</RequireAuth>
 )
 
 export default function StaffRoutes(): React.ReactElement {
@@ -207,6 +210,9 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="indie-financials" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieFinancialsPage /></Auth></RequireFeature>} />
       <Route path="indie-analytics" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieAnalyticsPage /></Auth></RequireFeature>} />
       <Route path="indie-audit" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieAuditPage /></Auth></RequireFeature>} />
+      <Route path="indie-dmca" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffDmcaReviewPage /></Auth></RequireFeature>} />
+      <Route path="indie-verification" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffVerificationReviewPage /></Auth></RequireFeature>} />
+      <Route path="indie-downloads" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffDownloadMonitorPage /></Auth></RequireFeature>} />
       <Route path="makerspace" element={<RequireFeature feature="makerspace_enabled"><Auth><StaffMakerspacePage /></Auth></RequireFeature>} />
       <Route path="lost-damaged" element={<Auth><StaffLostDamagedPage /></Auth>} />
       <Route path="picks" element={<Auth><StaffPicksPage /></Auth>} />
