@@ -22,6 +22,8 @@ except ImportError:
         def integers(*args, **kwargs): return None
         @staticmethod
         def decimals(*args, **kwargs): return None
+        @staticmethod
+        def sampled_from(*args, **kwargs): return None
     st = _StubStrategies()
 
 pytestmark = pytest.mark.property
