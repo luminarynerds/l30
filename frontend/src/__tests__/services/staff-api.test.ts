@@ -168,13 +168,10 @@ describe('Staff API', () => {
       expect(apiClient.fetchApi).toHaveBeenCalledWith('/staff/patrons/statistics', { token: 'auth-token' })
     })
 
-    it('should return fallback data on error', async () => {
+    it('should throw error on failure', async () => {
       vi.mocked(apiClient.fetchApi).mockRejectedValue(new Error('Server error'))
 
-      const result = await getPatronStatistics('token')
-
-      expect(result.total_patrons).toBe(0)
-      expect(result.at_risk_counts.patrons_with_many_overdue).toBe(0)
+      await expect(getPatronStatistics('token')).rejects.toThrow('Server error')
     })
   })
 
@@ -404,13 +401,15 @@ describe('Staff API', () => {
       }
       vi.mocked(apiClient.fetchApi).mockResolvedValue(mockCheckout)
 
+      vi.mocked(apiClient.fetchApi).mockResolvedValue({ checkout: mockCheckout })
+
       const result = await staffCheckoutItem('auth-token', 1, '123456')
 
       expect(result).toEqual(mockCheckout)
-      expect(apiClient.fetchApi).toHaveBeenCalledWith('/staff/checkout', {
+      expect(apiClient.fetchApi).toHaveBeenCalledWith('/staff/patrons/1/quick-checkout', {
         method: 'POST',
         token: 'auth-token',
-        body: { patron_id: 1, barcode: '123456' },
+        body: { barcode: '123456' },
       })
     })
 
@@ -433,19 +432,15 @@ describe('Staff API', () => {
 
   describe('staffCheckinItem', () => {
     it('should checkin item by barcode', async () => {
-      const mockResponse = {
-        message: 'Item checked in successfully',
-        checkout: { id: 1, status: 'returned', returned_at: '2024-01-15T10:00:00Z' },
-      }
-      vi.mocked(apiClient.fetchApi).mockResolvedValue(mockResponse)
+      const mockCheckout = { id: 1, status: 'returned', returned_at: '2024-01-15T10:00:00Z' }
+      vi.mocked(apiClient.fetchApi).mockResolvedValue(mockCheckout)
 
       const result = await staffCheckinItem('auth-token', '123456')
 
-      expect(result).toEqual(mockResponse)
-      expect(apiClient.fetchApi).toHaveBeenCalledWith('/staff/checkin-barcode', {
+      expect(result).toEqual({ message: 'Item checked in successfully', checkout: mockCheckout })
+      expect(apiClient.fetchApi).toHaveBeenCalledWith('/circulation/staff/checkin-barcode?barcode=123456', {
         method: 'POST',
         token: 'auth-token',
-        body: { barcode: '123456' },
       })
     })
 
@@ -455,6 +450,10 @@ describe('Staff API', () => {
       vi.mocked(apiClient.isApiError).mockReturnValue(true)
 
       await expect(staffCheckinItem('token', 'invalid')).rejects.toThrow('No active checkout found for this barcode')
+      expect(apiClient.fetchApi).toHaveBeenCalledWith(
+        expect.stringContaining('/circulation/staff/checkin-barcode'),
+        expect.anything()
+      )
     })
   })
 
