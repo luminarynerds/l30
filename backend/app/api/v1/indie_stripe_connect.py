@@ -10,7 +10,9 @@ Provides endpoints for:
 """
 
 import logging
-from typing import Optional
+from typing import Literal, Optional
+
+from pydantic import BaseModel
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import RedirectResponse
@@ -20,11 +22,22 @@ from ...core.database import get_db
 from ...models.user import User, UserRole
 from ...models.indie_author import IndieAuthor
 from ...services.stripe_connect_service import StripeConnectService
+from ...services.fiscal_sponsor import get_fiscal_sponsor_config
 from .auth import get_current_user
 from ._core.indie_common import get_author_by_user
 from sqlalchemy import select
 
 logger = logging.getLogger(__name__)
+
+
+class FiscalSponsorUpdate(BaseModel):
+    mode: Literal["library", "friends", "shared"]
+    name: Optional[str] = None
+    stripe_account_id: Optional[str] = None
+    stripe_client_id: Optional[str] = None
+    contact_email: Optional[str] = None
+    ein: Optional[str] = None
+
 
 router = APIRouter(prefix="/indie", tags=["indie-stripe-connect"])
 
@@ -53,8 +66,9 @@ async def initiate_stripe_connect(
         )
 
     # Generate state token and get OAuth URL
+    sponsor = await get_fiscal_sponsor_config(db)
     state = await StripeConnectService.create_oauth_state(author.id, db)
-    oauth_url = StripeConnectService.generate_oauth_url(state)
+    oauth_url = StripeConnectService.generate_oauth_url(state, sponsor.stripe_client_id)
 
     return {
         "authorization_url": oauth_url,
@@ -246,3 +260,66 @@ async def get_payout_status(
         "total_available_for_payout": total_available,
         "ready_to_process": True
     }
+
+
+# ============================================================================
+# Fiscal Sponsor Endpoints
+# ============================================================================
+
+@router.get("/fiscal-sponsor/info", response_model=dict)
+async def get_fiscal_sponsor_info(
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Public endpoint: returns fiscal sponsor mode and display info.
+    Does NOT expose Stripe credentials.
+    """
+    sponsor = await get_fiscal_sponsor_config(db)
+    return {
+        "mode": sponsor.mode,
+        "sponsor_name": sponsor.sponsor_name,
+        "contact_email": sponsor.contact_email,
+    }
+
+
+@router.put("/admin/fiscal-sponsor", response_model=dict)
+async def update_fiscal_sponsor(
+    data: FiscalSponsorUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Admin-only: Configure fiscal sponsor for indie author payouts.
+    """
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    from ...models.organization_features import OrganizationFeatures
+    from sqlalchemy.orm.attributes import flag_modified
+
+    result = await db.execute(select(OrganizationFeatures).limit(1))
+    features = result.scalar_one_or_none()
+    if not features:
+        raise HTTPException(status_code=404, detail="Organization features not found")
+
+    config = dict(features.configuration or {})
+    sponsor_data = {"mode": data.mode}
+    if data.name:
+        sponsor_data["name"] = data.name
+    if data.stripe_account_id:
+        sponsor_data["stripe_account_id"] = data.stripe_account_id
+    if data.stripe_client_id:
+        sponsor_data["stripe_client_id"] = data.stripe_client_id
+    if data.contact_email:
+        sponsor_data["contact_email"] = data.contact_email
+    if data.ein:
+        sponsor_data["ein"] = data.ein
+
+    config["fiscal_sponsor"] = sponsor_data
+    features.configuration = config
+    flag_modified(features, "configuration")
+    features.updated_by_id = current_user.id
+
+    await db.commit()
+
+    return {"success": True, "mode": data.mode}
