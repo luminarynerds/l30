@@ -2,7 +2,7 @@
 import enum
 from datetime import datetime, timezone
 
-from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Boolean, Enum, JSON
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Boolean, Enum, JSON
 from sqlalchemy.orm import relationship
 
 from ..core.database import Base
@@ -26,12 +26,16 @@ class PodTitleConfig(Base):
     ebook_id = Column(Integer, ForeignKey("indie_ebooks.id"), unique=True, nullable=False, index=True)
     author_id = Column(Integer, ForeignKey("indie_authors.id"), nullable=False, index=True)
     enabled = Column(Boolean, default=False, nullable=False)
-    list_price = Column(Float, nullable=False)
-    cost_price = Column(Float, nullable=True)
-    interior_type = Column(String(20), default="bw", nullable=False)  # bw, color
+    list_price_cents = Column(Integer, nullable=False)
+    cost_price_cents = Column(Integer, nullable=True)
+    binding_type = Column(String(30), default="paperback", nullable=False)
+    interior_type = Column(String(20), default="bw", nullable=False)
     trim_size = Column(String(20), default="6x9", nullable=False)
     paper_type = Column(String(20), default="cream", nullable=False)
+    currency = Column(String(3), default="USD", nullable=False)
     lulu_printable_id = Column(String(100), nullable=True)
+    cover_file_url = Column(String(500), nullable=True)
+    page_count = Column(Integer, nullable=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime(timezone=True), onupdate=lambda: datetime.now(timezone.utc))
 
@@ -48,11 +52,11 @@ class PodOrder(Base):
     ebook_id = Column(Integer, ForeignKey("indie_ebooks.id"), nullable=False, index=True)
     pod_config_id = Column(Integer, ForeignKey("pod_title_configs.id"), nullable=False)
     status = Column(Enum(PodOrderStatus), default=PodOrderStatus.PENDING, nullable=False, index=True)
-    list_price = Column(Float, nullable=False)
-    print_cost = Column(Float, nullable=True)
-    shipping_cost = Column(Float, nullable=True)
-    author_royalty = Column(Float, nullable=True)
-    library_share = Column(Float, nullable=True)
+    list_price_cents = Column(Integer, nullable=False)
+    print_cost_cents = Column(Integer, nullable=True)
+    shipping_cost_cents = Column(Integer, nullable=True)
+    author_royalty_cents = Column(Integer, nullable=True)
+    library_share_cents = Column(Integer, nullable=True)
     lulu_order_id = Column(String(100), nullable=True)
     tracking_number = Column(String(200), nullable=True)
     tracking_url = Column(String(500), nullable=True)
