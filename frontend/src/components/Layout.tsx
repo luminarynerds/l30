@@ -22,6 +22,7 @@ import SystemStatusBanner from './SystemStatusBanner'
 import NavigationProgress from './NavigationProgress'
 import AccessibilityQuickControls from './AccessibilityQuickControls'
 import { PanicAlertSystem } from './PanicAlertSystem'
+import { QuietModeToggle } from '@/components/neurodivergent/QuietModeToggle'
 import HeaderSOSButton from './HeaderSOSButton'
 import CommandPalette from './CommandPalette/CommandPalette'
 import { clsx } from '../utils/helpers'
@@ -254,12 +255,13 @@ export default function Layout(): React.ReactElement {
 
           <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-2">
             <div className="flex items-center justify-between gap-2 xl:gap-4 lg:min-h-[60px] min-h-0">
-              {/* Library name */}
+              {/* Library name — desktop only */}
               <Link
                 to="/"
-                className="shrink-0 text-lg font-bold text-earth-900 dark:text-white hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors whitespace-nowrap"
+                className="hidden lg:flex items-center gap-2.5 shrink-0 text-lg font-bold text-earth-900 dark:text-white hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors whitespace-nowrap"
               >
-                Little Schitt Creek Regional Library
+                <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                LSCRL
               </Link>
 
               {/* ─── Desktop Navigation ─── */}
@@ -353,6 +355,8 @@ export default function Layout(): React.ReactElement {
               <div className="hidden lg:flex items-center gap-1.5 shrink-0">
                 {isStaffUser && <HeaderSOSButton />}
                 <HeaderSearch />
+
+                <QuietModeToggle showLabel={false} className="!px-2 !py-2 !rounded-lg !border-0" />
 
                 <LanguageSwitcher />
 
@@ -603,9 +607,11 @@ export default function Layout(): React.ReactElement {
               {/* Mobile: Library name + Search/Notifications */}
               <Link
                 to="/"
-                className="lg:hidden shrink-0 text-base font-bold text-earth-900 dark:text-white whitespace-nowrap"
+                className="lg:hidden flex items-center gap-2 shrink-0 text-base font-bold text-earth-900 dark:text-white whitespace-nowrap"
               >
-                Little Schitt Creek Regional Library
+                <BookOpen className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                <span className="hidden sm:inline">Little Schitt Creek Regional Library</span>
+                <span className="sm:hidden">LSCRL</span>
               </Link>
               <div className="flex lg:hidden items-center gap-1">
                 {isStaffUser && <HeaderSOSButton />}
