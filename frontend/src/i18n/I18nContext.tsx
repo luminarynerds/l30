@@ -4,7 +4,7 @@
  */
 
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
-import { Language, getTranslation, isRTL } from './translations'
+import { Language, getTranslation, isRTL, loadLanguage, isLanguageLoaded } from './translations'
 
 interface I18nContextType {
   language: Language
@@ -45,12 +45,22 @@ function isValidLanguage(lang: string): boolean {
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(getInitialLanguage)
   const [rtl, setRtl] = useState<boolean>(isRTL(getInitialLanguage()))
+  // Version counter to force re-render after async translation loads
+  const [, setVersion] = useState(0)
+
+  // On mount, load the initial language if it's not English
+  useEffect(() => {
+    const initial = getInitialLanguage()
+    if (initial !== 'en' && !isLanguageLoaded(initial)) {
+      loadLanguage(initial).then(() => {
+        // Force re-render so translations are picked up
+        setVersion(v => v + 1)
+      })
+    }
+  }, [])
 
   const setLanguage = useCallback((lang: Language) => {
-    setLanguageState(lang)
-    setRtl(isRTL(lang))
-
-    // Save to localStorage
+    // Save to localStorage immediately
     if (typeof window !== 'undefined') {
       localStorage.setItem(STORAGE_KEY, lang)
     }
@@ -58,7 +68,18 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     // Update document properties
     document.documentElement.lang = lang
     document.documentElement.dir = isRTL(lang) ? 'rtl' : 'ltr'
-  }, [])  // Empty deps is fine - we use setLanguageState which is stable
+
+    // Load translations on demand, then switch language
+    if (!isLanguageLoaded(lang)) {
+      loadLanguage(lang).then(() => {
+        setLanguageState(lang)
+        setRtl(isRTL(lang))
+      })
+    } else {
+      setLanguageState(lang)
+      setRtl(isRTL(lang))
+    }
+  }, [])
 
   // Translation function
   const t = useCallback(

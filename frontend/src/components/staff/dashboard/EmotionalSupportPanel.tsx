@@ -76,27 +76,27 @@ const eapLinks = [
   { label: 'Stress recovery resources', href: '/staff/eap/resources' },
 ];
 
-const peerSupportChannels = [
-  {
-    title: 'Advice exchange forum',
-    description: 'Trade practical tips for tough patron interactions.',
-  },
-  {
-    title: 'New staff questions channel',
-    description: 'Ask anything — no pressure, no judgment.',
-  },
-  {
-    title: 'Veterans share wisdom',
-    description: 'Long-time staff post real stories and advice.',
-  },
-  {
-    title: 'Cross-branch connections',
-    description: 'Match with colleagues at other branches for support.',
-  },
-];
-
 const EmotionalSupportPanel: React.FC = () => {
   const { t } = useTranslation()
+
+  const peerSupportChannels = useMemo(() => [
+    {
+      title: 'Advice exchange forum',
+      description: 'Trade practical tips for tough patron interactions.',
+    },
+    {
+      title: 'New staff questions channel',
+      description: 'Ask anything — no pressure, no judgment.',
+    },
+    {
+      title: 'Veterans share wisdom',
+      description: 'Long-time staff post real stories and advice.',
+    },
+    {
+      title: 'Cross-branch connections',
+      description: 'Match with colleagues at other branches for support.',
+    },
+  ], [t])
   const [flaggedInteraction, setFlaggedInteraction] = useState(false);
   const [stressTags, setStressTags] = useState<StressTag[]>([]);
   const [breakRequested, setBreakRequested] = useState(false);

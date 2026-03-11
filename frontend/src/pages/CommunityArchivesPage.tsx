@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Upload, BookOpen, CheckCircle2, AlertCircle, ChevronDown, ChevronUp, HelpCircle, Loader } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
@@ -26,62 +26,6 @@ interface Step {
   details: string
   examples: string[]
 }
-
-const submissionSteps: Step[] = [
-  {
-    id: 'prepare',
-    title: '1. Prepare Your Materials',
-    description: 'Gather the items you want to contribute to the community archive.',
-    details: 'Look for photographs, documents, letters, newspapers, yearbooks, maps, or other historical materials related to our community. Physical items, high-quality scans, or digital files are all welcome.',
-    examples: [
-      'Old family photographs or portraits',
-      'Letters and correspondence',
-      'Newspaper clippings about local events',
-      'Handwritten diaries or journals',
-      'Historical documents or permits',
-      'School yearbooks',
-      'Maps or blueprints',
-      'Business records',
-    ],
-  },
-  {
-    id: 'digitize',
-    title: '2. Digitize (If Needed)',
-    description: 'Convert physical materials to digital format for preservation.',
-    details: 'If you have physical items, we can help you scan them. We recommend high-resolution color scans (at least 300 DPI) to preserve quality. We also accept items already in digital format (JPG, PDF, etc.).',
-    examples: [
-      'Photographs: Color scan at 300+ DPI',
-      'Documents: Black & white scan at 300+ DPI',
-      'Large items: We can scan at the library for free',
-      'Already digital? Just upload the file directly',
-    ],
-  },
-  {
-    id: 'describe',
-    title: '3. Add Description & Metadata',
-    description: 'Tell us about the material — who, what, when, and why it matters.',
-    details: 'Provide context about what you\'re submitting. Include the date (if known), location, people involved, and why it\'s historically significant. This helps researchers find your contribution.',
-    examples: [
-      'Date or time period (e.g., "circa 1950s" or "January 15, 1987")',
-      'Location (street name, building, neighborhood)',
-      'People involved (names of people in photos or documents)',
-      'Event or context (what was happening, why this matters)',
-      'Your name as contributor (optional - you can stay anonymous)',
-    ],
-  },
-  {
-    id: 'review',
-    title: '4. Review & Rights',
-    description: 'Confirm permissions and complete the submission process.',
-    details: 'Confirm that you have the right to share this material. Most community submissions are made available to the public under a Creative Commons license, which means others can view and learn from them. You retain ownership, but agree to share with the community.',
-    examples: [
-      'You own the material (taken by you or given to you)',
-      'You have permission from the copyright holder',
-      'Material is old enough to be in public domain',
-      'You understand it will be publicly accessible',
-    ],
-  },
-]
 
 function StepCard({ step, isExpanded, onToggle }: { step: Step; isExpanded: boolean; onToggle: () => void }) {
   const { t } = useTranslation()
@@ -138,11 +82,68 @@ function StepCard({ step, isExpanded, onToggle }: { step: Step; isExpanded: bool
 }
 
 export default function CommunityArchivesPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [expandedStep, setExpandedStep] = useState<string | null>('prepare')
   const [faqOpen, setFaqOpen] = useState<Record<string, boolean>>({})
   const [submissions, setSubmissions] = useState<PublishedSubmission[]>([])
   const [isLoadingSubmissions, setIsLoadingSubmissions] = useState(true)
   const [stats, setStats] = useState({ active_courses: 0, pending_inquiries: 0, published_submissions: 0 })
+
+  const submissionSteps: Step[] = useMemo(() => [
+    {
+      id: 'prepare',
+      title: '1. Prepare Your Materials',
+      description: 'Gather the items you want to contribute to the community archive.',
+      details: 'Look for photographs, documents, letters, newspapers, yearbooks, maps, or other historical materials related to our community. Physical items, high-quality scans, or digital files are all welcome.',
+      examples: [
+        'Old family photographs or portraits',
+        'Letters and correspondence',
+        'Newspaper clippings about local events',
+        'Handwritten diaries or journals',
+        'Historical documents or permits',
+        'School yearbooks',
+        'Maps or blueprints',
+        'Business records',
+      ],
+    },
+    {
+      id: 'digitize',
+      title: '2. Digitize (If Needed)',
+      description: 'Convert physical materials to digital format for preservation.',
+      details: 'If you have physical items, we can help you scan them. We recommend high-resolution color scans (at least 300 DPI) to preserve quality. We also accept items already in digital format (JPG, PDF, etc.).',
+      examples: [
+        'Photographs: Color scan at 300+ DPI',
+        'Documents: Black & white scan at 300+ DPI',
+        'Large items: We can scan at the library for free',
+        'Already digital? Just upload the file directly',
+      ],
+    },
+    {
+      id: 'describe',
+      title: '3. Add Description & Metadata',
+      description: 'Tell us about the material — who, what, when, and why it matters.',
+      details: 'Provide context about what you\'re submitting. Include the date (if known), location, people involved, and why it\'s historically significant. This helps researchers find your contribution.',
+      examples: [
+        'Date or time period (e.g., "circa 1950s" or "January 15, 1987")',
+        'Location (street name, building, neighborhood)',
+        'People involved (names of people in photos or documents)',
+        'Event or context (what was happening, why this matters)',
+        'Your name as contributor (optional - you can stay anonymous)',
+      ],
+    },
+    {
+      id: 'review',
+      title: '4. Review & Rights',
+      description: 'Confirm permissions and complete the submission process.',
+      details: 'Confirm that you have the right to share this material. Most community submissions are made available to the public under a Creative Commons license, which means others can view and learn from them. You retain ownership, but agree to share with the community.',
+      examples: [
+        'You own the material (taken by you or given to you)',
+        'You have permission from the copyright holder',
+        'Material is old enough to be in public domain',
+        'You understand it will be publicly accessible',
+      ],
+    },
+  ], [t])
 
   useEffect(() => {
     const loadData = async () => {
