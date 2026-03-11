@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import {
   Code2,
   BookOpen,
@@ -35,69 +35,6 @@ interface Lesson {
   locked: boolean
 }
 
-const tracks: Track[] = [
-  {
-    id: 'scratch-basics',
-    name: 'Scratch Basics',
-    description: t('youthCodingTracks.learnProgrammingFundamentalsWithVisual'),
-    difficulty: 'beginner',
-    duration: '4 weeks',
-    lessons: 12,
-    enrolledCount: 342,
-    icon: <Zap aria-hidden="true" className="w-8 h-8" />,
-  },
-  {
-    id: 'web-dev-intro',
-    name: 'Web Development Intro',
-    description: t('youthCodingTracks.masterHtmlCssAndJavascript'),
-    difficulty: 'intermediate',
-    duration: '6 weeks',
-    lessons: 18,
-    enrolledCount: 256,
-    icon: <Code2 aria-hidden="true" className="w-8 h-8" />,
-  },
-  {
-    id: 'python-fundamentals',
-    name: 'Python Fundamentals',
-    description: t('youthCodingTracks.startYourJourneyWithPython'),
-    difficulty: 'beginner',
-    duration: '5 weeks',
-    lessons: 15,
-    enrolledCount: 198,
-    icon: <Code2 aria-hidden="true" className="w-8 h-8" />,
-  },
-  {
-    id: 'game-dev',
-    name: 'Game Development',
-    description: t('youthCodingTracks.createDGamesUsingPython'),
-    difficulty: 'intermediate',
-    duration: '7 weeks',
-    lessons: 20,
-    enrolledCount: 145,
-    icon: <Zap aria-hidden="true" className="w-8 h-8" />,
-  },
-  {
-    id: 'web-advanced',
-    name: 'Advanced Web Development',
-    description: t('youthCodingTracks.buildModernWebAppsWith'),
-    difficulty: 'advanced',
-    duration: '8 weeks',
-    lessons: 24,
-    enrolledCount: 87,
-    icon: <Code2 aria-hidden="true" className="w-8 h-8" />,
-  },
-  {
-    id: 'data-science',
-    name: 'Data Science with Python',
-    description: t('youthCodingTracks.exploreDataAnalysisAndVisualization'),
-    difficulty: 'advanced',
-    duration: '8 weeks',
-    lessons: 22,
-    enrolledCount: 64,
-    icon: <BarChart3 aria-hidden="true" className="w-8 h-8" />,
-  },
-]
-
 const mockLessons: Lesson[] = [
   { id: '1', title: 'Welcome to Scratch', trackId: 'scratch-basics', position: 1, duration: 15, completed: true, locked: false },
   { id: '2', title: 'Sprites and Motion', trackId: 'scratch-basics', position: 2, duration: 20, completed: true, locked: false },
@@ -118,6 +55,68 @@ function getDifficultyColor(difficulty: Track['difficulty']): string {
 
 export default function YouthCodingTracksPage(): React.ReactElement {
   const { t } = useTranslation()
+  const tracks: Track[] = useMemo(() => [
+    {
+      id: 'scratch-basics',
+      name: 'Scratch Basics',
+      description: t('youthCodingTracks.learnProgrammingFundamentalsWithVisual'),
+      difficulty: 'beginner',
+      duration: '4 weeks',
+      lessons: 12,
+      enrolledCount: 342,
+      icon: <Zap aria-hidden="true" className="w-8 h-8" />,
+    },
+    {
+      id: 'web-dev-intro',
+      name: 'Web Development Intro',
+      description: t('youthCodingTracks.masterHtmlCssAndJavascript'),
+      difficulty: 'intermediate',
+      duration: '6 weeks',
+      lessons: 18,
+      enrolledCount: 256,
+      icon: <Code2 aria-hidden="true" className="w-8 h-8" />,
+    },
+    {
+      id: 'python-fundamentals',
+      name: 'Python Fundamentals',
+      description: t('youthCodingTracks.startYourJourneyWithPython'),
+      difficulty: 'beginner',
+      duration: '5 weeks',
+      lessons: 15,
+      enrolledCount: 198,
+      icon: <Code2 aria-hidden="true" className="w-8 h-8" />,
+    },
+    {
+      id: 'game-dev',
+      name: 'Game Development',
+      description: t('youthCodingTracks.createDGamesUsingPython'),
+      difficulty: 'intermediate',
+      duration: '7 weeks',
+      lessons: 20,
+      enrolledCount: 145,
+      icon: <Zap aria-hidden="true" className="w-8 h-8" />,
+    },
+    {
+      id: 'web-advanced',
+      name: 'Advanced Web Development',
+      description: t('youthCodingTracks.buildModernWebAppsWith'),
+      difficulty: 'advanced',
+      duration: '8 weeks',
+      lessons: 24,
+      enrolledCount: 87,
+      icon: <Code2 aria-hidden="true" className="w-8 h-8" />,
+    },
+    {
+      id: 'data-science',
+      name: 'Data Science with Python',
+      description: t('youthCodingTracks.exploreDataAnalysisAndVisualization'),
+      difficulty: 'advanced',
+      duration: '8 weeks',
+      lessons: 22,
+      enrolledCount: 64,
+      icon: <BarChart3 aria-hidden="true" className="w-8 h-8" />,
+    },
+  ], [t])
   const [selectedTrack, setSelectedTrack] = useState<string | null>(null)
   const [enrolledTracks, setEnrolledTracks] = useState<string[]>([])
   const [difficultyFilter, setDifficultyFilter] = useState<'all' | 'beginner' | 'intermediate' | 'advanced'>('all')

@@ -209,7 +209,17 @@ export interface FileUploadResponse {
   message: string
 }
 
+export interface FiscalSponsorInfo {
+  mode: 'library' | 'friends' | 'shared'
+  sponsor_name: string | null
+  contact_email: string | null
+}
+
 // ==================== Author API ====================
+
+export async function getFiscalSponsorInfo(): Promise<FiscalSponsorInfo> {
+  return fetchApi<FiscalSponsorInfo>('/indie/fiscal-sponsor/info')
+}
 
 export async function registerAsAuthor(data: {
   pen_name: string

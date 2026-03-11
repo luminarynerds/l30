@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Baby, BookOpen, Code2, Cpu, Users, Archive, Sparkles } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
@@ -11,46 +12,45 @@ interface YouthProgram {
   ageGroup: string
 }
 
-const youthPrograms: YouthProgram[] = [
-  {
-    title: 'Homework Help',
-    description: t('youth.dropInForAfterSchool'),
-    href: '/youth/homework-help',
-    icon: <BookOpen aria-hidden="true" className="h-5 w-5" />,
-    ageGroup: 'Grades 3-12',
-  },
-  {
-    title: 'Coding Tracks',
-    description: t('youth.beginnerToAdvancedCodingPathways'),
-    href: '/youth/coding-tracks',
-    icon: <Code2 aria-hidden="true" className="h-5 w-5" />,
-    ageGroup: 'Ages 10-18',
-  },
-  {
-    title: 'Teen Tech Mentors',
-    description: t('youth.getPairedWithYouthMentors'),
-    href: '/youth/teen-mentors',
-    icon: <Users aria-hidden="true" className="h-5 w-5" />,
-    ageGroup: 'Ages 12-18',
-  },
-  {
-    title: 'Youth Makerspace',
-    description: t('youth.designBuildAndPrototypeWith'),
-    href: '/youth/makerspace',
-    icon: <Cpu aria-hidden="true" className="h-5 w-5" />,
-    ageGroup: 'Ages 9-18',
-  },
-  {
-    title: 'Community Archives',
-    description: t('youth.collectLocalStoriesAndPreserve'),
-    href: '/youth/archives',
-    icon: <Archive aria-hidden="true" className="h-5 w-5" />,
-    ageGroup: 'Ages 12-18',
-  },
-]
-
 export default function YouthPage(): React.ReactElement {
   const { t } = useTranslation()
+  const youthPrograms: YouthProgram[] = useMemo(() => [
+    {
+      title: 'Homework Help',
+      description: t('youth.dropInForAfterSchool'),
+      href: '/youth/homework-help',
+      icon: <BookOpen aria-hidden="true" className="h-5 w-5" />,
+      ageGroup: 'Grades 3-12',
+    },
+    {
+      title: 'Coding Tracks',
+      description: t('youth.beginnerToAdvancedCodingPathways'),
+      href: '/youth/coding-tracks',
+      icon: <Code2 aria-hidden="true" className="h-5 w-5" />,
+      ageGroup: 'Ages 10-18',
+    },
+    {
+      title: 'Teen Tech Mentors',
+      description: t('youth.getPairedWithYouthMentors'),
+      href: '/youth/teen-mentors',
+      icon: <Users aria-hidden="true" className="h-5 w-5" />,
+      ageGroup: 'Ages 12-18',
+    },
+    {
+      title: 'Youth Makerspace',
+      description: t('youth.designBuildAndPrototypeWith'),
+      href: '/youth/makerspace',
+      icon: <Cpu aria-hidden="true" className="h-5 w-5" />,
+      ageGroup: 'Ages 9-18',
+    },
+    {
+      title: 'Community Archives',
+      description: t('youth.collectLocalStoriesAndPreserve'),
+      href: '/youth/archives',
+      icon: <Archive aria-hidden="true" className="h-5 w-5" />,
+      ageGroup: 'Ages 12-18',
+    },
+  ], [t])
   return (
     <StandardPageLayout
       title="Kids & Teens"

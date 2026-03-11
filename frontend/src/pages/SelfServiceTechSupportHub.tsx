@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import {
   BookOpen,
@@ -34,110 +34,7 @@ interface FAQItem {
   category: string
 }
 
-const guides: Guide[] = [
-  {
-    id: 'wifi-troubleshooting',
-    title: 'WiFi Troubleshooting',
-    description: 'Can\'t connect or WiFi keeps dropping? Interactive troubleshooter to fix your specific problem.',
-    icon: <Wifi className="w-6 h-6" />,
-    route: '/guides/wifi-troubleshooting',
-    duration: '10-15 minutes',
-    difficulty: 'beginner',
-    category: 'devices',
-  },
-  {
-    id: 'password-reset',
-    title: t('selfServiceTechSupportHub.resetAForgottenPassword'),
-    description: t('selfServiceTechSupportHub.forgotYourEmailPasswordOr'),
-    icon: <Mail className="w-6 h-6" />,
-    route: '/guides/password-reset',
-    duration: '10-15 minutes',
-    difficulty: 'beginner',
-    category: 'security',
-  },
-  {
-    id: 'email-setup',
-    title: t('selfServiceTechSupportHub.creatingAnEmailAccount'),
-    description: t('selfServiceTechSupportHub.setUpYourFirstFree'),
-    icon: <Mail className="w-6 h-6" />,
-    route: '/guides/email-account',
-    duration: '15-20 minutes',
-    difficulty: 'beginner',
-    category: 'email',
-  },
-  {
-    id: 'email-on-phone',
-    title: t('selfServiceTechSupportHub.checkEmailOnYourPhone'),
-    description: t('selfServiceTechSupportHub.setUpGmailOutlookOr'),
-    icon: <Smartphone className="w-6 h-6" />,
-    route: '/guides/email-on-phone',
-    duration: '10-15 minutes',
-    difficulty: 'beginner',
-    category: 'devices',
-  },
-  {
-    id: 'wireless-printing',
-    title: t('selfServiceTechSupportHub.wirelessPrintingAtTheLibrary'),
-    description: t('selfServiceTechSupportHub.learnHowToPrintFrom'),
-    icon: <Printer className="w-6 h-6" />,
-    route: '/guides/wireless-printing',
-    duration: '10-15 minutes',
-    difficulty: 'beginner',
-    category: 'printing',
-  },
-  {
-    id: 'check-print-jobs',
-    title: t('selfServiceTechSupportHub.checkYourPrintJobStatus'),
-    description: t('selfServiceTechSupportHub.seeIfYourPrintJob'),
-    icon: <Printer className="w-6 h-6" />,
-    route: '/guides/check-print-jobs',
-    duration: '5-10 minutes',
-    difficulty: 'beginner',
-    category: 'printing',
-  },
-  {
-    id: 'library-card',
-    title: t('selfServiceTechSupportHub.getYourLibraryCard'),
-    description: t('selfServiceTechSupportHub.easyStepByStepGuide'),
-    icon: <Mail className="w-6 h-6" />,
-    route: '/guides/library-card',
-    duration: '5-10 minutes',
-    difficulty: 'beginner',
-    category: 'email',
-  },
-  {
-    id: 'scam-recognition',
-    title: 'Recognizing & Avoiding Scams',
-    description: t('selfServiceTechSupportHub.learnToSpotCommonOnline'),
-    icon: <Mail className="w-6 h-6" />,
-    route: '/guides/scam-recognition',
-    duration: '20-25 minutes',
-    difficulty: 'beginner',
-    category: 'security',
-  },
-  {
-    id: 'email-basics',
-    title: 'Email Basics',
-    description: t('selfServiceTechSupportHub.learnHowToSendReceive'),
-    icon: <Mail className="w-6 h-6" />,
-    route: '/guides/email-basics',
-    duration: '20-25 minutes',
-    difficulty: 'beginner',
-    category: 'email',
-    isComingSoon: true,
-  },
-  {
-    id: 'wifi-connect',
-    title: 'Connecting to WiFi',
-    description: t('selfServiceTechSupportHub.stepByStepInstructionsFor'),
-    icon: <Wifi className="w-6 h-6" />,
-    route: '/guides/wifi-connection',
-    duration: '5-10 minutes',
-    difficulty: 'beginner',
-    category: 'devices',
-    isComingSoon: true,
-  },
-]
+// guides moved inside SelfServiceTechSupportHub component
 
 const faqs: FAQItem[] = [
   {
@@ -187,6 +84,112 @@ const categories = [
 
 export default function SelfServiceTechSupportHub(): React.ReactElement {
   const { t } = useTranslation()
+
+  const guides: Guide[] = useMemo(() => [
+    {
+      id: 'wifi-troubleshooting',
+      title: 'WiFi Troubleshooting',
+      description: 'Can\'t connect or WiFi keeps dropping? Interactive troubleshooter to fix your specific problem.',
+      icon: <Wifi className="w-6 h-6" />,
+      route: '/guides/wifi-troubleshooting',
+      duration: '10-15 minutes',
+      difficulty: 'beginner',
+      category: 'devices',
+    },
+    {
+      id: 'password-reset',
+      title: t('selfServiceTechSupportHub.resetAForgottenPassword'),
+      description: t('selfServiceTechSupportHub.forgotYourEmailPasswordOr'),
+      icon: <Mail className="w-6 h-6" />,
+      route: '/guides/password-reset',
+      duration: '10-15 minutes',
+      difficulty: 'beginner',
+      category: 'security',
+    },
+    {
+      id: 'email-setup',
+      title: t('selfServiceTechSupportHub.creatingAnEmailAccount'),
+      description: t('selfServiceTechSupportHub.setUpYourFirstFree'),
+      icon: <Mail className="w-6 h-6" />,
+      route: '/guides/email-account',
+      duration: '15-20 minutes',
+      difficulty: 'beginner',
+      category: 'email',
+    },
+    {
+      id: 'email-on-phone',
+      title: t('selfServiceTechSupportHub.checkEmailOnYourPhone'),
+      description: t('selfServiceTechSupportHub.setUpGmailOutlookOr'),
+      icon: <Smartphone className="w-6 h-6" />,
+      route: '/guides/email-on-phone',
+      duration: '10-15 minutes',
+      difficulty: 'beginner',
+      category: 'devices',
+    },
+    {
+      id: 'wireless-printing',
+      title: t('selfServiceTechSupportHub.wirelessPrintingAtTheLibrary'),
+      description: t('selfServiceTechSupportHub.learnHowToPrintFrom'),
+      icon: <Printer className="w-6 h-6" />,
+      route: '/guides/wireless-printing',
+      duration: '10-15 minutes',
+      difficulty: 'beginner',
+      category: 'printing',
+    },
+    {
+      id: 'check-print-jobs',
+      title: t('selfServiceTechSupportHub.checkYourPrintJobStatus'),
+      description: t('selfServiceTechSupportHub.seeIfYourPrintJob'),
+      icon: <Printer className="w-6 h-6" />,
+      route: '/guides/check-print-jobs',
+      duration: '5-10 minutes',
+      difficulty: 'beginner',
+      category: 'printing',
+    },
+    {
+      id: 'library-card',
+      title: t('selfServiceTechSupportHub.getYourLibraryCard'),
+      description: t('selfServiceTechSupportHub.easyStepByStepGuide'),
+      icon: <Mail className="w-6 h-6" />,
+      route: '/guides/library-card',
+      duration: '5-10 minutes',
+      difficulty: 'beginner',
+      category: 'email',
+    },
+    {
+      id: 'scam-recognition',
+      title: 'Recognizing & Avoiding Scams',
+      description: t('selfServiceTechSupportHub.learnToSpotCommonOnline'),
+      icon: <Mail className="w-6 h-6" />,
+      route: '/guides/scam-recognition',
+      duration: '20-25 minutes',
+      difficulty: 'beginner',
+      category: 'security',
+    },
+    {
+      id: 'email-basics',
+      title: 'Email Basics',
+      description: t('selfServiceTechSupportHub.learnHowToSendReceive'),
+      icon: <Mail className="w-6 h-6" />,
+      route: '/guides/email-basics',
+      duration: '20-25 minutes',
+      difficulty: 'beginner',
+      category: 'email',
+      isComingSoon: true,
+    },
+    {
+      id: 'wifi-connect',
+      title: 'Connecting to WiFi',
+      description: t('selfServiceTechSupportHub.stepByStepInstructionsFor'),
+      icon: <Wifi className="w-6 h-6" />,
+      route: '/guides/wifi-connection',
+      duration: '5-10 minutes',
+      difficulty: 'beginner',
+      category: 'devices',
+      isComingSoon: true,
+    },
+  ], [t])
+
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [expandedFAQ, setExpandedFAQ] = useState<string | null>(null)

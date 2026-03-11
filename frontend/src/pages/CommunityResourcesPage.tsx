@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Users,
@@ -74,41 +74,6 @@ const quickAccessSections: QuickAccessSection[] = [
 ]
 
 
-const communityServices = [
-  {
-    name: 'Little Schitt Creek Food Bank',
-    description: t('communityResources.emergencyFoodAssistanceForFamilies'),
-    address: '500 Helping Hand Way',
-    phone: '(555) 123-6789',
-    hours: 'Tue, Thu: 10 AM - 4 PM, Sat: 9 AM - 12 PM',
-    services: ['Food Hampers', 'Baby Supplies', 'Pet Food'],
-  },
-  {
-    name: 'Community Health Centre',
-    description: t('communityResources.primaryHealthcareForAllCommunity'),
-    address: '150 Wellness Drive',
-    phone: '(555) 123-7890',
-    hours: 'Mon-Fri: 8 AM - 6 PM',
-    services: ['Medical', 'Dental', 'Mental Health'],
-  },
-  {
-    name: 'Senior Services Centre',
-    description: t('communityResources.programsAndSupportForOlder'),
-    address: '75 Golden Years Lane',
-    phone: '(555) 123-8901',
-    hours: 'Mon-Fri: 9 AM - 4 PM',
-    services: ['Meals', 'Transportation', 'Social Programs'],
-  },
-  {
-    name: 'Youth Drop-In Centre',
-    description: t('communityResources.safeSpaceAndProgramsFor'),
-    address: '200 Future Street',
-    phone: '(555) 123-9012',
-    hours: 'Mon-Sat: 3 PM - 9 PM',
-    services: ['Homework Help', 'Recreation', 'Counseling'],
-  },
-]
-
 interface FinancialResource {
   title: string
   description: string
@@ -116,62 +81,97 @@ interface FinancialResource {
   features: string[]
 }
 
-const financialWellnessResources: FinancialResource[] = [
-  {
-    title: 'Budgeting Tools & Workshops',
-    description: t('communityResources.learnToManageYourMoney'),
-    icon: <PiggyBank aria-hidden="true" className="w-6 h-6" />,
-    features: ['Budget templates', 'Expense tracking', 'Savings strategies', 'Debt management'],
-  },
-  {
-    title: 'Investment Basics',
-    description: t('communityResources.educationalResourcesOnInvestingFundamentals'),
-    icon: <TrendingUp aria-hidden="true" className="w-6 h-6" />,
-    features: ['Investment guides', 'Retirement planning', 'Risk assessment', 'Online courses'],
-  },
-  {
-    title: 'Credit Building Program',
-    description: t('communityResources.understandAndImproveYourCredit'),
-    icon: <CreditCard aria-hidden="true" className="w-6 h-6" />,
-    features: ['Free credit reports', 'Score improvement tips', 'Dispute assistance', 'Identity protection'],
-  },
-  {
-    title: 'Homebuyer Education',
-    description: t('communityResources.firstTimeHomebuyerResourcesIncluding'),
-    icon: <Landmark aria-hidden="true" className="w-6 h-6" />,
-    features: ['Mortgage calculators', 'Assistance programs', 'HUD-approved courses', 'Closing cost guides'],
-  },
-]
-
-const volunteerOpportunities = [
-  {
-    organization: 'Food Bank',
-    role: 'Food Sorter & Packer',
-    commitment: '4 hours/week',
-    description: t('communityResources.helpSortAndPackFood'),
-  },
-  {
-    organization: 'Library',
-    role: 'Literacy Tutor',
-    commitment: '2 hours/week',
-    description: t('communityResources.helpAdultsImproveTheirReading'),
-  },
-  {
-    organization: 'Senior Centre',
-    role: 'Friendly Visitor',
-    commitment: '1-2 hours/week',
-    description: t('communityResources.visitIsolatedSeniorsForCompanionship'),
-  },
-  {
-    organization: 'Community Garden',
-    role: 'Garden Helper',
-    commitment: 'Seasonal, flexible',
-    description: t('communityResources.helpMaintainTheCommunityGarden'),
-  },
-]
-
 export default function CommunityResourcesPage(): React.ReactElement {
   const { t } = useTranslation()
+
+  const communityServices = useMemo(() => [
+    {
+      name: 'Little Schitt Creek Food Bank',
+      description: t('communityResources.emergencyFoodAssistanceForFamilies'),
+      address: '500 Helping Hand Way',
+      phone: '(555) 123-6789',
+      hours: 'Tue, Thu: 10 AM - 4 PM, Sat: 9 AM - 12 PM',
+      services: ['Food Hampers', 'Baby Supplies', 'Pet Food'],
+    },
+    {
+      name: 'Community Health Centre',
+      description: t('communityResources.primaryHealthcareForAllCommunity'),
+      address: '150 Wellness Drive',
+      phone: '(555) 123-7890',
+      hours: 'Mon-Fri: 8 AM - 6 PM',
+      services: ['Medical', 'Dental', 'Mental Health'],
+    },
+    {
+      name: 'Senior Services Centre',
+      description: t('communityResources.programsAndSupportForOlder'),
+      address: '75 Golden Years Lane',
+      phone: '(555) 123-8901',
+      hours: 'Mon-Fri: 9 AM - 4 PM',
+      services: ['Meals', 'Transportation', 'Social Programs'],
+    },
+    {
+      name: 'Youth Drop-In Centre',
+      description: t('communityResources.safeSpaceAndProgramsFor'),
+      address: '200 Future Street',
+      phone: '(555) 123-9012',
+      hours: 'Mon-Sat: 3 PM - 9 PM',
+      services: ['Homework Help', 'Recreation', 'Counseling'],
+    },
+  ], [t])
+
+  const financialWellnessResources: FinancialResource[] = useMemo(() => [
+    {
+      title: 'Budgeting Tools & Workshops',
+      description: t('communityResources.learnToManageYourMoney'),
+      icon: <PiggyBank aria-hidden="true" className="w-6 h-6" />,
+      features: ['Budget templates', 'Expense tracking', 'Savings strategies', 'Debt management'],
+    },
+    {
+      title: 'Investment Basics',
+      description: t('communityResources.educationalResourcesOnInvestingFundamentals'),
+      icon: <TrendingUp aria-hidden="true" className="w-6 h-6" />,
+      features: ['Investment guides', 'Retirement planning', 'Risk assessment', 'Online courses'],
+    },
+    {
+      title: 'Credit Building Program',
+      description: t('communityResources.understandAndImproveYourCredit'),
+      icon: <CreditCard aria-hidden="true" className="w-6 h-6" />,
+      features: ['Free credit reports', 'Score improvement tips', 'Dispute assistance', 'Identity protection'],
+    },
+    {
+      title: 'Homebuyer Education',
+      description: t('communityResources.firstTimeHomebuyerResourcesIncluding'),
+      icon: <Landmark aria-hidden="true" className="w-6 h-6" />,
+      features: ['Mortgage calculators', 'Assistance programs', 'HUD-approved courses', 'Closing cost guides'],
+    },
+  ], [t])
+
+  const volunteerOpportunities = useMemo(() => [
+    {
+      organization: 'Food Bank',
+      role: 'Food Sorter & Packer',
+      commitment: '4 hours/week',
+      description: t('communityResources.helpSortAndPackFood'),
+    },
+    {
+      organization: 'Library',
+      role: 'Literacy Tutor',
+      commitment: '2 hours/week',
+      description: t('communityResources.helpAdultsImproveTheirReading'),
+    },
+    {
+      organization: 'Senior Centre',
+      role: 'Friendly Visitor',
+      commitment: '1-2 hours/week',
+      description: t('communityResources.visitIsolatedSeniorsForCompanionship'),
+    },
+    {
+      organization: 'Community Garden',
+      role: 'Garden Helper',
+      commitment: 'Seasonal, flexible',
+      description: t('communityResources.helpMaintainTheCommunityGarden'),
+    },
+  ], [t])
   const [activeTab, setActiveTab] = useState<TabId>('resources')
   const [searchQuery, setSearchQuery] = useState('')
 

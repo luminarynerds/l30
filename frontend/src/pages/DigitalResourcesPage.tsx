@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Monitor, Newspaper, GraduationCap, Languages,
@@ -47,196 +47,7 @@ interface Resource {
   }
 }
 
-const startHereResources: Resource[] = [
-  {
-    name: 'Palace Project',
-    description: 'eBooks and audiobooks from an open-source platform built by libraries, for libraries.',
-    icon: BookOpen,
-    link: '/palace',
-    details: 'The Palace Project is a free, open-source app created by libraries to give you direct access to eBooks and audiobooks without corporate middlemen. Built by the same team behind SimplyE at NYPL. No waitlists on most titles, no tracking, no upsells.',
-    timeEstimate: '3 minutes',
-    difficulty: 'easy',
-    accountRequirements: 'Library card number only',
-    deviceSupport: 'Desktop + Mobile + App (iOS & Android)',
-    features: ['Open-source platform built by libraries', 'eBooks & audiobooks', 'No corporate middlemen or tracking', 'OPDS-based open catalog', 'Supports EPUB, PDF, and audiobook formats', 'No waitlists on most titles'],
-    offlineAccess: true,
-    downloadLimits: 'Varies by title availability',
-    exitStrategy: {
-      service: 'Palace Project',
-      steps: ['Simply stop using the app or browser', 'No account cancellation needed', 'Borrowed items automatically return at due date'],
-      timeline: 'Your account is tied to your library card - no separate data to manage',
-    },
-  },
-  {
-    name: 'Project Gutenberg',
-    description: '75,000+ free eBooks. No waitlists, no due dates. Yours to keep forever.',
-    icon: BookOpen,
-    link: '/gutenberg',
-    details: 'The oldest digital library in the world. Download classic literature, history, science, poetry, and more in any format. No library card needed.',
-    timeEstimate: '1 minute',
-    difficulty: 'easy',
-    accountRequirements: 'None - completely free and open to everyone',
-    deviceSupport: 'Any device with a browser or e-reader',
-    features: ['75,000+ free eBooks', 'Download in EPUB, Kindle, HTML, or plain text', 'No account needed', 'Keep books forever', '60+ languages'],
-    offlineAccess: true,
-    exitStrategy: {
-      service: 'Project Gutenberg',
-      steps: ['Nothing to cancel - these are free public domain books', 'No account exists to close', 'Downloaded books are yours permanently'],
-      timeline: 'No account, no data, no commitment',
-    },
-  },
-  {
-    name: 'Indie Authors',
-    description: t('digitalResources.staffVettedIndependentWritersFresh'),
-    icon: PenLine,
-    link: '/indie/discover',
-    details: 'Our growing catalog of independent authors, each title reviewed by library staff before it enters the collection. Your reads directly support real writers.',
-    timeEstimate: '2 minutes',
-    difficulty: 'easy',
-    accountRequirements: 'Library card number only',
-    deviceSupport: 'Desktop + Mobile',
-    features: ['Every title reviewed by library staff', 'Support independent authors directly', 'Diverse genres and perspectives', 'Growing collection'],
-    offlineAccess: true,
-    exitStrategy: {
-      service: 'Indie Authors',
-      steps: ['Simply stop browsing the catalog', 'No separate account to manage', 'Access tied to your library card'],
-      timeline: 'Available as long as you have an active library card',
-    },
-  },
-  {
-    name: 'Kanopy',
-    description: t('digitalResources.independentFilmsDocumentariesAndEducational'),
-    icon: Film,
-    details: 'Stream award-winning indie films, thought-provoking documentaries, and educational content. 10 plays per month with your library card.',
-    timeEstimate: '3 minutes',
-    difficulty: 'easy',
-    accountRequirements: 'Library card number only',
-    deviceSupport: 'Desktop + Mobile + App + Smart TV',
-    features: ['Independent & art-house films', 'Documentaries & educational content', '10 plays per month', 'No waitlists', 'Stream on any device'],
-    offlineAccess: false,
-    downloadLimits: '10 plays per month',
-    privacyPolicyUrl: 'https://www.kanopy.com/privacy',
-    exitStrategy: {
-      service: 'Kanopy',
-      steps: ['Simply stop using Kanopy', 'No account cancellation needed', 'Plays auto-expire after 72 hours'],
-      timeline: 'Your account remains on file, plays reset monthly',
-    },
-  },
-]
-
-const otherResources: Resource[] = [
-  {
-    name: 'Freegal Music',
-    description: t('digitalResources.streamAndDownloadMillionsOf'),
-    icon: Music,
-    details: '5 downloads per week that you keep forever, plus unlimited streaming.',
-    timeEstimate: '3 minutes',
-    difficulty: 'easy',
-    accountRequirements: 'Library card number only',
-    deviceSupport: 'Desktop + Mobile + App',
-    features: ['Millions of songs', '5 downloads/week (keep forever)', 'Unlimited streaming', 'High-quality MP3s', 'Create playlists'],
-    offlineAccess: true,
-    downloadLimits: '5 downloads per week (keep forever)',
-    privacyPolicyUrl: 'https://www.freegalmusic.com/privacy-policy',
-    exitStrategy: {
-      service: 'Freegal Music',
-      steps: ['Simply stop using Freegal', 'No account cancellation required', 'Downloaded songs remain yours forever'],
-      timeline: 'Your account remains on file, downloaded music is yours permanently',
-    },
-  },
-  {
-    name: 'PressReader',
-    description: '7,000+ newspapers and magazines from around the world.',
-    icon: Newspaper,
-    details: 'Read current issues of newspapers and magazines from over 100 countries in 60+ languages.',
-    timeEstimate: '3 minutes',
-    difficulty: 'easy',
-    accountRequirements: 'Library card number only',
-    deviceSupport: 'Desktop + Mobile + Tablet + App',
-    features: ['7,000+ publications', '60+ languages', '100+ countries', 'Current issues only', 'Read offline after download'],
-    offlineAccess: true,
-    privacyPolicyUrl: 'https://www.pressreader.com/privacy-policy',
-    exitStrategy: {
-      service: 'PressReader',
-      steps: ['Simply stop visiting PressReader', 'No account creation needed', 'No cancellation required'],
-      timeline: 'No account to manage - access controlled by library card',
-    },
-  },
-  {
-    name: 'Consumer Reports',
-    description: t('digitalResources.unbiasedProductReviewsAndRatings'),
-    icon: ClipboardCheck,
-    details: 'Full access to Consumer Reports product testing, reviews, and buying guides. Covers electronics, appliances, cars, health, and more.',
-    timeEstimate: '2 minutes',
-    difficulty: 'easy',
-    accountRequirements: 'Library card number only',
-    deviceSupport: 'Desktop + Mobile',
-    features: ['Unbiased product testing', 'Detailed buying guides', 'Car reviews & reliability ratings', 'Health & food safety reports'],
-    offlineAccess: false,
-    privacyPolicyUrl: 'https://www.consumerreports.org/cro/customerservice/privacy-policy/highlights/index.htm',
-    exitStrategy: {
-      service: 'Consumer Reports',
-      steps: ['Simply stop visiting Consumer Reports through the library', 'No account cancellation needed', 'Access controlled by library card'],
-      timeline: 'No personal account to manage',
-    },
-  },
-  {
-    name: 'LinkedIn Learning',
-    description: t('digitalResources.professionalDevelopmentCoursesInBusiness'),
-    icon: GraduationCap,
-    details: 'Unlimited access to thousands of video courses. Earn certificates of completion.',
-    timeEstimate: '5 minutes',
-    difficulty: 'easy',
-    accountRequirements: 'Library card + LinkedIn account (free)',
-    deviceSupport: 'Desktop + Mobile + App',
-    features: ['Unlimited courses', 'Certificates of completion', 'Expert instructors', 'Business, tech, creative content', 'Download for offline viewing'],
-    offlineAccess: true,
-    privacyPolicyUrl: 'https://www.linkedin.com/legal/privacy-policy',
-    exitStrategy: {
-      service: 'LinkedIn Learning',
-      steps: ['Log into your LinkedIn account', 'Go to Account > Manage your account > Learning', 'Visit "Settings"', 'Select "Remove LinkedIn Learning from my account"'],
-      timeline: 'Your access to courses will be removed immediately, but your certificates remain',
-    },
-  },
-  {
-    name: 'Mango Languages',
-    description: t('digitalResources.learnLanguagesWithConversationBased'),
-    icon: Languages,
-    details: 'Interactive lessons focus on practical conversation skills. Includes ESL courses.',
-    timeEstimate: '10 minutes',
-    difficulty: 'medium',
-    accountRequirements: 'Library card number only',
-    deviceSupport: 'Desktop + Mobile + App',
-    features: ['70+ languages', 'Conversation-based', 'ESL courses', 'Progress tracking', 'Mobile app available'],
-    offlineAccess: true,
-    privacyPolicyUrl: 'https://mangolanguages.com/legal/privacy-policy/',
-    exitStrategy: {
-      service: 'Mango Languages',
-      steps: ['Simply stop using the platform', 'No account cancellation needed', 'Your progress is automatically saved'],
-      timeline: 'Your account remains on file as long as you have an active library card',
-    },
-  },
-  {
-    name: 'Ancestry Library Edition',
-    description: t('digitalResources.billionsOfGenealogyRecordsFor'),
-    icon: ScrollText,
-    badge: 'In-library only',
-    badgeColor: 'text-lsc-orange dark:text-lsc-orange-light',
-    details: 'Access historical records, family trees, and DNA insights. Must be used on library computers.',
-    timeEstimate: '5 minutes',
-    difficulty: 'medium',
-    accountRequirements: 'None - access through library computers only',
-    deviceSupport: 'In-library computers only',
-    features: ['Billions of genealogy records', 'Historical documents', 'Family tree builder', 'DNA matches', 'Expert guidance'],
-    offlineAccess: false,
-    privacyPolicyUrl: 'https://www.ancestrylibrary.com/c/legal/privacystatement',
-    exitStrategy: {
-      service: 'Ancestry Library Edition',
-      steps: ['This is an in-library service with no account', 'No cancellation needed', 'Simply use it during library hours'],
-      timeline: 'Available on library computers during all operating hours',
-    },
-  },
-]
+// startHereResources and otherResources moved inside DigitalResourcesPage component
 
 const useCaseGuide = [
   { need: 'New eBooks & audiobooks', service: 'Palace Project', note: 'Open-source, no middlemen' },
@@ -473,9 +284,201 @@ function ResourceCard({ resource, expanded, onToggle }: {
 
 
 export default function DigitalResourcesPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set())
   const { features } = useOrganizationFeatures()
   const streamingEnabled = isStreamingEnabled(features)
+
+  const startHereResources: Resource[] = useMemo(() => [
+    {
+      name: 'Palace Project',
+      description: 'eBooks and audiobooks from an open-source platform built by libraries, for libraries.',
+      icon: BookOpen,
+      link: '/palace',
+      details: 'The Palace Project is a free, open-source app created by libraries to give you direct access to eBooks and audiobooks without corporate middlemen. Built by the same team behind SimplyE at NYPL. No waitlists on most titles, no tracking, no upsells.',
+      timeEstimate: '3 minutes',
+      difficulty: 'easy',
+      accountRequirements: 'Library card number only',
+      deviceSupport: 'Desktop + Mobile + App (iOS & Android)',
+      features: ['Open-source platform built by libraries', 'eBooks & audiobooks', 'No corporate middlemen or tracking', 'OPDS-based open catalog', 'Supports EPUB, PDF, and audiobook formats', 'No waitlists on most titles'],
+      offlineAccess: true,
+      downloadLimits: 'Varies by title availability',
+      exitStrategy: {
+        service: 'Palace Project',
+        steps: ['Simply stop using the app or browser', 'No account cancellation needed', 'Borrowed items automatically return at due date'],
+        timeline: 'Your account is tied to your library card - no separate data to manage',
+      },
+    },
+    {
+      name: 'Project Gutenberg',
+      description: '75,000+ free eBooks. No waitlists, no due dates. Yours to keep forever.',
+      icon: BookOpen,
+      link: '/gutenberg',
+      details: 'The oldest digital library in the world. Download classic literature, history, science, poetry, and more in any format. No library card needed.',
+      timeEstimate: '1 minute',
+      difficulty: 'easy',
+      accountRequirements: 'None - completely free and open to everyone',
+      deviceSupport: 'Any device with a browser or e-reader',
+      features: ['75,000+ free eBooks', 'Download in EPUB, Kindle, HTML, or plain text', 'No account needed', 'Keep books forever', '60+ languages'],
+      offlineAccess: true,
+      exitStrategy: {
+        service: 'Project Gutenberg',
+        steps: ['Nothing to cancel - these are free public domain books', 'No account exists to close', 'Downloaded books are yours permanently'],
+        timeline: 'No account, no data, no commitment',
+      },
+    },
+    {
+      name: 'Indie Authors',
+      description: t('digitalResources.staffVettedIndependentWritersFresh'),
+      icon: PenLine,
+      link: '/indie/discover',
+      details: 'Our growing catalog of independent authors, each title reviewed by library staff before it enters the collection. Your reads directly support real writers.',
+      timeEstimate: '2 minutes',
+      difficulty: 'easy',
+      accountRequirements: 'Library card number only',
+      deviceSupport: 'Desktop + Mobile',
+      features: ['Every title reviewed by library staff', 'Support independent authors directly', 'Diverse genres and perspectives', 'Growing collection'],
+      offlineAccess: true,
+      exitStrategy: {
+        service: 'Indie Authors',
+        steps: ['Simply stop browsing the catalog', 'No separate account to manage', 'Access tied to your library card'],
+        timeline: 'Available as long as you have an active library card',
+      },
+    },
+    {
+      name: 'Kanopy',
+      description: t('digitalResources.independentFilmsDocumentariesAndEducational'),
+      icon: Film,
+      details: 'Stream award-winning indie films, thought-provoking documentaries, and educational content. 10 plays per month with your library card.',
+      timeEstimate: '3 minutes',
+      difficulty: 'easy',
+      accountRequirements: 'Library card number only',
+      deviceSupport: 'Desktop + Mobile + App + Smart TV',
+      features: ['Independent & art-house films', 'Documentaries & educational content', '10 plays per month', 'No waitlists', 'Stream on any device'],
+      offlineAccess: false,
+      downloadLimits: '10 plays per month',
+      privacyPolicyUrl: 'https://www.kanopy.com/privacy',
+      exitStrategy: {
+        service: 'Kanopy',
+        steps: ['Simply stop using Kanopy', 'No account cancellation needed', 'Plays auto-expire after 72 hours'],
+        timeline: 'Your account remains on file, plays reset monthly',
+      },
+    },
+  ], [t])
+
+  const otherResources: Resource[] = useMemo(() => [
+    {
+      name: 'Freegal Music',
+      description: t('digitalResources.streamAndDownloadMillionsOf'),
+      icon: Music,
+      details: '5 downloads per week that you keep forever, plus unlimited streaming.',
+      timeEstimate: '3 minutes',
+      difficulty: 'easy',
+      accountRequirements: 'Library card number only',
+      deviceSupport: 'Desktop + Mobile + App',
+      features: ['Millions of songs', '5 downloads/week (keep forever)', 'Unlimited streaming', 'High-quality MP3s', 'Create playlists'],
+      offlineAccess: true,
+      downloadLimits: '5 downloads per week (keep forever)',
+      privacyPolicyUrl: 'https://www.freegalmusic.com/privacy-policy',
+      exitStrategy: {
+        service: 'Freegal Music',
+        steps: ['Simply stop using Freegal', 'No account cancellation required', 'Downloaded songs remain yours forever'],
+        timeline: 'Your account remains on file, downloaded music is yours permanently',
+      },
+    },
+    {
+      name: 'PressReader',
+      description: '7,000+ newspapers and magazines from around the world.',
+      icon: Newspaper,
+      details: 'Read current issues of newspapers and magazines from over 100 countries in 60+ languages.',
+      timeEstimate: '3 minutes',
+      difficulty: 'easy',
+      accountRequirements: 'Library card number only',
+      deviceSupport: 'Desktop + Mobile + Tablet + App',
+      features: ['7,000+ publications', '60+ languages', '100+ countries', 'Current issues only', 'Read offline after download'],
+      offlineAccess: true,
+      privacyPolicyUrl: 'https://www.pressreader.com/privacy-policy',
+      exitStrategy: {
+        service: 'PressReader',
+        steps: ['Simply stop visiting PressReader', 'No account creation needed', 'No cancellation required'],
+        timeline: 'No account to manage - access controlled by library card',
+      },
+    },
+    {
+      name: 'Consumer Reports',
+      description: t('digitalResources.unbiasedProductReviewsAndRatings'),
+      icon: ClipboardCheck,
+      details: 'Full access to Consumer Reports product testing, reviews, and buying guides. Covers electronics, appliances, cars, health, and more.',
+      timeEstimate: '2 minutes',
+      difficulty: 'easy',
+      accountRequirements: 'Library card number only',
+      deviceSupport: 'Desktop + Mobile',
+      features: ['Unbiased product testing', 'Detailed buying guides', 'Car reviews & reliability ratings', 'Health & food safety reports'],
+      offlineAccess: false,
+      privacyPolicyUrl: 'https://www.consumerreports.org/cro/customerservice/privacy-policy/highlights/index.htm',
+      exitStrategy: {
+        service: 'Consumer Reports',
+        steps: ['Simply stop visiting Consumer Reports through the library', 'No account cancellation needed', 'Access controlled by library card'],
+        timeline: 'No personal account to manage',
+      },
+    },
+    {
+      name: 'LinkedIn Learning',
+      description: t('digitalResources.professionalDevelopmentCoursesInBusiness'),
+      icon: GraduationCap,
+      details: 'Unlimited access to thousands of video courses. Earn certificates of completion.',
+      timeEstimate: '5 minutes',
+      difficulty: 'easy',
+      accountRequirements: 'Library card + LinkedIn account (free)',
+      deviceSupport: 'Desktop + Mobile + App',
+      features: ['Unlimited courses', 'Certificates of completion', 'Expert instructors', 'Business, tech, creative content', 'Download for offline viewing'],
+      offlineAccess: true,
+      privacyPolicyUrl: 'https://www.linkedin.com/legal/privacy-policy',
+      exitStrategy: {
+        service: 'LinkedIn Learning',
+        steps: ['Log into your LinkedIn account', 'Go to Account > Manage your account > Learning', 'Visit "Settings"', 'Select "Remove LinkedIn Learning from my account"'],
+        timeline: 'Your access to courses will be removed immediately, but your certificates remain',
+      },
+    },
+    {
+      name: 'Mango Languages',
+      description: t('digitalResources.learnLanguagesWithConversationBased'),
+      icon: Languages,
+      details: 'Interactive lessons focus on practical conversation skills. Includes ESL courses.',
+      timeEstimate: '10 minutes',
+      difficulty: 'medium',
+      accountRequirements: 'Library card number only',
+      deviceSupport: 'Desktop + Mobile + App',
+      features: ['70+ languages', 'Conversation-based', 'ESL courses', 'Progress tracking', 'Mobile app available'],
+      offlineAccess: true,
+      privacyPolicyUrl: 'https://mangolanguages.com/legal/privacy-policy/',
+      exitStrategy: {
+        service: 'Mango Languages',
+        steps: ['Simply stop using the platform', 'No account cancellation needed', 'Your progress is automatically saved'],
+        timeline: 'Your account remains on file as long as you have an active library card',
+      },
+    },
+    {
+      name: 'Ancestry Library Edition',
+      description: t('digitalResources.billionsOfGenealogyRecordsFor'),
+      icon: ScrollText,
+      badge: 'In-library only',
+      badgeColor: 'text-lsc-orange dark:text-lsc-orange-light',
+      details: 'Access historical records, family trees, and DNA insights. Must be used on library computers.',
+      timeEstimate: '5 minutes',
+      difficulty: 'medium',
+      accountRequirements: 'None - access through library computers only',
+      deviceSupport: 'In-library computers only',
+      features: ['Billions of genealogy records', 'Historical documents', 'Family tree builder', 'DNA matches', 'Expert guidance'],
+      offlineAccess: false,
+      privacyPolicyUrl: 'https://www.ancestrylibrary.com/c/legal/privacystatement',
+      exitStrategy: {
+        service: 'Ancestry Library Edition',
+        steps: ['This is an in-library service with no account', 'No cancellation needed', 'Simply use it during library hours'],
+        timeline: 'Available on library computers during all operating hours',
+      },
+    },
+  ], [t])
 
   const toggleItem = (name: string): void => {
     setExpandedItems(prev => {
@@ -634,9 +637,38 @@ export default function DigitalResourcesPage(): React.ReactElement {
             <h2 className="text-base font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Looking for OverDrive, Libby, or Hoopla?
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              We moved to open-source and indie alternatives. The costs of commercial digital media platforms were unsustainable and the value kept shrinking. Rather than keep paying more for less, we reinvested those dollars in the Palace Project, our Indie Author program, and MakerSpace 3.0. You now have more variety from library-controlled sources that respect your privacy.
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+              We moved to open-source and indie alternatives. The costs of commercial digital media platforms were unsustainable and the value kept shrinking. Rather than keep paying more for less, we reinvested those dollars in the Palace Project, our Indie Author program, and MakerSpace 3.0.
             </p>
+
+            <details className="group">
+              <summary className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light cursor-pointer hover:underline">
+                See the full transition plan (for board members and directors)
+              </summary>
+              <div className="mt-3 space-y-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-lg">
+                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-xs uppercase tracking-wide mb-1">Annual Savings</p>
+                    <p>OverDrive + Hoopla cost $38,000/year. Palace Project consortium fee is $4,200/year. Net savings: <strong>$33,800/year</strong> redirected to Indie Authors program, MakerSpace equipment, and programming.</p>
+                  </div>
+                  <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-lg">
+                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-xs uppercase tracking-wide mb-1">Timeline</p>
+                    <p><strong>Month 1-2:</strong> Palace Project deployed, staff trained. <strong>Month 3:</strong> OverDrive contract non-renewed. <strong>Month 4:</strong> Hoopla suspended. <strong>Month 6:</strong> Full transition complete with patron feedback review.</p>
+                  </div>
+                  <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-lg">
+                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-xs uppercase tracking-wide mb-1">Rollback Plan</p>
+                    <p>Both OverDrive and Hoopla offer month-to-month reactivation. If patron satisfaction drops below 70% in quarterly surveys, the board can vote to restore either service within 30 days. No data is lost during transition.</p>
+                  </div>
+                  <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-lg">
+                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-xs uppercase tracking-wide mb-1">Risk Mitigation</p>
+                    <p>State consortium guarantees Palace Project availability. Gutenberg titles are public domain (zero vendor risk). Kanopy and Freegal contracts are independent and unaffected. Staff handles transition support via Ask a Librarian.</p>
+                  </div>
+                </div>
+                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 italic">
+                  Questions? Contact the director's office or review the full cost analysis in the March board packet.
+                </p>
+              </div>
+            </details>
           </div>
         </div>
       </div>

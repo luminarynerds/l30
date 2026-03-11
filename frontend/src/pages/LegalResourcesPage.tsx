@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   Scale,
@@ -57,120 +57,6 @@ interface RemovalStep {
   description: string
 }
 
-const googleRemovalResources: RemovalResource[] = [
-  {
-    name: 'Google Search Result Removal Request',
-    description: t('legalResources.officialGoogleToolToRequest'),
-    url: 'https://support.google.com/websearch/troubleshooter/9685456',
-    type: 'official',
-  },
-  {
-    name: 'Remove Outdated Content from Google',
-    description: t('legalResources.requestRemovalOfContentThat'),
-    url: 'https://search.google.com/search-console/remove-outdated-content',
-    type: 'official',
-  },
-  {
-    name: 'Google Legal Removal Requests',
-    description: t('legalResources.submitLegalRequestsForContent'),
-    url: 'https://support.google.com/legal/troubleshooter/1114905',
-    type: 'official',
-  },
-  {
-    name: 'Results About You Tool',
-    description: t('legalResources.monitorAndRequestRemovalOf'),
-    url: 'https://support.google.com/websearch/answer/12719076',
-    type: 'official',
-  },
-]
-
-const otherRemovalResources: RemovalResource[] = [
-  {
-    name: 'Federal Trade Commission (FTC) Identity Theft & Privacy',
-    description: t('legalResources.reportIdentityTheftFraudAnd'),
-    url: 'https://www.identitytheft.gov/',
-    type: 'official',
-  },
-  {
-    name: 'OptOutPrescreen.com',
-    description: t('legalResources.officialOptOutServiceFor'),
-    url: 'https://www.optoutprescreen.com/',
-    type: 'tool',
-  },
-  {
-    name: 'National Do Not Call Registry',
-    description: t('legalResources.registerYourPhoneNumberWith'),
-    url: 'https://www.donotcall.gov/',
-    type: 'official',
-  },
-  {
-    name: 'Have I Been Pwned',
-    description: t('legalResources.checkIfYourEmailOr'),
-    url: 'https://haveibeenpwned.com/',
-    type: 'tool',
-  },
-]
-
-const dataBrokerOptOuts: RemovalResource[] = [
-  {
-    name: 'TruePeopleSearch Opt-Out',
-    description: t('legalResources.requestRemovalOfYourProfile'),
-    url: 'https://www.truepeoplesearch.com/removal',
-    type: 'tool',
-  },
-  {
-    name: 'Whitepages Opt-Out',
-    description: t('legalResources.removeYourListingFromWhitepages'),
-    url: 'https://www.whitepages.com/suppression-requests',
-    type: 'tool',
-  },
-  {
-    name: 'Spokeo Opt-Out',
-    description: t('legalResources.requestRemovalOfYourProfile2'),
-    url: 'https://www.spokeo.com/optout',
-    type: 'tool',
-  },
-  {
-    name: 'BeenVerified Opt-Out',
-    description: t('legalResources.removeYourInformationFromBeenverified'),
-    url: 'https://www.beenverified.com/faq/opt-out/',
-    type: 'tool',
-  },
-]
-
-const removalSteps: RemovalStep[] = [
-  {
-    step: 1,
-    title: 'Search for Yourself',
-    description: t('legalResources.googleYourNameInQuotes'),
-  },
-  {
-    step: 2,
-    title: t('legalResources.documentWhatYouFind'),
-    description: t('legalResources.screenshotOrSaveUrlsOf'),
-  },
-  {
-    step: 3,
-    title: t('legalResources.contactTheSourceWebsite'),
-    description: t('legalResources.requestRemovalDirectlyFromThe'),
-  },
-  {
-    step: 4,
-    title: "Use Google's Removal Tools",
-    description: "If the source removes the content but it still appears in Google, use Google's outdated content removal tool.",
-  },
-  {
-    step: 5,
-    title: t('legalResources.optOutFromDataBrokers'),
-    description: t('legalResources.submitOptOutRequestsTo'),
-  },
-  {
-    step: 6,
-    title: 'Set Up Monitoring',
-    description: 'Create Google Alerts for your name to be notified when new content appears. Consider using the "Results About You" feature.',
-  },
-]
-
 // Category icons for topics
 const getCategoryIcon = (slug: string) => {
   const icons: Record<string, React.ReactNode> = {
@@ -186,6 +72,120 @@ const getCategoryIcon = (slug: string) => {
 export default function LegalResourcesPage(): React.ReactElement {
   const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<TabId>('resources')
+
+  const googleRemovalResources: RemovalResource[] = useMemo(() => [
+    {
+      name: 'Google Search Content Removal',
+      description: 'Request removal of personal info like phone numbers, email addresses, or physical addresses from Google Search results.',
+      url: 'https://support.google.com/websearch/troubleshooter/9685456',
+      type: 'official',
+    },
+    {
+      name: 'Google Results About You',
+      description: 'Use the "Results about you" tool to find and request removal of results containing your personal contact info.',
+      url: 'https://myactivity.google.com/results-about-you',
+      type: 'official',
+    },
+    {
+      name: 'Outdated Content Removal',
+      description: 'Request removal of outdated cached pages that no longer exist on the original website.',
+      url: 'https://search.google.com/search-console/remove-outdated-content',
+      type: 'official',
+    },
+    {
+      name: 'Legal Removal Requests',
+      description: 'Submit legal requests for removal of content that violates laws (defamation, copyright, court orders).',
+      url: 'https://support.google.com/legal/troubleshooter/1114905',
+      type: 'official',
+    },
+  ], [])
+
+  const otherRemovalResources: RemovalResource[] = useMemo(() => [
+    {
+      name: 'FTC Identity Theft Recovery',
+      description: 'Official federal resource for identity theft victims with step-by-step recovery plans.',
+      url: 'https://www.identitytheft.gov/',
+      type: 'official',
+    },
+    {
+      name: 'Have I Been Pwned',
+      description: 'Check if your email or phone has been exposed in a data breach. Free monitoring available.',
+      url: 'https://haveibeenpwned.com/',
+      type: 'tool',
+    },
+    {
+      name: 'Privacy Rights Clearinghouse',
+      description: 'Comprehensive guides on privacy rights, data broker opt-outs, and consumer privacy protection.',
+      url: 'https://privacyrights.org/',
+      type: 'official',
+    },
+    {
+      name: 'EFF Surveillance Self-Defense',
+      description: 'Tips, tools, and how-tos for safer online communications from the Electronic Frontier Foundation.',
+      url: 'https://ssd.eff.org/',
+      type: 'tool',
+    },
+  ], [])
+
+  const dataBrokerOptOuts: RemovalResource[] = useMemo(() => [
+    {
+      name: 'Spokeo',
+      description: 'People search engine opt-out',
+      url: 'https://www.spokeo.com/optout',
+      type: 'tool',
+    },
+    {
+      name: 'WhitePages',
+      description: 'Directory listing removal',
+      url: 'https://www.whitepages.com/suppression-requests',
+      type: 'tool',
+    },
+    {
+      name: 'BeenVerified',
+      description: 'Background check opt-out',
+      url: 'https://www.beenverified.com/faq/opt-out/',
+      type: 'tool',
+    },
+    {
+      name: 'Intelius',
+      description: 'People search removal',
+      url: 'https://www.intelius.com/opt-out',
+      type: 'tool',
+    },
+  ], [])
+
+  const removalSteps: RemovalStep[] = useMemo(() => [
+    {
+      step: 1,
+      title: 'Search for Yourself',
+      description: 'Google your full name, phone number, address, and email to see what information is publicly available.',
+    },
+    {
+      step: 2,
+      title: 'Document What You Find',
+      description: 'Save URLs and screenshots of pages containing your personal information for your removal requests.',
+    },
+    {
+      step: 3,
+      title: 'Submit Removal Requests',
+      description: 'Use Google\'s official tools above to request removal of results containing your personal information.',
+    },
+    {
+      step: 4,
+      title: 'Contact Original Sites',
+      description: 'Reach out to website owners directly to request content removal at the source.',
+    },
+    {
+      step: 5,
+      title: 'Opt Out of Data Brokers',
+      description: 'Use the opt-out links below to remove your info from people-search websites.',
+    },
+    {
+      step: 6,
+      title: 'Monitor Regularly',
+      description: 'Set up Google Alerts for your name and check periodically. Data brokers may re-add your info over time.',
+    },
+  ], [])
   const [searchQuery, setSearchQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState<number | null>(null)
 

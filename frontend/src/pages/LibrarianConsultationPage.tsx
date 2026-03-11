@@ -364,6 +364,7 @@ interface BookingConfirmationModalProps {
 }
 
 function BookingConfirmationModal({ slot, isOpen, onConfirm, onClose, isLoading }: BookingConfirmationModalProps) {
+  const { t } = useTranslation()
   const [notes, setNotes] = useState('')
 
   const formatDate = (dateStr: string) => {

@@ -1,16 +1,16 @@
-import { FormEvent, useState } from 'react'
+import { FormEvent, useMemo, useState } from 'react'
 import { Heart, Send } from 'lucide-react'
 import { submitPatronPositivity } from '../api/public-positivity-api'
 import { useTranslation } from '@/i18n'
 
-const entryTypeOptions = [
-  { value: 'feedback', label: 'Positive Feedback' },
-  { value: 'thank-you', label: 'Thank You' },
-  { value: 'story', label: t('patronPositivity.aStoryToShare') },
-]
-
 export default function PatronPositivityPage(): React.ReactElement {
   const { t } = useTranslation()
+
+  const entryTypeOptions = useMemo(() => [
+    { value: 'feedback', label: 'Positive Feedback' },
+    { value: 'thank-you', label: 'Thank You' },
+    { value: 'story', label: t('patronPositivity.aStoryToShare') },
+  ], [t])
   const [entryType, setEntryType] = useState('feedback')
   const [text, setText] = useState('')
   const [patronName, setPatronName] = useState('')

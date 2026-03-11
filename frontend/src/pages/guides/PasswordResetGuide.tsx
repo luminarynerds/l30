@@ -1,7 +1,8 @@
+import { useMemo } from 'react'
 import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
 import { useTranslation } from '@/i18n'
 
-const steps: WalkthroughStep[] = [
+const _buildSteps = (t: (key: string) => string): WalkthroughStep[] => [
   {
     id: 'intro',
     title: 'Forgot Your Password?',
@@ -435,6 +436,7 @@ You're ready to use your account again!`,
 
 export default function PasswordResetGuide(): React.ReactElement {
   const { t } = useTranslation()
+  const steps = useMemo(() => _buildSteps(t), [t])
   return (
     <GuidedWalkthrough
       guideId="password-reset"

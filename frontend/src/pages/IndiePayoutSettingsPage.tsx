@@ -17,6 +17,7 @@ import {
   ExternalLink,
   Unlink,
   ChevronLeft,
+  Building2,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
@@ -29,6 +30,7 @@ import {
   type PayoutFrequency,
   type PayoutSettingsUpdate,
 } from '@/api/indie-api'
+import { getFiscalSponsorInfo } from '@/api/domains/content/indie-api'
 import { useTranslation } from '@/i18n'
 
 const FREQUENCY_LABELS: Record<PayoutFrequency, { label: string; description: string }> = {
@@ -57,6 +59,11 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
     queryKey: ['indie', 'stripe-status'],
     queryFn: getStripeAccountStatus,
     enabled: !!user,
+  })
+
+  const sponsorQuery = useQuery({
+    queryKey: ['indie', 'fiscal-sponsor'],
+    queryFn: getFiscalSponsorInfo,
   })
 
   const updateMutation = useMutation({
@@ -162,6 +169,34 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
           </div>
         ) : (
           <div className="space-y-6">
+            {/* Fiscal Sponsor Info */}
+            {sponsorQuery.data && sponsorQuery.data.mode !== 'library' && (
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-5 flex items-start gap-4">
+                <Building2 className="w-6 h-6 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+                    Payments handled by {sponsorQuery.data.sponsor_name || 'our fiscal sponsor'}
+                  </h3>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    Your royalties are processed through{' '}
+                    <strong>{sponsorQuery.data.sponsor_name || 'our fiscal sponsor'}</strong>,
+                    a 501(c)(3) nonprofit. They handle payment processing, tax reporting (1099s),
+                    and fund transfers so the library doesn't have to.
+                    {sponsorQuery.data.contact_email && (
+                      <> Questions? Contact{' '}
+                        <a
+                          href={`mailto:${sponsorQuery.data.contact_email}`}
+                          className="text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                        >
+                          {sponsorQuery.data.contact_email}
+                        </a>.
+                      </>
+                    )}
+                  </p>
+                </div>
+              </div>
+            )}
+
             {/* Stripe Connect Section */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
               <h2 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-1 flex items-center gap-2">
@@ -169,7 +204,10 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
                 Payment Method
               </h2>
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
-                Connect your Stripe account to receive payouts directly to your bank
+                {sponsorQuery.data?.mode === 'library'
+                  ? 'Connect your Stripe account to receive payouts directly to your bank'
+                  : `Connect your Stripe account to receive payouts from ${sponsorQuery.data?.sponsor_name || 'our fiscal sponsor'}`
+                }
               </p>
 
               {stripe?.connected ? (
@@ -377,7 +415,10 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
               <h2 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-1">Tax Information</h2>
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
-                Manage your tax ID, W-9 form, and view your 1099-NEC status
+                {sponsorQuery.data?.mode === 'library'
+                  ? 'Manage your tax ID, W-9 form, and view your 1099-NEC status'
+                  : `Tax reporting (1099-NEC) is handled by ${sponsorQuery.data?.sponsor_name || 'our fiscal sponsor'}. You may still need to provide a W-9.`
+                }
               </p>
               <Link
                 to="/indie/tax"
