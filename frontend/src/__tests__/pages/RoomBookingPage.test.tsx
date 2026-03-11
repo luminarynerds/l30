@@ -17,6 +17,25 @@ import userEvent from '@testing-library/user-event'
 import RoomBookingPage from '@/pages/RoomBookingPage'
 import { API_BASE } from '@/api/types'
 
+// Mock i18n — the component uses t() without destructuring from useTranslation
+const tFn = (key: string, fallback?: string) => {
+  const translations: Record<string, string> = {
+    'roomBooking.pleaseFillInAllRequired': 'Please fill in all required fields',
+    'roomBooking.roomReservationSubmittedForApproval': 'Room reservation submitted for approval!',
+    'roomBooking.thisTimeSlotIsNo': 'This time slot is no longer available. Please select another.',
+    'roomBooking.pleaseLogInToMake': 'Please log in to make a reservation',
+    'roomBooking.yourRoomReservationHasBeen': 'Your room reservation has been confirmed! You will receive a confirmation email at',
+    'roomBooking.noRoomsAvailableAtThis': 'No rooms available at this time',
+    'roomBooking.pleaseCheckBackLaterOr': 'Please check back later or contact the front desk.',
+    'roomBooking.selectARoomFirst': 'Select a room first',
+    'roomBooking.noAvailableTimeSlotsFor': 'No available time slots for this date.',
+    'roomBooking.trySelectingADifferentDate': 'Try selecting a different date or room.',
+  }
+  return translations[key] || fallback || key
+}
+vi.mock('@/i18n', () => ({
+  useTranslation: () => ({ t: tFn, language: 'en', setLanguage: vi.fn(), isRTL: false }),
+}))
 // Mock react-hot-toast
 const mockToastError = vi.fn()
 const mockToastSuccess = vi.fn()
