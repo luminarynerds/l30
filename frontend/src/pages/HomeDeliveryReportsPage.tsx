@@ -110,6 +110,7 @@ function formatDate(d: string): string {
 }
 
 export default function HomeDeliveryReportsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [analyticsStart, setAnalyticsStart] = useState(

@@ -145,6 +145,7 @@ function LatestArchivesWidget({ submissions }: { submissions: GenealogyDashboard
 // ============================================================================
 
 export default function GenealogyPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [dashboard, setDashboard] = useState<GenealogyDashboard | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 

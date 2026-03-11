@@ -128,6 +128,7 @@ function ReviewCard({ review }: { review: PublicReview }): React.ReactElement {
 }
 
 export default function IndieBookDetailPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { slug } = useParams<{ slug: string }>()
   const { user } = useAuth()
   const queryClient = useQueryClient()

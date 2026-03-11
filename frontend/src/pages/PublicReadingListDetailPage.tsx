@@ -80,6 +80,7 @@ function DetailSkeleton({ isDark }: { isDark: boolean }) {
 }
 
 export default function PublicReadingListDetailPage() {
+  const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const isDark = useMemo(() => {
     if (typeof document === 'undefined') return false

@@ -76,6 +76,7 @@ function getEquipmentIcon(type: EquipmentType | null) {
 }
 
 export default function StaffEquipmentPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()

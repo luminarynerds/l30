@@ -1135,6 +1135,7 @@ function CollectionTab({
 // ============== Main Component ==============
 
 export default function StaffAnalyticsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { token, isLoading: authLoading, user } = useAuth()
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<AnalyticsTab>("circulation")

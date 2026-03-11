@@ -257,6 +257,7 @@ const SECTIONS = [
 ];
 
 export default function AdminFinancialConfigPage() {
+  const { t } = useTranslation()
   const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
   const [saving, setSaving] = useState(false);
   const [reason, setReason] = useState('');

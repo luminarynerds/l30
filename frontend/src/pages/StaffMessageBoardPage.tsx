@@ -48,6 +48,7 @@ function formatDate(dateStr: string): string {
 }
 
 export default function StaffMessageBoardPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const isAdmin = user && ['ADMIN', 'SUPER_ADMIN'].includes(user.role)
 

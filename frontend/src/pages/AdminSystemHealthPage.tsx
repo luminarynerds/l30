@@ -180,6 +180,7 @@ function DependencyCard({
 /* ---------- Main Page ---------- */
 
 export default function AdminSystemHealthPage() {
+  const { t } = useTranslation()
   const [data, setData] = useState<DashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

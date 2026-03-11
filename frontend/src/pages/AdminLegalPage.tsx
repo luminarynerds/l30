@@ -400,6 +400,7 @@ function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormModalProps
 // ==================== Main Admin Page ====================
 
 export default function AdminLegalPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()

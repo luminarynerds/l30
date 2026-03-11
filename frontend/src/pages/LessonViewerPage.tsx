@@ -386,6 +386,7 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
 }
 
 export default function LessonViewerPage() {
+  const { t } = useTranslation()
   const { id: courseId, lessonId } = useParams<{ id: string; lessonId: string }>();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();

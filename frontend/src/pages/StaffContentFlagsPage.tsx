@@ -561,6 +561,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
 }
 
 export default function StaffContentFlagsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 

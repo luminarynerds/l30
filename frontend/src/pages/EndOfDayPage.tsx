@@ -238,6 +238,7 @@ const StatusBadge = ({ status }: { status: string }) => {
 }
 
 export default function EndOfDayPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
 

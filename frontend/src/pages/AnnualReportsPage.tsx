@@ -25,6 +25,7 @@ const FISCAL_YEARS = Array.from({ length: 10 }, (_, i) => currentYear - i)
   const { t } = useTranslation()
 
 export default function AnnualReportsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token } = useAuth()
   const [reports, setReports] = useState<AnnualReport[]>([])
   const [isLoading, setIsLoading] = useState(false)

@@ -223,6 +223,7 @@ function normalizeNoShowResponse(data: NoShowReport): NoShowTrackingResponse {
 }
 
 export default function RoomReservationReportsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { token, isLoading: authLoading, isAuthenticated } = useAuth()
   const [isLoading, setIsLoading] = useState(true)
   const COLORS = useRoomReservationColors()
