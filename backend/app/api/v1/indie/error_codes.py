@@ -36,6 +36,41 @@ ERROR_CODES: dict[str, str] = {
 
     # Catalog
     "VALIDATION_ERROR": "Validation error",
+
+    # Identity Verification
+    "EVIDENCE_NOT_FOUND": "Identity evidence not found",
+    "EVIDENCE_NOT_PENDING": "Evidence is not in pending status",
+    "EVIDENCE_FILE_DELETED": "Evidence file has been deleted (past retention)",
+    "EVIDENCE_RATE_LIMIT": "Too many evidence submissions. Try again tomorrow",
+    "EVIDENCE_FILE_REQUIRED": "File upload required for government ID evidence",
+    "EVIDENCE_URL_REQUIRED": "URL required for social profile or publication link evidence",
+    "EVIDENCE_INVALID_FILE_TYPE": "Invalid file type. Allowed: JPEG, PNG, PDF",
+    "EVIDENCE_FILE_TOO_LARGE": "File exceeds maximum size limit",
+    "INVALID_REVIEW_DECISION": "Invalid review decision. Use: approved, rejected, or additional_needed",
+    "AUTHOR_NOT_REGISTERED": "You must register as an indie author first",
+
+    # Watermark / Social DRM
+    "WATERMARK_NOT_FOUND": "No watermark found in file or watermark not in database",
+    "WATERMARK_FAILED": "Failed to apply watermark to file",
+
+    # DMCA
+    "DMCA_NOTICE_NOT_FOUND": "DMCA notice not found",
+    "DMCA_COUNTER_NOT_ELIGIBLE": "Counter-notice not available for this notice",
+    "DMCA_WAITING_PERIOD": "Counter-notice waiting period has not expired",
+
+    # Print-on-Demand
+    "POD_CONFIG_NOT_FOUND": "POD configuration not found",
+    "POD_NOT_AVAILABLE": "Print-on-demand not available for this title",
+    "POD_ORDER_NOT_FOUND": "POD order not found",
+    "POD_PAGE_COUNT_REQUIRED": "Page count required for cost estimate",
+    "LULU_UNAVAILABLE": "Print service temporarily unavailable",
+
+    # Download Tracking
+    "ANOMALY_NOT_FOUND": "Download anomaly not found",
+
+    # Accessibility
+    "ACCESSIBILITY_CHECK_FAILED": "Accessibility check failed",
+    "ACCESSIBILITY_NOT_AVAILABLE": "Accessibility report not available",
 }
 
 

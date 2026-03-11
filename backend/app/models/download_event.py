@@ -1,0 +1,62 @@
+"""Download event tracking and anomaly detection models."""
+import enum
+from datetime import datetime, timezone
+
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Boolean, Text, Enum, Float
+from sqlalchemy.orm import relationship
+
+from ..core.database import Base
+
+
+class AnomalyType(str, enum.Enum):
+    RAPID_DOWNLOADS = "rapid_downloads"
+    MULTIPLE_IPS = "multiple_ips"
+    EXCESSIVE_VOLUME = "excessive_volume"
+
+
+class AnomalyStatus(str, enum.Enum):
+    OPEN = "open"
+    REVIEWED = "reviewed"
+    DISMISSED = "dismissed"
+    CONFIRMED = "confirmed"
+
+
+class DownloadEvent(Base):
+    """Immutable append-only download event log."""
+    __tablename__ = "download_events"
+
+    id = Column(Integer, primary_key=True, index=True)
+    borrow_id = Column(Integer, ForeignKey("indie_ebook_borrows.id"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id"), nullable=False, index=True)
+    ip_hash = Column(String(64), nullable=False, index=True)
+    user_agent = Column(String(500), nullable=True)
+    file_format = Column(String(20), nullable=True)
+    file_size_bytes = Column(Integer, nullable=True)
+    watermark_id = Column(String(64), nullable=True)
+    is_range_request = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
+
+    user = relationship("User")
+    ebook = relationship("IndieEbook")
+
+
+class DownloadAnomaly(Base):
+    """Flagged anomalous download patterns for staff review."""
+    __tablename__ = "download_anomalies"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id"), nullable=True)
+    anomaly_type = Column(Enum(AnomalyType), nullable=False)
+    status = Column(Enum(AnomalyStatus), default=AnomalyStatus.OPEN, nullable=False, index=True)
+    severity = Column(Float, default=0.0)
+    details = Column(Text, nullable=True)
+    reviewer_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    review_notes = Column(Text, nullable=True)
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)
+
+    user = relationship("User", foreign_keys=[user_id])
+    ebook = relationship("IndieEbook")
+    reviewer = relationship("User", foreign_keys=[reviewer_id])
