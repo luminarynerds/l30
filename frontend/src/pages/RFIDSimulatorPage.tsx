@@ -59,6 +59,7 @@ async function apiFetch<T>(token: string, endpoint: string, options: RequestInit
 }
 
 export default function RFIDSimulatorPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState("overview")

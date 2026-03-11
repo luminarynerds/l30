@@ -48,6 +48,7 @@ async function apiFetch<T>(token: string, endpoint: string, options: RequestInit
 const formatMoney = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n)
 
 export default function StaffAcquisitionPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState("funds")

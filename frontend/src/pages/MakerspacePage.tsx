@@ -118,7 +118,6 @@ function generateTimeSlotsFromHours(
   closeTime: string,
   slotDurationMinutes: number = 120
 ): string[] {
-  const { t } = useTranslation()
   const slots: string[] = []
 
   const [openHour = 0, openMin = 0] = openTime.split(':').map(Number)
@@ -145,6 +144,7 @@ function generateTimeSlotsFromHours(
 }
 
 export default function MakerspacePage(): React.ReactElement {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<TabId>('equipment')
   const [selectedEquipment, setSelectedEquipment] = useState<number | ''>('')
   const [selectedDate, setSelectedDate] = useState<string>('')

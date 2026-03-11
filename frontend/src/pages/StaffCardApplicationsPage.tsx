@@ -53,6 +53,7 @@ function StatCard({ title, value, icon: Icon, color }: { title: string; value: n
 }
 
 export default function StaffCardApplicationsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { token } = useAuth()
   const [applications, setApplications] = useState<CardApplication[]>([])
   const [stats, setStats] = useState<CardApplicationStats | null>(null)

@@ -135,6 +135,7 @@ function TierCard({
 }
 
 export default function IndieVaultSubscriptionPage(): React.ReactElement {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { user } = useAuth()
   const [selectedTier, setSelectedTier] = useState<string>('standard')

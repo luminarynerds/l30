@@ -170,6 +170,7 @@ function CourseCard({
 }
 
 export default function GenealogyTrainingPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [courses, setCourses] = useState<Course[]>([])
   const [expandedCourse, setExpandedCourse] = useState<number | null>(null)
   const [isLoading, setIsLoading] = useState(true)

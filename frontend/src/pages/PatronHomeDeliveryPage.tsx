@@ -145,6 +145,7 @@ function StarRating({ value, onChange }: { value: number; onChange: (v: number) 
 // ---------------------------------------------------------------------------
 
 export default function PatronHomeDeliveryPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { isAuthenticated, isLoading: authLoading } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
 

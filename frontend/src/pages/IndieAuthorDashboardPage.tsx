@@ -127,6 +127,7 @@ function EbookRow({ ebook }: { ebook: IndieEbook }): React.ReactElement {
 }
 
 export default function IndieAuthorDashboardPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth()
 
   const { data: profile, isLoading: profileLoading, error: profileError } = useQuery({

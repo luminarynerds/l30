@@ -250,6 +250,7 @@ function StatCard({ value, label, color }: { value: string | number; label: stri
 // ============================================================================
 
 export default function AdminAISettingsPage() {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const navigate = useNavigate();
 

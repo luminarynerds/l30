@@ -12,6 +12,7 @@ async function getEventById(eventId: number): Promise<Event> {
 }
 
 export default function EventDetailPage() {
+  const { t } = useTranslation()
   const { eventId } = useParams<{ eventId: string }>()
   const navigate = useNavigate()
 

@@ -142,6 +142,7 @@ function PayoutDetailModal({ payoutId, onClose }: { payoutId: number; onClose: (
 }
 
 export default function IndiePayoutHistoryPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const [page, setPage] = useState(0)
   const [selectedPayoutId, setSelectedPayoutId] = useState<number | null>(null)

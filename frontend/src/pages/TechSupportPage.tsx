@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Monitor,
@@ -43,57 +43,6 @@ interface TechResource {
   href: string
 }
 
-const techResourceCatalog: TechResource[] = [
-  {
-    title: t('techSupport.computerBasicsGettingStarted'),
-    description: t('techSupport.learnToUseAMouse'),
-    category: 'basics',
-    format: 'Self-paced guide',
-    duration: '20 min',
-    href: '/tech-support?guide=computer-basics',
-  },
-  {
-    title: 'Internet Safety Checklist',
-    description: t('techSupport.simpleStepsToAvoidScams'),
-    category: 'safety',
-    format: 'Printable PDF',
-    duration: '10 min',
-    href: '/guides/scam-recognition',
-  },
-  {
-    title: 'Email Essentials',
-    description: t('techSupport.practiceCreatingAnEmailAccount'),
-    category: 'internet',
-    format: 'Interactive lesson',
-    duration: '30 min',
-    href: '/guides/email-account',
-  },
-  {
-    title: t('techSupport.smartphoneBasicsForAndroidIphone'),
-    description: t('techSupport.getConfidentWithAppInstalls'),
-    category: 'mobile',
-    format: 'Video + worksheet',
-    duration: '25 min',
-    href: '/tech-support?guide=smartphone-basics',
-  },
-  {
-    title: t('techSupport.jobSearchWithLibraryComputers'),
-    description: t('techSupport.useBrowserBookmarksCloudStorage'),
-    category: 'apps',
-    format: 'Step-by-step guide',
-    duration: '35 min',
-    href: '/tech-support?guide=job-search',
-  },
-  {
-    title: 'Printing & Scanning Help',
-    description: t('techSupport.findInstructionsForWirelessPrinting'),
-    category: 'apps',
-    format: 'Quick reference',
-    duration: '15 min',
-    href: '/guides/library-card',
-  },
-]
-
 const sectionIconMap: Record<string, React.ReactNode> = {
   'Internet & WiFi': <Wifi aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
   'Devices': <Laptop aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
@@ -117,6 +66,56 @@ const helpOptionIconMap: Record<string, React.ReactNode> = {
 
 export default function TechSupportPage(): React.ReactElement {
   const { t } = useTranslation()
+  const techResourceCatalog: TechResource[] = useMemo(() => [
+    {
+      title: t('techSupport.computerBasicsGettingStarted'),
+      description: t('techSupport.learnToUseAMouse'),
+      category: 'basics',
+      format: 'Self-paced guide',
+      duration: '20 min',
+      href: '/tech-support?guide=computer-basics',
+    },
+    {
+      title: 'Internet Safety Checklist',
+      description: t('techSupport.simpleStepsToAvoidScams'),
+      category: 'safety',
+      format: 'Printable PDF',
+      duration: '10 min',
+      href: '/guides/scam-recognition',
+    },
+    {
+      title: 'Email Essentials',
+      description: t('techSupport.practiceCreatingAnEmailAccount'),
+      category: 'internet',
+      format: 'Interactive lesson',
+      duration: '30 min',
+      href: '/guides/email-account',
+    },
+    {
+      title: t('techSupport.smartphoneBasicsForAndroidIphone'),
+      description: t('techSupport.getConfidentWithAppInstalls'),
+      category: 'mobile',
+      format: 'Video + worksheet',
+      duration: '25 min',
+      href: '/tech-support?guide=smartphone-basics',
+    },
+    {
+      title: t('techSupport.jobSearchWithLibraryComputers'),
+      description: t('techSupport.useBrowserBookmarksCloudStorage'),
+      category: 'apps',
+      format: 'Step-by-step guide',
+      duration: '35 min',
+      href: '/tech-support?guide=job-search',
+    },
+    {
+      title: 'Printing & Scanning Help',
+      description: t('techSupport.findInstructionsForWirelessPrinting'),
+      category: 'apps',
+      format: 'Quick reference',
+      duration: '15 min',
+      href: '/guides/library-card',
+    },
+  ], [t])
   const [activeTab, setActiveTab] = useState<TabId>('resources')
   const [searchQuery, setSearchQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
@@ -305,7 +304,7 @@ export default function TechSupportPage(): React.ReactElement {
                   <h3 className="font-medium text-lsc-dark dark:text-earth-50">{section.title}</h3>
                 </div>
                 <ul className="space-y-2">
-                  {section.links.map((link) => (
+                  {(section.links || []).map((link) => (
                     <li key={link.name}>
                       <a
                         href={link.url}

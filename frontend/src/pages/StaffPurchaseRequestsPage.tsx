@@ -52,6 +52,7 @@ function StatusBadge({ status }: { status: PurchaseRequestStatus }) {
 }
 
 export default function StaffPurchaseRequestsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { token } = useAuth()
   const [activeTab, setActiveTab] = useState<'queue' | 'stats' | 'templates'>('queue')
   const [isLoading, setIsLoading] = useState(false)

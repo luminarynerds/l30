@@ -49,6 +49,7 @@ function getDocIcon(docType: string) {
 }
 
 export default function GenealogyDocumentsPage({ projectId }: GenealogyDocumentsPageProps) {
+  const { t } = useTranslation()
   const [documents, setDocuments] = useState<GenealogyDocument[]>([])
   const [persons, setPersons] = useState<PersonSummary[]>([])
   const [loading, setLoading] = useState(true)

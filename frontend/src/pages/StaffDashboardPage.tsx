@@ -269,6 +269,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
 export { StaffSidebar }
 
 export default function StaffDashboardPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const [stats, setStats] = useState<StaffDashboardStats | null>(null)

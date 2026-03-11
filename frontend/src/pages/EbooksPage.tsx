@@ -112,6 +112,7 @@ function HorizontalScroll({ children, title, icon: Icon, subtitle, viewAllHref }
 }
 
 export default function EbooksPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedQuery, setDebouncedQuery] = useState('')
   const [page, setPage] = useState(1)

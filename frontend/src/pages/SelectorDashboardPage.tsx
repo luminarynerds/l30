@@ -88,6 +88,7 @@ const INSIGHT_LABELS: Record<string, string> = {
 //  MAIN COMPONENT
 // ═══════════════════════════════════════════════════════════════════
 export default function SelectorDashboardPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { token } = useAuth()
   const [activeTab, setActiveTab] = useState<SelectorTab>('requests')
 

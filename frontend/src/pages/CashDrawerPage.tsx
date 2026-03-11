@@ -258,6 +258,7 @@ function TransactionForm({
 // ==================== Main Page ====================
 
 export default function CashDrawerPage() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [selectedDrawerId, setSelectedDrawerId] = useState<number | null>(null)
   const [tab, setTab] = useState<"session" | "history">("session")

@@ -268,6 +268,7 @@ function ReviewCard({ audiobook, onAction }: {
 }
 
 export default function StaffAudiobookReviewPage() {
+  const { t } = useTranslation()
   const { data: audiobooks, isLoading, error, refetch } = useQuery({
     queryKey: ['audiobooks-review-queue'],
     queryFn: getAudiobooksForReview,

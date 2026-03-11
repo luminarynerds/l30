@@ -56,6 +56,7 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export default function CardApplicationPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<'apply' | 'check'>('apply')
   const [formData, setFormData] = useState<CardApplicationCreate>({
     first_name: '',
