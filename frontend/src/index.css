@@ -6,7 +6,7 @@
 
 :root {
   font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
-  line-height: 1.5;
+  line-height: 1.6;
   font-weight: 400;
   color-scheme: dark;
 
@@ -844,4 +844,16 @@ span.rounded-full, .rounded-full[aria-hidden="true"] {
   height: 1px;
   background: linear-gradient(90deg, transparent 0%, #C88080 20%, #C88080 80%, transparent 100%);
   opacity: 0.2;
+}
+
+/* ============================================================================
+   Readability: cap content width on text-heavy areas
+   ============================================================================ */
+
+.prose,
+article p,
+.item-description,
+.event-description,
+.page-description {
+  max-width: 70ch;
 }

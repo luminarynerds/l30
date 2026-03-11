@@ -24,7 +24,7 @@ import { unifiedSearch, getSourceLabel, type UnifiedSearchResult, type ContentFo
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
-import { CatalogItemSkeletonList } from '@/components/skeletons/CatalogItemSkeleton'
+import { CatalogItemSkeletonList, CatalogItemSkeletonGrid } from '@/components/skeletons/CatalogItemSkeleton'
 import { SEARCH_PREFS_KEY } from '@/pages/catalog/utils/catalogPageConstants'
 import { useCatalogDebouncedFilters } from '@/pages/catalog/hooks/useCatalogDebouncedFilters'
 import { FORMAT_LABELS } from '@/pages/catalog/utils/catalogHelpers'
@@ -33,6 +33,7 @@ import CatalogGridCard from '@/pages/catalog/components/CatalogGridCard'
 import CatalogFilterSidebar, { MobileFilterButton } from '@/pages/catalog/components/CatalogFilterSidebar'
 import CatalogViewToggle from '@/pages/catalog/components/CatalogViewToggle'
 import CatalogFormatChips from './CatalogFormatChips'
+import ReadingAdvisor from './ReadingAdvisor'
 import CatalogShelf from './CatalogShelf'
 import { itemMatchesReadingTime, itemMatchesTopic, itemMatchesAccess } from '@/pages/catalog/utils/catalogFilterData'
 import { useCatalogViewMode } from '@/pages/catalog/hooks/useCatalogViewMode'
@@ -1133,7 +1134,7 @@ export default function CatalogPage(): React.ReactElement {
           {isLoading && (
             <div className="space-y-4">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{t('catalog.loadingItems')}</p>
-              <CatalogItemSkeletonList count={5} />
+              {viewMode === 'grid' ? <CatalogItemSkeletonGrid count={8} /> : <CatalogItemSkeletonList count={5} />}
             </div>
           )}
 
@@ -1281,6 +1282,7 @@ export default function CatalogPage(): React.ReactElement {
                 activeFormat={filters.item_type}
                 onSelect={(format) => handleBrowseFormat(format)}
               />
+              <ReadingAdvisor />
               {data && filteredItems.length > 0 && (
                 <div className="mt-2">
                   {SHELF_CONFIG.map((shelf) => {
