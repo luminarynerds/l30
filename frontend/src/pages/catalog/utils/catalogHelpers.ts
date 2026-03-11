@@ -10,16 +10,34 @@
 // Status helpers
 // ---------------------------------------------------------------------------
 
-export function statusColor(status: string): 'green' | 'yellow' | 'red' {
+export type StatusColorName = 'green' | 'amber' | 'blue'
+
+export function statusColor(status: string): StatusColorName {
   switch (status) {
     case 'available':
       return 'green'
     case 'in_transit':
     case 'on_order':
     case 'in_processing':
-      return 'yellow'
+      return 'blue'
     default:
-      return 'red'
+      return 'amber'
+  }
+}
+
+export function statusIcon(status: string): string {
+  switch (status) {
+    case 'available':
+      return 'CircleCheck'
+    case 'on_hold':
+      return 'Users'
+    case 'in_transit':
+      return 'Truck'
+    case 'on_order':
+    case 'in_processing':
+      return 'PackageSearch'
+    default:
+      return 'Clock'
   }
 }
 
@@ -44,8 +62,8 @@ export function statusLabel(status: string): string {
 /** Badge copy mapped from the three-state status color. */
 export const STATUS_BADGE_LABELS: Record<string, string> = {
   green: 'Available',
-  yellow: 'Other Branch',
-  red: 'Waitlist',
+  amber: 'Checked Out',
+  blue: 'In Transit',
 }
 
 // ---------------------------------------------------------------------------
@@ -86,6 +104,6 @@ export const ITEM_TYPE_COLORS: Record<string, string> = {
 /** Status dot colors (light + dark mode). */
 export const DOT_COLORS = {
   green: 'bg-green-600 dark:bg-green-400',
-  yellow: 'bg-amber-500 dark:bg-amber-400',
-  red: 'bg-red-600 dark:bg-red-400',
+  amber: 'bg-amber-500 dark:bg-amber-400',
+  blue: 'bg-blue-500 dark:bg-blue-400',
 } as const
