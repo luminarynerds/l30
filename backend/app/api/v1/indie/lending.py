@@ -37,6 +37,7 @@ from ....services.metislib_errors import (
 from ....utils.patron_hash import generate_patron_hash
 from ....utils.range_response import create_range_response
 from ..auth import get_current_user
+from .error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -94,11 +95,11 @@ async def borrow_ebook(
                 status=BorrowStatus.ACTIVE,
             )
         except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Ebook not found")
+            raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
         except MetisLibValidationError as e:
             raise HTTPException(status_code=400, detail=str(e))
         except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
         except MetisLibError as e:
             raise HTTPException(status_code=502, detail=str(e))
     else:
@@ -112,7 +113,7 @@ async def borrow_ebook(
         )
         ebook = result.scalar_one_or_none()
         if not ebook:
-            raise HTTPException(status_code=404, detail="Ebook not found")
+            raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
 
         lending_service = get_lending_service()
 
@@ -216,11 +217,11 @@ async def return_ebook(
         try:
             await client.return_ebook(borrow_id, patron_hash, rating=return_data.rating)
         except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Borrow not found")
+            raise HTTPException(status_code=404, detail=error_detail("BORROW_NOT_FOUND"))
         except MetisLibValidationError as e:
             raise HTTPException(status_code=400, detail=str(e))
         except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
         except MetisLibError as e:
             raise HTTPException(status_code=502, detail=str(e))
         # Also update local borrow record if it exists
@@ -257,7 +258,7 @@ async def return_ebook(
         )
         borrow = result.scalar_one_or_none()
         if not borrow:
-            raise HTTPException(status_code=404, detail="Borrow not found")
+            raise HTTPException(status_code=404, detail=error_detail("BORROW_NOT_FOUND"))
 
         lending_service = get_lending_service()
 
@@ -313,11 +314,11 @@ async def join_waitlist(
                 created_at=datetime.now(tz.utc),
             )
         except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Ebook not found")
+            raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
         except MetisLibValidationError as e:
             raise HTTPException(status_code=400, detail=str(e))
         except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
         except MetisLibError as e:
             raise HTTPException(status_code=502, detail=str(e))
     else:
@@ -329,7 +330,7 @@ async def join_waitlist(
         )
         ebook = result.scalar_one_or_none()
         if not ebook:
-            raise HTTPException(status_code=404, detail="Ebook not found")
+            raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
 
         # Check if already on waitlist
         existing = await db.execute(
@@ -339,7 +340,7 @@ async def join_waitlist(
             )
         )
         if existing.scalar_one_or_none():
-            raise HTTPException(status_code=400, detail="Already on waitlist")
+            raise HTTPException(status_code=400, detail=error_detail("ALREADY_ON_WAITLIST"))
 
         lending_service = get_lending_service()
         entry = await lending_service.join_waitlist(ebook_id, current_user.id, db)
@@ -389,9 +390,9 @@ async def download_ebook(
             # access_token is used as the access_id for MetisLib
             return await client.get_download_url(int(access_token), patron_hash)
         except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Invalid access token")
+            raise HTTPException(status_code=404, detail=error_detail("INVALID_ACCESS_TOKEN"))
         except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
         except (ValueError, MetisLibError) as e:
             raise HTTPException(status_code=502, detail=str(e))
     else:
@@ -403,23 +404,23 @@ async def download_ebook(
         borrow = result.scalar_one_or_none()
 
         if not borrow:
-            raise HTTPException(status_code=404, detail="Invalid access token")
+            raise HTTPException(status_code=404, detail=error_detail("INVALID_ACCESS_TOKEN"))
 
         if not borrow.is_active():
-            raise HTTPException(status_code=403, detail="Borrow has expired or been returned")
+            raise HTTPException(status_code=403, detail=error_detail("BORROW_EXPIRED"))
 
         if borrow.download_count >= borrow.max_downloads:
-            raise HTTPException(status_code=403, detail="Download limit reached")
+            raise HTTPException(status_code=403, detail=error_detail("DOWNLOAD_LIMIT_REACHED"))
 
         ebook = borrow.ebook
         if not ebook.file_path:
-            raise HTTPException(status_code=404, detail="File not found")
+            raise HTTPException(status_code=404, detail=error_detail("FILE_NOT_FOUND"))
 
         file_service = get_file_service()
         file_path = file_service.get_file_path(ebook.file_path)
 
         if not file_path:
-            raise HTTPException(status_code=404, detail="File not found on server")
+            raise HTTPException(status_code=404, detail=error_detail("FILE_NOT_ON_SERVER"))
 
         # Only increment download count on initial request (not range requests)
         range_header = request.headers.get("range")
@@ -469,11 +470,11 @@ async def delete_review(
     borrow = result.scalar_one_or_none()
 
     if not borrow:
-        raise HTTPException(status_code=404, detail="Borrow not found")
+        raise HTTPException(status_code=404, detail=error_detail("BORROW_NOT_FOUND"))
 
     # Check if review exists
     if not borrow.rating and not borrow.review_text:
-        raise HTTPException(status_code=404, detail="No review found for this borrow")
+        raise HTTPException(status_code=404, detail=error_detail("NO_REVIEW"))
 
     # Check authorization
     is_author = borrow.user_id == current_user.id
@@ -485,10 +486,10 @@ async def delete_review(
         if time_elapsed > timedelta(hours=24):
             raise HTTPException(
                 status_code=403,
-                detail="Reviews can only be deleted within 24 hours of posting"
+                detail=error_detail("REVIEW_DELETE_WINDOW_EXPIRED")
             )
     elif not is_staff:
-        raise HTTPException(status_code=403, detail="Not authorized to delete this review")
+        raise HTTPException(status_code=403, detail=error_detail("NOT_AUTHORIZED_DELETE_REVIEW"))
 
     # Soft delete the review
     borrow.is_review_deleted = True
@@ -510,7 +511,7 @@ async def restore_review(
     """Restore a deleted review (staff only)."""
     # Check staff permission
     if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+        raise HTTPException(status_code=403, detail=error_detail("STAFF_REQUIRED"))
 
     result = await db.execute(
         select(IndieEbookBorrow)
@@ -519,10 +520,10 @@ async def restore_review(
     borrow = result.scalar_one_or_none()
 
     if not borrow:
-        raise HTTPException(status_code=404, detail="Borrow not found")
+        raise HTTPException(status_code=404, detail=error_detail("BORROW_NOT_FOUND"))
 
     if not borrow.is_review_deleted:
-        raise HTTPException(status_code=400, detail="Review is not deleted")
+        raise HTTPException(status_code=400, detail=error_detail("REVIEW_NOT_DELETED"))
 
     # Restore the review
     borrow.is_review_deleted = False
