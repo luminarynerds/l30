@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Compass, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Library } from 'lucide-react'
+import { BookOpen, Calendar, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Compass, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Library, Heart } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -83,7 +83,7 @@ export default function Layout(): React.ReactElement {
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
-  const isStaffUser = Boolean(user && ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role))
+  const isStaffUser = Boolean(user && ['STAFF', 'ADMIN', 'SUPER_ADMIN', 'DIRECTOR'].includes(user.role))
 
   const isActive = useCallback((path: string, exact = false): boolean => {
     if (exact) return location.pathname === path
@@ -362,6 +362,15 @@ export default function Layout(): React.ReactElement {
 
                 {/* Notifications (authenticated only) */}
                 {isAuthenticated && <NotificationsDropdown />}
+
+                {/* Donate CTA */}
+                <Link
+                  to="/donate"
+                  className="hidden xl:flex items-center gap-1.5 px-3 py-2 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                >
+                  <Heart aria-hidden="true" className="w-4 h-4" />
+                  {t('footer.donate')}
+                </Link>
 
                 {/* Get a Library Card CTA (non-authenticated) */}
                 {!isAuthenticated && (
@@ -678,7 +687,7 @@ export default function Layout(): React.ReactElement {
                 key={to}
                 to={to}
                 className={clsx(
-                  'flex flex-col items-center justify-center gap-1.5 px-2 sm:px-4 py-2.5 min-w-[56px] sm:min-w-[68px] min-h-[60px] flex-1 rounded-none transition-all duration-200 touch-manipulation relative',
+                  'flex flex-col items-center justify-center gap-1 sm:gap-1.5 px-1 sm:px-4 py-2.5 min-w-[48px] sm:min-w-[68px] min-h-[56px] sm:min-h-[60px] flex-1 rounded-none transition-all duration-200 touch-manipulation relative',
                   isActive(to)
                     ? 'text-lsc-orange dark:text-lsc-orange-light'
                     : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange active:bg-lsc-border/30 dark:active:bg-lsc-dark/30'
@@ -697,7 +706,7 @@ export default function Layout(): React.ReactElement {
                     <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full ring-2 ring-lsc-cream dark:ring-lsc-brown" aria-hidden="true" />
                   )}
                 </div>
-                <span className="text-xs whitespace-nowrap leading-tight">{label}</span>
+                <span className="text-[10px] sm:text-xs leading-tight max-w-[60px] sm:max-w-none truncate">{label}</span>
               </Link>
             ))}
             <MobileMoreMenu
