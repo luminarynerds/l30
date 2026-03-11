@@ -26,7 +26,7 @@ interface SubscriptionTier {
   price: number
   monthly_borrow_limit: number
   concurrent_borrow_limit: number
-  features: string[]
+  featureKeys: string[]
   popular?: boolean
 }
 
@@ -37,11 +37,11 @@ const TIERS: SubscriptionTier[] = [
     price: 25,
     monthly_borrow_limit: 5,
     concurrent_borrow_limit: 2,
-    features: [
-      '5 borrows per month',
-      '2 concurrent borrows',
-      'Access to indie catalog',
-      'Email support',
+    featureKeys: [
+      'borrowsPerMonth',
+      'concurrentBorrows',
+      'accessToIndieCatalog',
+      'emailSupport',
     ],
   },
   {
@@ -50,12 +50,12 @@ const TIERS: SubscriptionTier[] = [
     price: 35,
     monthly_borrow_limit: 15,
     concurrent_borrow_limit: 5,
-    features: [
-      '15 borrows per month',
-      '5 concurrent borrows',
-      'Access to indie catalog',
-      'Priority support',
-      'Monthly reading digest',
+    featureKeys: [
+      'borrowsPerMonth',
+      'concurrentBorrows',
+      'accessToIndieCatalog',
+      'prioritySupport',
+      'monthlyReadingDigest',
     ],
     popular: true,
   },
@@ -65,16 +65,31 @@ const TIERS: SubscriptionTier[] = [
     price: 50,
     monthly_borrow_limit: -1, // -1 = unlimited
     concurrent_borrow_limit: 10,
-    features: [
-      'Unlimited borrows',
-      '10 concurrent borrows',
-      'Access to indie catalog',
-      'Priority support',
-      'Monthly digest + stats',
-      'Early access to new books',
+    featureKeys: [
+      'unlimitedBorrows',
+      'concurrentBorrows',
+      'accessToIndieCatalog',
+      'prioritySupport',
+      'monthlyDigestAndStats',
+      'earlyAccessToNewBooks',
     ],
   },
 ]
+
+function getFeatureText(
+  t: (key: string, opts?: Record<string, unknown>) => string,
+  key: string,
+  tier: SubscriptionTier
+): string {
+  const ns = 'indieVaultSubscription'
+  if (key === 'borrowsPerMonth') {
+    return t(`${ns}.${key}`, { count: tier.monthly_borrow_limit })
+  }
+  if (key === 'concurrentBorrows') {
+    return t(`${ns}.${key}`, { count: tier.concurrent_borrow_limit })
+  }
+  return t(`${ns}.${key}`)
+}
 
 function TierCard({
   tier,
@@ -98,7 +113,7 @@ function TierCard({
     >
       {tier.popular && (
         <div className="absolute -top-3 left-6 bg-lsc-orange text-white px-3 py-1 rounded-full text-xs font-semibold">
-          Most Popular
+          {t('indieVaultSubscription.mostPopular')}
         </div>
       )}
 
@@ -108,15 +123,15 @@ function TierCard({
 
       <div className="mb-4">
         <span className="text-4xl font-bold text-lsc-orange">${tier.price}</span>
-        <span className="text-lsc-dark/60 dark:text-lsc-cream/60 ml-2">/year</span>
+        <span className="text-lsc-dark/60 dark:text-lsc-cream/60 ml-2">{t('indieVaultSubscription.perYear')}</span>
       </div>
 
       <div className="space-y-3 mb-6">
-        {tier.features.map((feature, idx) => (
+        {tier.featureKeys.map((featureKey, idx) => (
           <div key={idx} className="flex items-start gap-2">
             <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
             <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-              {feature}
+              {getFeatureText(t, featureKey, tier)}
             </span>
           </div>
         ))}
@@ -128,7 +143,7 @@ function TierCard({
           ? 'bg-lsc-orange text-white'
           : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
       )}>
-        {isSelected ? 'Selected' : 'Choose Plan'}
+        {isSelected ? t('indieVaultSubscription.selected') : t('indieVaultSubscription.choosePlan')}
       </div>
     </div>
   )
@@ -169,16 +184,16 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
       <div className="max-w-lg mx-auto text-center py-12">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-amber-500" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          Sign In Required
+          {t('indieVaultSubscription.signInRequired')}
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          Sign in to purchase an ebook access subscription.
+          {t('indieVaultSubscription.signInToSubscribe')}
         </p>
         <Link
           to="/login"
           className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
         >
-          Sign In
+          {t('indieVaultSubscription.signIn')}
         </Link>
       </div>
     )
@@ -193,34 +208,34 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
           className="inline-flex items-center gap-2 text-lsc-orange hover:underline text-sm"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Catalog
+          {t('indieVaultSubscription.backToCatalog')}
         </Link>
 
         <h1 className="text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-          Ebook Access Subscription
+          {t('indieVaultSubscription.ebookAccessSubscription')}
         </h1>
 
         <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
-          Get unlimited access to our indie ebook collection. One-time annual payment, no commitment.
+          {t('indieVaultSubscription.subscriptionDescription')}
         </p>
 
         <div className="flex justify-center gap-8 pt-4">
           <div className="flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-lsc-orange" />
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-              Thousands of titles
+              {t('indieVaultSubscription.thousandsOfTitles')}
             </span>
           </div>
           <div className="flex items-center gap-2">
             <Users className="w-5 h-5 text-lsc-orange" />
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-              Support indie authors
+              {t('indieVaultSubscription.supportIndieAuthors')}
             </span>
           </div>
           <div className="flex items-center gap-2">
             <Zap className="w-5 h-5 text-lsc-orange" />
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-              Digital delivery
+              {t('indieVaultSubscription.digitalDelivery')}
             </span>
           </div>
         </div>
@@ -241,27 +256,27 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
       {/* Purchase Summary */}
       <div className="max-w-2xl mx-auto bg-lsc-cream dark:bg-earth-800 rounded-xl p-6 space-y-4">
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-          Order Summary
+          {t('indieVaultSubscription.orderSummary')}
         </h2>
 
         <div className="space-y-3 border-t border-lsc-border dark:border-earth-700 pt-4">
           <div className="flex justify-between">
-            <span className="text-lsc-dark dark:text-lsc-cream">Plan:</span>
+            <span className="text-lsc-dark dark:text-lsc-cream">{t('indieVaultSubscription.plan')}</span>
             <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
-              {selectedPlan?.name} Plan
+              {t('indieVaultSubscription.planName', { name: selectedPlan?.name })}
             </span>
           </div>
 
           <div className="flex justify-between">
-            <span className="text-lsc-dark dark:text-lsc-cream">Duration:</span>
+            <span className="text-lsc-dark dark:text-lsc-cream">{t('indieVaultSubscription.duration')}</span>
             <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
-              1 Year
+              {t('indieVaultSubscription.oneYear')}
             </span>
           </div>
 
           <div className="border-t border-lsc-border dark:border-earth-700 pt-3 flex justify-between">
             <span className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
-              Total:
+              {t('indieVaultSubscription.total')}
             </span>
             <span className="text-2xl font-bold text-lsc-orange">
               ${selectedPlan?.price}.00
@@ -272,7 +287,7 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
         {/* Info Box */}
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 text-sm">
           <p className="text-earth-800 dark:text-lsc-orange-light/80">
-            💳 <strong>Secure Payment:</strong> You'll be directed to our secure payment processor. Your subscription automatically renews each year.
+            💳 <strong>{t('indieVaultSubscription.securePayment')}</strong> {t('indieVaultSubscription.securePaymentDescription')}
           </p>
         </div>
 
@@ -290,25 +305,25 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
           {purchaseMutation.isPending ? (
             <>
               <Loader2 className="w-5 h-5 animate-spin" />
-              Processing...
+              {t('indieVaultSubscription.processing')}
             </>
           ) : (
             <>
               <CreditCard className="w-5 h-5" />
-              Purchase Subscription
+              {t('indieVaultSubscription.purchaseSubscription')}
             </>
           )}
         </button>
 
         {/* Terms */}
         <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center">
-          By purchasing, you agree to our{' '}
+          {t('indieVaultSubscription.byPurchasingYouAgree')}{' '}
           <Link to="/terms" className="underline hover:no-underline">
-            Terms of Service
+            {t('indieVaultSubscription.termsOfService')}
           </Link>{' '}
-          and{' '}
+          {t('indieVaultSubscription.and')}{' '}
           <Link to="/privacy" className="underline hover:no-underline">
-            Privacy Policy
+            {t('indieVaultSubscription.privacyPolicy')}
           </Link>
         </p>
       </div>

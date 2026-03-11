@@ -41,43 +41,43 @@ import {
 } from '@/api/indie-api'
 import { useTranslation } from '@/i18n'
 
-const GENRES = [
-  'Fiction',
-  'Mystery/Thriller',
-  'Romance',
-  'Science Fiction',
-  'Fantasy',
-  'Horror',
-  'Literary Fiction',
-  'Historical Fiction',
-  'Non-Fiction',
-  'Biography/Memoir',
-  'Self-Help',
-  'Business',
-  'History',
-  'Science',
-  'Poetry',
-  'Humor',
-  'Children\'s',
-  'Young Adult',
-  'Other',
+const GENRE_KEYS: { value: string; labelKey: string }[] = [
+  { value: 'Fiction', labelKey: 'genreFiction' },
+  { value: 'Mystery/Thriller', labelKey: 'genreMysteryThriller' },
+  { value: 'Romance', labelKey: 'genreRomance' },
+  { value: 'Science Fiction', labelKey: 'genreSciFi' },
+  { value: 'Fantasy', labelKey: 'genreFantasy' },
+  { value: 'Horror', labelKey: 'genreHorror' },
+  { value: 'Literary Fiction', labelKey: 'genreLiteraryFiction' },
+  { value: 'Historical Fiction', labelKey: 'genreHistoricalFiction' },
+  { value: 'Non-Fiction', labelKey: 'genreNonFiction' },
+  { value: 'Biography/Memoir', labelKey: 'genreBiographyMemoir' },
+  { value: 'Self-Help', labelKey: 'genreSelfHelp' },
+  { value: 'Business', labelKey: 'genreBusiness' },
+  { value: 'History', labelKey: 'genreHistory' },
+  { value: 'Science', labelKey: 'genreScience' },
+  { value: 'Poetry', labelKey: 'genrePoetry' },
+  { value: 'Humor', labelKey: 'genreHumor' },
+  { value: 'Children\'s', labelKey: 'genreChildrens' },
+  { value: 'Young Adult', labelKey: 'genreYoungAdult' },
+  { value: 'Other', labelKey: 'genreOther' },
 ]
 
-const CONTENT_RATINGS: { value: ContentRating; label: string; description: string }[] = [
-  { value: 'general', label: 'General Audiences', description: 'Suitable for all ages' },
-  { value: 'teen', label: 'Teen (13+)', description: 'May contain mild language, some violence, or coming-of-age themes' },
-  { value: 'mature', label: 'Mature (18+)', description: 'Adult content, explicit themes' },
+const CONTENT_RATING_KEYS: { value: ContentRating; labelKey: string; descKey: string }[] = [
+  { value: 'general', labelKey: 'ratingGeneral', descKey: 'suitableForAllAges' },
+  { value: 'teen', labelKey: 'ratingTeen', descKey: 'mayContainMildLanguageSome' },
+  { value: 'mature', labelKey: 'ratingMature', descKey: 'adultContentExplicitThemes' },
 ]
 
-const COMMON_WARNINGS = [
-  'Violence',
-  'Strong language',
-  'Sexual content',
-  'Drug/alcohol use',
-  'Mental health themes',
-  'Death/grief',
-  'Abuse',
-  'Self-harm',
+const WARNING_KEYS: { value: string; labelKey: string }[] = [
+  { value: 'Violence', labelKey: 'warningViolence' },
+  { value: 'Strong language', labelKey: 'warningStrongLanguage' },
+  { value: 'Sexual content', labelKey: 'warningSexualContent' },
+  { value: 'Drug/alcohol use', labelKey: 'warningDrugAlcohol' },
+  { value: 'Mental health themes', labelKey: 'warningMentalHealth' },
+  { value: 'Death/grief', labelKey: 'warningDeathGrief' },
+  { value: 'Abuse', labelKey: 'warningAbuse' },
+  { value: 'Self-harm', labelKey: 'warningSelfHarm' },
 ]
 
 const STATUS_CAN_EDIT: EbookSubmissionStatus[] = ['draft', 'revision_requested', 'rejected']
@@ -100,14 +100,16 @@ function AutoSaveIndicator({
   error: string | null
   onSaveNow: () => void
 }): React.ReactElement {
+  const { t } = useTranslation()
+
   const formatTime = (date: Date) => {
     const now = new Date()
     const diffMs = now.getTime() - date.getTime()
     const diffMins = Math.floor(diffMs / 60000)
 
-    if (diffMins < 1) return 'just now'
-    if (diffMins === 1) return '1 min ago'
-    if (diffMins < 60) return `${diffMins} mins ago`
+    if (diffMins < 1) return t('indieBookForm.justNow')
+    if (diffMins === 1) return t('indieBookForm.oneMinAgo')
+    if (diffMins < 60) return t('indieBookForm.minsAgo', { count: diffMins })
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   }
 
@@ -116,10 +118,10 @@ function AutoSaveIndicator({
       <button
         onClick={onSaveNow}
         className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 rounded-full hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
-        title={'Click to retry saving'}
+        title={t('indieBookForm.clickToRetrySaving')}
       >
         <CloudOff className="w-3.5 h-3.5" />
-        <span>Save failed</span>
+        <span>{t('indieBookForm.saveFailed')}</span>
       </button>
     )
   }
@@ -128,7 +130,7 @@ function AutoSaveIndicator({
     return (
       <div className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
         <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />
-        <span>Saving...</span>
+        <span>{t('indieBookForm.saving')}</span>
       </div>
     )
   }
@@ -138,10 +140,10 @@ function AutoSaveIndicator({
       <button
         onClick={onSaveNow}
         className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 rounded-full hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors"
-        title={'Draft saved. Click to save now'}
+        title={t('indieBookForm.draftSavedClickToSave')}
       >
         <Cloud className="w-3.5 h-3.5" />
-        <span>Saved {formatTime(lastSaved)}</span>
+        <span>{t('indieBookForm.savedTimeAgo', { time: formatTime(lastSaved) })}</span>
       </button>
     )
   }
@@ -149,7 +151,7 @@ function AutoSaveIndicator({
   return (
     <div className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
       <Cloud className="w-3.5 h-3.5" />
-      <span>Auto-save enabled</span>
+      <span>{t('indieBookForm.autoSaveEnabled')}</span>
     </div>
   )
 }
@@ -167,6 +169,7 @@ function DraftRestorationDialog({
   onRestore: () => void
   onDiscard: () => void
 }): React.ReactElement {
+  const { t } = useTranslation()
   const savedDate = new Date(draft.savedAt)
   const formattedDate = savedDate.toLocaleDateString(undefined, {
     weekday: 'short',
@@ -185,17 +188,17 @@ function DraftRestorationDialog({
           </div>
           <div>
             <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
-              Restore Your Draft?
+              {t('indieBookForm.restoreYourDraft')}
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-              We found an unsaved draft from {formattedDate}
+              {t('indieBookForm.unsavedDraftFound', { date: formattedDate })}
             </p>
           </div>
         </div>
 
         <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-3 mb-4">
           <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
-            {draft.title || '(Untitled)'}
+            {draft.title || t('indieBookForm.untitled')}
           </p>
           {draft.description && (
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2">
@@ -209,13 +212,13 @@ function DraftRestorationDialog({
             onClick={onDiscard}
             className="flex-1 px-4 py-2 text-sm border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
           >
-            Discard
+            {t('indieBookForm.discard')}
           </button>
           <button
             onClick={onRestore}
             className="flex-1 px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
           >
-            Restore Draft
+            {t('indieBookForm.restoreDraft')}
           </button>
         </div>
       </div>
@@ -236,6 +239,7 @@ function ConflictResolutionDialog({
   onUseLocal: () => void
   onUseServer: () => void
 }): React.ReactElement {
+  const { t } = useTranslation()
   const savedDate = new Date(localDraft.savedAt)
   const formattedDate = savedDate.toLocaleDateString(undefined, {
     weekday: 'short',
@@ -254,10 +258,10 @@ function ConflictResolutionDialog({
           </div>
           <div>
             <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
-              Version Conflict
+              {t('indieBookForm.versionConflict')}
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-              Your local draft differs from the server version
+              {t('indieBookForm.localDraftDiffers')}
             </p>
           </div>
         </div>
@@ -265,22 +269,22 @@ function ConflictResolutionDialog({
         <div className="space-y-3 mb-4">
           <div className="bg-earth-50 dark:bg-earth-800/20 rounded-lg p-3 border border-earth-200 dark:border-earth-700">
             <p className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light mb-1">
-              Your Local Draft
+              {t('indieBookForm.yourLocalDraft')}
             </p>
             <p className="text-sm text-lsc-dark dark:text-lsc-cream truncate">
-              {localDraft.title || '(Untitled)'}
+              {localDraft.title || t('indieBookForm.untitled')}
             </p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-              Saved {formattedDate}
+              {t('indieBookForm.saved', { date: formattedDate })}
             </p>
           </div>
 
           <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-3 border border-green-200 dark:border-green-800">
             <p className="text-xs font-medium text-green-700 dark:text-green-300 mb-1">
-              Server Version
+              {t('indieBookForm.serverVersion')}
             </p>
             <p className="text-sm text-lsc-dark dark:text-lsc-cream">
-              Most recently saved to server
+              {t('indieBookForm.mostRecentlySaved')}
             </p>
           </div>
         </div>
@@ -290,13 +294,13 @@ function ConflictResolutionDialog({
             onClick={onUseServer}
             className="flex-1 px-4 py-2 text-sm border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
           >
-            Use Server
+            {t('indieBookForm.useServer')}
           </button>
           <button
             onClick={onUseLocal}
             className="flex-1 px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
           >
-            Use Local Draft
+            {t('indieBookForm.useLocalDraft')}
           </button>
         </div>
       </div>
@@ -428,7 +432,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       setContentWarnings(draft.contentWarnings)
       setCoverUrl(draft.coverUrl)
       setPurchaseUrl(draft.purchaseUrl || '')
-      toast.success('Draft restored!')
+      toast.success(t('indieBookForm.draftRestored'))
     }
     autoSave.dismissPendingDraft(true)
     setShowDraftDialog(false)
@@ -455,7 +459,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       setContentWarnings(draft.contentWarnings)
       setCoverUrl(draft.coverUrl)
       setPurchaseUrl(draft.purchaseUrl || '')
-      toast.success('Local draft restored!')
+      toast.success(t('indieBookForm.localDraftRestored'))
     }
     autoSave.dismissConflict(true)
     setShowConflictDialog(false)
@@ -465,7 +469,7 @@ export default function IndieBookFormPage(): React.ReactElement {
   const handleUseServerVersion = useCallback(() => {
     autoSave.dismissConflict(false)
     setShowConflictDialog(false)
-    toast.success('Using server version')
+    toast.success(t('indieBookForm.usingServerVersion'))
   }, [autoSave])
 
   // Populate form when ebook loads
@@ -523,7 +527,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       navigate(`/indie/book/edit/${newEbook.id}`, { replace: true })
     },
     onError: (err: unknown) => {
-      toast.error(err.message || 'Failed to create book')
+      toast.error(err.message || t('indieBookForm.failedToCreateBook'))
     },
   })
 
@@ -531,13 +535,13 @@ export default function IndieBookFormPage(): React.ReactElement {
   const updateMutation = useMutation({
     mutationFn: (data: Parameters<typeof updateMyEbook>[1]) => updateMyEbook(Number(id), data),
     onSuccess: () => {
-      toast.success('Changes saved!')
+      toast.success(t('indieBookForm.changesSaved'))
       queryClient.invalidateQueries({ queryKey: ['my-ebook', id] })
       queryClient.invalidateQueries({ queryKey: ['my-ebooks'] })
       setHasUnsavedChanges(false)
     },
     onError: (err: unknown) => {
-      toast.error(err.message || 'Failed to save changes')
+      toast.error(err.message || t('indieBookForm.failedToSaveChanges'))
     },
   })
 
@@ -545,7 +549,7 @@ export default function IndieBookFormPage(): React.ReactElement {
   const uploadMutation = useMutation({
     mutationFn: (file: File) => uploadEbookFile(Number(id), file),
     onSuccess: (result) => {
-      toast.success('File uploaded successfully!')
+      toast.success(t('indieBookForm.fileUploadedSuccessfully'))
       const info: { format: EbookFormat; size: number; wordCount?: number } = {
         format: result.file_format,
         size: result.file_size_bytes,
@@ -556,7 +560,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['my-ebook', id] })
     },
     onError: (err: unknown) => {
-      toast.error(err.message || 'Failed to upload file')
+      toast.error(err.message || t('indieBookForm.failedToUploadFile'))
     },
   })
 
@@ -566,14 +570,14 @@ export default function IndieBookFormPage(): React.ReactElement {
     onSuccess: () => {
       // Clear the draft since book is now submitted
       autoSave.clearDraft()
-      toast.success('Submitted for review! We\'ll be in touch.')
+      toast.success(t('indieBookForm.submittedForReview'))
       queryClient.invalidateQueries({ queryKey: ['my-ebook', id] })
       queryClient.invalidateQueries({ queryKey: ['my-ebooks'] })
       queryClient.invalidateQueries({ queryKey: ['author-dashboard'] })
       navigate('/indie/dashboard')
     },
     onError: (err: unknown) => {
-      toast.error(err.message || 'Failed to submit for review')
+      toast.error(err.message || t('indieBookForm.failedToSubmitForReview'))
     },
   })
 
@@ -582,11 +586,11 @@ export default function IndieBookFormPage(): React.ReactElement {
     mutationFn: (data: { lending_enabled?: boolean; total_copies?: number; borrow_duration_days?: number }) =>
       updateEbookLending(Number(id), data),
     onSuccess: () => {
-      toast.success('Lending settings updated!')
+      toast.success(t('indieBookForm.lendingSettingsUpdated'))
       queryClient.invalidateQueries({ queryKey: ['my-ebook', id] })
     },
     onError: (err: unknown) => {
-      toast.error(err.message || 'Failed to update lending settings')
+      toast.error(err.message || t('indieBookForm.failedToUpdateLending'))
     },
   })
 
@@ -665,7 +669,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       const isValidIsbn10 = /^\d{9}[\dX]$/.test(isbnClean)
       const isValidIsbn13 = /^\d{13}$/.test(isbnClean)
       if (!isValidIsbn10 && !isValidIsbn13) {
-        toast.error('This ISBN format doesn\'t look right. Please check it and enter a valid ISBN-10 or ISBN-13.')
+        toast.error(t('indieBookForm.thisIsbnFormatDoesn'))
         return
       }
     }
@@ -674,7 +678,7 @@ export default function IndieBookFormPage(): React.ReactElement {
     if (publicationYear) {
       const currentYear = new Date().getFullYear()
       if (publicationYear < 1900 || publicationYear > currentYear) {
-        toast.error(`Publication year must be between 1900 and ${currentYear}. Please check the year.`)
+        toast.error(t('indieBookForm.publicationYearRange', { year: currentYear }))
         return
       }
     }
@@ -688,7 +692,7 @@ export default function IndieBookFormPage(): React.ReactElement {
           return
         }
       } catch {
-        toast.error('This cover image URL doesn\'t look valid. Please check it and try again.')
+        toast.error(t('indieBookForm.thisCoverImageUrlDoesn'))
         return
       }
     }
@@ -702,7 +706,7 @@ export default function IndieBookFormPage(): React.ReactElement {
           return
         }
       } catch {
-        toast.error('This purchase URL doesn\'t look valid. Please check it and try again.')
+        toast.error(t('indieBookForm.thisPurchaseUrlDoesn'))
         return
       }
     }
@@ -753,7 +757,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       return
     }
     if (hasUnsavedChanges) {
-      toast.error('You have unsaved changes. Click the "Save Changes" button above before submitting for review.')
+      toast.error(t('indieBookForm.unsavedChangesWarning'))
       return
     }
     submitMutation.mutate()
@@ -774,13 +778,13 @@ export default function IndieBookFormPage(): React.ReactElement {
       <div className="max-w-lg mx-auto text-center py-12">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-amber-500" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          Sign In Required
+          {t('indieBookForm.signInRequired')}
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          Sign in to manage your books.
+          {t('indieBookForm.signInToManageBooks')}
         </p>
         <Link to="/login" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
-          Sign In
+          {t('indieBookForm.signIn')}
         </Link>
       </div>
     )
@@ -801,16 +805,16 @@ export default function IndieBookFormPage(): React.ReactElement {
       <div className="max-w-lg mx-auto text-center py-12">
         <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-orange/50" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          Become an Author First
+          {t('indieBookForm.becomeAuthorFirst')}
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          To upload books, you first need to create an author account. This is a one-time registration that takes about 5 minutes.
+          {t('indieBookForm.becomeAuthorDescription')}
         </p>
         <Link
           to="/indie/author/register"
           className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg"
         >
-          Create Author Account
+          {t('indieBookForm.createAuthorAccount')}
         </Link>
       </div>
     )
@@ -822,13 +826,13 @@ export default function IndieBookFormPage(): React.ReactElement {
       <div className="max-w-lg mx-auto text-center py-12">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-amber-500" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          Verification Pending
+          {t('indieBookForm.verificationPending')}
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          Your author profile is being reviewed by our staff. This usually takes 2-5 business days. We check that your name and bio are appropriate. You will receive an email when your profile is approved, and then you can upload books.
+          {t('indieBookForm.verificationPendingDescription')}
         </p>
         <Link to="/indie/dashboard" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
-          Back to Dashboard
+          {t('indieBookForm.backToDashboard')}
         </Link>
       </div>
     )
@@ -840,13 +844,13 @@ export default function IndieBookFormPage(): React.ReactElement {
       <div className="max-w-lg mx-auto text-center py-12">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          Book Not Found
+          {t('indieBookForm.bookNotFound')}
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          We couldn't find that book. Maybe check your dashboard?
+          {t('indieBookForm.bookNotFoundDescription')}
         </p>
         <Link to="/indie/dashboard" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
-          Back to Dashboard
+          {t('indieBookForm.backToDashboard')}
         </Link>
       </div>
     )
@@ -867,11 +871,11 @@ export default function IndieBookFormPage(): React.ReactElement {
         </Link>
         <div className="flex-1">
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            {isNew ? 'Add New Book' : 'Edit Book'}
+            {isNew ? t('indieBookForm.addNewBook') : t('indieBookForm.editBook')}
           </h1>
           {!isNew && ebook && (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-              Status: {ebook.submission_status.replace('_', ' ')}
+              {t('indieBookForm.statusLabel', { status: ebook.submission_status.replace('_', ' ') })}
             </p>
           )}
         </div>
@@ -892,10 +896,10 @@ export default function IndieBookFormPage(): React.ReactElement {
           <Info className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
           <div>
             <h3 className="font-semibold text-amber-800 dark:text-amber-200">
-              Book is in review
+              {t('indieBookForm.bookInReview')}
             </h3>
             <p className="text-sm text-amber-700 dark:text-amber-300">
-              You cannot edit this book while it is under review. The review process usually takes 2-3 business days. We will email you when the review is complete.
+              {t('indieBookForm.bookInReviewDescription')}
             </p>
           </div>
         </div>
@@ -906,7 +910,7 @@ export default function IndieBookFormPage(): React.ReactElement {
         <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
           <h3 className="font-semibold text-amber-800 dark:text-amber-200 mb-2 flex items-center gap-2">
             <AlertCircle className="w-4 h-4" />
-            Revision Requested
+            {t('indieBookForm.revisionRequested')}
           </h3>
           <p className="text-sm text-amber-700 dark:text-amber-300">
             {ebook.staff_review_notes}
@@ -917,13 +921,13 @@ export default function IndieBookFormPage(): React.ReactElement {
       {/* Main Form */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 space-y-6">
         <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
-          Book Details
+          {t('indieBookForm.bookDetails')}
         </h2>
 
         {/* Title */}
         <div>
           <label htmlFor="title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-            Title <span className="text-red-500">*</span>
+            {t('indieBookForm.titleLabel')} <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
@@ -933,20 +937,20 @@ export default function IndieBookFormPage(): React.ReactElement {
             disabled={!canEdit}
             maxLength={500}
             className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
-            placeholder="Your book's title"
+            placeholder={t('indieBookForm.titlePlaceholder')}
           />
           <p className={clsx(
             "text-xs mt-1",
             title.length > 450 ? "text-amber-600" : "text-lsc-dark/70 dark:text-lsc-cream/70"
           )}>
-            {title.length}/500 characters
+            {t('indieBookForm.charactersCount', { count: title.length, max: 500 })}
           </p>
         </div>
 
         {/* Description */}
         <div>
           <label htmlFor="description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-            Description <span className="text-red-500">*</span>
+            {t('indieBookForm.descriptionLabel')} <span className="text-red-500">*</span>
           </label>
           <textarea
             id="description"
@@ -960,7 +964,7 @@ export default function IndieBookFormPage(): React.ReactElement {
           />
           <div className="flex justify-between mt-1">
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-              A good description helps readers find and choose your book. Min 50 characters.
+              {t('indieBookForm.descriptionHelp')}
             </p>
             <p className={clsx(
               "text-xs",
@@ -974,7 +978,7 @@ export default function IndieBookFormPage(): React.ReactElement {
         {/* Genre */}
         <div>
           <label htmlFor="genre" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-            Genre
+            {t('indieBookForm.genreLabel')}
           </label>
           <select
             id="genre"
@@ -983,9 +987,9 @@ export default function IndieBookFormPage(): React.ReactElement {
             disabled={!canEdit}
             className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
           >
-            <option value="">Select a genre</option>
-            {GENRES.map(g => (
-              <option key={g} value={g}>{g}</option>
+            <option value="">{t('indieBookForm.selectGenre')}</option>
+            {GENRE_KEYS.map(g => (
+              <option key={g.value} value={g.value}>{t(`indieBookForm.${g.labelKey}`)}</option>
             ))}
           </select>
         </div>
@@ -993,7 +997,7 @@ export default function IndieBookFormPage(): React.ReactElement {
         {/* Subjects/Tags */}
         <div>
           <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-            Tags (up to 5)
+            {t('indieBookForm.tagsLabel')}
           </label>
           <div className="flex gap-2 mb-2 flex-wrap">
             {subjects.map(subject => (
@@ -1021,7 +1025,7 @@ export default function IndieBookFormPage(): React.ReactElement {
                 value={subjectInput}
                 onChange={(e) => setSubjectInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addSubject())}
-                placeholder="Add a tag"
+                placeholder={t('indieBookForm.addTag')}
                 className="flex-1 px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
               <button
@@ -1038,10 +1042,10 @@ export default function IndieBookFormPage(): React.ReactElement {
         {/* Content Rating */}
         <div>
           <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-            Content Rating <span className="text-red-500">*</span>
+            {t('indieBookForm.contentRatingLabel')} <span className="text-red-500">*</span>
           </label>
           <div className="space-y-2">
-            {CONTENT_RATINGS.map(rating => (
+            {CONTENT_RATING_KEYS.map(rating => (
               <label
                 key={rating.value}
                 className={clsx(
@@ -1062,8 +1066,8 @@ export default function IndieBookFormPage(): React.ReactElement {
                   className="mt-1"
                 />
                 <div>
-                  <p className="font-medium text-lsc-dark dark:text-lsc-cream">{rating.label}</p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{rating.description}</p>
+                  <p className="font-medium text-lsc-dark dark:text-lsc-cream">{t(`indieBookForm.${rating.labelKey}`)}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t(`indieBookForm.${rating.descKey}`)}</p>
                 </div>
               </label>
             ))}
@@ -1073,27 +1077,27 @@ export default function IndieBookFormPage(): React.ReactElement {
         {/* Content Warnings */}
         <div>
           <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-            Content Warnings
+            {t('indieBookForm.contentWarningsLabel')}
           </label>
           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
-            Help readers know what to expect. Honest warnings build trust.
+            {t('indieBookForm.contentWarningsHelp')}
           </p>
           <div className="flex flex-wrap gap-2">
-            {COMMON_WARNINGS.map(warning => (
+            {WARNING_KEYS.map(warning => (
               <button
-                key={warning}
+                key={warning.value}
                 type="button"
-                onClick={() => canEdit && toggleWarning(warning)}
+                onClick={() => canEdit && toggleWarning(warning.value)}
                 disabled={!canEdit}
                 className={clsx(
                   'px-3 py-1 rounded-full text-sm transition-colors',
-                  contentWarnings.includes(warning)
+                  contentWarnings.includes(warning.value)
                     ? 'bg-lsc-orange text-white'
                     : 'bg-lsc-cream dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20',
                   !canEdit && 'opacity-50 cursor-not-allowed'
                 )}
               >
-                {warning}
+                {t(`indieBookForm.${warning.labelKey}`)}
               </button>
             ))}
           </div>
@@ -1103,7 +1107,7 @@ export default function IndieBookFormPage(): React.ReactElement {
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="language" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Language
+              {t('indieBookForm.languageLabel')}
             </label>
             <select
               id="language"
@@ -1112,17 +1116,17 @@ export default function IndieBookFormPage(): React.ReactElement {
               disabled={!canEdit}
               className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
             >
-              <option value="en">English</option>
-              <option value="es">Spanish</option>
-              <option value="fr">French</option>
-              <option value="de">German</option>
-              <option value="other">Other</option>
+              <option value="en">{t('indieBookForm.langEnglish')}</option>
+              <option value="es">{t('indieBookForm.langSpanish')}</option>
+              <option value="fr">{t('indieBookForm.langFrench')}</option>
+              <option value="de">{t('indieBookForm.langGerman')}</option>
+              <option value="other">{t('indieBookForm.langOther')}</option>
             </select>
           </div>
 
           <div>
             <label htmlFor="year" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Publication Year
+              {t('indieBookForm.publicationYearLabel')}
             </label>
             <input
               type="number"
@@ -1139,7 +1143,7 @@ export default function IndieBookFormPage(): React.ReactElement {
 
           <div>
             <label htmlFor="isbn" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              ISBN (optional)
+              {t('indieBookForm.isbnLabel')}
             </label>
             <input
               type="text"
@@ -1148,13 +1152,13 @@ export default function IndieBookFormPage(): React.ReactElement {
               onChange={(e) => setIsbn(e.target.value)}
               disabled={!canEdit}
               className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
-              placeholder="Example: 978-0-123456-78-9"
+              placeholder={t('indieBookForm.isbnPlaceholder')}
             />
           </div>
 
           <div>
             <label htmlFor="cover" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Cover Image URL
+              {t('indieBookForm.coverImageUrlLabel')}
             </label>
             <input
               type="url"
@@ -1169,10 +1173,10 @@ export default function IndieBookFormPage(): React.ReactElement {
 
           <div>
             <label htmlFor="purchaseUrl" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Purchase URL (optional)
+              {t('indieBookForm.purchaseUrlLabel')}
             </label>
             <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
-              Link where readers can buy your book (e.g. Amazon, your website)
+              {t('indieBookForm.purchaseUrlHelp')}
             </p>
             <input
               type="url"
@@ -1200,7 +1204,7 @@ export default function IndieBookFormPage(): React.ReactElement {
               ) : (
                 <Save className="w-4 h-4" />
               )}
-              {isNew ? 'Create Book' : 'Save Changes'}
+              {isNew ? t('indieBookForm.createBook') : t('indieBookForm.saveChanges')}
             </button>
           </div>
         )}
@@ -1210,7 +1214,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       {!isNew && canEdit && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 space-y-4">
           <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
-            Book File
+            {t('indieBookForm.bookFile')}
           </h2>
 
           {fileInfo ? (
@@ -1218,11 +1222,12 @@ export default function IndieBookFormPage(): React.ReactElement {
               <CheckCircle className="w-8 h-8 text-green-500" />
               <div>
                 <p className="font-medium text-green-800 dark:text-green-200">
-                  File uploaded: {fileInfo.format.toUpperCase()}
+                  {t('indieBookForm.fileUploaded', { format: fileInfo.format.toUpperCase() })}
                 </p>
                 <p className="text-sm text-green-700 dark:text-green-300">
-                  {(fileInfo.size / 1024 / 1024).toFixed(2)} MB
-                  {fileInfo.wordCount && ` • ~${fileInfo.wordCount.toLocaleString()} words`}
+                  {fileInfo.wordCount
+                    ? t('indieBookForm.fileSizeWithWords', { size: (fileInfo.size / 1024 / 1024).toFixed(2), words: fileInfo.wordCount.toLocaleString() })
+                    : t('indieBookForm.fileSizeMB', { size: (fileInfo.size / 1024 / 1024).toFixed(2) })}
                 </p>
               </div>
             </div>
@@ -1230,10 +1235,10 @@ export default function IndieBookFormPage(): React.ReactElement {
             <div className="text-center py-8 border-2 border-dashed border-lsc-border dark:border-earth-500 rounded-lg">
               <Upload className="w-12 h-12 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
               <p className="text-lsc-dark dark:text-lsc-cream mb-2">
-                No file uploaded yet
+                {t('indieBookForm.noFileUploaded')}
               </p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                Upload your PDF, EPUB, or MOBI file (max 100MB)
+                {t('indieBookForm.uploadInstructions')}
               </p>
             </div>
           )}
@@ -1251,7 +1256,7 @@ export default function IndieBookFormPage(): React.ReactElement {
               className="px-4 py-2 bg-lsc-cream dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream rounded-lg cursor-pointer hover:bg-lsc-cream/80 flex items-center gap-2"
             >
               <FileText className="w-4 h-4" />
-              {fileInfo ? 'Replace File' : 'Choose File'}
+              {fileInfo ? t('indieBookForm.replaceFile') : t('indieBookForm.chooseFile')}
             </label>
             {selectedFile && (
               <>
@@ -1269,7 +1274,7 @@ export default function IndieBookFormPage(): React.ReactElement {
                   ) : (
                     <Upload className="w-4 h-4" />
                   )}
-                  Upload
+                  {t('indieBookForm.upload')}
                 </button>
               </>
             )}
@@ -1287,7 +1292,7 @@ export default function IndieBookFormPage(): React.ReactElement {
           >
             <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <Settings className="w-5 h-5" />
-              Lending Settings
+              {t('indieBookForm.lendingSettings')}
             </h2>
             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
               {showLendingSettings ? '−' : '+'}
@@ -1305,14 +1310,14 @@ export default function IndieBookFormPage(): React.ReactElement {
                   className="rounded"
                 />
                 <label htmlFor="lending-enabled" className="text-lsc-dark dark:text-lsc-cream">
-                  Enable lending
+                  {t('indieBookForm.enableLending')}
                 </label>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="copies" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    Total Copies Available
+                    {t('indieBookForm.totalCopiesAvailable')}
                   </label>
                   <input
                     type="number"
@@ -1324,13 +1329,13 @@ export default function IndieBookFormPage(): React.ReactElement {
                     className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                    More copies = less waiting for readers
+                    {t('indieBookForm.moreCopiesHelp')}
                   </p>
                 </div>
 
                 <div>
                   <label htmlFor="borrow-days" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    Borrow Duration (days)
+                    {t('indieBookForm.borrowDuration')}
                   </label>
                   <input
                     type="number"
@@ -1356,7 +1361,7 @@ export default function IndieBookFormPage(): React.ReactElement {
                   ) : (
                     <Save className="w-4 h-4" />
                   )}
-                  Save Lending Settings
+                  {t('indieBookForm.saveLendingSettings')}
                 </button>
               </div>
             </div>
@@ -1368,11 +1373,10 @@ export default function IndieBookFormPage(): React.ReactElement {
       {canSubmit && (
         <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-6 border border-lsc-orange/30">
           <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-2">
-            Ready to Share?
+            {t('indieBookForm.readyToShare')}
           </h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-            Submit your book for review. Our AI will check it first, then a real human will give it a look.
-            Most books are reviewed within 2-3 days.
+            {t('indieBookForm.submitDescription')}
           </p>
           <button
             type="button"
@@ -1385,11 +1389,11 @@ export default function IndieBookFormPage(): React.ReactElement {
             ) : (
               <Send className="w-4 h-4" />
             )}
-            Submit for Review
+            {t('indieBookForm.submitForReview')}
           </button>
           {hasUnsavedChanges && (
             <p className="text-xs text-amber-600 mt-2">
-              Save your changes before submitting.
+              {t('indieBookForm.saveBeforeSubmitting')}
             </p>
           )}
         </div>
