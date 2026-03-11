@@ -2,8 +2,20 @@ import type { CatalogItem } from '@/api/api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
 import { formatItemType } from './ItemOverview'
 import { Button } from '@/components/ui/Button'
+import { CircleCheck, Clock, Users, Truck, PackageSearch } from 'lucide-react'
+import { getStatusConfig } from '@/pages/catalog/utils/catalogItemUtils'
 
 const UNKNOWN_VALUE = '—'
+
+const STATUS_ICON_MAP: Record<string, typeof Clock> = {
+  CircleCheck, Clock, Users, Truck, PackageSearch,
+}
+
+function StatusIcon({ status }: { status: string }) {
+  const { icon } = getStatusConfig(status)
+  const Icon = STATUS_ICON_MAP[icon] || Clock
+  return <Icon className="w-4 h-4 inline-block mr-1 align-text-bottom" aria-hidden="true" />
+}
 
 interface LocationDetails {
   branchName: string
@@ -118,7 +130,7 @@ export function ItemAvailability({
                 <td className="px-3 py-2">
                   {digital ? getSourceLabel(source!) : (item.location?.trim() || UNKNOWN_VALUE)}
                 </td>
-                <td className="px-3 py-2">{statusLabel}</td>
+                <td className="px-3 py-2"><StatusIcon status={item.status} />{statusLabel}</td>
                 <td className="px-3 py-2">{formatItemType(item.item_type)}</td>
               </tr>
             </tbody>

@@ -45,83 +45,96 @@ export function formatItemType(itemType: string): string {
   return FORMAT_ICONS[itemType]?.label || itemType
 }
 
-export function getStatusConfig(status: string): { label: string; className: string; description: string } {
+export function getStatusConfig(status: string): { label: string; className: string; description: string; icon: string } {
   switch (status) {
     case 'available':
       return {
         label: 'Available',
+        icon: 'CircleCheck',
         className: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200',
         description: 'This item is available for checkout right now. You can borrow it today.',
       }
     case 'checked_out':
       return {
         label: 'Checked Out',
+        icon: 'Clock',
         className: 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark dark:text-lsc-orange-light',
         description: 'Another patron is currently borrowing this item. You can place a hold, and we will email you when it is returned (usually within 3 weeks).',
       }
     case 'on_hold':
       return {
         label: 'On Hold',
+        icon: 'Users',
         className: 'bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80',
         description: 'This item is reserved for another patron who is waiting to pick it up. You can still place a hold to be next in line.',
       }
     case 'in_transit':
       return {
         label: 'In Transit',
+        icon: 'Truck',
         className: 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200',
         description: 'This item is traveling between library locations. It should arrive within 3-5 business days. You can place a hold to reserve it.',
       }
     case 'lost':
       return {
         label: 'Lost',
-        className: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200',
+        icon: 'Clock',
+        className: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200',
         description: 'This copy was not returned and is marked as lost. We may order a replacement. Ask staff if you need this title, and they can help find alternatives.',
       }
     case 'damaged':
       return {
         label: 'Damaged',
+        icon: 'Clock',
         className: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-200',
         description: 'This copy is damaged and being evaluated for repair. Ask a staff member if we have another copy available.',
       }
     case 'on_order':
       return {
         label: 'On Order',
+        icon: 'PackageSearch',
         className: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200',
         description: 'This item has been ordered but not yet received. Check back soon or place a hold to be notified when it arrives.',
       }
     case 'in_processing':
       return {
         label: 'In Processing',
+        icon: 'PackageSearch',
         className: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200',
         description: 'This item is being cataloged and prepared for the shelf. It will be available soon. You can place a hold to reserve it.',
       }
     case 'missing':
       return {
         label: 'Missing',
-        className: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200',
+        icon: 'Clock',
+        className: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200',
         description: 'This item cannot be located on the shelf. Staff are searching for it. Ask at the desk for help finding alternatives.',
       }
     case 'withdrawn':
       return {
         label: 'Withdrawn',
+        icon: 'Clock',
         className: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-200',
         description: 'This item has been removed from the collection and is no longer available. Ask staff to suggest similar titles.',
       }
     case 'reference':
       return {
         label: 'Reference',
+        icon: 'Clock',
         className: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200',
         description: 'This is a reference item and cannot be checked out. It is available for in-library use only. Ask staff for assistance.',
       }
     case 'restricted':
       return {
         label: 'Restricted',
+        icon: 'Clock',
         className: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200',
         description: 'This item requires special access. Please ask staff at the reference desk for assistance.',
       }
     default:
       return {
         label: status,
+        icon: 'Clock',
         className: 'bg-lsc-cream text-lsc-dark dark:bg-lsc-brown dark:text-earth-300',
         description: 'Status information is being updated. Please ask staff for current availability.',
       }

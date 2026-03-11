@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BookOpen } from 'lucide-react'
+import { CircleCheck, Clock, Users, Truck, PackageSearch } from 'lucide-react'
 import { type CatalogItem } from '@/api/api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
 import { clsx } from '@/utils/helpers'
@@ -8,13 +8,28 @@ import CatalogItemThumbnail from './CatalogItemThumbnail'
 import {
   statusColor,
   statusLabel,
-  STATUS_BADGE_LABELS,
-  ITEM_TYPE_COLORS,
+  statusIcon,
 } from '../utils/catalogHelpers'
 
 // ---------------------------------------------------------------------------
 // CatalogGridCard
 // ---------------------------------------------------------------------------
+
+const STATUS_ICON_MAP: Record<string, typeof Clock> = {
+  CircleCheck, Clock, Users, Truck, PackageSearch,
+}
+
+function StatusIndicator({ status, className }: { status: string; className?: string }) {
+  const iconName = statusIcon(status)
+  const Icon = STATUS_ICON_MAP[iconName] || Clock
+  const color = statusColor(status)
+  const colorClass = {
+    green: 'text-green-600 dark:text-green-400',
+    amber: 'text-amber-500 dark:text-amber-400',
+    blue: 'text-blue-500 dark:text-blue-400',
+  }[color]
+  return <Icon className={clsx('w-4 h-4 flex-shrink-0', colorClass, className)} aria-hidden="true" />
+}
 
 /** Background colors for source badges (mirrors CatalogListCard). */
 const SOURCE_BADGE_COLORS: Record<string, string> = {
@@ -38,7 +53,6 @@ export default function CatalogGridCard({ item, source }: CatalogGridCardProps) 
   const coverSrc = primaryImage?.image_url || item.cover_url
   const hasCover = coverSrc && !imageError
   const color = statusColor(item.status)
-  const badgeLabel = STATUS_BADGE_LABELS[color]
   // Placeholder icon — the cover image is the primary visual
 
   return (
@@ -72,12 +86,12 @@ export default function CatalogGridCard({ item, source }: CatalogGridCardProps) 
             'absolute bottom-2 left-2 flex items-center gap-1 px-2 py-[3px]',
             'rounded-md text-xs font-bold text-white backdrop-blur-sm',
             color === 'green' && 'bg-green-800/85',
-            color === 'yellow' && 'bg-amber-700/85',
-            color === 'red' && 'bg-red-800/85',
+            color === 'amber' && 'bg-amber-700/85',
+            color === 'blue' && 'bg-blue-800/85',
           )}
         >
-          <span className="w-2 h-2 rounded-full bg-white flex-shrink-0" />
-          {badgeLabel}
+          <StatusIndicator status={item.status} className="w-3 h-3 !text-white" />
+          {statusLabel(item.status)}
         </span>
 
         {/* Source badge for non-local items */}

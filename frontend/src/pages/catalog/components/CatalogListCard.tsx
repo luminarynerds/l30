@@ -11,6 +11,11 @@ import {
   Package,
   Volume2,
   VolumeX,
+  CircleCheck,
+  Clock,
+  Users,
+  Truck,
+  PackageSearch,
 } from 'lucide-react'
 import { type CatalogItem } from '@/api/api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
@@ -19,13 +24,28 @@ import CatalogItemThumbnail from './CatalogItemThumbnail'
 import {
   statusColor,
   statusLabel,
+  statusIcon,
   FORMAT_LABELS,
-  ITEM_TYPE_COLORS,
-  DOT_COLORS,
 } from '@/pages/catalog/utils/catalogHelpers'
 
 // Re-export for backwards compat (other files may import from here)
 export { statusColor, statusLabel, FORMAT_LABELS }
+
+const STATUS_ICON_MAP: Record<string, typeof Clock> = {
+  CircleCheck, Clock, Users, Truck, PackageSearch,
+}
+
+function StatusIndicator({ status, className }: { status: string; className?: string }) {
+  const iconName = statusIcon(status)
+  const Icon = STATUS_ICON_MAP[iconName] || Clock
+  const color = statusColor(status)
+  const colorClass = {
+    green: 'text-green-600 dark:text-green-400',
+    amber: 'text-amber-500 dark:text-amber-400',
+    blue: 'text-blue-500 dark:text-blue-400',
+  }[color]
+  return <Icon className={clsx('w-4 h-4 flex-shrink-0', colorClass, className)} aria-hidden="true" />
+}
 
 // Format icons (JSX — must live in a .tsx file, not the .ts helpers)
 export const FORMAT_ICONS: Record<string, React.ReactNode> = {
@@ -85,8 +105,6 @@ export default function CatalogListCard({
   const coverSrc = primaryImage?.image_url || item.cover_url
   const hasCover = coverSrc && !imageError
   const statusText = statusLabel(item.status)
-  const dotColor = statusColor(item.status)
-  const dotColorClass = DOT_COLORS[dotColor]
 
   const speakableText = [
     item.title,
@@ -145,13 +163,7 @@ export default function CatalogListCard({
                 {formatLabel}
                 {item.is_large_print ? ' (LP)' : ''}
               </span>
-              <span
-                className={clsx(
-                  'w-3 h-3 rounded-full flex-shrink-0',
-                  dotColorClass,
-                )}
-                aria-label={statusText}
-              />
+              <StatusIndicator status={item.status} />
               {!quietMode && (
                 <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 font-medium">
                   {statusText}
