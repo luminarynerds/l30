@@ -230,6 +230,32 @@ async def list_events(
     )
 
 
+@router.get("/my-registrations")
+async def get_my_registrations(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get current user's event registrations."""
+    result = await db.execute(
+        select(EventRegistration)
+        .join(Event, Event.id == EventRegistration.event_id)
+        .where(EventRegistration.user_id == current_user.id)
+        .where(EventRegistration.status != RegistrationStatus.CANCELLED.value)
+        .order_by(Event.start_date.desc())
+    )
+    registrations = result.scalars().all()
+    return [
+        {
+            "id": r.id,
+            "event_id": r.event_id,
+            "event_title": r.event.title if r.event else "Unknown Event",
+            "event_date": r.event.start_date.isoformat() if r.event and r.event.start_date else None,
+            "status": r.status,
+        }
+        for r in registrations
+    ]
+
+
 @router.get("/{event_id}", response_model=EventWithStats)
 @limiter.limit("120/minute")
 async def get_event(
