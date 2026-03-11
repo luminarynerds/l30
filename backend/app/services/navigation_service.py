@@ -36,7 +36,7 @@ def can_access_staff_pages(user: User) -> bool:
 
 def can_access_admin_pages(user: User) -> bool:
     """Check if user can access admin pages."""
-    return user.role in [UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    return user.role in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
 
 
 def is_super_admin(user: User) -> bool:

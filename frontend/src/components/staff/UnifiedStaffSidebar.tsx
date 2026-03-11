@@ -113,6 +113,9 @@ const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Financials', path: '/staff/indie-financials', icon: BarChart3 },
       { label: 'Analytics', path: '/staff/indie-analytics', icon: BarChart3 },
       { label: 'Audit Log', path: '/staff/indie-audit', icon: Shield },
+      { label: 'DMCA Review', path: '/staff/indie-dmca', icon: Shield },
+      { label: 'Verification Queue', path: '/staff/indie-verification', icon: ShieldCheck },
+      { label: 'Download Monitor', path: '/staff/indie-downloads', icon: BarChart3 },
     ],
   },
   {

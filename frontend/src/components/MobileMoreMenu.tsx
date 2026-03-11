@@ -27,6 +27,7 @@ import {
   VolumeX,
   Volume2,
   Settings2,
+  Heart,
 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -112,7 +113,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   const isActive = (path: string): boolean => {
     return location.pathname.startsWith(path)
   }
-  const isStaffUser = Boolean(user && ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role))
+  const isStaffUser = Boolean(user && ['STAFF', 'ADMIN', 'SUPER_ADMIN', 'DIRECTOR'].includes(user.role))
 
   // ─────────────────────────────────────────────────────────
   // 3 sections matching desktop: Services, Explore, Visit
@@ -127,6 +128,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
       { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle },
       { to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck },
       { to: '/register', label: t('navigation.getALibraryCard'), icon: CreditCard },
+      { to: '/donate', label: t('footer.donate'), icon: Heart },
     ],
     [t]
   )
@@ -361,6 +363,9 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       { to: '/staff', label: t('navigation.staff'), icon: Briefcase },
                       { to: '/staff/circulation', label: 'Circulation', icon: ArrowRightLeft },
                       { to: '/staff/acquisition', label: 'Acquisitions', icon: ShoppingCart },
+                      { to: '/staff/indie-dmca', label: t('nav.dmcaReview', 'DMCA Review'), icon: Scale },
+                      { to: '/staff/indie-verification', label: t('nav.verificationQueue', 'Verification Queue'), icon: Feather },
+                      { to: '/staff/indie-downloads', label: t('nav.downloadMonitor', 'Download Monitor'), icon: Monitor },
                     ].map(({ to, label, icon: Icon }) => (
                       <Link
                         key={to}

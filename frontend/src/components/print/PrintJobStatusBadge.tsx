@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useTranslation } from '@/i18n'
 /**
  * Print Job Status Badge
@@ -35,41 +36,6 @@ interface StatusConfig {
   description: string
 }
 
-const statusConfig: Record<PrintJobStatus, StatusConfig> = {
-  pending: {
-    label: 'Pending',
-    color: 'text-amber-700 dark:text-amber-300',
-    bgColor: 'bg-amber-50 dark:bg-amber-900/20',
-    borderColor: 'border-amber-200 dark:border-amber-800',
-    icon: '⏳',
-    description: t('components.print.printJobStatusBadge.waitingToBePrinted'),
-  },
-  ready: {
-    label: 'Ready',
-    color: 'text-green-700 dark:text-green-300',
-    bgColor: 'bg-green-50 dark:bg-green-900/20',
-    borderColor: 'border-green-200 dark:border-green-800',
-    icon: '✓',
-    description: 'Ready for pickup',
-  },
-  released: {
-    label: 'Released',
-    color: 'text-lsc-orange dark:text-lsc-orange-light',
-    bgColor: 'bg-earth-50 dark:bg-earth-800/20',
-    borderColor: 'border-earth-200 dark:border-earth-700',
-    icon: '→',
-    description: 'Released for pickup',
-  },
-  failed: {
-    label: 'Failed',
-    color: 'text-red-700 dark:text-red-300',
-    bgColor: 'bg-red-50 dark:bg-red-900/20',
-    borderColor: 'border-red-200 dark:border-red-800',
-    icon: '✕',
-    description: 'Print job failed',
-  },
-}
-
 // ==================== Component ====================
 
 export default function PrintJobStatusBadge({
@@ -80,6 +46,42 @@ export default function PrintJobStatusBadge({
   size = 'md',
 }: PrintJobStatusBadgeProps) {
   const { t } = useTranslation()
+
+  const statusConfig: Record<PrintJobStatus, StatusConfig> = useMemo(() => ({
+    pending: {
+      label: 'Pending',
+      color: 'text-amber-700 dark:text-amber-300',
+      bgColor: 'bg-amber-50 dark:bg-amber-900/20',
+      borderColor: 'border-amber-200 dark:border-amber-800',
+      icon: '⏳',
+      description: t('components.print.printJobStatusBadge.waitingToBePrinted'),
+    },
+    ready: {
+      label: 'Ready',
+      color: 'text-green-700 dark:text-green-300',
+      bgColor: 'bg-green-50 dark:bg-green-900/20',
+      borderColor: 'border-green-200 dark:border-green-800',
+      icon: '✓',
+      description: 'Ready for pickup',
+    },
+    released: {
+      label: 'Released',
+      color: 'text-lsc-orange dark:text-lsc-orange-light',
+      bgColor: 'bg-earth-50 dark:bg-earth-800/20',
+      borderColor: 'border-earth-200 dark:border-earth-700',
+      icon: '→',
+      description: 'Released for pickup',
+    },
+    failed: {
+      label: 'Failed',
+      color: 'text-red-700 dark:text-red-300',
+      bgColor: 'bg-red-50 dark:bg-red-900/20',
+      borderColor: 'border-red-200 dark:border-red-800',
+      icon: '✕',
+      description: 'Print job failed',
+    },
+  }), [t])
+
   const config = statusConfig[status]
 
   const sizeClasses = {

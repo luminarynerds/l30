@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronUp, Mail } from 'lucide-react'
+import { ChevronUp, Heart, Mail } from 'lucide-react'
 
 const BlueskyIcon = ({ className, ...props }: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} {...props}>
@@ -96,7 +96,7 @@ export default function Footer() {
     { to: '/terms', label: t('footer.terms') },
     { to: '/accessibility', label: t('footer.accessibility') },
     { to: '/status', label: t('footer.status') },
-    { to: '/donate', label: t('footer.donate') },
+    { to: '/indie/dmca', label: t('nav.dmcaNotice', 'DMCA Notice') },
   ]
 
   const socialLinks = [
@@ -115,7 +115,7 @@ export default function Footer() {
       >
         <div className="max-w-7xl mx-auto px-4 py-10 sm:py-12">
           {/* Top row: branding + status */}
-          <div className="flex flex-wrap items-start justify-between gap-6 mb-10">
+          <div className="flex flex-wrap items-start justify-between gap-4 sm:gap-6 mb-8 sm:mb-10">
             <div>
               <span className="text-white font-semibold text-base tracking-tight">{t('components.footer.littleSchittCreekRegionalLibrary')}</span>
               <div className="flex items-center gap-2 mt-2">
@@ -154,7 +154,7 @@ export default function Footer() {
 
           {/* Link columns */}
           <nav aria-label={t('footer.footerNavigation')}>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-8 mb-10">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 sm:gap-8 mb-8 sm:mb-10">
               <div>
                 <h3 className="text-xs font-medium uppercase tracking-wider text-[#908F89] mb-3">{t('footer.services')}</h3>
                 <ul className="space-y-2">
@@ -193,6 +193,22 @@ export default function Footer() {
               </div>
             </div>
           </nav>
+
+          {/* Donate callout */}
+          <div className="border-t border-[#2A2A28] pt-6 pb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <Heart aria-hidden="true" className="w-5 h-5 text-rose-400 shrink-0" />
+              <p className="text-sm text-[#A8A8A2]">
+                {t('footer.donateMessage')}
+              </p>
+            </div>
+            <Link
+              to="/donate"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap"
+            >
+              {t('footer.donate')}
+            </Link>
+          </div>
 
           {/* Copyright */}
           <div className="border-t border-[#2A2A28] pt-6">
