@@ -30,6 +30,7 @@ from ....services.metislib_client import get_metislib_client
 from ....services.metislib_errors import MetisLibError, MetisLibNotFound, MetisLibUnavailable
 from ....services.recommendation_service import get_recommendation_service
 from ....services.trending_service import get_trending_service
+from .error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -79,9 +80,9 @@ async def browse_indie_catalog(
 
             return data
         except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Not found")
+            raise HTTPException(status_code=404, detail=error_detail("NOT_FOUND"))
         except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
         except MetisLibError as e:
             raise HTTPException(status_code=502, detail=str(e))
 
@@ -180,9 +181,9 @@ async def get_catalog_ebook(
         try:
             return await client.get_ebook(ebook_id)
         except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Ebook not found")
+            raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
         except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
         except MetisLibError as e:
             raise HTTPException(status_code=502, detail=str(e))
 
@@ -197,7 +198,7 @@ async def get_catalog_ebook(
     )
     ebook = result.scalar_one_or_none()
     if not ebook:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ebook not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=error_detail("EBOOK_NOT_FOUND"))
 
     return IndieEbookPublicResponse(
         id=ebook.id,
@@ -233,9 +234,9 @@ async def get_author_public_profile(
         try:
             return await client.get_author(author_id)
         except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Author not found")
+            raise HTTPException(status_code=404, detail=error_detail("AUTHOR_NOT_FOUND"))
         except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
         except MetisLibError as e:
             raise HTTPException(status_code=502, detail=str(e))
 
@@ -248,7 +249,7 @@ async def get_author_public_profile(
     )
     author = result.scalar_one_or_none()
     if not author:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Author not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=error_detail("AUTHOR_NOT_FOUND"))
 
     return author
 
@@ -290,9 +291,9 @@ async def get_ebook_recommendations(
                 "recommendations": items
             }
         except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Ebook not found")
+            raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
         except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
         except MetisLibError as e:
             raise HTTPException(status_code=502, detail=str(e))
 
@@ -363,7 +364,7 @@ async def get_trending_ebooks(
                 "trending": result.get("items", [])
             }
         except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
         except MetisLibError as e:
             raise HTTPException(status_code=502, detail=str(e))
 

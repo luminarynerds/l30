@@ -34,6 +34,7 @@ from ....services.metislib_errors import (
 )
 from ....utils.patron_hash import generate_patron_hash
 from ..auth import get_current_user
+from .error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -49,7 +50,7 @@ async def require_admin(current_user: User = Depends(get_current_user)) -> User:
     if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(
             status_code=http_status.HTTP_403_FORBIDDEN,
-            detail="Admin access required for vault management"
+            detail=error_detail("ADMIN_REQUIRED")
         )
     return current_user
 
@@ -77,11 +78,11 @@ async def create_order(
         try:
             return await client.create_vault_order(body.ebook_id, patron_hash)
         except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Ebook not found")
+            raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
         except MetisLibValidationError as e:
             raise HTTPException(status_code=http_status.HTTP_400_BAD_REQUEST, detail=str(e))
         except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
         except MetisLibError as e:
             raise HTTPException(status_code=502, detail=str(e))
     else:
@@ -113,7 +114,7 @@ async def list_orders(
         try:
             return await client.get_patron_orders(patron_hash, page=page, per_page=page_size)
         except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
         except MetisLibError as e:
             raise HTTPException(status_code=502, detail=str(e))
     else:
@@ -148,7 +149,7 @@ async def get_order_detail(
     if not order:
         raise HTTPException(
             status_code=http_status.HTTP_404_NOT_FOUND,
-            detail="Order not found"
+            detail=error_detail("ORDER_NOT_FOUND")
         )
     return OrderResponse.model_validate(order)
 
@@ -176,7 +177,7 @@ async def list_cards(
         try:
             return await client.get_patron_cards(patron_hash, page=page, per_page=page_size)
         except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
         except MetisLibError as e:
             raise HTTPException(status_code=502, detail=str(e))
     else:
@@ -211,7 +212,7 @@ async def get_card_detail(
     if not card:
         raise HTTPException(
             status_code=http_status.HTTP_404_NOT_FOUND,
-            detail="Card not found"
+            detail=error_detail("CARD_NOT_FOUND")
         )
     return CardResponse.model_validate(card)
 
@@ -246,7 +247,7 @@ async def test_approve_order(
         )
         raise HTTPException(
             status_code=http_status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Card was not loaded after approval"
+            detail=error_detail("CARD_NOT_LOADED")
         )
 
     return OrderApproveResponse(

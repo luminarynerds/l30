@@ -35,18 +35,18 @@ import {
 import { getActiveAudiobookBorrows } from '@/api/indie-audiobook-api'
 import { useTranslation } from '@/i18n'
 
-const STATUS_LABELS: Record<EbookSubmissionStatus, { label: string; color: string; icon: React.ReactNode }> = {
-  draft: { label: 'Draft', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300', icon: <Edit className="w-3 h-3" /> },
-  submitted: { label: 'Submitted', color: 'bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80', icon: <Clock className="w-3 h-3" /> },
-  ai_review: { label: 'AI Review', color: 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200', icon: <Loader2 className="w-3 h-3 motion-safe:animate-spin" /> },
-  staff_review: { label: 'Staff Review', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200', icon: <Eye className="w-3 h-3" /> },
-  revision_requested: { label: 'Needs Work', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200', icon: <AlertCircle className="w-3 h-3" /> },
-  approved: { label: 'Published', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200', icon: <CheckCircle className="w-3 h-3" /> },
-  rejected: { label: 'Rejected', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200', icon: <AlertCircle className="w-3 h-3" /> },
-  unpublished: { label: 'Unpublished', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300', icon: <Eye className="w-3 h-3" /> },
+const STATUS_LABELS: Record<EbookSubmissionStatus, { labelKey: string; color: string; icon: React.ReactNode }> = {
+  draft: { labelKey: 'indieAuthorDashboard.statusDraft', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300', icon: <Edit className="w-3 h-3" /> },
+  submitted: { labelKey: 'indieAuthorDashboard.statusSubmitted', color: 'bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80', icon: <Clock className="w-3 h-3" /> },
+  ai_review: { labelKey: 'indieAuthorDashboard.statusAiReview', color: 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200', icon: <Loader2 className="w-3 h-3 motion-safe:animate-spin" /> },
+  staff_review: { labelKey: 'indieAuthorDashboard.statusStaffReview', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200', icon: <Eye className="w-3 h-3" /> },
+  revision_requested: { labelKey: 'indieAuthorDashboard.statusNeedsWork', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200', icon: <AlertCircle className="w-3 h-3" /> },
+  approved: { labelKey: 'indieAuthorDashboard.statusPublished', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200', icon: <CheckCircle className="w-3 h-3" /> },
+  rejected: { labelKey: 'indieAuthorDashboard.statusRejected', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200', icon: <AlertCircle className="w-3 h-3" /> },
+  unpublished: { labelKey: 'indieAuthorDashboard.statusUnpublished', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300', icon: <Eye className="w-3 h-3" /> },
 }
 
-const TRUST_LABELS = ['New Author', 'Established', 'Trusted Author']
+const TRUST_LABEL_KEYS = ['indieAuthorDashboard.trustNewAuthor', 'indieAuthorDashboard.trustEstablished', 'indieAuthorDashboard.trustTrustedAuthor']
 
 function StatCard({ icon, label, value, subtext }: {
   icon: React.ReactNode
@@ -74,7 +74,8 @@ function StatCard({ icon, label, value, subtext }: {
 }
 
 function EbookRow({ ebook }: { ebook: IndieEbook }): React.ReactElement {
-  const statusInfo = STATUS_LABELS[ebook.submission_status] ?? { label: 'Unknown', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300', icon: null }
+  const { t } = useTranslation()
+  const statusInfo = STATUS_LABELS[ebook.submission_status] ?? { labelKey: 'indieAuthorDashboard.statusUnknown', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300', icon: null }
 
   return (
     <Link
@@ -84,7 +85,7 @@ function EbookRow({ ebook }: { ebook: IndieEbook }): React.ReactElement {
       {/* Cover */}
       <div className="w-12 h-16 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center flex-shrink-0 overflow-hidden">
         {ebook.cover_url ? (
-          <img src={ebook.cover_url} alt={`Cover of ${ebook.title}`} className="w-full h-full object-cover" />
+          <img src={ebook.cover_url} alt={t('indieAuthorDashboard.coverAlt', { title: ebook.title })} className="w-full h-full object-cover" />
         ) : (
           <BookOpen className="w-6 h-6 text-lsc-orange/50" />
         )}
@@ -96,13 +97,13 @@ function EbookRow({ ebook }: { ebook: IndieEbook }): React.ReactElement {
         <div className="flex items-center gap-3 mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <span className={clsx('px-2 py-0.5 rounded flex items-center gap-1', statusInfo.color)}>
             {statusInfo.icon}
-            {statusInfo.label}
+            {t(statusInfo.labelKey)}
           </span>
           {ebook.submission_status === 'approved' && (
             <>
               <span className="flex items-center gap-1">
                 <Users className="w-3 h-3" />
-                {ebook.total_borrows} borrows
+                {ebook.total_borrows} {t('indieAuthorDashboard.borrows')}
               </span>
               {ebook.average_rating && (
                 <span className="flex items-center gap-1">
@@ -161,13 +162,13 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
       <div className="max-w-lg mx-auto text-center py-12">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-amber-500" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          Sign In Required
+          {t('indieAuthorDashboard.signInRequired')}
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          Sign in to access your author dashboard.
+          {t('indieAuthorDashboard.signInRequiredDesc')}
         </p>
         <Link to="/login" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
-          Sign In
+          {t('indieAuthorDashboard.signIn')}
         </Link>
       </div>
     )
@@ -188,16 +189,16 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
       <div className="max-w-lg mx-auto text-center py-12">
         <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-orange/50" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          Become an Author
+          {t('indieAuthorDashboard.becomeAnAuthor')}
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          You haven't registered as an author yet. Got stories to share?
+          {t('indieAuthorDashboard.becomeAnAuthorDesc')}
         </p>
         <Link
           to="/indie/author/register"
           className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg"
         >
-          Register as Author
+          {t('indieAuthorDashboard.registerAsAuthor')}
         </Link>
       </div>
     )
@@ -212,14 +213,14 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            Hey, {profile.pen_name}!
+            {t('indieAuthorDashboard.greeting', { penName: profile.pen_name })}
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
             {isVerified
-              ? "Your author dashboard. Let's see how your books are doing."
+              ? t('indieAuthorDashboard.dashboardSubtitleVerified')
               : isPending
-              ? "We're reviewing your profile. Grab a coffee, we'll be quick."
-              : "Your author profile needs attention."}
+              ? t('indieAuthorDashboard.dashboardSubtitlePending')
+              : t('indieAuthorDashboard.dashboardSubtitleAttention')}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -228,14 +229,14 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
             className="px-4 py-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-border dark:hover:bg-lsc-brown/80 flex items-center gap-2"
           >
             <Eye className="w-4 h-4" />
-            View Public Profile
+            {t('indieAuthorDashboard.viewPublicProfile')}
           </Link>
           <Link
             to="/indie/author/edit"
             className="px-4 py-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-border dark:hover:bg-lsc-brown/80 flex items-center gap-2"
           >
             <Edit className="w-4 h-4" />
-            Edit Profile
+            {t('indieAuthorDashboard.editProfile')}
           </Link>
           {isVerified && (
             <>
@@ -244,14 +245,14 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
                 className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-2"
               >
                 <Plus className="w-4 h-4" />
-                New Book
+                {t('indieAuthorDashboard.newBook')}
               </Link>
               <Link
                 to="/indie/audiobooks/upload"
                 className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-2"
               >
                 <Plus className="w-4 h-4" />
-                New Audiobook
+                {t('indieAuthorDashboard.newAudiobook')}
               </Link>
             </>
           )}
@@ -276,15 +277,15 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
               'font-semibold',
               isPending ? 'text-earth-800 dark:text-lsc-orange-light/80' : 'text-amber-800 dark:text-amber-200'
             )}>
-              {isPending ? 'Profile Under Review' : 'Verification Issue'}
+              {isPending ? t('indieAuthorDashboard.profileUnderReview') : t('indieAuthorDashboard.verificationIssue')}
             </h3>
             <p className={clsx(
               'text-sm mt-1',
               isPending ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-amber-700 dark:text-amber-300'
             )}>
               {isPending
-                ? "Our team is reviewing your author profile. This usually takes 1-2 days. We'll email you when you're approved!"
-                : `Status: ${profile.verification_status}. Please contact us if you think this is an error.`}
+                ? t('indieAuthorDashboard.profileUnderReviewDesc')
+                : t('indieAuthorDashboard.verificationIssueDesc', { status: profile.verification_status })}
             </p>
           </div>
         </div>
@@ -295,26 +296,26 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <StatCard
             icon={<BookOpen className="w-5 h-5 text-lsc-orange" />}
-            label="Published"
+            label={t('indieAuthorDashboard.labelPublished')}
             value={stats.published_books}
-            subtext={`of ${stats.total_books} total`}
+            subtext={t('indieAuthorDashboard.ofTotal', { total: stats.total_books })}
           />
           <StatCard
             icon={<Users className="w-5 h-5 text-lsc-orange" />}
-            label="Total Borrows"
+            label={t('indieAuthorDashboard.labelTotalBorrows')}
             value={stats.total_borrows}
-            subtext={`${stats.current_borrows} active now`}
+            subtext={t('indieAuthorDashboard.activeNow', { count: stats.current_borrows })}
           />
           <StatCard
             icon={<Star className="w-5 h-5 text-lsc-orange" />}
-            label="Avg Rating"
+            label={t('indieAuthorDashboard.labelAvgRating')}
             value={stats.average_rating ? stats.average_rating.toFixed(1) : '-'}
-            subtext={`${stats.total_ratings} reviews`}
+            subtext={t('indieAuthorDashboard.reviewCount', { count: stats.total_ratings })}
           />
           <StatCard
             icon={<Award className="w-5 h-5 text-lsc-orange" />}
-            label="Trust Level"
-            value={TRUST_LABELS[stats.trust_level] || 'New'}
+            label={t('indieAuthorDashboard.labelTrustLevel')}
+            value={t(TRUST_LABEL_KEYS[stats.trust_level] || 'indieAuthorDashboard.trustNew')}
           />
         </div>
       )}
@@ -324,8 +325,7 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
         <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 flex items-center gap-3">
           <Coffee className="w-5 h-5 text-lsc-orange" />
           <p className="text-lsc-dark dark:text-lsc-cream">
-            <strong>{stats.pending_review}</strong> {stats.pending_review === 1 ? 'book is' : 'books are'} currently being reviewed.
-            Patience, friend. Good things take time.
+            <strong>{stats.pending_review}</strong> {stats.pending_review === 1 ? t('indieAuthorDashboard.pendingReviewTextSingular') : t('indieAuthorDashboard.pendingReviewTextPlural')}
           </p>
         </div>
       )}
@@ -336,34 +336,34 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <Headphones className="w-6 h-6 text-lsc-orange" />
-              Your Audiobooks
+              {t('indieAuthorDashboard.yourAudiobooks')}
             </h2>
             <Link
               to="/indie/audiobooks/my-borrows"
               className="text-sm text-lsc-orange hover:underline"
             >
-              View All →
+              {t('indieAuthorDashboard.viewAll')}
             </Link>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <StatCard
               icon={<Headphones className="w-5 h-5 text-lsc-orange" />}
-              label="Total Audiobooks"
+              label={t('indieAuthorDashboard.totalAudiobooks')}
               value={audiobooks.length}
             />
             <StatCard
               icon={<Users className="w-5 h-5 text-lsc-orange" />}
-              label="Active Listeners"
+              label={t('indieAuthorDashboard.activeListeners')}
               value={audiobooks.length}
             />
             <StatCard
               icon={<Clock className="w-5 h-5 text-lsc-orange" />}
-              label="Total Hours Listened"
+              label={t('indieAuthorDashboard.totalHoursListened')}
               value={Math.floor(audiobooks.reduce((sum, ab) => sum + (ab.audiobook_duration_seconds || 0), 0) / 3600)}
             />
             <StatCard
               icon={<Star className="w-5 h-5 text-lsc-orange" />}
-              label="Avg Rating"
+              label={t('indieAuthorDashboard.labelAvgRating')}
               value={audiobooks.length > 0 ? '-' : '-'}
             />
           </div>
@@ -377,7 +377,7 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
       <div>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            Your Books
+            {t('indieAuthorDashboard.yourBooks')}
           </h2>
           {isVerified && ebooks && ebooks.length > 0 && (
             <Link
@@ -385,7 +385,7 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
               className="text-sm text-lsc-orange hover:underline flex items-center gap-1"
             >
               <Plus className="w-4 h-4" />
-              Add Another
+              {t('indieAuthorDashboard.addAnother')}
             </Link>
           )}
         </div>
@@ -404,27 +404,27 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
           <div className="text-center py-12 bg-lsc-cream dark:bg-earth-800 rounded-xl">
             <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/20 dark:text-lsc-cream/20" />
             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-              No books yet
+              {t('indieAuthorDashboard.noBooksYet')}
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-              Time to change that! Upload your first masterpiece.
+              {t('indieAuthorDashboard.noBooksYetDesc')}
             </p>
             <Link
               to="/indie/book/new"
               className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
             >
               <Upload className="w-4 h-4" />
-              Upload Your First Book
+              {t('indieAuthorDashboard.uploadYourFirstBook')}
             </Link>
           </div>
         ) : (
           <div className="text-center py-12 bg-lsc-cream dark:bg-earth-800 rounded-xl">
             <Clock className="w-16 h-16 mx-auto mb-4 text-lsc-dark/20 dark:text-lsc-cream/20" />
             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-              Almost there!
+              {t('indieAuthorDashboard.almostThere')}
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              Once your profile is verified, you can start uploading books.
+              {t('indieAuthorDashboard.almostThereDesc')}
             </p>
           </div>
         )}
@@ -434,7 +434,7 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
       {isVerified && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-            Author Tools
+            {t('indieAuthorDashboard.authorTools')}
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <Link
@@ -442,28 +442,28 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
               className="p-4 rounded-lg bg-lsc-cream dark:bg-earth-700 hover:border-lsc-orange border border-transparent transition-colors text-center"
             >
               <TrendingUp className="w-6 h-6 text-lsc-orange mx-auto mb-2" />
-              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Earnings</p>
+              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('indieAuthorDashboard.earnings')}</p>
             </Link>
             <Link
               to="/indie/payouts"
               className="p-4 rounded-lg bg-lsc-cream dark:bg-earth-700 hover:border-lsc-orange border border-transparent transition-colors text-center"
             >
               <Users className="w-6 h-6 text-lsc-orange mx-auto mb-2" />
-              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Payouts</p>
+              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('indieAuthorDashboard.payouts')}</p>
             </Link>
             <Link
               to="/indie/settings"
               className="p-4 rounded-lg bg-lsc-cream dark:bg-earth-700 hover:border-lsc-orange border border-transparent transition-colors text-center"
             >
               <Star className="w-6 h-6 text-lsc-orange mx-auto mb-2" />
-              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Settings</p>
+              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('indieAuthorDashboard.settings')}</p>
             </Link>
             <Link
               to="/indie/analytics"
               className="p-4 rounded-lg bg-lsc-cream dark:bg-earth-700 hover:border-lsc-orange border border-transparent transition-colors text-center"
             >
               <Eye className="w-6 h-6 text-lsc-orange mx-auto mb-2" />
-              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Analytics</p>
+              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('indieAuthorDashboard.analytics')}</p>
             </Link>
           </div>
         </div>
@@ -472,43 +472,43 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
       {/* Help Section */}
       <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
         <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-          Need Help?
+          {t('indieAuthorDashboard.needHelp')}
         </h2>
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="flex items-start gap-3">
             <FileText className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-1" />
             <div>
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">File Formats</h3>
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('indieAuthorDashboard.fileFormats')}</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                <strong>Ebooks:</strong> {t('indieAuthorDashboard.pdfEpubMobiUpTo')}<br/>
-                <strong>Audiobooks:</strong> MP3, M4B, M4A, AAC, FLAC, OGG, Opus (up to 500MB)
+                <strong>{t('indieAuthorDashboard.ebooks')}</strong> {t('indieAuthorDashboard.pdfEpubMobiUpTo')}<br/>
+                <strong>{t('indieAuthorDashboard.audiobooks')}</strong> {t('indieAuthorDashboard.audiobookFormats')}
               </p>
             </div>
           </div>
           <div className="flex items-start gap-3">
             <Clock className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-1" />
             <div>
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Review Time</h3>
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('indieAuthorDashboard.reviewTime')}</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                Most books are reviewed within 2-3 days. We're thorough!
+                {t('indieAuthorDashboard.reviewTimeDesc')}
               </p>
             </div>
           </div>
           <div className="flex items-start gap-3">
             <TrendingUp className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-1" />
             <div>
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Build Trust</h3>
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('indieAuthorDashboard.buildTrust')}</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                More approved books = faster reviews for your next one.
+                {t('indieAuthorDashboard.buildTrustDesc')}
               </p>
             </div>
           </div>
           <div className="flex items-start gap-3">
             <Star className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-1" />
             <div>
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Questions?</h3>
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('indieAuthorDashboard.questions')}</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                Stop by the library or <Link to="/contact" className="text-lsc-orange hover:underline">send us a message</Link>.
+                {t('indieAuthorDashboard.questionsDesc')} <Link to="/contact" className="text-lsc-orange hover:underline">{t('indieAuthorDashboard.sendUsAMessage')}</Link>.
               </p>
             </div>
           </div>
