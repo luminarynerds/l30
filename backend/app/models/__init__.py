@@ -26,6 +26,7 @@ from .digital_access import (
     DigitalAccessOrder, DigitalAccessCard, IndieEbookCopyLimit,
     OrderStatus, CardStatus,
 )
+from .collectible_card import CollectibleCard, CardEdition
 from .circulation import Checkout, Hold, CheckoutStatus, HoldStatus
 from .fine import Fine, FineStatus, FineType
 from .favorite import Favorite

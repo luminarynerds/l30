@@ -43,6 +43,7 @@ import {
   type ContentRating,
 } from '@/api/indie-api'
 import { useTranslation } from '@/i18n'
+import EbookActionPanel from '@/components/indie/EbookActionPanel'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
   general: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
@@ -276,70 +277,8 @@ export default function IndieBookDetailPage(): React.ReactElement {
               )}
             </div>
 
-            {/* Availability */}
-            <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4">
-              <div className="flex items-center justify-between mb-3">
-                {isAvailable ? (
-                  <span className="flex items-center gap-2 text-green-600 dark:text-green-400 font-medium">
-                    <CheckCircle className="w-5 h-5" />
-                    Available Now
-                  </span>
-                ) : (
-                  <span className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-medium">
-                    <Clock className="w-5 h-5" />
-                    Join Waitlist
-                  </span>
-                )}
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  {book.available_copies}/{book.total_copies} copies
-                </span>
-              </div>
-
-              {user ? (
-                isAvailable ? (
-                  <button
-                    onClick={() => borrowMutation.mutate(book.id)}
-                    disabled={borrowMutation.isPending}
-                    className="w-full py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center justify-center gap-2"
-                  >
-                    {borrowMutation.isPending ? (
-                      <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
-                    ) : (
-                      <BookMarked className="w-5 h-5" />
-                    )}
-                    Borrow for {book.borrow_duration_days} days
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => waitlistMutation.mutate(book.id)}
-                    disabled={waitlistMutation.isPending}
-                    className="w-full py-3 border-2 border-lsc-orange text-lsc-orange rounded-xl font-medium hover:bg-lsc-orange/10 disabled:opacity-50"
-                  >
-                    Join Waitlist
-                  </button>
-                )
-              ) : (
-                <Link
-                  to="/login"
-                  className="block w-full py-3 bg-lsc-orange text-white rounded-xl font-medium text-center hover:bg-lsc-orange/90"
-                >
-                  Sign in to Borrow
-                </Link>
-              )}
-
-              {book.purchase_url && (
-                <a
-                  href={book.purchase_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full mt-3 py-3 border-2 border-green-600 text-green-700 dark:border-green-500 dark:text-green-400 rounded-xl font-medium hover:bg-green-50 dark:hover:bg-green-900/20 flex items-center justify-center gap-2"
-                >
-                  <ShoppingCart className="w-5 h-5" />
-                  Buy Now
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              )}
-            </div>
+            {/* Action Panel */}
+            <EbookActionPanel book={book} />
 
             {/* Share & Embed */}
             <div className="flex gap-2">

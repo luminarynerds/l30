@@ -323,3 +323,89 @@ async def update_fiscal_sponsor(
     await db.commit()
 
     return {"success": True, "mode": data.mode}
+
+
+# ============================================================================
+# Patron Type & Buy Now Status (Tasks 3, 7)
+# ============================================================================
+
+async def get_optional_current_user(
+    token: Optional[str] = Depends(lambda: None),
+    db: AsyncSession = Depends(get_db),
+) -> Optional[User]:
+    """Like get_current_user but returns None for unauthenticated requests."""
+    try:
+        from fastapi.security import OAuth2PasswordBearer
+        from fastapi import Request
+        # Re-use the existing auth logic
+        return await get_current_user(token=token, db=db)
+    except (HTTPException, Exception):
+        return None
+
+
+@router.get("/patron-type", response_model=dict)
+async def get_current_patron_type(
+    current_user: Optional[User] = Depends(get_optional_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Returns the current user's patron type for CTA rendering.
+    Works for both authenticated and anonymous users.
+    """
+    from ...services.patron_type_service import get_patron_type
+
+    has_card = False
+    if current_user:
+        from ...models.ebook_access_card import EbookAccessCard, EbookCardStatus
+        result = await db.execute(
+            select(EbookAccessCard).where(
+                EbookAccessCard.user_id == current_user.id,
+                EbookAccessCard.status == EbookCardStatus.ACTIVE,
+            ).limit(1)
+        )
+        has_card = result.scalar_one_or_none() is not None
+
+    patron_type = await get_patron_type(db, user=current_user, has_ebook_access_card=has_card)
+    return {
+        "patron_type": patron_type.value,
+        "is_resident": getattr(current_user, "is_resident", None),
+    }
+
+
+@router.get("/ebook/{ebook_id}/buy-now-status", response_model=dict)
+async def check_buy_now_status(
+    ebook_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Check if Buy It Now should be shown for an ebook.
+    Public endpoint — no auth required.
+    """
+    from ...models.indie_author import IndieEbook
+    from ...services.buy_now_service import should_show_buy_now, get_buy_now_config, get_active_holds_count
+
+    ebook_result = await db.execute(
+        select(IndieEbook).where(IndieEbook.id == ebook_id)
+    )
+    ebook = ebook_result.scalar_one_or_none()
+    if not ebook:
+        raise HTTPException(status_code=404, detail="Ebook not found")
+
+    config = await get_buy_now_config(db)
+    active_holds = await get_active_holds_count(db, ebook_id)
+
+    show = await should_show_buy_now(
+        db=db,
+        ebook_id=ebook_id,
+        active_holds=active_holds,
+        total_copies=ebook.total_copies or 1,
+        config=config,
+        force_override=ebook.buy_now_override,
+    )
+
+    return {
+        "show_buy_now": show,
+        "price": config.price,
+        "active_holds": active_holds,
+        "total_copies": ebook.total_copies or 1,
+    }
