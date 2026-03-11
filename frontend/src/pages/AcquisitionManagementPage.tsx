@@ -33,7 +33,6 @@ interface AcquisitionFund {
 }
 
 const API_BASE = `${API_ROOT}/acquisition`
-  const { t } = useTranslation()
 
 export default function AcquisitionManagementPage(): React.ReactElement {
   const { t } = useTranslation()

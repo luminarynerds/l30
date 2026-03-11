@@ -14,7 +14,6 @@ import { useReconnectingWebSocket, type WebSocketMessage, type ConnectionState }
 import { useTranslation } from '@/i18n'
 
 const API_BASE = `${API_ROOT}/rfid`
-  const { t } = useTranslation()
 
 // Types
 interface RFIDReader {
