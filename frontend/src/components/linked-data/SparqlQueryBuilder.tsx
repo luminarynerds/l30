@@ -26,6 +26,7 @@ import {
   type SparqlResults,
   type SparqlBinding,
 } from '@/api/linked-data-api'
+import { useTranslation } from '@/i18n'
 
 interface SparqlQueryBuilderProps {
   /** Initial query to display */
@@ -47,6 +48,7 @@ export default function SparqlQueryBuilder({
   initialQuery,
   className = '',
 }: SparqlQueryBuilderProps): React.ReactElement {
+  const { t } = useTranslation()
   const [query, setQuery] = useState(initialQuery || '')
   const [results, setResults] = useState<SparqlResults | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -304,7 +306,7 @@ export default function SparqlQueryBuilder({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Enter your SPARQL query here...&#10;&#10;Example:&#10;SELECT ?title WHERE {&#10;  ?work a bf:Work .&#10;  ?work bf:title ?title .&#10;}&#10;LIMIT 10"
+            placeholder={t('components.linkedData.sparqlQueryBuilder.enterYourSparqlQueryHere')}
             className="w-full h-48 font-mono text-sm p-4 bg-lsc-cream/50 dark:bg-lsc-brown rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
             spellCheck={false}
           />

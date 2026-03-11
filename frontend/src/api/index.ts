@@ -46,6 +46,7 @@ export * from './onboarding-api'
 export * from './privacy-api'
 export * from './releases-api'
 export * from './reports-api'
+export * from './knowledge-base-api'
 
 // Prefer analytics-api versions for conflicts with reports-api.
 export {

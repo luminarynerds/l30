@@ -5,6 +5,7 @@ import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import { genealogyEnrollmentApi } from '@/api/genealogy-api'
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface Course {
   id: number
@@ -34,6 +35,7 @@ function CourseCard({
   onEnroll: (courseId: number) => void
   isEnrolling: boolean
 }) {
+  const { t } = useTranslation()
   const difficultyColors = {
     beginner: 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20',
     intermediate: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20',
@@ -183,7 +185,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
         setCourses(data)
       } catch (error: unknown) {
         console.error('Error loading courses:', error)
-        toast.error('Failed to load courses')
+        toast.error(t('genealogyTraining.failedToLoadCourses'))
         setCourses([])
       } finally {
         setIsLoading(false)
@@ -195,7 +197,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
 
   const handleEnroll = async (courseId: number) => {
     if (!isAuthenticated) {
-      toast.error('Please log in to enroll in courses')
+      toast.error(t('genealogyTraining.pleaseLogInToEnroll'))
       return
     }
 
@@ -203,7 +205,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
     try {
       await genealogyEnrollmentApi.enroll(courseId)
 
-      toast.success('Successfully enrolled in course!')
+      toast.success(t('genealogyTraining.successfullyEnrolledInCourse'))
     } catch (error: unknown) {
       console.error('Error enrolling:', error)
       const message = error instanceof Error
@@ -241,7 +243,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
               All courses are <strong>free</strong> for library cardholders
             </li>
             <li>
-              Start with <strong>Getting Started with Genealogy</strong> if you're new
+              Start with <strong>{t('genealogyTraining.gettingStartedWithGenealogy')}</strong> if you're new
             </li>
             <li>
               No computer experience needed-we'll show you everything
@@ -279,7 +281,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
           </div>
         ) : (
           <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
-            <p>No courses available yet. Check back soon!</p>
+            <p>{t('genealogyTraining.noCoursesAvailableYetCheck')}</p>
           </div>
         )}
       </div>
@@ -290,11 +292,11 @@ export default function GenealogyTrainingPage(): React.ReactElement {
           How to Register
         </h3>
         <ol className="space-y-3 text-lsc-dark/80 dark:text-lsc-cream/80 list-decimal list-inside">
-          <li>Choose a course that interests you above</li>
-          <li>Click "Enroll in Course"</li>
-          <li>Contact Patricia Williams (our genealogy expert) with any questions</li>
-          <li>Attend during the scheduled time at your library location</li>
-          <li>Bring questions and notebook (computer optional)</li>
+          <li>{t('genealogyTraining.chooseACourseThatInterests')}</li>
+          <li>{t('genealogyTraining.clickEnrollInCourse')}</li>
+          <li>{t('genealogyTraining.contactPatriciaWilliamsOurGenealogy')}</li>
+          <li>{t('genealogyTraining.attendDuringTheScheduledTime')}</li>
+          <li>{t('genealogyTraining.bringQuestionsAndNotebookComputer')}</li>
         </ol>
       </div>
 

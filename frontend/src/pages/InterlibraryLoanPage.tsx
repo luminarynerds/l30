@@ -49,6 +49,7 @@ import {
   type ReciprocallLendingDashboard,
   type DueRemindersResponse,
 } from '../api/interlibrary-loan-api'
+import { useTranslation } from '@/i18n'
 
 // ==================== Status Styles ====================
 
@@ -71,6 +72,7 @@ const STATUS_COLORS: Record<ILLRequestStatus, string> = {
 }
 
 function StatusBadge({ status }: { status: ILLRequestStatus }) {
+  const { t } = useTranslation()
   const label = status.replace(/_/g, ' ')
   return (
     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${STATUS_COLORS[status] || 'bg-earth-100 text-earth-800 dark:text-earth-100'}`}>
@@ -111,7 +113,7 @@ function NewRequestForm({ token, onClose }: { token: string; onClose: () => void
         needed_by: neededBy || undefined,
       }),
     onSuccess: () => {
-      toast.success('Interlibrary loan request submitted!')
+      toast.success(t('interlibraryLoan.interlibraryLoanRequestSubmitted'))
       queryClient.invalidateQueries({ queryKey: ['ill-my-requests'] })
       onClose()
     },
@@ -433,7 +435,7 @@ function StaffRequestRow({
   const autoSearchMutation = useMutation({
     mutationFn: () => staffAutoSearchAndSubmit(token, request.id),
     onSuccess: () => {
-      toast.success('Auto-search completed and request submitted')
+      toast.success(t('interlibraryLoan.autoSearchCompletedAndRequest'))
       queryClient.invalidateQueries({ queryKey: ['ill-staff-requests'] })
     },
     onError: (err: Error) => toast.error(err.message),
@@ -521,7 +523,7 @@ function StaffRequestRow({
             <button
               onClick={() => advanceStatus('checked_out')}
               className="p-1 rounded text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30"
-              title="Check out to patron"
+              title={t('interlibraryLoan.checkOutToPatron')}
             >
               <BookOpen className="w-4 h-4" />
             </button>
@@ -550,7 +552,7 @@ function StaffRequestRow({
               onClick={() => printLabelMutation.mutate()}
               disabled={printLabelMutation.isPending}
               className="p-1 rounded text-earth-600 dark:text-earth-200 hover:bg-earth-50 dark:hover:bg-earth-900/30"
-              title="Print return shipping label"
+              title={t('interlibraryLoan.printReturnShippingLabel')}
             >
               <Printer className="w-4 h-4" />
             </button>
@@ -559,7 +561,7 @@ function StaffRequestRow({
             <button
               onClick={() => advanceStatus('return_in_transit')}
               className="p-1 rounded text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-50 dark:hover:bg-earth-800/30"
-              title="Ship back to lender"
+              title={t('interlibraryLoan.shipBackToLender')}
             >
               <Truck className="w-4 h-4" />
             </button>

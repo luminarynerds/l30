@@ -67,6 +67,7 @@ import {
   type PaymentMethodData,
   type WaivedFineData,
 } from "../api/analytics-api"
+import { useTranslation } from '@/i18n'
 
 type AnalyticsTab = "circulation" | "popular" | "fines" | "patrons" | "collection"
 
@@ -76,6 +77,7 @@ interface DateRange {
 }
 
 function formatCurrency(amount: number): string {
+  const { t } = useTranslation()
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
@@ -155,7 +157,7 @@ function CirculationTab({
         const result = await getAnalyticsCirculationTrends(token, dateRange.startDate, dateRange.endDate)
         setData(result)
       } catch (error: unknown) {
-        toast.error("Failed to load circulation data")
+        toast.error(t('staffAnalytics.failedToLoadCirculationData'))
       } finally {
         setIsLoading(false)
       }
@@ -304,7 +306,7 @@ function CirculationTab({
           Activity by Day of Week
         </h3>
         <AccessibleChartWrapper
-          title="Activity by Day of Week"
+          title={t('staffAnalytics.activityByDayOfWeek')}
           description="Average checkouts and returns grouped by day of week"
           data={data.byDayOfWeek as unknown as Record<string, unknown>[]}
           columns={[
@@ -351,7 +353,7 @@ function PopularItemsTab({
         const result = await getAnalyticsPopularItems(token, dateRange.startDate, dateRange.endDate)
         setData(result)
       } catch (error: unknown) {
-        toast.error("Failed to load popular items data")
+        toast.error(t('staffAnalytics.failedToLoadPopularItems'))
       } finally {
         setIsLoading(false)
       }
@@ -537,7 +539,7 @@ function FinesTab({
         setPayments(paymentsData)
         setWaivers(waiversData)
       } catch (error: unknown) {
-        toast.error("Failed to load fine analytics")
+        toast.error(t('staffAnalytics.failedToLoadFineAnalytics'))
       } finally {
         setIsLoading(false)
       }
@@ -785,7 +787,7 @@ function PatronsTab({
         const result = await getAnalyticsPatronStats(token, dateRange.startDate, dateRange.endDate)
         setData(result)
       } catch (error: unknown) {
-        toast.error("Failed to load patron analytics")
+        toast.error(t('staffAnalytics.failedToLoadPatronAnalytics'))
       } finally {
         setIsLoading(false)
       }
@@ -967,7 +969,7 @@ function CollectionTab({
         const result = await getAnalyticsCollectionUsage(token, dateRange.startDate, dateRange.endDate)
         setData(result)
       } catch (error: unknown) {
-        toast.error("Failed to load collection analytics")
+        toast.error(t('staffAnalytics.failedToLoadCollectionAnalytics'))
       } finally {
         setIsLoading(false)
       }
@@ -1169,7 +1171,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
 
   const downloadCsv = (rows: Record<string, string | number | null | undefined>[], filename: string) => {
     if (rows.length === 0) {
-      toast.error("No data to export")
+      toast.error(t('staffAnalytics.noDataToExport'))
       return
     }
 
@@ -1276,7 +1278,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
 
       toast.success("Export complete")
     } catch {
-      toast.error("Failed to export analytics data")
+      toast.error(t('staffAnalytics.failedToExportAnalyticsData'))
     }
   }
 
@@ -1291,13 +1293,13 @@ export default function StaffAnalyticsPage(): React.ReactElement {
   return (
     <StaffLayout
       title="Analytics Dashboard"
-      subtitle="Comprehensive library analytics and reporting"
+      subtitle={t('staffAnalytics.comprehensiveLibraryAnalyticsAndReporting')}
       actions={
         <>
           <button
             onClick={() => navigate("/staff/admin/analytics/sharing")}
             className="flex items-center gap-2 px-4 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
-            title="View Social Sharing Analytics"
+            title={t('staffAnalytics.viewSocialSharingAnalytics')}
           >
             <Share2 className="w-4 h-4" aria-hidden="true" />
             Sharing

@@ -17,6 +17,7 @@ import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
 import MotionForm from './MotionForm'
 import api from '../../api/api'
+import { useTranslation } from '@/i18n'
 
 export interface BoardMotion {
   id: number
@@ -65,6 +66,7 @@ export default function MotionsSection({
   token,
   userRole,
 }: MotionsSectionProps): React.ReactElement {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<TabType>('motions')
   const [motions, setMotions] = useState<BoardMotion[]>([])
   const [resolutions, setResolutions] = useState<BoardResolution[]>([])
@@ -470,7 +472,7 @@ export default function MotionsSection({
           {resolutions.length === 0 ? (
             <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
               <FileText className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No resolutions on record</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.board.motionsSection.noResolutionsOnRecord')}</p>
             </div>
           ) : (
             resolutions.map((resolution) => (

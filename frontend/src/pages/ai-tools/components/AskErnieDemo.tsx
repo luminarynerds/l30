@@ -4,6 +4,7 @@ import { clsx } from '@/utils/helpers'
 import { getDemoResponse } from '../data/ernie-responses'
 import { readingMoods } from '../data/ai-tools-data'
 import { BookOpen } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 interface ChatMessage {
   role: 'user' | 'assistant'
@@ -11,6 +12,7 @@ interface ChatMessage {
 }
 
 export default function AskErnieDemo(): React.ReactElement {
+  const { t } = useTranslation()
   const [ernieQuestion, setErnieQuestion] = useState('')
   const [ernieMessages, setErnieMessages] = useState<ChatMessage[]>([])
   const [ernieLoading, setErnieLoading] = useState(false)
@@ -114,7 +116,7 @@ export default function AskErnieDemo(): React.ReactElement {
             onChange={(e) => setErnieQuestion(e.target.value)}
             disabled={ernieLoading}
             placeholder="Ask Ernie something..."
-            aria-label="Ask Ernie AI a question"
+            aria-label={t('askErnieDemo.askErnieAiAQuestion')}
             className="flex-1 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/80 disabled:opacity-50"
           />
           <button

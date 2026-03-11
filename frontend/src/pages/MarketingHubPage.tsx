@@ -25,6 +25,7 @@ import {
   type ContentType,
   type SavedContent,
 } from '@/api/marketing-hub-api'
+import { useTranslation } from '@/i18n'
 
 type TabId = 'create' | 'history' | 'campaigns' | 'analytics'
 
@@ -42,6 +43,7 @@ const tabs: Tab[] = [
 ]
 
 export default function MarketingHubPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token } = useAuth()
   const [activeTab, setActiveTab] = useState<TabId>('create')
 
@@ -51,7 +53,7 @@ export default function MarketingHubPage(): React.ReactElement {
         <div className="max-w-4xl mx-auto px-4 text-center">
           <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Access Denied</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Staff or admin access required</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('marketingHub.staffOrAdminAccessRequired')}</p>
         </div>
       </div>
     )
@@ -146,7 +148,7 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
       await navigator.clipboard.writeText(text)
       toast.success('Copied to clipboard')
     } catch {
-      toast.error('Failed to copy to clipboard')
+      toast.error(t('marketingHub.failedToCopyToClipboard'))
     }
   }
 

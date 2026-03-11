@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Flag, CheckCircle, XCircle, AlertTriangle, Clock, Eye } from 'lucide-react';
 import api from '../../api/api';
 import toast from 'react-hot-toast';
+import { useTranslation } from '@/i18n'
 
 interface ContentFlag {
   id: number;
@@ -40,6 +41,7 @@ const REASON_LABELS: Record<string, string> = {
 };
 
 export default function ContentFlagsReview() {
+  const { t } = useTranslation()
   const [statusFilter, setStatusFilter] = useState<string>('pending');
   const [resolvingId, setResolvingId] = useState<number | null>(null);
   const [resolveStatus, setResolveStatus] = useState<string>('resolved');
@@ -70,7 +72,7 @@ export default function ContentFlagsReview() {
       toast.success('Flag resolved');
     },
     onError: () => {
-      toast.error('Failed to resolve flag');
+      toast.error(t('components.knowledgeBase.contentFlagsReview.failedToResolveFlag'));
     },
   });
 
@@ -95,7 +97,7 @@ export default function ContentFlagsReview() {
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <Flag className="w-6 h-6 text-orange-500" />
-        <h2 className="text-xl font-bold text-earth-900 dark:text-earth-50">Content Flags for Review</h2>
+        <h2 className="text-xl font-bold text-earth-900 dark:text-earth-50">{t('components.knowledgeBase.contentFlagsReview.contentFlagsForReview')}</h2>
       </div>
 
       {/* Status Filters */}
@@ -186,8 +188,8 @@ export default function ContentFlagsReview() {
                           className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-orange-500"
                         >
                           <option value="resolved">Resolved - Content Updated</option>
-                          <option value="dismissed">Dismissed - No Action Needed</option>
-                          <option value="under_review">Under Review - Needs More Investigation</option>
+                          <option value="dismissed">{t('components.knowledgeBase.contentFlagsReview.dismissedNoActionNeeded')}</option>
+                          <option value="under_review">{t('components.knowledgeBase.contentFlagsReview.underReviewNeedsMoreInvestigation')}</option>
                         </select>
                       </div>
                       <div>
@@ -197,7 +199,7 @@ export default function ContentFlagsReview() {
                         <textarea
                           value={reviewerNotes}
                           onChange={e => setReviewerNotes(e.target.value)}
-                          placeholder="Describe what action was taken..."
+                          placeholder={t('components.knowledgeBase.contentFlagsReview.describeWhatActionWasTaken')}
                           rows={3}
                           className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 focus:outline-none focus:ring-2 focus:ring-orange-500"
                         />

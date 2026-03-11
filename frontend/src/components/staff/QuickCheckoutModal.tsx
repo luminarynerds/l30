@@ -11,6 +11,7 @@ import { staffCheckoutItem } from '@/api/staff-api'
 import type { Patron } from '@/api/staff-api'
 import toast from 'react-hot-toast'
 import { Modal } from '../ui/Modal'
+import { useTranslation } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -37,6 +38,7 @@ export default function QuickCheckoutModal({
   onClose,
   onCheckoutComplete,
 }: QuickCheckoutModalProps): React.ReactElement | null {
+  const { t } = useTranslation()
   const [barcode, setBarcode] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [recentCheckouts, setRecentCheckouts] = useState<CheckoutResult[]>([])
@@ -214,7 +216,7 @@ export default function QuickCheckoutModal({
 
       {/* Footer */}
       <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center pt-4 border-t border-lsc-border dark:border-earth-700">
-        <p>Tip: After checkout, focus returns to barcode input for continuous scanning</p>
+        <p>{t('components.staff.quickCheckout.tipAfterCheckoutFocusReturns')}</p>
       </div>
     </Modal>
   )

@@ -18,6 +18,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import api from '../api/api';
+import { useTranslation } from '@/i18n'
 
 interface FeedbackItem {
   id: number;
@@ -65,6 +66,7 @@ const STATUS_CONFIG: Record<string, { label: string; icon: React.ElementType; cl
 };
 
 function TypeBadge({ type }: { type: string }) {
+  const { t } = useTranslation()
   const config = FEEDBACK_TYPE_CONFIG[type] || FEEDBACK_TYPE_CONFIG.other;
   const Icon = config.icon;
   return (
@@ -185,7 +187,7 @@ export default function AdminCourseFeedbackPage() {
           value={filterType}
           onChange={(e) => { setFilterType(e.target.value); setPage(1); }}
           className="text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-          aria-label="Filter by feedback type"
+          aria-label={t('admin.adminCourseFeedback.filterByFeedbackType')}
         >
           <option value="">All Types</option>
           <option value="helpful">Helpful</option>
@@ -331,7 +333,7 @@ export default function AdminCourseFeedbackPage() {
                         rows={2}
                         maxLength={2000}
                         className="w-full text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
-                        placeholder="Add internal notes about this feedback..."
+                        placeholder={t('admin.adminCourseFeedback.addInternalNotesAboutThis')}
                       />
                     </div>
 

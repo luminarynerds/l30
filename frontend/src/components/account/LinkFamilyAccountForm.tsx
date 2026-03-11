@@ -7,6 +7,7 @@
 
 import React, { useState } from 'react';
 import { AlertCircle, CheckCircle, XCircle, Loader } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface LinkFamilyAccountFormProps {
   onSuccess?: () => void;
@@ -17,6 +18,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
   onSuccess,
   onCancel,
 }) => {
+  const { t } = useTranslation()
   const [parentEmail, setParentEmail] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
@@ -106,7 +108,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
           id="message"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Add a message to your link request..."
+          placeholder={t('components.account.linkFamilyAccountForm.addAMessageToYour')}
           disabled={loading}
           maxLength={500}
           rows={3}

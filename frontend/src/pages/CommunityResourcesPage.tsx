@@ -19,6 +19,7 @@ import {
   Landmark,
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
+import { useTranslation } from '@/i18n'
 
 type TabId = 'resources' | 'services' | 'financial' | 'volunteer'
 
@@ -76,7 +77,7 @@ const quickAccessSections: QuickAccessSection[] = [
 const communityServices = [
   {
     name: 'Little Schitt Creek Food Bank',
-    description: 'Emergency food assistance for families in need',
+    description: t('communityResources.emergencyFoodAssistanceForFamilies'),
     address: '500 Helping Hand Way',
     phone: '(555) 123-6789',
     hours: 'Tue, Thu: 10 AM - 4 PM, Sat: 9 AM - 12 PM',
@@ -84,7 +85,7 @@ const communityServices = [
   },
   {
     name: 'Community Health Centre',
-    description: 'Primary healthcare for all community members',
+    description: t('communityResources.primaryHealthcareForAllCommunity'),
     address: '150 Wellness Drive',
     phone: '(555) 123-7890',
     hours: 'Mon-Fri: 8 AM - 6 PM',
@@ -92,7 +93,7 @@ const communityServices = [
   },
   {
     name: 'Senior Services Centre',
-    description: 'Programs and support for older adults',
+    description: t('communityResources.programsAndSupportForOlder'),
     address: '75 Golden Years Lane',
     phone: '(555) 123-8901',
     hours: 'Mon-Fri: 9 AM - 4 PM',
@@ -100,7 +101,7 @@ const communityServices = [
   },
   {
     name: 'Youth Drop-In Centre',
-    description: 'Safe space and programs for youth ages 12-24',
+    description: t('communityResources.safeSpaceAndProgramsFor'),
     address: '200 Future Street',
     phone: '(555) 123-9012',
     hours: 'Mon-Sat: 3 PM - 9 PM',
@@ -118,25 +119,25 @@ interface FinancialResource {
 const financialWellnessResources: FinancialResource[] = [
   {
     title: 'Budgeting Tools & Workshops',
-    description: 'Learn to manage your money with budgeting workshops, online tools, and one-on-one financial coaching sessions.',
+    description: t('communityResources.learnToManageYourMoney'),
     icon: <PiggyBank aria-hidden="true" className="w-6 h-6" />,
     features: ['Budget templates', 'Expense tracking', 'Savings strategies', 'Debt management'],
   },
   {
     title: 'Investment Basics',
-    description: 'Educational resources on investing fundamentals including retirement accounts, stocks, bonds, and building long-term wealth.',
+    description: t('communityResources.educationalResourcesOnInvestingFundamentals'),
     icon: <TrendingUp aria-hidden="true" className="w-6 h-6" />,
     features: ['Investment guides', 'Retirement planning', 'Risk assessment', 'Online courses'],
   },
   {
     title: 'Credit Building Program',
-    description: 'Understand and improve your credit score. Access credit reports, learn credit-building strategies, and get dispute assistance.',
+    description: t('communityResources.understandAndImproveYourCredit'),
     icon: <CreditCard aria-hidden="true" className="w-6 h-6" />,
     features: ['Free credit reports', 'Score improvement tips', 'Dispute assistance', 'Identity protection'],
   },
   {
     title: 'Homebuyer Education',
-    description: 'First-time homebuyer resources including mortgage basics, down payment assistance programs, and homebuyer education certificates.',
+    description: t('communityResources.firstTimeHomebuyerResourcesIncluding'),
     icon: <Landmark aria-hidden="true" className="w-6 h-6" />,
     features: ['Mortgage calculators', 'Assistance programs', 'HUD-approved courses', 'Closing cost guides'],
   },
@@ -147,29 +148,30 @@ const volunteerOpportunities = [
     organization: 'Food Bank',
     role: 'Food Sorter & Packer',
     commitment: '4 hours/week',
-    description: 'Help sort and pack food hampers for families in need.',
+    description: t('communityResources.helpSortAndPackFood'),
   },
   {
     organization: 'Library',
     role: 'Literacy Tutor',
     commitment: '2 hours/week',
-    description: 'Help adults improve their reading and writing skills.',
+    description: t('communityResources.helpAdultsImproveTheirReading'),
   },
   {
     organization: 'Senior Centre',
     role: 'Friendly Visitor',
     commitment: '1-2 hours/week',
-    description: 'Visit isolated seniors for companionship and conversation.',
+    description: t('communityResources.visitIsolatedSeniorsForCompanionship'),
   },
   {
     organization: 'Community Garden',
     role: 'Garden Helper',
     commitment: 'Seasonal, flexible',
-    description: 'Help maintain the community garden and teach gardening skills.',
+    description: t('communityResources.helpMaintainTheCommunityGarden'),
   },
 ]
 
 export default function CommunityResourcesPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<TabId>('resources')
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -182,8 +184,8 @@ export default function CommunityResourcesPage(): React.ReactElement {
 
   return (
     <StandardPageLayout
-      title="The Safety Net That Actually Works"
-      subtitle="Food, housing, health, legal help, financial coaching, and crisis support — all in one place, all free, no judgment."
+      title={t('communityResources.theSafetyNetThatActually')}
+      subtitle={t('communityResources.foodHousingHealthLegalHelp')}
       icon={Heart}
     >
         {/* Quick Access */}
@@ -346,7 +348,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
         {activeTab === 'financial' && (
           <div>
             <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6 mb-8">
-              <h3 className="font-semibold text-green-800 dark:text-green-200 mb-2">Free One-on-One Financial Coaching</h3>
+              <h3 className="font-semibold text-green-800 dark:text-green-200 mb-2">{t('communityResources.freeOneOnOneFinancial')}</h3>
               <p className="text-green-700 dark:text-green-300 text-sm">
                 Budgets, debt, credit repair, taxes, benefits enrollment — a trained volunteer walks you through it. No sales pitch. No products. Just help. Call (555) 867-5309 to schedule.
               </p>
@@ -386,7 +388,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
         {activeTab === 'volunteer' && (
           <div>
             <div className="bg-lsc-cream dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Your Time Changes Things</h3>
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('communityResources.yourTimeChangesThings')}</h3>
               <p className="text-lsc-orange dark:text-lsc-orange-light text-sm">
                 Every volunteer hour here goes directly to someone who needs it. No galas. No overhead. Just people helping people.
               </p>

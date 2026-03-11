@@ -13,6 +13,7 @@ import {
   Plus,
   ArrowRight,
 } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 interface Equipment {
   id: string
@@ -47,7 +48,7 @@ const equipment: Equipment[] = [
   {
     id: '3d-printer-1',
     name: '3D Printer (Prusa)',
-    description: 'High-precision FDM printer for prototyping and projects',
+    description: t('youthMakerspace.highPrecisionFdmPrinterFor'),
     category: 'Printing',
     certificationRequired: true,
     available: 2,
@@ -57,7 +58,7 @@ const equipment: Equipment[] = [
   {
     id: 'laser-cutter',
     name: 'Laser Cutter',
-    description: 'Cuts and engraves wood, acrylic, and more',
+    description: t('youthMakerspace.cutsAndEngravesWoodAcrylic'),
     category: 'Cutting',
     certificationRequired: true,
     available: 1,
@@ -67,7 +68,7 @@ const equipment: Equipment[] = [
   {
     id: 'soldering-station',
     name: 'Soldering Station',
-    description: 'For electronics and circuit board work',
+    description: t('youthMakerspace.forElectronicsAndCircuitBoard'),
     category: 'Electronics',
     certificationRequired: true,
     available: 4,
@@ -77,7 +78,7 @@ const equipment: Equipment[] = [
   {
     id: 'cnc-machine',
     name: 'CNC Machine',
-    description: 'Precision machining for wood and soft metals',
+    description: t('youthMakerspace.precisionMachiningForWoodAnd'),
     category: 'Machining',
     certificationRequired: true,
     available: 0,
@@ -87,7 +88,7 @@ const equipment: Equipment[] = [
   {
     id: 'vinyl-cutter',
     name: 'Vinyl Cutter',
-    description: 'Cut vinyl for decals, stickers, and crafts',
+    description: t('youthMakerspace.cutVinylForDecalsStickers'),
     category: 'Cutting',
     certificationRequired: false,
     available: 2,
@@ -97,7 +98,7 @@ const equipment: Equipment[] = [
   {
     id: 'sewing-machine',
     name: 'Sewing Machine',
-    description: 'Heavy-duty sewing for textile projects',
+    description: t('youthMakerspace.heavyDutySewingForTextile'),
     category: 'Textiles',
     certificationRequired: false,
     available: 3,
@@ -110,7 +111,7 @@ const mockCertifications: Certification[] = [
   {
     id: '1',
     type: '3D Printing Basics',
-    description: 'Learn safe operation of 3D printers',
+    description: t('youthMakerspace.learnSafeOperationOfD'),
     duration: '2 hours',
     status: 'completed',
     completedDate: '2024-01-15',
@@ -118,21 +119,21 @@ const mockCertifications: Certification[] = [
   {
     id: '2',
     type: 'Laser Cutter Safety',
-    description: 'Master laser cutter safety and operation',
+    description: t('youthMakerspace.masterLaserCutterSafetyAnd'),
     duration: '1.5 hours',
     status: 'in_progress',
   },
   {
     id: '3',
     type: 'Soldering & Electronics',
-    description: 'Learn soldering basics and circuit boards',
+    description: t('youthMakerspace.learnSolderingBasicsAndCircuit'),
     duration: '2 hours',
     status: 'not_started',
   },
   {
     id: '4',
     type: 'CNC Machining Intro',
-    description: 'Introduction to CNC machine operation',
+    description: t('youthMakerspace.introductionToCncMachineOperation'),
     duration: '3 hours',
     status: 'not_started',
   },
@@ -175,6 +176,7 @@ function getStatusColor(status: string): string {
 }
 
 export default function YouthMakerspacePage(): React.ReactElement {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<'equipment' | 'certifications' | 'reservations'>('equipment')
   const [selectedEquipment, setSelectedEquipment] = useState<string | null>(null)
   const [showReservationForm, setShowReservationForm] = useState(false)

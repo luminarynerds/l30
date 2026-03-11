@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import api from '@/api/client'
+import { useTranslation } from '@/i18n'
 
 // ==================== TypeScript Interfaces ====================
 
@@ -80,6 +81,7 @@ interface MostBannedBook {
 }
 
 function normalizeBanStats(raw: BanStatsRaw): BanStatsNormalized {
+  const { t } = useTranslation()
   return {
     total_reports: raw.total_reports ?? 0,
     total_states: raw.total_states ?? 0,
@@ -115,32 +117,32 @@ interface ResourceItem {
 const RESOURCES: ResourceItem[] = [
   {
     name: 'American Library Association (ALA)',
-    description: 'Office for Intellectual Freedom',
+    description: t('advocacy.officeForIntellectualFreedom'),
     url: 'https://www.ala.org/advocacy/intfreedom',
   },
   {
     name: 'PEN America',
-    description: 'Tracking book bans across the country',
+    description: t('advocacy.trackingBookBansAcrossThe'),
     url: 'https://pen.org/issue/book-bans/',
   },
   {
     name: 'EveryLibrary',
-    description: 'Political action committee for libraries',
+    description: t('advocacy.politicalActionCommitteeForLibraries'),
     url: 'https://www.everylibrary.org/',
   },
   {
     name: 'ACLU',
-    description: 'Free speech and censorship resources',
+    description: t('advocacy.freeSpeechAndCensorshipResources'),
     url: 'https://www.aclu.org/issues/free-speech',
   },
   {
     name: 'Freedom to Read Foundation',
-    description: 'Defending the First Amendment in libraries',
+    description: t('advocacy.defendingTheFirstAmendmentIn'),
     url: 'https://www.ftrf.org/',
   },
   {
     name: 'National Coalition Against Censorship',
-    description: 'Promoting freedom of thought',
+    description: t('advocacy.promotingFreedomOfThought'),
     url: 'https://ncac.org/',
   },
 ]
@@ -433,9 +435,9 @@ export default function AdvocacyPage(): React.ReactElement {
     const text = `Subject: ${selectedTemplate.subject_line}\n\n${letterBody}`
     try {
       await navigator.clipboard.writeText(text)
-      toast.success('Letter copied to clipboard!')
+      toast.success(t('advocacy.letterCopiedToClipboard'))
     } catch {
-      toast.error('Could not copy to clipboard. Please select and copy manually.')
+      toast.error(t('advocacy.couldNotCopyToClipboard'))
     }
   }
 
@@ -477,7 +479,7 @@ export default function AdvocacyPage(): React.ReactElement {
   return (
     <StandardPageLayout
       title="Advocacy Hub"
-      subtitle="Find your representatives and make your voice heard on intellectual freedom"
+      subtitle={t('advocacy.findYourRepresentativesAndMake')}
       icon={Megaphone}
     >
       {/* Hero gradient banner */}
@@ -685,9 +687,9 @@ export default function AdvocacyPage(): React.ReactElement {
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder="Enter your full street address (e.g., 123 Main St, City, State ZIP)"
+                placeholder={t('advocacy.enterYourFullStreetAddress')}
                 className="w-full pl-10 pr-4 py-3 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                aria-label="Street address for representative lookup"
+                aria-label={t('advocacy.streetAddressForRepresentativeLookup')}
                 disabled={isLookingUp}
               />
             </div>
@@ -715,7 +717,7 @@ export default function AdvocacyPage(): React.ReactElement {
         {!repResults && !isLookingUp && (
           <div className="text-center py-10 text-lsc-dark/60 dark:text-lsc-cream/60">
             <MapPin className="w-12 h-12 mx-auto mb-3 opacity-30" aria-hidden="true" />
-            <p>Enter your address above to find your elected representatives.</p>
+            <p>{t('advocacy.enterYourAddressAboveTo')}</p>
           </div>
         )}
 
@@ -756,8 +758,8 @@ export default function AdvocacyPage(): React.ReactElement {
         {hasNoResults && (
           <div className="text-center py-10 text-lsc-dark/60 dark:text-lsc-cream/60">
             <MapPin className="w-12 h-12 mx-auto mb-3 opacity-30" aria-hidden="true" />
-            <p>We couldn't find representatives for that address.</p>
-            <p className="text-sm mt-1">Please try a more complete address.</p>
+            <p>{t('advocacy.weCouldnTFindRepresentatives')}</p>
+            <p className="text-sm mt-1">{t('advocacy.pleaseTryAMoreComplete')}</p>
           </div>
         )}
 

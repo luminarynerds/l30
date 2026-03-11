@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { Session } from '../../api/api'
 import ConfirmDialog from '../ConfirmDialog'
+import { useTranslation } from '@/i18n'
 
 interface SecuritySectionProps {
   sessions: Session[]
@@ -71,6 +72,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
   onChangePassword,
   isChangingPassword,
 }) => {
+  const { t } = useTranslation()
   const [showCurrentPassword, setShowCurrentPassword] = useState(false)
   const [showNewPassword, setShowNewPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
@@ -414,7 +416,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
 
       <ConfirmDialog
         isOpen={confirmRevokeAll}
-        title="Sign out all other sessions?"
+        title={t('components.account.securitySection.signOutAllOtherSessions')}
         message={`This will sign out ${sessions.filter(s => !s.is_current).length} other session${sessions.filter(s => !s.is_current).length !== 1 ? 's' : ''}. Those devices will need to sign in again.`}
         confirmText="Yes, sign out all"
         cancelText="Go back"

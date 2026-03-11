@@ -19,6 +19,7 @@ import {
   Search,
   ArrowRight,
 } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 interface EmptyStateProps {
   icon: React.ReactNode
@@ -39,6 +40,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
   onAction,
   variant = 'default',
 }) => {
+  const { t } = useTranslation()
   const variantStyles = {
     default: 'bg-cream dark:bg-earth-800',
     calm: 'bg-sage/10 dark:bg-sage/5',
@@ -98,7 +100,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
 export const EmptyCheckouts: React.FC = () => (
   <EmptyState
     icon={<Book className="w-8 h-8" />}
-    title="No items checked out"
+    title={t('components.account.emptyStates.noItemsCheckedOut')}
     description="You don't have any items checked out right now. Browse the catalog to find something to read, watch, or listen to."
     actionLabel="Browse Catalog"
     actionHref="/catalog"

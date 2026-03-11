@@ -1,10 +1,11 @@
 import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
 import { AlertCircle } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 const steps: WalkthroughStep[] = [
   {
     id: 'intro',
-    title: 'Recognizing & Avoiding Scams Online',
+    title: t('scamRecognitionGuide.recognizingAvoidingScamsOnline'),
     content: `Scammers are clever and try to trick millions of people every day.
 But YOU can protect yourself by knowing what to look for!
 
@@ -174,7 +175,7 @@ If You've Been Scammed:
   },
   {
     id: 'money-transfer-scams',
-    title: 'Money Transfer & Prize Scams',
+    title: t('scamRecognitionGuide.moneyTransferPrizeScams'),
     content: `These scammers claim you won something or have money waiting, but need to send money first.
 
 "You Won!" Scams:
@@ -277,7 +278,7 @@ Red Flags on Social Media:
   },
   {
     id: 'what-to-do',
-    title: 'If You Suspect a Scam',
+    title: t('scamRecognitionGuide.ifYouSuspectAScam'),
     content: `Follow these steps if you think something is a scam:
 
 Step 1: STOP
@@ -340,7 +341,7 @@ The important thing is:
   },
   {
     id: 'protect-yourself',
-    title: 'How to Protect Yourself',
+    title: t('scamRecognitionGuide.howToProtectYourself'),
     content: `Best Practices:
 
 Passwords:
@@ -438,10 +439,11 @@ Stay safe online!`,
 ]
 
 export default function ScamRecognitionGuide(): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <GuidedWalkthrough
       guideId="scam-recognition"
-      title="Recognizing & Avoiding Scams Online"
+      title={t('scamRecognitionGuide.recognizingAvoidingScamsOnline2')}
       description="Learn how to spot common scams and protect yourself online"
       steps={steps}
       onComplete={() => {

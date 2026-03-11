@@ -11,6 +11,7 @@ import {
   AlertCircle,
   Loader2,
 } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 interface ExternalResource {
   id: number
@@ -39,42 +40,42 @@ const subjects: Subject[] = [
   {
     id: 'math',
     name: 'Math',
-    description: 'Algebra, geometry, calculus, and more',
+    description: t('youthHomeworkHelp.algebraGeometryCalculusAndMore'),
     icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
     topicKeyword: 'Math',
   },
   {
     id: 'english',
     name: 'English',
-    description: 'Literature, writing, grammar, and comprehension',
+    description: t('youthHomeworkHelp.literatureWritingGrammarAndComprehension'),
     icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
     topicKeyword: 'Writing',
   },
   {
     id: 'science',
     name: 'Science',
-    description: 'Biology, chemistry, physics, and earth science',
+    description: t('youthHomeworkHelp.biologyChemistryPhysicsAndEarth'),
     icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
     topicKeyword: 'Science',
   },
   {
     id: 'history',
     name: 'History',
-    description: 'World history, civics, and social studies',
+    description: t('youthHomeworkHelp.worldHistoryCivicsAndSocial'),
     icon: <Clock aria-hidden="true" className="w-6 h-6" />,
     topicKeyword: 'History',
   },
   {
     id: 'languages',
     name: 'Languages',
-    description: 'Spanish, French, Chinese, and more',
+    description: t('youthHomeworkHelp.spanishFrenchChineseAndMore'),
     icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
     topicKeyword: 'Languages',
   },
   {
     id: 'arts',
     name: 'Arts',
-    description: 'Visual arts, music, and creative projects',
+    description: t('youthHomeworkHelp.visualArtsMusicAndCreative'),
     icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
     topicKeyword: 'Arts',
   },
@@ -109,6 +110,7 @@ function getResourceTypeIcon(type: string): React.ReactNode {
 }
 
 export default function YouthHomeworkHelpPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [sortBy, setSortBy] = useState<'beginner' | 'intermediate' | 'advanced' | ''>('')
@@ -380,7 +382,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
           <div className="text-center py-16">
             <Search aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
             <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">No resources found</h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Try adjusting your search or filters</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('youthHomeworkHelp.tryAdjustingYourSearchOr')}</p>
           </div>
         )}
       </div>

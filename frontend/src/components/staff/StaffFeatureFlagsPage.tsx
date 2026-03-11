@@ -5,8 +5,10 @@ import { AlertCircle, CheckCircle, Loader, ToggleLeft, ToggleRight, RefreshCw } 
 import { StaffLayout } from './StaffLayout'
 import { SUCCESS_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 export const StaffFeatureFlagsPage: React.FC = () => {
+  const { t } = useTranslation()
   const { features, refetch, loading: featuresLoading } = useOrganizationFeatures();
   const [updating, setUpdating] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -20,17 +22,17 @@ export const StaffFeatureFlagsPage: React.FC = () => {
         {
           key: 'gamification_enabled' as const,
           label: 'Gamification',
-          description: 'Badges, points, achievements, and leaderboards for patrons',
+          description: t('components.staff.staffFeatureFlags.badgesPointsAchievementsAndLeaderboards2'),
         },
         {
           key: 'reading_programs_enabled' as const,
           label: 'Reading Programs',
-          description: 'Patron reading challenges and progress tracking',
+          description: t('components.staff.staffFeatureFlags.patronReadingChallengesAndProgress'),
         },
         {
           key: 'training_modules_enabled' as const,
           label: 'Training Modules',
-          description: 'Online courses and training content for staff and patrons',
+          description: t('components.staff.staffFeatureFlags.onlineCoursesAndTrainingContent'),
         },
       ],
     },
@@ -40,12 +42,12 @@ export const StaffFeatureFlagsPage: React.FC = () => {
         {
           key: 'board_features_enabled' as const,
           label: 'Board Features',
-          description: 'Board members, meetings, motions, comments, and minutes',
+          description: t('components.staff.staffFeatureFlags.boardMembersMeetingsMotionsComments'),
         },
         {
           key: 'community_features_enabled' as const,
           label: 'Community Features',
-          description: 'Community staff profiles, events, and resources',
+          description: t('components.staff.staffFeatureFlags.communityStaffProfilesEventsAnd'),
         },
       ],
     },
@@ -55,22 +57,22 @@ export const StaffFeatureFlagsPage: React.FC = () => {
         {
           key: 'email_notifications_enabled' as const,
           label: 'Email Notifications',
-          description: 'Automated patron notifications for holds, events, and updates',
+          description: t('components.staff.staffFeatureFlags.automatedPatronNotificationsForHolds'),
         },
         {
           key: 'ernie_sightings_enabled' as const,
           label: 'Ernie Sightings',
-          description: 'Tracking of Ernie the friendly ghost sightings',
+          description: t('components.staff.staffFeatureFlags.trackingOfErnieTheFriendly'),
         },
         {
           key: 'cookie_of_week_enabled' as const,
-          label: 'Cookie of the Week',
-          description: 'Weekly featured cookie program for the community',
+          label: t('components.staff.staffFeatureFlags.cookieOfTheWeek2'),
+          description: t('components.staff.staffFeatureFlags.weeklyFeaturedCookieProgramFor'),
         },
         {
           key: 'banned_books_tracking_enabled' as const,
           label: 'Banned Books Tracking',
-          description: 'Tracking of frequently challenged and banned books',
+          description: t('components.staff.staffFeatureFlags.trackingOfFrequentlyChallengedAnd'),
         },
       ],
     },
@@ -80,17 +82,17 @@ export const StaffFeatureFlagsPage: React.FC = () => {
         {
           key: 'patron_portal_enabled' as const,
           label: 'Patron Portal',
-          description: 'Public-facing portal and services for patrons',
+          description: t('components.staff.staffFeatureFlags.publicFacingPortalAndServices'),
         },
         {
           key: 'self_checkout_enabled' as const,
           label: 'Self-Checkout',
-          description: 'Patron self-checkout functionality at library kiosks',
+          description: t('components.staff.staffFeatureFlags.patronSelfCheckoutFunctionalityAt'),
         },
         {
           key: 'seed_library_enabled' as const,
           label: 'Seed Library',
-          description: 'Cannabis strain information and seed library collection (21+ age verified)',
+          description: t('components.staff.staffFeatureFlags.cannabisStrainInformationAndSeed2'),
         },
       ],
     },
@@ -280,7 +282,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Configuration Values
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">System-wide limits and defaults</p>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{t('components.staff.staffFeatureFlags.systemWideLimitsAndDefaults')}</p>
           </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="p-4 bg-white/50 dark:bg-earth-800/30 rounded-lg border border-lsc-border/50 dark:border-earth-700/50">

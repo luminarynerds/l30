@@ -3,6 +3,7 @@ import { AlertCircle, Clock, DollarSign } from 'lucide-react'
 import { listFines, type Fine } from '@/api/staff-api'
 import { getAccessToken } from '@/utils/tokenStore'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 interface PatronFinesListProps {
   patronId: number
@@ -40,6 +41,7 @@ function fineTypeLabel(type: string): string {
 }
 
 export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey = 0 }: PatronFinesListProps) {
+  const { t } = useTranslation()
   const [fines, setFines] = useState<Fine[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -93,7 +95,7 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
     return (
       <div className="text-center py-8">
         <DollarSign className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-orange-light mx-auto mb-3 opacity-50" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No fines on record</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.patronFinesList.noFinesOnRecord')}</p>
       </div>
     )
   }

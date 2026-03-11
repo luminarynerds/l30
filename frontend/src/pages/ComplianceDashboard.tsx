@@ -25,11 +25,13 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
+import { useTranslation } from '@/i18n'
 
 type SortField = 'due_date' | 'severity' | 'type';
 type SortDirection = 'asc' | 'desc';
 
 export default function ComplianceDashboard(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const { dashboard, alerts, isLoading, error, refreshDashboard } =
     useComplianceContext();
@@ -46,7 +48,7 @@ export default function ComplianceDashboard(): React.ReactElement {
       await refreshDashboard();
       toast.success('Compliance data updated');
     } catch (err: unknown) {
-      toast.error('Failed to refresh data');
+      toast.error(t('complianceDashboard.failedToRefreshData'));
     } finally {
       setIsRefreshing(false);
     }

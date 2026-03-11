@@ -22,10 +22,12 @@ import {
   type ReadingMinutesStatus,
   type LeaderboardEntry,
 } from '@/api/reading-minutes-api'
+import { useTranslation } from '@/i18n'
 
 type ViewTab = 'status' | 'log' | 'leaderboard'
 
 export default function ReadingMinutesPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { token, isAuthenticated, user } = useAuth()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<ViewTab>('status')
@@ -146,10 +148,10 @@ export default function ReadingMinutesPage(): React.ReactElement {
         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
           <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">How it works:</p>
           <ul className="space-y-1 text-xs list-disc list-inside">
-            <li>Instead of fines, young readers earn reading minutes they can "pay off" with reading</li>
-            <li>Log your reading time (5-120 minutes per session) using the honor system</li>
-            <li>Track your progress and see how you rank on the leaderboard</li>
-            <li>Once you've logged enough minutes, you're all caught up!</li>
+            <li>{t('readingMinutes.insteadOfFinesYoungReaders')}</li>
+            <li>{t('readingMinutes.logYourReadingTimeMinutes')}</li>
+            <li>{t('readingMinutes.trackYourProgressAndSee')}</li>
+            <li>{t('readingMinutes.onceYouVeLoggedEnough')}</li>
           </ul>
         </div>
       </div>
@@ -243,7 +245,7 @@ function StatusView({
     return (
       <div className="text-center py-12">
         <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" aria-hidden="true" />
-        <p className="text-red-600 dark:text-red-400 mb-4">Failed to load reading minutes status</p>
+        <p className="text-red-600 dark:text-red-400 mb-4">{t('readingMinutes.failedToLoadReadingMinutes')}</p>
         <button
           onClick={onRefresh}
           className="px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
@@ -470,7 +472,7 @@ function LogReadingView({
           id="note-input"
           value={note}
           onChange={(e) => setNote(e.target.value.slice(0, 200))}
-          placeholder="What did you read? Any thoughts?"
+          placeholder={t('readingMinutes.whatDidYouReadAny')}
           rows={3}
           className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
         />
@@ -537,7 +539,7 @@ function LeaderboardView({
     return (
       <div className="text-center py-12">
         <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" aria-hidden="true" />
-        <p className="text-red-600 dark:text-red-400">Failed to load leaderboard</p>
+        <p className="text-red-600 dark:text-red-400">{t('readingMinutes.failedToLoadLeaderboard')}</p>
       </div>
     )
   }

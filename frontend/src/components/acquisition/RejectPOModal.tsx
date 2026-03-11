@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { X, AlertCircle } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 interface RejectPOModalProps {
   isOpen: boolean
@@ -14,6 +15,7 @@ export default function RejectPOModal({
   onConfirm,
   poNumber
 }: RejectPOModalProps) {
+  const { t } = useTranslation()
   const [notes, setNotes] = useState('')
   
   const handleConfirm = () => {
@@ -65,7 +67,7 @@ export default function RejectPOModal({
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Please provide a reason for rejecting this purchase order..."
+            placeholder={t('components.acquisition.rejectPO.pleaseProvideAReasonFor')}
             rows={4}
             className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-red-500"
             autoFocus

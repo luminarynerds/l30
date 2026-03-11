@@ -8,9 +8,11 @@ import toast from "react-hot-toast"
 import { usePatronKeyboardShortcuts } from "../hooks/usePatronKeyboardShortcuts"
 import KeyboardShortcutsHelpModal from "../components/staff/KeyboardShortcutsHelpModal"
 import ProblemResolutionModal from "../components/staff/ProblemResolutionModal"
+import { useTranslation } from '@/i18n'
 
 // Barcode validation - checks if input looks like a valid barcode format
 const isValidBarcodeFormat = (value: string): boolean => {
+  const { t } = useTranslation()
   if (value.length < 4) return false
   // Common barcode formats: ISBN (10/13 digits), library barcodes (alphanumeric, 8-14 chars)
   return /^[\dA-Z-]{4,20}$/i.test(value.trim())
@@ -77,7 +79,7 @@ export default function StaffCirculationPage(): React.ReactElement {
     try {
       const checkouts = await getPatronCheckouts(token, patron.id)
       setPatronCheckouts(checkouts)
-    } catch { toast.error("Failed to load checkouts") } finally { setLoadingCheckouts(false) }
+    } catch { toast.error(t('staffCirculation.failedToLoadCheckouts')) } finally { setLoadingCheckouts(false) }
   }, [token])
 
   const handleCheckout = async (e: React.FormEvent) => {
@@ -219,12 +221,12 @@ export default function StaffCirculationPage(): React.ReactElement {
 
   const handleRenewAll = useCallback(async () => {
     if (!token || !selectedPatron) {
-      toast.error("Please select a patron first")
+      toast.error(t('staffCirculation.pleaseSelectAPatronFirst'))
       return
     }
 
     if (!selectedPatron.is_active) {
-      toast.error("Cannot renew items for a blocked patron")
+      toast.error(t('staffCirculation.cannotRenewItemsForA'))
       return
     }
 
@@ -249,7 +251,7 @@ export default function StaffCirculationPage(): React.ReactElement {
 
   const handlePrintReceipt = useCallback(() => {
     if (!selectedPatron) {
-      toast.error("Please select a patron first")
+      toast.error(t('staffCirculation.pleaseSelectAPatronFirst2'))
       return
     }
     // Open browser print dialog
@@ -295,7 +297,7 @@ export default function StaffCirculationPage(): React.ReactElement {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
                 <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">Find Patron</h2>
                 <form onSubmit={handlePatronSearch} className="flex gap-2">
-                  <input ref={searchInputRef} type="text" value={patronQuery} onChange={(e) => setPatronQuery(e.target.value)} aria-label="Search patrons by name, email, or card number" placeholder="Search by name, email, or card number (Ctrl+F)" className="flex-1 px-3 md:px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm md:text-base" />
+                  <input ref={searchInputRef} type="text" value={patronQuery} onChange={(e) => setPatronQuery(e.target.value)} aria-label={t('staffCirculation.searchPatronsByNameEmail')} placeholder={t('staffCirculation.searchByNameEmailOr')} className="flex-1 px-3 md:px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm md:text-base" />
                   <button type="submit" disabled={isSearching} className="px-3 md:px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium flex items-center gap-2 text-sm md:text-base">{isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}<span className="hidden sm:inline">Search</span></button>
                 </form>
                 {/* Screen reader announcement for search results */}
@@ -311,7 +313,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                         <span className="text-xs font-mono text-lsc-dark/70 dark:text-lsc-cream/80 hidden sm:block">{patron.library_card}</span>
                       </button>
                     ))}
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center pt-1">Use ↑↓ arrows to navigate, Enter to select</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center pt-1">{t('staffCirculation.useArrowsToNavigateEnter')}</p>
                   </div>
                 )}
               </div>
@@ -320,7 +322,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
                   <div className="flex items-start justify-between mb-3 md:mb-4">
                     <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Selected Patron <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">Esc</kbd></h2>
-                    <button aria-label="Clear selected patron (Escape)" onClick={() => { setSelectedPatron(null); setPatronCheckouts([]) }} className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-border p-1"><X aria-hidden="true" className="w-5 h-5" /></button>
+                    <button aria-label={t('staffCirculation.clearSelectedPatronEscape')} onClick={() => { setSelectedPatron(null); setPatronCheckouts([]) }} className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-border p-1"><X aria-hidden="true" className="w-5 h-5" /></button>
                   </div>
                   <div className="flex items-center gap-3 md:gap-4 mb-3 md:mb-4">
                     <div className="w-12 h-12 md:w-16 md:h-16 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center flex-shrink-0"><User aria-hidden="true" className="w-6 h-6 md:w-8 md:h-8 text-lsc-orange dark:text-lsc-orange-light" /></div>
@@ -335,7 +337,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                     <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Quick Checkout <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">C</kbd></h3>
                     <form onSubmit={handleCheckout} className="flex gap-2">
                       <div className="relative flex-1">
-                        <input ref={checkoutInputRef} type="text" value={itemBarcode} onChange={(e) => setItemBarcode(e.target.value.toUpperCase())} aria-label="Item barcode" placeholder="Scan or enter item barcode" className={`w-full pl-3 pr-10 md:pl-4 md:pr-12 py-2 rounded-xl border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm md:text-base transition-colors ${checkoutSuccess ? "border-green-500 bg-green-50 dark:bg-green-900/20" : isValidBarcodeFormat(itemBarcode) ? "border-lsc-orange/50" : "border-lsc-border dark:border-earth-700"}`} disabled={!selectedPatron.is_active} />
+                        <input ref={checkoutInputRef} type="text" value={itemBarcode} onChange={(e) => setItemBarcode(e.target.value.toUpperCase())} aria-label="Item barcode" placeholder={t('staffCirculation.scanOrEnterItemBarcode')} className={`w-full pl-3 pr-10 md:pl-4 md:pr-12 py-2 rounded-xl border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm md:text-base transition-colors ${checkoutSuccess ? "border-green-500 bg-green-50 dark:bg-green-900/20" : isValidBarcodeFormat(itemBarcode) ? "border-lsc-orange/50" : "border-lsc-border dark:border-earth-700"}`} disabled={!selectedPatron.is_active} />
                         <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
                           {isCheckingOut ? (
                             <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
@@ -350,7 +352,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                       </div>
                       <button type="submit" disabled={isCheckingOut || !selectedPatron.is_active || !isValidBarcodeFormat(itemBarcode)} className="px-3 md:px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium text-sm md:text-base transition-colors">{isCheckingOut ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : "Check Out"}</button>
                     </form>
-                    {!selectedPatron.is_active && <p className="text-sm text-red-600 dark:text-red-400 mt-2">This patron is blocked and cannot check out items.</p>}
+                    {!selectedPatron.is_active && <p className="text-sm text-red-600 dark:text-red-400 mt-2">{t('staffCirculation.thisPatronIsBlockedAnd')}</p>}
                     {/* Screen reader announcement for checkout status */}
                     <div aria-live="polite" aria-atomic="true" className="sr-only">
                       {isCheckingOut ? 'Checking out item...' : checkoutSuccess ? 'Item checked out successfully' : ''}
@@ -365,7 +367,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                 <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">Quick Check-In <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">I</kbd></h2>
                 <form onSubmit={handleCheckin} className="flex gap-2">
                   <div className="relative flex-1">
-                    <input ref={checkinInputRef} type="text" value={checkinBarcode} onChange={(e) => setCheckinBarcode(e.target.value.toUpperCase())} aria-label="Item barcode" placeholder="Scan or enter item barcode" className={`w-full pl-3 pr-10 md:pl-4 md:pr-12 py-2 rounded-xl border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm md:text-base transition-colors ${checkinSuccess ? "border-green-500 bg-green-50 dark:bg-green-900/20" : isValidBarcodeFormat(checkinBarcode) ? "border-lsc-orange/50" : "border-lsc-border dark:border-earth-700"}`} />
+                    <input ref={checkinInputRef} type="text" value={checkinBarcode} onChange={(e) => setCheckinBarcode(e.target.value.toUpperCase())} aria-label="Item barcode" placeholder={t('staffCirculation.scanOrEnterItemBarcode2')} className={`w-full pl-3 pr-10 md:pl-4 md:pr-12 py-2 rounded-xl border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm md:text-base transition-colors ${checkinSuccess ? "border-green-500 bg-green-50 dark:bg-green-900/20" : isValidBarcodeFormat(checkinBarcode) ? "border-lsc-orange/50" : "border-lsc-border dark:border-earth-700"}`} />
                     <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
                       {isCheckingIn ? (
                         <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
@@ -395,7 +397,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                         onClick={handleRenewAll}
                         disabled={isRenewingAll}
                         className="flex items-center gap-2 px-2 md:px-3 py-1.5 text-xs md:text-sm font-medium bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-lg transition-colors"
-                        aria-label="Renew all eligible items (R)"
+                        aria-label={t('staffCirculation.renewAllEligibleItemsR')}
                         title="Keyboard shortcut: R"
                       >
                         {isRenewingAll ? <Loader2 className="w-3 h-3 motion-safe:animate-spin" aria-hidden="true" /> : <span>Renew All</span>}
@@ -412,7 +414,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                   {loadingCheckouts ? (
                     <div className="flex items-center justify-center py-6 md:py-8"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>
                   ) : patronCheckouts.length === 0 ? (
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-6 md:py-8 text-sm md:text-base">No items checked out</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-6 md:py-8 text-sm md:text-base">{t('staffCirculation.noItemsCheckedOut')}</p>
                   ) : (
                     <div className="space-y-2 md:space-y-3">
                       {patronCheckouts.map((checkout) => (

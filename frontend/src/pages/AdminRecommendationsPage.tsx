@@ -49,6 +49,7 @@ import {
   type RecommendationStats,
   type SimilarityStrategy,
 } from '../api/recommendations-api'
+import { useTranslation } from '@/i18n'
 
 type TabType = 'settings' | 'algorithms' | 'statistics'
 
@@ -131,6 +132,7 @@ const DEFAULT_STATS: RecommendationStats = {
 }
 
 export default function AdminRecommendationsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -193,7 +195,7 @@ export default function AdminRecommendationsPage(): React.ReactElement {
       toast.success('Settings saved successfully')
     },
     onError: () => {
-      toast.error('Failed to save settings')
+      toast.error(t('admin.adminRecommendations.failedToSaveSettings'))
     },
   })
 
@@ -205,7 +207,7 @@ export default function AdminRecommendationsPage(): React.ReactElement {
       toast.success('Algorithm updated')
     },
     onError: () => {
-      toast.error('Failed to update algorithm')
+      toast.error(t('admin.adminRecommendations.failedToUpdateAlgorithm'))
     },
   })
 
@@ -215,7 +217,7 @@ export default function AdminRecommendationsPage(): React.ReactElement {
       toast.success(data.message || 'Cache cleared successfully')
     },
     onError: () => {
-      toast.error('Failed to clear cache')
+      toast.error(t('admin.adminRecommendations.failedToClearCache'))
     },
   })
 
@@ -225,7 +227,7 @@ export default function AdminRecommendationsPage(): React.ReactElement {
       toast.success(data.message || 'Index rebuild started')
     },
     onError: () => {
-      toast.error('Failed to start index rebuild')
+      toast.error(t('admin.adminRecommendations.failedToStartIndexRebuild'))
     },
   })
 

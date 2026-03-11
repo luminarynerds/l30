@@ -22,6 +22,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
+import { useTranslation } from '@/i18n'
 
 interface RecoveryProject {
   id: number
@@ -39,6 +40,7 @@ interface RecoveryProject {
 }
 
 export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -90,7 +92,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
       setProjects([])
     } catch (error: unknown) {
       console.error("Error loading projects:", error)
-      toast.error("Failed to load recovery projects")
+      toast.error(t('emergencyOperationsRecovery.failedToLoadRecoveryProjects'))
     } finally {
       setIsLoading(false)
     }
@@ -98,7 +100,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
 
   const handleCreateProject = async () => {
     if (!form.project_name.trim() || !form.disaster_type || !form.disaster_date) {
-      toast.error("Please fill in all required fields")
+      toast.error(t('emergencyOperationsRecovery.pleaseFillInAllRequired'))
       return
     }
 
@@ -112,13 +114,13 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
         estimated_items_affected: form.estimated_items_affected,
       })
 
-      toast.success("Recovery project created successfully")
+      toast.success(t('emergencyOperationsRecovery.recoveryProjectCreatedSuccessfully'))
       setShowCreateModal(false)
       resetForm()
       loadProjects()
     } catch (error: unknown) {
       console.error("Error creating project:", error)
-      toast.error("Failed to create recovery project")
+      toast.error(t('emergencyOperationsRecovery.failedToCreateRecoveryProject'))
     } finally {
       setIsSaving(false)
     }
@@ -159,7 +161,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
             </button>
             <div>
               <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Collection Recovery Projects</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">Track damaged items and recovery operations</p>
+              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsRecovery.trackDamagedItemsAndRecovery')}</p>
             </div>
           </div>
           <button
@@ -351,8 +353,8 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
         ) : (
           <div className="bg-pink-50 dark:bg-pink-900/20 border-2 border-pink-200 dark:border-pink-800 rounded-lg p-8 text-center">
             <Package className="w-12 h-12 text-pink-600 mx-auto mb-3" />
-            <p className="text-earth-700 dark:text-earth-200 font-semibold">No recovery projects created yet</p>
-            <p className="text-earth-600 dark:text-earth-300 text-sm">Create a project to begin tracking collection recovery efforts</p>
+            <p className="text-earth-700 dark:text-earth-200 font-semibold">{t('emergencyOperationsRecovery.noRecoveryProjectsCreatedYet')}</p>
+            <p className="text-earth-600 dark:text-earth-300 text-sm">{t('emergencyOperationsRecovery.createAProjectToBegin')}</p>
           </div>
         )}
 
@@ -387,7 +389,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                 <textarea
                   value={form.project_description}
                   onChange={(e) => setForm({ ...form, project_description: e.target.value })}
-                  placeholder="Describe the recovery project..."
+                  placeholder={t('emergencyOperationsRecovery.describeTheRecoveryProject')}
                   className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-pink-500 outline-none"
                   rows={2}
                 />
@@ -430,7 +432,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
                   onChange={(e) =>
                     setForm({ ...form, estimated_items_affected: e.target.value ? parseInt(e.target.value) : undefined })
                   }
-                  placeholder="Estimated count of damaged items"
+                  placeholder={t('emergencyOperationsRecovery.estimatedCountOfDamagedItems')}
                   className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-pink-500 outline-none"
                 />
               </div>

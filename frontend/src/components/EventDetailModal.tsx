@@ -147,6 +147,7 @@ const avatarColors = [
 
 // Share button component
 function ShareButtons({ event }: { event: Event }) {
+  const { t } = useTranslation()
   const eventUrl = `${window.location.origin}/events?event=${event.id}`
   const startDate = new Date(event.start_time)
   const formattedDate = startDate.toLocaleDateString('en-US', {
@@ -173,7 +174,6 @@ function ShareButtons({ event }: { event: Event }) {
 
 // Who's Going component with avatar placeholders
 function WhosGoing({ count }: { count: number }) {
-  const { t } = useTranslation()
   const displayCount = Math.min(count, 5)
   const remaining = count - displayCount
 
@@ -207,7 +207,6 @@ function WhosGoing({ count }: { count: number }) {
 
 // Star rating display
 function StarRating({ rating, reviewCount }: { rating: number | null; reviewCount: number }) {
-  const { t } = useTranslation()
   if (rating === null || reviewCount === 0) return null
 
   return (
@@ -240,7 +239,6 @@ function RelatedEventsSection({
   eventId: number
   onEventClick: (event: Event) => void
 }): React.ReactElement | null {
-  const { t } = useTranslation()
   const { data, isLoading } = useQuery({
     queryKey: ['related-events', eventId],
     queryFn: () => getRelatedEvents(eventId, 3),
@@ -328,7 +326,6 @@ function RelatedEventsSection({
 }
 
 export default function EventDetailModal({ event, onClose, onRegister, onEventClick }: EventDetailModalProps): React.ReactElement {
-  const { t } = useTranslation()
   const titleId = useId()
   const [imageError, setImageError] = useState(false)
   const [showReviewForm, setShowReviewForm] = useState(false)

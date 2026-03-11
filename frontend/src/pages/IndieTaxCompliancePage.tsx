@@ -26,6 +26,7 @@ import {
   get1099Status,
   type TaxIdType,
 } from '@/api/indie-api'
+import { useTranslation } from '@/i18n'
 
 const TAX_ID_LABELS: Record<TaxIdType, string> = {
   ssn: 'Social Security Number (SSN)',
@@ -35,6 +36,7 @@ const TAX_ID_LABELS: Record<TaxIdType, string> = {
 }
 
 export default function IndieTaxCompliancePage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const [taxIdType, setTaxIdType] = useState<TaxIdType>('ssn')
@@ -95,7 +97,7 @@ export default function IndieTaxCompliancePage(): React.ReactElement {
         <div className="text-center py-12">
           <AlertCircle className="w-12 h-12 mx-auto text-red-500 mb-4" />
           <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Not Authenticated</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Please log in to manage your tax information.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('indieTaxCompliance.pleaseLogInToManage')}</p>
         </div>
       </div>
     )
@@ -357,9 +359,9 @@ export default function IndieTaxCompliancePage(): React.ReactElement {
                         By signing electronically, I certify under penalties of perjury that:
                       </p>
                       <ol className="list-decimal list-inside text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
-                        <li>The taxpayer identification number I provided is correct</li>
-                        <li>I am not subject to backup withholding (or I am exempt)</li>
-                        <li>I am a U.S. citizen or other U.S. person</li>
+                        <li>{t('indieTaxCompliance.theTaxpayerIdentificationNumberI')}</li>
+                        <li>{t('indieTaxCompliance.iAmNotSubjectTo')}</li>
+                        <li>{t('indieTaxCompliance.iAmAUS')}</li>
                       </ol>
                       <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-3">
                         This W-9 is valid for 3 years from the date of signing.
@@ -504,14 +506,14 @@ export default function IndieTaxCompliancePage(): React.ReactElement {
               </h3>
               <div className="grid sm:grid-cols-2 gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <div>
-                  <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">Why do I need this?</p>
+                  <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('indieTaxCompliance.whyDoINeedThis')}</p>
                   <p>
                     The IRS requires tax identification for anyone receiving payments. This helps us report
                     your earnings correctly and ensures you receive your payouts without delay.
                   </p>
                 </div>
                 <div>
-                  <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">Is my information safe?</p>
+                  <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('indieTaxCompliance.isMyInformationSafe')}</p>
                   <p>
                     Your tax ID is encrypted using SHA-256 hashing and is never stored in plain text.
                     We follow IRS guidelines for secure handling of taxpayer information.

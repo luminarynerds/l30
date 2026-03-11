@@ -3,6 +3,7 @@ import { Trash2, Edit, Eye, Plus, Search, Filter, Loader2, GraduationCap } from 
 import type { Skill } from './types';
 import { skillsApi } from './api';
 import ConfirmDialog from '../ConfirmDialog';
+import { useTranslation } from '@/i18n'
 
 interface FiltersState {
   search: string;
@@ -16,6 +17,7 @@ export const SkillsList: React.FC<{
   onViewClick: (skill: Skill) => void;
   onAssessmentClick: (skill: Skill) => void;
 }> = ({ onAddClick, onEditClick, onViewClick, onAssessmentClick }) => {
+  const { t } = useTranslation()
   const [skills, setSkills] = useState<Skill[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -113,8 +115,8 @@ export const SkillsList: React.FC<{
           <Search className="absolute left-3 top-3 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <input
             type="text"
-            placeholder="Search skills by name..."
-            aria-label="Search skills by name"
+            placeholder={t('components.training.skillsList.searchSkillsByName')}
+            aria-label={t('components.training.skillsList.searchSkillsByName2')}
             value={filters.search}
             onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
             className="w-full rounded-xl border border-lsc-border bg-white py-2.5 pl-10 pr-4 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"

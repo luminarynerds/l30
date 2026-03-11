@@ -32,6 +32,7 @@ import {
   type CollectionInsightItem,
 } from '@/api/api'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import { useTranslation } from '@/i18n'
 
 const PRIORITIES = [
   { value: 'low', label: 'Low' },
@@ -41,6 +42,7 @@ const PRIORITIES = [
 ]
 
 export default function SelectionListPage(): React.ReactElement {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
 
   const [showFilters, setShowFilters] = useState(false)
@@ -104,13 +106,13 @@ export default function SelectionListPage(): React.ReactElement {
   const addMutation = useMutation({
     mutationFn: addToSelectionList,
     onSuccess: () => {
-      toast.success('Item added to selection list')
+      toast.success(t('selectionList.itemAddedToSelectionList'))
       queryClient.invalidateQueries({ queryKey: ['acquisition', 'selection-list'] })
       setShowAddModal(false)
       setShowExternalSearch(false)
       resetForm()
     },
-    onError: () => toast.error('Failed to add item'),
+    onError: () => toast.error(t('selectionList.failedToAddItem')),
   })
 
   const removeMutation = useMutation({
@@ -120,7 +122,7 @@ export default function SelectionListPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['acquisition', 'selection-list'] })
       setDeleteConfirm(null)
     },
-    onError: () => toast.error('Failed to remove item'),
+    onError: () => toast.error(t('selectionList.failedToRemoveItem')),
   })
 
   const convertMutation = useMutation({
@@ -133,16 +135,16 @@ export default function SelectionListPage(): React.ReactElement {
       setSelectedVendor(null)
       setSelectedFund(null)
     },
-    onError: () => toast.error('Failed to create purchase order'),
+    onError: () => toast.error(t('selectionList.failedToCreatePurchaseOrder')),
   })
 
   const addInsightMutation = useMutation({
     mutationFn: addInsightToPurchaseConsideration,
     onSuccess: () => {
-      toast.success('Added to purchase consideration')
+      toast.success(t('selectionList.addedToPurchaseConsideration'))
       queryClient.invalidateQueries({ queryKey: ['acquisition', 'selection-list'] })
     },
-    onError: () => toast.error('Failed to add to selection list'),
+    onError: () => toast.error(t('selectionList.failedToAddToSelection')),
   })
 
   const resetForm = () => {
@@ -218,7 +220,7 @@ export default function SelectionListPage(): React.ReactElement {
 
   const handleConvert = () => {
     if (!selectedVendor || !selectedFund) {
-      toast.error('Please select a vendor and fund')
+      toast.error(t('selectionList.pleaseSelectAVendorAnd'))
       return
     }
     convertMutation.mutate({
@@ -271,7 +273,7 @@ export default function SelectionListPage(): React.ReactElement {
               <ClipboardList className="w-8 h-8 text-lsc-orange" />
               Selection List
             </h1>
-            <p className="text-earth-600 dark:text-earth-300 mt-1">Wishlist items for acquisition consideration</p>
+            <p className="text-earth-600 dark:text-earth-300 mt-1">{t('selectionList.wishlistItemsForAcquisitionConsideration')}</p>
           </div>
           <div className="flex items-center gap-2">
             {selectedItems.length > 0 && (
@@ -299,7 +301,7 @@ export default function SelectionListPage(): React.ReactElement {
             <Sparkles className="w-5 h-5 text-lsc-orange" />
             Intelligent Collection Development
           </h2>
-          <p className="text-earth-600 dark:text-earth-300 mt-1">Stop guessing what to buy: demand, hold pressure, gaps, peer signals, and one-click purchase consideration.</p>
+          <p className="text-earth-600 dark:text-earth-300 mt-1">{t('selectionList.stopGuessingWhatToBuy')}</p>
 
           {intelligenceLoading ? (
             <div className="py-6 text-earth-600 dark:text-earth-300 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading intelligence report…</div>
@@ -331,7 +333,7 @@ export default function SelectionListPage(): React.ReactElement {
                         </button>
                       </div>
                     ))}
-                    {(items as CollectionInsightItem[]).length === 0 && <div className="text-xs text-earth-600 dark:text-earth-300">No signals right now.</div>}
+                    {(items as CollectionInsightItem[]).length === 0 && <div className="text-xs text-earth-600 dark:text-earth-300">{t('selectionList.noSignalsRightNow')}</div>}
                   </div>
                 </div>
               ))}
@@ -426,7 +428,7 @@ export default function SelectionListPage(): React.ReactElement {
                             checked={selectedItems.includes(item.id)}
                             onChange={(e) => toggleSelectItem(item.id, pendingIndex, pendingIds, e.nativeEvent instanceof MouseEvent && e.nativeEvent.shiftKey)}
                             className="rounded border-earth-300 dark:border-earth-500"
-                            title="Hold Shift to select range"
+                            title={t('selectionList.holdShiftToSelectRange')}
                           />
                         )}
                       </td>
@@ -469,7 +471,7 @@ export default function SelectionListPage(): React.ReactElement {
             {selectionData?.items.length === 0 && (
               <div className="p-8 text-center text-earth-600 dark:text-earth-300">
                 <ClipboardList className="w-12 h-12 mx-auto mb-4 text-earth-300 dark:text-earth-300" />
-                <p>No items in selection list.</p>
+                <p>{t('selectionList.noItemsInSelectionList')}</p>
               </div>
             )}
           </div>
@@ -480,7 +482,7 @@ export default function SelectionListPage(): React.ReactElement {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Add to Selection List</h3>
+                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">{t('selectionList.addToSelectionList')}</h3>
                 <button onClick={() => { setShowAddModal(false); resetForm() }} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">
                   <X className="w-5 h-5" />
                 </button>
@@ -510,8 +512,8 @@ export default function SelectionListPage(): React.ReactElement {
                       type="text"
                       value={externalQuery}
                       onChange={(e) => setExternalQuery(e.target.value)}
-                      placeholder="Search by title, author, or ISBN"
-                      aria-label="Search by title, author, or ISBN"
+                      placeholder={t('selectionList.searchByTitleAuthorOr')}
+                      aria-label={t('selectionList.searchByTitleAuthorOr2')}
                       onKeyDown={(e) => e.key === 'Enter' && handleExternalSearch()}
                       className="flex-1 px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                     />
@@ -686,7 +688,7 @@ export default function SelectionListPage(): React.ReactElement {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white dark:bg-earth-800 rounded-lg max-w-md w-full">
               <div className="p-4 border-b border-earth-200 dark:border-earth-700">
-                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Convert to Purchase Order</h3>
+                <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">{t('selectionList.convertToPurchaseOrder')}</h3>
               </div>
               <div className="p-4 space-y-4">
                 <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">

@@ -46,6 +46,7 @@ import {
   type TransactionCategory,
   type TransactionDirection,
 } from "@/api/domains/staff/cash-drawer-api"
+import { useTranslation } from '@/i18n'
 
 // ==================== Constants ====================
 
@@ -82,6 +83,7 @@ function DenominationGrid({
   values: Record<string, number>
   onChange: (vals: Record<string, number>) => void
 }) {
+  const { t } = useTranslation()
   const total = useMemo(
     () =>
       DENOMINATION_CONFIG.reduce(
@@ -328,7 +330,7 @@ export default function CashDrawerPage() {
       }),
     onSuccess: (data) => {
       if (data.status === "pending_approval") {
-        toast("Session needs manager approval (discrepancy detected)", { icon: "⚠️" })
+        toast(t('cashDrawer.sessionNeedsManagerApprovalDiscrepancy'), { icon: "⚠️" })
       } else {
         toast.success("Session closed successfully")
       }
@@ -377,7 +379,7 @@ export default function CashDrawerPage() {
         a.click()
         URL.revokeObjectURL(url)
       } catch {
-        toast.error("Failed to download PDF")
+        toast.error(t('cashDrawer.failedToDownloadPdf'))
       }
     },
     []

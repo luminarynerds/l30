@@ -1,9 +1,10 @@
 import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
+import { useTranslation } from '@/i18n'
 
 const steps: WalkthroughStep[] = [
   {
     id: 'intro',
-    title: 'Getting Started with Wireless Printing',
+    title: t('wirelessPrintingGuide.gettingStartedWithWirelessPrinting'),
     content: `Wireless printing allows you to print documents from your device without needing cables. This guide will walk you through connecting to our library's wireless printers.`,
     tips: [
       'Make sure your device is charged before starting',
@@ -13,7 +14,7 @@ const steps: WalkthroughStep[] = [
   },
   {
     id: 'connect-wifi',
-    title: 'Step 1: Connect to Library WiFi',
+    title: t('wirelessPrintingGuide.stepConnectToLibraryWifi'),
     content: `First, connect your device to the library WiFi network:
 
 1. Open your device's WiFi settings
@@ -31,7 +32,7 @@ const steps: WalkthroughStep[] = [
   },
   {
     id: 'find-printer',
-    title: 'Step 2: Locate and Select a Printer',
+    title: t('wirelessPrintingGuide.stepLocateAndSelectA'),
     content: `Now you'll add the printer to your device:
 
 For Windows:
@@ -61,7 +62,7 @@ For Mobile Devices:
   },
   {
     id: 'print-test',
-    title: 'Step 3: Print a Test Document',
+    title: t('wirelessPrintingGuide.stepPrintATestDocument'),
     content: `Let's print a test page to confirm everything works:
 
 1. Open any document or photo on your device
@@ -83,7 +84,7 @@ For Mobile Devices:
   },
   {
     id: 'collect',
-    title: 'Step 4: Collect Your Printout',
+    title: t('wirelessPrintingGuide.stepCollectYourPrintout'),
     content: `Your document is ready!
 
 1. Head to the printer location (check the printer name for location)
@@ -100,7 +101,7 @@ That's it! You've successfully printed wirelessly.`,
   },
   {
     id: 'advanced',
-    title: 'Advanced: Printing from Cloud Services',
+    title: t('wirelessPrintingGuide.advancedPrintingFromCloudServices'),
     content: `You can also print documents stored online:
 
 From Google Drive:
@@ -147,10 +148,11 @@ Come back anytime if you need help!`,
 ]
 
 export default function WirelessPrintingGuide(): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <GuidedWalkthrough
       guideId="wireless-printing"
-      title="Wireless Printing at the Library"
+      title={t('wirelessPrintingGuide.wirelessPrintingAtTheLibrary')}
       description="Learn how to print from your device using our wireless printing service"
       steps={steps}
       onComplete={() => {

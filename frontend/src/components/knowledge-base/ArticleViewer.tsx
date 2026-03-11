@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { ArrowLeft, Bookmark, Flag, ThumbsUp, ThumbsDown, History, AlertCircle } from 'lucide-react';
 import api from '../../api/api';
+import { useTranslation } from '@/i18n'
 
 interface ArticleViewerProps {
   articleId: number;
@@ -35,6 +36,7 @@ interface Version {
 }
 
 export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps) {
+  const { t } = useTranslation()
   const [showVersionHistory, setShowVersionHistory] = useState(false);
   const [showFlagForm, setShowFlagForm] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
@@ -220,7 +222,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
               <textarea
                 value={flagDescription}
                 onChange={e => setFlagDescription(e.target.value)}
-                placeholder="Please describe the issue..."
+                placeholder={t('components.knowledgeBase.articleViewer.pleaseDescribeTheIssue')}
                 rows={4}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-earth-800 dark:text-earth-50"
               />

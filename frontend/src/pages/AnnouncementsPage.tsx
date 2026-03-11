@@ -31,6 +31,7 @@ import {
 } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import { useTranslation } from '@/i18n'
 
 const CATEGORIES = [
   { value: 'general', label: 'General', icon: Info, color: 'blue' },
@@ -49,6 +50,7 @@ const PRIORITIES = [
 ] as const
 
 export default function AnnouncementsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const isStaff = user?.role === 'staff' || user?.role === 'admin' || user?.role === 'super_admin'
@@ -92,7 +94,7 @@ export default function AnnouncementsPage(): React.ReactElement {
       setShowModal(false)
       resetForm()
     },
-    onError: () => toast.error('Failed to create announcement'),
+    onError: () => toast.error(t('announcements.failedToCreateAnnouncement')),
   })
 
   const updateMutation = useMutation({
@@ -104,7 +106,7 @@ export default function AnnouncementsPage(): React.ReactElement {
       setEditingAnnouncement(null)
       resetForm()
     },
-    onError: () => toast.error('Failed to update announcement'),
+    onError: () => toast.error(t('announcements.failedToUpdateAnnouncement')),
   })
 
   const deleteMutation = useMutation({
@@ -114,7 +116,7 @@ export default function AnnouncementsPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['announcements'] })
       setDeleteConfirm(null)
     },
-    onError: () => toast.error('Failed to delete announcement'),
+    onError: () => toast.error(t('announcements.failedToDeleteAnnouncement')),
   })
 
   const publishMutation = useMutation({
@@ -123,7 +125,7 @@ export default function AnnouncementsPage(): React.ReactElement {
       toast.success('Announcement published')
       queryClient.invalidateQueries({ queryKey: ['announcements'] })
     },
-    onError: () => toast.error('Failed to publish announcement'),
+    onError: () => toast.error(t('announcements.failedToPublishAnnouncement')),
   })
 
   const archiveMutation = useMutation({
@@ -132,7 +134,7 @@ export default function AnnouncementsPage(): React.ReactElement {
       toast.success('Announcement archived')
       queryClient.invalidateQueries({ queryKey: ['announcements'] })
     },
-    onError: () => toast.error('Failed to archive announcement'),
+    onError: () => toast.error(t('announcements.failedToArchiveAnnouncement')),
   })
 
   const resetForm = () => {
@@ -211,7 +213,7 @@ export default function AnnouncementsPage(): React.ReactElement {
               <Megaphone className="w-8 h-8 text-lsc-orange" />
               Announcements
             </h1>
-            <p className="text-earth-600 dark:text-earth-300 mt-1">Library news and updates</p>
+            <p className="text-earth-600 dark:text-earth-300 mt-1">{t('announcements.libraryNewsAndUpdates')}</p>
           </div>
           {isStaff && (
             <button
@@ -415,7 +417,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                     type="text"
                     value={formData.summary}
                     onChange={(e) => setFormData({ ...formData, summary: e.target.value })}
-                    placeholder="Brief summary for preview"
+                    placeholder={t('announcements.briefSummaryForPreview')}
                     className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>

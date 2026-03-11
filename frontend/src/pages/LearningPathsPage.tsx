@@ -5,8 +5,10 @@ import { LearningPathList } from "../components/learning-paths/LearningPathList"
 import { useAuth } from "../contexts/AuthContext";
 import { getLearningPaths, type LearningPath } from "../api/learning-paths-api";
 import { getErrorMessage } from "../lib/api-client";
+import { useTranslation } from '@/i18n'
 
 export default function LearningPathsPage() {
+  const { t } = useTranslation()
   const { isAuthenticated } = useAuth();
   const [paths, setPaths] = useState<LearningPath[]>([]);
   const [loading, setLoading] = useState(true);
@@ -33,7 +35,7 @@ export default function LearningPathsPage() {
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">
         <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Learning Paths</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Discover guided learning paths to explore new skills at your own pace</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('learningPaths.discoverGuidedLearningPathsTo')}</p>
       </div>
 
       {/* Registration prompt for unauthenticated users */}
@@ -42,8 +44,8 @@ export default function LearningPathsPage() {
           <div className="flex items-center gap-3">
             <GraduationCap aria-hidden="true" className="w-8 h-8 text-lsc-orange flex-shrink-0" />
             <p className="text-lsc-dark dark:text-lsc-cream">
-              <span className="font-medium">Ready to start a learning path?</span>{' '}
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Register for free to enroll and track your progress.</span>
+              <span className="font-medium">{t('learningPaths.readyToStartALearning')}</span>{' '}
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('learningPaths.registerForFreeToEnroll')}</span>
             </p>
           </div>
           <Link

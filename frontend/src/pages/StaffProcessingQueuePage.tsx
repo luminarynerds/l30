@@ -9,6 +9,7 @@ import {
 import toast from "react-hot-toast"
 import type { ProcessingQueueItem, QueueResponse } from "../api/processing-api"
 import * as processingApi from "../api/processing-api"
+import { useTranslation } from '@/i18n'
 
 // ============ Constants ============
 
@@ -49,6 +50,7 @@ const COLUMN_COLORS: Record<string, { bg: string; border: string; badge: string;
 // ============ Main Component ============
 
 export default function StaffProcessingQueuePage() {
+  const { t } = useTranslation()
   const { token } = useAuth()
   const [queue, setQueue] = useState<QueueResponse | null>(null)
   const [loading, setLoading] = useState(true)
@@ -62,7 +64,7 @@ export default function StaffProcessingQueuePage() {
       const data = await processingApi.getProcessingQueue(token)
       setQueue(data)
     } catch (err) {
-      toast.error("Failed to load processing queue")
+      toast.error(t('staffProcessingQueue.failedToLoadProcessingQueue'))
     } finally {
       setLoading(false)
     }

@@ -18,6 +18,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface CheckInMeeting {
   id: number
@@ -74,6 +75,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
   availablePeriods = [],
   onSuccess,
 }) => {
+  const { t } = useTranslation()
   const [showNewForm, setShowNewForm] = useState(false);
   const [editingMeetingId, setEditingMeetingId] = useState<number | null>(null);
 
@@ -116,7 +118,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
     mutationFn: (data: CompleteMeetingData) =>
       onboardingApi.completeCheckInMeeting(onboardingId, data.meetingId, data.updates),
     onSuccess: () => {
-      toast.success('Meeting marked as completed');
+      toast.success(t('components.staff.checkInMeetingForm.meetingMarkedAsCompleted'));
       setEditingMeetingId(null);
       setCompletionData({
         meeting_notes: '',
@@ -134,7 +136,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
   const handleSchedule = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.period || !formData.scheduled_date) {
-      toast.error('Please fill in required fields');
+      toast.error(t('components.staff.checkInMeetingForm.pleaseFillInRequiredFields'));
       return;
     }
 
@@ -261,10 +263,10 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="topics">Topics (one per line)</Label>
+              <Label htmlFor="topics">{t('components.staff.checkInMeetingForm.topicsOnePerLine')}</Label>
               <Textarea
                 id="topics"
-                placeholder="Topics to discuss...&#10;- Performance&#10;- Goals&#10;- Feedback"
+                placeholder={t('components.staff.checkInMeetingForm.topicsToDiscussPerformanceGoals')}
                 value={formData.topics}
                 onChange={(e) => setFormData({ ...formData, topics: e.target.value })}
                 rows={3}
@@ -401,7 +403,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
                       />
 
                       <Textarea
-                        placeholder="Action items (one per line)..."
+                        placeholder={t('components.staff.checkInMeetingForm.actionItemsOnePerLine')}
                         value={completionData.action_items}
                         onChange={(e) =>
                           setCompletionData({
@@ -449,7 +451,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
                 </div>
               ))
           ) : (
-            <p className="text-earth-600 dark:text-earth-300 text-center py-8">No meetings scheduled yet</p>
+            <p className="text-earth-600 dark:text-earth-300 text-center py-8">{t('components.staff.checkInMeetingForm.noMeetingsScheduledYet')}</p>
           )}
         </div>
       </CardContent>

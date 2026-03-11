@@ -4,6 +4,7 @@ import { DollarSign, TrendingUp, TrendingDown, Download, Loader2 } from 'lucide-
 import toast from 'react-hot-toast'
 import { API_BASE } from '../api/types'
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface FinancialData {
   month: string
@@ -20,6 +21,7 @@ interface Fund {
 }
 
 export default function FinancialReportsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token } = useAuth()
   const [isLoading, setIsLoading] = useState(false)
   const [fines, setFines] = useState<FinancialData[]>([])
@@ -91,7 +93,7 @@ export default function FinancialReportsPage(): React.ReactElement {
       }
     } catch (_err) {
       console.error('Failed to load financial data:', _err)
-      toast.error('Failed to load financial data')
+      toast.error(t('financialReports.failedToLoadFinancialData'))
     } finally {
       setIsLoading(false)
     }
@@ -125,7 +127,7 @@ export default function FinancialReportsPage(): React.ReactElement {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Financial Reports</h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Revenue, expenses, and fund management</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('financialReports.revenueExpensesAndFundManagement')}</p>
           </div>
           <button onClick={handleExportCSV} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors">
             <Download className="w-5 h-5" />

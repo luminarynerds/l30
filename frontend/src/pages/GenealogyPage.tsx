@@ -4,12 +4,14 @@ import {
   Clock, Users, BookOpen, ArrowRight, Star, CheckCircle2,
 } from 'lucide-react'
 import { genealogyDashboardApi, type GenealogyDashboard } from '@/api/genealogy-api'
+import { useTranslation } from '@/i18n'
 
 // ============================================================================
 // Stat Card
 // ============================================================================
 
 function StatCard({ value, label, icon }: { value: number; label: string; icon: React.ReactNode }) {
+  const { t } = useTranslation()
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 text-center">
       <div className="flex justify-center mb-2 text-lsc-orange dark:text-lsc-orange-light">
@@ -163,7 +165,7 @@ export default function GenealogyPage(): React.ReactElement {
   const services: ServiceCardProps[] = [
     {
       title: 'Ask a Genealogist',
-      description: 'Submit a research question and get personalized help from Patricia Williams.',
+      description: t('genealogy.submitAResearchQuestionAnd'),
       icon: <MessageCircle className="w-6 h-6 text-white" aria-hidden="true" />,
       href: '/genealogy/inquiry',
       cta: 'Submit an Inquiry',
@@ -177,7 +179,7 @@ export default function GenealogyPage(): React.ReactElement {
     },
     {
       title: 'Training Courses',
-      description: 'Free genealogy courses for all skill levels, taught by our expert staff.',
+      description: t('genealogy.freeGenealogyCoursesForAll'),
       icon: <Book className="w-6 h-6 text-white" aria-hidden="true" />,
       href: '/genealogy/training',
       cta: 'Browse Courses',
@@ -191,7 +193,7 @@ export default function GenealogyPage(): React.ReactElement {
     },
     {
       title: 'Community Archives',
-      description: 'Browse and contribute to our growing collection of community historical records.',
+      description: t('genealogy.browseAndContributeToOur'),
       icon: <Upload className="w-6 h-6 text-white" aria-hidden="true" />,
       href: '/genealogy/archives',
       cta: 'Explore Archives',
@@ -205,7 +207,7 @@ export default function GenealogyPage(): React.ReactElement {
     },
     {
       title: 'Research Platform',
-      description: 'Build your family tree, manage documents, and collaborate with others.',
+      description: t('genealogy.buildYourFamilyTreeManage'),
       icon: <Search className="w-6 h-6 text-white" aria-hidden="true" />,
       href: '/genealogy/research',
       cta: 'Start a Research Project',
@@ -328,11 +330,11 @@ export default function GenealogyPage(): React.ReactElement {
         </p>
         <ol className="space-y-3">
           {[
-            { step: '1', text: 'Start with what you know — family names, birthplaces, and key dates' },
+            { step: '1', text: t('genealogy.startWithWhatYouKnow') },
             { step: '2', text: 'Attend our free "Getting Started with Genealogy" course' },
-            { step: '3', text: 'Submit an inquiry to ask Patricia any questions you have' },
-            { step: '4', text: 'Explore our community archives and online databases' },
-            { step: '5', text: 'Share what you find by contributing to our community archives' },
+            { step: '3', text: t('genealogy.submitAnInquiryToAsk') },
+            { step: '4', text: t('genealogy.exploreOurCommunityArchivesAnd') },
+            { step: '5', text: t('genealogy.shareWhatYouFindBy') },
           ].map(item => (
             <li key={item.step} className="flex items-start gap-3">
               <span className="w-6 h-6 rounded-full bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">

@@ -11,6 +11,7 @@ import {
   Info,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { useTranslation } from '@/i18n'
 interface SearchEngineConfig {
   search_engine: string;
   elasticsearch_url: string;
@@ -32,6 +33,7 @@ const DEFAULT_SEARCH_ENGINE_CONFIG: SearchEngineConfig = {
 };
 
 export default function AdminSearchEngineSettingsPage() {
+  const { t } = useTranslation()
   const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
   const [saving, setSaving] = useState(false);
   const [config, setConfig] = useState<SearchEngineConfig>(DEFAULT_SEARCH_ENGINE_CONFIG);
@@ -72,7 +74,7 @@ export default function AdminSearchEngineSettingsPage() {
       };
       await api.patch('/api/v1/organization-features', payload);
       await refetch();
-      toast.success('Search engine settings updated successfully');
+      toast.success(t('admin.adminSearchEngineSettings.searchEngineSettingsUpdatedSuccessfully'));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       toast.error(err.response?.data?.detail || 'Failed to update search engine settings');
@@ -128,7 +130,7 @@ export default function AdminSearchEngineSettingsPage() {
                 onChange={(e) => handleStringChange('search_engine', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               >
-                <option value="postgres">PostgreSQL Full-Text Search (Default)</option>
+                <option value="postgres">{t('admin.adminSearchEngineSettings.postgresqlFullTextSearchDefault')}</option>
                 <option value="elasticsearch">Elasticsearch</option>
               </select>
             </div>
@@ -138,7 +140,7 @@ export default function AdminSearchEngineSettingsPage() {
                 <div className="flex items-center justify-between py-3 md:col-span-2">
                   <div>
                     <h3 className="font-medium text-earth-900 dark:text-white">Elasticsearch Enabled</h3>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">Activate Elasticsearch indexing and queries</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">{t('admin.adminSearchEngineSettings.activateElasticsearchIndexingAndQueries')}</p>
                   </div>
                   <button
                     type="button"
@@ -177,7 +179,7 @@ export default function AdminSearchEngineSettingsPage() {
                     placeholder="lsc_"
                     className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                   />
-                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Prefix for all Elasticsearch index names</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSearchEngineSettings.prefixForAllElasticsearchIndex')}</p>
                 </div>
               </>
             )}
@@ -204,7 +206,7 @@ export default function AdminSearchEngineSettingsPage() {
                 onChange={(e) => handleStringChange('embedding_api_url', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white font-mono text-sm"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">OpenAI-compatible endpoint (works with Ollama at http://localhost:11434/v1/embeddings)</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSearchEngineSettings.openaiCompatibleEndpointWorksWith')}</p>
             </div>
 
             <div>
@@ -231,7 +233,7 @@ export default function AdminSearchEngineSettingsPage() {
                 onChange={(e) => handleNumberChange('embedding_dimension', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Must match the model's output dimension</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSearchEngineSettings.mustMatchTheModelS')}</p>
             </div>
           </div>
         </div>

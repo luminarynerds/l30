@@ -3,6 +3,7 @@ import api from '../api/api';
 import toast from 'react-hot-toast';
 import { Settings, Save, RefreshCw, BookOpen, DollarSign, Clock, Users, Bell, Layers } from 'lucide-react';
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface SystemSettings {
   id: number;
@@ -52,6 +53,7 @@ interface LibrarySystem {
 }
 
 export default function AdminSiteSettingsPage() {
+  const { t } = useTranslation()
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [systems, setSystems] = useState<LibrarySystem[]>([]);
@@ -78,7 +80,7 @@ export default function AdminSiteSettingsPage() {
       }
     } catch (error: unknown) {
       console.error('Failed to load library systems:', error);
-      toast.error('Failed to load library systems');
+      toast.error(t('admin.adminSiteSettings.failedToLoadLibrarySystems'));
     }
   };
 
@@ -92,7 +94,7 @@ export default function AdminSiteSettingsPage() {
       );
     } catch (error: unknown) {
       console.error('Failed to load settings:', error);
-      toast.error('Failed to load system settings');
+      toast.error(t('admin.adminSiteSettings.failedToLoadSystemSettings'));
     } finally {
       setLoading(false);
     }
@@ -134,7 +136,7 @@ export default function AdminSiteSettingsPage() {
       };
 
       await api.patch(`${API_BASE}/branches/systems/${selectedSystemId}/settings`, payload);
-      toast.success('Site settings updated successfully');
+      toast.success(t('admin.adminSiteSettings.siteSettingsUpdatedSuccessfully'));
       await loadSettings(selectedSystemId);
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
@@ -349,7 +351,7 @@ export default function AdminSiteSettingsPage() {
               onChange={(e) => handleNumberChange('lost_item_threshold_days', e.target.value)}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Days overdue before marked lost</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSiteSettings.daysOverdueBeforeMarkedLost')}</p>
           </div>
 
           <div>
@@ -404,7 +406,7 @@ export default function AdminSiteSettingsPage() {
               onChange={(e) => handleNumberChange('hold_pickup_days', e.target.value)}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Days hold is available for pickup</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSiteSettings.daysHoldIsAvailableFor')}</p>
           </div>
 
           <div>
@@ -437,7 +439,7 @@ export default function AdminSiteSettingsPage() {
                 }`}
               />
             </button>
-            <span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Allow holds on available items</span>
+            <span className="ml-3 text-sm text-earth-700 dark:text-earth-300">{t('admin.adminSiteSettings.allowHoldsOnAvailableItems')}</span>
           </div>
 
           <div className="flex items-center pt-6">
@@ -497,7 +499,7 @@ export default function AdminSiteSettingsPage() {
               onChange={(e) => handleNumberChange('age_transition_threshold', e.target.value)}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Age when child accounts become adult</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSiteSettings.ageWhenChildAccountsBecome')}</p>
           </div>
 
           <div className="flex items-center pt-6">
@@ -556,7 +558,7 @@ export default function AdminSiteSettingsPage() {
                 }`}
               />
             </button>
-            <span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Auto-transition child to adult accounts</span>
+            <span className="ml-3 text-sm text-earth-700 dark:text-earth-300">{t('admin.adminSiteSettings.autoTransitionChildToAdult')}</span>
           </div>
 
           <div className="flex items-center">
@@ -575,7 +577,7 @@ export default function AdminSiteSettingsPage() {
                 }`}
               />
             </button>
-            <span className="ml-3 text-sm text-earth-700 dark:text-earth-300">Forgive reading minutes on transition</span>
+            <span className="ml-3 text-sm text-earth-700 dark:text-earth-300">{t('admin.adminSiteSettings.forgiveReadingMinutesOnTransition')}</span>
           </div>
         </div>
       </div>
@@ -615,7 +617,7 @@ export default function AdminSiteSettingsPage() {
               placeholder="1, 7, 14, 21"
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Days after due date to send notices</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSiteSettings.daysAfterDueDateTo')}</p>
           </div>
         </div>
       </div>
@@ -630,7 +632,7 @@ export default function AdminSiteSettingsPage() {
           <div className="flex items-center justify-between py-3 border-b border-earth-200 dark:border-earth-700 md:border-b-0">
             <div>
               <h3 className="font-medium text-earth-900 dark:text-white">Self-Checkout</h3>
-              <p className="text-sm text-earth-600 dark:text-earth-300">Allow patrons to self-checkout</p>
+              <p className="text-sm text-earth-600 dark:text-earth-300">{t('admin.adminSiteSettings.allowPatronsToSelfCheckout')}</p>
             </div>
             <button
               type="button"
@@ -652,7 +654,7 @@ export default function AdminSiteSettingsPage() {
           <div className="flex items-center justify-between py-3 border-b border-earth-200 dark:border-earth-700 md:border-b-0">
             <div>
               <h3 className="font-medium text-earth-900 dark:text-white">Floating Collections</h3>
-              <p className="text-sm text-earth-600 dark:text-earth-300">Items stay at return branch</p>
+              <p className="text-sm text-earth-600 dark:text-earth-300">{t('admin.adminSiteSettings.itemsStayAtReturnBranch')}</p>
             </div>
             <button
               type="button"

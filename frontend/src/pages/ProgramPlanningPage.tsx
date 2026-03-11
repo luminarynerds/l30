@@ -20,6 +20,7 @@ import {
   Search, Filter, Star, Clock, Target, Loader2, BookOpen, X
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 const TEMPLATE_CATEGORIES = [
   { value: '', label: 'All Categories' },
@@ -57,6 +58,7 @@ const PROGRAM_TYPES = [
 type ActiveTab = 'templates' | 'reminders' | 'metrics'
 
 export default function ProgramPlanningPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<ActiveTab>('templates')
@@ -72,7 +74,7 @@ export default function ProgramPlanningPage(): React.ReactElement {
         <div className="max-w-4xl mx-auto px-4 text-center">
           <Shield className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Access Denied</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Staff or admin access required</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('programPlanning.staffOrAdminAccessRequired')}</p>
         </div>
       </div>
     )
@@ -211,7 +213,7 @@ function TemplateLibraryTab({
       toast.success('Template deactivated')
       queryClient.invalidateQueries({ queryKey: ['program-templates'] })
     },
-    onError: () => toast.error('Failed to delete template'),
+    onError: () => toast.error(t('programPlanning.failedToDeleteTemplate')),
   })
 
   const filteredTemplates = templates?.filter(t =>
@@ -265,7 +267,7 @@ function TemplateLibraryTab({
       ) : filteredTemplates.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
           <FileText className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">No templates found. Create one to get started.</p>
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('programPlanning.noTemplatesFoundCreateOne')}</p>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -530,7 +532,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
       queryClient.invalidateQueries({ queryKey: ['program-templates'] })
       onClose()
     },
-    onError: () => toast.error('Failed to create template'),
+    onError: () => toast.error(t('programPlanning.failedToCreateTemplate')),
   })
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -706,11 +708,11 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
   const copyMutation = useMutation({
     mutationFn: () => createTemplateFromProgram(parseInt(programId), templateName),
     onSuccess: () => {
-      toast.success('Template created from program')
+      toast.success(t('programPlanning.templateCreatedFromProgram'))
       queryClient.invalidateQueries({ queryKey: ['program-templates'] })
       onClose()
     },
-    onError: () => toast.error('Failed to create template from program. Check the program ID.'),
+    onError: () => toast.error(t('programPlanning.failedToCreateTemplateFrom')),
   })
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -722,7 +724,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white dark:bg-earth-800 rounded-xl w-full max-w-md">
         <div className="px-6 py-4 border-b border-earth-200 dark:border-earth-700 flex justify-between items-center">
-          <h2 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">Copy from Past Program</h2>
+          <h2 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{t('programPlanning.copyFromPastProgram')}</h2>
           <button onClick={onClose} className="p-1 rounded hover:bg-earth-100 dark:hover:bg-earth-700">
             <X className="w-5 h-5" />
           </button>
@@ -811,7 +813,7 @@ function MarketingRemindersTab() {
       ) : !reminders?.length ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
           <Bell className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">No upcoming marketing milestones. All caught up!</p>
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('programPlanning.noUpcomingMarketingMilestonesAll')}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -907,7 +909,7 @@ function SuccessMetricsTab() {
       ) : !metricsData?.programs.length ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
           <BarChart3 className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">No completed programs with metrics data yet.</p>
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('programPlanning.noCompletedProgramsWithMetrics')}</p>
         </div>
       ) : (
         <div className="overflow-x-auto bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">

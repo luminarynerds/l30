@@ -17,6 +17,7 @@ import {
   HardDrive,
   Radio,
 } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 /* ---------- Types ---------- */
 
@@ -77,6 +78,7 @@ interface DashboardResponse {
 /* ---------- Helpers ---------- */
 
 function statusIcon(s: string) {
+  const { t } = useTranslation()
   switch (s) {
     case 'healthy':
       return <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />;
@@ -261,7 +263,7 @@ export default function AdminSystemHealthPage() {
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 flex gap-3">
               <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-red-900 dark:text-red-100">Failed to load health data</p>
+                <p className="font-semibold text-red-900 dark:text-red-100">{t('admin.adminSystemHealth.failedToLoadHealthData')}</p>
                 <p className="text-sm text-red-800 dark:text-red-200 mt-1">{error}</p>
               </div>
             </div>

@@ -4,6 +4,7 @@ import {
 import type { ClaimsReturnedDispute } from "../../api/staff-api"
 import { getClaimStatusColor } from "../../utils/status-colors"
 import { formatStatus, formatDate } from "../../utils/format-utils"
+import { useTranslation } from '@/i18n'
 
 interface ClaimsReturnedTabProps {
   claimsData: { items: ClaimsReturnedDispute[]; total: number } | undefined
@@ -22,6 +23,7 @@ export function ClaimsReturnedTab({
   setSelectedClaim,
   setShowResolveClaimModal,
 }: ClaimsReturnedTabProps): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <div className="space-y-4">
       {/* Filters */}
@@ -116,7 +118,7 @@ export function ClaimsReturnedTab({
         ) : (
           <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
             <HelpCircle className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p>No claims returned disputes found</p>
+            <p>{t('components.staffLostDamaged.claimsReturnedTab.noClaimsReturnedDisputesFound')}</p>
           </div>
         )}
       </div>

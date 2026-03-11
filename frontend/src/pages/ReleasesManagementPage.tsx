@@ -33,10 +33,12 @@ import {
   type AuthorCreate,
 } from '../api/releases-api'
 import { getVendors, getFunds, type Vendor, type Fund } from '../api/acquisition-api'
+import { useTranslation } from '@/i18n'
 
 type ActiveTab = 'releases' | 'authors' | 'settings'
 
 export default function ReleasesManagementPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, isAuthenticated } = useAuth()
   const [activeTab, setActiveTab] = useState<ActiveTab>('releases')
   const [isLoading, setIsLoading] = useState(false)
@@ -155,7 +157,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
   // Handle author creation
   const handleCreateAuthor = async () => {
     if (!authorForm.name.trim()) {
-      toast.error('Author name is required')
+      toast.error(t('releasesManagement.authorNameIsRequired'))
       return
     }
     setIsSubmitting(true)
@@ -232,7 +234,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
   // Handle PO creation
   const handleCreatePO = async () => {
     if (selectedReleases.size === 0) {
-      toast.error('Select at least one release')
+      toast.error(t('releasesManagement.selectAtLeastOneRelease'))
       return
     }
     if (!selectedVendor) {
@@ -436,7 +438,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
                     className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="">All</option>
-                    <option value="new">New (Not in Library)</option>
+                    <option value="new">{t('releasesManagement.newNotInLibrary')}</option>
                     <option value="owned">Owned</option>
                     <option value="on_order">On Order</option>
                   </select>
@@ -533,7 +535,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
                           checked={selectedReleases.size === newReleasesCount && newReleasesCount > 0}
                           onChange={selectAllReleases}
                           className="rounded border-lsc-border"
-                          aria-label="Select all new releases"
+                          aria-label={t('releasesManagement.selectAllNewReleases')}
                         />
                       </th>
                       <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -912,7 +914,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
                   type="text"
                   value={authorForm.google_id || ''}
                   onChange={(e) => setAuthorForm({ ...authorForm, google_id: e.target.value })}
-                  placeholder="Optional - for external data sync"
+                  placeholder={t('releasesManagement.optionalForExternalDataSync')}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                 />
               </div>

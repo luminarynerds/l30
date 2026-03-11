@@ -75,7 +75,7 @@ export default function StreamingReportsPage() {
   if (!user || !['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="text-earth-600 dark:text-earth-300">You don't have permission to view this page.</p>
+        <p className="text-earth-600 dark:text-earth-300">{t('streamingReports.youDonTHavePermission')}</p>
       </div>
     )
   }
@@ -407,7 +407,7 @@ export default function StreamingReportsPage() {
         ) : (
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
             <FileText className="w-12 h-12 mx-auto mb-4 text-earth-300" />
-            <p className="text-earth-600 dark:text-earth-300">No data available for the selected period.</p>
+            <p className="text-earth-600 dark:text-earth-300">{t('streamingReports.noDataAvailableForThe')}</p>
           </div>
         )}
       </div>

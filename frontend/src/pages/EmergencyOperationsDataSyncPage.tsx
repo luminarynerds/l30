@@ -21,6 +21,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
+import { useTranslation } from '@/i18n'
 
 interface SyncItem {
   id: number
@@ -36,6 +37,7 @@ interface SyncItem {
 }
 
 export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -85,7 +87,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
     } catch (error: unknown) {
       console.error("Error loading sync data:", error)
       if (!statistics) {
-        toast.error("Failed to load sync data")
+        toast.error(t('emergencyOperationsDataSync.failedToLoadSyncData'))
       }
     }
   }, [filterEntityType, statistics])
@@ -98,7 +100,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
       loadSyncData()
     } catch (error: unknown) {
       console.error("Error completing sync item:", error)
-      toast.error("Failed to complete sync item")
+      toast.error(t('emergencyOperationsDataSync.failedToCompleteSyncItem'))
     } finally {
       setIsSyncing(false)
     }
@@ -117,7 +119,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
       loadSyncData()
     } catch (error: unknown) {
       console.error("Error during manual sync:", error)
-      toast.error("Failed to complete sync operation")
+      toast.error(t('emergencyOperationsDataSync.failedToCompleteSyncOperation'))
     } finally {
       setIsSyncing(false)
     }
@@ -156,7 +158,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
             </button>
             <div>
               <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Data Synchronization Monitor</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">Real-time sync status and item management</p>
+              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsDataSync.realTimeSyncStatusAnd')}</p>
             </div>
           </div>
 
@@ -271,7 +273,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
           </div>
 
           <div>
-            <label className="block font-semibold mb-2 text-sm">Filter by Entity Type</label>
+            <label className="block font-semibold mb-2 text-sm">{t('emergencyOperationsDataSync.filterByEntityType')}</label>
             <select
               value={filterEntityType || ""}
               onChange={(e) => setFilterEntityType(e.target.value || null)}
@@ -422,8 +424,8 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
             ) : (
               <div className="p-8 text-center text-earth-600 dark:text-earth-300">
                 <RefreshCw className="w-12 h-12 text-earth-500 dark:text-earth-300 mx-auto mb-3" />
-                <p className="font-semibold">No sync items to display</p>
-                <p className="text-sm mt-1">All pending items have been synchronized!</p>
+                <p className="font-semibold">{t('emergencyOperationsDataSync.noSyncItemsToDisplay')}</p>
+                <p className="text-sm mt-1">{t('emergencyOperationsDataSync.allPendingItemsHaveBeen')}</p>
               </div>
             )}
           </div>

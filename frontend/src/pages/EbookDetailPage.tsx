@@ -28,8 +28,10 @@ import {
   placeMetisLibHold,
   type MetisLibEbook,
 } from '@/api/domains/catalog/metislib-api'
+import { useTranslation } from '@/i18n'
 
 export default function EbookDetailPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const { user } = useAuth()
   const queryClient = useQueryClient()
@@ -48,7 +50,7 @@ export default function EbookDetailPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['metislib-ebook', id] })
       queryClient.invalidateQueries({ queryKey: ['metislib-checkouts'] })
       if (data.download_url) {
-        toast.success('Your download is ready', { duration: 6000 })
+        toast.success(t('ebookDetail.yourDownloadIsReady'), { duration: 6000 })
       }
     },
     onError: (err: { userMessage?: string; message?: string }) => {
@@ -81,7 +83,7 @@ export default function EbookDetailPage(): React.ReactElement {
       }
     } else {
       await navigator.clipboard.writeText(url)
-      toast.success('Link copied to clipboard!')
+      toast.success(t('ebookDetail.linkCopiedToClipboard'))
     }
   }
 

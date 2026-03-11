@@ -1,6 +1,7 @@
 import React from 'react';
 import { ExternalLink, Info, Scale } from 'lucide-react';
 import type { Rubric } from './types';
+import { useTranslation } from '@/i18n'
 
 interface Props {
   rubric: Rubric;
@@ -17,6 +18,7 @@ export const RubricViewer: React.FC<Props> = ({
   showAttribution = true,
   compact = false,
 }) => {
+  const { t } = useTranslation()
   const criteria = rubric.criteria || [];
   const levels = Object.keys(rubric.level_labels).sort((a, b) => Number(b) - Number(a));
 
@@ -24,7 +26,7 @@ export const RubricViewer: React.FC<Props> = ({
     return (
       <div className="text-center py-8 text-earth-600 dark:text-earth-300">
         <Scale className="h-12 w-12 mx-auto mb-4 opacity-50" />
-        <p>This rubric has no criteria defined yet.</p>
+        <p>{t('components.rubrics.rubricViewer.thisRubricHasNoCriteria')}</p>
       </div>
     );
   }

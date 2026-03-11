@@ -21,8 +21,10 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
+import { useTranslation } from '@/i18n'
 
 export default function EmergencyOperationsAssessmentPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -69,7 +71,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
 
   const handleCreateAssessment = async () => {
     if (!form.disaster_type || !form.disaster_date) {
-      toast.error("Please provide disaster type and date")
+      toast.error(t('emergencyOperationsAssessment.pleaseProvideDisasterTypeAnd'))
       return
     }
 
@@ -81,7 +83,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
       // Reset form
     } catch (error: unknown) {
       console.error("Error creating assessment:", error)
-      toast.error("Failed to create assessment")
+      toast.error(t('emergencyOperationsAssessment.failedToCreateAssessment'))
     } finally {
       setIsSaving(false)
     }
@@ -106,7 +108,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
             </button>
             <div>
               <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Post-Disaster Assessment</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">Comprehensive damage documentation and recovery planning</p>
+              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsAssessment.comprehensiveDamageDocumentationAndRecovery')}</p>
             </div>
           </div>
           <button
@@ -166,7 +168,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
         {/* No Assessments Yet */}
         <div className="bg-cyan-50 dark:bg-cyan-900/20 border-2 border-cyan-200 dark:border-cyan-800 rounded-lg p-8 text-center">
           <AlertTriangle className="w-12 h-12 text-cyan-600 mx-auto mb-3" />
-          <p className="text-earth-700 dark:text-earth-200 font-semibold">No assessments created yet</p>
+          <p className="text-earth-700 dark:text-earth-200 font-semibold">{t('emergencyOperationsAssessment.noAssessmentsCreatedYet')}</p>
           <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">
             Create a new assessment to begin documenting post-disaster damage and recovery efforts
           </p>

@@ -3,6 +3,7 @@ import { useAuth } from "../contexts/AuthContext"
 import { Cookie, Cat } from "lucide-react"
 import toast from "react-hot-toast"
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface CookieForm {
   flavor: string
@@ -17,6 +18,7 @@ interface ErnieForm {
 }
 
 export default function AdminAboutUsPage() {
+  const { t } = useTranslation()
   const { user, token } = useAuth()
   const [activeTab, setActiveTab] = useState<"cookie" | "ernie">("cookie")
   const [isLoading, setIsLoading] = useState(false)
@@ -36,7 +38,7 @@ export default function AdminAboutUsPage() {
   const handleSetCookie = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!token || !cookieForm.flavor.trim()) {
-      toast.error("Please fill in required fields")
+      toast.error(t('admin.adminAboutUs.pleaseFillInRequiredFields'))
       return
     }
 
@@ -57,7 +59,7 @@ export default function AdminAboutUsPage() {
       })
 
       if (!res.ok) throw new Error("Failed to set cookie")
-      toast.success("Cookie of the week updated!")
+      toast.success(t('admin.adminAboutUs.cookieOfTheWeekUpdated'))
       setCookieForm({ flavor: "", description: "", recipe_url: "", is_classic_recipe: false })
     } catch (_err) {
       toast.error(_err instanceof Error ? _err.message : "Error setting cookie")
@@ -69,7 +71,7 @@ export default function AdminAboutUsPage() {
   const handleReportErnie = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!token || !ernieForm.location.trim() || !ernieForm.activity.trim()) {
-      toast.error("Please fill in all fields")
+      toast.error(t('admin.adminAboutUs.pleaseFillInAllFields'))
       return
     }
 
@@ -104,7 +106,7 @@ export default function AdminAboutUsPage() {
   return (
     <div className="max-w-2xl mx-auto p-8">
       <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Manage About Us</h1>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8">Update cookies, Ernie sightings, and staff info</p>
+      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8">{t('admin.adminAboutUs.updateCookiesErnieSightingsAnd')}</p>
 
       {/* Tabs */}
       <div className="flex gap-4 mb-8 border-b border-earth-200 dark:border-earth-700">
@@ -135,7 +137,7 @@ export default function AdminAboutUsPage() {
       {/* Cookie Form */}
       {activeTab === "cookie" && (
         <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6 border border-earth-200 dark:border-earth-700">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Set Cookie of the Week</h2>
+          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('admin.adminAboutUs.setCookieOfTheWeek')}</h2>
           <form onSubmit={handleSetCookie} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">

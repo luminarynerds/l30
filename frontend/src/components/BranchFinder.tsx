@@ -9,6 +9,7 @@ import {
   BranchWithDistance,
   BranchType,
 } from '@/api/branch-api'
+import { useTranslation } from '@/i18n'
 
 interface BranchFinderProps {
   /** Filter to specific branch types */
@@ -27,6 +28,7 @@ export function BranchFinder({
   onSelectBranch,
   showBookmobileFeatures = false,
 }: BranchFinderProps) {
+  const { t } = useTranslation()
   const [branches, setBranches] = useState<BranchWithDistance[]>([])
   const [filteredBranches, setFilteredBranches] = useState<BranchWithDistance[]>([])
   const [loading, setLoading] = useState(true)
@@ -191,8 +193,8 @@ export function BranchFinder({
         <div className="flex-1">
           <input
             type="text"
-            placeholder="Search by name, city, or ZIP code..."
-            aria-label="Search by name, city, or ZIP code"
+            placeholder={t('components.branchFinder.searchByNameCityOr')}
+            aria-label={t('components.branchFinder.searchByNameCityOr2')}
             value={searchQuery}
             onChange={(e) => handleSearch(e.target.value)}
             className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"

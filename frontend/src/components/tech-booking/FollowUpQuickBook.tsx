@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/select'
 import { addDays, format } from 'date-fns'
 import * as techBookingAPI from '@/api/tech-booking-api'
+import { useTranslation } from '@/i18n'
 
 interface FollowUpQuickBookProps {
   originalBooking: techBookingAPI.BookingDetailResponse
@@ -31,6 +32,7 @@ export function FollowUpQuickBook({
   originalBooking,
   onFollowUpBooked,
 }: FollowUpQuickBookProps) {
+  const { t } = useTranslation()
   const [suggestedTiming, setSuggestedTiming] = useState('1 week')
   const [showBooking, setShowBooking] = useState(false)
 
@@ -64,7 +66,7 @@ export function FollowUpQuickBook({
       })
     },
     onSuccess: (booking) => {
-      toast.success('Follow-up session booked! Confirmation sent via email')
+      toast.success(t('components.techBooking.followUpQuickBook.followUpSessionBookedConfirmation'))
       onFollowUpBooked(booking)
       setShowBooking(false)
     },
@@ -171,7 +173,7 @@ export function FollowUpQuickBook({
               <div className="font-semibold mb-1">Session Details:</div>
               <div>Topic: {originalBooking.topic.replace(/_/g, ' ')}</div>
               <div>Duration: 1 hour</div>
-              <div>Time: 10:00 AM (can reschedule after booking)</div>
+              <div>{t('components.techBooking.followUpQuickBook.timeAmCanRescheduleAfter')}</div>
             </div>
 
             <div className="flex gap-2">

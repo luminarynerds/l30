@@ -133,13 +133,27 @@ const categoryColors: Record<string, CategoryColorConfig> = {
     headerBg: 'from-violet-600 to-violet-700',
     headerBgDark: 'dark:from-violet-800 dark:to-violet-900',
   },
+  'Social': {
+    bg: 'bg-sky-100 dark:bg-sky-900/30',
+    text: 'text-sky-700 dark:text-sky-300',
+    border: 'border-sky-300 dark:border-sky-700',
+    headerBg: 'from-sky-600 to-sky-700',
+    headerBgDark: 'dark:from-sky-800 dark:to-sky-900',
+  },
+  'Sports': {
+    bg: 'bg-lime-100 dark:bg-lime-900/30',
+    text: 'text-lime-700 dark:text-lime-300',
+    border: 'border-lime-300 dark:border-lime-700',
+    headerBg: 'from-lime-600 to-lime-700',
+    headerBgDark: 'dark:from-lime-800 dark:to-lime-900',
+  },
 }
 
 // Map raw/snake_case category values to display-name keys
 const categoryAliases: Record<string, string> = {
   'book_club': 'Book clubs', 'book club': 'Book clubs',
   'children': "Children's programs", 'childrens_programs': "Children's programs",
-  'social': 'Community', 'workshop': 'Workshop',
+  'social': 'Social', 'workshop': 'Workshop',
   'community_meetings': 'Community meetings',
   'crafts_and_maker_events': 'Crafts and maker events',
   'movie_screenings': 'Movie screenings', 'stem_programs': 'STEM programs',
@@ -148,7 +162,7 @@ const categoryAliases: Record<string, string> = {
   'story_time': 'Story Time', 'storytime': 'Storytime',
   'makerspace': 'Makerspace', 'reading': 'Reading',
   'business': 'Business', 'community': 'Community',
-  'sports cards': 'Community', 'wnba': 'Community',
+  'sports cards': 'Sports', 'wnba': 'Sports',
 }
 
 const defaultCategoryColor: CategoryColorConfig = {
@@ -170,6 +184,15 @@ export function getCategoryColorClasses(category: string | null): string {
   if (!category) return `${defaultCategoryColor.bg} ${defaultCategoryColor.text}`
   const colors = resolveCategory(category)
   return `${colors.bg} ${colors.text}`
+}
+
+export function getCategoryDisplayName(category: string | null): string {
+  if (!category) return ''
+  const alias = categoryAliases[category.toLowerCase()]
+  if (alias) return alias
+  if (categoryColors[category]) return category
+  // Fallback: format raw value nicely
+  return category.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
 }
 
 export function getCategoryBorderClasses(category: string | null): string {

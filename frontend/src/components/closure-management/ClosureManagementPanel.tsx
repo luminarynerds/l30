@@ -10,6 +10,7 @@ import {
   Users,
   X,
 } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 interface BranchClosure {
   id: number
@@ -47,6 +48,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
   onClose,
   onUpdate,
 }) => {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<
     'overview' | 'notifications' | 'external' | 'events' | 'reopening'
   >('overview')
@@ -56,13 +58,13 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
       icon: Users,
       label: 'Patrons with Holds',
       completed: closure.patrons_with_holds_notified,
-      description: 'Notify patrons with ready holds',
+      description: t('components.closureManagement.closureManagementPanel.notifyPatronsWithReadyHolds'),
     },
     {
       icon: Users,
       label: 'Staff Notifications',
       completed: closure.staff_notified,
-      description: 'Cascade notifications to staff',
+      description: t('components.closureManagement.closureManagementPanel.cascadeNotificationsToStaff'),
     },
     {
       icon: MapPin,
@@ -80,19 +82,19 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
       icon: Phone,
       label: 'Phone Message',
       completed: closure.phone_message_updated,
-      description: 'Update phone system message',
+      description: t('components.closureManagement.closureManagementPanel.updatePhoneSystemMessage'),
     },
     {
       icon: MessageSquare,
       label: 'Social Media',
       completed: closure.social_media_updated,
-      description: 'Update social media posts',
+      description: t('components.closureManagement.closureManagementPanel.updateSocialMediaPosts'),
     },
     {
       icon: MapPin,
       label: 'Google Maps',
       completed: closure.google_maps_updated,
-      description: 'Update Google Business Profile',
+      description: t('components.closureManagement.closureManagementPanel.updateGoogleBusinessProfile'),
     },
     {
       icon: MapPin,

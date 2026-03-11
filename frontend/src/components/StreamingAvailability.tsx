@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useTranslation } from '@/i18n'
 import { useAuth } from '../contexts/AuthContext'
 
 import {
@@ -32,6 +33,7 @@ export default function StreamingAvailability({
   catalogItemTitle: _catalogItemTitle,
   compact = false,
 }: StreamingAvailabilityProps) {
+  const { t } = useTranslation()
   const { token, isAuthenticated } = useAuth()
   const { announceToScreenReader } = useAccessibility()
   const [loading, setLoading] = useState(true)
@@ -67,7 +69,7 @@ export default function StreamingAvailability({
 
   const handleCheckout = async (item: StreamingCatalogItem) => {
     if (!token) {
-      toast.error('Please sign in to check out streaming content')
+      toast.error(t('components.streamingAvailability.pleaseSignInToCheck'))
       announceToScreenReader('Please sign in to check out streaming content')
       return
     }
@@ -236,7 +238,7 @@ export default function StreamingAvailability({
                   )}
                 </>
               ) : (
-                <p className="text-sm text-earth-600 dark:text-earth-300">Sign in to check out</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">{t('components.streamingAvailability.signInToCheckOut')}</p>
               )}
             </div>
           </div>

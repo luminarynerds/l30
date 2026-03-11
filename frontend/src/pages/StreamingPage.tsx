@@ -56,7 +56,7 @@ export default function StreamingPage() {
       setDashboard(data)
     } catch (error: unknown) {
       console.error('Failed to fetch streaming dashboard:', error)
-      toast.error('Failed to load streaming data')
+      toast.error(t('streaming.failedToLoadStreamingData'))
     } finally {
       setLoading(false)
     }
@@ -75,7 +75,7 @@ export default function StreamingPage() {
       <div className="min-h-screen bg-earth-50 dark:bg-earth-900 flex items-center justify-center">
         <div className="text-center">
           <Play className="w-16 h-16 mx-auto mb-4 text-earth-500 dark:text-earth-300" />
-          <h2 className="text-xl font-semibold text-earth-900 dark:text-earth-50 mb-2">Sign in to access streaming</h2>
+          <h2 className="text-xl font-semibold text-earth-900 dark:text-earth-50 mb-2">{t('streaming.signInToAccessStreaming')}</h2>
           <p className="text-earth-600 dark:text-earth-300">
             Log in to your library account to browse and check out streaming content.
           </p>
@@ -87,7 +87,7 @@ export default function StreamingPage() {
   return (
     <StandardPageLayout
       title="Streaming"
-      subtitle="Watch movies, listen to audiobooks, and more with your library card."
+      subtitle={t('streaming.watchMoviesListenToAudiobooks')}
       icon={Monitor}
       isLoading={loading}
     >
@@ -191,7 +191,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
       setResults(response.items)
     } catch (error: unknown) {
       console.error('Search failed:', error)
-      toast.error('We could not run your search. Please try again.')
+      toast.error(t('streaming.weCouldNotRunYour'))
     } finally {
       setLoading(false)
     }
@@ -234,7 +234,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search movies, audiobooks, music..."
+                placeholder={t('streaming.searchMoviesAudiobooksMusic')}
                 aria-describedby={searchHelpTextId}
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
               />
@@ -309,7 +309,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
           {results.length === 0 ? (
             <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
               <Search className="w-12 h-12 mx-auto mb-4 text-earth-300" />
-              <p className="text-earth-600 dark:text-earth-300">No results found. Try a different search.</p>
+              <p className="text-earth-600 dark:text-earth-300">{t('streaming.noResultsFoundTryA')}</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
@@ -515,7 +515,7 @@ function CheckoutsTab({
         {checkouts.length === 0 ? (
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
             <Play className="w-12 h-12 mx-auto mb-4 text-earth-300" />
-            <p className="text-earth-600 dark:text-earth-300">You have no active checkouts right now.</p>
+            <p className="text-earth-600 dark:text-earth-300">{t('streaming.youHaveNoActiveCheckouts')}</p>
             <p className="text-sm text-earth-500 dark:text-earth-300 mt-1">
               Search for content to start watching or listening
             </p>

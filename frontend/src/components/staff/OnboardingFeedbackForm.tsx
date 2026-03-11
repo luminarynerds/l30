@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import type { FeedbackType } from '@/api/staff-api';
 import { Loader2, MessageCircle, Star } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface FeedbackItem {
   id: number
@@ -49,6 +50,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
   availableTypes = [],
   onSuccess,
 }) => {
+  const { t } = useTranslation()
   const [showForm, setShowForm] = useState(false);
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [formData, setFormData] = useState({
@@ -61,7 +63,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
     mutationFn: (data: SubmitFeedbackData) =>
       onboardingApi.submitFeedback(onboardingId, data),
     onSuccess: () => {
-      toast.success('Your feedback has been recorded');
+      toast.success(t('components.staff.onboardingFeedbackForm.yourFeedbackHasBeenRecorded'));
       setFormData({
         feedback_type: 'general',
         rating: '3',
@@ -79,7 +81,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.comments.trim()) {
-      toast.error('Please provide feedback comments');
+      toast.error(t('components.staff.onboardingFeedbackForm.pleaseProvideFeedbackComments'));
       return;
     }
 
@@ -186,7 +188,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
               </Label>
               <Textarea
                 id="comments"
-                placeholder="Share your thoughts, suggestions, or concerns about the onboarding process..."
+                placeholder={t('components.staff.onboardingFeedbackForm.shareYourThoughtsSuggestionsOr')}
                 value={formData.comments}
                 onChange={(e) =>
                   setFormData({ ...formData, comments: e.target.value })

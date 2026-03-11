@@ -3,6 +3,7 @@ import { Search, Filter, Loader2, Users } from 'lucide-react';
 import type { UserSkillProgress, ProficiencyLevel } from './types';
 import { skillsApi } from './api';
 import { Modal } from '../ui/Modal';
+import { useTranslation } from '@/i18n'
 
 interface Props {
   isOpen: boolean;
@@ -36,6 +37,7 @@ const PROFICIENCY_COLORS: Record<ProficiencyLevel, { bg: string; text: string; d
 };
 
 export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName, onClose, onShowToast }) => {
+  const { t } = useTranslation()
   const [users, setUsers] = useState<UserSkillProgress[]>([]);
   const [loading, setLoading] = useState(false);
   const [filters, setFilters] = useState<FiltersState>({
@@ -121,8 +123,8 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
           <Search className="absolute left-3 top-3 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <input
             type="text"
-            placeholder="Search staff by name..."
-            aria-label="Search staff by name"
+            placeholder={t('components.training.skillUserProgress.searchStaffByName')}
+            aria-label={t('components.training.skillUserProgress.searchStaffByName2')}
             value={filters.search}
             onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
             className="w-full rounded-xl border border-lsc-border bg-white py-2.5 pl-10 pr-4 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
@@ -134,7 +136,7 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
           <Filter aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <select
             id="proficiency-level-filter"
-            aria-label="Filter by proficiency level"
+            aria-label={t('components.training.skillUserProgress.filterByProficiencyLevel')}
             value={filters.proficiency}
             onChange={(e) =>
               setFilters((prev) => ({
@@ -163,14 +165,14 @@ export const SkillUserProgress: React.FC<Props> = ({ isOpen, skillId, skillName,
       {!loading && users.length === 0 && (
         <div className="rounded-xl border-2 border-dashed border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-brown/50 p-12 text-center">
           <Users aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/80 mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No staff have started this skill yet.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('components.training.skillUserProgress.noStaffHaveStartedThis')}</p>
         </div>
       )}
 
       {/* No results */}
       {!loading && users.length > 0 && filteredUsers.length === 0 && (
         <div className="rounded-xl border-2 border-dashed border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-brown/50 p-12 text-center">
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No staff match your filters.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('components.training.skillUserProgress.noStaffMatchYourFilters')}</p>
         </div>
       )}
 

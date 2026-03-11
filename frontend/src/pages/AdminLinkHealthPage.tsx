@@ -68,10 +68,12 @@ import {
   type PlatformStatus,
   type AlertSeverity,
 } from "@/api/link-health-api"
+import { useTranslation } from '@/i18n'
 
 type ViewMode = "overview" | "broken" | "degraded" | "alerts" | "history" | "config"
 
 export default function AdminLinkHealthPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -181,7 +183,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       setSelectedUrl(url)
     } catch (error: unknown) {
       console.error("Failed to fetch URL history:", error)
-      toast.error("Failed to fetch URL history")
+      toast.error(t('admin.adminLinkHealth.failedToFetchUrlHistory'))
     }
   }, [token])
 
@@ -228,7 +230,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       setCheckResult(result)
       toast.success("URL check completed")
     } catch (error: unknown) {
-      toast.error("Failed to check URL")
+      toast.error(t('admin.adminLinkHealth.failedToCheckUrl'))
     } finally {
       setIsRunningCheck(false)
     }
@@ -251,12 +253,12 @@ export default function AdminLinkHealthPage(): React.ReactElement {
         case "platforms":
           result = await checkDigitalPlatforms(token)
           setPlatformStatus(result as PlatformStatus)
-          toast.success("Digital platforms check completed")
+          toast.success(t('admin.adminLinkHealth.digitalPlatformsCheckCompleted'))
           break
       }
       fetchAllData()
     } catch (error: unknown) {
-      toast.error("Failed to run bulk check")
+      toast.error(t('admin.adminLinkHealth.failedToRunBulkCheck'))
     } finally {
       setIsRunningCheck(false)
     }
@@ -273,7 +275,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       fetchAlerts()
       fetchStats()
     } catch (error: unknown) {
-      toast.error("Failed to acknowledge alert")
+      toast.error(t('admin.adminLinkHealth.failedToAcknowledgeAlert'))
     }
   }
 
@@ -288,7 +290,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       fetchAlerts()
       fetchStats()
     } catch (error: unknown) {
-      toast.error("Failed to resolve alert")
+      toast.error(t('admin.adminLinkHealth.failedToResolveAlert'))
     }
   }
 
@@ -300,7 +302,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       toast.success("Configuration updated")
       setShowConfigModal(false)
     } catch (error: unknown) {
-      toast.error("Failed to update configuration")
+      toast.error(t('admin.adminLinkHealth.failedToUpdateConfiguration'))
     }
   }
 
@@ -310,7 +312,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       const result = await cleanupOldData(token)
       toast.success(`Cleaned up ${result.deleted_checks} checks and ${result.deleted_summaries} summaries`)
     } catch (error: unknown) {
-      toast.error("Failed to cleanup old data")
+      toast.error(t('admin.adminLinkHealth.failedToCleanupOldData'))
     }
   }
 
@@ -588,7 +590,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                     {brokenLinks.length === 0 ? (
                       <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/70">
                         <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-2" />
-                        <p>No broken links detected</p>
+                        <p>{t('admin.adminLinkHealth.noBrokenLinksDetected')}</p>
                       </div>
                     ) : (
                       <div className="space-y-2">
@@ -688,7 +690,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   {brokenLinks.length === 0 ? (
                     <div className="p-8 text-center">
                       <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No broken links found</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLinkHealth.noBrokenLinksFound')}</p>
                     </div>
                   ) : (
                     <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -761,7 +763,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   {degradedLinks.length === 0 ? (
                     <div className="p-8 text-center">
                       <Zap className="w-12 h-12 mx-auto text-green-500 mb-4" />
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/80">All links responding quickly</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLinkHealth.allLinksRespondingQuickly')}</p>
                     </div>
                   ) : (
                     <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -905,7 +907,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                         type="text"
                         value={searchUrl}
                         onChange={(e) => setSearchUrl(e.target.value)}
-                        placeholder="Enter URL to view history..."
+                        placeholder={t('admin.adminLinkHealth.enterUrlToViewHistory')}
                         className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                       />
                       <button
@@ -932,7 +934,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                       {urlHistory.length === 0 ? (
                         <div className="p-8 text-center">
                           <History className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-300 mb-4" />
-                          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No history found for this URL</p>
+                          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLinkHealth.noHistoryFoundForThis')}</p>
                         </div>
                       ) : (
                         <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -1233,7 +1235,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   onChange={(e) => setAlertNotes(e.target.value)}
                   rows={3}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
-                  placeholder="Add notes about this alert..."
+                  placeholder={t('admin.adminLinkHealth.addNotesAboutThisAlert')}
                 />
               </div>
             </div>
@@ -1371,7 +1373,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                     onChange={(e) => setConfigForm({ ...configForm, notify_on_broken: e.target.checked })}
                     className="w-4 h-4"
                   />
-                  <span className="text-sm text-lsc-dark dark:text-lsc-cream">Notify on Broken Links</span>
+                  <span className="text-sm text-lsc-dark dark:text-lsc-cream">{t('admin.adminLinkHealth.notifyOnBrokenLinks')}</span>
                 </label>
                 <label className="flex items-center gap-2">
                   <input

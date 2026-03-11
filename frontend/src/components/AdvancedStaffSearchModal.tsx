@@ -17,6 +17,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { Search, Mic, X, Filter, Loader2, AlertCircle } from 'lucide-react';
 import { staffSearchService } from '../services/staff-search-service';
 import type { StaffSearchResponse, StaffSearchResult } from '../api/staff-search-api';
+import { useTranslation } from '@/i18n'
 
 type EntityType = 'patron' | 'item' | 'checkout' | 'event' | 'all';
 
@@ -29,6 +30,7 @@ export function AdvancedStaffSearchModal({
   isOpen,
   onClose,
 }: AdvancedStaffSearchModalProps) {
+  const { t } = useTranslation()
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<StaffSearchResponse | null>(null);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
@@ -225,8 +227,8 @@ export function AdvancedStaffSearchModal({
             <input
               ref={searchInputRef}
               type="text"
-              placeholder="Search patrons, items, checkouts, events... (Ctrl+K)"
-              aria-label="Search patrons, items, checkouts, events"
+              placeholder={t('components.advancedStaffSearch.searchPatronsItemsCheckoutsEvents')}
+              aria-label={t('components.advancedStaffSearch.searchPatronsItemsCheckoutsEvents2')}
               value={query}
               onChange={e => setQuery(e.target.value)}
               className="flex-1 bg-transparent outline-none text-lg dark:text-earth-50"
@@ -327,7 +329,7 @@ export function AdvancedStaffSearchModal({
           ) : query.trim() ? (
             <div className="p-8 text-center text-earth-600 dark:text-earth-300">
               <p>No results found for "{query}"</p>
-              <p className="text-sm mt-1">Try searching by patron name, ISBN, or item title</p>
+              <p className="text-sm mt-1">{t('components.advancedStaffSearch.trySearchingByPatronName')}</p>
             </div>
           ) : recentSearches.length > 0 ? (
             <div className="p-4">
@@ -368,7 +370,7 @@ export function AdvancedStaffSearchModal({
         <div className="border-t border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900 px-4 py-3 text-xs text-earth-600 dark:text-earth-300">
           <div className="flex justify-between items-center">
             <span>Press <kbd className="px-2 py-1 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-500 rounded font-mono text-xs">ESC</kbd> to close</span>
-            <span>Voice search available for accessibility</span>
+            <span>{t('components.advancedStaffSearch.voiceSearchAvailableForAccessibility')}</span>
           </div>
         </div>
       </div>

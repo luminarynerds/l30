@@ -22,6 +22,7 @@ import {
   type EDIInvoiceDetail,
   type EDIInvoiceStatus,
 } from "@/api/domains/admin/edi-api"
+import { useTranslation } from '@/i18n'
 
 interface EDIInvoicesTabProps {
   token: string
@@ -68,6 +69,7 @@ const statusLabel = (status: EDIInvoiceStatus): string =>
   status.replace("_", " ")
 
 export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
+  const { t } = useTranslation()
   const [invoices, setInvoices] = useState<EDIInvoice[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
@@ -783,7 +785,7 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
                   id="dispute-reason"
                   value={disputeReason}
                   onChange={(e) => setDisputeReason(e.target.value)}
-                  placeholder="Describe the discrepancy or issue..."
+                  placeholder={t('components.acquisition.eDIInvoicesTab.describeTheDiscrepancyOrIssue')}
                   rows={4}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm resize-none placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40"
                 />

@@ -17,6 +17,7 @@ import {
 import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
 import api from '../../api/api'
+import { useTranslation } from '@/i18n'
 
 export interface PublicComment {
   id: number
@@ -68,6 +69,7 @@ export default function PublicCommentsSection({
   token,
   userRole,
 }: PublicCommentsSectionProps): React.ReactElement {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<TabType>('queue')
   const [comments, setComments] = useState<PublicComment[]>([])
   const [commentPeriods, setCommentPeriods] = useState<CommentPeriod[]>([])
@@ -411,7 +413,7 @@ export default function PublicCommentsSection({
           {commentPeriods.length === 0 ? (
             <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
               <Calendar className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No comment periods configured</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.board.publicCommentsSection.noCommentPeriodsConfigured')}</p>
             </div>
           ) : (
             commentPeriods.map((period) => {
@@ -495,7 +497,7 @@ export default function PublicCommentsSection({
                 onChange={(e) => setModerationNotes(e.target.value)}
                 rows={2}
                 className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-sm"
-                placeholder="Add any notes about this moderation decision..."
+                placeholder={t('components.board.publicCommentsSection.addAnyNotesAboutThis')}
               />
             </div>
           </>

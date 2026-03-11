@@ -16,8 +16,10 @@ import {
   Star,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 const RELEASES_API = `${API_BASE}/releases`
+  const { t } = useTranslation()
 
 interface ReleaseBook {
   id: string
@@ -278,7 +280,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
       return
     }
     if (vendors.length === 0 || funds.length === 0) {
-      toast.error("Ensure vendors and funds exist before creating a PO")
+      toast.error(t('components.acquisition.acquisitionReleasesTab.ensureVendorsAndFundsExist'))
       return
     }
     setPOVendorId(vendors[0]?.id || 0)
@@ -288,7 +290,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
 
   const handleConfirmPO = async () => {
     if (poVendorId === 0 || poFundId === 0) {
-      toast.error("Select a vendor and fund")
+      toast.error(t('components.acquisition.acquisitionReleasesTab.selectAVendorAndFund'))
       return
     }
     try {
@@ -353,11 +355,11 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
         <select
           value={libraryStatusFilter}
           onChange={(e) => setLibraryStatusFilter(e.target.value)}
-          aria-label="Filter by library status"
+          aria-label={t('components.acquisition.acquisitionReleasesTab.filterByLibraryStatus')}
           className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm"
         >
           <option value="">All Status</option>
-          <option value="new">New (Not in Library)</option>
+          <option value="new">{t('components.acquisition.acquisitionReleasesTab.newNotInLibrary')}</option>
           <option value="owned">Already Owned</option>
           <option value="on_order">On Order</option>
         </select>
@@ -365,7 +367,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
         <select
           value={ageFilter}
           onChange={(e) => setAgeFilter(e.target.value)}
-          aria-label="Filter by age rating"
+          aria-label={t('components.acquisition.acquisitionReleasesTab.filterByAgeRating')}
           className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm"
         >
           <option value="">All Ages</option>
@@ -377,7 +379,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
         <select
           value={dateRange}
           onChange={(e) => setDateRange(e.target.value as DateRange)}
-          aria-label="Filter by date range"
+          aria-label={t('components.acquisition.acquisitionReleasesTab.filterByDateRange')}
           className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm"
         >
           <option value="all">All Dates</option>
@@ -417,7 +419,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
       ) : filteredAndSorted.length === 0 ? (
         <div className="text-center py-12">
           <Calendar aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">No upcoming releases found</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">{t('components.acquisition.acquisitionReleasesTab.noUpcomingReleasesFound')}</p>
           <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
             Follow authors in the Release Radar to track their upcoming books, then refresh here.
           </p>
@@ -434,8 +436,8 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                       checked={allSelectableSelected}
                       onChange={handleSelectAll}
                       className="w-4 h-4 rounded border-lsc-border text-lsc-orange"
-                      aria-label="Select all new releases"
-                      title="Select all new releases"
+                      aria-label={t('components.acquisition.acquisitionReleasesTab.selectAllNewReleases')}
+                      title={t('components.acquisition.acquisitionReleasesTab.selectAllNewReleases2')}
                     />
                   </th>
                   <th className="px-4 py-3 text-left">

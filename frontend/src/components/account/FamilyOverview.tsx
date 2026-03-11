@@ -9,6 +9,7 @@ import React, { useEffect, useState } from 'react';
 import { Users, AlertCircle, Loader, Plus } from 'lucide-react';
 import { LinkFamilyAccountForm } from './LinkFamilyAccountForm';
 import { PendingLinksList } from './PendingLinksList';
+import { useTranslation } from '@/i18n'
 
 interface LinkedAccountInfo {
   id: number;
@@ -40,6 +41,7 @@ interface FamilyOverviewProps {
 }
 
 export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
+  const { t } = useTranslation()
   const [householdData, setHouseholdData] = useState<HouseholdData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -92,7 +94,7 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
   if (!householdData) {
     return (
       <div className="text-center text-earth-600 dark:text-earth-300 py-8">
-        <p>Unable to load household information</p>
+        <p>{t('components.account.familyOverview.unableToLoadHouseholdInformation')}</p>
       </div>
     );
   }
@@ -119,7 +121,7 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
       {isParent && (
         <div className="p-4 bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800 rounded-lg">
           <p className="text-sm text-green-800 dark:text-green-200">
-            <span className="font-medium">Your children's accounts are safe and private.</span>{' '}
+            <span className="font-medium">{t('components.account.familyOverview.yourChildrenSAccountsAre')}</span>{' '}
             As a parent, you can view their checkouts, holds, and fines all from here.
             Children's reading history is protected and never shared outside your family.
             Kids can browse and place holds freely - you'll see everything in one place.
@@ -163,7 +165,7 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
       {householdData.relationship !== 'parent' && !hasLinkedAccounts && (
         <div className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-6">
           <div className="flex items-start justify-between mb-4">
-            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Link to Parent Account</h3>
+            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">{t('components.account.familyOverview.linkToParentAccount')}</h3>
             {!showLinkForm && (
               <button
                 onClick={() => setShowLinkForm(true)}
@@ -246,7 +248,7 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
           <div className="flex items-start gap-3">
             <Users className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
             <div>
-              <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80">Get Started with Family Linking</h4>
+              <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80">{t('components.account.familyOverview.getStartedWithFamilyLinking')}</h4>
               <p className="text-sm text-earth-800 dark:text-lsc-orange-light mt-1">
                 Link your account with family members to share holds, checkouts, and manage fines
                 together. Request to link to a parent's account or wait for link requests from

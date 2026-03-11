@@ -2,6 +2,7 @@ import { useId, useState, useEffect } from 'react'
 import FocusTrap from 'focus-trap-react'
 import { X, MapPin, Phone, Mail, Globe, Clock, Navigation2, Accessibility, Users, Wrench, Truck, Zap } from 'lucide-react'
 import { Branch, getBranchHours, getBranchTypeLabel, formatBranchAddress, isBranchOpen } from '@/api/branch-api'
+import { useTranslation } from '@/i18n'
 
 interface BranchDetailModalProps {
   branch: Branch
@@ -10,6 +11,7 @@ interface BranchDetailModalProps {
 }
 
 export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModalProps) {
+  const { t } = useTranslation()
   const modalId = useId()
   const [hours, setHours] = useState<any[] | null>(null)
   const [hoursLoading, setHoursLoading] = useState(false)
@@ -265,7 +267,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
                   !branch.has_drive_through &&
                   !branch.has_self_checkout &&
                   !branch.has_book_drop && (
-                    <p className="text-earth-600 dark:text-earth-300 text-sm italic">No special amenities listed</p>
+                    <p className="text-earth-600 dark:text-earth-300 text-sm italic">{t('components.branchDetail.noSpecialAmenitiesListed')}</p>
                   )}
               </div>
 

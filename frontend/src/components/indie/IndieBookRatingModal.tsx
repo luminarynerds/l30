@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import api from '@/api/api';
 import { Star, AlertCircle, CheckCircle } from 'lucide-react';
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface IndieBookRatingModalProps {
   isOpen: boolean;
@@ -20,6 +21,7 @@ export const IndieBookRatingModal: React.FC<IndieBookRatingModalProps> = ({
   bookTitle,
   onSuccess,
 }) => {
+  const { t } = useTranslation()
   const [rating, setRating] = useState<number | null>(null);
   const [reviewText, setReviewText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -135,7 +137,7 @@ export const IndieBookRatingModal: React.FC<IndieBookRatingModalProps> = ({
             value={reviewText}
             onChange={(e) => setReviewText(e.target.value)}
             disabled={isLoading}
-            placeholder="Share your thoughts about this book..."
+            placeholder={t('components.indie.indieBookRating.shareYourThoughtsAboutThis')}
             maxLength={5000}
             className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800 disabled:opacity-50 disabled:cursor-not-allowed"
             rows={4}

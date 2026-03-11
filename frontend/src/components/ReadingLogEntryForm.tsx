@@ -5,6 +5,7 @@ import { Loader2, CheckCircle, BookOpen, Clock, Award } from 'lucide-react'
 import { createLogEntry, type ReadingRegistration, type ReadingProgram } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/Button'
+import { useTranslation } from '@/i18n'
 
 interface ReadingLogEntryFormProps {
   registration: ReadingRegistration
@@ -21,6 +22,7 @@ export default function ReadingLogEntryForm({
   onSuccess,
   onCancel,
 }: ReadingLogEntryFormProps): React.ReactElement {
+  const { t } = useTranslation()
   const { token } = useAuth()
   const [mode, setMode] = useState<EntryMode>('quick')
   const [success, setSuccess] = useState(false)
@@ -64,7 +66,7 @@ export default function ReadingLogEntryForm({
       parseInt(pagesRead || '0', 10) > 0
 
     if (!hasAnyReading) {
-      toast.error('Please enter at least one type of reading (minutes, books, or pages)')
+      toast.error(t('components.readingLogEntryForm.pleaseEnterAtLeastOne'))
       return
     }
 
@@ -99,9 +101,9 @@ export default function ReadingLogEntryForm({
         <div className="bg-lsc-cream dark:bg-lsc-brown/30 p-4 rounded-lg space-y-2">
           <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">What's next?</p>
           <ul className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1 list-disc list-inside">
-            <li>Your progress has been updated</li>
-            <li>Keep logging to reach your goal</li>
-            <li>You may earn badges as you progress!</li>
+            <li>{t('components.readingLogEntryForm.yourProgressHasBeenUpdated')}</li>
+            <li>{t('components.readingLogEntryForm.keepLoggingToReachYour')}</li>
+            <li>{t('components.readingLogEntryForm.youMayEarnBadgesAs')}</li>
           </ul>
         </div>
 
@@ -175,7 +177,7 @@ export default function ReadingLogEntryForm({
 
       {/* Mode selector */}
       <div className="space-y-3">
-        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">How much did you read?</label>
+        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('components.readingLogEntryForm.howMuchDidYouRead')}</label>
         <div className="grid grid-cols-2 gap-3">
           <Button variant="secondary"
             onClick={() => {
@@ -385,7 +387,7 @@ export default function ReadingLogEntryForm({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm resize-none"
-                placeholder="What did you think? Any favorites?"
+                placeholder={t('components.readingLogEntryForm.whatDidYouThinkAny')}
                 rows={2}
               />
             </div>

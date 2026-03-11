@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Clock, CheckCircle, AlertCircle, LogOut, Plus } from 'lucide-react';
 import { walkInRoomsApi } from '../../api/walk-in-rooms-api';
+import { useTranslation } from '@/i18n'
 
 interface ActiveBooking {
   id: number;
@@ -19,6 +20,7 @@ interface ActiveBookingManagerProps {
 }
 
 export default function ActiveBookingManager({ booking, onBookingUpdated }: ActiveBookingManagerProps) {
+  const { t } = useTranslation()
   const [timeRemaining, setTimeRemaining] = useState<string>('');
   const [canExtend, setCanExtend] = useState(true);
   const [releaseConfirm, setReleaseConfirm] = useState(false);
@@ -192,14 +194,14 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
         {releaseRoom.isError && (
           <div className="mt-4 flex items-center gap-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
             <AlertCircle className="w-5 h-5 text-red-600" />
-            <span className="text-red-700 dark:text-red-300 text-sm">Failed to release room. Please try again.</span>
+            <span className="text-red-700 dark:text-red-300 text-sm">{t('components.walkIn.activeBookingManager.failedToReleaseRoomPlease')}</span>
           </div>
         )}
 
         {extendBooking.isError && (
           <div className="mt-4 flex items-center gap-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
             <AlertCircle className="w-5 h-5 text-red-600" />
-            <span className="text-red-700 dark:text-red-300 text-sm">Cannot extend: next time slot is booked.</span>
+            <span className="text-red-700 dark:text-red-300 text-sm">{t('components.walkIn.activeBookingManager.cannotExtendNextTimeSlot')}</span>
           </div>
         )}
       </div>

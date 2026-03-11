@@ -24,6 +24,7 @@ import {
   type ChallengeOutcome,
   type ChallengeReason,
 } from '../api/api'
+import { useTranslation } from '@/i18n'
 
 const STATUS_OPTIONS: ChallengeStatus[] = [
   'RECEIVED', 'UNDER_REVIEW', 'COMMITTEE_REVIEW', 'BOARD_REVIEW',
@@ -41,6 +42,7 @@ const REASON_OPTIONS: ChallengeReason[] = [
 ]
 
 export default function StaffBookChallengesPage() {
+  const { t } = useTranslation()
   const { accessToken } = useAuth()
   const queryClient = useQueryClient()
 
@@ -76,7 +78,7 @@ export default function StaffBookChallengesPage() {
       queryClient.invalidateQueries({ queryKey: ['staffChallengeStats'] })
       setShowCreateModal(false)
     },
-    onError: () => toast.error('Failed to create challenge'),
+    onError: () => toast.error(t('staffBookChallenges.failedToCreateChallenge')),
   })
 
   // Update challenge mutation
@@ -91,7 +93,7 @@ export default function StaffBookChallengesPage() {
         loadChallengeDetail(selectedChallenge.id)
       }
     },
-    onError: () => toast.error('Failed to update challenge'),
+    onError: () => toast.error(t('staffBookChallenges.failedToUpdateChallenge')),
   })
 
   // Add note mutation
@@ -105,7 +107,7 @@ export default function StaffBookChallengesPage() {
         loadChallengeDetail(selectedChallenge.id)
       }
     },
-    onError: () => toast.error('Failed to add note'),
+    onError: () => toast.error(t('staffBookChallenges.failedToAddNote')),
   })
 
   const loadChallengeDetail = useCallback(async (id: number) => {
@@ -114,7 +116,7 @@ export default function StaffBookChallengesPage() {
       setSelectedChallenge(detail)
       setShowDetailModal(true)
     } catch {
-      toast.error('Failed to load challenge details')
+      toast.error(t('staffBookChallenges.failedToLoadChallengeDetails'))
     }
   }, [accessToken])
 
@@ -203,7 +205,7 @@ export default function StaffBookChallengesPage() {
               setStatusFilter(e.target.value as ChallengeStatus | '')
               setPage(1)
             }}
-            aria-label="Filter by challenge status"
+            aria-label={t('staffBookChallenges.filterByChallengeStatus')}
             className="px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">All Statuses</option>
@@ -432,7 +434,7 @@ function CreateChallengeModal({
               value={formData.challenger_complaint || ''}
               onChange={(e) => setFormData({ ...formData, challenger_complaint: e.target.value })}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-              placeholder="Summary of the challenger's complaint..."
+              placeholder={t('staffBookChallenges.summaryOfTheChallengerS')}
             />
           </div>
 

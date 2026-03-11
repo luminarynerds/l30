@@ -2,6 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import type { Committee } from './CommitteesSection'
+import { useTranslation } from '@/i18n'
 
 interface CommitteeFormProps {
   committee?: Committee | null
@@ -18,6 +19,7 @@ export default function CommitteeForm({
   onCancel,
   loading = false,
 }: CommitteeFormProps): React.ReactElement {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     name: committee?.name || '',
     description: committee?.description || '',
@@ -239,7 +241,7 @@ export default function CommitteeForm({
                 disabled={isLoading}
                 rows={2}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-                placeholder="Brief description of the committee..."
+                placeholder={t('components.board.committeeForm.briefDescriptionOfTheCommittee')}
               />
             </div>
 
@@ -256,7 +258,7 @@ export default function CommitteeForm({
                 disabled={isLoading}
                 rows={3}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-                placeholder="The committee's purpose and responsibilities..."
+                placeholder={t('components.board.committeeForm.theCommitteeSPurposeAnd')}
               />
             </div>
 
@@ -273,7 +275,7 @@ export default function CommitteeForm({
                 onChange={handleChange}
                 disabled={isLoading}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-                placeholder="Monthly, first Tuesday at 6pm"
+                placeholder={t('components.board.committeeForm.monthlyFirstTuesdayAtPm')}
               />
             </div>
 

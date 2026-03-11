@@ -7,6 +7,7 @@ import api from '../api/api';
 import { logger } from '@/utils/logger';
 import { UserStatsCard, GentleProgress, CourseThumbnail } from '../components/training';
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface EnrolledCourse {
   course: { id: number; title: string; description: string; estimated_minutes: number | null; difficulty?: string; };
@@ -56,6 +57,7 @@ const RECENTLY_VIEWED_KEY = 'lsc_recently_viewed_courses';
 const LAST_LESSON_KEY = 'lsc_last_lesson';
 
 const getRecentlyViewedFromStorage = (): RecentlyViewedCourse[] => {
+  const { t } = useTranslation()
   try {
     const stored = localStorage.getItem(RECENTLY_VIEWED_KEY);
     return stored ? JSON.parse(stored) : [];
@@ -230,7 +232,7 @@ export default function LearnPage() {
       {
         id: 'quick-wins',
         title: 'Quick Wins',
-        description: 'Complete in under 30 minutes',
+        description: t('learn.completeInUnderMinutes'),
         icon: Zap,
         courses: available.filter(c => c.estimated_minutes && c.estimated_minutes <= 30).slice(0, 3),
       },
@@ -244,7 +246,7 @@ export default function LearnPage() {
       {
         id: 'level-up',
         title: 'Level Up',
-        description: 'Ready for a challenge?',
+        description: t('learn.readyForAChallenge'),
         icon: TrendingUp,
         courses: available.filter(c => c.difficulty === 'intermediate' || c.difficulty === 'advanced').slice(0, 3),
       },
@@ -285,7 +287,7 @@ export default function LearnPage() {
                 <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                   Welcome back, {user?.first_name}
                 </h1>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">Continue your learning journey</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{t('learn.continueYourLearningJourney')}</p>
               </>
             ) : (
               <>
@@ -337,7 +339,7 @@ export default function LearnPage() {
                 <Play aria-hidden="true" className="w-5 h-5 text-lsc-orange ml-0.5" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pick up where you left off</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('learn.pickUpWhereYouLeft')}</p>
                 <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{lastLesson.lessonTitle}</h3>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">from {lastLesson.courseTitle}</p>
               </div>
@@ -400,7 +402,7 @@ export default function LearnPage() {
               <input
                 type="text"
                 placeholder="Search your courses..."
-                aria-label="Search your enrolled courses"
+                aria-label={t('learn.searchYourEnrolledCourses')}
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/60"
@@ -630,8 +632,8 @@ export default function LearnPage() {
                 <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-4" />
                 {isAuthenticated ? (
                   <>
-                    <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Ready to start learning?</h2>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">Explore our courses and find something that interests you.</p>
+                    <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('learn.readyToStartLearning')}</h2>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">{t('learn.exploreOurCoursesAndFind')}</p>
                     <Link to="/learn/catalog" className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-6 py-3 rounded-xl font-medium">
                       Explore Courses
                       <ChevronRight aria-hidden="true" className="w-5 h-5" />
@@ -639,7 +641,7 @@ export default function LearnPage() {
                   </>
                 ) : (
                   <>
-                    <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Register to Take Classes</h2>
+                    <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('learn.registerToTakeClasses')}</h2>
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
                       Browse our courses freely. Create a free account to enroll in classes and track your progress.
                     </p>
@@ -702,7 +704,7 @@ export default function LearnPage() {
                   <dailyTip.icon aria-hidden="true" className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide mb-1">Tip of the Day</h3>
+                  <h3 className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide mb-1">{t('learn.tipOfTheDay')}</h3>
                   <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{dailyTip.tip}</p>
                 </div>
               </div>

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { fetchApi } from '@/lib/api-client'
 import { clsx } from '@/utils/helpers'
+import { useTranslation } from '@/i18n'
 
 // Types for public reading lists
 interface CreatorInfo {
@@ -116,6 +117,7 @@ function formatDate(dateString: string): string {
 
 // ListCard Component
 function ListCard({ list, isDark }: { list: PublicReadingListPreview; isDark: boolean }) {
+  const { t } = useTranslation()
   return (
     <Link
       to={`/public-reading-lists/${list.id}`}
@@ -415,7 +417,7 @@ export default function PublicReadingListsPage() {
                   type="text"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="Search lists, creators, topics..."
+                  placeholder={t('publicReadingLists.searchListsCreatorsTopics')}
                   className={clsx(
                     'flex-1 bg-transparent outline-none text-sm',
                     isDark ? 'text-lsc-cream placeholder:text-earth-600' : 'text-earth-900 dark:text-earth-50 placeholder:text-earth-400'
@@ -522,8 +524,8 @@ export default function PublicReadingListsPage() {
               'rounded-lg p-6 border-2',
               isDark ? 'bg-earth-800 border-red-900 text-red-300' : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
             )}>
-              <p className="font-semibold">Failed to load reading lists</p>
-              <p className="text-sm mt-1">Please try again later.</p>
+              <p className="font-semibold">{t('publicReadingLists.failedToLoadReadingLists')}</p>
+              <p className="text-sm mt-1">{t('publicReadingLists.pleaseTryAgainLater')}</p>
             </div>
           )}
 

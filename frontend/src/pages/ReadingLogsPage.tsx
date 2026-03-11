@@ -4,8 +4,10 @@ import { BookOpen, Loader2, TrendingUp, Award, Calendar, Trophy, Star } from 'lu
 import { getMyRegistrations, getProgramProgress } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import ReadingLogEntryForm from '@/components/ReadingLogEntryForm'
+import { useTranslation } from '@/i18n'
 
 export default function ReadingLogsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { token, isAuthenticated } = useAuth()
   const [selectedRegistrationId, setSelectedRegistrationId] = useState<number | null>(null)
   const [showForm, setShowForm] = useState(false)
@@ -61,11 +63,11 @@ export default function ReadingLogsPage(): React.ReactElement {
                 <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : registrationsError ? (
-              <div className="text-red-500 text-sm">Failed to load programs</div>
+              <div className="text-red-500 text-sm">{t('readingLogs.failedToLoadPrograms')}</div>
             ) : registrations.length === 0 ? (
               <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
                 <BookOpen className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                <p className="text-sm">No programs joined yet</p>
+                <p className="text-sm">{t('readingLogs.noProgramsJoinedYet')}</p>
                 <a
                   href="/programs"
                   className="mt-3 inline-block text-lsc-orange hover:text-lsc-orange/80 font-medium text-sm"
@@ -302,7 +304,7 @@ export default function ReadingLogsPage(): React.ReactElement {
           ) : (
             <div className="text-center py-20 text-lsc-dark/70 dark:text-lsc-cream/80">
               <TrendingUp className="w-16 h-16 mx-auto mb-4 opacity-50" aria-hidden="true" />
-              <p>Select a program to view details and log reading</p>
+              <p>{t('readingLogs.selectAProgramToView')}</p>
             </div>
           )}
         </div>

@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { MapPin, Users, Clock, UserPlus, Timer, History, Image, Sparkles, Tag, AlertTriangle, Bookmark } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useCountdown } from '@/pages/events/hooks/useCountdown'
-import { getCategoryColorClasses, getCategoryBorderClasses } from '@/pages/events/utils/eventCategoryColors'
+import { getCategoryColorClasses, getCategoryBorderClasses, getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
 import { formatTime } from '@/pages/events/utils/formatters'
 import { getCapacityUrgency, isNewThisWeek } from '@/pages/events/utils/eventsPageUtils'
 import QuickViewPopover from './QuickViewPopover'
@@ -196,7 +196,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   {/* Color-coded category badge */}
                   {event.category && (
                     <span className={`text-xs px-2 py-1 rounded font-medium ${getCategoryColorClasses(event.category)}`}>
-                      {event.category}
+                      {getCategoryDisplayName(event.category)}
                     </span>
                   )}
 

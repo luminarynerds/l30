@@ -20,8 +20,10 @@ import {
   type Fund,
   type FundCreateData,
 } from '@/api/api'
+import { useTranslation } from '@/i18n'
 
 export default function AcquisitionFundsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const currentYear = new Date().getFullYear()
 
@@ -59,7 +61,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
       setShowModal(false)
       resetForm()
     },
-    onError: () => toast.error('Failed to create fund'),
+    onError: () => toast.error(t('acquisitionFunds.failedToCreateFund')),
   })
 
   const updateMutation = useMutation({
@@ -71,7 +73,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
       setEditingFund(null)
       resetForm()
     },
-    onError: () => toast.error('Failed to update fund'),
+    onError: () => toast.error(t('acquisitionFunds.failedToUpdateFund')),
   })
 
   const rolloverMutation = useMutation({
@@ -81,7 +83,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['acquisition', 'funds'] })
       setShowRolloverModal(false)
     },
-    onError: () => toast.error('Failed to rollover funds'),
+    onError: () => toast.error(t('acquisitionFunds.failedToRolloverFunds')),
   })
 
   const resetForm = () => {
@@ -153,7 +155,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
               <DollarSign className="w-8 h-8 text-lsc-orange" />
               Acquisition Funds
             </h1>
-            <p className="text-earth-600 dark:text-earth-300 mt-1">Manage budget allocations and track spending</p>
+            <p className="text-earth-600 dark:text-earth-300 mt-1">{t('acquisitionFunds.manageBudgetAllocationsAndTrack')}</p>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -177,7 +179,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
         <div className="flex flex-wrap gap-4 mb-6">
           <select
             id="funds-fiscal-year-filter"
-            aria-label="Filter by fiscal year"
+            aria-label={t('acquisitionFunds.filterByFiscalYear')}
             value={fiscalYear}
             onChange={(e) => setFiscalYear(parseInt(e.target.value))}
             className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"

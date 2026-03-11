@@ -17,6 +17,7 @@ import {
   Bell,
   ArrowRight,
 } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 export type AnnouncementType = 'new_course' | 'new_feature' | 'content_update' | 'tip' | 'announcement';
 
@@ -105,6 +106,7 @@ export function WhatsNewBanner({
   onDismiss,
   onViewAll,
 }: WhatsNewBannerProps) {
+  const { t } = useTranslation()
   const fullStorageKey = `${STORAGE_KEY_PREFIX}${storageKey}`;
   const [dismissedIds, setDismissedIds] = useState<Set<string>>(() => getDismissedIds(fullStorageKey));
   const [isExpanded, setIsExpanded] = useState(false);
@@ -143,7 +145,7 @@ export function WhatsNewBanner({
       <div
         className="relative bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-4 border border-lsc-orange/20"
         role="region"
-        aria-label="What's new in training"
+        aria-label={t('components.training.whatsNewBanner.whatSNewInTraining')}
       >
         <div className="flex items-start gap-4">
           <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-lsc-orange/20 flex items-center justify-center text-lsc-orange">
@@ -193,7 +195,7 @@ export function WhatsNewBanner({
       <div
         className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden"
         role="region"
-        aria-label="What's new in training"
+        aria-label={t('components.training.whatsNewBanner.whatSNewInTraining2')}
       >
         <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -271,7 +273,7 @@ export function WhatsNewBanner({
     <div
       className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700"
       role="region"
-      aria-label="What's new in training"
+      aria-label={t('components.training.whatsNewBanner.whatSNewInTraining3')}
     >
       <button
         onClick={() => setIsExpanded(!isExpanded)}

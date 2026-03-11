@@ -302,7 +302,7 @@ export default function NotificationCenter({
                   <button
                     onClick={markAllRead}
                     className="flex items-center gap-1 rounded px-2 py-1 text-xs text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-50 dark:bg-earth-800/20 dark:text-lsc-orange-light dark:hover:bg-earth-800/20"
-                    title="Mark all as read"
+                    title={'Mark all as read'}
                   >
                     <CheckCheck aria-hidden="true" className="h-3 w-3" />
                     Mark all read

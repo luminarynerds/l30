@@ -16,6 +16,7 @@ import {
   type Relationship,
   type TimelineEvent,
 } from '@/api/genealogy-research-api'
+import { useTranslation } from '@/i18n'
 
 interface FamilyTreePageProps {
   projectId: number
@@ -24,6 +25,7 @@ interface FamilyTreePageProps {
 type RelationshipType = 'parent' | 'child' | 'spouse' | 'sibling'
 
 export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
+  const { t } = useTranslation()
   const [tree, setTree] = useState<{ nodes: FamilyTreeNode[]; relationships: Relationship[]; person_count: number } | null>(null)
   const [persons, setPersons] = useState<PersonSummary[]>([])
   const [selectedPerson, setSelectedPerson] = useState<Person | null>(null)
@@ -47,7 +49,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
       setTree(treeData as { nodes: FamilyTreeNode[]; relationships: Relationship[]; person_count: number })
       setPersons(personsData as PersonSummary[])
     } catch {
-      toast.error('Failed to load family tree')
+      toast.error(t('familyTree.failedToLoadFamilyTree'))
     } finally {
       setLoading(false)
     }
@@ -68,7 +70,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
       setPersonTimeline(timeline.events || [])
       setShowPersonDetail(true)
     } catch {
-      toast.error('Failed to load person details')
+      toast.error(t('familyTree.failedToLoadPersonDetails'))
     }
   }
 
@@ -76,13 +78,13 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
     if (!confirm('Delete this person and all their relationships?')) return
     try {
       await personsApi.delete(projectId, personId)
-      toast.success('Person removed from tree')
+      toast.success(t('familyTree.personRemovedFromTree'))
       setShowPersonDetail(false)
       setSelectedPerson(null)
       setSelectedNodeId(null)
       loadTree()
     } catch {
-      toast.error('Failed to delete person')
+      toast.error(t('familyTree.failedToDeletePerson'))
     }
   }
 
@@ -92,7 +94,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
       toast.success('Relationship removed')
       loadTree()
     } catch {
-      toast.error('Failed to remove relationship')
+      toast.error(t('familyTree.failedToRemoveRelationship'))
     }
   }
 
@@ -143,7 +145,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
       {nodes.length === 0 ? (
         <div className="text-center py-20 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <GitBranch className="w-16 h-16 mx-auto text-earth-300 mb-4" />
-          <h3 className="text-lg font-semibold text-earth-700 dark:text-earth-300 mb-2">Start Your Family Tree</h3>
+          <h3 className="text-lg font-semibold text-earth-700 dark:text-earth-300 mb-2">{t('familyTree.startYourFamilyTree')}</h3>
           <p className="text-earth-600 dark:text-earth-300 mb-6 max-w-sm mx-auto">
             Add your first family member to begin building the tree. You can connect people with parent, child, spouse, and sibling relationships.
           </p>
@@ -160,7 +162,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
           <div className="lg:col-span-2">
             <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
               <div className="px-4 py-3 border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50">
-                <p className="text-xs text-earth-600 dark:text-earth-300">Click a person to view details. Select a person to add relationships.</p>
+                <p className="text-xs text-earth-600 dark:text-earth-300">{t('familyTree.clickAPersonToView')}</p>
               </div>
               <div className="p-4">
                 <TreeVisualization
@@ -242,7 +244,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
             ) : (
               <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 text-center">
                 <User className="w-12 h-12 mx-auto text-earth-300 mb-3" />
-                <p className="text-earth-600 dark:text-earth-300 text-sm">Click a person in the tree to view their details</p>
+                <p className="text-earth-600 dark:text-earth-300 text-sm">{t('familyTree.clickAPersonInThe')}</p>
               </div>
             )}
           </div>
@@ -388,7 +390,7 @@ function TreeVisualization({
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-earth-400" /> Male</span>
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-pink-400" /> Female</span>
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-earth-400" /> Unknown</span>
-        <span className="flex items-center gap-1">P=Parents C=Children S=Spouses Sib=Siblings</span>
+        <span className="flex items-center gap-1">{t('familyTree.pParentsCChildrenS')}</span>
       </div>
     </div>
   )
@@ -645,10 +647,10 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
         ...formData,
         ...(formData.gender ? {} : { gender: undefined }),
       } as Partial<Person>)
-      toast.success('Person added to tree')
+      toast.success(t('familyTree.personAddedToTree'))
       onCreated()
     } catch {
-      toast.error('Failed to add person')
+      toast.error(t('familyTree.failedToAddPerson'))
     } finally {
       setSaving(false)
     }
@@ -711,7 +713,7 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
               value={formData.biography}
               onChange={e => setFormData(p => ({ ...p, biography: e.target.value }))}
               rows={3}
-              placeholder="Brief biography or notable facts..."
+              placeholder={t('familyTree.briefBiographyOrNotableFacts')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none"
             />
           </div>
@@ -777,7 +779,7 @@ function EditPersonModal({ projectId, person, onClose, onSaved }: {
       toast.success('Person updated')
       onSaved()
     } catch {
-      toast.error('Failed to update person')
+      toast.error(t('familyTree.failedToUpdatePerson'))
     } finally {
       setSaving(false)
     }
@@ -902,7 +904,7 @@ function AddRelationshipModal({ projectId, anchorPersonId, persons, onClose, onC
       toast.success('Relationship created')
       onCreated()
     } catch {
-      toast.error('Failed to create relationship')
+      toast.error(t('familyTree.failedToCreateRelationship'))
     } finally {
       setSaving(false)
     }
@@ -1012,10 +1014,10 @@ function AddTimelineEventModal({ projectId, personId, onClose, onCreated }: {
         project_id: projectId,
         ...formData,
       } as Partial<TimelineEvent>)
-      toast.success('Event added to timeline')
+      toast.success(t('familyTree.eventAddedToTimeline'))
       onCreated()
     } catch {
-      toast.error('Failed to add event')
+      toast.error(t('familyTree.failedToAddEvent'))
     } finally {
       setSaving(false)
     }

@@ -40,6 +40,7 @@ import {
   AccessibleChartWrapper,
 } from "../components/charts/AccessibleChartWrapper"
 import { useRoomReservationColors } from "../hooks/useChartColors"
+import { useTranslation } from '@/i18n'
 
 // Local types that match the actual API response structure
 interface RoomUtilizationSummary {
@@ -133,6 +134,7 @@ async function fetchAllRoomReports(token: string, params: {
   let roomTypeById = new Map<number, string>()
   try {
     const roomsData = await getStaffRooms(token, { include_inactive: true, per_page: 1000 })
+      const { t } = useTranslation()
     roomTypeById = new Map(roomsData.items.map((room) => [room.id, room.room_type]))
   } catch {
     // Keep reports usable even if room metadata lookup fails.
@@ -248,7 +250,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
       setNoShows(reports.noShows)
     } catch (_err) {
       console.error(_err)
-      toast.error("Failed to load room reports")
+      toast.error(t('roomReservationReports.failedToLoadRoomReports'))
     } finally {
       setIsLoading(false)
     }
@@ -275,11 +277,11 @@ export default function RoomReservationReportsPage(): React.ReactElement {
 
   const handleApplyFilters = () => {
     if (!startDate || !endDate) {
-      toast.error("Please select both start and end dates")
+      toast.error(t('roomReservationReports.pleaseSelectBothStartAnd'))
       return
     }
     if (new Date(startDate) > new Date(endDate)) {
-      toast.error("Start date must be before end date")
+      toast.error(t('roomReservationReports.startDateMustBeBefore'))
       return
     }
     setAppliedStartDate(startDate)
@@ -289,7 +291,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
 
   const exportToCSV = (data: Record<string, unknown>[], filename: string) => {
     if (data.length === 0) {
-      toast.error("No data to export")
+      toast.error(t('roomReservationReports.noDataToExport'))
       return
     }
     const firstRow = data[0]
@@ -547,7 +549,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
                   <button
                     onClick={exportPopularTimesReport}
                     className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
-                    aria-label="Export popular times report"
+                    aria-label={t('roomReservationReports.exportPopularTimesReport')}
                   >
                     <Download aria-hidden="true" className="w-4 h-4" />
                     Export

@@ -433,7 +433,7 @@ function BookingConfirmationModal({ slot, isOpen, onConfirm, onClose, isLoading 
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Any specific topics you'd like to discuss?"
+            placeholder={t('librarianConsultation.anySpecificTopicsYouD')}
             rows={4}
             className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-earth-600"
           />
@@ -517,7 +517,7 @@ export default function LibrarianConsultationPage() {
       }
     } catch (error) {
       console.error('Error fetching schools:', error)
-      toast.error('Failed to load schools')
+      toast.error(t('librarianConsultation.failedToLoadSchools'))
     }
   }
 
@@ -532,7 +532,7 @@ export default function LibrarianConsultationPage() {
       }
     } catch (error) {
       console.error('Error fetching slots:', error)
-      toast.error('Failed to load consultation slots')
+      toast.error(t('librarianConsultation.failedToLoadConsultationSlots'))
     } finally {
       setLoading(false)
     }
@@ -553,7 +553,7 @@ export default function LibrarianConsultationPage() {
 
   const handleBookSlot = async (slot: ConsultationSlot) => {
     if (!isLoggedIn) {
-      toast.error('Please sign in to book a consultation')
+      toast.error(t('librarianConsultation.pleaseSignInToBook'))
       return
     }
 
@@ -581,7 +581,7 @@ export default function LibrarianConsultationPage() {
       }
     } catch (error) {
       console.error('Error booking consultation:', error)
-      toast.error('Failed to book consultation')
+      toast.error(t('librarianConsultation.failedToBookConsultation'))
     } finally {
       setIsBookingLoading(false)
     }
@@ -600,7 +600,7 @@ export default function LibrarianConsultationPage() {
       }
     } catch (error) {
       console.error('Error cancelling registration:', error)
-      toast.error('Failed to cancel booking')
+      toast.error(t('librarianConsultation.failedToCancelBooking'))
     }
   }
 
@@ -778,11 +778,11 @@ export default function LibrarianConsultationPage() {
               <div>
                 {!isLoggedIn ? (
                   <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                    <p className="text-earth-600 dark:text-earth-300 mb-4">Please sign in to view your bookings.</p>
+                    <p className="text-earth-600 dark:text-earth-300 mb-4">{t('librarianConsultation.pleaseSignInToView')}</p>
                   </div>
                 ) : userRegistrations.length === 0 ? (
                   <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                    <p className="text-earth-600 dark:text-earth-300 mb-4">You haven't booked any consultations yet.</p>
+                    <p className="text-earth-600 dark:text-earth-300 mb-4">{t('librarianConsultation.youHavenTBookedAny')}</p>
                     <button
                       onClick={() => setView('available')}
                       className="px-6 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition"

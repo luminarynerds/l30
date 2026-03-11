@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
 import * as techBookingAPI from '@/api/tech-booking-api'
+import { useTranslation } from '@/i18n'
 
 interface PostSessionImpactFormProps {
   booking: techBookingAPI.BookingDetailResponse
@@ -31,6 +32,7 @@ export function PostSessionImpactForm({
   booking,
   onSubmit,
 }: PostSessionImpactFormProps) {
+  const { t } = useTranslation()
   const [confidenceBefore, setConfidenceBefore] = useState<string>('2')
   const [confidenceAfter, setConfidenceAfter] = useState<string>('4')
   const [independenceLevel, setIndependenceLevel] = useState<string>('3')
@@ -92,7 +94,7 @@ export function PostSessionImpactForm({
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Patron's Primary Goal */}
           <div className="space-y-3 p-3 bg-white dark:bg-earth-800 rounded border dark:border-earth-700">
-            <Label className="font-semibold">Was the primary goal achieved?</Label>
+            <Label className="font-semibold">{t('components.techBooking.postSessionImpactForm.wasThePrimaryGoalAchieved')}</Label>
             <div className="flex items-center space-x-2">
               <Checkbox
                 id="goal-achieved"
@@ -220,7 +222,7 @@ export function PostSessionImpactForm({
               id="feedback"
               value={patronFeedback}
               onChange={(e) => setPatronFeedback(e.target.value)}
-              placeholder="What did they say about the session?"
+              placeholder={t('components.techBooking.postSessionImpactForm.whatDidTheySayAbout')}
               rows={3}
             />
           </div>
@@ -234,7 +236,7 @@ export function PostSessionImpactForm({
               id="recommendation"
               value={staffRecommendation}
               onChange={(e) => setStaffRecommendation(e.target.value)}
-              placeholder="Would a follow-up session help? Any specific resources to recommend?"
+              placeholder={t('components.techBooking.postSessionImpactForm.wouldAFollowUpSession')}
               rows={3}
             />
           </div>

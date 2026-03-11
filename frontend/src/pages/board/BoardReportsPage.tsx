@@ -36,6 +36,7 @@ import {
 } from "recharts";
 import api from "../../api/api";
 import toast from "react-hot-toast";
+import { useTranslation } from '@/i18n'
 
 // ============ Types ============
 
@@ -134,6 +135,7 @@ const CHART_COLORS = ["#1F4E79", "#E89B44", "#2E7D32", "#C41E3A", "#5C4F3D", "#1
 // ============ Main Component ============
 
 export default function BoardReportsPage() {
+  const { t } = useTranslation()
   const [reports, setReports] = useState<BoardReport[]>([]);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
@@ -163,7 +165,7 @@ export default function BoardReportsPage() {
       setReports(response);
     } catch (error: unknown) {
       console.error("Failed to fetch reports:", error);
-      toast.error("Failed to load reports");
+      toast.error(t('boardReports.failedToLoadReports'));
     } finally {
       setLoading(false);
     }
@@ -190,11 +192,11 @@ export default function BoardReportsPage() {
         include_comparison: true,
         export_format: "both",
       });
-      toast.success("Monthly report generated with PowerPoint and PDF!");
+      toast.success(t('boardReports.monthlyReportGeneratedWithPowerpoint'));
       fetchReports();
     } catch (error: unknown) {
       console.error("Failed to generate report:", error);
-      toast.error("Failed to generate monthly report");
+      toast.error(t('boardReports.failedToGenerateMonthlyReport'));
     } finally {
       setGenerating(false);
     }
@@ -214,7 +216,7 @@ export default function BoardReportsPage() {
       }
     } catch (error: unknown) {
       console.error("Failed to load report stats:", error);
-      toast.error("Failed to load report details");
+      toast.error(t('boardReports.failedToLoadReportDetails'));
     }
   };
 
@@ -387,7 +389,7 @@ export default function BoardReportsPage() {
           {reports.length === 0 ? (
             <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
               <Archive className="w-12 h-12 text-earth-400 mx-auto mb-4" />
-              <p className="text-earth-600 dark:text-earth-300 mb-4">No reports archived yet</p>
+              <p className="text-earth-600 dark:text-earth-300 mb-4">{t('boardReports.noReportsArchivedYet')}</p>
               <button
                 onClick={generateMonthlyReport}
                 disabled={generating}
@@ -968,7 +970,7 @@ function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalProps) {
 
   const handleSend = async () => {
     if (emails.length === 0) {
-      toast.error("Add at least one email address");
+      toast.error(t('boardReports.addAtLeastOneEmail'));
       return;
     }
 
@@ -983,7 +985,7 @@ function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalProps) {
       }
     } catch (error: unknown) {
       console.error("Failed to send report:", error);
-      toast.error("Failed to send report email");
+      toast.error(t('boardReports.failedToSendReportEmail'));
     } finally {
       setSending(false);
     }
@@ -1131,7 +1133,7 @@ function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
       onSuccess();
     } catch (error: unknown) {
       console.error("Failed to generate report:", error);
-      toast.error("Failed to generate report");
+      toast.error(t('boardReports.failedToGenerateReport'));
     } finally {
       setLoading(false);
     }

@@ -17,6 +17,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import api from "../../api/api";
+import { useTranslation } from '@/i18n'
 
 interface BoardMotion {
   id: number;
@@ -82,6 +83,7 @@ const motionTypeLabels: Record<string, string> = {
 };
 
 const StatusIcon = ({ status }: { status: string }) => {
+  const { t } = useTranslation()
   switch (status) {
     case "passed":
       return <CheckCircle2 className="h-4 w-4" />;
@@ -446,19 +448,19 @@ export default function BoardMotionsPage() {
           <div>
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Motion Process</h3>
             <ol className="list-decimal list-inside space-y-1">
-              <li>A board member moves (proposes) a motion</li>
-              <li>Another member seconds the motion</li>
-              <li>The motion is opened for discussion</li>
-              <li>Discussion is closed and a vote is called</li>
-              <li>The outcome (passed/failed) is recorded</li>
+              <li>{t('boardMotions.aBoardMemberMovesProposes')}</li>
+              <li>{t('boardMotions.anotherMemberSecondsTheMotion')}</li>
+              <li>{t('boardMotions.theMotionIsOpenedFor')}</li>
+              <li>{t('boardMotions.discussionIsClosedAndA')}</li>
+              <li>{t('boardMotions.theOutcomePassedFailedIs')}</li>
             </ol>
           </div>
           <div>
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Other Outcomes</h3>
             <ul className="list-disc list-inside space-y-1">
-              <li><strong>Tabled:</strong> Postponed for later consideration</li>
-              <li><strong>Referred:</strong> Sent to a committee for review</li>
-              <li><strong>Withdrawn:</strong> Removed by the mover before a vote</li>
+              <li><strong>Tabled:</strong> {t('boardMotions.postponedForLaterConsideration')}</li>
+              <li><strong>Referred:</strong> {t('boardMotions.sentToACommitteeFor')}</li>
+              <li><strong>Withdrawn:</strong> {t('boardMotions.removedByTheMoverBefore')}</li>
               <li><strong>Amended:</strong> Modified during discussion</li>
             </ul>
           </div>

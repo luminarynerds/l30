@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Upload, CheckCircle2, AlertCircle, Loader } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
+import { useTranslation } from '@/i18n'
 
 export default function ArchiveSubmissionFormPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [step, setStep] = useState<'form' | 'success'>('form')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formData, setFormData] = useState({
@@ -83,7 +85,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
       toast.success('Your submission has been received! We\'ll review it within 1-2 weeks.')
     } catch (error: unknown) {
       setIsSubmitting(false)
-      toast.error('Failed to submit your archive item. Please try again.')
+      toast.error(t('archiveSubmissionForm.failedToSubmitYourArchive'))
       console.error('Error submitting archive:', error)
     }
   }
@@ -282,7 +284,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 onChange={handleChange}
                 required
                 rows={4}
-                placeholder="Tell us about this material. What is it? Why is it historically important?"
+                placeholder={t('archiveSubmissionForm.tellUsAboutThisMaterial')}
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
               />
             </div>
@@ -329,7 +331,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 name="peopleInvolved"
                 value={formData.peopleInvolved}
                 onChange={handleChange}
-                placeholder="Names of people in photos or documents"
+                placeholder={t('archiveSubmissionForm.namesOfPeopleInPhotos')}
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
@@ -383,7 +385,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                     name="permissionDetails"
                     value={formData.permissionDetails}
                     onChange={handleChange}
-                    placeholder="Describe your permission (email, verbal agreement, etc.)"
+                    placeholder={t('archiveSubmissionForm.describeYourPermissionEmailVerbal')}
                     rows={2}
                     className="w-full mt-3 px-4 py-2 border border-amber-200 dark:border-amber-700 rounded-lg bg-white dark:bg-amber-900/10 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
                   />
@@ -405,9 +407,9 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 onChange={handleChange}
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               >
-                <option value="CC-BY-4.0">CC-BY (Anyone can use, must credit you)</option>
-                <option value="CC-BY-SA-4.0">CC-BY-SA (Anyone can use, must credit and share-alike)</option>
-                <option value="CC-BY-NC-4.0">CC-BY-NC (Non-commercial use only)</option>
+                <option value="CC-BY-4.0">{t('archiveSubmissionForm.ccByAnyoneCanUse')}</option>
+                <option value="CC-BY-SA-4.0">{t('archiveSubmissionForm.ccBySaAnyoneCan')}</option>
+                <option value="CC-BY-NC-4.0">{t('archiveSubmissionForm.ccByNcNonCommercial')}</option>
               </select>
             </div>
           </div>

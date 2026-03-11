@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import api from '@/api/client'
 import { useOnboarding } from '@/contexts/OnboardingContext'
+import { useTranslation } from '@/i18n'
 
 interface Branch {
   id: number
@@ -27,6 +28,7 @@ interface Branch {
 }
 
 export default function BranchPage(): React.ReactElement {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { skipWelcomeWizard } = useOnboarding()
   const [selectedBranchId, setSelectedBranchId] = useState<number | null>(null)
@@ -85,7 +87,7 @@ export default function BranchPage(): React.ReactElement {
           ) : branches.length === 0 ? (
             <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/70">
               <Building2 className="w-12 h-12 mx-auto mb-3 opacity-40" />
-              <p>No branches found. You can set this later in your account settings.</p>
+              <p>{t('branch.noBranchesFoundYouCan')}</p>
             </div>
           ) : (
             branches.map((branch) => {

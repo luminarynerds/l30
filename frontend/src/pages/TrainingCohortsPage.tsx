@@ -31,8 +31,10 @@ import {
   type CohortTraining,
 } from '@/api/api'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import { useTranslation } from '@/i18n'
 
 export default function TrainingCohortsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
 
   const [statusFilter, setStatusFilter] = useState('')
@@ -74,7 +76,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
       setShowModal(false)
       resetForm()
     },
-    onError: () => toast.error('Failed to create cohort'),
+    onError: () => toast.error(t('trainingCohorts.failedToCreateCohort')),
   })
 
   const updateMutation = useMutation({
@@ -87,7 +89,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
       setEditingCohort(null)
       resetForm()
     },
-    onError: () => toast.error('Failed to update cohort'),
+    onError: () => toast.error(t('trainingCohorts.failedToUpdateCohort')),
   })
 
   const deleteMutation = useMutation({
@@ -98,7 +100,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
       setDeleteConfirm(null)
       setSelectedCohort(null)
     },
-    onError: () => toast.error('Failed to delete cohort'),
+    onError: () => toast.error(t('trainingCohorts.failedToDeleteCohort')),
   })
 
   const addMemberMutation = useMutation({
@@ -111,7 +113,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
       setNewMemberUserId('')
       setNewMemberRole('member')
     },
-    onError: () => toast.error('Failed to add member'),
+    onError: () => toast.error(t('trainingCohorts.failedToAddMember')),
   })
 
   const removeMemberMutation = useMutation({
@@ -121,7 +123,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
       toast.success('Member removed')
       queryClient.invalidateQueries({ queryKey: ['cohort', selectedCohort?.id] })
     },
-    onError: () => toast.error('Failed to remove member'),
+    onError: () => toast.error(t('trainingCohorts.failedToRemoveMember')),
   })
 
   const removeTrainingMutation = useMutation({
@@ -131,7 +133,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
       toast.success('Training removed')
       queryClient.invalidateQueries({ queryKey: ['cohort', selectedCohort?.id] })
     },
-    onError: () => toast.error('Failed to remove training'),
+    onError: () => toast.error(t('trainingCohorts.failedToRemoveTraining')),
   })
 
   const resetForm = () => {
@@ -185,7 +187,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
               <Users className="w-8 h-8 text-lsc-orange" />
               Training Cohorts
             </h1>
-            <p className="text-earth-600 dark:text-earth-300 mt-1">Manage staff training groups and assignments</p>
+            <p className="text-earth-600 dark:text-earth-300 mt-1">{t('trainingCohorts.manageStaffTrainingGroupsAnd')}</p>
           </div>
           <button
             onClick={() => { resetForm(); setEditingCohort(null); setShowModal(true) }}
@@ -397,7 +399,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                           ))}
                         </div>
                       ) : (
-                        <p className="text-earth-600 dark:text-earth-300 text-center py-4">No training assigned yet.</p>
+                        <p className="text-earth-600 dark:text-earth-300 text-center py-4">{t('trainingCohorts.noTrainingAssignedYet')}</p>
                       )}
                     </div>
                   </>
@@ -406,7 +408,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
             ) : (
               <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-8 text-center">
                 <Users className="w-12 h-12 text-earth-300 dark:text-earth-300 mx-auto mb-4" />
-                <p className="text-earth-600 dark:text-earth-300">Select a cohort to view details</p>
+                <p className="text-earth-600 dark:text-earth-300">{t('trainingCohorts.selectACohortToView')}</p>
               </div>
             )}
           </div>

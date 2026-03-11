@@ -9,6 +9,7 @@ import {
   Clock,
   AlertCircle,
 } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 interface ExternalServicePanelProps {
   closureId: number
@@ -44,6 +45,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
   appleMaps,
   onUpdate,
 }) => {
+  const { t } = useTranslation()
   const [isUpdating, setIsUpdating] = useState(false)
   const [expandedService, setExpandedService] = useState<string | null>(null)
 
@@ -51,7 +53,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
     {
       key: 'website',
       label: 'Website',
-      description: 'Update homepage and location page',
+      description: t('components.closureManagement.externalServicePanel.updateHomepageAndLocationPage'),
       icon: <Globe className="w-6 h-6" />,
       link: 'https://example.com/admin',
       linkLabel: 'Edit Website',
@@ -59,7 +61,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
     {
       key: 'phoneMessage',
       label: 'Phone Message',
-      description: 'Update IVR/voicemail message',
+      description: t('components.closureManagement.externalServicePanel.updateIvrVoicemailMessage'),
       icon: <Phone className="w-6 h-6" />,
       link: 'https://phone.example.com/ivr',
       linkLabel: 'Update Message',
@@ -67,7 +69,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
     {
       key: 'socialMedia',
       label: 'Social Media',
-      description: 'Post on Bluesky, Mastodon',
+      description: t('components.closureManagement.externalServicePanel.postOnBlueskyMastodon'),
       icon: <MessageSquare className="w-6 h-6" />,
       link: 'https://bsky.app/profile/library2030.org',
       linkLabel: 'Post Update',
@@ -75,7 +77,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
     {
       key: 'googleMaps',
       label: 'Google Maps',
-      description: 'Update Google Business Profile',
+      description: t('components.closureManagement.externalServicePanel.updateGoogleBusinessProfile'),
       icon: <MapPin className="w-6 h-6" />,
       link: 'https://business.google.com',
       linkLabel: 'Google Business',
@@ -83,7 +85,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
     {
       key: 'appleMaps',
       label: 'Apple Maps',
-      description: 'Update Apple Maps hours',
+      description: t('components.closureManagement.externalServicePanel.updateAppleMapsHours'),
       icon: <MapPin className="w-6 h-6" />,
       link: 'https://maps.apple.com',
       linkLabel: 'Apple Maps',
@@ -125,7 +127,7 @@ export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
         <div className="flex items-start gap-3">
           <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
           <div className="text-sm text-earth-800 dark:text-lsc-orange-light">
-            <p className="font-medium">Update all external services</p>
+            <p className="font-medium">{t('components.closureManagement.externalServicePanel.updateAllExternalServices')}</p>
             <p className="mt-1">
               Click on each service to open it in a new window. Mark as complete when done.
             </p>

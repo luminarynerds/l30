@@ -10,6 +10,7 @@ import { clsx, formatDate } from '@/utils/helpers'
 import toast from 'react-hot-toast'
 import { ReviewResponse, eventReviewResponseAPI, strainReviewResponseAPI, indieEbookReviewResponseAPI } from '@/api/review-response-api'
 import ResponseComposerDialog from './ResponseComposerDialog'
+import { useTranslation } from '@/i18n'
 
 interface ReviewResponsesSectionProps {
   reviewType: 'event' | 'strain' | 'indie-ebook'
@@ -26,6 +27,7 @@ export default function ReviewResponsesSection({
   canRespond,
   currentUserId,
 }: ReviewResponsesSectionProps): React.ReactElement {
+  const { t } = useTranslation()
   const [isComposerOpen, setIsComposerOpen] = useState(false)
   const queryClient = useQueryClient()
 
@@ -103,7 +105,7 @@ export default function ReviewResponsesSection({
         <div className="py-6 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
           <p className="text-sm">No responses yet</p>
           {shouldShowComposer && (
-            <p className="text-xs mt-2">Be the first to respond to this review</p>
+            <p className="text-xs mt-2">{t('components.reviewResponsesSection.beTheFirstToRespond')}</p>
           )}
         </div>
       ) : (

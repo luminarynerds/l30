@@ -11,6 +11,7 @@ import {
   AlertCircle,
 } from 'lucide-react'
 import { NotificationPreferences } from '../../api/api'
+import { useTranslation } from '@/i18n'
 
 interface NotificationsSectionProps {
   preferences: NotificationPreferences | null
@@ -25,6 +26,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
   saving,
   onUpdate,
 }) => {
+  const { t } = useTranslation()
   const [pendingChanges, setPendingChanges] = useState<Record<string, boolean | number>>({})
   const isDirty = Object.keys(pendingChanges).length > 0
 
@@ -59,7 +61,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
     return (
       <div className="text-center py-12">
         <Bell className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Unable to load notification preferences</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.account.notificationsSection.unableToLoadNotificationPreferences')}</p>
       </div>
     )
   }

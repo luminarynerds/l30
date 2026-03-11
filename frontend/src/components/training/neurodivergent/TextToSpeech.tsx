@@ -5,6 +5,7 @@
 import { useState, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { Volume2, VolumeX, Play, Pause, RotateCcw } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface TextToSpeechProps {
   text: string;
@@ -13,6 +14,7 @@ interface TextToSpeechProps {
 }
 
 export function TextToSpeech({ text, enabled, onToggle }: TextToSpeechProps) {
+  const { t } = useTranslation()
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -23,7 +25,7 @@ export function TextToSpeech({ text, enabled, onToggle }: TextToSpeechProps) {
 
   const speak = () => {
     if (!('speechSynthesis' in window)) {
-      toast.error('Text-to-speech is not supported in your browser.');
+      toast.error(t('components.training.textToSpeech.textToSpeechIsNot'));
       return;
     }
     window.speechSynthesis.cancel();

@@ -14,8 +14,10 @@ import {
   Phone,
   Mail,
 } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 export default function TermsOfServicePage(): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -26,11 +28,11 @@ export default function TermsOfServicePage(): React.ReactElement {
           </div>
           <div>
             <h1 className="text-3xl font-serif font-bold">Terms of Service</h1>
-            <p className="text-lsc-border">Last updated: January 2026</p>
+            <p className="text-lsc-border">{t('termsOfService.lastUpdatedMarchEst')}</p>
           </div>
         </div>
         <p className="text-lg text-sage-100 max-w-3xl">
-          Welcome to Library 2030, Somewhere North. By using our services, facilities, and resources, you agree to these terms and conditions.
+          Welcome to Little Schitt Creek, Somewhere North. By using our services, facilities, and resources, you agree to these terms and conditions.
         </p>
       </div>
 
@@ -40,7 +42,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           Agreement to Terms
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          These Terms of Service govern your use of the Library 2030's physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.
+          These Terms of Service govern your use of the Little Schitt Creek Regional Library's physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.
         </p>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
           If you do not agree with any part of these terms, please contact us to discuss your concerns or refrain from using our services.
@@ -62,7 +64,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
-              Library cards are free for residents of the Library 2030 service area
+              Library cards are free for residents of the Little Schitt Creek service area
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
@@ -269,7 +271,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           </h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          Library 2030 provides services and resources in good faith but cannot guarantee:
+          Little Schitt Creek Regional Library provides services and resources in good faith but cannot guarantee:
         </p>
         <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-4">
           <li className="flex items-start gap-2">

@@ -23,6 +23,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
+import { useTranslation } from '@/i18n'
 
 interface CascadeData {
   id: number
@@ -47,6 +48,7 @@ interface CascadeContact {
 }
 
 export default function EmergencyOperationsCascadePage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -120,7 +122,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
       setCascades(data)
     } catch (error: unknown) {
       console.error("Error loading cascades:", error)
-      toast.error("Failed to load cascades")
+      toast.error(t('emergencyOperationsCascade.failedToLoadCascades'))
     } finally {
       setIsLoading(false)
     }
@@ -128,7 +130,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
 
   const handleCreateCascade = async () => {
     if (!cascadeForm.cascade_name.trim()) {
-      toast.error("Please provide a cascade name")
+      toast.error(t('emergencyOperationsCascade.pleaseProvideACascadeName'))
       return
     }
 
@@ -144,13 +146,13 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
         max_contact_levels: cascadeForm.max_contact_levels,
       })
 
-      toast.success("Emergency cascade created successfully")
+      toast.success(t('emergencyOperationsCascade.emergencyCascadeCreatedSuccessfully'))
       setShowCreateCascadeModal(false)
       resetCascadeForm()
       loadCascades()
     } catch (error: unknown) {
       console.error("Error creating cascade:", error)
-      toast.error("Failed to create cascade")
+      toast.error(t('emergencyOperationsCascade.failedToCreateCascade'))
     } finally {
       setIsSaving(false)
     }
@@ -158,12 +160,12 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
 
   const handleAddContact = async () => {
     if (!selectedCascade || !contactForm.contact_name || !contactForm.contact_role) {
-      toast.error("Please fill in all required fields")
+      toast.error(t('emergencyOperationsCascade.pleaseFillInAllRequired'))
       return
     }
 
     if (!contactForm.contact_email && !contactForm.contact_phone) {
-      toast.error("Please provide at least an email or phone number")
+      toast.error(t('emergencyOperationsCascade.pleaseProvideAtLeastAn'))
       return
     }
 
@@ -180,13 +182,13 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
         retry_attempts: contactForm.retry_attempts,
       })
 
-      toast.success("Contact added to cascade")
+      toast.success(t('emergencyOperationsCascade.contactAddedToCascade'))
       setShowAddContactModal(false)
       resetContactForm()
       // Reload contacts list would go here
     } catch (error: unknown) {
       console.error("Error adding contact:", error)
-      toast.error("Failed to add contact")
+      toast.error(t('emergencyOperationsCascade.failedToAddContact'))
     } finally {
       setIsSaving(false)
     }
@@ -194,7 +196,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
 
   const handleExecuteCascade = async () => {
     if (!selectedCascade || !executeForm.trigger_reason.trim()) {
-      toast.error("Please provide a trigger reason")
+      toast.error(t('emergencyOperationsCascade.pleaseProvideATriggerReason'))
       return
     }
 
@@ -205,12 +207,12 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
         executeForm.trigger_reason
       )
 
-      toast.success("Emergency cascade executed - contacting all levels...")
+      toast.success(t('emergencyOperationsCascade.emergencyCascadeExecutedContactingAll'))
       setShowExecuteModal(false)
       setExecuteForm({ trigger_reason: "" })
     } catch (error: unknown) {
       console.error("Error executing cascade:", error)
-      toast.error("Failed to execute cascade")
+      toast.error(t('emergencyOperationsCascade.failedToExecuteCascade'))
     } finally {
       setIsSaving(false)
     }
@@ -258,7 +260,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
             </button>
             <div>
               <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Emergency Contact Cascades</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">Multi-level emergency notification system</p>
+              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsCascade.multiLevelEmergencyNotificationSystem')}</p>
             </div>
           </div>
           <button
@@ -351,8 +353,8 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
         ) : (
           <div className="bg-earth-50 dark:bg-earth-800/20 border-2 border-earth-200 dark:border-earth-700 rounded-lg p-8 text-center mb-8">
             <Phone className="w-12 h-12 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-3" />
-            <p className="text-earth-700 dark:text-earth-200 font-semibold">No cascades created yet</p>
-            <p className="text-earth-600 dark:text-earth-300 text-sm">Create your first cascade to get started with emergency notifications</p>
+            <p className="text-earth-700 dark:text-earth-200 font-semibold">{t('emergencyOperationsCascade.noCascadesCreatedYet')}</p>
+            <p className="text-earth-600 dark:text-earth-300 text-sm">{t('emergencyOperationsCascade.createYourFirstCascadeTo')}</p>
           </div>
         )}
 
@@ -430,7 +432,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                 ))}
               </div>
             ) : (
-              <p className="text-earth-600 dark:text-earth-300 text-center py-8">No contacts added to this cascade yet</p>
+              <p className="text-earth-600 dark:text-earth-300 text-center py-8">{t('emergencyOperationsCascade.noContactsAddedToThis')}</p>
             )}
           </div>
         )}
@@ -466,7 +468,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                 <textarea
                   value={cascadeForm.cascade_description}
                   onChange={(e) => setCascadeForm({ ...cascadeForm, cascade_description: e.target.value })}
-                  placeholder="Describe the purpose of this cascade..."
+                  placeholder={t('emergencyOperationsCascade.describeThePurposeOfThis')}
                   className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-purple-500 outline-none"
                   rows={2}
                 />
@@ -572,7 +574,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                 <textarea
                   value={executeForm.trigger_reason}
                   onChange={(e) => setExecuteForm({ ...executeForm, trigger_reason: e.target.value })}
-                  placeholder="Describe the emergency situation..."
+                  placeholder={t('emergencyOperationsCascade.describeTheEmergencySituation')}
                   className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-red-500 outline-none"
                   rows={3}
                 />

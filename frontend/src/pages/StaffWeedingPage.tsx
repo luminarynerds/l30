@@ -15,6 +15,7 @@ import type {
   WeedingStatus, WeedingReason, DisposalMethod,
 } from "../api/weeding-api"
 import * as weedingApi from "../api/weeding-api"
+import { useTranslation } from '@/i18n'
 
 // ============ Constants ============
 
@@ -68,6 +69,7 @@ const CONDITION_COLORS: Record<string, string> = {
 // ============ Sub-components ============
 
 function CrewScoreBadge({ score }: { score: number | null }) {
+  const { t } = useTranslation()
   if (score === null || score === undefined) return null
   let color = "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
   if (score >= 75) color = "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
@@ -170,7 +172,7 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
             <span className="text-4xl font-bold text-lsc-green">{summary.avg_crew_score !== null ? Math.round(summary.avg_crew_score) : "—"}</span>
             <span className="text-sm text-earth-500 dark:text-earth-300 mb-1">/ 100</span>
           </div>
-          <p className="text-xs text-earth-400 dark:text-earth-300 mt-2">Higher scores indicate stronger weeding candidates</p>
+          <p className="text-xs text-earth-400 dark:text-earth-300 mt-2">{t('staffWeeding.higherScoresIndicateStrongerWeeding')}</p>
         </div>
 
         <div className="bg-white dark:bg-earth-800 rounded-xl p-5 border border-earth-200 dark:border-earth-700">
@@ -183,7 +185,7 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
               </div>
             ))}
             {Object.keys(summary.by_reason).length === 0 && (
-              <p className="text-sm text-earth-400 dark:text-earth-300">No active candidates. Run an analysis to get started.</p>
+              <p className="text-sm text-earth-400 dark:text-earth-300">{t('staffWeeding.noActiveCandidatesRunAn')}</p>
             )}
           </div>
         </div>
@@ -248,7 +250,7 @@ function CandidatesTab({ token }: { token: string }) {
   const handleWithdraw = async (id: number, method: DisposalMethod) => {
     try {
       await weedingApi.withdrawCandidate(token, id, { disposal_method: method })
-      toast.success("Item withdrawn from collection")
+      toast.success(t('staffWeeding.itemWithdrawnFromCollection'))
       load()
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Withdraw failed")
@@ -350,7 +352,7 @@ function CandidatesTab({ token }: { token: string }) {
       ) : candidates.length === 0 ? (
         <div className="text-center py-12 text-earth-400 dark:text-earth-300">
           <Leaf className="h-12 w-12 mx-auto mb-3 opacity-50" />
-          <p>No weeding candidates found. Run an analysis to generate recommendations.</p>
+          <p>{t('staffWeeding.noWeedingCandidatesFoundRun')}</p>
         </div>
       ) : (
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
@@ -507,7 +509,7 @@ function CandidateRow({
                 <p className="text-earth-600 dark:text-earth-300">Total Checkouts: {c.total_checkouts}</p>
                 <p className="text-earth-600 dark:text-earth-300">Last Checkout: {c.last_checkout_date || "Never"}</p>
                 <p className="text-earth-600 dark:text-earth-300">Age: {c.years_since_acquisition ? c.years_since_acquisition + " years" : "N/A"}</p>
-                {c.never_circulated && <p className="text-red-600 dark:text-red-400 font-medium">Never circulated since acquisition</p>}
+                {c.never_circulated && <p className="text-red-600 dark:text-red-400 font-medium">{t('staffWeeding.neverCirculatedSinceAcquisition')}</p>}
               </div>
               <div className="space-y-1">
                 <p className="font-medium text-earth-700 dark:text-earth-200">Analysis</p>
@@ -541,7 +543,7 @@ function SectionPressureTab({ token }: { token: string }) {
     setLoading(true)
     weedingApi.getSectionPressure(token)
       .then(r => setSections(r.sections))
-      .catch(() => toast.error("Failed to load section data"))
+      .catch(() => toast.error(t('staffWeeding.failedToLoadSectionData')))
       .finally(() => setLoading(false))
   }, [token])
 
@@ -549,9 +551,9 @@ function SectionPressureTab({ token }: { token: string }) {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-earth-800 dark:text-earth-100">Space Pressure by Section</h2>
+      <h2 className="text-lg font-semibold text-earth-800 dark:text-earth-100">{t('staffWeeding.spacePressureBySection')}</h2>
       {sections.length === 0 ? (
-        <p className="text-center text-earth-400 dark:text-earth-300 py-8">No section data available.</p>
+        <p className="text-center text-earth-400 dark:text-earth-300 py-8">{t('staffWeeding.noSectionDataAvailable')}</p>
       ) : (
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
           <table className="w-full text-sm">
@@ -602,7 +604,7 @@ function DuplicatesTab({ token }: { token: string }) {
     setLoading(true)
     weedingApi.getDuplicates(token)
       .then(r => { setGroups(r.groups); setTotalExcess(r.total_excess_copies) })
-      .catch(() => toast.error("Failed to load duplicate data"))
+      .catch(() => toast.error(t('staffWeeding.failedToLoadDuplicateData')))
       .finally(() => setLoading(false))
   }, [token])
 
@@ -617,7 +619,7 @@ function DuplicatesTab({ token }: { token: string }) {
         )}
       </div>
       {groups.length === 0 ? (
-        <p className="text-center text-earth-400 dark:text-earth-300 py-8">No excess duplicates detected.</p>
+        <p className="text-center text-earth-400 dark:text-earth-300 py-8">{t('staffWeeding.noExcessDuplicatesDetected')}</p>
       ) : (
         <div className="space-y-3">
           {groups.map(g => (
@@ -678,7 +680,7 @@ function SupersededTab({ token }: { token: string }) {
     setLoading(true)
     weedingApi.getSupersededEditions(token)
       .then(r => setItems(r.items))
-      .catch(() => toast.error("Failed to load superseded editions"))
+      .catch(() => toast.error(t('staffWeeding.failedToLoadSupersededEditions')))
       .finally(() => setLoading(false))
   }, [token])
 
@@ -688,7 +690,7 @@ function SupersededTab({ token }: { token: string }) {
     <div className="space-y-4">
       <h2 className="text-lg font-semibold text-earth-800 dark:text-earth-100">Superseded Editions</h2>
       {items.length === 0 ? (
-        <p className="text-center text-earth-400 dark:text-earth-300 py-8">No superseded editions detected.</p>
+        <p className="text-center text-earth-400 dark:text-earth-300 py-8">{t('staffWeeding.noSupersededEditionsDetected')}</p>
       ) : (
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
           <table className="w-full text-sm">

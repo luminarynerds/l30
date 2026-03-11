@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, Plus, Calendar, Clock, MapPin } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface OrientationItem {
   id: number
@@ -51,6 +52,7 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
   items,
   onSuccess,
 }) => {
+  const { t } = useTranslation()
   const [showNewForm, setShowNewForm] = useState(false);
   const [formData, setFormData] = useState({
     activity_title: '',
@@ -85,7 +87,7 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.activity_title || !formData.scheduled_time || !formData.duration_minutes) {
-      toast.error('Please fill in required fields');
+      toast.error(t('components.staff.orientationSchedulingForm.pleaseFillInRequiredFields'));
       return;
     }
 
@@ -110,7 +112,7 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle>Day One Orientation Schedule</CardTitle>
+        <CardTitle>{t('components.staff.orientationSchedulingForm.dayOneOrientationSchedule')}</CardTitle>
         <Button
           onClick={() => setShowNewForm(!showNewForm)}
           size="sm"
@@ -144,7 +146,7 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
               <Label htmlFor="description">Description</Label>
               <Textarea
                 id="description"
-                placeholder="Activity details and agenda..."
+                placeholder={t('components.staff.orientationSchedulingForm.activityDetailsAndAgenda')}
                 value={formData.description}
                 onChange={(e) =>
                   setFormData({ ...formData, description: e.target.value })
@@ -203,7 +205,7 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
               <Input
                 id="facilitator_id"
                 type="number"
-                placeholder="Staff member leading this activity"
+                placeholder={t('components.staff.orientationSchedulingForm.staffMemberLeadingThisActivity')}
                 value={formData.facilitator_id}
                 onChange={(e) =>
                   setFormData({ ...formData, facilitator_id: e.target.value })
@@ -287,7 +289,7 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
                 </div>
               ))
           ) : (
-            <p className="text-earth-600 dark:text-earth-300 text-center py-8">No activities scheduled yet</p>
+            <p className="text-earth-600 dark:text-earth-300 text-center py-8">{t('components.staff.orientationSchedulingForm.noActivitiesScheduledYet')}</p>
           )}
         </div>
       </CardContent>

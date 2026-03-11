@@ -1,5 +1,6 @@
 import React from 'react';
 import { Activity, AlertCircle, CheckCircle, Clock, Trash2 } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface AuditEntry {
   id: number;
@@ -41,6 +42,7 @@ export function AuditTrailViewer({
   subtitle = 'Learn from changes made to the system',
   onEntityClick,
 }: AuditTrailViewerProps) {
+  const { t } = useTranslation()
   const [expandedId, setExpandedId] = React.useState<number | null>(null);
   const [filterType, setFilterType] = React.useState<string | null>(null);
 
@@ -185,7 +187,7 @@ export function AuditTrailViewer({
       {filteredEntries.length === 0 ? (
         <div className="text-center py-8 text-earth-600 dark:text-earth-300">
           <Clock aria-hidden="true" size={32} className="mx-auto mb-2 opacity-50" />
-          <p>No activity to display</p>
+          <p>{t('components.auditTrailViewer.noActivityToDisplay')}</p>
         </div>
       ) : (
         <div className="space-y-2">

@@ -34,6 +34,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { useTranslation } from '@/i18n'
 
 interface FocusTimeEmergencyOverrideProps {
   focusBlockId: number
@@ -57,6 +58,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
   backupContactId,
   onSuccess,
 }) => {
+  const { t } = useTranslation()
   const [showWarning, setShowWarning] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
   const [formData, setFormData] = useState({
@@ -76,7 +78,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
         requires_escalation: formData.requires_escalation,
       }),
     onSuccess: () => {
-      toast.error('Focus time has been interrupted for emergency')
+      toast.error(t('components.staff.focusTimeEmergencyOverride.focusTimeHasBeenInterrupted'))
       setFormData({
         reason: '',
         description: '',
@@ -97,12 +99,12 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
 
   const handleInitiateOverride = () => {
     if (!formData.reason) {
-      toast.error('Please select a reason')
+      toast.error(t('components.staff.focusTimeEmergencyOverride.pleaseSelectAReason'))
       return
     }
 
     if (!formData.description.trim()) {
-      toast.error('Please describe the emergency')
+      toast.error(t('components.staff.focusTimeEmergencyOverride.pleaseDescribeTheEmergency'))
       return
     }
 
@@ -139,10 +141,10 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-700 rounded-lg p-3 space-y-2">
               <div className="font-semibold text-red-900 dark:text-red-200">Important Reminders:</div>
               <ul className="text-sm text-red-800 dark:text-red-300 space-y-1 ml-4 list-disc">
-                <li>Only use for genuine emergencies</li>
-                <li>Staff member may be frustrated by interruption</li>
-                <li>This will be logged and tracked</li>
-                <li>Manager will be notified</li>
+                <li>{t('components.staff.focusTimeEmergencyOverride.onlyUseForGenuineEmergencies')}</li>
+                <li>{t('components.staff.focusTimeEmergencyOverride.staffMemberMayBeFrustrated')}</li>
+                <li>{t('components.staff.focusTimeEmergencyOverride.thisWillBeLoggedAnd')}</li>
+                <li>{t('components.staff.focusTimeEmergencyOverride.managerWillBeNotified')}</li>
               </ul>
             </div>
 
@@ -175,7 +177,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
               <Label htmlFor="description">Emergency Description *</Label>
               <Textarea
                 id="description"
-                placeholder="Explain the emergency and why interruption is necessary..."
+                placeholder={t('components.staff.focusTimeEmergencyOverride.explainTheEmergencyAndWhy')}
                 value={formData.description}
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, description: e.target.value }))
@@ -294,10 +296,10 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
               <div>
                 <strong>Notifications:</strong>
                 <ul className="ml-4 mt-1 space-y-1 list-disc text-xs">
-                  <li>Staff member will be notified immediately</li>
-                  {backupContactId && <li>Backup contact will be called</li>}
-                  <li>Manager will receive alert</li>
-                  <li>Event will be logged for review</li>
+                  <li>{t('components.staff.focusTimeEmergencyOverride.staffMemberWillBeNotified')}</li>
+                  {backupContactId && <li>{t('components.staff.focusTimeEmergencyOverride.backupContactWillBeCalled')}</li>}
+                  <li>{t('components.staff.focusTimeEmergencyOverride.managerWillReceiveAlert')}</li>
+                  <li>{t('components.staff.focusTimeEmergencyOverride.eventWillBeLoggedFor')}</li>
                 </ul>
               </div>
             </div>
@@ -363,7 +365,7 @@ export const FocusTimeOverrideResolution: React.FC<FocusTimeOverrideResolutionPr
   const resolveMutation = useMutation({
     mutationFn: () => resolveFocusTimeOverride(override.id, resolutionNotes),
     onSuccess: () => {
-      toast.success('Emergency override has been marked as resolved')
+      toast.success(t('components.staff.focusTimeEmergencyOverride.emergencyOverrideHasBeenMarked'))
       setResolutionNotes('')
       onSuccess?.()
     },
@@ -402,7 +404,7 @@ export const FocusTimeOverrideResolution: React.FC<FocusTimeOverrideResolutionPr
       </CardHeader>
       <CardContent className="space-y-3">
         <Textarea
-          placeholder="How was this emergency resolved? What actions were taken?"
+          placeholder={t('components.staff.focusTimeEmergencyOverride.howWasThisEmergencyResolved')}
           value={resolutionNotes}
           onChange={(e) => setResolutionNotes(e.target.value)}
           rows={3}

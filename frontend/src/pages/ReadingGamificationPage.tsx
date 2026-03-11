@@ -30,11 +30,13 @@ import {
   type LeaderboardEntry,
 } from '@/api/reading-gamification-api'
 import { useAuth } from '@/contexts/AuthContext'
+import { useTranslation } from '@/i18n'
 
 type TabType = 'overview' | 'leaderboard' | 'achievements' | 'community'
 type LeaderboardPeriod = 'day' | 'week' | 'month' | 'year' | 'all'
 
 export default function ReadingGamificationPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const queryClient = useQueryClient()
 
@@ -87,7 +89,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
       setLogBookTitle('')
       setLogNotes('')
     },
-    onError: () => toast.error('Failed to log reading'),
+    onError: () => toast.error(t('readingGamification.failedToLogReading')),
   })
 
   const handleLogSubmit = (e: React.FormEvent) => {
@@ -120,7 +122,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
             <Trophy className="w-8 h-8 text-lsc-orange" />
             Reading Challenge
           </h1>
-          <p className="text-earth-600 dark:text-earth-300 mt-2">Track your reading, earn achievements, and compete with the community</p>
+          <p className="text-earth-600 dark:text-earth-300 mt-2">{t('readingGamification.trackYourReadingEarnAchievements')}</p>
         </div>
 
         {/* Quick Stats & Log Button */}
@@ -274,7 +276,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
               </div>
             ) : (
               <div className="text-center py-12">
-                <p className="text-earth-600 dark:text-earth-300">Log in to see your reading stats</p>
+                <p className="text-earth-600 dark:text-earth-300">{t('readingGamification.logInToSeeYour')}</p>
               </div>
             )}
           </>
@@ -499,7 +501,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                     type="text"
                     value={logBookTitle}
                     onChange={(e) => setLogBookTitle(e.target.value)}
-                    placeholder="What are you reading?"
+                    placeholder={t('readingGamification.whatAreYouReading')}
                     className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>

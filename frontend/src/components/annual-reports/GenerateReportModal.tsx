@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 interface GenerateReportModalProps {
   onClose: () => void
@@ -17,6 +18,7 @@ export default function GenerateReportModal({
   states,
   fiscalYears,
 }: GenerateReportModalProps): React.ReactElement {
+  const { t } = useTranslation()
   const [fiscalYear, setFiscalYear] = useState<number>(fiscalYears[0])
   const [stateCode, setStateCode] = useState<string>(states[0]?.code || '')
   const [libraryName, setLibraryName] = useState<string>('Little Schitt Creek')
@@ -25,7 +27,7 @@ export default function GenerateReportModal({
     e.preventDefault()
 
     if (!fiscalYear || !stateCode || !libraryName.trim()) {
-      toast.error('Please fill in all fields')
+      toast.error(t('components.annualReports.generateReport.pleaseFillInAllFields'))
       return
     }
 

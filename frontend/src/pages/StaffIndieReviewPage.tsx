@@ -378,7 +378,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
                 rows={2}
-                placeholder="Tell the author why their book was rejected..."
+                placeholder={'Tell the author why their book was rejected...'}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
@@ -516,7 +516,7 @@ function AuthorVerificationCard({ author, onVerify }: {
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Any notes about this author..."
+              placeholder={'Any notes about this author...'}
               className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
             />
           </div>

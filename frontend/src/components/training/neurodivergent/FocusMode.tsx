@@ -5,6 +5,7 @@
  */
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { Focus as FocusIcon, X, Minus, Play, Pause, ChevronUp, ChevronDown } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface FocusModeProps {
   enabled: boolean;
@@ -18,6 +19,7 @@ interface ReadingRulerProps {
 }
 
 function ReadingRuler({ enabled, onToggle }: ReadingRulerProps) {
+  const { t } = useTranslation()
   const [position, setPosition] = useState(200);
   const [rulerHeight, setRulerHeight] = useState(80);
 
@@ -268,7 +270,7 @@ export function FocusMode({ enabled, onToggle, children }: FocusModeProps) {
               ? 'bg-lsc-orange text-white'
               : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80'
           }`}
-          title="Reading ruler helps you focus on one line at a time"
+          title={t('components.training.focusMode.readingRulerHelpsYouFocus')}
         >
           Reading Ruler
         </button>
@@ -279,7 +281,7 @@ export function FocusMode({ enabled, onToggle, children }: FocusModeProps) {
               ? 'bg-lsc-orange text-white'
               : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80'
           }`}
-          title="Auto-scroll reads at your pace"
+          title={t('components.training.focusMode.autoScrollReadsAtYour')}
         >
           Auto-Scroll
         </button>

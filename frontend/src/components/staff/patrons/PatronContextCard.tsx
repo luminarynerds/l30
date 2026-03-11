@@ -16,6 +16,7 @@ import {
   BookOpen,
   Trophy,
 } from "lucide-react"
+import { useTranslation } from '@/i18n'
 
 interface PatronContextCardProps {
   patronId: number
@@ -123,6 +124,7 @@ const priorityColors: Record<string, string> = {
 }
 
 export function PatronContextCard({ patronId }: PatronContextCardProps) {
+  const { t } = useTranslation()
   const [data, setData] = useState<PatronContextCardData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -168,7 +170,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
   if (error || !data) {
     return (
       <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 text-red-700 dark:text-red-400">
-        <p className="font-medium">Error loading patron context</p>
+        <p className="font-medium">{t('components.staff.patronContextCard.errorLoadingPatronContext')}</p>
         <p className="text-sm mt-1">{error || "Patron not found"}</p>
       </div>
     )
@@ -349,7 +351,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
                 {data.holds.ready_items.slice(0, 3).map((item) => (
                   <div key={item.id} className="text-xs bg-green-50 dark:bg-green-900/20 p-2 rounded border border-green-200 dark:border-green-800">
                     <p className="font-medium truncate">{item.title}</p>
-                    <p className="text-green-700 dark:text-green-300">Ready to pick up</p>
+                    <p className="text-green-700 dark:text-green-300">{t('components.staff.patronContextCard.readyToPickUp')}</p>
                   </div>
                 ))}
               </div>

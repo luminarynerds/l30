@@ -19,6 +19,7 @@ import {
   type ChallengeReason,
   type ReconsiderationRequest,
 } from '../api/api'
+import { useTranslation } from '@/i18n'
 
 const INITIAL_FORM: ReconsiderationRequest = {
   title: '',
@@ -32,6 +33,7 @@ const INITIAL_FORM: ReconsiderationRequest = {
 }
 
 export default function BannedBooksPage() {
+  const { t } = useTranslation()
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState<ReconsiderationRequest>({ ...INITIAL_FORM })
 
@@ -65,19 +67,19 @@ export default function BannedBooksPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.title.trim()) {
-      toast.error('Please enter the title of the material')
+      toast.error(t('bannedBooks.pleaseEnterTheTitleOf'))
       return
     }
     if (!form.challenger_name.trim()) {
-      toast.error('Please enter your name')
+      toast.error(t('bannedBooks.pleaseEnterYourName'))
       return
     }
     if (!form.challenger_complaint.trim()) {
-      toast.error('Please describe your concern')
+      toast.error(t('bannedBooks.pleaseDescribeYourConcern'))
       return
     }
     if (!form.has_read_material) {
-      toast.error('You must confirm that you have read or viewed the material in its entirety')
+      toast.error(t('bannedBooks.youMustConfirmThatYou'))
       return
     }
     submitMutation.mutate(form)
@@ -277,7 +279,7 @@ export default function BannedBooksPage() {
               >
                 <ExternalLink className="w-5 h-5 text-lsc-orange" />
                 <div>
-                  <div className="font-medium text-lsc-dark dark:text-lsc-cream">Library Bill of Rights</div>
+                  <div className="font-medium text-lsc-dark dark:text-lsc-cream">{t('bannedBooks.libraryBillOfRights')}</div>
                   <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                     Core principles of intellectual freedom
                   </div>
@@ -481,7 +483,7 @@ export default function BannedBooksPage() {
                   value={form.challenger_complaint}
                   onChange={e => setForm(f => ({ ...f, challenger_complaint: e.target.value }))}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
-                  placeholder="Please describe your specific concerns about this material..."
+                  placeholder={t('bannedBooks.pleaseDescribeYourSpecificConcerns')}
                 />
               </div>
 
@@ -510,7 +512,7 @@ export default function BannedBooksPage() {
                     value={form.challenger_contact || ''}
                     onChange={e => setForm(f => ({ ...f, challenger_contact: e.target.value || null }))}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
-                    placeholder="How can we reach you with our response?"
+                    placeholder={t('bannedBooks.howCanWeReachYou')}
                   />
                 </div>
               </div>

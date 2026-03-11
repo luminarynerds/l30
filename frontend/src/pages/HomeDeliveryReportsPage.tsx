@@ -38,6 +38,7 @@ import {
   HomeDeliveryPatronReport,
   HomeDeliveryVolunteerReport,
 } from '../api/homeDeliveryApi';
+import { useTranslation } from '@/i18n'
 
 type Tab = 'overview' | 'deliveries' | 'patrons' | 'volunteers' | 'satisfaction' | 'export';
 
@@ -56,6 +57,7 @@ function StatCard({
   color?: string;
   trend?: { direction: 'up' | 'down'; value: string };
 }) {
+  const { t } = useTranslation()
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
       <div className="flex items-start justify-between mb-2">
@@ -186,7 +188,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
     onSuccess: (data) => {
       if (data.download_url) {
         window.open(data.download_url, '_blank');
-        toast.success('Export started — download link opened');
+        toast.success(t('homeDeliveryReports.exportStartedDownloadLinkOpened'));
       } else {
         toast.success(`Export requested (ID: ${data.export_id}) — check back shortly`);
       }
@@ -604,7 +606,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                     </table>
                   </div>
                 ) : (
-                  <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/80">No delivery report data</div>
+                  <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/80">{t('homeDeliveryReports.noDeliveryReportData')}</div>
                 )}
               </div>
             </div>
@@ -680,7 +682,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                     </table>
                   </div>
                 ) : (
-                  <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/80">No patron data available</div>
+                  <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/80">{t('homeDeliveryReports.noPatronDataAvailable')}</div>
                 )}
               </div>
             </div>
@@ -693,7 +695,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
               {volunteerRecognition && (
                 <div className="grid md:grid-cols-2 gap-6">
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Top Volunteers by Hours</h3>
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('homeDeliveryReports.topVolunteersByHours')}</h3>
                     <div className="space-y-3">
                       {volunteerRecognition.top_by_hours.slice(0, 5).map((v, i) => (
                         <div key={v.volunteer_id} className="flex items-center gap-3">
@@ -715,7 +717,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                     </div>
                   </div>
                   <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Top Volunteers by Deliveries</h3>
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('homeDeliveryReports.topVolunteersByDeliveries')}</h3>
                     <div className="space-y-3">
                       {volunteerRecognition.top_by_deliveries.slice(0, 5).map((v, i) => (
                         <div key={v.volunteer_id} className="flex items-center gap-3">
@@ -939,7 +941,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                   </div>
                 </>
               ) : (
-                <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">No satisfaction data available</div>
+                <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">{t('homeDeliveryReports.noSatisfactionDataAvailable')}</div>
               )}
             </div>
           )}

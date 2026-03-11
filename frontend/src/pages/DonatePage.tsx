@@ -18,6 +18,7 @@ import {
   ArrowRight
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
+import { useTranslation } from '@/i18n'
 
 interface DonationTier {
   name: string
@@ -31,7 +32,7 @@ const donationTiers: DonationTier[] = [
   {
     name: 'Friend',
     amount: '$25',
-    description: 'Perfect for showing your support',
+    description: t('donate.perfectForShowingYourSupport'),
     benefits: [
       'Recognition on our donor wall',
       'Quarterly newsletter',
@@ -41,7 +42,7 @@ const donationTiers: DonationTier[] = [
   {
     name: 'Supporter',
     amount: '$50',
-    description: 'Help us expand our collection',
+    description: t('donate.helpUsExpandOurCollection'),
     benefits: [
       'All Friend benefits',
       'Invitation to donor appreciation events',
@@ -52,7 +53,7 @@ const donationTiers: DonationTier[] = [
   {
     name: 'Patron',
     amount: '$100',
-    description: 'Make a meaningful impact',
+    description: t('donate.makeAMeaningfulImpact'),
     benefits: [
       'All Supporter benefits',
       'Name on a bookplate in a new book',
@@ -82,37 +83,38 @@ interface ImpactArea {
 
 const impactAreas: ImpactArea[] = [
   {
-    title: 'Indie Vault Access Cards',
-    description: 'Fund access cards that let patrons borrow eBooks from independent authors. Every card supports local writers and expands our indie collection.',
+    title: t('donate.indieVaultAccessCards'),
+    description: t('donate.fundAccessCardsThatLet'),
     icon: <Feather className="w-6 h-6" />,
   },
   {
     title: 'Children\'s Programs',
-    description: 'Fund storytime sessions, summer reading programs, and early literacy initiatives that help kids develop a love for reading.',
+    description: t('donate.fundStorytimeSessionsSummerReading'),
     icon: <Baby className="w-6 h-6" />,
   },
   {
     title: 'Technology Access',
-    description: 'Support public computer access, WiFi infrastructure, and digital literacy classes for community members.',
+    description: t('donate.supportPublicComputerAccessWifi'),
     icon: <Laptop className="w-6 h-6" />,
   },
   {
     title: 'Collection Expansion',
-    description: 'Help us add new books, audiobooks, DVDs, and digital resources to serve diverse community interests.',
+    description: t('donate.helpUsAddNewBooks'),
     icon: <BookOpen className="w-6 h-6" />,
   },
   {
     title: 'Community Events',
-    description: 'Enable author visits, workshops, book clubs, and cultural programs that bring our community together.',
+    description: t('donate.enableAuthorVisitsWorkshopsBook'),
     icon: <Users className="w-6 h-6" />,
   },
 ]
 
 export default function DonatePage(): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <StandardPageLayout
       title="Support Your Library"
-      subtitle="Your generosity helps us serve our community with free access to books, programs, technology, and so much more. Every donation makes a difference."
+      subtitle={t('donate.yourGenerosityHelpsUsServe')}
       icon={Heart}
     >
 
@@ -123,7 +125,7 @@ export default function DonatePage(): React.ReactElement {
             <CircleDollarSign aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <div>
-            <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Why Your Support Matters</h2>
+            <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('donate.whyYourSupportMatters')}</h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
               While the library receives public funding, donations allow us to go beyond the basics-expanding our collection, offering more programs, and serving more people. As a 501(c)(3) nonprofit, all donations are tax-deductible.
             </p>
@@ -320,7 +322,7 @@ export default function DonatePage(): React.ReactElement {
               <Feather aria-hidden="true" className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             </div>
             <div>
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">Gift an Indie Vault Access Card</h3>
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('donate.giftAnIndieVaultAccess')}</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
                 Know a reader who loves discovering new voices? Indie Vault cards give patrons access to our growing collection of eBooks from independent authors. Cards start at $20 and directly support both the library and local writers.
               </p>

@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
+import { useTranslation } from '@/i18n'
 
 type StatusFilter = 'all' | 'completed' | 'in_progress' | 'not_started';
 type SortField = 'title' | 'progress' | 'enrolled_at' | 'status';
@@ -55,6 +56,7 @@ interface MonthlyCompletion {
 }
 
 function getSimulatedDueDate(enrolledAt: string): Date {
+  const { t } = useTranslation()
   try {
     const enrolled = new Date(enrolledAt);
     return new Date(enrolled.getTime() + 30 * 24 * 60 * 60 * 1000);
@@ -398,7 +400,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
     <StaffLayout title="Training Center">
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Training Center</h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Manage your training and skill development</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffTrainingDashboard.manageYourTrainingAndSkill')}</p>
           </div>
 
           {/* Tab Navigation */}
@@ -675,7 +677,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
             {allCoursesLoading ? (
               <div className="h-32 flex items-center justify-center"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" /></div>
             ) : availableCourses.length === 0 ? (
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-8">You are enrolled in all available courses!</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-8">{t('staffTrainingDashboard.youAreEnrolledInAll')}</p>
             ) : (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {availableCourses.map((course: CourseListItem) => (

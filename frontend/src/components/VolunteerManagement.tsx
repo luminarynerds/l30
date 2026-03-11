@@ -31,6 +31,7 @@ import { volunteerApi } from '@/api/volunteerApi';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getVolunteerRoles, getSkillLevels } from '@/api/staff-api/volunteers';
 import type { VolunteerRoleOption, SkillLevelOption } from '@/api/staff-api/volunteers';
+import { useTranslation } from '@/i18n'
 
 // ============================================================================
 // TypeScript Interfaces
@@ -108,6 +109,7 @@ interface Appreciation {
 // ============================================================================
 
 export const VolunteerDashboard: React.FC = () => {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState('overview');
   const queryClient = useQueryClient();
 
@@ -403,7 +405,7 @@ const ShiftSignupDialog: React.FC<ShiftSignupDialogProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Find and Sign Up for Shifts</DialogTitle>
+          <DialogTitle>{t('components.volunteerManagement.findAndSignUpFor')}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <Select value={roleFilter} onValueChange={setRoleFilter}>
@@ -565,7 +567,7 @@ const HourLogDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => 
           <div>
             <label className="text-sm font-medium">Description</label>
             <Textarea
-              placeholder="What did you do?"
+              placeholder={t('components.volunteerManagement.whatDidYouDo')}
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
             />
@@ -591,7 +593,7 @@ const TrainingTab: React.FC = () => {
     <Card>
       <CardHeader>
         <CardTitle>Training Records</CardTitle>
-        <CardDescription>Track your training completion and renewals</CardDescription>
+        <CardDescription>{t('components.volunteerManagement.trackYourTrainingCompletionAnd')}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-3">
@@ -662,7 +664,7 @@ const SkillsTab: React.FC<SkillsTabProps> = ({ availableSkillLevels = [] }) => {
         <Card>
           <CardHeader>
             <CardTitle>Matched Opportunities</CardTitle>
-            <CardDescription>Opportunities that match your skills</CardDescription>
+            <CardDescription>{t('components.volunteerManagement.opportunitiesThatMatchYourSkills')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {matches.map((match: SkillMatch) => (
@@ -775,7 +777,7 @@ const RecognitionTab: React.FC = () => {
               ))}
             </div>
           ) : (
-            <p className="text-muted-foreground">No recognition yet. Keep up the great work!</p>
+            <p className="text-muted-foreground">{t('components.volunteerManagement.noRecognitionYetKeepUp')}</p>
           )}
         </CardContent>
       </Card>

@@ -2,6 +2,7 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Play, Clock } from 'lucide-react';
 import api from '../../api/api';
+import { useTranslation } from '@/i18n'
 
 interface Video {
   id: number;
@@ -16,6 +17,7 @@ interface Video {
 }
 
 export default function VideoTutorials() {
+  const { t } = useTranslation()
   const { data: videos, isLoading } = useQuery({
     queryKey: ['video-tutorials'],
     queryFn: async () => {
@@ -41,7 +43,7 @@ export default function VideoTutorials() {
   if (!videos || videos.length === 0) {
     return (
       <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
-        <p className="text-earth-600 dark:text-earth-300">No video tutorials available yet.</p>
+        <p className="text-earth-600 dark:text-earth-300">{t('components.knowledgeBase.videoTutorials.noVideoTutorialsAvailableYet')}</p>
       </div>
     );
   }

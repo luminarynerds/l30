@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { searchPatrons, getPatronCheckouts } from '../api/staff-api/patrons';
 import { staffCheckoutItem, staffCheckinItem } from '../api/staff-api/circulation';
 import { getPatronFineHistory } from '../api/staff-api/fines';
+import { useTranslation } from '@/i18n'
 
 interface CheckoutItem {
   id: string;
@@ -25,6 +26,7 @@ interface CheckoutError {
 }
 
 export const StreamlinedCheckoutPage: React.FC = () => {
+  const { t } = useTranslation()
   const navigate = useNavigate();
   const { user, token } = useAuth();
   const barcodeInputRef = useRef<HTMLInputElement>(null);
@@ -95,7 +97,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
         playSound('error');
         setErrors([...errors, {
           barcode,
-          message: 'Patron card not found',
+          message: t('streamlinedCheckout.patronCardNotFound'),
           type: 'not_found',
           timestamp: Date.now()
         }]);
@@ -156,7 +158,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       playSound('error');
       setErrors([...errors, {
         barcode,
-        message: 'Error scanning patron card. Try again.',
+        message: t('streamlinedCheckout.errorScanningPatronCardTry'),
         type: 'invalid',
         timestamp: Date.now()
       }]);
@@ -232,7 +234,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       playSound('error');
       setErrors([...errors, {
         barcode: [patron.first_name, patron.last_name].filter(Boolean).join(' ') || 'Unknown Patron',
-        message: 'Error loading patron details. Try again.',
+        message: t('streamlinedCheckout.errorLoadingPatronDetailsTry'),
         type: 'invalid',
         timestamp: Date.now()
       }]);
@@ -257,7 +259,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       playSound('error');
       setErrors([...errors, {
         barcode,
-        message: 'Item already checked out in this session',
+        message: t('streamlinedCheckout.itemAlreadyCheckedOutIn'),
         type: 'already_checked_out',
         timestamp: Date.now()
       }]);
@@ -399,7 +401,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
           ` : ''}
 
           <div class="footer">
-            <p>Thank you for using our library!</p>
+            <p>{t('streamlinedCheckout.thankYouForUsingOur')}</p>
             <p>Questions? Contact staff.</p>
           </div>
         </div>
@@ -485,7 +487,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       playSound('error');
       setErrors([...errors, {
         barcode: lastItem.barcode,
-        message: 'Failed to undo scan: ' + (error.message || 'Unknown error'),
+        message: t('streamlinedCheckout.failedToUndoScan') + (error.message || 'Unknown error'),
         type: 'invalid',
         timestamp: Date.now()
       }]);
@@ -580,7 +582,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                       type="text"
                       value={nameQuery}
                       onChange={(e) => setNameQuery(e.target.value)}
-                      placeholder="Enter patron name or email..."
+                      placeholder={t('streamlinedCheckout.enterPatronNameOrEmail')}
                       disabled={isSearchingByName}
                       className="flex-1 px-6 py-4 text-xl border-2 border-earth-200 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 rounded-lg focus:border-accent-orange focus:outline-none focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
                       autoFocus
@@ -726,7 +728,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                 {/* Items list */}
                 <div className="mt-8">
                   {checkedOutItems.length === 0 ? (
-                    <p className="text-center text-earth-600 dark:text-earth-300 py-8">No items scanned yet</p>
+                    <p className="text-center text-earth-600 dark:text-earth-300 py-8">{t('streamlinedCheckout.noItemsScannedYet')}</p>
                   ) : (
                     <div className="space-y-2">
                       {checkedOutItems.map((item, idx) => (

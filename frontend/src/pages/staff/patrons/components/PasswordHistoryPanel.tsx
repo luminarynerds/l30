@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Loader2, Calendar } from 'lucide-react'
 import { getPatronPasswordInfo, type PasswordInfo } from '@/api/staff-api'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 interface PasswordHistoryPanelProps {
   patronId: number
@@ -9,6 +10,7 @@ interface PasswordHistoryPanelProps {
 }
 
 export function PasswordHistoryPanel({ patronId, token }: PasswordHistoryPanelProps) {
+  const { t } = useTranslation()
   const [passwordInfo, setPasswordInfo] = useState<PasswordInfo | null>(null)
   const [isLoading, setIsLoading] = useState(false)
 
@@ -23,7 +25,7 @@ export function PasswordHistoryPanel({ patronId, token }: PasswordHistoryPanelPr
       const info = await getPatronPasswordInfo(token, patronId)
       setPasswordInfo(info)
     } catch {
-      toast.error('Failed to load password information')
+      toast.error(t('passwordHistoryPanel.failedToLoadPasswordInformation'))
     } finally {
       setIsLoading(false)
     }
@@ -40,7 +42,7 @@ export function PasswordHistoryPanel({ patronId, token }: PasswordHistoryPanelPr
   if (!passwordInfo) {
     return (
       <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/70">
-        <p>Unable to load password information</p>
+        <p>{t('passwordHistoryPanel.unableToLoadPasswordInformation')}</p>
       </div>
     )
   }

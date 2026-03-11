@@ -23,6 +23,7 @@ import {
   User,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 interface PublicRecordsRequest {
   id: number
@@ -54,6 +55,7 @@ interface PublicRecordsStats {
 }
 
 export default function AdminPublicRecordsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -100,7 +102,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
       setRequests(data.items || [])
       setTotalPages(Math.ceil((data.total || 0) / pageSize))
     } catch (error: unknown) {
-      toast.error("Failed to load public records requests")
+      toast.error(t('admin.adminPublicRecords.failedToLoadPublicRecords'))
     } finally {
       setIsLoading(false)
     }
@@ -129,7 +131,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
 
   const handleCreateRequest = async () => {
     if (!token || !newRequest.requester_name || !newRequest.description) {
-      toast.error("Name and description are required")
+      toast.error(t('admin.adminPublicRecords.nameAndDescriptionAreRequired'))
       return
     }
     try {
@@ -162,7 +164,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
       fetchRequests()
       fetchStats()
     } catch (error: unknown) {
-      toast.error("Failed to create request")
+      toast.error(t('admin.adminPublicRecords.failedToCreateRequest'))
     }
   }
 
@@ -182,7 +184,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
       fetchRequests()
       fetchStats()
     } catch (error: unknown) {
-      toast.error("Failed to update status")
+      toast.error(t('admin.adminPublicRecords.failedToUpdateStatus'))
     }
   }
 
@@ -323,7 +325,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
                 setStatusFilter(e.target.value)
                 setPage(1)
               }}
-              aria-label="Filter by request status"
+              aria-label={t('admin.adminPublicRecords.filterByRequestStatus')}
               className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="">All Statuses</option>
@@ -531,7 +533,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
                   value={newRequest.description}
                   onChange={(e) => setNewRequest({ ...newRequest, description: e.target.value })}
                   rows={4}
-                  placeholder="Describe the records being requested..."
+                  placeholder={t('admin.adminPublicRecords.describeTheRecordsBeingRequested')}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>

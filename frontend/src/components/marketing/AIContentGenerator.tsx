@@ -28,12 +28,14 @@ import {
   type ProgramSummary,
   type EventSummary,
 } from '@/api/marketing-hub-api'
+import { useTranslation } from '@/i18n'
 
 interface AIContentGeneratorProps {
   onContentGenerated?: (text: string, contentType: string) => void
 }
 
 export default function AIContentGenerator({ onContentGenerated }: AIContentGeneratorProps) {
+  const { t } = useTranslation()
   const { token } = useAuth()
 
   // Form state
@@ -108,7 +110,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
         context_data: result?.context_data ?? undefined,
       }),
     onSuccess: () => {
-      toast.success('Content saved to history')
+      toast.success(t('components.marketing.aIContentGenerator.contentSavedToHistory'))
     },
     onError: (error: Error) => {
       toast.error(error.message)
@@ -130,7 +132,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
         toast.success('Copied to clipboard')
         setTimeout(() => setCopied(false), COPY_FEEDBACK_DURATION_MS)
       } catch {
-        toast.error('Failed to copy to clipboard')
+        toast.error(t('components.marketing.aIContentGenerator.failedToCopyToClipboard'))
       }
     }
   }
@@ -200,7 +202,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
               onChange={(e) => setSelectedProgramId(e.target.value ? Number(e.target.value) : undefined)}
               className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
-              <option value="">None - no program context</option>
+              <option value="">{t('components.marketing.aIContentGenerator.noneNoProgramContext')}</option>
               {programs.map((p: ProgramSummary) => (
                 <option key={p.id} value={p.id}>
                   {p.name} ({p.program_type})
@@ -220,7 +222,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
               onChange={(e) => setSelectedEventId(e.target.value ? Number(e.target.value) : undefined)}
               className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
-              <option value="">None - no event context</option>
+              <option value="">{t('components.marketing.aIContentGenerator.noneNoEventContext')}</option>
               {events.map((e: EventSummary) => (
                 <option key={e.id} value={e.id}>
                   {e.name}{e.start_time ? ` - ${new Date(e.start_time).toLocaleDateString()}` : ''}

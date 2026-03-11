@@ -13,6 +13,7 @@ import {
   MapPin,
   Phone,
 } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 interface MentorApplication {
   id: string
@@ -64,26 +65,27 @@ const mockHourLogs: HourLog[] = [
     id: '1',
     date: '2024-02-15',
     hours: 2,
-    description: 'Mentored Maya on Python loops and functions',
+    description: t('youthTeenMentors.mentoredMayaOnPythonLoops'),
     status: 'approved',
   },
   {
     id: '2',
     date: '2024-02-13',
     hours: 1.5,
-    description: 'Helped with Arduino project setup and troubleshooting',
+    description: t('youthTeenMentors.helpedWithArduinoProjectSetup'),
     status: 'approved',
   },
   {
     id: '3',
     date: '2024-02-10',
     hours: 3,
-    description: 'Conducted web development workshop for 4 students',
+    description: t('youthTeenMentors.conductedWebDevelopmentWorkshopFor'),
     status: 'pending',
   },
 ]
 
 export default function YouthTeenMentorsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<'browse' | 'apply' | 'logs'>('browse')
   const [showApplicationForm, setShowApplicationForm] = useState(false)
   const [formData, setFormData] = useState({
@@ -154,7 +156,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
           <div className="flex gap-3">
             <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-semibold text-earth-900 dark:text-earth-200 mb-1">Get Matched with a Mentor</h3>
+              <h3 className="font-semibold text-earth-900 dark:text-earth-200 mb-1">{t('youthTeenMentors.getMatchedWithAMentor')}</h3>
               <p className="text-earth-800 dark:text-lsc-orange-light text-sm mb-3">
                 Our Teen Tech Mentors program pairs you with experienced youth mentors in tech and STEM fields. Get personalized guidance, build projects together, and grow your skills!
               </p>
@@ -301,7 +303,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                       required
                       rows={4}
                       className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder="Tell us about yourself and why you want to mentor..."
+                      placeholder={t('youthTeenMentors.tellUsAboutYourselfAnd')}
                     />
                   </div>
 
@@ -403,7 +405,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                       onChange={(e) => setNewHourLog({ ...newHourLog, description: e.target.value })}
                       required
                       className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder="What did you mentor on?"
+                      placeholder={t('youthTeenMentors.whatDidYouMentorOn')}
                     />
                   </div>
                 </div>

@@ -16,6 +16,7 @@ import {
   Bell,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { useTranslation } from '@/i18n'
 interface NotificationConfig {
   notifications_enabled: boolean;
   courtesy_notice_enabled: boolean;
@@ -103,6 +104,7 @@ const NOTIFICATION_TEMPLATES: NotificationTemplate[] = [
 ];
 
 export default function AdminEmailNotificationConfigPage() {
+  const { t } = useTranslation()
   const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -207,7 +209,7 @@ export default function AdminEmailNotificationConfigPage() {
       await api.patch(`${API_BASE}/organization-features`, payload);
       await refetch();
       await loadConfiguration();
-      toast.success('Email notification settings updated successfully');
+      toast.success(t('admin.adminEmailNotificationConfig.emailNotificationSettingsUpdatedSuccessfully'));
       setReason('');
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
@@ -220,14 +222,14 @@ export default function AdminEmailNotificationConfigPage() {
 
   const handleTestEmail = async () => {
     if (!config.test_email_address) {
-      toast.error('Please enter a test email address');
+      toast.error(t('admin.adminEmailNotificationConfig.pleaseEnterATestEmail'));
       return;
     }
 
     // Basic email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(config.test_email_address)) {
-      toast.error('Please enter a valid email address');
+      toast.error(t('admin.adminEmailNotificationConfig.pleaseEnterAValidEmail'));
       return;
     }
 
@@ -498,7 +500,7 @@ export default function AdminEmailNotificationConfigPage() {
               {/* Hold Ready */}
               <div className="flex items-center justify-between p-4 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                 <div>
-                  <p className="font-medium text-earth-900 dark:text-white">Notify when hold is ready</p>
+                  <p className="font-medium text-earth-900 dark:text-white">{t('admin.adminEmailNotificationConfig.notifyWhenHoldIsReady')}</p>
                   <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                     Alert patron that item is available for pickup
                   </p>
@@ -795,7 +797,7 @@ export default function AdminEmailNotificationConfigPage() {
           {showAuditTrail && (
             <div className="mt-4 space-y-3 border-t border-earth-200 dark:border-earth-700 pt-4">
               {auditLogs.length === 0 ? (
-                <p className="text-sm text-earth-600 dark:text-earth-300">No audit logs available</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">{t('admin.adminEmailNotificationConfig.noAuditLogsAvailable')}</p>
               ) : (
                 auditLogs.map((log) => (
                   <div key={log.id} className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
@@ -833,7 +835,7 @@ export default function AdminEmailNotificationConfigPage() {
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="Describe why you're making these changes..."
+              placeholder={t('admin.adminEmailNotificationConfig.describeWhyYouReMaking')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               rows={3}
             />

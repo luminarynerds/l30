@@ -20,6 +20,7 @@ import FocusTrap from 'focus-trap-react'
 import { AlertTriangle, Clock, Shield, ShieldCheck, ShieldX, HelpCircle, User, UserCog, Server, X } from 'lucide-react'
 import type { RegretRecoveryTimeline, RecoveryWindow } from '@/hooks/useRegretRecovery'
 import { DIFFICULTY_LABELS, SEVERITY_COLORS } from '@/hooks/useRegretRecovery'
+import { useTranslation } from '@/i18n'
 
 export interface RegretRecoveryConfirmDialogProps {
   isOpen: boolean
@@ -38,6 +39,7 @@ export interface RegretRecoveryConfirmDialogProps {
 }
 
 function DifficultyIcon({ difficulty }: { difficulty: RecoveryWindow['difficulty'] }) {
+  const { t } = useTranslation()
   switch (difficulty) {
     case 'self_service':
       return <User className="w-4 h-4 text-green-600 dark:text-green-400" />
@@ -330,9 +332,9 @@ export function RegretRecoveryConfirmDialog({
                     type="text"
                     value={typedConfirmation}
                     onChange={(e) => setTypedConfirmation(e.target.value)}
-                    placeholder="Type DELETE to confirm"
+                    placeholder={t('components.dialogs.regretRecoveryConfirmDialog.typeDeleteToConfirm')}
                     className="w-full px-3 py-2 text-sm border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 placeholder:text-earth-400 dark:placeholder:text-earth-500 focus:ring-2 focus:ring-red-500 focus:border-red-500"
-                    aria-label="Type DELETE to confirm this action"
+                    aria-label={t('components.dialogs.regretRecoveryConfirmDialog.typeDeleteToConfirmThis')}
                     autoComplete="off"
                     spellCheck={false}
                   />

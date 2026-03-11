@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from '@/i18n'
 import { Link } from 'react-router-dom'
 
 import {
@@ -45,35 +46,35 @@ const genres: Genre[] = [
     id: 'fiction',
     name: 'Fiction & Literature',
     icon: BookOpen,
-    description: 'Classic novels, short stories, and literary masterpieces from authors like Jane Austen, Charles Dickens, and Mark Twain.',
+    description: 'Classic novels, short stories, and literary masterpieces.',
     sampleTitles: ['Pride and Prejudice', 'A Tale of Two Cities', 'The Adventures of Huckleberry Finn'],
   },
   {
     id: 'poetry',
     name: 'Poetry & Drama',
     icon: Feather,
-    description: 'Timeless poetry collections and plays from Shakespeare, Emily Dickinson, Edgar Allan Poe, and more.',
+    description: 'Timeless poetry collections and plays.',
     sampleTitles: ['The Complete Works of Shakespeare', 'Leaves of Grass', 'The Raven and Other Poems'],
   },
   {
     id: 'history',
     name: 'History & Biography',
     icon: ScrollText,
-    description: 'Historical accounts, memoirs, and biographies of influential figures throughout history.',
+    description: 'Historical accounts, memoirs, and biographies.',
     sampleTitles: ['The Autobiography of Benjamin Franklin', 'The History of the Decline and Fall of the Roman Empire'],
   },
   {
     id: 'philosophy',
     name: 'Philosophy & Religion',
     icon: Sparkles,
-    description: 'Works of philosophy, religious texts, and ethical treatises from great thinkers.',
+    description: 'Works of philosophy, religious texts, and ethical treatises.',
     sampleTitles: ['Meditations by Marcus Aurelius', 'The Republic by Plato', 'Beyond Good and Evil'],
   },
   {
     id: 'science',
     name: 'Science & Nature',
     icon: Globe,
-    description: 'Scientific writings, natural history, and explorations of the natural world.',
+    description: 'Scientific writings, natural history, and exploration.',
     sampleTitles: ['On the Origin of Species', 'The Voyage of the Beagle', 'Principia Mathematica'],
   },
   {
@@ -180,6 +181,7 @@ function GenreCard({ genre, expanded, onToggle }: {
 }
 
 export default function GutenbergPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [expandedGenres, setExpandedGenres] = useState<Set<string>>(new Set())
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -290,7 +292,7 @@ export default function GutenbergPage(): React.ReactElement {
               <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center mb-3">
                 <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
               </div>
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Stewards of Your Tax Dollars</h3>
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('gutenberg.stewardsOfYourTaxDollars')}</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                 We want to be good stewards of your tax funds, and OverDrive isn't it. Every dollar
                 we send to a private equity firm is a dollar that doesn't go back into
@@ -343,7 +345,7 @@ export default function GutenbergPage(): React.ReactElement {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
                 <input
                   type="text"
-                  placeholder="Search by title, author, or subject..."
+                  placeholder={t('gutenberg.searchByTitleAuthorOr')}
                   aria-label="Search Project Gutenberg"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -469,7 +471,7 @@ export default function GutenbergPage(): React.ReactElement {
               <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream">By Author</p>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Browse A-Z by author</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('gutenberg.browseAZByAuthor')}</p>
               </div>
             </a>
             <a
@@ -501,7 +503,7 @@ export default function GutenbergPage(): React.ReactElement {
               { title: 'Frankenstein', author: 'Mary Shelley', url: 'https://www.gutenberg.org/ebooks/84', why: 'Sci-fi before sci-fi existed' },
               { title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', url: 'https://www.gutenberg.org/ebooks/64317', why: 'Jazz age classic' },
               { title: 'Dracula', author: 'Bram Stoker', url: 'https://www.gutenberg.org/ebooks/345', why: 'The vampire novel' },
-              { title: 'The Adventures of Sherlock Holmes', author: 'Arthur Conan Doyle', url: 'https://www.gutenberg.org/ebooks/1661', why: 'Mystery perfected' },
+              { title: t('gutenberg.theAdventuresOfSherlockHolmes'), author: 'Arthur Conan Doyle', url: 'https://www.gutenberg.org/ebooks/1661', why: 'Mystery perfected' },
               { title: 'Alice in Wonderland', author: 'Lewis Carroll', url: 'https://www.gutenberg.org/ebooks/11', why: 'Wonderfully weird' },
             ].map((book) => (
               <a
@@ -558,21 +560,21 @@ export default function GutenbergPage(): React.ReactElement {
                   <PenLine className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">Staff-Vetted Titles</p>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Every indie book is reviewed before entering our catalog</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('gutenberg.everyIndieBookIsReviewed')}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3 p-3 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
                   <Heart className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">Support Real Authors</p>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Your reads directly support independent writers, not corporate middlemen</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('gutenberg.yourReadsDirectlySupportIndependent')}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3 p-3 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
                   <Sparkles className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">Fresh Voices</p>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Discover genres, perspectives, and stories you won't find elsewhere</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('gutenberg.discoverGenresPerspectivesAndStories')}</p>
                   </div>
                 </div>
               </div>
@@ -621,11 +623,11 @@ export default function GutenbergPage(): React.ReactElement {
                   </li>
                   <li className="flex items-start gap-2">
                     <Download className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>No waitlists, no due dates, no limits</span>
+                    <span>{t('gutenberg.noWaitlistsNoDueDates')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <Download className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Perfect for classics and school texts</span>
+                    <span>{t('gutenberg.perfectForClassicsAndSchool')}</span>
                   </li>
                 </ul>
               </div>
@@ -638,15 +640,15 @@ export default function GutenbergPage(): React.ReactElement {
                 <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   <li className="flex items-start gap-2">
                     <PenLine className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Fresh titles from independent writers</span>
+                    <span>{t('gutenberg.freshTitlesFromIndependentWriters')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <PenLine className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Every book reviewed by library staff</span>
+                    <span>{t('gutenberg.everyBookReviewedByLibrary')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <PenLine className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Support authors directly, not middlemen</span>
+                    <span>{t('gutenberg.supportAuthorsDirectlyNotMiddlemen')}</span>
                   </li>
                 </ul>
                 <Link
@@ -662,7 +664,7 @@ export default function GutenbergPage(): React.ReactElement {
                   <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Palace Project</h3>
                 </div>
-                <p className="text-xs font-semibold text-green-600 dark:text-green-400 mb-2">FREE &amp; OPEN SOURCE</p>
+                <p className="text-xs font-semibold text-green-600 dark:text-green-400 mb-2">{t('gutenberg.freeAmpOpenSource')}</p>
                 <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   <li className="flex items-start gap-2">
                     <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
@@ -670,11 +672,11 @@ export default function GutenbergPage(): React.ReactElement {
                   </li>
                   <li className="flex items-start gap-2">
                     <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>No waitlists - instant borrowing</span>
+                    <span>{t('gutenberg.noWaitlistsInstantBorrowing')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>No corporate middlemen or tracking</span>
+                    <span>{t('gutenberg.noCorporateMiddlemenOrTracking')}</span>
                   </li>
                 </ul>
               </div>
@@ -683,7 +685,7 @@ export default function GutenbergPage(): React.ReactElement {
                   <Hammer className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">MakerSpace 3.0</h3>
                 </div>
-                <p className="text-xs font-semibold text-lsc-orange dark:text-lsc-orange-light mb-2">WHERE THE MONEY GOES</p>
+                <p className="text-xs font-semibold text-lsc-orange dark:text-lsc-orange-light mb-2">{t('gutenberg.whereTheMoneyGoes')}</p>
                 <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   <li className="flex items-start gap-2">
                     <Hammer className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
@@ -691,7 +693,7 @@ export default function GutenbergPage(): React.ReactElement {
                   </li>
                   <li className="flex items-start gap-2">
                     <Hammer className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Media studio and recording</span>
+                    <span>{t('gutenberg.mediaStudioAndRecording')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <Hammer className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />

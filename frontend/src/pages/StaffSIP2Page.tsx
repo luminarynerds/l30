@@ -44,11 +44,13 @@ import {
   WifiOff,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 type ViewMode = "terminals" | "transactions"
 type ModalType = "terminal" | "detail" | null
 
 export default function StaffSIP2Page(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -189,7 +191,7 @@ export default function StaffSIP2Page(): React.ReactElement {
   // Terminal handlers
   const handleSaveTerminal = async () => {
     if (!token || !terminalForm.terminal_id.trim() || !terminalForm.name.trim()) {
-      toast.error("Terminal ID and Name are required")
+      toast.error(t('staffSIP2.terminalIdAndNameAre'))
       return
     }
     setIsSaving(true)

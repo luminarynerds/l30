@@ -1,6 +1,7 @@
 import { Loader2, Calendar, Eye, AlertCircle } from "lucide-react"
 import type { StaffReservation } from "../../../../api/staff-rooms-api"
 import { getStatusColor, formatStatus, formatDateTime } from "../constants"
+import { useTranslation } from '@/i18n'
 
 const RESERVATION_STATUSES = [
   { value: "", label: "All Statuses" },
@@ -40,6 +41,7 @@ export function ReservationList({
   onDateToChange,
   onViewReservation,
 }: ReservationListProps) {
+  const { t } = useTranslation()
   return (
     <div className="space-y-4">
       {/* Pending Reservations Alert */}
@@ -141,7 +143,7 @@ export function ReservationList({
           <Calendar className="w-12 h-12 mx-auto mb-3 opacity-50" />
           <p>No reservations found</p>
           {(reservationStatus || reservationDateFrom || reservationDateTo) && (
-            <p className="text-sm mt-1">Try adjusting your filters</p>
+            <p className="text-sm mt-1">{t('reservationList.tryAdjustingYourFilters')}</p>
           )}
         </div>
       ) : (

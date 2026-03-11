@@ -4,6 +4,7 @@ import { PTORequestForm, PTORequestData } from '../../components/pto/PTORequestF
 import { PTOBalanceCard } from '../../components/pto/PTOBalanceCard';
 import { PTOCalendarView } from '../../components/pto/PTOCalendarView';
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface PTOBalance {
   vacation: number;
@@ -30,6 +31,7 @@ interface TeamCoverageInfo {
 }
 
 export const PTOManagementPage: React.FC = () => {
+  const { t } = useTranslation()
   const [showForm, setShowForm] = useState(false);
   const [ptoBalance, setPTOBalance] = useState<PTOBalance>({
     vacation: 0,
@@ -216,7 +218,7 @@ export const PTOManagementPage: React.FC = () => {
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-earth-600 dark:text-earth-300">No team members out upcoming</p>
+              <p className="text-sm text-earth-600 dark:text-earth-300">{t('pTOManagement.noTeamMembersOutUpcoming')}</p>
             )}
           </div>
         </div>

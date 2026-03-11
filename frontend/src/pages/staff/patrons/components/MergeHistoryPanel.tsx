@@ -7,6 +7,7 @@ import {
   type MergeAuditDetails,
 } from '@/api/staff-api'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 interface MergeHistoryPanelProps {
   patronId: number
@@ -14,6 +15,7 @@ interface MergeHistoryPanelProps {
 }
 
 export function MergeHistoryPanel({ patronId, token }: MergeHistoryPanelProps) {
+  const { t } = useTranslation()
   const [mergeHistory, setMergeHistory] = useState<MergeHistoryResponse | null>(null)
   const [selectedAudit, setSelectedAudit] = useState<MergeAuditDetails | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -30,7 +32,7 @@ export function MergeHistoryPanel({ patronId, token }: MergeHistoryPanelProps) {
       const history = await getPatronMergeHistory(token, patronId)
       setMergeHistory(history)
     } catch {
-      toast.error('Failed to load merge history')
+      toast.error(t('mergeHistoryPanel.failedToLoadMergeHistory'))
     } finally {
       setIsLoading(false)
     }
@@ -43,7 +45,7 @@ export function MergeHistoryPanel({ patronId, token }: MergeHistoryPanelProps) {
       const details = await getMergeAuditDetails(token, auditId)
       setSelectedAudit(details)
     } catch {
-      toast.error('Failed to load audit details')
+      toast.error(t('mergeHistoryPanel.failedToLoadAuditDetails'))
     } finally {
       setIsLoadingDetail(false)
     }
@@ -60,7 +62,7 @@ export function MergeHistoryPanel({ patronId, token }: MergeHistoryPanelProps) {
   if (!mergeHistory || (mergeHistory.as_primary.length === 0 && mergeHistory.as_secondary.length === 0)) {
     return (
       <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/70">
-        <p>No merge history found for this patron</p>
+        <p>{t('mergeHistoryPanel.noMergeHistoryFoundFor')}</p>
       </div>
     )
   }

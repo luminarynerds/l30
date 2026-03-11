@@ -6,6 +6,7 @@ import {
   Calendar, Users, Loader2
 } from 'lucide-react'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { useTranslation } from '@/i18n'
 
 type PrepSection = 'agenda' | 'motions' | 'financials' | 'compliance' | 'action-items' | 'previous-minutes'
 
@@ -20,6 +21,7 @@ interface CollapsibleSectionProps {
 }
 
 function CollapsibleSection({ title, icon: Icon, count, badge, badgeColor, children, defaultOpen = false }: CollapsibleSectionProps) {
+  const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(defaultOpen)
 
   return (
@@ -112,7 +114,7 @@ export default function MeetingPrepPage(): React.ReactElement {
           >
             <EmptyState
               icon={FileText}
-              title="No agenda items yet"
+              title={t('meetingPrep.noAgendaItemsYet')}
               description="Agenda items will appear here once they're added to this meeting."
               size="sm"
             />
@@ -170,7 +172,7 @@ export default function MeetingPrepPage(): React.ReactElement {
           >
             <EmptyState
               icon={CheckCircle}
-              title="No open action items"
+              title={t('meetingPrep.noOpenActionItems')}
               description="Outstanding action items from previous meetings will appear here."
               size="sm"
             />

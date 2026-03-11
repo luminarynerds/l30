@@ -29,6 +29,7 @@ import {
   type LegalFormPacketSummary,
 } from '@/api/legal-api'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 type WizardStatus = 'idle' | 'loading' | 'active' | 'complete' | 'referred' | 'error'
 
@@ -42,6 +43,7 @@ interface WizardState {
 }
 
 function ProgressBar({ percentage }: { percentage: number }) {
+  const { t } = useTranslation()
   return (
     <div className="w-full bg-lsc-border dark:bg-earth-700 rounded-full h-2">
       <div
@@ -168,7 +170,7 @@ function QuestionCard({
         <textarea
           value={Array.isArray(localAnswer) ? localAnswer.join(', ') : localAnswer}
           onChange={e => setLocalAnswer(e.target.value)}
-          placeholder="Type your answer here..."
+          placeholder={t('legalDocumentWizard.typeYourAnswerHere')}
           rows={question.question_type === 'textarea' ? 4 : 2}
           className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50 resize-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
         />
@@ -449,7 +451,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
     },
     onError: () => {
       setWizardStatus('error')
-      toast.error('Failed to start wizard. Please try again.')
+      toast.error(t('legalDocumentWizard.failedToStartWizardPlease'))
     },
   })
 
@@ -473,7 +475,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
         completeMutation.mutate()
       }
     },
-    onError: () => toast.error('Failed to submit answer. Please try again.'),
+    onError: () => toast.error(t('legalDocumentWizard.failedToSubmitAnswerPlease')),
   })
 
   const completeMutation = useMutation({
@@ -482,7 +484,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
       setResults(data)
       setWizardStatus('complete')
     },
-    onError: () => toast.error('Failed to complete wizard. Please try again.'),
+    onError: () => toast.error(t('legalDocumentWizard.failedToCompleteWizardPlease')),
   })
 
   const helpMutation = useMutation({
@@ -491,7 +493,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
       setWizardStatus('referred')
       setShowHelpDialog(false)
     },
-    onError: () => toast.error('Failed to submit help request.'),
+    onError: () => toast.error(t('legalDocumentWizard.failedToSubmitHelpRequest')),
   })
 
   const handleStart = () => {
@@ -632,7 +634,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
           <div className="flex items-center justify-center py-20">
             <div className="text-center">
               <Loader2 className="w-10 h-10 motion-safe:animate-spin text-lsc-orange mx-auto mb-4" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Starting your wizard session...</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('legalDocumentWizard.startingYourWizardSession')}</p>
             </div>
           </div>
         )}
@@ -681,7 +683,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
           <div className="flex items-center justify-center py-20">
             <div className="text-center">
               <Loader2 className="w-10 h-10 motion-safe:animate-spin text-lsc-orange mx-auto mb-4" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Finding the best resources for you...</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('legalDocumentWizard.findingTheBestResourcesFor')}</p>
             </div>
           </div>
         )}
@@ -740,7 +742,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-8 text-center">
             <AlertCircle className="w-12 h-12 mx-auto text-red-500 mb-4" />
             <h2 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-2">Something went wrong</h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">We were unable to start the wizard. Please try again or browse resources directly.</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">{t('legalDocumentWizard.weWereUnableToStart')}</p>
             <div className="flex gap-3 justify-center">
               <button onClick={handleReset} className="px-5 py-2.5 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 font-medium text-sm">
                 Try Again
@@ -766,7 +768,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
                 value={helpReason}
                 onChange={e => setHelpReason(e.target.value)}
                 rows={4}
-                placeholder="Describe what you need help with..."
+                placeholder={t('legalDocumentWizard.describeWhatYouNeedHelp')}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50 resize-none"
               />
             </div>

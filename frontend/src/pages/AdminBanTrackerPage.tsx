@@ -35,6 +35,7 @@ import toast from 'react-hot-toast'
 import { useAuth } from '../contexts/AuthContext'
 import { StaffLayout } from '../components/staff/StaffLayout';
 import api from '@/api/client'
+import { useTranslation } from '@/i18n'
 
 // ============================================================================
 // TYPES
@@ -263,6 +264,7 @@ function formatDate(dateStr: string | null): string {
 // ============================================================================
 
 export default function AdminBanTrackerPage() {
+  const { t } = useTranslation()
   const { user } = useAuth()
 
   // -- Tabs
@@ -411,7 +413,7 @@ export default function AdminBanTrackerPage() {
     try {
       await api.post(`${API_BASE}/ban-tracker/alerts/mark-all-seen`)
       setAlertCount(0)
-      toast.success('All alerts marked as seen')
+      toast.success(t('admin.adminBanTracker.allAlertsMarkedAsSeen'))
     } catch (err: unknown) {
       const message = (err as { message?: string })?.message || 'Failed to mark alerts'
       toast.error(message)
@@ -421,7 +423,7 @@ export default function AdminBanTrackerPage() {
   const handleSubmitReport = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!reportForm.title.trim() || !reportForm.author.trim()) {
-      toast.error('Title and author are required')
+      toast.error(t('admin.adminBanTracker.titleAndAuthorAreRequired'))
       return
     }
     setReportSubmitting(true)
@@ -443,7 +445,7 @@ export default function AdminBanTrackerPage() {
   const handleSubmitTemplate = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!templateForm.title.trim() || !templateForm.body_template.trim()) {
-      toast.error('Title and body are required')
+      toast.error(t('admin.adminBanTracker.titleAndBodyAreRequired'))
       return
     }
     setTemplateSubmitting(true)
@@ -959,7 +961,7 @@ function AllReportsTab({
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
             <input
               type="text"
-              placeholder="Search title or author..."
+              placeholder={t('admin.adminBanTracker.searchTitleOrAuthor')}
               value={search}
               onChange={(e) => {
                 onSearchChange(e.target.value)
@@ -1327,7 +1329,7 @@ function LetterTemplatesTab({
                 rows={8}
                 required
                 className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 resize-y font-mono"
-                placeholder="Dear {{recipient_name}},&#10;&#10;I am writing regarding..."
+                placeholder={t('admin.adminBanTracker.dearRecipientNameIAm')}
               />
             </div>
             <div className="flex flex-col sm:flex-row gap-4">

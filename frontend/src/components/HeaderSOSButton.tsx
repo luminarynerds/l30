@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { triggerPanicAlert, resolvePanicAlert } from '@/api/panic-alert-api'
 import { ShieldAlert, X } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 type State = 'idle' | 'menu' | 'sending' | 'sent' | 'cancelling'
 
@@ -22,6 +23,7 @@ const REASONS = [
  * Looks like a subtle "?" help icon in the header bar.
  */
 export default function HeaderSOSButton() {
+  const { t } = useTranslation()
   const [state, setState] = useState<State>('idle')
   const alertIdRef = useRef<number | null>(null)
   const cancelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -110,7 +112,7 @@ export default function HeaderSOSButton() {
         onClick={handleCancel}
         disabled={state === 'cancelling'}
         className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium bg-red-500/20 text-red-200 hover:bg-red-500/30 transition-colors"
-        aria-label="Cancel alert — false alarm"
+        aria-label={t('components.headerSOSButton.cancelAlertFalseAlarm')}
       >
         {state === 'cancelling' ? (
           <span className="w-3 h-3 border-2 border-red-300 border-t-transparent rounded-full motion-safe:animate-spin" />
@@ -151,7 +153,7 @@ export default function HeaderSOSButton() {
             </div>
             <div>
               <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Need help?</h3>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Alert will be sent silently</p>
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{t('components.headerSOSButton.alertWillBeSentSilently')}</p>
             </div>
           </div>
 

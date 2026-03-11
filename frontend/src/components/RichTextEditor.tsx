@@ -195,7 +195,7 @@ export default function RichTextEditor({
             type="button"
             onClick={handleRedo}
             className={toolbarButtonClass}
-            title="Redo (Ctrl+Shift+Z)"
+            title={'Redo (Ctrl+Shift+Z)'}
             aria-label="Redo"
           >
             <Redo className="h-4 w-4" />

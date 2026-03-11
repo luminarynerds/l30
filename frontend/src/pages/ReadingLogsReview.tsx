@@ -4,6 +4,7 @@ import { StaffLayout } from '../components/staff/StaffLayout'
 import { Book, CheckCircle, XCircle, Loader2, RefreshCw, Clock, User, Users, Trophy, Calendar } from "lucide-react"
 import toast from "react-hot-toast"
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface ReadingLog {
   id: number
@@ -41,6 +42,7 @@ interface ReadingProgram {
 type ReviewTab = "read-to-reduce" | "programs"
 
 export default function ReadingLogsReviewPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { token, isAuthenticated, isLoading: authLoading } = useAuth()
   const [logs, setLogs] = useState<ReadingLog[]>([])
   const [stats, setStats] = useState<ReadingStats | null>(null)
@@ -75,7 +77,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
       setPrograms(programsRes.items || [])
     } catch (_err) {
       console.error(_err)
-      toast.error("Failed to load reading logs")
+      toast.error(t('readingLogsReview.failedToLoadReadingLogs'))
     } finally {
       setIsLoading(false)
     }
@@ -108,7 +110,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
       setRejectionReason("")
       fetchData()
     } catch (_err) {
-      toast.error("Failed to review reading log")
+      toast.error(t('readingLogsReview.failedToReviewReadingLog'))
     } finally {
       setReviewingId(null)
     }
@@ -297,7 +299,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                   <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
                     <CheckCircle aria-hidden="true" className="w-12 h-12 mx-auto mb-2 text-lsc-orange" />
                     <p className="font-medium">All caught up!</p>
-                    <p className="text-sm">No pending reading logs to review.</p>
+                    <p className="text-sm">{t('readingLogsReview.noPendingReadingLogsTo')}</p>
                   </div>
                 )}
               </div>
@@ -406,7 +408,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                   <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
                     <Trophy aria-hidden="true" className="w-12 h-12 mx-auto mb-2 opacity-30" />
                     <p className="font-medium">No active programs</p>
-                    <p className="text-sm">Reading programs will appear here when active.</p>
+                    <p className="text-sm">{t('readingLogsReview.readingProgramsWillAppearHere')}</p>
                   </div>
                 )}
               </div>

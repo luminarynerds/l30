@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import api from "../api/api";
 import toast from "react-hot-toast";
+import { useTranslation } from '@/i18n'
 
 interface Goal {
   id: number;
@@ -56,6 +57,7 @@ const departmentColors: Record<string, string> = {
 };
 
 export default function StaffStrategicPage() {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const isStaff = user && ["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role);
 
@@ -78,7 +80,7 @@ export default function StaffStrategicPage() {
       const res = await api.get(`${API_BASE}/strategic/staff/my-goals`);
       setData(res);
     } catch (_err) {
-      toast.error("Failed to load strategic goals");
+      toast.error(t('staffStrategic.failedToLoadStrategicGoals'));
     } finally {
       setLoading(false);
     }
@@ -98,11 +100,11 @@ export default function StaffStrategicPage() {
         progress: updateForm.progress,
         note: updateForm.note,
       });
-      toast.success("Progress updated! Thank you for your contribution.");
+      toast.success(t('staffStrategic.progressUpdatedThankYouFor'));
       setShowUpdateModal(false);
       fetchGoals();
     } catch (_err) {
-      toast.error("Failed to submit update");
+      toast.error(t('staffStrategic.failedToSubmitUpdate'));
     } finally {
       setSubmitting(false);
     }
@@ -448,7 +450,7 @@ export default function StaffStrategicPage() {
                     onChange={(e) => setUpdateForm({ ...updateForm, note: e.target.value })}
                     rows={3}
                     className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-                    placeholder="Share what progress was made..."
+                    placeholder={t('staffStrategic.shareWhatProgressWasMade')}
                   />
                 </div>
               </div>

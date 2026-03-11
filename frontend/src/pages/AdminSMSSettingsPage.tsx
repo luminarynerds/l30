@@ -19,6 +19,7 @@ import {
   Bell,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 interface SMSConfig {
   provider: string
@@ -52,6 +53,7 @@ interface SMSTemplate {
 }
 
 export default function AdminSMSSettingsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -81,7 +83,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
       const data = await response.json()
       setConfig(data)
     } catch (error: unknown) {
-      toast.error("Failed to load SMS configuration")
+      toast.error(t('admin.adminSMSSettings.failedToLoadSmsConfiguration'))
     } finally {
       setIsLoading(false)
     }
@@ -146,7 +148,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to save config")
       toast.success("Configuration saved")
     } catch (error: unknown) {
-      toast.error("Failed to save configuration")
+      toast.error(t('admin.adminSMSSettings.failedToSaveConfiguration'))
     } finally {
       setIsSaving(false)
     }
@@ -154,7 +156,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
 
   const handleTestSMS = async () => {
     if (!token || !testNumber) {
-      toast.error("Please enter a phone number")
+      toast.error(t('admin.adminSMSSettings.pleaseEnterAPhoneNumber'))
       return
     }
     try {
@@ -169,7 +171,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to send test SMS")
       toast.success("Test SMS sent")
     } catch (error: unknown) {
-      toast.error("Failed to send test SMS")
+      toast.error(t('admin.adminSMSSettings.failedToSendTestSms'))
     }
   }
 

@@ -11,6 +11,7 @@ import type { EnhancedDashboardStats } from "@/api/reports-api"
 import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag, Zap, PartyPopper, Sparkles, Mail, Megaphone, ClipboardCheck, Leaf, History, Banknote } from "lucide-react"
 import { useOrganizationFeatures } from "../contexts/OrganizationFeaturesContext"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 // Auto-refresh interval in milliseconds (5 minutes)
 const AUTO_REFRESH_INTERVAL = 5 * 60 * 1000
@@ -32,6 +33,7 @@ interface SidebarCategory {
 }
 
 function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { user } = useAuth()
   const isAdmin = user && ['ADMIN', 'SUPER_ADMIN'].includes(user.role)
@@ -146,7 +148,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         <div className="p-4 bg-lsc-orange dark:bg-lsc-brown text-white">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-white dark:bg-earth-800/20 rounded-xl flex items-center justify-center"><Shield aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" /></div>
-            <div><p className="font-semibold">Staff Portal</p><p className="text-sm text-lsc-cream">L30 Management</p></div>
+            <div><p className="font-semibold">Staff Portal</p><p className="text-sm text-lsc-cream">LSCRL Management</p></div>
           </div>
         </div>
         <nav className="p-2">
@@ -287,7 +289,7 @@ export default function StaffDashboardPage(): React.ReactElement {
       setStats(statsData)
       setActivity(activityData)
       setLastUpdated(new Date())
-    } catch { toast.error("Failed to load dashboard data") } finally { setIsLoading(false) }
+    } catch { toast.error(t('staffDashboard.failedToLoadDashboardData')) } finally { setIsLoading(false) }
   }, [token])
 
   const fetchEnhancedStats = useCallback(async () => {
@@ -355,7 +357,7 @@ export default function StaffDashboardPage(): React.ReactElement {
         id: 'ready-holds',
         type: readyHolds > 10 ? 'critical' : 'warning',
         title: `${readyHolds} Hold${readyHolds !== 1 ? 's' : ''} Ready for Pickup`,
-        message: 'Items are waiting to be pulled from shelves for patron pickup.',
+        message: t('staffDashboard.itemsAreWaitingToBe'),
         action: 'Process Holds',
         path: '/staff/circulation?tab=holds'
       })
@@ -368,7 +370,7 @@ export default function StaffDashboardPage(): React.ReactElement {
         id: 'critical-overdues',
         type: 'critical',
         title: `${overdueItems} Overdue Items`,
-        message: 'High number of overdue items requiring attention.',
+        message: t('staffDashboard.highNumberOfOverdueItems'),
         action: 'View Overdues',
         path: '/staff/circulation?tab=overdues'
       })
@@ -394,7 +396,7 @@ export default function StaffDashboardPage(): React.ReactElement {
         id: 'claims-pending',
         type: 'info',
         title: `${claimsPending} Claims Returned Pending`,
-        message: 'Patrons have disputed items marked as not returned.',
+        message: t('staffDashboard.patronsHaveDisputedItemsMarked'),
         action: 'Review Claims',
         path: '/staff/lost-damaged?tab=claims'
       })
@@ -475,8 +477,8 @@ export default function StaffDashboardPage(): React.ReactElement {
   }, [activity, stats])
 
   const quickPeakActions = [
-    { label: "Start express check-in lane", path: "/staff/circulation" },
-    { label: "Open hold shelf triage", path: "/staff/circulation?tab=holds" },
+    { label: t('staffDashboard.startExpressCheckInLane'), path: "/staff/circulation" },
+    { label: t('staffDashboard.openHoldShelfTriage'), path: "/staff/circulation?tab=holds" },
     { label: "Broadcast wait-time update", path: "/staff/patrons" }
   ]
 
@@ -599,8 +601,8 @@ export default function StaffDashboardPage(): React.ReactElement {
           <div className="bg-gradient-to-br from-lsc-orange/10 via-lsc-cream to-lsc-white dark:from-lsc-brown/40 dark:via-earth-800 dark:to-earth-900 rounded-xl p-6 shadow-sm border border-lsc-orange/20 dark:border-lsc-orange/30">
             <div className="flex items-start justify-between gap-4 mb-4">
               <div>
-                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Meaningful Impact in LSC</h2>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Connect daily work to meaningful outcomes.</p>
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{t('staffDashboard.meaningfulImpactInLsc')}</h2>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffDashboard.connectDailyWorkToMeaningful')}</p>
               </div>
               <Heart aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />
             </div>
@@ -633,7 +635,7 @@ export default function StaffDashboardPage(): React.ReactElement {
               </div>
               <div className="bg-white/70 dark:bg-earth-800/70 rounded-xl p-4 lg:col-span-2">
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Lives changed documentation</p>
-                <p className="text-lsc-dark/80 dark:text-lsc-cream/80">Remember why this matters: every checkout, return, and conversation can be the moment someone feels seen, learns a new skill, or takes a step toward stability.</p>
+                <p className="text-lsc-dark/80 dark:text-lsc-cream/80">{t('staffDashboard.rememberWhyThisMattersEvery')}</p>
               </div>
             </div>
           </div>
@@ -661,7 +663,7 @@ export default function StaffDashboardPage(): React.ReactElement {
               <div className="p-4 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30">
                 <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Predicted busy windows</p>
                 {peakInsights.predictedPeakHours.length === 0 ? (
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Gathering history to forecast today&apos;s rush.</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffDashboard.gatheringHistoryToForecastToday')}</p>
                 ) : (
                   <ul className="space-y-1 text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
                     {peakInsights.predictedPeakHours.map((slot) => (
@@ -685,12 +687,12 @@ export default function StaffDashboardPage(): React.ReactElement {
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Quick Actions</h2>
               {peakInsights.isPeakNow && (
                 <div className="mb-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
-                  <p className="text-sm font-medium text-amber-800 dark:text-amber-200">Simplified interface enabled: non-urgent tasks deferred automatically.</p>
+                  <p className="text-sm font-medium text-amber-800 dark:text-amber-200">{t('staffDashboard.simplifiedInterfaceEnabledNonUrgent')}</p>
                 </div>
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <Link to="/staff/circulation" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-earth-800/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-orange rounded-xl flex items-center justify-center"><ArrowRightLeft aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Check Out / In</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Process circulation</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
-                <Link to="/staff/circulation?tab=holds" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors relative"><div className="w-12 h-12 bg-amber-500 dark:bg-amber-600 rounded-xl flex items-center justify-center"><Bell aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Process Holds</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Pull items for pickup</p></div>{(stats?.ready_holds || 0) > 0 && <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">{stats?.ready_holds}</span>}<ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
+                <Link to="/staff/circulation?tab=holds" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors relative"><div className="w-12 h-12 bg-amber-500 dark:bg-amber-600 rounded-xl flex items-center justify-center"><Bell aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Process Holds</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffDashboard.pullItemsForPickup')}</p></div>{(stats?.ready_holds || 0) > 0 && <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">{stats?.ready_holds}</span>}<ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
                 <Link to="/staff/patrons" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-orange rounded-xl flex items-center justify-center"><Search aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Search Patron</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Find patron records</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
                 <Link to="/staff/reports" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-dark/70 dark:bg-lsc-cream/20 rounded-xl flex items-center justify-center"><BarChart3 aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">View Reports</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Circulation analytics</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
                 {!peakInsights.isPeakNow && (
@@ -706,7 +708,7 @@ export default function StaffDashboardPage(): React.ReactElement {
 
             {peakInsights.isPeakNow && (
               <div className="rounded-xl bg-earth-50 dark:bg-earth-900/30 p-4 border border-earth-200 dark:border-earth-700">
-                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Deferred until after rush</p>
+                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('staffDashboard.deferredUntilAfterRush')}</p>
                 <ul className="text-sm space-y-1 text-lsc-dark/70 dark:text-lsc-cream/80">
                   {NON_URGENT_TASKS.map((task) => (
                     <li key={task}>• {task}</li>

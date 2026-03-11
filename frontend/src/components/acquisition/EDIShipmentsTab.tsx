@@ -5,12 +5,14 @@ import {
   getShipmentNotices,
   type EDIShipmentNotice
 } from "@/api/domains/admin/edi-api"
+import { useTranslation } from '@/i18n'
 
 interface EDIShipmentsTabProps {
   token: string
 }
 
 const formatDate = (d: string | null): string => {
+  const { t } = useTranslation()
   if (!d) return "-"
   return new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
 }
@@ -85,7 +87,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
       ) : filtered.length === 0 ? (
         <div className="text-center py-12">
           <Truck aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">No shipment notices found</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">{t('components.acquisition.eDIShipmentsTab.noShipmentNoticesFound')}</p>
           <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
             Shipment notices will appear here when vendors send EDI DESADV messages.
           </p>

@@ -50,6 +50,7 @@ import EditUserModal from '../components/EditUserModal'
 import AddRoleModal from '../components/AddRoleModal'
 import EditRoleModal from '../components/EditRoleModal'
 import ConfirmDialog from '../components/ConfirmDialog'
+import { useTranslation } from '@/i18n'
 
 // Page size options
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const
@@ -57,6 +58,7 @@ const PAGE_SIZE_STORAGE_KEY = 'admin-users-page-size'
 
 // Get stored page size or default
 const getStoredPageSize = (): number => {
+  const { t } = useTranslation()
   try {
     const stored = localStorage.getItem(PAGE_SIZE_STORAGE_KEY)
     if (stored) {
@@ -706,8 +708,8 @@ export default function AdminUsersPage(): React.ReactElement {
             <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <input
               type="text"
-              placeholder="Search by email or name..."
-              aria-label="Search by email or name"
+              placeholder={t('admin.adminUsers.searchByEmailOrName')}
+              aria-label={t('admin.adminUsers.searchByEmailOrName2')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-12 pr-4 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
@@ -1154,7 +1156,7 @@ export default function AdminUsersPage(): React.ReactElement {
               <div className="p-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-4">
                 <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <p className="text-red-800 dark:text-red-300 font-semibold mb-2">Failed to load roles and permissions</p>
+                  <p className="text-red-800 dark:text-red-300 font-semibold mb-2">{t('admin.adminUsers.failedToLoadRolesAnd')}</p>
                   <p className="text-red-700 dark:text-red-400 mb-4">{rolesError}</p>
                   <button
                     onClick={() => fetchRolesAndPermissions()}

@@ -46,6 +46,7 @@ import {
   type CommentPeriodCreate,
 } from '../../api/board-public-comments-api'
 import api from '../../api/client'
+import { useTranslation } from '@/i18n'
 
 interface BoardMeeting {
   id: number
@@ -56,6 +57,7 @@ interface BoardMeeting {
 type TabType = 'pending' | 'approved' | 'rejected' | 'speakers' | 'periods'
 
 export default function BoardPublicCommentsAdminPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
   const meetingIdParam = searchParams.get('meeting')
 
@@ -186,7 +188,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
         await markCommentReadIntoRecord(moderationAction.comment.id, {
           ...(moderationNotes && { reading_notes: moderationNotes }),
         })
-        toast.success('Comment marked as read into record')
+        toast.success(t('boardPublicCommentsAdmin.commentMarkedAsReadInto'))
       } else {
         await moderateComment(moderationAction.comment.id, {
           status: moderationAction.type === 'approve' ? 'approved' : 'rejected',
@@ -448,7 +450,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
             onChange={(e) => handleMeetingChange(e.target.value)}
             className="flex-1 max-w-md px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
           >
-            <option value="">All Meetings (Pending Only)</option>
+            <option value="">{t('boardPublicCommentsAdmin.allMeetingsPendingOnly')}</option>
             {meetings.map((meeting) => (
               <option key={meeting.id} value={meeting.id}>
                 {meeting.title} ({new Date(meeting.scheduled_date).toLocaleDateString()})
@@ -703,7 +705,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
           {commentPeriods.length === 0 ? (
             <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
               <Calendar className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No comment periods configured</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('boardPublicCommentsAdmin.noCommentPeriodsConfigured')}</p>
             </div>
           ) : (
             commentPeriods.map((period) => {
@@ -1161,7 +1163,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                     value={rejectionReason}
                     onChange={(e) => setRejectionReason(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm mb-2"
-                    placeholder="Brief reason for rejection..."
+                    placeholder={t('boardPublicCommentsAdmin.briefReasonForRejection')}
                   />
                 )}
                 <textarea
@@ -1169,7 +1171,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                   onChange={(e) => setModerationNotes(e.target.value)}
                   rows={2}
                   className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm"
-                  placeholder="Add any notes about this moderation decision..."
+                  placeholder={t('boardPublicCommentsAdmin.addAnyNotesAboutThis')}
                 />
               </div>
             )}

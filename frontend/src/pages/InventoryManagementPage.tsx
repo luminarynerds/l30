@@ -36,6 +36,7 @@ import {
   type ConditionHistory,
 } from '@/api/api'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import { useTranslation } from '@/i18n'
 
 type TabType = 'copies' | 'audits' | 'lookup'
 
@@ -43,6 +44,7 @@ const CONDITIONS = ['new', 'good', 'fair', 'poor', 'damaged', 'withdrawn'] as co
 const STATUSES = ['available', 'checked_out', 'on_hold', 'in_transit', 'in_repair', 'lost', 'withdrawn'] as const
 
 export default function InventoryManagementPage(): React.ReactElement {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<TabType>('copies')
   const [page, setPage] = useState(1)
@@ -111,7 +113,7 @@ export default function InventoryManagementPage(): React.ReactElement {
       setNewCondition('')
       setConditionNotes('')
     },
-    onError: () => toast.error('Failed to update condition'),
+    onError: () => toast.error(t('inventoryManagement.failedToUpdateCondition')),
   })
 
   const withdrawMutation = useMutation({
@@ -122,7 +124,7 @@ export default function InventoryManagementPage(): React.ReactElement {
       setShowWithdrawConfirm(false)
       setSelectedCopy(null)
     },
-    onError: () => toast.error('Failed to withdraw item'),
+    onError: () => toast.error(t('inventoryManagement.failedToWithdrawItem')),
   })
 
   const startAuditMutation = useMutation({
@@ -135,7 +137,7 @@ export default function InventoryManagementPage(): React.ReactElement {
       setNewAuditName('')
       setNewAuditLocation('')
     },
-    onError: () => toast.error('Failed to start audit'),
+    onError: () => toast.error(t('inventoryManagement.failedToStartAudit')),
   })
 
   const scanAuditMutation = useMutation({
@@ -161,7 +163,7 @@ export default function InventoryManagementPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['inventory', 'audits'] })
       setSelectedAudit(null)
     },
-    onError: () => toast.error('Failed to complete audit'),
+    onError: () => toast.error(t('inventoryManagement.failedToCompleteAudit')),
   })
 
   const handleLookup = (e: React.FormEvent) => {
@@ -210,7 +212,7 @@ export default function InventoryManagementPage(): React.ReactElement {
         <div className="mb-8 flex items-center justify-between flex-wrap gap-4">
           <div>
             <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100">Inventory Management</h1>
-            <p className="text-earth-600 dark:text-earth-300 mt-1">Manage item copies, conduct audits, and track conditions</p>
+            <p className="text-earth-600 dark:text-earth-300 mt-1">{t('inventoryManagement.manageItemCopiesConductAudits')}</p>
           </div>
           <a
             href="/staff/inventory/scan"
@@ -442,7 +444,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                         type="text"
                         value={auditBarcode}
                         onChange={(e) => setAuditBarcode(e.target.value)}
-                        placeholder="Scan or enter barcode"
+                        placeholder={t('inventoryManagement.scanOrEnterBarcode')}
                         autoFocus
                         className="flex-1 px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                       />
@@ -523,7 +525,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                     type="text"
                     value={barcode}
                     onChange={(e) => setBarcode(e.target.value)}
-                    placeholder="Scan or enter barcode"
+                    placeholder={t('inventoryManagement.scanOrEnterBarcode2')}
                     autoFocus
                     className="w-full pl-10 pr-4 py-3 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 text-lg"
                   />
@@ -613,7 +615,7 @@ export default function InventoryManagementPage(): React.ReactElement {
               </div>
               <div className="p-4 overflow-y-auto max-h-96">
                 {conditionHistory?.length === 0 ? (
-                  <p className="text-center text-earth-600 dark:text-earth-300">No condition changes recorded.</p>
+                  <p className="text-center text-earth-600 dark:text-earth-300">{t('inventoryManagement.noConditionChangesRecorded')}</p>
                 ) : (
                   <div className="space-y-4">
                     {conditionHistory?.map((entry) => (
@@ -712,7 +714,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                     type="text"
                     value={newAuditLocation}
                     onChange={(e) => setNewAuditLocation(e.target.value)}
-                    placeholder="Leave blank for all locations"
+                    placeholder={t('inventoryManagement.leaveBlankForAllLocations')}
                     className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>

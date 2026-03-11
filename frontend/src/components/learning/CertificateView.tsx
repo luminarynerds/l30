@@ -7,6 +7,7 @@ import { Download, Share2, Eye, Copy, CheckCircle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { COPY_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface CertificateViewProps {
   courseId: number;
@@ -15,6 +16,7 @@ interface CertificateViewProps {
 
 
 const configuredApiBaseUrl = import.meta.env.VITE_PUBLIC_API_BASE_URL || import.meta.env.VITE_API_BASE || `${API_BASE}`;
+  const { t } = useTranslation()
 
 const getPublicApiBaseUrl = (): string => {
   if (configuredApiBaseUrl.startsWith('http://') || configuredApiBaseUrl.startsWith('https://')) {
@@ -59,7 +61,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
     setDownloading(true);
     try {
       await learningApi.downloadCertificatePDF(courseId);
-      toast.success('Your certificate PDF is downloading');
+      toast.success(t('components.learning.certificateView.yourCertificatePdfIsDownloading'));
     } catch (error: any) {
       toast.error(error?.message || 'Failed to download certificate');
     } finally {

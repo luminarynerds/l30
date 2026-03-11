@@ -25,8 +25,10 @@ import toast from "react-hot-toast"
 import ConfirmDialog from "../components/ConfirmDialog"
 import * as ediApi from "../api/edi-api"
 import { getVendors, type Vendor } from "@/api/acquisition-api"
+import { useTranslation } from '@/i18n'
 
 export default function AdminEDISettingsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -73,7 +75,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
       const data = await ediApi.getEDIProfiles()
       setProfiles(data)
     } catch (error: unknown) {
-      toast.error("Failed to load EDI profiles")
+      toast.error(t('admin.adminEDISettings.failedToLoadEdiProfiles'))
     } finally {
       setIsLoading(false)
     }
@@ -115,7 +117,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
 
   const handleSaveProfile = async () => {
     if (!profileForm.vendor_id) {
-      toast.error("Vendor ID is required")
+      toast.error(t('admin.adminEDISettings.vendorIdIsRequired'))
       return
     }
     try {
@@ -147,7 +149,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
       })
       fetchProfiles()
     } catch (error: unknown) {
-      toast.error("Failed to save profile")
+      toast.error(t('admin.adminEDISettings.failedToSaveProfile'))
     }
   }
 
@@ -158,7 +160,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
       toast.success("Profile deleted")
       fetchProfiles()
     } catch (error: unknown) {
-      toast.error("Failed to delete profile")
+      toast.error(t('admin.adminEDISettings.failedToDeleteProfile'))
     } finally {
       setIsDeleting(false)
       setDeleteConfirm(null)
@@ -188,7 +190,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
       fetchTransactions()
       fetchStats()
     } catch (error: unknown) {
-      toast.error("Failed to process inbound messages")
+      toast.error(t('admin.adminEDISettings.failedToProcessInboundMessages'))
     }
   }
 
@@ -202,7 +204,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
         toast.error(result.message)
       }
     } catch (error: unknown) {
-      toast.error("Failed to retry transaction")
+      toast.error(t('admin.adminEDISettings.failedToRetryTransaction'))
     }
   }
 
@@ -365,7 +367,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
               ) : profiles.length === 0 ? (
                 <div className="p-8 text-center">
                   <Server className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No EDI profiles configured</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminEDISettings.noEdiProfilesConfigured')}</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -670,7 +672,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
 
       <ConfirmDialog
         isOpen={deleteConfirm !== null}
-        title="Delete this EDI profile?"
+        title={t('admin.adminEDISettings.deleteThisEdiProfile')}
         message="This will permanently remove this EDI profile and its configuration. This action cannot be undone."
         confirmText="Yes, delete it"
         cancelText="Keep it"

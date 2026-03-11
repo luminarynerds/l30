@@ -32,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useTranslation } from '@/i18n'
 
 interface FocusTimeSchedulerProps {
   onSuccess?: () => void
@@ -68,6 +69,7 @@ const WORK_TYPE_OPTIONS: { value: FocusWorkType; label: string; icon: React.Reac
 ]
 
 export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSuccess }) => {
+  const { t } = useTranslation()
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState({
     start_time: '',
@@ -98,7 +100,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
     mutationFn: (data: Parameters<typeof createFocusTimeBlock>[0]) =>
       createFocusTimeBlock(data),
     onSuccess: () => {
-      toast.success('Focus time block created successfully')
+      toast.success(t('components.staff.focusTimeScheduler.focusTimeBlockCreatedSuccessfully'))
       setFormData({
         start_time: '',
         end_time: '',
@@ -131,7 +133,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
     e.preventDefault()
 
     if (!formData.start_time || !formData.end_time) {
-      toast.error('Please select start and end times')
+      toast.error(t('components.staff.focusTimeScheduler.pleaseSelectStartAndEnd'))
       return
     }
 
@@ -139,7 +141,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
     const endTime = new Date(formData.end_time)
 
     if (endTime <= startTime) {
-      toast.error('End time must be after start time')
+      toast.error(t('components.staff.focusTimeScheduler.endTimeMustBeAfter'))
       return
     }
 
@@ -192,7 +194,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
       {showForm && (
         <Card>
           <CardHeader>
-            <CardTitle>Schedule Protected Work Time</CardTitle>
+            <CardTitle>{t('components.staff.focusTimeScheduler.scheduleProtectedWorkTime')}</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -242,10 +244,10 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
 
               {/* Description */}
               <div className="space-y-2">
-                <Label htmlFor="description">What will you be working on?</Label>
+                <Label htmlFor="description">{t('components.staff.focusTimeScheduler.whatWillYouBeWorking')}</Label>
                 <Textarea
                   id="description"
-                  placeholder="Describe your focus work..."
+                  placeholder={t('components.staff.focusTimeScheduler.describeYourFocusWork')}
                   value={formData.description}
                   onChange={(e) => handleInputChange('description', e.target.value)}
                   rows={3}
@@ -258,7 +260,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
                 <Input
                   id="backup_contact"
                   type="number"
-                  placeholder="Staff member ID for emergencies"
+                  placeholder={t('components.staff.focusTimeScheduler.staffMemberIdForEmergencies')}
                   value={formData.backup_contact_id}
                   onChange={(e) => handleInputChange('backup_contact_id', e.target.value)}
                 />
@@ -277,7 +279,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
                 </div>
                 {formData.is_recurring && (
                   <Input
-                    placeholder="Recurrence rule (e.g., FREQ=WEEKLY;BYDAY=MO,WE,FR)"
+                    placeholder={t('components.staff.focusTimeScheduler.recurrenceRuleEGFreq')}
                     value={formData.recurrence_rule}
                     onChange={(e) => handleInputChange('recurrence_rule', e.target.value)}
                   />
@@ -334,7 +336,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
         </CardHeader>
         <CardContent>
           {upcomingBlocks.length === 0 ? (
-            <p className="text-earth-600 dark:text-earth-300">No upcoming focus blocks scheduled</p>
+            <p className="text-earth-600 dark:text-earth-300">{t('components.staff.focusTimeScheduler.noUpcomingFocusBlocksScheduled')}</p>
           ) : (
             <div className="space-y-3">
               {upcomingBlocks.map((block) => (

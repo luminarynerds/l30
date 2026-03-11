@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { CheckCircle2, AlertCircle, Clock, Eye } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface StaffMember {
   id: number;
@@ -48,6 +49,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
   onViewOnboarding,
   isLoading = false,
 }) => {
+  const { t } = useTranslation()
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'completed':
@@ -193,7 +195,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
 
       {staffMembers.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-earth-600 dark:text-earth-300">No staff members found</p>
+          <p className="text-earth-600 dark:text-earth-300">{t('components.staff.staffListWithOnboardingStatus.noStaffMembersFound')}</p>
         </div>
       )}
     </div>

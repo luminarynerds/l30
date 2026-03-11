@@ -6,11 +6,13 @@ import { Badge } from '@/components/ui/badge'
 import { getFocusTimeBlocks, getPendingFocusTimeApprovals } from '@/api/focus-time-api'
 import { Clock, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from '@/i18n'
 
 /**
  * Compact widget for staff dashboard showing focus time status
  */
 export const FocusTimeWidget: React.FC = () => {
+  const { t } = useTranslation()
   const navigate = useNavigate()
 
   // Fetch current blocks
@@ -54,7 +56,7 @@ export const FocusTimeWidget: React.FC = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <p className="text-sm text-earth-600 dark:text-earth-300">No focus time blocks scheduled</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300">{t('components.staff.focusTimeWidget.noFocusTimeBlocksScheduled')}</p>
           <Button
             size="sm"
             variant="outline"

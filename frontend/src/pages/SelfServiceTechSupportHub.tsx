@@ -13,6 +13,7 @@ import {
   Clock,
   ArrowRight,
 } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 interface Guide {
   id: string
@@ -46,8 +47,8 @@ const guides: Guide[] = [
   },
   {
     id: 'password-reset',
-    title: 'Reset a Forgotten Password',
-    description: 'Forgot your email password or library PIN? Step-by-step help for all email services.',
+    title: t('selfServiceTechSupportHub.resetAForgottenPassword'),
+    description: t('selfServiceTechSupportHub.forgotYourEmailPasswordOr'),
     icon: <Mail className="w-6 h-6" />,
     route: '/guides/password-reset',
     duration: '10-15 minutes',
@@ -56,8 +57,8 @@ const guides: Guide[] = [
   },
   {
     id: 'email-setup',
-    title: 'Creating an Email Account',
-    description: 'Set up your first free email address with Gmail. Perfect for beginners who have never used email before.',
+    title: t('selfServiceTechSupportHub.creatingAnEmailAccount'),
+    description: t('selfServiceTechSupportHub.setUpYourFirstFree'),
     icon: <Mail className="w-6 h-6" />,
     route: '/guides/email-account',
     duration: '15-20 minutes',
@@ -66,8 +67,8 @@ const guides: Guide[] = [
   },
   {
     id: 'email-on-phone',
-    title: 'Check Email on Your Phone',
-    description: 'Set up Gmail, Outlook, or Yahoo Mail on iPhone or Android. Check email anywhere!',
+    title: t('selfServiceTechSupportHub.checkEmailOnYourPhone'),
+    description: t('selfServiceTechSupportHub.setUpGmailOutlookOr'),
     icon: <Smartphone className="w-6 h-6" />,
     route: '/guides/email-on-phone',
     duration: '10-15 minutes',
@@ -76,8 +77,8 @@ const guides: Guide[] = [
   },
   {
     id: 'wireless-printing',
-    title: 'Wireless Printing at the Library',
-    description: 'Learn how to print from your personal device to our library printers without needing cables.',
+    title: t('selfServiceTechSupportHub.wirelessPrintingAtTheLibrary'),
+    description: t('selfServiceTechSupportHub.learnHowToPrintFrom'),
     icon: <Printer className="w-6 h-6" />,
     route: '/guides/wireless-printing',
     duration: '10-15 minutes',
@@ -86,8 +87,8 @@ const guides: Guide[] = [
   },
   {
     id: 'check-print-jobs',
-    title: 'Check Your Print Job Status',
-    description: 'See if your print job is queued, printing, or ready to pick up at the library.',
+    title: t('selfServiceTechSupportHub.checkYourPrintJobStatus'),
+    description: t('selfServiceTechSupportHub.seeIfYourPrintJob'),
     icon: <Printer className="w-6 h-6" />,
     route: '/guides/check-print-jobs',
     duration: '5-10 minutes',
@@ -96,8 +97,8 @@ const guides: Guide[] = [
   },
   {
     id: 'library-card',
-    title: 'Get Your Library Card',
-    description: 'Easy step-by-step guide to apply for your free library card in person or online.',
+    title: t('selfServiceTechSupportHub.getYourLibraryCard'),
+    description: t('selfServiceTechSupportHub.easyStepByStepGuide'),
     icon: <Mail className="w-6 h-6" />,
     route: '/guides/library-card',
     duration: '5-10 minutes',
@@ -107,7 +108,7 @@ const guides: Guide[] = [
   {
     id: 'scam-recognition',
     title: 'Recognizing & Avoiding Scams',
-    description: 'Learn to spot common online scams and protect yourself from fraud.',
+    description: t('selfServiceTechSupportHub.learnToSpotCommonOnline'),
     icon: <Mail className="w-6 h-6" />,
     route: '/guides/scam-recognition',
     duration: '20-25 minutes',
@@ -117,7 +118,7 @@ const guides: Guide[] = [
   {
     id: 'email-basics',
     title: 'Email Basics',
-    description: 'Learn how to send, receive, and organize your emails. Includes how to attach files and stay safe online.',
+    description: t('selfServiceTechSupportHub.learnHowToSendReceive'),
     icon: <Mail className="w-6 h-6" />,
     route: '/guides/email-basics',
     duration: '20-25 minutes',
@@ -128,7 +129,7 @@ const guides: Guide[] = [
   {
     id: 'wifi-connect',
     title: 'Connecting to WiFi',
-    description: 'Step-by-step instructions for connecting your phone, tablet, or laptop to the library WiFi network.',
+    description: t('selfServiceTechSupportHub.stepByStepInstructionsFor'),
     icon: <Wifi className="w-6 h-6" />,
     route: '/guides/wifi-connection',
     duration: '5-10 minutes',
@@ -185,6 +186,7 @@ const categories = [
 ]
 
 export default function SelfServiceTechSupportHub(): React.ReactElement {
+  const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [expandedFAQ, setExpandedFAQ] = useState<string | null>(null)
@@ -237,7 +239,7 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
             <input
               type="text"
-              placeholder="Search guides and FAQs..." aria-label="Search tech support"
+              placeholder={t('selfServiceTechSupportHub.searchGuidesAndFaqs')} aria-label="Search tech support"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
@@ -335,7 +337,7 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
           ) : (
             <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
               <BookOpen className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No guides found. Try a different search.</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('selfServiceTechSupportHub.noGuidesFoundTryA')}</p>
             </div>
           )}
         </div>
@@ -372,7 +374,7 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
           ) : (
             <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
               <HelpCircle className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No FAQs found. Try a different search.</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('selfServiceTechSupportHub.noFaqsFoundTryA')}</p>
             </div>
           )}
         </div>

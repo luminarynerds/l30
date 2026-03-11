@@ -21,6 +21,7 @@ import {
   getAuthorEarnings,
   type EarningsByEbook,
 } from '@/api/indie-api'
+import { useTranslation } from '@/i18n'
 
 function MetricCard({
   icon,
@@ -35,6 +36,7 @@ function MetricCard({
   change?: number
   unit?: string
 }): React.ReactElement {
+  const { t } = useTranslation()
   const isPositive = !change || change >= 0
 
   return (
@@ -89,7 +91,7 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
         <div className="text-center py-12">
           <AlertCircle className="w-12 h-12 mx-auto text-red-500 mb-4" />
           <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Not Authenticated</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Please log in to view your analytics.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('indieAuthorAnalytics.pleaseLogInToView')}</p>
         </div>
       </div>
     )
@@ -214,7 +216,7 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
                 ))}
             </div>
           ) : (
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/70 py-8 text-center">No books published yet.</p>
+            <p className="text-lsc-dark/60 dark:text-lsc-cream/70 py-8 text-center">{t('indieAuthorAnalytics.noBooksPublishedYet')}</p>
           )}
         </div>
       </div>

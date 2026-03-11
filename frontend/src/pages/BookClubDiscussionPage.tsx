@@ -4,8 +4,10 @@ import {
   ArrowLeft, MessageCircle, Send, Pin, Clock, User
 } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
+import { useTranslation } from '@/i18n'
 
 export default function BookClubDiscussionPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { id, meetingId } = useParams<{ id: string; meetingId: string }>()
   const [newMessage, setNewMessage] = useState('')
 
@@ -38,7 +40,7 @@ export default function BookClubDiscussionPage(): React.ReactElement {
           <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
             <EmptyState
               icon={MessageCircle}
-              title="No discussion threads yet"
+              title={t('bookClubDiscussion.noDiscussionThreadsYet')}
               description="Be the first to start a conversation about this meeting's reading."
               size="sm"
             />

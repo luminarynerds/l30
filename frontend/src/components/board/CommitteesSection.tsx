@@ -15,6 +15,7 @@ import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
 import CommitteeForm from './CommitteeForm'
 import api from '../../api/api'
+import { useTranslation } from '@/i18n'
 
 export interface CommitteeMember {
   id: number
@@ -54,6 +55,7 @@ export default function CommitteesSection({
   token,
   userRole,
 }: CommitteesSectionProps): React.ReactElement {
+  const { t } = useTranslation()
   const [committees, setCommittees] = useState<Committee[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -396,7 +398,7 @@ export default function CommitteesSection({
                     <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Committee Members</h4>
                     {isAdmin && committee.status === 'active' && (
                       <button
-                        onClick={() => toast.success('Member management coming soon')}
+                        onClick={() => toast.success(t('components.board.committeesSection.memberManagementComingSoon'))}
                         className="flex items-center gap-1 text-sm text-lsc-orange hover:text-lsc-orange/80"
                       >
                         <UserPlus className="w-4 h-4" />

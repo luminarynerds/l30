@@ -2,6 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import type { BoardMeeting } from './MeetingsSection'
+import { useTranslation } from '@/i18n'
 
 interface MeetingFormProps {
   meeting?: BoardMeeting | null
@@ -16,6 +17,7 @@ export default function MeetingForm({
   onCancel,
   loading = false,
 }: MeetingFormProps): React.ReactElement {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     title: meeting?.title || '',
     description: meeting?.description || '',
@@ -179,7 +181,7 @@ export default function MeetingForm({
               disabled={isLoading}
               rows={3}
               className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-              placeholder="Brief description of the meeting..."
+              placeholder={t('components.board.meetingForm.briefDescriptionOfTheMeeting')}
             />
           </div>
 
@@ -206,7 +208,7 @@ export default function MeetingForm({
                     : 'border-earth-200 dark:border-earth-700'
                 } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
               />
-              <p id="meeting-date-hint" className="sr-only">Select a date for the meeting</p>
+              <p id="meeting-date-hint" className="sr-only">{t('components.board.meetingForm.selectADateForThe')}</p>
               {errors.scheduled_date && (
                 <p id="meeting-date-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">
                   {errors.scheduled_date}
@@ -269,7 +271,7 @@ export default function MeetingForm({
               onChange={handleChange}
               disabled={isLoading}
               className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-              placeholder="Conference Room, Virtual Meeting Link, etc."
+              placeholder={t('components.board.meetingForm.conferenceRoomVirtualMeetingLink')}
             />
           </div>
 

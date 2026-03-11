@@ -7,6 +7,7 @@ import {
   Mail,
   Trash2,
 } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 interface Event {
   event_id: number
@@ -37,6 +38,7 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
   onCancelEvents,
   isLoading,
 }) => {
+  const { t } = useTranslation()
   const [selectedEvents, setSelectedEvents] = useState<number[]>(
     affectedEvents.map((e) => e.event_id)
   )
@@ -190,7 +192,7 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
               value={cancellationMessage}
               onChange={(e) => setCancellationMessage(e.target.value)}
               rows={4}
-              placeholder="Message to send to event attendees..."
+              placeholder={t('components.closureManagement.eventCancellationForm.messageToSendToEvent')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light font-sm dark:bg-earth-800 dark:text-earth-50"
             />
             <p className="text-xs text-earth-600 dark:text-earth-300">

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, Clock, MapPin, RefreshCw } from 'lucide-react';
 import { walkInRoomsApi } from '../../api/walk-in-rooms-api';
+import { useTranslation } from '@/i18n'
 
 interface EntranceDisplayItem {
   room_id: number;
@@ -16,6 +17,7 @@ interface EntranceDisplayItem {
  * Shows live availability of all walk-in rooms
  */
 export default function WalkInRoomAvailabilityDisplay() {
+  const { t } = useTranslation()
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
   const { data: roomsDisplay = [], isLoading, error, refetch } = useQuery({
@@ -33,7 +35,7 @@ export default function WalkInRoomAvailabilityDisplay() {
     return (
       <div className="flex items-center gap-2 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
         <AlertCircle className="w-5 h-5 text-red-600" />
-        <span className="text-red-700 dark:text-red-300">Failed to load room availability</span>
+        <span className="text-red-700 dark:text-red-300">{t('components.walkIn.walkInRoomAvailabilityDisplay.failedToLoadRoomAvailability')}</span>
       </div>
     );
   }
@@ -144,8 +146,8 @@ export default function WalkInRoomAvailabilityDisplay() {
       ) : (
         <div className="text-center py-8 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
           <AlertCircle className="w-12 h-12 mx-auto mb-2 text-yellow-600" />
-          <p className="text-yellow-700 dark:text-yellow-300 font-semibold">No walk-in rooms available</p>
-          <p className="text-sm text-yellow-600 dark:text-yellow-400 mt-1">Check back soon or reserve a room in advance</p>
+          <p className="text-yellow-700 dark:text-yellow-300 font-semibold">{t('components.walkIn.walkInRoomAvailabilityDisplay.noWalkInRoomsAvailable')}</p>
+          <p className="text-sm text-yellow-600 dark:text-yellow-400 mt-1">{t('components.walkIn.walkInRoomAvailabilityDisplay.checkBackSoonOrReserve')}</p>
         </div>
       )}
     </div>

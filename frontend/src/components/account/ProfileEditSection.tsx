@@ -9,8 +9,10 @@ import { Save, Mail, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '../../contexts/AuthContext'
 import { fetchApi } from '../../api/fetchApi'
+import { useTranslation } from '@/i18n'
 
 export function ProfileEditSection() {
+  const { t } = useTranslation()
   const { user, token, updateProfile } = useAuth()
 
   const [phone, setPhone] = useState(user?.phone || '')
@@ -30,7 +32,7 @@ export function ProfileEditSection() {
       await updateProfile({ phone, address })
       toast.success('Profile updated successfully')
     } catch {
-      toast.error('Failed to update profile')
+      toast.error(t('components.account.profileEditSection.failedToUpdateProfile'))
     } finally {
       setIsSaving(false)
     }
@@ -51,7 +53,7 @@ export function ProfileEditSection() {
           current_password: currentPassword,
         }),
       })
-      toast.success('Verification email sent to your new address. Please check your inbox.')
+      toast.success(t('components.account.profileEditSection.verificationEmailSentToYour'))
       setShowEmailChange(false)
       setNewEmail('')
       setCurrentPassword('')
@@ -163,7 +165,7 @@ export function ProfileEditSection() {
             <textarea
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              placeholder="Street address, City, State ZIP"
+              placeholder={t('components.account.profileEditSection.streetAddressCityStateZip')}
               maxLength={500}
               rows={2}
               className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50 focus:border-lsc-orange resize-none"

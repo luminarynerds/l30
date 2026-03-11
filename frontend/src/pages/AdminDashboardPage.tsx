@@ -27,6 +27,7 @@ import {
 import toast from 'react-hot-toast';
 import { StatCard } from '@/components/ui/StatCard';
 import { StatGrid } from '@/components/ui/StatGrid';
+import { useTranslation } from '@/i18n'
 
 interface ConfigCard {
   id: string;
@@ -59,6 +60,7 @@ interface SystemHealthStatus {
 }
 
 export default function AdminDashboardPage() {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const { features, loading: featuresLoading } = useOrganizationFeatures();
   const [loading, setLoading] = useState(true);
@@ -223,7 +225,7 @@ export default function AdminDashboardPage() {
       icon: <ToggleRight className="w-6 h-6" />,
       stats: `${featureFlagsEnabled} of 11 enabled`,
       color: 'from-blue-500 to-blue-600',
-      description: 'Enable/disable system features',
+      description: t('admin.adminDashboard.enableDisableSystemFeatures'),
       link: '/admin/features',
     },
     {
@@ -232,7 +234,7 @@ export default function AdminDashboardPage() {
       icon: <Palette className="w-6 h-6" />,
       stats: `${personalizedCount} items configured`,
       color: 'from-purple-500 to-purple-600',
-      description: 'Themes, fonts, and focus modes',
+      description: t('admin.adminDashboard.themesFontsAndFocusModes'),
       link: '/admin/personalization',
     },
     {
@@ -241,7 +243,7 @@ export default function AdminDashboardPage() {
       icon: <Wallet className="w-6 h-6" />,
       stats: 'Active',
       color: 'from-green-500 to-green-600',
-      description: 'Fine policies and payment settings',
+      description: t('admin.adminDashboard.finePoliciesAndPaymentSettings'),
       link: '/admin/financial-config',
     },
     {
@@ -250,7 +252,7 @@ export default function AdminDashboardPage() {
       icon: <Mail className="w-6 h-6" />,
       stats: features?.email_notifications_enabled ? 'Enabled' : 'Disabled',
       color: 'from-yellow-500 to-yellow-600',
-      description: 'Email and notification settings',
+      description: t('admin.adminDashboard.emailAndNotificationSettings'),
       link: '/admin/email-notifications',
     },
     {
@@ -259,7 +261,7 @@ export default function AdminDashboardPage() {
       icon: <Target className="w-6 h-6" />,
       stats: `${features?.max_holds_per_patron || 0} holds, ${features?.max_checkouts_per_patron || 0} checkouts`,
       color: 'from-red-500 to-red-600',
-      description: 'COPPA age and resource limits',
+      description: t('admin.adminDashboard.coppaAgeAndResourceLimits'),
       link: '/admin/system-limits',
     },
     {
@@ -275,7 +277,7 @@ export default function AdminDashboardPage() {
 
   const quickNavItems = [
     { label: 'Feature Flags', icon: <ToggleRight className="w-5 h-5" />, link: '/admin/features', description: 'Manage feature toggles' },
-    { label: 'Personalization', icon: <Palette className="w-5 h-5" />, link: '/admin/personalization', description: 'Configure themes and fonts' },
+    { label: 'Personalization', icon: <Palette className="w-5 h-5" />, link: '/admin/personalization', description: t('admin.adminDashboard.configureThemesAndFonts') },
     { label: 'Financial Config', icon: <Wallet className="w-5 h-5" />, link: '/admin/financial-config', description: 'Fine policies' },
     { label: 'Email Settings', icon: <Mail className="w-5 h-5" />, link: '/admin/email-notifications', description: 'Notification settings' },
     { label: 'System Limits', icon: <Target className="w-5 h-5" />, link: '/admin/system-limits', description: 'Resource thresholds' },

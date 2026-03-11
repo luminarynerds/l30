@@ -11,6 +11,7 @@ import {
   createDeclineTemplate, deleteDeclineTemplate,
   PurchaseRequestStaff, PurchaseRequestStatus, FulfillmentStats, DeclineReasonTemplate
 } from '@/api/purchase-requests-api'
+import { useTranslation } from '@/i18n'
 
 const STATUS_OPTIONS: { value: PurchaseRequestStatus | ''; label: string }[] = [
   { value: '', label: 'All Statuses' },
@@ -24,6 +25,7 @@ const STATUS_OPTIONS: { value: PurchaseRequestStatus | ''; label: string }[] = [
 ]
 
 function StatusBadge({ status }: { status: PurchaseRequestStatus }) {
+  const { t } = useTranslation()
   const styles: Record<string, string> = {
     pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
     under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
@@ -92,7 +94,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
       setRequests(data.items)
       setTotalRequests(data.total)
     } catch {
-      toast.error('Failed to load review queue')
+      toast.error(t('staffPurchaseRequests.failedToLoadReviewQueue'))
     } finally {
       setIsLoading(false)
     }
@@ -104,10 +106,10 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
 
   useEffect(() => {
     if (activeTab === 'stats' && token) {
-      getFulfillmentStats(token).then(setStats).catch(() => toast.error('Failed to load stats'))
+      getFulfillmentStats(token).then(setStats).catch(() => toast.error(t('staffPurchaseRequests.failedToLoadStats')))
     }
     if (activeTab === 'templates' && token) {
-      getDeclineTemplates(token).then(setTemplates).catch(() => toast.error('Failed to load templates'))
+      getDeclineTemplates(token).then(setTemplates).catch(() => toast.error(t('staffPurchaseRequests.failedToLoadTemplates')))
     }
   }, [activeTab, token])
 
@@ -186,12 +188,12 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
     if (!token || !orderLinkModal || !orderLinkId) return
     try {
       await linkToOrder(orderLinkModal.id, parseInt(orderLinkId), token)
-      toast.success('Linked to purchase order - patron notified')
+      toast.success(t('staffPurchaseRequests.linkedToPurchaseOrderPatron'))
       setOrderLinkModal(null)
       setOrderLinkId('')
       loadQueue()
     } catch {
-      toast.error('Failed to link order')
+      toast.error(t('staffPurchaseRequests.failedToLinkOrder'))
     }
   }
 
@@ -199,10 +201,10 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
     if (!token) return
     try {
       await markReceived(id, token)
-      toast.success('Marked as received - patron notified')
+      toast.success(t('staffPurchaseRequests.markedAsReceivedPatronNotified'))
       loadQueue()
     } catch {
-      toast.error('Failed to mark received')
+      toast.error(t('staffPurchaseRequests.failedToMarkReceived'))
     }
   }
 
@@ -217,7 +219,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
       const updated = await getDeclineTemplates(token)
       setTemplates(updated)
     } catch {
-      toast.error('Failed to create template')
+      toast.error(t('staffPurchaseRequests.failedToCreateTemplate'))
     }
   }
 
@@ -337,7 +339,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
           ) : requests.length === 0 ? (
             <div className="text-center py-12 text-earth-600 dark:text-earth-300">
               <BookOpen className="w-12 h-12 mx-auto text-earth-400 dark:text-earth-500 mb-3" />
-              <p>No purchase requests found.</p>
+              <p>{t('staffPurchaseRequests.noPurchaseRequestsFound')}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -504,13 +506,13 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                 </div>
               </div>
               <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                <p className="text-sm text-gray-500 dark:text-gray-400">Avg Days to Review</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{t('staffPurchaseRequests.avgDaysToReview')}</p>
                 <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
                   {stats.avg_days_to_review !== null ? stats.avg_days_to_review : '--'}
                 </p>
               </div>
               <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                <p className="text-sm text-gray-500 dark:text-gray-400">Avg Days to Fulfill</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{t('staffPurchaseRequests.avgDaysToFulfill')}</p>
                 <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
                   {stats.avg_days_to_fulfill !== null ? stats.avg_days_to_fulfill : '--'}
                 </p>
@@ -532,7 +534,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                 maxLength={100}
                 value={newTemplateLabel}
                 onChange={e => setNewTemplateLabel(e.target.value)}
-                placeholder="Label (e.g., Budget constraints)"
+                placeholder={t('staffPurchaseRequests.labelEGBudgetConstraints')}
                 className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
               />
               <input
@@ -541,7 +543,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                 maxLength={2000}
                 value={newTemplateMessage}
                 onChange={e => setNewTemplateMessage(e.target.value)}
-                placeholder="Message shown to patron..."
+                placeholder={t('staffPurchaseRequests.messageShownToPatron')}
                 className="md:col-span-2 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
               />
             </div>
@@ -552,7 +554,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
 
           <div className="space-y-3">
             {templates.length === 0 ? (
-              <p className="text-center py-8 text-earth-600 dark:text-earth-300">No decline templates yet. Create one above.</p>
+              <p className="text-center py-8 text-earth-600 dark:text-earth-300">{t('staffPurchaseRequests.noDeclineTemplatesYetCreate')}</p>
             ) : (
               templates.map(t => (
                 <div key={t.id} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 flex items-start justify-between gap-4">
@@ -614,7 +616,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               required
               value={declineReason}
               onChange={e => setDeclineReason(e.target.value)}
-              placeholder="Reason (shown to patron)..."
+              placeholder={t('staffPurchaseRequests.reasonShownToPatron')}
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm mb-4"
             />
             <div className="flex justify-end gap-3">
@@ -663,7 +665,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
               required
               value={bulkDeclineReason}
               onChange={e => setBulkDeclineReason(e.target.value)}
-              placeholder="Reason for all selected (shown to patrons)..."
+              placeholder={t('staffPurchaseRequests.reasonForAllSelectedShown')}
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm mb-4"
             />
             <div className="flex justify-end gap-3">
@@ -686,7 +688,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
       {orderLinkModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-md w-full mx-4 p-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Link to Purchase Order</h3>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{t('staffPurchaseRequests.linkToPurchaseOrder')}</h3>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">"{orderLinkModal.title}"</p>
             <input
               type="number"

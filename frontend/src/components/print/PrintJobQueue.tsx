@@ -9,6 +9,7 @@
 import { useMemo } from 'react'
 import PrintJobStatusBadge from './PrintJobStatusBadge'
 import type { PrintJob } from '../../hooks/usePrintQueue'
+import { useTranslation } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -34,6 +35,7 @@ export default function PrintJobQueue({
   isLoading = false,
   className = '',
 }: PrintJobQueueProps) {
+  const { t } = useTranslation()
   // Group jobs by status for better organization
   const groupedJobs = useMemo(() => {
     const groups: Record<string, PrintJob[]> = {
@@ -86,7 +88,7 @@ export default function PrintJobQueue({
         className={`flex flex-col items-center justify-center py-12 text-earth-600 dark:text-earth-300 ${className}`}
       >
         <p className="text-lg font-semibold">No print jobs</p>
-        <p className="text-sm">The queue is empty</p>
+        <p className="text-sm">{t('components.print.printJobQueue.theQueueIsEmpty')}</p>
       </div>
     )
   }

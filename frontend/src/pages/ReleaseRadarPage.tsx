@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from "react"
 import { useAuth } from "../contexts/AuthContext"
 import { Loader2, Calendar, BookOpen, Heart, Bell, Search, User, Baby, X, Plus, ChevronLeft, ChevronRight } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 const API_BASE = "/api/v1/releases"
 const PAGE_SIZE = 10
@@ -92,6 +93,7 @@ const getAgeIcon = (rating: string) => {
 }
 
 export default function ReleaseRadarPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { token, isLoading: authLoading, isAuthenticated } = useAuth()
   const [activeTab, setActiveTab] = useState<"timeline" | "authors">("timeline")
   const [profileFilter, setProfileFilter] = useState<"parent" | "child">("parent")
@@ -351,7 +353,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
       </div>
       {unfollowConfirm === follow.author.id && (
         <div className="mt-3 p-2 bg-red-50 dark:bg-red-900/20 rounded-lg text-sm text-red-700 dark:text-red-300">
-          <p className="mb-2">Sure? This can't be undone.</p>
+          <p className="mb-2">{t('releaseRadar.sureThisCanTBe')}</p>
           <button
             onClick={() => {
               handleUnfollowAuthor(follow.author.id)
@@ -412,7 +414,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
       <div className="max-w-2xl mx-auto px-4 py-12 text-center">
         <Calendar aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Release Radar</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">Track upcoming book releases from your favorite authors</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">{t('releaseRadar.trackUpcomingBookReleasesFrom')}</p>
         <a href="/login" className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors">
           Sign in to get started
         </a>
@@ -425,7 +427,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Release Radar</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Track upcoming releases from authors you follow</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('releaseRadar.trackUpcomingReleasesFromAuthors')}</p>
       </div>
 
       {/* Profile Toggle & Tab Navigation */}
@@ -485,7 +487,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
             <div className="text-center py-12 bg-lsc-cream dark:bg-earth-800 rounded-xl">
               <BookOpen aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-4" />
               <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No upcoming releases</h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">Follow some authors to see their upcoming books</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{t('releaseRadar.followSomeAuthorsToSee')}</p>
               <button onClick={() => setActiveTab("authors")} className="text-lsc-orange hover:text-lsc-orange-light font-medium">
                 Browse authors →
               </button>
@@ -532,15 +534,15 @@ export default function ReleaseRadarPage(): React.ReactElement {
         <div className="space-y-6">
           {/* Search */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Find Authors to Follow</h3>
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('releaseRadar.findAuthorsToFollow')}</h3>
             <div className="flex gap-2 flex-wrap">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSearchAuthors()}
-                placeholder="Search by author name..."
-                aria-label="Search by author name"
+                placeholder={t('releaseRadar.searchByAuthorName')}
+                aria-label={t('releaseRadar.searchByAuthorName2')}
                 className="flex-1 min-w-[200px] px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
               />
               <button
@@ -577,7 +579,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
             ) : followedAuthors.length === 0 ? (
               <div className="text-center py-8 bg-lsc-cream dark:bg-earth-800 rounded-xl">
                 <Heart aria-hidden="true" className="w-10 h-10 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-3" />
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">You haven't followed any authors yet</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('releaseRadar.youHavenTFollowedAny')}</p>
               </div>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">

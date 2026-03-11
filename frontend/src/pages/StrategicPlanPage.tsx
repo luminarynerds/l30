@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import api from "../api/api";
 import toast from "react-hot-toast";
+import { useTranslation } from '@/i18n'
 
 interface Metric {
   name: string;
@@ -91,6 +92,7 @@ const statusLabels: Record<string, string> = {
 };
 
 export default function StrategicPlanPage() {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const isAdmin = user && ["ADMIN", "SUPER_ADMIN"].includes(user.role);
   const isStaff = user && ["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role);
@@ -131,7 +133,7 @@ export default function StrategicPlanPage() {
       setPlan(planRes);
     } catch (_err) {
       console.error('Failed to load strategic plan data:', _err);
-      toast.error('Failed to load strategic plan data');
+      toast.error(t('strategicPlan.failedToLoadStrategicPlan'));
     } finally {
       setLoading(false);
     }
@@ -158,7 +160,7 @@ export default function StrategicPlanPage() {
       setShowProgressModal(false);
       fetchData();
     } catch (_err) {
-      toast.error("Failed to update progress");
+      toast.error(t('strategicPlan.failedToUpdateProgress'));
     }
   };
 
@@ -174,7 +176,7 @@ export default function StrategicPlanPage() {
       setNewGoal({ title: "", description: "", category: "", target_date: "", owner: "", priority: 3 });
       fetchData();
     } catch (_err) {
-      toast.error("Failed to create goal");
+      toast.error(t('strategicPlan.failedToCreateGoal'));
     }
   };
 
@@ -184,7 +186,7 @@ export default function StrategicPlanPage() {
       toast.success("Status updated");
       fetchData();
     } catch (_err) {
-      toast.error("Failed to update status");
+      toast.error(t('strategicPlan.failedToUpdateStatus'));
     }
   };
 
@@ -195,7 +197,7 @@ export default function StrategicPlanPage() {
       toast.success("Goal deleted");
       fetchData();
     } catch (_err) {
-      toast.error("Failed to delete goal");
+      toast.error(t('strategicPlan.failedToDeleteGoal'));
     }
   };
 
@@ -216,7 +218,7 @@ export default function StrategicPlanPage() {
         <div className="text-center py-16">
           <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Strategic Plan</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No active strategic plan has been published yet.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('strategicPlan.noActiveStrategicPlanHas')}</p>
           {isAdmin && (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">
               Create a plan at <code>/admin/strategic</code>
@@ -322,7 +324,7 @@ export default function StrategicPlanPage() {
 
         <div className="divide-y divide-lsc-border dark:divide-earth-700">
           {plan.goals.length === 0 ? (
-            <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">No goals defined yet.</div>
+            <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">{t('strategicPlan.noGoalsDefinedYet')}</div>
           ) : (
             plan.goals
               .sort((a, b) => a.priority - b.priority)

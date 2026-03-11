@@ -19,6 +19,7 @@ import z3950AdminApi, {
   type Z3950SourceCreate,
   type Z3950SourceUpdate,
 } from '../api/z3950-admin-api';
+import { useTranslation } from '@/i18n'
 
 const EMPTY_FORM: Z3950SourceCreate = {
   name: '',
@@ -37,6 +38,7 @@ const EMPTY_FORM: Z3950SourceCreate = {
 };
 
 export default function AdminZ3950SettingsPage() {
+  const { t } = useTranslation()
   const [sources, setSources] = useState<Z3950Source[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
@@ -52,7 +54,7 @@ export default function AdminZ3950SettingsPage() {
       const data = await z3950AdminApi.list();
       setSources(data);
     } catch {
-      toast.error('Failed to load Z39.50 sources');
+      toast.error(t('admin.adminZ3950Settings.failedToLoadZSources'));
     } finally {
       setLoading(false);
     }
@@ -90,7 +92,7 @@ export default function AdminZ3950SettingsPage() {
 
   const handleSave = async () => {
     if (!form.name || !form.host || !form.database_name) {
-      toast.error('Name, host, and database are required');
+      toast.error(t('admin.adminZ3950Settings.nameHostAndDatabaseAre'));
       return;
     }
     setSaving(true);
@@ -148,7 +150,7 @@ export default function AdminZ3950SettingsPage() {
     setSeeding(true);
     try {
       await z3950AdminApi.seed();
-      toast.success('Default sources (LOC + OCLC) added');
+      toast.success(t('admin.adminZ3950Settings.defaultSourcesLocOclcAdded'));
       fetchSources();
     } catch (err: any) {
       toast.error(err?.detail || 'Failed to seed defaults');

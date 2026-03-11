@@ -25,6 +25,7 @@ import {
   type ExpungementEligibilityResponse,
 } from '@/api/legal-api'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 type CalcTab = 'deadline' | 'fee-waiver' | 'expungement'
 
@@ -52,6 +53,7 @@ const TABS: { id: CalcTab; label: string; icon: React.ReactNode; description: st
 // ==================== Deadline Calculator ====================
 
 function DeadlineCalculator() {
+  const { t } = useTranslation()
   const [form, setForm] = useState({
     rule_id: '',
     rule_slug: '',
@@ -79,7 +81,7 @@ function DeadlineCalculator() {
     onSuccess: (data) => {
       setResult(data)
     },
-    onError: () => toast.error('Failed to calculate deadline. Please check your inputs.'),
+    onError: () => toast.error(t('legalCalculators.failedToCalculateDeadlinePlease')),
   })
 
   const formatDate = (dateStr: string) => {
@@ -125,7 +127,7 @@ function DeadlineCalculator() {
               onChange={e => setForm(f => ({ ...f, rule_id: e.target.value, rule_slug: '' }))}
               className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
             >
-              <option value="">Select a deadline type...</option>
+              <option value="">{t('legalCalculators.selectADeadlineType')}</option>
               {rules?.map(rule => (
                 <option key={rule.id} value={rule.id}>
                   {rule.name} ({rule.days} {rule.use_business_days ? 'business' : 'calendar'} days)
@@ -189,7 +191,7 @@ function DeadlineCalculator() {
               onChange={e => setForm(f => ({ ...f, enable_reminders: e.target.checked }))}
               className="w-4 h-4 accent-lsc-orange"
             />
-            <span className="text-sm text-lsc-dark dark:text-earth-50">Email me reminders before the deadline</span>
+            <span className="text-sm text-lsc-dark dark:text-earth-50">{t('legalCalculators.emailMeRemindersBeforeThe')}</span>
           </label>
         </div>
 
@@ -293,6 +295,7 @@ function DeadlineCalculator() {
 // ==================== Fee Waiver Eligibility ====================
 
 function FeeWaiverCalculator() {
+  const { t } = useTranslation()
   const [form, setForm] = useState({
     jurisdiction: '',
     household_size: 1,
@@ -318,7 +321,7 @@ function FeeWaiverCalculator() {
       receives_public_benefits: form.receives_public_benefits,
     }),
     onSuccess: (data) => setResult(data),
-    onError: () => toast.error('Failed to check eligibility. Please try again.'),
+    onError: () => toast.error(t('legalCalculators.failedToCheckEligibilityPlease')),
   })
 
   const toggleBenefit = (value: string) => {
@@ -372,7 +375,7 @@ function FeeWaiverCalculator() {
               max={20}
               className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
             />
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">Include yourself and dependents</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">{t('legalCalculators.includeYourselfAndDependents')}</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
@@ -388,7 +391,7 @@ function FeeWaiverCalculator() {
                 className="w-full pl-7 pr-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
               />
             </div>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">Gross income before taxes</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">{t('legalCalculators.grossIncomeBeforeTaxes')}</p>
           </div>
         </div>
 
@@ -512,6 +515,7 @@ function FeeWaiverCalculator() {
 // ==================== Expungement Eligibility ====================
 
 function ExpungementCalculator() {
+  const { t } = useTranslation()
   const [form, setForm] = useState({
     jurisdiction: '',
     offense_category: '',
@@ -537,7 +541,7 @@ function ExpungementCalculator() {
       sentence_completed_date: form.sentence_completed_date || undefined,
     }),
     onSuccess: (data) => setResult(data),
-    onError: () => toast.error('Failed to check eligibility. Please try again.'),
+    onError: () => toast.error(t('legalCalculators.failedToCheckEligibilityPlease2')),
   })
 
   const formatDate = (dateStr: string) => {
@@ -748,6 +752,7 @@ function ExpungementCalculator() {
 // ==================== Main Page ====================
 
 export default function LegalCalculatorsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<CalcTab>('deadline')
 
   const TAB_CONTENT: Record<CalcTab, React.ReactNode> = {
@@ -783,7 +788,7 @@ export default function LegalCalculatorsPage(): React.ReactElement {
           <div className="flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-red-800 dark:text-red-200 text-sm">Need Immediate Legal Help?</p>
+              <p className="font-semibold text-red-800 dark:text-red-200 text-sm">{t('legalCalculators.needImmediateLegalHelp')}</p>
               <p className="text-xs text-red-700 dark:text-red-300 mt-0.5">
                 For emergencies, contact the Legal Aid Hotline:&nbsp;
                 <a href="tel:18005555555" className="font-medium underline">1-800-555-5555</a>

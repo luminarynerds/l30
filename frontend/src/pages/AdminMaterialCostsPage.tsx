@@ -64,10 +64,12 @@ import {
   type CostComparisonReport,
   type CostTrendData,
 } from '../api/material-cost-admin-api'
+import { useTranslation } from '@/i18n'
 
 type TabType = 'dashboard' | 'costs' | 'categories' | 'reports'
 
 export default function AdminMaterialCostsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<TabType>('dashboard')
@@ -347,7 +349,7 @@ function CostEntriesTab({
       toast.success('Cost entry deleted')
     },
     onError: () => {
-      toast.error('Failed to delete cost entry')
+      toast.error(t('admin.adminMaterialCosts.failedToDeleteCostEntry'))
     },
   })
 
@@ -360,7 +362,7 @@ function CostEntriesTab({
       toast.success('Status updated')
     },
     onError: () => {
-      toast.error('Failed to update status')
+      toast.error(t('admin.adminMaterialCosts.failedToUpdateStatus'))
     },
   })
 
@@ -592,7 +594,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
       onClose()
     },
     onError: () => {
-      toast.error('Failed to create cost entry')
+      toast.error(t('admin.adminMaterialCosts.failedToCreateCostEntry'))
     },
   })
 
@@ -605,7 +607,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
       onClose()
     },
     onError: () => {
-      toast.error('Failed to update cost entry')
+      toast.error(t('admin.adminMaterialCosts.failedToUpdateCostEntry'))
     },
   })
 
@@ -743,7 +745,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
                   })
                 }
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
-                placeholder="Leave blank for digital"
+                placeholder={t('admin.adminMaterialCosts.leaveBlankForDigital')}
               />
             </div>
             <div>
@@ -769,7 +771,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
               onChange={(e) => setFormData({ ...formData, environmental_notes: e.target.value })}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               rows={2}
-              placeholder="Environmental considerations for this format..."
+              placeholder={t('admin.adminMaterialCosts.environmentalConsiderationsForThisFormat')}
             />
           </div>
 
@@ -868,7 +870,7 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
       setNewCategoryDescription('')
     },
     onError: () => {
-      toast.error('Failed to create category')
+      toast.error(t('admin.adminMaterialCosts.failedToCreateCategory'))
     },
   })
 
@@ -881,7 +883,7 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
       setEditingCategory(null)
     },
     onError: () => {
-      toast.error('Failed to update category')
+      toast.error(t('admin.adminMaterialCosts.failedToUpdateCategory'))
     },
   })
 
@@ -892,7 +894,7 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
       toast.success('Category deleted')
     },
     onError: () => {
-      toast.error('Failed to delete category (may have cost entries)')
+      toast.error(t('admin.adminMaterialCosts.failedToDeleteCategoryMay'))
     },
   })
 
