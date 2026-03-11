@@ -8,7 +8,6 @@ import {
   X,
   Sun,
   Moon,
-  Settings,
   LogIn,
   LogOut,
   Monitor,
@@ -25,6 +24,9 @@ import {
   Wrench,
   Gavel,
   Truck,
+  VolumeX,
+  Volume2,
+  Settings2,
 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -33,6 +35,7 @@ import { useTranslation } from '../i18n/I18nContext'
 import { useHapticFeedback } from '../hooks/useHapticFeedback'
 import LanguageSwitcher from './LanguageSwitcher'
 import { clsx } from '@/utils/helpers'
+import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 
 interface MobileMoreMenuProps {
   onOpenAuth: () => void
@@ -48,6 +51,8 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   const haptic = useHapticFeedback()
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const triggerButtonRef = useRef<HTMLButtonElement>(null)
+  const { settings: a11ySettings, updateSetting: updateA11ySetting } = useUnifiedAccessibility()
+  const quietMode = a11ySettings?.quietMode || false
   const touchStartY = useRef<number>(0)
   const touchEndY = useRef<number>(0)
 
@@ -395,6 +400,34 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   </button>
 
                   <button
+                    onClick={() => {
+                      haptic.medium()
+                      updateA11ySetting('quietMode', !quietMode)
+                    }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 transition-colors touch-manipulation"
+                    aria-pressed={quietMode}
+                  >
+                    {quietMode ? (
+                      <VolumeX aria-hidden="true" className="w-5 h-5" />
+                    ) : (
+                      <Volume2 aria-hidden="true" className="w-5 h-5" />
+                    )}
+                    <span className="text-base">
+                      Quiet Mode{quietMode ? ' On' : ''}
+                    </span>
+                  </button>
+
+                  <Link
+                    to="/accessibility"
+                    className={linkClasses('/accessibility')}
+                    aria-current={isActive('/accessibility') ? 'page' : undefined}
+                    onClick={handleClose}
+                  >
+                    <Settings2 aria-hidden="true" className="w-5 h-5" />
+                    <span className="text-base">{t('accessibility.title')}</span>
+                  </Link>
+
+                  <button
                     onClick={() => setShowLanguages(!showLanguages)}
                     className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 transition-colors touch-manipulation"
                     aria-expanded={showLanguages}
@@ -408,15 +441,6 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       <LanguageSwitcher inline />
                     </div>
                   )}
-
-                  <Link
-                    to="/accessibility"
-                    className={linkClasses('/accessibility')}
-                    aria-current={isActive('/accessibility') ? 'page' : undefined}
-                  >
-                    <Settings aria-hidden="true" className="w-5 h-5" />
-                    <span className="text-base">{t('accessibility.title')}</span>
-                  </Link>
 
                   {/* Sign out - inline in settings section */}
                   {isAuthenticated && (

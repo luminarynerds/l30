@@ -7,7 +7,7 @@
  * - Preset profiles for quick setup
  * - Grouped settings by need type
  */
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   Eye,
   Type,
@@ -26,6 +26,7 @@ import {
   ChevronUp,
   RotateCcw,
   Loader2,
+  BookOpen,
 } from 'lucide-react'
 import { usePreferences } from '../../contexts/PreferencesContext'
 import { useUnifiedAccessibility } from '../../features/accessibility'
@@ -133,6 +134,126 @@ const presetIcons: Record<string, React.ReactNode> = {
   exploration: <Sparkles className="w-5 h-5" />,
   calm: <Heart className="w-5 h-5" />,
   'minimal-interaction': <Shield className="w-5 h-5" />,
+}
+
+const FORMAT_OPTIONS = ['Book', 'Audiobook', 'DVD', 'Game', 'Ebook'] as const
+const FORMATS_KEY = 'lsc-reading-preferred-formats'
+const VIEW_MODE_KEY = 'lsc-catalog-view-mode'
+const CONTENT_NOTES_KEY = 'lsc-show-content-notes'
+
+function ReadingPreferencesSection() {
+  const [preferredFormats, setPreferredFormats] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(FORMATS_KEY)
+      return saved ? JSON.parse(saved) : []
+    } catch { return [] }
+  })
+
+  const [defaultView, setDefaultView] = useState<'grid' | 'list'>(() => {
+    try {
+      const saved = localStorage.getItem(VIEW_MODE_KEY)
+      return saved === 'grid' ? 'grid' : 'list'
+    } catch { return 'list' }
+  })
+
+  const [showContentNotes, setShowContentNotes] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(CONTENT_NOTES_KEY) !== 'false'
+    } catch { return true }
+  })
+
+  useEffect(() => {
+    try { localStorage.setItem(FORMATS_KEY, JSON.stringify(preferredFormats)) } catch {}
+  }, [preferredFormats])
+
+  useEffect(() => {
+    try { localStorage.setItem(VIEW_MODE_KEY, defaultView) } catch {}
+  }, [defaultView])
+
+  useEffect(() => {
+    try { localStorage.setItem(CONTENT_NOTES_KEY, String(showContentNotes)) } catch {}
+  }, [showContentNotes])
+
+  const toggleFormat = (format: string) => {
+    setPreferredFormats(prev =>
+      prev.includes(format) ? prev.filter(f => f !== format) : [...prev, format]
+    )
+  }
+
+  return (
+    <CollapsibleSection
+      title="Reading Preferences"
+      description="Preferred formats, catalog view, and content notes"
+      icon={<BookOpen className="w-5 h-5" />}
+    >
+      {/* Preferred Formats */}
+      <div className="p-4 rounded-xl bg-white dark:bg-lsc-brown">
+        <div className="flex items-center gap-2 mb-3">
+          <BookOpen className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <span className="font-medium text-lsc-dark dark:text-lsc-cream">Preferred Formats</span>
+        </div>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+          Select the formats you are most interested in. These can be used to filter your catalog results.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {FORMAT_OPTIONS.map((format) => (
+            <button
+              key={format}
+              onClick={() => toggleFormat(format)}
+              className={`
+                px-4 py-2 rounded-xl font-medium transition-colors
+                ${preferredFormats.includes(format)
+                  ? 'bg-lsc-orange text-white'
+                  : 'bg-cream dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream hover:bg-sage/20'
+                }
+              `}
+              aria-pressed={preferredFormats.includes(format)}
+            >
+              {format}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Default Catalog View */}
+      <div className="p-4 rounded-xl bg-white dark:bg-lsc-brown">
+        <div className="flex items-center gap-2 mb-3">
+          <Eye className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <span className="font-medium text-lsc-dark dark:text-lsc-cream">Default Catalog View</span>
+        </div>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+          Choose how catalog items are displayed by default.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {(['grid', 'list'] as const).map((mode) => (
+            <button
+              key={mode}
+              onClick={() => setDefaultView(mode)}
+              className={`
+                flex-1 min-w-[80px] py-3 px-4 rounded-xl font-medium transition-colors
+                ${defaultView === mode
+                  ? 'bg-lsc-orange text-white'
+                  : 'bg-cream dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream hover:bg-sage/20'
+                }
+              `}
+              aria-pressed={defaultView === mode}
+            >
+              {mode.charAt(0).toUpperCase() + mode.slice(1)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Show Content/Sensory Notes */}
+      <SettingToggle
+        label="Show Content & Sensory Notes"
+        description="Display content warnings and sensory information on catalog items. This helps you find materials that match your comfort level."
+        checked={showContentNotes}
+        onChange={setShowContentNotes}
+        icon={<Shield className="w-4 h-4" />}
+      />
+    </CollapsibleSection>
+  )
 }
 
 export const AccessibilitySettingsSection: React.FC = () => {
@@ -531,6 +652,9 @@ export const AccessibilitySettingsSection: React.FC = () => {
           icon={<Zap className="w-4 h-4" />}
         />
       </CollapsibleSection>
+
+      {/* Reading Preferences */}
+      <ReadingPreferencesSection />
 
       {/* Reset Section */}
       <div className="pt-6 border-t border-sage/20 dark:border-earth-700">
