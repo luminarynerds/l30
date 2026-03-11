@@ -19,6 +19,7 @@ const isValidBarcodeFormat = (value: string): boolean => {
 }
 
 export default function StaffCirculationPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const [patronQuery, setPatronQuery] = useState("")

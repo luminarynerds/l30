@@ -91,6 +91,7 @@ function getDaysUntilDue(enrolledAt: string): number {
 }
 
 export default function StaffTrainingDashboard(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, isLoading: authLoading, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();

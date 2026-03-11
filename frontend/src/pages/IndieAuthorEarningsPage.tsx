@@ -144,6 +144,7 @@ function TransactionRow({ transaction }: { transaction: RoyaltyTransaction }): R
 }
 
 export default function IndieAuthorEarningsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const [transactionPage, setTransactionPage] = useState(0)
   const pageSize = 20

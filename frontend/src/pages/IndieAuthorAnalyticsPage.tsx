@@ -67,6 +67,7 @@ function MetricCard({
 }
 
 export default function IndieAuthorAnalyticsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const [selectedPeriod, setSelectedPeriod] = useState<'week' | 'month' | 'year'>('month')
 

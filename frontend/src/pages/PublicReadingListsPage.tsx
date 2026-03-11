@@ -275,6 +275,7 @@ function ListCardSkeleton({ isDark }: { isDark: boolean }) {
 
 // Main Page Component
 export default function PublicReadingListsPage() {
+  const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
   const isDark = useMemo(() => {
     if (typeof document === 'undefined') return false

@@ -89,6 +89,7 @@ function RecognitionBadge({ level }: { level: string }) {
 }
 
 export default function HomeDeliveryVolunteersPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<Tab>('roster');

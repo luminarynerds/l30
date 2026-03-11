@@ -89,6 +89,7 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export default function AdminCourseFeedbackPage() {
+  const { t } = useTranslation()
   const [data, setData] = useState<FeedbackListResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);

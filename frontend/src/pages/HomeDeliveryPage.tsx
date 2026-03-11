@@ -107,6 +107,7 @@ function DeliveryProgressBar({ status }: { status: DeliveryStatus }) {
 }
 
 export default function HomeDeliveryDeliveryPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<Tab>('schedule');

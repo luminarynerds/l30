@@ -1264,6 +1264,7 @@ function StrainFormModal({ strain, isLoading, onSave, onClose }: StrainFormModal
 // ============================================================================
 
 export default function AdminCannabisPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<TabType>('dashboard')

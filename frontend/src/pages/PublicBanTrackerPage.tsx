@@ -928,6 +928,7 @@ function MostChallengedSection({
 // ==================== Main Page Component ====================
 
 export default function PublicBanTrackerPage(): React.ReactElement {
+  const { t } = useTranslation()
   // Stats
   const [stats, setStats] = useState<BanStats | null>(null)
   const [statsLoading, setStatsLoading] = useState(true)

@@ -199,6 +199,7 @@ const UserAvatar: React.FC<{ user: AdminUser; size?: 'sm' | 'md' }> = ({ user, s
 type AdminTab = 'users' | 'roles'
 
 export default function AdminUsersPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user: currentUser, token } = useAuth()
 
   // Active tab state

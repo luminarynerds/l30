@@ -128,6 +128,7 @@ const getMotivationalMessage = (completedLessons: number, _totalLessons: number,
 };
 
 export default function LearnPage() {
+  const { t } = useTranslation()
   const { user, isAuthenticated } = useAuth();
   const { preferences } = usePreferences();
   const [enrolledCourses, setEnrolledCourses] = useState<EnrolledCourse[]>([]);

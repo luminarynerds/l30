@@ -423,6 +423,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
 }
 
 export default function LegalDocumentWizardPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [wizardStatus, setWizardStatus] = useState<WizardStatus>('idle')
   const [wizardState, setWizardState] = useState<WizardState>({
     sessionToken: null,

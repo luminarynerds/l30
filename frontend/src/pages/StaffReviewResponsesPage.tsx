@@ -652,6 +652,7 @@ function ResponseDetailModal({
 
 // Main Page Component
 export default function StaffReviewResponsesPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const queryClient = useQueryClient()
 

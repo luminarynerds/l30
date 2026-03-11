@@ -345,6 +345,7 @@ function RepLevelSection({
 // ==================== Main Page Component ====================
 
 export default function AdvocacyPage(): React.ReactElement {
+  const { t } = useTranslation()
   // Section 1: Rep lookup state
   const [address, setAddress] = useState('')
   const [isLookingUp, setIsLookingUp] = useState(false)
