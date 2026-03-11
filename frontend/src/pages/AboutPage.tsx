@@ -24,6 +24,7 @@ import { listBranches, type Branch } from '@/api/branch-api'
 import { getPublicStats, type BookChallengeStats } from '@/api/book-challenges-api'
 import { fetchApi } from '@/lib/api-client'
 import { useTranslation } from '@/i18n'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 interface TimelineEvent {
   year: string;
@@ -96,6 +97,7 @@ function formatAddress(branch: Branch): string {
 }
 
 export default function AboutPage(): React.ReactElement {
+  usePageTitle('About the Library')
   const { data: staffBios, isLoading: staffLoading } = useQuery({
     queryKey: ['staffBios'],
     queryFn: getStaffBios,

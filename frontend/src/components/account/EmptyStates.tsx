@@ -100,7 +100,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
 export const EmptyCheckouts: React.FC = () => (
   <EmptyState
     icon={<Book className="w-8 h-8" />}
-    title={t('components.account.emptyStates.noItemsCheckedOut')}
+    title="No Items Checked Out"
     description="You don't have any items checked out right now. Browse the catalog to find something to read, watch, or listen to."
     actionLabel="Browse Catalog"
     actionHref="/catalog"

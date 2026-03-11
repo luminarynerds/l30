@@ -6,6 +6,7 @@ import { requestMagicLink } from '../api/api'
 import { validateEmail, validateEmailLogin, validateCardLogin } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
 import { useTranslation } from '../i18n/I18nContext'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 interface LocationState {
   from?: string
@@ -13,6 +14,7 @@ interface LocationState {
 }
 
 export default function LoginPage(): React.ReactElement {
+  usePageTitle('Log In')
   const navigate = useNavigate()
   const location = useLocation()
   const { login, isAuthenticated, sessionExpired, clearSessionExpired } = useAuth()

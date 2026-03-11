@@ -58,7 +58,7 @@ export default function StaffBookChallengesPage() {
   // Fetch challenges
   const { data: challengesData, isLoading } = useQuery({
     queryKey: ['staffChallenges', page, statusFilter],
-    queryFn: () => getChallenges(accessToken!, page, perPage, statusFilter || undefined),
+    queryFn: () => getChallenges(accessToken!, { page, perPage, status: statusFilter || undefined }),
     enabled: !!accessToken,
   })
 

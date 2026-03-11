@@ -67,7 +67,7 @@ const FALLBACK_DATA: CommunityPulseData = {
   checkouts_today: 0,
   active_browsers: 0,
   popular_item: {
-    title: t('components.communityPulse.theThursdayMurderClub'),
+    title: 'The Thursday Murder Club',
     author: 'Richard Osman',
     holds: 8,
     id: 1,

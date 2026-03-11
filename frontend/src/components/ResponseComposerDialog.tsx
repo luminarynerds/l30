@@ -36,12 +36,12 @@ export default function ResponseComposerDialog({
   borrowId,
   onSuccess,
 }: ResponseComposerDialogProps): React.ReactElement | null {
+  const { t } = useTranslation()
   const [content, setContent] = useState('')
   const [error, setError] = useState<string | null>(null)
 
   // Select API based on review type
   const getApi = () => {
-    const { t } = useTranslation()
     switch (reviewType) {
       case 'event':
         return eventReviewResponseAPI

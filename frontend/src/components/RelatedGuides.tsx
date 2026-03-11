@@ -14,31 +14,31 @@ interface RelatedGuidesProps {
 
 const guideRelationships: Record<string, RelatedGuide[]> = {
   'wifi-troubleshooting': [
-    { id: 'email-on-phone', title: t('components.relatedGuides.checkEmailOnYourPhone'), route: '/guides/email-on-phone' },
-    { id: 'wireless-printing', title: t('components.relatedGuides.wirelessPrintingAtTheLibrary'), route: '/guides/wireless-printing' },
+    { id: 'email-on-phone', title: 'Check Email on Your Phone', route: '/guides/email-on-phone' },
+    { id: 'wireless-printing', title: 'Wireless Printing at the Library', route: '/guides/wireless-printing' },
   ],
   'password-reset': [
-    { id: 'email-setup', title: t('components.relatedGuides.creatingAnEmailAccount'), route: '/guides/email-account' },
-    { id: 'email-on-phone', title: t('components.relatedGuides.checkEmailOnYourPhone2'), route: '/guides/email-on-phone' },
+    { id: 'email-setup', title: 'Creating an Email Account', route: '/guides/email-account' },
+    { id: 'email-on-phone', title: 'Check Email on Your Phone', route: '/guides/email-on-phone' },
   ],
   'email-setup': [
-    { id: 'email-on-phone', title: t('components.relatedGuides.checkEmailOnYourPhone3'), route: '/guides/email-on-phone' },
-    { id: 'password-reset', title: t('components.relatedGuides.resetAForgottenPassword'), route: '/guides/password-reset' },
+    { id: 'email-on-phone', title: 'Check Email on Your Phone', route: '/guides/email-on-phone' },
+    { id: 'password-reset', title: 'Reset a Forgotten Password', route: '/guides/password-reset' },
   ],
   'email-on-phone': [
-    { id: 'email-setup', title: t('components.relatedGuides.creatingAnEmailAccount2'), route: '/guides/email-account' },
-    { id: 'password-reset', title: t('components.relatedGuides.resetAForgottenPassword2'), route: '/guides/password-reset' },
+    { id: 'email-setup', title: 'Creating an Email Account', route: '/guides/email-account' },
+    { id: 'password-reset', title: 'Reset a Forgotten Password', route: '/guides/password-reset' },
   ],
   'wireless-printing': [
     { id: 'wifi-troubleshooting', title: 'WiFi Troubleshooting', route: '/guides/wifi-troubleshooting' },
   ],
   'library-card': [
     { id: 'wifi-troubleshooting', title: 'WiFi Troubleshooting', route: '/guides/wifi-troubleshooting' },
-    { id: 'email-setup', title: t('components.relatedGuides.creatingAnEmailAccount3'), route: '/guides/email-account' },
+    { id: 'email-setup', title: 'Creating an Email Account', route: '/guides/email-account' },
   ],
   'scam-recognition': [
-    { id: 'password-reset', title: t('components.relatedGuides.resetAForgottenPassword3'), route: '/guides/password-reset' },
-    { id: 'email-setup', title: t('components.relatedGuides.creatingAnEmailAccount4'), route: '/guides/email-account' },
+    { id: 'password-reset', title: 'Reset a Forgotten Password', route: '/guides/password-reset' },
+    { id: 'email-setup', title: 'Creating an Email Account', route: '/guides/email-account' },
   ],
 }
 

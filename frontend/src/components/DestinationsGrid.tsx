@@ -14,14 +14,14 @@ const defaultDestinations: Destination[] = [
   {
     id: 'catalog',
     title: 'Browse Catalog',
-    description: t('components.destinationsGrid.booksMoviesMusicAndMore'),
+    description: 'Books, movies, music and more',
     icon: <BookOpen className="w-6 h-6" />,
     href: '/catalog',
   },
   {
     id: 'digital',
     title: 'Digital Resources',
-    description: t('components.destinationsGrid.streamReadLearnFromHome'),
+    description: 'Stream, read, learn from home',
     icon: <Tv className="w-6 h-6" />,
     href: '/digital',
   },

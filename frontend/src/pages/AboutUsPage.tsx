@@ -7,8 +7,10 @@ import {
   ErnieSightingSkeleton,
   StaffBioSkeletonGrid,
 } from '../components/skeletons'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 export default function AboutUsPage() {
+  usePageTitle('About Us')
   const { t } = useTranslation()
   const { data: staffBios, isLoading: staffLoading } = useQuery({
     queryKey: ['staffBios'],

@@ -27,7 +27,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Calendar, Clock, Award, Heart, FileText, Users, CheckCircle2, AlertCircle, TrendingUp, Gift } from 'lucide-react';
-import { volunteerApi } from '@/api/volunteerApi';
+import { volunteerApi } from '@/api/domains/admin/volunteer-api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getVolunteerRoles, getSkillLevels } from '@/api/staff-api/volunteers';
 import type { VolunteerRoleOption, SkillLevelOption } from '@/api/staff-api/volunteers';
@@ -399,6 +399,7 @@ const ShiftSignupDialog: React.FC<ShiftSignupDialogProps> = ({
   onOpenChange,
   availableRoles = [],
 }) => {
+  const { t } = useTranslation()
   const [roleFilter, setRoleFilter] = useState('');
 
   return (
@@ -516,6 +517,7 @@ const HourLogDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => 
   open,
   onOpenChange,
 }) => {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     date: new Date().toISOString().split('T')[0],
     hours: '',
@@ -584,6 +586,7 @@ const HourLogDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => 
 // ============================================================================
 
 const TrainingTab: React.FC = () => {
+  const { t } = useTranslation()
   const { data: trainings } = useQuery({
     queryKey: ['volunteer', 'training'],
     queryFn: () => volunteerApi.getTraining(),
@@ -627,6 +630,7 @@ interface SkillsTabProps {
 }
 
 const SkillsTab: React.FC<SkillsTabProps> = ({ availableSkillLevels = [] }) => {
+  const { t } = useTranslation()
   const [showSkillDialog, setShowSkillDialog] = useState(false);
 
   const { data: skills } = useQuery({
@@ -742,6 +746,7 @@ const AddSkillDialog: React.FC<AddSkillDialogProps> = ({
 // ============================================================================
 
 const RecognitionTab: React.FC = () => {
+  const { t } = useTranslation()
   const { data: appreciation } = useQuery({
     queryKey: ['volunteer', 'appreciation'],
     queryFn: () => volunteerApi.getAppreciation(),

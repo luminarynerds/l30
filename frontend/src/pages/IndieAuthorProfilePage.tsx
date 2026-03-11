@@ -39,6 +39,10 @@ const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: strin
   pg13: { label: '13+', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
   t: { label: 'Teen', color: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-200' },
   m: { label: '18+', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
+  r: { label: 'Restricted', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
+  nc17: { label: 'NC-17', color: 'bg-red-200 text-red-800 dark:bg-red-900 dark:text-red-200' },
+  e: { label: 'Everyone', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
+  e10: { label: 'Everyone 10+', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
 }
 
 function BookCard({ book }: { book: BookCard }): React.ReactElement {

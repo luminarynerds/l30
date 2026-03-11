@@ -41,7 +41,6 @@ const getDaysInMonth = (year: number, month: number): number =>
   new Date(year, month + 1, 0).getDate()
 
 const getStartOfWeek = (date: Date): Date => {
-  const { t } = useTranslation()
   const d = new Date(date)
   const day = d.getDay()
   d.setDate(d.getDate() - day)
@@ -77,6 +76,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
   eventDates,
   locale,
 }: MiniCalendarProps) {
+  const { t } = useTranslation()
   const year = currentDate.getFullYear()
   const month = currentDate.getMonth()
   const firstDay = new Date(year, month, 1)

@@ -4,6 +4,7 @@ import { getAgents, chatWithAgent, type LibraryAgent } from "../api/library-agen
 import toast from "react-hot-toast";
 import { getAgentIcon } from "../utils/icons";
 import { getUserMessage } from "../lib/api-client";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 // Using LibraryAgent from API - see library-agents-api.ts
 
@@ -24,6 +25,7 @@ interface ChatSession {
 }
 
 export default function AskLibrarianPage() {
+  usePageTitle('Ask a Librarian')
   const [agents, setAgents] = useState<LibraryAgent[]>([]);
   const [chatSession, setChatSession] = useState<ChatSession | null>(null);
   const [inputMessage, setInputMessage] = useState("");

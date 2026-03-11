@@ -127,7 +127,7 @@ export const shiftSwapApi = {
   },
 
   async markNotificationRead(notificationId: number) {
-    return await api.put(`${API_BASE}/shift-swap/notifications/${notificationId}/read`)
+    return await api.put(`${API_BASE}/shift-swap/notifications/${notificationId}/read`, {})
   },
 
   // Matches

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useAuth } from '@/lib/auth'
+import { useAuth } from '@/contexts/AuthContext'
 import { useCatalog } from './hooks/useCatalog'
 import { CatalogList } from './components/CatalogList'
 import { CatalogDetailModal } from './components/CatalogDetailModal'
