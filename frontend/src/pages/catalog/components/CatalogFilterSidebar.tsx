@@ -1,20 +1,28 @@
 import { X, Filter } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
-import type { SearchFacets, FacetValue } from '@/api/domains/catalog/catalog-api'
+import type { FacetValue } from '@/api/domains/catalog/catalog-api'
 import { FORMAT_LABELS } from '@/pages/catalog/utils/catalogHelpers'
+import {
+  FORMAT_FACETS,
+  READING_TIME_BRACKETS,
+  ACCESS_FILTERS,
+  TOPIC_FILTERS,
+} from '@/pages/catalog/utils/catalogFilterData'
 
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
 
 interface CatalogFilterSidebarProps {
-  facets: SearchFacets | undefined
   filters: {
     item_type: string | null
     status: string | null
     location: string
     character: string
     publisher: string
+    reading_time: string
+    access: string
+    topic: string
   }
   showNewArrivals: boolean
   showLargePrintOnly: boolean
@@ -30,7 +38,7 @@ interface CatalogFilterSidebarProps {
 
 type FilterContentProps = Pick<
   CatalogFilterSidebarProps,
-  'facets' | 'filters' | 'availableNowOnly' | 'onFilterChange' | 'onToggleAvailableNow'
+  'filters' | 'availableNowOnly' | 'onFilterChange' | 'onToggleAvailableNow'
 >
 
 // ---------------------------------------------------------------------------
@@ -77,16 +85,46 @@ function FilterGroup({
 }
 
 // ---------------------------------------------------------------------------
-// Status label map (local to this file)
+// CheckboxGroup -- generic group for readonly filter arrays
 // ---------------------------------------------------------------------------
 
-const STATUS_LABELS: Record<string, string> = {
-  available: 'Available',
-  checked_out: 'Checked Out',
-  on_hold: 'On Hold',
-  in_transit: 'In Transit',
-  on_order: 'On Order',
-  in_processing: 'In Processing',
+function CheckboxGroup({
+  title,
+  options,
+  activeValue,
+  filterKey,
+  onFilterChange,
+}: {
+  title: string
+  options: ReadonlyArray<{ value: string; label: string }>
+  activeValue: string
+  filterKey: string
+  onFilterChange: (key: string, value: string) => void
+}) {
+  return (
+    <div className="mb-5">
+      <h3 className="text-[12px] font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-[0.06em] pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700">
+        {title}
+      </h3>
+      {options.map((opt) => {
+        const isActive = activeValue === opt.value
+        return (
+          <label
+            key={opt.value}
+            className="flex items-center gap-[10px] py-[7px] text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream"
+          >
+            <input
+              type="checkbox"
+              checked={isActive}
+              onChange={() => onFilterChange(filterKey, isActive ? '' : opt.value)}
+              className="w-[18px] h-[18px] accent-lsc-orange cursor-pointer flex-shrink-0"
+            />
+            <span>{opt.label}</span>
+          </label>
+        )
+      })}
+    </div>
+  )
 }
 
 // ---------------------------------------------------------------------------
@@ -94,7 +132,6 @@ const STATUS_LABELS: Record<string, string> = {
 // ---------------------------------------------------------------------------
 
 function FilterContent({
-  facets,
   filters,
   availableNowOnly,
   onFilterChange,
@@ -102,82 +139,68 @@ function FilterContent({
 }: FilterContentProps) {
   return (
     <>
-      {/* Available Now Only master toggle */}
-      <button
-        className={clsx(
-          'flex items-center justify-between gap-[10px] w-full px-[14px] py-3 rounded-xl text-[13px] font-bold transition-colors',
-          availableNowOnly
-            ? 'bg-green-700 dark:bg-green-600 text-white border-2 border-green-700 dark:border-green-600'
-            : 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-2 border-green-600 dark:border-green-500'
-        )}
-        onClick={onToggleAvailableNow}
-        aria-pressed={availableNowOnly}
-        aria-label="Show only items available right now"
-      >
-        <span>Available Now Only</span>
-        <span
-          className={clsx(
-            'w-5 h-5 rounded flex items-center justify-center border-2 flex-shrink-0',
-            availableNowOnly
-              ? 'bg-white border-white'
-              : 'bg-white dark:bg-earth-800 border-green-600 dark:border-green-500'
-          )}
-        >
-          {availableNowOnly && (
-            <svg
-              className="w-[14px] h-[14px] text-green-700"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-          )}
-        </span>
-      </button>
+      {/* Availability radio group */}
+      <div className="mb-5">
+        <h3 className="text-[12px] font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-[0.06em] pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700">
+          Availability
+        </h3>
+        <label className="flex items-center gap-[10px] py-[7px] text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer">
+          <input
+            type="radio"
+            name="availability"
+            checked={!availableNowOnly}
+            onChange={() => { if (availableNowOnly) onToggleAvailableNow() }}
+            className="w-[18px] h-[18px] accent-lsc-orange cursor-pointer flex-shrink-0"
+          />
+          <span>All items</span>
+        </label>
+        <label className="flex items-center gap-[10px] py-[7px] text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer">
+          <input
+            type="radio"
+            name="availability"
+            checked={availableNowOnly}
+            onChange={() => { if (!availableNowOnly) onToggleAvailableNow() }}
+            className="w-[18px] h-[18px] accent-lsc-orange cursor-pointer flex-shrink-0"
+          />
+          <span>Available now</span>
+        </label>
+      </div>
 
-      <div className="mb-5" />
+      {/* Format */}
+      <FilterGroup
+        title="Format"
+        values={FORMAT_FACETS}
+        activeValue={filters.item_type}
+        formatLabel={(v) => FORMAT_LABELS[v] || v}
+        onSelect={(v) => onFilterChange('item_type', v)}
+      />
 
-      {/* Filter groups from facets */}
-      {facets && (
-        <>
-          {/* Item Type / Format filter group */}
-          {facets.item_type && facets.item_type.length > 0 && (
-            <FilterGroup
-              title="Format"
-              values={facets.item_type}
-              activeValue={filters.item_type}
-              formatLabel={(v) => FORMAT_LABELS[v] || v}
-              onSelect={(v) => onFilterChange('item_type', v)}
-            />
-          )}
+      {/* Reading Time */}
+      <CheckboxGroup
+        title="Reading Time"
+        options={READING_TIME_BRACKETS}
+        activeValue={filters.reading_time}
+        filterKey="reading_time"
+        onFilterChange={onFilterChange}
+      />
 
-          {/* Status filter group */}
-          {facets.status && facets.status.length > 0 && (
-            <FilterGroup
-              title="Availability"
-              values={facets.status}
-              activeValue={filters.status}
-              formatLabel={(v) => STATUS_LABELS[v] || v.replace(/_/g, ' ')}
-              onSelect={(v) => onFilterChange('status', v)}
-            />
-          )}
+      {/* Access & Sensory */}
+      <CheckboxGroup
+        title="Access & Sensory"
+        options={ACCESS_FILTERS}
+        activeValue={filters.access}
+        filterKey="access"
+        onFilterChange={onFilterChange}
+      />
 
-          {/* Location filter group */}
-          {facets.location && facets.location.length > 0 && (
-            <FilterGroup
-              title="Branch"
-              values={facets.location}
-              activeValue={filters.location}
-              formatLabel={(v) => v}
-              onSelect={(v) => onFilterChange('location', v)}
-            />
-          )}
-        </>
-      )}
+      {/* Topic */}
+      <CheckboxGroup
+        title="Topic"
+        options={TOPIC_FILTERS}
+        activeValue={filters.topic}
+        filterKey="topic"
+        onFilterChange={onFilterChange}
+      />
     </>
   )
 }
@@ -218,7 +241,6 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
   const { isDrawerOpen, onDrawerClose, ...rest } = props
 
   const filterContentProps: FilterContentProps = {
-    facets: rest.facets,
     filters: rest.filters,
     availableNowOnly: rest.availableNowOnly,
     onFilterChange: rest.onFilterChange,

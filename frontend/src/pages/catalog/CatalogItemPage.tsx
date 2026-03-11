@@ -1,7 +1,8 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, AlertCircle, Keyboard, BookMarked, Loader2 } from 'lucide-react'
+import { ArrowLeft, AlertCircle, Keyboard, BookMarked, Loader2, Volume2, VolumeX, CircleCheck } from 'lucide-react'
+import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 
@@ -258,6 +259,41 @@ export default function CatalogItemPage(): React.ReactElement {
             simplifiedView={simplifiedView}
             showImages={showImages}
           />
+
+          {/* Also available as */}
+          {formats.filter(f => !f.isCurrent).length > 0 && (
+            <div className="flex items-center gap-2 mt-3">
+              <span className="text-xs font-medium text-earth-500 dark:text-earth-400">Also available as:</span>
+              {formats.filter(f => !f.isCurrent).map(alt => (
+                <Link
+                  key={alt.id}
+                  to={`/catalog/${alt.id}`}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-lsc-orange transition-colors"
+                >
+                  {alt.label}
+                  {alt.status === 'available' && <CircleCheck className="w-3 h-3 text-green-600 dark:text-green-400" aria-hidden="true" />}
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {/* Promoted read aloud button */}
+          <div className="mt-4">
+            <button
+              onClick={handleSpeak}
+              className={clsx(
+                'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-colors',
+                'border border-lsc-border dark:border-earth-700 hover:border-lsc-orange',
+                isSpeaking
+                  ? 'bg-lsc-orange/10 text-lsc-orange border-lsc-orange'
+                  : 'text-lsc-dark dark:text-lsc-cream'
+              )}
+              aria-label={isSpeaking ? 'Stop reading aloud' : 'Read this page aloud'}
+            >
+              {isSpeaking ? <VolumeX className="w-4 h-4" aria-hidden="true" /> : <Volume2 className="w-4 h-4" aria-hidden="true" />}
+              {isSpeaking ? 'Stop' : 'Read aloud'}
+            </button>
+          </div>
         </div>
 
         {/* Divider */}

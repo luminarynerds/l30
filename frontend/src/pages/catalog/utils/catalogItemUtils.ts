@@ -172,3 +172,20 @@ export function getComplexityRating(pageCount: number | null, itemType: string):
     return { label: `Long (${pageCount} pages)`, level: 'complex', description: `Over 400 pages. Plan for 2-4 weeks of reading time.` }
   }
 }
+
+/** Derive content tone/mood from subjects string. */
+export function getContentTones(subjects: string | null): { label: string; emoji: string }[] {
+  if (!subjects) return []
+  const s = subjects.toLowerCase()
+  const tones: { label: string; emoji: string }[] = []
+
+  if (s.includes('thriller') || s.includes('suspense')) tones.push({ label: 'Intense / suspenseful', emoji: '\u26A1' })
+  if (s.includes('poetry') || s.includes('nature')) tones.push({ label: 'Calm & reflective', emoji: '\uD83C\uDF3F' })
+  if (s.includes('coming-of-age') || s.includes('memoir')) tones.push({ label: 'Personal stories', emoji: '\uD83D\uDCAC' })
+  if (s.includes('humor') || s.includes('funny') || s.includes('comedy')) tones.push({ label: 'Funny & light', emoji: '\uD83D\uDE04' })
+  if (s.includes('dystopian') || s.includes('science fiction')) tones.push({ label: 'Speculative / imaginative', emoji: '\uD83C\uDF00' })
+  if (s.includes('history') || s.includes('historical')) tones.push({ label: 'Historical', emoji: '\uD83D\uDCDC' })
+  if (s.includes('self-help') || s.includes('mental health')) tones.push({ label: 'Supportive & practical', emoji: '\uD83E\uDD1D' })
+
+  return tones
+}
