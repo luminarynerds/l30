@@ -259,6 +259,7 @@ function ReadingPreferencesSection() {
 }
 
 export const AccessibilitySettingsSection: React.FC = () => {
+  const { t } = useTranslation()
   const { preferences, updatePreferences, loading } = usePreferences()
   const {
     settings,

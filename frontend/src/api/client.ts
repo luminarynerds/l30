@@ -16,9 +16,20 @@ import { getAccessToken } from '../utils/tokenStore'
  *   await api.delete('${API_BASE}/patrons/123')
  */
 const api = {
-  async get<T = unknown>(url: string): Promise<T> {
+  async get<T = unknown>(url: string, options?: { params?: Record<string, unknown> }): Promise<T> {
     const token = getAccessToken()
-    const res = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+    let finalUrl = url
+    if (options?.params) {
+      const searchParams = new URLSearchParams()
+      for (const [key, value] of Object.entries(options.params)) {
+        if (value !== undefined && value !== null) {
+          searchParams.append(key, String(value))
+        }
+      }
+      const qs = searchParams.toString()
+      if (qs) finalUrl += (url.includes('?') ? '&' : '?') + qs
+    }
+    const res = await fetch(finalUrl, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
     if (!res.ok) {
       const err = await res.json().catch(() => ({ detail: 'Request failed' }))
       throw { status: res.status, message: err.detail || 'Request failed' }

@@ -19,6 +19,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 import { useEssentialsMode } from '@/contexts/EssentialsModeContext'
 import { useScrollReveal } from '@/hooks/useScrollReveal'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 // Lazy load below-fold components to reduce initial bundle size
 const InfoCard = lazy(() => import('../components/InfoCard'))
@@ -66,6 +67,7 @@ interface OnboardingStatus {
 }
 
 export default function HomePage(): React.ReactElement {
+  usePageTitle('')
   const navigate = useNavigate()
   const { t } = useTranslation()
   const { user, isAuthenticated } = useAuth()

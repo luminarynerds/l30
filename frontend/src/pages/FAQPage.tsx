@@ -10,8 +10,10 @@ import {
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { faqCategories, FAQCategory } from '../data/faq-data'
 import { useTranslation } from '@/i18n'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 export default function FAQPage(): React.ReactElement {
+  usePageTitle('Frequently Asked Questions')
   const { t } = useTranslation()
   const [openItems, setOpenItems] = useState<Record<string, number | null>>({})
   const [searchQuery, setSearchQuery] = useState('')

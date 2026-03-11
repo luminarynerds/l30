@@ -498,7 +498,7 @@ export default function AdminAISettingsPage() {
   // Tool toggling and prompt editing
   const toggleTool = async (toolId: string, enabled: boolean) => {
     try {
-      await api.put(`/api/v1/admin/ollama/tools/${toolId}/toggle?enabled=${enabled}`);
+      await api.put(`/api/v1/admin/ollama/tools/${toolId}/toggle?enabled=${enabled}`, {});
       toast.success(`Tool ${enabled ? "enabled" : "disabled"}`);
       fetchAiTools();
     } catch { toast.error(t('admin.adminAISettings.failedToToggleTool')); }

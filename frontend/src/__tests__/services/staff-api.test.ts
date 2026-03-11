@@ -54,6 +54,11 @@ import {
 vi.mock('@/lib/api-client', () => ({
   fetchApi: vi.fn(),
   isApiError: vi.fn(),
+  getErrorMessage: vi.fn((err: unknown, fallback?: string) => {
+    if (err && typeof err === 'object' && 'message' in err) return (err as any).message
+    return fallback || 'Unknown error'
+  }),
+  getUserMessage: vi.fn((err: unknown, fallback: string) => fallback),
 }))
 
 describe('Staff API', () => {

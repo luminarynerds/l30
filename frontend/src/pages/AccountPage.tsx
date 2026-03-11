@@ -138,7 +138,7 @@ export default function AccountPage(): React.ReactElement {
     if (!token) return
     setEventsLoading(true)
     try {
-      const data = await getMyEventRegistrations(token)
+      const data = await getMyEventRegistrations()
       setMyEvents(data)
     } catch (err) {
       toast.error(t('account.failedToLoadEventRegistrations'))

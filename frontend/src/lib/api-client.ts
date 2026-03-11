@@ -75,8 +75,9 @@ export function isApiError(error: unknown): error is Error {
   return error instanceof Error && error.message.startsWith('API error:')
 }
 
-export function getErrorMessage(error: unknown): string {
+export function getErrorMessage(error: unknown, fallback?: string): string {
   if (error instanceof Error) return error.message
+  if (fallback) return fallback
   return String(error)
 }
 

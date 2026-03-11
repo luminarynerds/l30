@@ -32,7 +32,6 @@ const RECENT_SEARCHES_KEY = 'lsc_recent_searches'
 const MAX_RECENT_SEARCHES = 8
 
 function getRecentSearches(): string[] {
-  const { t } = useTranslation()
   try {
     const stored = localStorage.getItem(RECENT_SEARCHES_KEY)
     return stored ? JSON.parse(stored) : []
@@ -92,6 +91,7 @@ const typeFilters: Array<{ value: 'all' | StaffSearchEntityType; label: string }
 ]
 
 export default function HeaderSearch({ className }: HeaderSearchProps): React.ReactElement {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { user } = useAuth()
   const isStaffUser = Boolean(user && ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role))

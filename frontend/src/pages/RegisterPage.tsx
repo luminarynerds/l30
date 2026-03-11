@@ -6,6 +6,7 @@ import { validateRegistration, validateEmail, validatePassword, validateName, va
 import { normalizeAuthError } from '../utils/authErrors'
 import { AUTH_CONFIG } from '../constants/authConfig'
 import { useTranslation } from '../i18n/I18nContext'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { PatronWelcomeWizard } from '../components/onboarding'
 import { resendVerification, checkDuplicate, saveRegistrationPreferences, getAddressSuggestions, AddressSuggestion } from '@/api/auth-api'
 
@@ -63,6 +64,7 @@ const getPasswordStrength = (password: string): { score: number; label: string; 
 }
 
 export default function RegisterPage(): React.ReactElement {
+  usePageTitle('Register for a Library Card')
   const navigate = useNavigate()
   const { register } = useAuth()
   const { t } = useTranslation()

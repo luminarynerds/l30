@@ -17,7 +17,6 @@ const DEFAULT_SETTINGS: EventAccessibilitySettings = {
 }
 
 function loadSettings(): EventAccessibilitySettings {
-  const { t } = useTranslation()
   if (typeof window === 'undefined') return DEFAULT_SETTINGS
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
@@ -46,6 +45,7 @@ interface EventAccessibilityControlsProps {
 export default function EventAccessibilityControls({
   onSettingsChange,
 }: EventAccessibilityControlsProps): React.ReactElement {
+  const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
   const [settings, setSettings] = useState<EventAccessibilitySettings>(loadSettings)
 

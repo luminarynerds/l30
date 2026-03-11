@@ -5,8 +5,10 @@ import { BranchDetailModal } from '@/components/BranchDetailModal'
 import { Branch } from '@/api/branch-api'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 export function BranchesPage() {
+  usePageTitle('Library Branches & Locations')
   const { t } = useTranslation()
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'bookmobile'>('all')
   const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null)

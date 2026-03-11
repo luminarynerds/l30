@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 interface FAQItem {
   question: string
@@ -66,6 +67,7 @@ const subjectOptions = [
 ]
 
 export default function ContactPage(): React.ReactElement {
+  usePageTitle('Contact Us')
   const { t } = useTranslation()
   const [formData, setFormData] = useState({
     name: '',
