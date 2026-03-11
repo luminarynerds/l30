@@ -510,6 +510,44 @@
   }
 
   /* ========================================
+     COLLECTIBLE CARD PRINTING
+     ======================================== */
+
+  /* Collectible card - standard trading card size (2.5" x 3.5") */
+  .collectible-card-print {
+    width: 2.5in !important;
+    height: 3.5in !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    border: 1pt solid #ccc !important;
+    border-radius: 6pt !important;
+    overflow: hidden !important;
+    position: relative !important;
+    background: white !important;
+  }
+
+  /* Keep cover image colors for collectible cards */
+  .collectible-card-print img {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  /* Edition badge - preserve color */
+  .collectible-card-print .edition-badge {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Grid of cards — 3 across on letter paper */
+  .collectible-card-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 2.5in) !important;
+    gap: 0.25in !important;
+    justify-content: center !important;
+  }
+
+  /* ========================================
      LIBRARY CARD PRINTING
      ======================================== */
 

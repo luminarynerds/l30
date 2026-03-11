@@ -64,13 +64,25 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
 
   const purchaseMutation = useMutation({
     mutationFn: () => purchaseDigitalAccess(book.id, utmSource, utmMedium, utmCampaign),
-    onSuccess: (data) => toast.success(`Purchase complete! Card: ${data.card_number}`),
+    onSuccess: (data) => {
+      const serial = data.collectible_card_serial ? ` Collectible card: ${data.collectible_card_serial}` : ''
+      toast.success(`Purchase complete!${serial}`)
+    },
     onError: (error: Error) => toast.error(error.message || 'Purchase failed'),
   })
 
+  const isLoading = patronQuery.isLoading || buyNowQuery.isLoading
   const patronType = patronQuery.data?.patron_type ?? 'anonymous'
   const showBuyNow = buyNowQuery.data?.show_buy_now ?? false
   const price = buyNowQuery.data?.price ?? 20
+
+  if (isLoading) {
+    return (
+      <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 flex items-center justify-center py-8">
+        <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+      </div>
+    )
+  }
 
   return (
     <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4">
