@@ -36,6 +36,24 @@
 
   /* Left-align everything - justified text creates uneven rivers of white space */
   text-align: left;
+}
+
+/* Override ALL font-family declarations including Tailwind utilities */
+[data-dyslexia-mode="true"] *,
+[data-dyslexia-mode="true"] h1,
+[data-dyslexia-mode="true"] h2,
+[data-dyslexia-mode="true"] h3,
+[data-dyslexia-mode="true"] h4,
+[data-dyslexia-mode="true"] h5,
+[data-dyslexia-mode="true"] h6,
+[data-dyslexia-mode="true"] .font-serif,
+[data-dyslexia-mode="true"] .font-mono,
+[data-dyslexia-mode="true"] .font-sans,
+[data-dyslexia-mode="true"] code,
+[data-dyslexia-mode="true"] pre,
+[data-dyslexia-mode="true"] kbd,
+[data-dyslexia-mode="true"] samp {
+  font-family: 'Atkinson Hyperlegible', 'OpenDyslexic', system-ui, sans-serif !important;
 
   /* Avoid hyphenation which disrupts word recognition */
   hyphens: none;
