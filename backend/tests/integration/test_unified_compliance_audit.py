@@ -19,7 +19,8 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 
 from app.models.unified_compliance_audit import (
-    ComplianceRequirement, ComplianceViolation, ComplianceIncident,
+    UnifiedComplianceRequirement as ComplianceRequirement,
+    ComplianceViolation, ComplianceIncident,
     ComplianceReport, ImmutableAuditEntry, RetentionPolicyRule,
     StaffAccessLog,
     RegulationType, RequirementStatus, VerificationMethod,

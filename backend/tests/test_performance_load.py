@@ -11,10 +11,18 @@ import time
 from datetime import datetime, timedelta
 from typing import Dict, List, Tuple
 import statistics
-import psutil
+try:
+    import psutil
+    HAS_PSUTIL = True
+except ImportError:
+    psutil = None  # type: ignore[assignment]
+    HAS_PSUTIL = False
 import random
 
 import pytest
+if not HAS_PSUTIL:
+    pytest.skip("psutil not installed", allow_module_level=True)
+
 from httpx import AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
