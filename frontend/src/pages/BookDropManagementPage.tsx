@@ -60,11 +60,13 @@ import { BookDropExceptionsPanel } from "./staff/book-drops/components/BookDropE
 import { SessionModal } from "./staff/book-drops/components/SessionModal"
 import { ResolveExceptionModal } from "./staff/book-drops/components/ResolveExceptionModal"
 import { DeleteConfirmModal } from "./staff/book-drops/components/DeleteConfirmModal"
+import { useTranslation } from '@/i18n'
 
 type ViewMode = "locations" | "sessions" | "process" | "exceptions" | "statistics"
 type ModalType = "bookdrop" | "session" | "resolve" | null
 
 export default function BookDropManagementPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -264,7 +266,7 @@ export default function BookDropManagementPage(): React.ReactElement {
               <button
                 onClick={() => navigate("/staff/book-drop/fast-process")}
                 className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-xl hover:bg-amber-700 transition-colors"
-                title="Fast continuous scanning - 100 items in under 10 minutes"
+                title={t('bookDropManagement.fastContinuousScanningItemsIn')}
               >
                 <Zap className="w-4 h-4" />
                 Fast Process

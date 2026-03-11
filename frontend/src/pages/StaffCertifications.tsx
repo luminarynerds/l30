@@ -21,6 +21,7 @@ import {
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
 import type { StaffCertification, StaffCertificationCreate } from '@/types/compliance';
+import { useTranslation } from '@/i18n'
 
 type CertificationType = StaffCertification['certification_type'];
 type SortField = 'expiration_date' | 'certification_name' | 'staff_name';
@@ -39,6 +40,7 @@ const CERTIFICATION_TYPES = [
 interface CertificationFormData extends StaffCertificationCreate {}
 
 export default function StaffCertifications(): React.ReactElement {
+  const { t } = useTranslation()
   const { data: certifications = [], isLoading } = useStaffCertifications();
   const { data: expiringCerts = [] } = useExpiringCertifications();
   const createCertification = useCreateStaffCertification();
@@ -186,7 +188,7 @@ export default function StaffCertifications(): React.ReactElement {
               <Search className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
               <input
                 type="text"
-                placeholder="Search staff or certifications..."
+                placeholder={t('staffCertifications.searchStaffOrCertifications')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search certifications"
@@ -196,7 +198,7 @@ export default function StaffCertifications(): React.ReactElement {
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as any)}
-              aria-label="Filter by certification type"
+              aria-label={t('staffCertifications.filterByCertificationType')}
               className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="all">All Types</option>

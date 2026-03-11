@@ -54,7 +54,7 @@ export default function ReadingAmbassadorPage() {
       }
     } catch (error) {
       console.error('Error fetching schools:', error)
-      toast.error('Failed to load schools')
+      toast.error(t('readingAmbassador.failedToLoadSchools'))
     }
   }
 
@@ -71,7 +71,7 @@ export default function ReadingAmbassadorPage() {
       }
     } catch (error) {
       console.error('Error fetching certifications:', error)
-      toast.error('Failed to load certifications')
+      toast.error(t('readingAmbassador.failedToLoadCertifications'))
     } finally {
       setLoading(false)
     }
@@ -96,7 +96,7 @@ export default function ReadingAmbassadorPage() {
       }
     } catch (error) {
       console.error('Error downloading certificate:', error)
-      toast.error('Failed to download certificate')
+      toast.error(t('readingAmbassador.failedToDownloadCertificate'))
     }
   }
 

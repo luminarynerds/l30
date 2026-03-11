@@ -1220,8 +1220,11 @@ async def quick_checkout_for_patron(
     """
     patron = await get_or_404(db, User, patron_id, "Patron not found")
 
-    # Look up item by barcode
-    result = await db.execute(select(CatalogItem).where(CatalogItem.barcode == checkout_data.barcode))
+    # Look up item by barcode (normalize dashes)
+    normalized = checkout_data.barcode.replace("-", "")
+    result = await db.execute(select(CatalogItem).where(
+        (CatalogItem.barcode == checkout_data.barcode) | (CatalogItem.barcode == normalized)
+    ))
     item = result.scalar_one_or_none()
     if not item:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found with that barcode")

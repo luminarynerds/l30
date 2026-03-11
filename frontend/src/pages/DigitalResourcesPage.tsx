@@ -13,6 +13,7 @@ import CrossLink from '@/components/CrossLink'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { isStreamingEnabled } from '@/utils/streamingFeature'
+import { useTranslation } from '@/i18n'
 
 // Enhanced Resource interface with new fields for better user guidance
 interface Resource {
@@ -86,7 +87,7 @@ const startHereResources: Resource[] = [
   },
   {
     name: 'Indie Authors',
-    description: 'Staff-vetted independent writers. Fresh voices, no corporate middlemen.',
+    description: t('digitalResources.staffVettedIndependentWritersFresh'),
     icon: PenLine,
     link: '/indie/discover',
     details: 'Our growing catalog of independent authors, each title reviewed by library staff before it enters the collection. Your reads directly support real writers.',
@@ -104,7 +105,7 @@ const startHereResources: Resource[] = [
   },
   {
     name: 'Kanopy',
-    description: 'Independent films, documentaries, and educational content. The good stuff.',
+    description: t('digitalResources.independentFilmsDocumentariesAndEducational'),
     icon: Film,
     details: 'Stream award-winning indie films, thought-provoking documentaries, and educational content. 10 plays per month with your library card.',
     timeEstimate: '3 minutes',
@@ -126,7 +127,7 @@ const startHereResources: Resource[] = [
 const otherResources: Resource[] = [
   {
     name: 'Freegal Music',
-    description: 'Stream and download millions of songs. Keep the downloads forever.',
+    description: t('digitalResources.streamAndDownloadMillionsOf'),
     icon: Music,
     details: '5 downloads per week that you keep forever, plus unlimited streaming.',
     timeEstimate: '3 minutes',
@@ -163,7 +164,7 @@ const otherResources: Resource[] = [
   },
   {
     name: 'Consumer Reports',
-    description: 'Unbiased product reviews and ratings to help you make smarter purchases.',
+    description: t('digitalResources.unbiasedProductReviewsAndRatings'),
     icon: ClipboardCheck,
     details: 'Full access to Consumer Reports product testing, reviews, and buying guides. Covers electronics, appliances, cars, health, and more.',
     timeEstimate: '2 minutes',
@@ -181,7 +182,7 @@ const otherResources: Resource[] = [
   },
   {
     name: 'LinkedIn Learning',
-    description: 'Professional development courses in business, tech, and creative skills.',
+    description: t('digitalResources.professionalDevelopmentCoursesInBusiness'),
     icon: GraduationCap,
     details: 'Unlimited access to thousands of video courses. Earn certificates of completion.',
     timeEstimate: '5 minutes',
@@ -199,7 +200,7 @@ const otherResources: Resource[] = [
   },
   {
     name: 'Mango Languages',
-    description: 'Learn 70+ languages with conversation-based lessons.',
+    description: t('digitalResources.learnLanguagesWithConversationBased'),
     icon: Languages,
     details: 'Interactive lessons focus on practical conversation skills. Includes ESL courses.',
     timeEstimate: '10 minutes',
@@ -217,7 +218,7 @@ const otherResources: Resource[] = [
   },
   {
     name: 'Ancestry Library Edition',
-    description: 'Billions of genealogy records for family history research.',
+    description: t('digitalResources.billionsOfGenealogyRecordsFor'),
     icon: ScrollText,
     badge: 'In-library only',
     badgeColor: 'text-lsc-orange dark:text-lsc-orange-light',
@@ -288,6 +289,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
   expanded: boolean
   onToggle: () => void
 }): React.ReactElement {
+  const { t } = useTranslation()
   const resourceId = sanitizeId(resource.name)
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow">
@@ -489,8 +491,8 @@ export default function DigitalResourcesPage(): React.ReactElement {
 
   return (
     <StandardPageLayout
-      title="Digital Access for Everyone"
-      subtitle="Every resource on this page is free. Every one works with just a library card. No subscriptions. No trials. No tricks."
+      title={t('digitalResources.digitalAccessForEveryone')}
+      subtitle={t('digitalResources.everyResourceOnThisPage')}
       icon={Monitor}
     >
 
@@ -614,10 +616,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
             </h2>
             <div className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 space-y-3">
               <p>
-                <strong>We prioritize open-source, indie, and library-controlled platforms.</strong> The Palace Project is built by libraries, for libraries - no corporate middlemen taking a cut. Project Gutenberg is the original free digital library. Our Indie Author program pays writers directly. These choices mean more of your tax dollars go to content, not vendor profits.
+                <strong>{t('digitalResources.wePrioritizeOpenSourceIndie')}</strong> The Palace Project is built by libraries, for libraries - no corporate middlemen taking a cut. Project Gutenberg is the original free digital library. Our Indie Author program pays writers directly. These choices mean more of your tax dollars go to content, not vendor profits.
               </p>
               <p>
-                <strong>Our position on AI content:</strong> We believe human creativity deserves human voices. Our Indie Author catalog is curated by real library staff. We advocate for clear labeling and try to prioritize human-narrated content across all our collections.
+                <strong>{t('digitalResources.ourPositionOnAiContent')}</strong> We believe human creativity deserves human voices. Our Indie Author catalog is curated by real library staff. We advocate for clear labeling and try to prioritize human-narrated content across all our collections.
               </p>
             </div>
           </div>

@@ -9,6 +9,7 @@ import {
   Users, BookOpen, Clock, Shield, Loader2, Info
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { useTranslation } from '@/i18n'
 interface SystemLimitsConfig {
   // Age & Compliance
   coppa_age_threshold: number;
@@ -81,7 +82,7 @@ const systemLimitsConfigs: Record<string, LimitConfig> = {
   },
   card_expiration_grace_period_days: {
     key: 'card_expiration_grace_period_days',
-    label: 'Card Expiration Grace Period',
+    label: t('admin.adminSystemLimits.cardExpirationGracePeriod'),
     currentValue: 30,
     minValue: 0,
     maxValue: 180,
@@ -109,7 +110,7 @@ const systemLimitsConfigs: Record<string, LimitConfig> = {
   },
   claims_returned_review_period_days: {
     key: 'claims_returned_review_period_days',
-    label: 'Claims Returned Review Period',
+    label: t('admin.adminSystemLimits.claimsReturnedReviewPeriod'),
     currentValue: 14,
     minValue: 3,
     maxValue: 90,
@@ -128,6 +129,7 @@ interface ExpandedSections {
 }
 
 export default function AdminSystemLimitsPage() {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -180,7 +182,7 @@ export default function AdminSystemLimitsPage() {
       setErrors({});
     } catch (error: unknown) {
       console.error('Failed to fetch system limits:', error);
-      toast.error('Failed to load system limits');
+      toast.error(t('admin.adminSystemLimits.failedToLoadSystemLimits'));
     } finally {
       setLoading(false);
     }
@@ -233,14 +235,14 @@ export default function AdminSystemLimitsPage() {
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      toast.error('Please fix validation errors before saving');
+      toast.error(t('admin.adminSystemLimits.pleaseFixValidationErrorsBefore'));
       return;
     }
 
     setSaving(true);
     try {
       await api.patch(`${API_BASE}/organization-features`, limits);
-      toast.success('System limits updated successfully');
+      toast.success(t('admin.adminSystemLimits.systemLimitsUpdatedSuccessfully'));
       await fetchLimits();
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };

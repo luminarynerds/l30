@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Loader2 } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 export interface EventFormData {
   title: string
@@ -37,6 +38,7 @@ export default function EventForm({
   availableCategories = [],
   availableAudiences = [],
 }: EventFormProps): React.ReactElement {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState<EventFormData>({
     title: initialData?.title || '',
     description: initialData?.description || '',
@@ -221,7 +223,7 @@ export default function EventForm({
           aria-invalid={touched.title && !!errors.title}
           aria-describedby={touched.title && errors.title ? 'title-error' : undefined}
           className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-          placeholder="Story Time for Kids"
+          placeholder={t('components.eventForm.storyTimeForKids')}
         />
         {touched.title && errors.title && (
           <p id="title-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
@@ -244,7 +246,7 @@ export default function EventForm({
           value={formData.description}
           onChange={handleChange}
           className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-          placeholder="Event details and what to expect..."
+          placeholder={t('components.eventForm.eventDetailsAndWhatTo')}
         />
       </div>
 

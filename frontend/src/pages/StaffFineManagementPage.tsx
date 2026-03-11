@@ -13,6 +13,7 @@ import type {
   PaymentPlan, FineAnalytics,
 } from "../api/fines-api"
 import * as finesApi from "../api/fines-api"
+import { useTranslation } from '@/i18n'
 
 // ============ Constants ============
 
@@ -61,6 +62,7 @@ const PAYMENT_METHOD_LABELS: Record<string, string> = {
 }
 
 function fineTypeIcon(type: FineType) {
+  const { t } = useTranslation()
   switch (type) {
     case "overdue": return <Clock className="h-4 w-4" />
     case "lost_item": return <Search className="h-4 w-4" />
@@ -165,7 +167,7 @@ function ActiveFinesTab({ token }: { token: string }) {
       ) : fines.length === 0 ? (
         <div className="text-center py-12 text-earth-400">
           <DollarSign className="h-12 w-12 mx-auto mb-3 opacity-30" />
-          <p>No fines found matching your filters.</p>
+          <p>{t('staffFineManagement.noFinesFoundMatchingYour')}</p>
         </div>
       ) : (
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
@@ -298,7 +300,7 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
   const handleSubmit = async () => {
     const cents = Math.round(parseFloat(amount) * 100)
     if (isNaN(cents) || cents <= 0) {
-      toast.error("Enter a valid amount")
+      toast.error(t('staffFineManagement.enterAValidAmount'))
       return
     }
     if (cents > fine.balance) {
@@ -342,7 +344,7 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
               className="w-full border border-earth-300 dark:border-earth-600 rounded-lg px-3 py-2 bg-white dark:bg-earth-900 text-earth-800 dark:text-earth-100"
             />
             {isPartial && (
-              <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">This will be recorded as a partial payment.</p>
+              <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">{t('staffFineManagement.thisWillBeRecordedAs')}</p>
             )}
           </div>
 
@@ -417,7 +419,7 @@ function WaiveModal({ fine, token, onClose, onSuccess }: {
             value={reason}
             onChange={e => setReason(e.target.value)}
             rows={3}
-            placeholder="Enter reason for waiving this fine..."
+            placeholder={t('staffFineManagement.enterReasonForWaivingThis')}
             className="w-full border border-earth-300 dark:border-earth-600 rounded-lg px-3 py-2 bg-white dark:bg-earth-900 text-earth-800 dark:text-earth-100 resize-none"
           />
         </div>
@@ -478,7 +480,7 @@ function PatronPlanSearch({ token }: { token: string }) {
 
   const search = async () => {
     const id = parseInt(patronId)
-    if (isNaN(id)) { toast.error("Enter a valid patron ID"); return }
+    if (isNaN(id)) { toast.error(t('staffFineManagement.enterAValidPatronId')); return }
     setLoading(true)
     setNotFound(false)
     setPlan(null)
@@ -514,7 +516,7 @@ function PatronPlanSearch({ token }: { token: string }) {
       </div>
 
       {notFound && (
-        <p className="text-sm text-earth-400">No active payment plan found for this patron.</p>
+        <p className="text-sm text-earth-400">{t('staffFineManagement.noActivePaymentPlanFound')}</p>
       )}
 
       {plan && (
@@ -589,7 +591,7 @@ function PendingChecksTab({ token }: { token: string }) {
   const handleClear = async (paymentId: number) => {
     try {
       await finesApi.markCheckCleared(token, paymentId)
-      toast.success("Check marked as cleared")
+      toast.success(t('staffFineManagement.checkMarkedAsCleared'))
       loadChecks()
     } catch (e: any) {
       toast.error(e.message || "Failed to clear check")
@@ -599,7 +601,7 @@ function PendingChecksTab({ token }: { token: string }) {
   const handleBounce = async (paymentId: number) => {
     try {
       await finesApi.markCheckBounced(token, paymentId)
-      toast.success("Check marked as bounced")
+      toast.success(t('staffFineManagement.checkMarkedAsBounced'))
       loadChecks()
     } catch (e: any) {
       toast.error(e.message || "Failed to mark bounced")
@@ -618,7 +620,7 @@ function PendingChecksTab({ token }: { token: string }) {
     return (
       <div className="text-center py-12 text-earth-400">
         <FileText className="h-12 w-12 mx-auto mb-3 opacity-30" />
-        <p>No pending checks to process.</p>
+        <p>{t('staffFineManagement.noPendingChecksToProcess')}</p>
       </div>
     )
   }
@@ -707,7 +709,7 @@ function AnalyticsTab({ token }: { token: string }) {
         }
         setAnalytics(analytics)
       } catch {
-        toast.error("Failed to load analytics")
+        toast.error(t('staffFineManagement.failedToLoadAnalytics'))
       } finally {
         setLoading(false)
       }

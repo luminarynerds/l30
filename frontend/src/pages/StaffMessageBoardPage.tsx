@@ -12,6 +12,7 @@ import {
   createReply, deleteReply, getCategories,
   type BoardPost, type BoardPostDetail, type BoardReply, type CategoryOption,
 } from '../api/staff-message-board-api'
+import { useTranslation } from '@/i18n'
 
 const CATEGORY_ICONS: Record<string, React.ReactNode> = {
   memo: <FileText className="w-4 h-4" />,
@@ -32,6 +33,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 }
 
 function formatDate(dateStr: string): string {
+  const { t } = useTranslation()
   const d = new Date(dateStr)
   const now = new Date()
   const diff = now.getTime() - d.getTime()
@@ -311,7 +313,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                       onChange={e => setFormContent(e.target.value)}
                       rows={6}
                       className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-gold focus:border-transparent"
-                      placeholder="Share something with your colleagues..."
+                      placeholder={t('staffMessageBoard.shareSomethingWithYourColleagues')}
                       required
                     />
                   </div>
@@ -396,7 +398,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                   </h3>
 
                   {selectedPost.replies.length === 0 && (
-                    <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 italic mb-4">No replies yet. Be the first to respond!</p>
+                    <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 italic mb-4">{t('staffMessageBoard.noRepliesYetBeThe')}</p>
                   )}
 
                   <div className="space-y-4 mb-6">
@@ -492,7 +494,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                   <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
                     <Coffee className="w-12 h-12 mx-auto mb-3 text-lsc-dark/30 dark:text-lsc-cream/30" />
                     <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">No posts yet</p>
-                    <p className="text-sm text-lsc-dark/40 dark:text-lsc-cream/40">Start the conversation by creating the first post!</p>
+                    <p className="text-sm text-lsc-dark/40 dark:text-lsc-cream/40">{t('staffMessageBoard.startTheConversationByCreating')}</p>
                   </div>
                 ) : (
                   <div className="space-y-3">

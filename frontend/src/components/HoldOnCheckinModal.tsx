@@ -18,6 +18,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 interface HoldOnCheckinModalProps {
   patronId: number
@@ -36,6 +37,7 @@ export const HoldOnCheckinModal: React.FC<HoldOnCheckinModalProps> = ({
   onViewHolds,
   isLoading = false,
 }) => {
+  const { t } = useTranslation()
   const [isAcknowledged, setIsAcknowledged] = useState(false)
 
   const handleAcknowledge = () => {
@@ -54,7 +56,7 @@ export const HoldOnCheckinModal: React.FC<HoldOnCheckinModalProps> = ({
         <div className="bg-amber-50 dark:bg-amber-900/30 border-b-2 border-amber-500 p-4">
           <div className="flex items-center gap-3">
             <AlertTriangle aria-hidden="true" className="w-6 h-6 text-amber-600 flex-shrink-0" />
-            <h2 id="hold-checkin-modal-title" className="text-lg font-bold text-amber-900 dark:text-amber-200">Holds Ready for Pickup</h2>
+            <h2 id="hold-checkin-modal-title" className="text-lg font-bold text-amber-900 dark:text-amber-200">{t('components.holdOnCheckin.holdsReadyForPickup')}</h2>
           </div>
         </div>
 

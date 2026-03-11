@@ -13,6 +13,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell, AreaChart, Area,
 } from 'recharts'
+import { useTranslation } from '@/i18n'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -415,6 +416,7 @@ function OverviewGrid({ onSelect, currentScene }: { onSelect: (i: number) => voi
 // ─── Scene: Welcome ──────────────────────────────────────────────────────────
 
 function WelcomeScene() {
+  const { t } = useTranslation()
   return (
     <div className="space-y-8">
       <div className="text-center space-y-4">
@@ -449,7 +451,7 @@ function WelcomeScene() {
         <div className="flex items-start gap-3">
           <Clock className="w-5 h-5 text-lsc-orange mt-0.5 shrink-0" />
           <div>
-            <h3 className="font-semibold text-earth-900 dark:text-earth-50">Today&apos;s Agenda (30 minutes)</h3>
+            <h3 className="font-semibold text-earth-900 dark:text-earth-50">{t('boardDemo.todayAposSAgendaMinutes')}</h3>
             <div className="mt-3 space-y-2">
               {SCENES.slice(1).map((scene) => (
                 <div key={scene.id} className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-300">
@@ -548,6 +550,7 @@ function CheckoutScene() {
 // ─── Scene: Staff Holds ──────────────────────────────────────────────────────
 
 function HoldsScene() {
+  const { t } = useTranslation()
   const [holdStep, setHoldStep] = useState(0)
   const holdSteps = [
     { label: 'Staff searches patron', detail: 'Type "Rodriguez" \u2192 instant match', icon: Search },
@@ -603,9 +606,9 @@ function HoldsScene() {
         <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
           <h4 className="font-medium text-earth-900 dark:text-earth-50 mb-2">Hold Queue Intelligence</h4>
           <ul className="space-y-1.5 text-sm text-earth-600 dark:text-earth-300">
-            <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" /> Auto-expiration after 7 days on shelf</li>
-            <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" /> Multi-channel notifications (SMS, email, push)</li>
-            <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" /> Suspend holds for vacation</li>
+            <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" /> {t('boardDemo.autoExpirationAfterDaysOn')}</li>
+            <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" /> {t('boardDemo.multiChannelNotificationsSmsEmail')}</li>
+            <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" /> {t('boardDemo.suspendHoldsForVacation')}</li>
           </ul>
         </div>
         <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
@@ -867,6 +870,7 @@ function CommunityValueScene() {
 // ─── Scene: Catalog Search ───────────────────────────────────────────────────
 
 function CatalogSearchScene() {
+  const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const [showResults, setShowResults] = useState(false)
   const [typed, setTyped] = useState(0)
@@ -887,11 +891,11 @@ function CatalogSearchScene() {
 
   const results = [
     { title: 'Still Life', author: 'Louise Penny', year: 2005, available: true, holds: 0, format: 'Book' },
-    { title: 'The Madness of Crowds', author: 'Louise Penny', year: 2021, available: true, holds: 0, format: 'Book' },
+    { title: t('boardDemo.theMadnessOfCrowds'), author: 'Louise Penny', year: 2021, available: true, holds: 0, format: 'Book' },
     { title: 'A Fatal Grace', author: 'Louise Penny', year: 2007, available: false, holds: 2, format: 'Book' },
     { title: 'In the Woods', author: 'Tana French', year: 2007, available: true, holds: 0, format: 'Book' },
-    { title: 'The Thursday Murder Club', author: 'Richard Osman', year: 2020, available: true, holds: 1, format: 'Book' },
-    { title: 'The 7½ Deaths of Evelyn Hardcastle', author: 'Stuart Turton', year: 2018, available: true, holds: 0, format: 'eBook' },
+    { title: t('boardDemo.theThursdayMurderClub'), author: 'Richard Osman', year: 2020, available: true, holds: 1, format: 'Book' },
+    { title: t('boardDemo.theDeathsOfEvelynHardcastle'), author: 'Stuart Turton', year: 2018, available: true, holds: 0, format: 'eBook' },
   ]
 
   return (
@@ -956,6 +960,7 @@ function CatalogSearchScene() {
 // ─── Scene: Accessibility ────────────────────────────────────────────────────
 
 function AccessibilityScene() {
+  const { t } = useTranslation()
   return (
     <div className="space-y-6">
       {/* Margaret's story */}
@@ -965,7 +970,7 @@ function AccessibilityScene() {
             <Eye className="w-7 h-7 text-teal-600" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Margaret&apos;s Story</h3>
+            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">{t('boardDemo.margaretAposSStory')}</h3>
             <p className="text-earth-600 dark:text-earth-300 mt-1">
               Margaret, 74, is legally blind. Before LSC, she couldn&apos;t use any library website independently.
               Now she searches the catalog, places holds, and manages her account&mdash;all with a screen reader.
@@ -1013,7 +1018,7 @@ function AccessibilityScene() {
           </div>
           <div>
             <div className="text-3xl font-bold text-green-600"><AnimatedCounter end={247} /></div>
-            <div className="text-xs text-earth-500 dark:text-earth-300">A11y tests per build</div>
+            <div className="text-xs text-earth-500 dark:text-earth-300">{t('boardDemo.aYTestsPerBuild')}</div>
           </div>
           <div>
             <div className="text-3xl font-bold text-green-600"><AnimatedCounter end={0} /></div>
@@ -1028,6 +1033,7 @@ function AccessibilityScene() {
 // ─── Scene: Security & Privacy ───────────────────────────────────────────────
 
 function SecurityScene() {
+  const { t } = useTranslation()
   const [showPrivacyDemo, setShowPrivacyDemo] = useState(false)
 
   useEffect(() => {
@@ -1041,7 +1047,7 @@ function SecurityScene() {
       <div className="bg-indigo-50 dark:bg-indigo-950/20 rounded-xl p-6 border border-indigo-200 dark:border-indigo-800">
         <div className="flex items-center gap-3 mb-4">
           <Shield className="w-6 h-6 text-indigo-600" />
-          <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">ALA Privacy Principles, Built In</h3>
+          <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">{t('boardDemo.alaPrivacyPrinciplesBuiltIn')}</h3>
         </div>
         <p className="text-earth-600 dark:text-earth-300 text-sm">
           Reading history is private by default. Patrons opt in to reading history tracking&mdash;it&apos;s never assumed.
@@ -1055,16 +1061,16 @@ function SecurityScene() {
           <div className="text-earth-400 mb-3"># Privacy Ledger - What gets logged when patron data is accessed:</div>
           <div className="space-y-2">
             <div className="text-green-400">
-              <span className="text-earth-500">2026-02-27 09:14:22</span> STAFF_LOOKUP patron_id=4821 by=staff_jsmith reason=&quot;checkout&quot; <span className="text-earth-400">[ROUTINE]</span>
+              <span className="text-earth-500">2026-02-27 09:14:22</span> {t('boardDemo.staffLookupPatronIdBy')} <span className="text-earth-400">[ROUTINE]</span>
             </div>
             <div className="text-yellow-400">
-              <span className="text-earth-500">2026-02-27 09:30:01</span> ADMIN_EXPORT type=&quot;reading_history&quot; patron_id=4821 <span className="text-red-400">[REQUIRES_CONSENT]</span> status=BLOCKED
+              <span className="text-earth-500">2026-02-27 09:30:01</span> {t('boardDemo.adminExportTypeQuotReading')} <span className="text-red-400">[REQUIRES_CONSENT]</span> status=BLOCKED
             </div>
             <div className="text-green-400">
               <span className="text-earth-500">2026-02-27 09:30:15</span> PATRON_CONSENT patron_id=4821 grant=&quot;reading_history_export&quot; expires=2026-03-27
             </div>
             <div className="text-green-400">
-              <span className="text-earth-500">2026-02-27 09:30:16</span> ADMIN_EXPORT type=&quot;reading_history&quot; patron_id=4821 <span className="text-green-400">[AUTHORIZED]</span> status=OK
+              <span className="text-earth-500">2026-02-27 09:30:16</span> {t('boardDemo.adminExportTypeQuotReading2')} <span className="text-green-400">[AUTHORIZED]</span> status=OK
             </div>
           </div>
         </div>
@@ -1096,6 +1102,7 @@ function SecurityScene() {
 // ─── Scene: Wow Factor ───────────────────────────────────────────────────────
 
 function WowScene() {
+  const { t } = useTranslation()
   const [showConfetti, setShowConfetti] = useState(false)
 
   useEffect(() => {
@@ -1135,7 +1142,7 @@ function WowScene() {
       gradient: 'from-blue-400 to-cyan-500',
     },
     {
-      title: 'Built for Little Schitt Creek',
+      title: t('boardDemo.builtForLittleSchittCreek'),
       detail: 'This isn\'t a generic system configured for our library. It was built knowing our patrons, our collection, our values.',
       icon: Heart,
       gradient: 'from-green-400 to-emerald-500',
@@ -1199,6 +1206,7 @@ const SCENE_COMPONENTS: Record<number, React.FC> = {
 // ─── Main presenter component ────────────────────────────────────────────────
 
 export default function BoardDemoPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [currentScene, setCurrentScene] = useState(0)
   const [startTime] = useState(() => Date.now())
   const [elapsed, setElapsed] = useState(0)

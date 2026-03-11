@@ -47,10 +47,12 @@ import type {
   SystemStatusLevel,
 } from '@/api/system-status-api'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 const STATUS_POLL_INTERVAL = 30_000
 
 export default function SystemStatusPage() {
+  const { t } = useTranslation()
   const { user, token } = useAuth()
   const isStaff = user && ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role)
 
@@ -212,7 +214,7 @@ function ActiveIssuesSection({
     mutationFn: async (issueId: number) =>
       resolveIssue(token, issueId, { resolution_notes: notes, send_recovery_alert: true }),
     onSuccess: () => {
-      toast.success("Issue resolved - recovery alert sent")
+      toast.success(t('systemStatus.issueResolvedRecoveryAlertSent'))
       queryClient.invalidateQueries({ queryKey: ['system-status'] })
       queryClient.invalidateQueries({ queryKey: ['system-recoveries'] })
       setResolvingId(null)
@@ -307,7 +309,7 @@ function ActiveIssuesSection({
 function DegradationSection({ degradation }: { degradation: { degraded_features: string[]; available_features: string[]; alternatives: Record<string, string> } }) {
   return (
     <section>
-      <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3">What's Working & What's Not</h2>
+      <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3">{t('systemStatus.whatSWorkingWhatS')}</h2>
       <div className="grid md:grid-cols-2 gap-4">
         {degradation.available_features.length > 0 && (
           <div className="border rounded-lg p-4 bg-green-50 dark:bg-green-900/20">
@@ -382,7 +384,7 @@ function StaffNotificationsSection({ token }: { token: string }) {
                 <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{n.message}</p>
                 {n.patron_talking_points && (
                   <div className="mt-2 bg-earth-50 dark:bg-earth-800/20 rounded px-3 py-2">
-                    <p className="text-xs font-medium text-earth-800 dark:text-lsc-orange-light">What to tell patrons:</p>
+                    <p className="text-xs font-medium text-earth-800 dark:text-lsc-orange-light">{t('systemStatus.whatToTellPatrons')}</p>
                     <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-0.5">{n.patron_talking_points}</p>
                   </div>
                 )}
@@ -577,7 +579,7 @@ function OfflineModeSection({
   const startMutation = useMutation({
     mutationFn: async () => startOfflineMode(token, reason || undefined),
     onSuccess: () => {
-      toast.success('Offline mode activated - paper backup procedures ready')
+      toast.success(t('systemStatus.offlineModeActivatedPaperBackup'))
       queryClient.invalidateQueries({ queryKey: ['offline-mode-status'] })
       setReason('')
     },
@@ -624,7 +626,7 @@ function OfflineModeSection({
             <input
               type="text"
               className="flex-1 border rounded px-3 py-2 text-sm"
-              placeholder="Reason for going offline (optional)"
+              placeholder={t('systemStatus.reasonForGoingOfflineOptional')}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
             />
@@ -720,7 +722,7 @@ function ReportIssueSection({ token }: { token: string }) {
         ...(form.estimated_fix_time && { estimated_fix_time: form.estimated_fix_time }),
       }),
     onSuccess: () => {
-      toast.success('Issue reported - staff have been notified')
+      toast.success(t('systemStatus.issueReportedStaffHaveBeen'))
       queryClient.invalidateQueries({ queryKey: ['system-status'] })
       queryClient.invalidateQueries({ queryKey: ['staff-status-notifications'] })
       setOpen(false)
@@ -785,7 +787,7 @@ function ReportIssueSection({ token }: { token: string }) {
             <input
               type="text"
               className="mt-1 w-full border rounded px-3 py-2 text-sm"
-              placeholder="Brief description of the issue"
+              placeholder={t('systemStatus.briefDescriptionOfTheIssue')}
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
@@ -795,7 +797,7 @@ function ReportIssueSection({ token }: { token: string }) {
             <label className="block text-sm font-medium text-earth-700 dark:text-earth-200">Description</label>
             <textarea
               className="mt-1 w-full border rounded px-3 py-2 text-sm"
-              placeholder="What's happening? Include any error messages."
+              placeholder={t('systemStatus.whatSHappeningIncludeAny')}
               rows={3}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -803,7 +805,7 @@ function ReportIssueSection({ token }: { token: string }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200">Estimated Fix Time (optional)</label>
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-200">{t('systemStatus.estimatedFixTimeOptional')}</label>
             <input
               type="datetime-local"
               className="mt-1 w-full border rounded px-3 py-2 text-sm"

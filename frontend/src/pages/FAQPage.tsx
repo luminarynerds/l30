@@ -9,8 +9,10 @@ import {
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { faqCategories, FAQCategory } from '../data/faq-data'
+import { useTranslation } from '@/i18n'
 
 export default function FAQPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [openItems, setOpenItems] = useState<Record<string, number | null>>({})
   const [searchQuery, setSearchQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
@@ -48,7 +50,7 @@ export default function FAQPage(): React.ReactElement {
   return (
     <StandardPageLayout
       title="Frequently Asked Questions"
-      subtitle="Find answers to common questions about the Little Schitt Creek, Somewhere North."
+      subtitle={t('fAQ.findAnswersToCommonQuestions')}
       icon={HelpCircle}
     >
 

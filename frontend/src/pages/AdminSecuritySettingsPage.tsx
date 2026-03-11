@@ -14,6 +14,7 @@ import {
   UserX,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { useTranslation } from '@/i18n'
 interface SecurityConfig {
   access_token_expire_minutes: number;
   refresh_token_expire_days: number;
@@ -33,6 +34,7 @@ const DEFAULT_SECURITY_CONFIG: SecurityConfig = {
 };
 
 export default function AdminSecuritySettingsPage() {
+  const { t } = useTranslation()
   const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
   const [saving, setSaving] = useState(false);
   const [config, setConfig] = useState<SecurityConfig>(DEFAULT_SECURITY_CONFIG);
@@ -69,7 +71,7 @@ export default function AdminSecuritySettingsPage() {
       };
       await api.patch(`${API_BASE}/organization-features`, payload);
       await refetch();
-      toast.success('Security settings updated successfully');
+      toast.success(t('admin.adminSecuritySettings.securitySettingsUpdatedSuccessfully'));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       toast.error(err.response?.data?.detail || 'Failed to update security settings');
@@ -128,7 +130,7 @@ export default function AdminSecuritySettingsPage() {
                 onChange={(e) => handleNumberChange('access_token_expire_minutes', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">How long before an access token expires (default: 15 min)</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSecuritySettings.howLongBeforeAnAccess')}</p>
             </div>
 
             <div>
@@ -143,7 +145,7 @@ export default function AdminSecuritySettingsPage() {
                 onChange={(e) => handleNumberChange('refresh_token_expire_days', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">How long a user stays logged in without re-authenticating</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSecuritySettings.howLongAUserStays')}</p>
             </div>
 
             <div className="flex items-center justify-between py-3 md:col-span-2">
@@ -191,7 +193,7 @@ export default function AdminSecuritySettingsPage() {
                 onChange={(e) => handleNumberChange('max_login_attempts', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Failed attempts before lockout</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSecuritySettings.failedAttemptsBeforeLockout')}</p>
             </div>
 
             <div>
@@ -206,7 +208,7 @@ export default function AdminSecuritySettingsPage() {
                 onChange={(e) => handleNumberChange('lockout_duration_minutes', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">How long accounts are locked after max attempts</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSecuritySettings.howLongAccountsAreLocked')}</p>
             </div>
 
             <div>
@@ -221,7 +223,7 @@ export default function AdminSecuritySettingsPage() {
                 onChange={(e) => handleNumberChange('password_min_length', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Minimum characters required for passwords</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSecuritySettings.minimumCharactersRequiredForPasswords')}</p>
             </div>
           </div>
         </div>
@@ -249,7 +251,7 @@ export default function AdminSecuritySettingsPage() {
             </div>
             <div className="flex items-center gap-2">
               <Info className="w-4 h-4 text-yellow-600" />
-              <span>Users must re-login after <strong>{config.refresh_token_expire_days}</strong> days</span>
+              <span>{t('admin.adminSecuritySettings.usersMustReLoginAfter')} <strong>{config.refresh_token_expire_days}</strong> days</span>
             </div>
           </div>
         </div>

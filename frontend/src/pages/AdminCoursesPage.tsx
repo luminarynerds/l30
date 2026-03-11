@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import api from '../api/api';
 import ConfirmDialog from '../components/ConfirmDialog';
+import { useTranslation } from '@/i18n'
 
 // Types for course data
 interface Course {
@@ -105,6 +106,7 @@ function DifficultyBadge({ difficulty }: { difficulty?: string }) {
 }
 
 export default function AdminCoursesPage() {
+  const { t } = useTranslation()
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; title: string } | null>(null);
@@ -167,7 +169,7 @@ export default function AdminCoursesPage() {
             dark:focus:ring-offset-earth-800
             min-h-[44px]
           "
-          aria-label="Create a new course"
+          aria-label={t('admin.adminCourses.createANewCourse')}
         >
           <Plus className="w-5 h-5" aria-hidden="true" />
           Create Course

@@ -28,6 +28,7 @@ import {
   ChevronUp,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -82,6 +83,7 @@ const formatEventTypeLabel = (eventType: string) =>
 // ==================== Component ====================
 
 export default function AdminOverDriveWebhooksPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -251,7 +253,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
       fetchConfig()
       fetchHealth()
     } catch (error: unknown) {
-      toast.error("Failed to save configuration")
+      toast.error(t('admin.adminOverDriveWebhooks.failedToSaveConfiguration'))
     } finally {
       setIsSaving(false)
     }
@@ -268,13 +270,13 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
       if (!response.ok) throw new Error("Test failed")
       const data = await response.json()
       if (data.success) {
-        toast.success("Test webhook sent successfully")
+        toast.success(t('admin.adminOverDriveWebhooks.testWebhookSentSuccessfully'))
       } else {
         toast.error(data.message || "Webhook test failed")
       }
       fetchEvents()
     } catch (error: unknown) {
-      toast.error("Failed to send test webhook")
+      toast.error(t('admin.adminOverDriveWebhooks.failedToSendTestWebhook'))
     } finally {
       setIsTesting(false)
     }
@@ -288,10 +290,10 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Retry failed")
-      toast.success("Event queued for retry")
+      toast.success(t('admin.adminOverDriveWebhooks.eventQueuedForRetry'))
       fetchEvents()
     } catch (error: unknown) {
-      toast.error("Failed to retry event")
+      toast.error(t('admin.adminOverDriveWebhooks.failedToRetryEvent'))
     }
   }
 
@@ -306,7 +308,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
       toast.success("Event deleted")
       fetchEvents()
     } catch (error: unknown) {
-      toast.error("Failed to delete event")
+      toast.error(t('admin.adminOverDriveWebhooks.failedToDeleteEvent'))
     }
   }
 
@@ -749,7 +751,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                 {filteredEvents.length === 0 ? (
                   <div className="p-8 text-center">
                     <Globe className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No webhook events found</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminOverDriveWebhooks.noWebhookEventsFound')}</p>
                   </div>
                 ) : (
                   <div className="divide-y divide-lsc-border dark:divide-earth-700">

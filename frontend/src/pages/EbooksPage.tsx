@@ -1,5 +1,5 @@
 /**
- * MetisLib Ebooks Page — L30 Design
+ * MetisLib Ebooks Page — LSCRL Design
  * Dark glass aesthetic with horizontal scroll sections
  */
 import { useState } from 'react'
@@ -23,8 +23,10 @@ import {
   getMetisLibPopular,
   type MetisLibEbook,
 } from '@/api/domains/catalog/metislib-api'
+import { useTranslation } from '@/i18n'
 
 function EbookCard({ ebook, size = 'normal' }: { ebook: MetisLibEbook; size?: 'normal' | 'large' }): React.ReactElement {
+  const { t } = useTranslation()
   const [coverFailed, setCoverFailed] = useState(false)
   const isLarge = size === 'large'
 
@@ -175,7 +177,7 @@ export default function EbooksPage(): React.ReactElement {
 
       {/* Popular Section */}
       {!debouncedQuery && popular && popular.items && popular.items.length > 0 && (
-        <HorizontalScroll title="Trending Now" icon={TrendingUp} subtitle="Most accessed this month">
+        <HorizontalScroll title="Trending Now" icon={TrendingUp} subtitle={t('ebooks.mostAccessedThisMonth')}>
           {popular.items.map((ebook) => (
             <EbookCard key={`pop-${ebook.id}`} ebook={ebook} size="large" />
           ))}
@@ -218,7 +220,7 @@ export default function EbooksPage(): React.ReactElement {
           <div className="text-center py-20">
             <BookOpen className="w-12 h-12 text-earth-300 dark:text-white/10 mx-auto mb-4" />
             <h3 className="font-serif text-lg text-lsc-dark dark:text-white/80 mb-1">No results</h3>
-            <p className="text-earth-500 dark:text-white/40">Try a different search term</p>
+            <p className="text-earth-500 dark:text-white/40">{t('ebooks.tryADifferentSearchTerm')}</p>
           </div>
         )}
 

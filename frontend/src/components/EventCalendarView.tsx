@@ -41,6 +41,7 @@ const getDaysInMonth = (year: number, month: number): number =>
   new Date(year, month + 1, 0).getDate()
 
 const getStartOfWeek = (date: Date): Date => {
+  const { t } = useTranslation()
   const d = new Date(date)
   const day = d.getDay()
   d.setDate(d.getDate() - day)
@@ -169,7 +170,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
     <div
       className="bg-white dark:bg-earth-800 rounded-xl p-3 shadow-sm border border-lsc-border dark:border-earth-700"
       role="application"
-      aria-label="Mini calendar for date navigation"
+      aria-label={t('components.eventCalendarView.miniCalendarForDateNavigation')}
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
@@ -979,3 +980,4 @@ export {
   downloadICalFeed,
   generateGoogleCalendarUrl,
 } from '@/utils/calendarExport'
+import { useTranslation } from '@/i18n'

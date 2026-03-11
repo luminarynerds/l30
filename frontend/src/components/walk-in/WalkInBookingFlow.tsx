@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { ArrowLeft, CheckCircle, Clock, QrCode, AlertCircle, Share2 } from 'lucide-react';
 import { walkInRoomsApi } from '../../api/walk-in-rooms-api';
 import QRCodeGenerator from './QRCodeGenerator';
+import { useTranslation } from '@/i18n'
 
 interface Room {
   id: number;
@@ -21,6 +22,7 @@ interface WalkInBookingFlowProps {
 type BookingStep = 'confirm' | 'booking' | 'confirmed' | 'queued';
 
 export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowProps) {
+  const { t } = useTranslation()
   const [step, setStep] = useState<BookingStep>('confirm');
   const [endTime, setEndTime] = useState<string>('');
   const [showQR, setShowQR] = useState(false);
@@ -197,7 +199,7 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
           {/* Notification Setup */}
           <div className="border-t border-earth-200 dark:border-earth-700 pt-6 bg-earth-50 dark:bg-earth-800/20 rounded p-4">
             <p className="text-sm text-earth-900 dark:text-lsc-orange-light/80">
-              <strong>You'll be notified by text message</strong> when {room.name} is ready for you.
+              <strong>{t('components.walkIn.walkInBookingFlow.youLlBeNotifiedBy')}</strong> when {room.name} is ready for you.
               You'll have 5 minutes to check in.
             </p>
           </div>
@@ -311,7 +313,7 @@ export default function WalkInBookingFlow({ room, onBack }: WalkInBookingFlowPro
       {createReservation.isError && (
         <div className="flex items-center gap-2 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
           <AlertCircle className="w-5 h-5 text-red-600" />
-          <span className="text-red-700 dark:text-red-300">Failed to create booking. Please try again.</span>
+          <span className="text-red-700 dark:text-red-300">{t('components.walkIn.walkInBookingFlow.failedToCreateBookingPlease')}</span>
         </div>
       )}
     </div>

@@ -43,11 +43,13 @@ import {
   XCircle,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 type ViewMode = "tags" | "groups"
 type ModalType = "tag" | "group" | "message" | "stats" | null
 
 export default function StaffPatronSegmentationPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -273,7 +275,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
 
   const handleSendMessage = async () => {
     if (!token || !selectedGroup || !messageForm.subject.trim() || !messageForm.message.trim()) {
-      toast.error("Subject and message are required")
+      toast.error(t('staffPatronSegmentation.subjectAndMessageAreRequired'))
       return
     }
     setIsSaving(true)
@@ -856,7 +858,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                   type="number"
                   value={groupForm.max_members || ""}
                   onChange={(e) => setGroupForm({ ...groupForm, max_members: e.target.value ? parseInt(e.target.value) : null })}
-                  placeholder="Leave empty for unlimited"
+                  placeholder={t('staffPatronSegmentation.leaveEmptyForUnlimited')}
                   min={1}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />

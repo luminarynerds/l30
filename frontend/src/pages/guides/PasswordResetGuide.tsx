@@ -1,4 +1,5 @@
 import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
+import { useTranslation } from '@/i18n'
 
 const steps: WalkthroughStep[] = [
   {
@@ -18,7 +19,7 @@ This guide covers:
   },
   {
     id: 'which-password',
-    title: 'Which Password Do You Need?',
+    title: t('passwordResetGuide.whichPasswordDoYouNeed'),
     content: `There are different passwords for different accounts:
 
 Email Password (Gmail, Outlook, Yahoo):
@@ -45,7 +46,7 @@ Which one did you forget?`,
   },
   {
     id: 'email-password-gmail',
-    title: 'Reset Gmail Password (Most Common)',
+    title: t('passwordResetGuide.resetGmailPasswordMostCommon'),
     content: `Let's reset your Gmail password step by step:
 
 Step 1: Go to Gmail Login
@@ -113,7 +114,7 @@ Step 6: Confirm
   },
   {
     id: 'email-password-outlook',
-    title: 'Reset Outlook/Microsoft Password',
+    title: t('passwordResetGuide.resetOutlookMicrosoftPassword'),
     content: `For Outlook.com or Microsoft accounts:
 
 Step 1: Go to Outlook
@@ -165,7 +166,7 @@ Step 5: Done!
   },
   {
     id: 'email-password-yahoo',
-    title: 'Reset Yahoo Mail Password',
+    title: t('passwordResetGuide.resetYahooMailPassword'),
     content: `For Yahoo.com email accounts:
 
 Step 1: Go to Yahoo Login
@@ -212,7 +213,7 @@ Step 4: Log In
   },
   {
     id: 'library-pin',
-    title: 'Reset Your Library Card PIN',
+    title: t('passwordResetGuide.resetYourLibraryCardPin'),
     content: `Your library card PIN is a 4-digit number (just numbers, no letters):
 
 What It's Used For:
@@ -325,7 +326,7 @@ Come visit the library! Our staff can:
   },
   {
     id: 'prevent-future',
-    title: 'Prevent Password Problems in Future',
+    title: t('passwordResetGuide.preventPasswordProblemsInFuture'),
     content: `Now that you've reset your password, let's prevent this happening again:
 
 Save Your Password Safely:
@@ -433,10 +434,11 @@ You're ready to use your account again!`,
 ]
 
 export default function PasswordResetGuide(): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <GuidedWalkthrough
       guideId="password-reset"
-      title="Reset a Forgotten Password"
+      title={t('passwordResetGuide.resetAForgottenPassword')}
       description="Step-by-step help for resetting email or library card passwords"
       steps={steps}
       onComplete={() => {

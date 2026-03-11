@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import api from '@/api/client'
+import { useTranslation } from '@/i18n'
 
 // ==================== TypeScript Interfaces ====================
 
@@ -93,6 +94,7 @@ interface BanStatsRaw {
 }
 
 function normalizeStats(raw: BanStatsRaw): BanStats {
+  const { t } = useTranslation()
   return {
     total_reports: raw.total_reports ?? 0,
     total_states: raw.total_states ?? 0,
@@ -340,7 +342,7 @@ function StateMap({
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
           className="w-full h-auto"
           role="img"
-          aria-label="Interactive map of book bans by US state"
+          aria-label={t('publicBanTracker.interactiveMapOfBookBans')}
         >
           {Object.entries(TILE_GRID).map(([abbrev, [col, row]]) => {
             const count = stateCountMap.get(abbrev) ?? 0
@@ -504,9 +506,9 @@ function FilterBar({
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search title or author..."
+            placeholder={t('publicBanTracker.searchTitleOrAuthor')}
             className="w-full pl-9 pr-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-            aria-label="Search by title or author"
+            aria-label={t('publicBanTracker.searchByTitleOrAuthor')}
           />
         </div>
 
@@ -532,7 +534,7 @@ function FilterBar({
           value={selectedBanType}
           onChange={(e) => onBanTypeChange(e.target.value)}
           className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-          aria-label="Filter by ban type"
+          aria-label={t('publicBanTracker.filterByBanType')}
         >
           <option value="">All Types</option>
           {banTypes.map((t) => (
@@ -547,7 +549,7 @@ function FilterBar({
           value={selectedReason}
           onChange={(e) => onReasonChange(e.target.value)}
           className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-          aria-label="Filter by reason category"
+          aria-label={t('publicBanTracker.filterByReasonCategory')}
         >
           <option value="">All Reasons</option>
           {reasonCategories
@@ -596,7 +598,7 @@ function ReportCard({ report }: { report: BanReport }): React.ReactElement {
         {report.has_in_catalog && (
           <span
             className="flex-shrink-0 inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
-            title="Available in our catalog"
+            title={t('publicBanTracker.availableInOurCatalog')}
           >
             <Library className="w-3 h-3" aria-hidden="true" />
             In Our Catalog
@@ -1069,7 +1071,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
   return (
     <StandardPageLayout
       title="Book Ban Tracker"
-      subtitle="Tracking book bans, challenges, and restrictions across the United States"
+      subtitle={t('publicBanTracker.trackingBookBansChallengesAnd')}
       icon={ShieldAlert}
       isLoading={statsLoading && reportsLoading}
     >
@@ -1080,7 +1082,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         <div className="flex items-start gap-4">
           <ShieldAlert className="w-10 h-10 flex-shrink-0 mt-0.5 opacity-90" aria-hidden="true" />
           <div>
-            <h2 className="text-2xl font-bold mb-2">The Freedom to Read Is Under Threat</h2>
+            <h2 className="text-2xl font-bold mb-2">{t('publicBanTracker.theFreedomToReadIs')}</h2>
             <p className="text-white/85 text-base leading-relaxed max-w-2xl mb-4">
               Book bans are accelerating across the country. School boards, legislatures, and
               library committees are removing or restricting access to books at unprecedented
@@ -1226,7 +1228,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
             <BookOpen className="w-12 h-12 mx-auto mb-3 opacity-30" aria-hidden="true" />
             {hasActiveFilters ? (
               <>
-                <p>No reports match your current filters.</p>
+                <p>{t('publicBanTracker.noReportsMatchYourCurrent')}</p>
                 <button
                   onClick={clearFilters}
                   className="mt-3 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
@@ -1235,7 +1237,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
                 </button>
               </>
             ) : (
-              <p>No ban reports available yet. Check back later.</p>
+              <p>{t('publicBanTracker.noBanReportsAvailableYet')}</p>
             )}
           </div>
         )}

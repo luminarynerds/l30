@@ -41,6 +41,7 @@ import {
   VolunteerHourLog,
   VolunteerSchedule,
 } from '../api/homeDeliveryApi';
+import { useTranslation } from '@/i18n'
 
 type Tab = 'roster' | 'availability' | 'hours';
 
@@ -63,6 +64,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 function formatDate(d: string): string {
+  const { t } = useTranslation()
   return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
@@ -370,7 +372,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as VolunteerStatus | '')}
-                  aria-label="Filter volunteers by status"
+                  aria-label={t('homeDeliveryVolunteers.filterVolunteersByStatus')}
                   className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 >
                   <option value="">All Statuses</option>
@@ -514,8 +516,8 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
               {/* Weekly availability grid */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
                 <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Volunteer Availability by Day</h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Based on each volunteer's preferred days</p>
+                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('homeDeliveryVolunteers.volunteerAvailabilityByDay')}</h3>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('homeDeliveryVolunteers.basedOnEachVolunteerS')}</p>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
@@ -648,7 +650,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                   <button
                     onClick={() => {
                       if (!hoursVolunteerId || !hoursDate || !hoursCount) {
-                        toast.error('Please fill in all required fields');
+                        toast.error(t('homeDeliveryVolunteers.pleaseFillInAllRequired'));
                         return;
                       }
                       logHoursMutation.mutate();
@@ -679,7 +681,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                   {hoursData.logs.length === 0 ? (
                     <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/80">
                       <Clock className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                      <p>No hours logged yet</p>
+                      <p>{t('homeDeliveryVolunteers.noHoursLoggedYet')}</p>
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
@@ -737,7 +739,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
                   <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
                     <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Volunteer Hours Summary</h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Select a volunteer above to view detailed logs</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('homeDeliveryVolunteers.selectAVolunteerAboveTo')}</p>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
@@ -1102,7 +1104,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                 )}
                 <button
                   onClick={() => {
-                    if (!scheduleDate) { toast.error('Please select a date'); return; }
+                    if (!scheduleDate) { toast.error(t('homeDeliveryVolunteers.pleaseSelectADate')); return; }
                     createScheduleMutation.mutate();
                   }}
                   disabled={createScheduleMutation.isPending}
@@ -1185,7 +1187,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                     </p>
                   </div>
                   {hoursData.logs.length === 0 ? (
-                    <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-4">No hours logged yet</p>
+                    <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-4">{t('homeDeliveryVolunteers.noHoursLoggedYet2')}</p>
                   ) : (
                     <div className="space-y-2 max-h-64 overflow-y-auto">
                       {hoursData.logs.map((log) => (

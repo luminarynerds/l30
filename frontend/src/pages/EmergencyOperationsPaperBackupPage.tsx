@@ -21,6 +21,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
+import { useTranslation } from '@/i18n'
 
 interface PaperSubmission {
   id: number
@@ -37,6 +38,7 @@ interface PaperSubmission {
 }
 
 export default function EmergencyOperationsPaperBackupPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -69,7 +71,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
       setSubmissions(data)
     } catch (error: unknown) {
       console.error("Error loading submissions:", error)
-      toast.error("Failed to load paper submissions")
+      toast.error(t('emergencyOperationsPaperBackup.failedToLoadPaperSubmissions'))
     } finally {
       setIsLoading(false)
     }
@@ -84,11 +86,11 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
         entity_data: { submission_id: submissionId },
       })
 
-      toast.success("Submission queued for sync")
+      toast.success(t('emergencyOperationsPaperBackup.submissionQueuedForSync'))
       loadSubmissions()
     } catch (error: unknown) {
       console.error("Error syncing submission:", error)
-      toast.error("Failed to sync submission")
+      toast.error(t('emergencyOperationsPaperBackup.failedToSyncSubmission'))
     } finally {
       setIsSyncing(false)
     }
@@ -96,7 +98,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
 
   const handleBatchSync = async () => {
     if (selectedSubmissions.size === 0) {
-      toast.error("Please select submissions to sync")
+      toast.error(t('emergencyOperationsPaperBackup.pleaseSelectSubmissionsToSync'))
       return
     }
 
@@ -115,7 +117,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
       loadSubmissions()
     } catch (error: unknown) {
       console.error("Error batch syncing:", error)
-      toast.error("Failed to sync submissions")
+      toast.error(t('emergencyOperationsPaperBackup.failedToSyncSubmissions'))
     } finally {
       setIsSyncing(false)
     }
@@ -172,7 +174,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
             </button>
             <div>
               <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Paper Backup Submissions</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">Manage and sync offline transactions</p>
+              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsPaperBackup.manageAndSyncOfflineTransactions')}</p>
             </div>
           </div>
         </div>
@@ -415,8 +417,8 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
             ) : (
               <div className="p-8 text-center text-earth-600 dark:text-earth-300">
                 <FileText className="w-12 h-12 text-earth-500 dark:text-earth-300 mx-auto mb-3" />
-                <p className="font-semibold">No submissions to display</p>
-                <p className="text-sm mt-1">All paper submissions have been synced</p>
+                <p className="font-semibold">{t('emergencyOperationsPaperBackup.noSubmissionsToDisplay')}</p>
+                <p className="text-sm mt-1">{t('emergencyOperationsPaperBackup.allPaperSubmissionsHaveBeen')}</p>
               </div>
             )}
           </div>
@@ -426,12 +428,12 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
         <div className="mt-8 bg-earth-50 dark:bg-earth-800/20 border-2 border-earth-200 dark:border-earth-700 rounded-lg p-6">
           <h3 className="font-bold text-earth-900 dark:text-lsc-orange-light/80 mb-3">Paper Submission Processing</h3>
           <ol className="space-y-2 text-sm text-earth-800 dark:text-lsc-orange-light list-decimal list-inside">
-            <li>Staff submits paper forms during offline mode</li>
-            <li>Forms are recorded with transaction date and staff initials</li>
-            <li>Once system comes back online, forms appear in this list</li>
-            <li>Select submissions and click "Sync" to process them</li>
-            <li>System automatically validates and integrates data</li>
-            <li>Status updates to "SYNCED" when complete</li>
+            <li>{t('emergencyOperationsPaperBackup.staffSubmitsPaperFormsDuring')}</li>
+            <li>{t('emergencyOperationsPaperBackup.formsAreRecordedWithTransaction')}</li>
+            <li>{t('emergencyOperationsPaperBackup.onceSystemComesBackOnline')}</li>
+            <li>{t('emergencyOperationsPaperBackup.selectSubmissionsAndClickSync')}</li>
+            <li>{t('emergencyOperationsPaperBackup.systemAutomaticallyValidatesAndIntegrates')}</li>
+            <li>{t('emergencyOperationsPaperBackup.statusUpdatesToSyncedWhen')}</li>
           </ol>
 
       </div>

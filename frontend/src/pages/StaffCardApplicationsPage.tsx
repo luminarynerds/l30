@@ -11,8 +11,10 @@ import {
   CardApplicationStats,
   CardApplicationReview,
 } from '@/api/card-applications-api'
+import { useTranslation } from '@/i18n'
 
 function StatusBadge({ status }: { status: CardApplicationStatus }) {
+  const { t } = useTranslation()
   const styles = {
     pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
     under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
@@ -200,8 +202,8 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by name or email..."
-                aria-label="Search by name or email"
+                placeholder={t('staffCardApplications.searchByNameOrEmail')}
+                aria-label={t('staffCardApplications.searchByNameOrEmail2')}
                 className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>
@@ -437,7 +439,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                       onChange={(e) => setReviewNotes(e.target.value)}
                       rows={3}
                       className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
-                      placeholder="Add notes about this application..."
+                      placeholder={t('staffCardApplications.addNotesAboutThisApplication')}
                     />
                   </div>
 
@@ -450,7 +452,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                       onChange={(e) => setDenialReason(e.target.value)}
                       rows={2}
                       className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
-                      placeholder="Reason for denying the application..."
+                      placeholder={t('staffCardApplications.reasonForDenyingTheApplication')}
                     />
                   </div>
 

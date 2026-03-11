@@ -26,6 +26,7 @@ import {
   DeletionEligibility,
   DataExport,
 } from '../../api/privacy-api'
+import { useTranslation } from '@/i18n'
 
 interface SettingsSectionProps {
   user: User | null
@@ -40,6 +41,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
   onLogout,
   token,
 }) => {
+  const { t } = useTranslation()
   // Profile editing state
   const [isEditingProfile, setIsEditingProfile] = useState(false)
   const [profileData, setProfileData] = useState({
@@ -86,7 +88,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
       const result = await checkDeletionEligibility()
       setEligibility(result)
     } catch (_err) {
-      toast.error('Failed to check deletion eligibility')
+      toast.error(t('components.account.settingsSection.failedToCheckDeletionEligibility'))
     } finally {
       setEligibilityLoading(false)
     }
@@ -103,7 +105,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
       toast.success('Profile updated successfully')
       setIsEditingProfile(false)
     } catch (_err) {
-      toast.error('Failed to update profile')
+      toast.error(t('components.account.settingsSection.failedToUpdateProfile'))
     } finally {
       setIsSavingProfile(false)
     }
@@ -136,9 +138,9 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
       document.body.removeChild(a)
       URL.revokeObjectURL(url)
 
-      toast.success('Your data has been exported')
+      toast.success(t('components.account.settingsSection.yourDataHasBeenExported'))
     } catch (_err) {
-      toast.error('Failed to export data')
+      toast.error(t('components.account.settingsSection.failedToExportData'))
     } finally {
       setIsExporting(false)
     }
@@ -148,12 +150,12 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
     e.preventDefault()
 
     if (deleteConfirmText !== 'DELETE') {
-      toast.error('Please type DELETE to confirm')
+      toast.error(t('components.account.settingsSection.pleaseTypeDeleteToConfirm'))
       return
     }
 
     if (!deletePassword) {
-      toast.error('Please enter your password')
+      toast.error(t('components.account.settingsSection.pleaseEnterYourPassword'))
       return
     }
 
@@ -331,7 +333,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                       : 'Reading history tracking disabled'
                   )
                 } catch (_err) {
-                  toast.error('Failed to update privacy settings')
+                  toast.error(t('components.account.settingsSection.failedToUpdatePrivacySettings'))
                 }
               }}
               className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"

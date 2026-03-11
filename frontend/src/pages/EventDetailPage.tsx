@@ -4,8 +4,10 @@ import { fetchApi } from '@/lib/api-client'
 import type { Event } from '@/api/events-api'
 import EventDetailModal from '@/components/EventDetailModal'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 async function getEventById(eventId: number): Promise<Event> {
+  const { t } = useTranslation()
   return fetchApi<Event>(`/events/${eventId}`)
 }
 
@@ -16,9 +18,9 @@ export default function EventDetailPage() {
   const handleRegister = async (evt: Event) => {
     try {
       await fetchApi(`/events/${evt.id}/register`, { method: 'POST' })
-      toast.success('Successfully registered for this event!')
+      toast.success(t('eventDetail.successfullyRegisteredForThisEvent'))
     } catch {
-      toast.error('Could not register. Please try again or contact the library.')
+      toast.error(t('eventDetail.couldNotRegisterPleaseTry'))
     }
   }
 

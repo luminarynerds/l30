@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CreditCard, CheckCircle, AlertCircle, Clock, ArrowRight, User, Mail, Phone, MapPin, Calendar, IdCard } from 'lucide-react'
 import { submitCardApplication, checkApplicationStatus, CardApplication, CardApplicationCreate } from '@/api/card-applications-api'
+import { useTranslation } from '@/i18n'
 
 const US_STATES = [
   { value: 'AL', label: 'Alabama' }, { value: 'AK', label: 'Alaska' }, { value: 'AZ', label: 'Arizona' },
@@ -32,6 +33,7 @@ const ID_TYPES = [
 ]
 
 function StatusBadge({ status }: { status: string }) {
+  const { t } = useTranslation()
   const styles = {
     pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
     under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
@@ -525,7 +527,7 @@ export default function CardApplicationPage(): React.ReactElement {
                 onChange={(e) => setCheckEmail(e.target.value)}
                 required
                 className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                placeholder="Enter the email used in your application"
+                placeholder={t('cardApplication.enterTheEmailUsedIn')}
               />
             </div>
 
@@ -590,7 +592,7 @@ export default function CardApplicationPage(): React.ReactElement {
                 )}
                 {checkedApplication.assigned_card_number && (
                   <div className="col-span-2 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                    <dt className="text-green-700 dark:text-green-400 font-medium mb-1">Your Library Card Number</dt>
+                    <dt className="text-green-700 dark:text-green-400 font-medium mb-1">{t('cardApplication.yourLibraryCardNumber')}</dt>
                     <dd className="text-2xl font-mono font-bold text-green-800 dark:text-green-300">
                       {checkedApplication.assigned_card_number}
                     </dd>

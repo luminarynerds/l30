@@ -35,8 +35,10 @@ import {
   DeletionManagementPanel,
   PatronAccountSettingsModal,
 } from "./staff/patrons/components"
+import { useTranslation } from '@/i18n'
 
 export default function StaffPatronsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -199,7 +201,7 @@ export default function StaffPatronsPage(): React.ReactElement {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Patron Management</h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Search and manage library patrons</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffPatrons.searchAndManageLibraryPatrons')}</p>
             </div>
             <button
               onClick={() => setIsCardScanOpen(true)}
@@ -368,7 +370,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                 </div>
               ) : (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-12 text-center">
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Select a patron to view details</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffPatrons.selectAPatronToView')}</p>
                 </div>
               )}
             </div>

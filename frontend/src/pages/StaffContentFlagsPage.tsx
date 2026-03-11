@@ -29,6 +29,7 @@ import {
   FlagListResponse,
   FlagsFeedback,
 } from "../api/contentFlagService"
+import { useTranslation } from '@/i18n'
 
 // Status badge configuration
 const STATUS_CONFIG: Record<string, { bg: string; text: string; icon: React.ReactNode }> = {
@@ -84,6 +85,7 @@ const DEFAULT_FLAG_TYPE_CONFIG = {
 
 // Helper functions to get config with guaranteed non-undefined values
 const getStatusConfig = (status: string): { bg: string; text: string; icon: React.ReactNode } => {
+  const { t } = useTranslation()
   return STATUS_CONFIG[status] ?? DEFAULT_STATUS_CONFIG
 }
 const getFlagTypeConfig = (flagType: string): { label: string; color: string } => {
@@ -367,7 +369,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                   type="text"
                   value={actionReason}
                   onChange={(e) => setActionReason(e.target.value)}
-                  placeholder="Provide context for your action..."
+                  placeholder={t('staffContentFlags.provideContextForYourAction')}
                   className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
@@ -502,7 +504,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                 <textarea
                   value={resolutionNotes}
                   onChange={(e) => setResolutionNotes(e.target.value)}
-                  placeholder="Add notes about how this was resolved..."
+                  placeholder={t('staffContentFlags.addNotesAboutHowThis')}
                   rows={2}
                   className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
@@ -516,7 +518,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                 <textarea
                   value={staffFeedback}
                   onChange={(e) => setStaffFeedback(e.target.value)}
-                  placeholder="Provide feedback to improve the AI model..."
+                  placeholder={t('staffContentFlags.provideFeedbackToImproveThe')}
                   rows={2}
                   className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
@@ -603,7 +605,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
       setTotalFlags(response.total)
       setTotalPages(response.total_pages)
     } catch (error: unknown) {
-      toast.error("Failed to load flagged content")
+      toast.error(t('staffContentFlags.failedToLoadFlaggedContent'))
     } finally {
       setIsLoading(false)
     }
@@ -633,7 +635,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
       fetchFlags()
       fetchStats()
     } catch (error: unknown) {
-      toast.error("Failed to resolve flag")
+      toast.error(t('staffContentFlags.failedToResolveFlag'))
       throw error
     }
   }
@@ -670,7 +672,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
         await handleViewDetails(selectedFlag.id)
       }
     } catch (error: unknown) {
-      toast.error("Failed to update review")
+      toast.error(t('staffContentFlags.failedToUpdateReview'))
       throw error
     }
   }
@@ -680,7 +682,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
       const flagDetails = await contentFlagService.getFlagDetails(flagId)
       setSelectedFlag(flagDetails)
     } catch (error: unknown) {
-      toast.error("Failed to load flag details")
+      toast.error(t('staffContentFlags.failedToLoadFlagDetails'))
     }
   }
 

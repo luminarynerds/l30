@@ -11,8 +11,10 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { useReconnectingWebSocket, type WebSocketMessage, type ConnectionState } from "../hooks/useReconnectingWebSocket"
+import { useTranslation } from '@/i18n'
 
 const API_BASE = `${API_ROOT}/rfid`
+  const { t } = useTranslation()
 
 // Types
 interface RFIDReader {
@@ -438,7 +440,7 @@ export default function StaffRFIDPage(): React.ReactElement {
 
   const handleBatchCheckout = async () => {
     if (!token || !selectedReader || !patronId || scannedTags.length === 0) {
-      toast.error("Please select a reader, enter patron ID, and scan at least one tag")
+      toast.error(t('staffRFID.pleaseSelectAReaderEnter'))
       return
     }
     setIsLoading(true)
@@ -459,7 +461,7 @@ export default function StaffRFIDPage(): React.ReactElement {
 
   const handleBatchCheckin = async () => {
     if (!token || !selectedReader || scannedTags.length === 0) {
-      toast.error("Please select a reader and scan at least one tag")
+      toast.error(t('staffRFID.pleaseSelectAReaderAnd'))
       return
     }
     setIsLoading(true)
@@ -516,7 +518,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                 <Radio className="w-7 h-7 text-lsc-orange" />
                 RFID Operations
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Manage RFID readers, tags, and batch circulation</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffRFID.manageRfidReadersTagsAnd')}</p>
             </div>
 
             {/* WebSocket Connection Status Indicator */}
@@ -543,7 +545,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                 <button
                   onClick={reconnect}
                   className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-full text-sm font-medium transition-colors"
-                  title="Reconnect to real-time updates"
+                  title={t('staffRFID.reconnectToRealTimeUpdates')}
                 >
                   <RefreshCcw className="w-4 h-4" />
                   Reconnect
@@ -716,7 +718,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                       value={tagInput}
                       onChange={(e) => setTagInput(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && handleAddTag()}
-                      placeholder="Scan or enter tag ID (hex)..."
+                      placeholder={t('staffRFID.scanOrEnterTagId')}
                       className="flex-1 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono"
                       autoFocus
                     />
@@ -839,7 +841,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                 {alerts.length === 0 ? (
                   <div className="text-center py-12">
                     <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-3" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No unresolved security alerts</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffRFID.noUnresolvedSecurityAlerts')}</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -973,12 +975,12 @@ export default function StaffRFIDPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Program RFID Tag</h2>
-              <button onClick={() => setShowProgramForm(false)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 rounded-xl" aria-label="Close program tag form"><X aria-hidden="true" className="w-5 h-5" /></button>
+              <button onClick={() => setShowProgramForm(false)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 rounded-xl" aria-label={t('staffRFID.closeProgramTagForm')}><X aria-hidden="true" className="w-5 h-5" /></button>
             </div>
             <form onSubmit={handleProgramTag} className="p-6 space-y-4">
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Item Barcode *</label>
-                <input type="text" value={programForm.item_barcode} onChange={(e) => setProgramForm({ ...programForm, item_barcode: e.target.value })} placeholder="Scan or enter item barcode..." className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" required />
+                <input type="text" value={programForm.item_barcode} onChange={(e) => setProgramForm({ ...programForm, item_barcode: e.target.value })} placeholder={t('staffRFID.scanOrEnterItemBarcode')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" required />
               </div>
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Programming Reader *</label>
@@ -989,7 +991,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                   ))}
                 </select>
               </div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Place a blank RFID tag on the reader before clicking Program.</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffRFID.placeABlankRfidTag')}</p>
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
                 <button type="button" onClick={() => setShowProgramForm(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream rounded-xl font-medium">Cancel</button>
                 <button type="submit" disabled={!programForm.item_barcode || !programForm.reader_id} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-300 text-white rounded-xl font-medium flex items-center gap-2"><Tag className="w-4 h-4" />Program Tag</button>
@@ -1005,7 +1007,7 @@ export default function StaffRFIDPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Resolve Security Alert</h2>
-              <button onClick={() => { setShowResolveModal(null); setResolveNotes(""); }} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 rounded-xl" aria-label="Close resolve alert form"><X aria-hidden="true" className="w-5 h-5" /></button>
+              <button onClick={() => { setShowResolveModal(null); setResolveNotes(""); }} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 rounded-xl" aria-label={t('staffRFID.closeResolveAlertForm')}><X aria-hidden="true" className="w-5 h-5" /></button>
             </div>
             <div className="p-6 space-y-4">
               <div>
@@ -1014,7 +1016,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                   value={resolveNotes}
                   onChange={(e) => setResolveNotes(e.target.value)}
                   rows={3}
-                  placeholder="Describe how the alert was resolved..."
+                  placeholder={t('staffRFID.describeHowTheAlertWas')}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none"
                   required
                 />

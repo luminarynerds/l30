@@ -12,6 +12,7 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
+import { useTranslation } from '@/i18n'
 
 interface Guide {
   title: string
@@ -81,6 +82,7 @@ const guides: Guide[] = [
 ]
 
 export default function GuidesIndexPage(): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <StandardPageLayout
       title="Step-by-Step Guides"
@@ -90,7 +92,7 @@ export default function GuidesIndexPage(): React.ReactElement {
         <div className="bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 mb-8 flex items-start gap-4">
           <BookOpen className="w-6 h-6 text-lsc-orange flex-shrink-0 mt-0.5" />
           <div>
-            <p className="text-lsc-dark dark:text-lsc-cream font-medium">No tech experience needed</p>
+            <p className="text-lsc-dark dark:text-lsc-cream font-medium">{t('guidesIndex.noTechExperienceNeeded')}</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               These guides are written in plain language with screenshots and checkpoints so you can go at your own pace. Ask any staff member if you need extra help.
             </p>

@@ -117,7 +117,7 @@ export default function Footer() {
           {/* Top row: branding + status */}
           <div className="flex flex-wrap items-start justify-between gap-6 mb-10">
             <div>
-              <span className="text-white font-semibold text-base tracking-tight">Little Schitt Creek Regional Library</span>
+              <span className="text-white font-semibold text-base tracking-tight">{t('components.footer.littleSchittCreekRegionalLibrary')}</span>
               <div className="flex items-center gap-2 mt-2">
                 <span
                   className={`inline-flex items-center gap-1.5 text-xs font-mono ${

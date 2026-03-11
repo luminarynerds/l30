@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { verifyEmail, resendVerification } from '../api/api'
+import { useTranslation } from '@/i18n'
 
 export default function VerifyEmailPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token')
 
@@ -123,7 +125,7 @@ export default function VerifyEmailPage(): React.ReactElement {
                 type="email"
                 value={resendEmail}
                 onChange={(e) => setResendEmail(e.target.value)}
-                placeholder="Enter your email address"
+                placeholder={t('verifyEmail.enterYourEmailAddress')}
                 className="w-full px-4 py-2 text-sm border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-800 dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 required
               />

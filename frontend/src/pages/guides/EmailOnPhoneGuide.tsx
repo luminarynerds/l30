@@ -1,9 +1,10 @@
 import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
+import { useTranslation } from '@/i18n'
 
 const steps: WalkthroughStep[] = [
   {
     id: 'intro',
-    title: 'Check Your Email on Your Phone',
+    title: t('emailOnPhoneGuide.checkYourEmailOnYour'),
     content: `Want to check your email anywhere? This guide shows you how to set up Gmail, Outlook, or Yahoo Mail on your phone.
 
 You'll learn:
@@ -39,7 +40,7 @@ If you don't remember your password:
   },
   {
     id: 'download-app-iphone',
-    title: 'Step 1: Download Email App (iPhone/iPad)',
+    title: t('emailOnPhoneGuide.stepDownloadEmailAppIphone'),
     content: `iPhone comes with Mail app built-in, but you can also use Gmail or Outlook apps:
 
 Using Built-in Mail App:
@@ -81,7 +82,7 @@ Yahoo Mail App:
   },
   {
     id: 'download-app-android',
-    title: 'Step 1: Download Email App (Android)',
+    title: t('emailOnPhoneGuide.stepDownloadEmailAppAndroid'),
     content: `Android phones can use Gmail, Outlook, or Yahoo Mail apps:
 
 Gmail App (Easiest for Gmail accounts):
@@ -120,7 +121,7 @@ Note:
   },
   {
     id: 'add-gmail-iphone',
-    title: 'Step 2: Add Gmail Account (iPhone)',
+    title: t('emailOnPhoneGuide.stepAddGmailAccountIphone'),
     content: `Now let's add your Gmail to your phone:
 
 Option A: Using Gmail App
@@ -158,7 +159,7 @@ Both methods work!`,
   },
   {
     id: 'add-gmail-android',
-    title: 'Step 2: Add Gmail Account (Android)',
+    title: t('emailOnPhoneGuide.stepAddGmailAccountAndroid'),
     content: `Adding Gmail on Android:
 
 Option A: Using Gmail App
@@ -198,7 +199,7 @@ Note:
   },
   {
     id: 'add-outlook-phone',
-    title: 'Step 2: Add Outlook Email (iPhone & Android)',
+    title: t('emailOnPhoneGuide.stepAddOutlookEmailIphone'),
     content: `For Outlook.com or other email accounts using Outlook app:
 
 iPhone:
@@ -246,7 +247,7 @@ The app handles everything!`,
   },
   {
     id: 'first-use',
-    title: 'Step 3: Your First Email',
+    title: t('emailOnPhoneGuide.stepYourFirstEmail'),
     content: `Now that your email is set up, let's use it:
 
 Checking Email:
@@ -308,7 +309,7 @@ Replying to Email:
   },
   {
     id: 'notifications',
-    title: 'Step 4: Get Notified of New Emails',
+    title: t('emailOnPhoneGuide.stepGetNotifiedOfNew'),
     content: `Want your phone to alert you when new emails arrive?
 
 iPhone Mail:
@@ -535,10 +536,11 @@ You're ready to use email on the go!`,
 ]
 
 export default function EmailOnPhoneGuide(): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <GuidedWalkthrough
       guideId="email-on-phone"
-      title="Check Email on Your Phone"
+      title={t('emailOnPhoneGuide.checkEmailOnYourPhone')}
       description="Set up Gmail, Outlook, or Yahoo Mail on iPhone or Android"
       steps={steps}
       onComplete={() => {

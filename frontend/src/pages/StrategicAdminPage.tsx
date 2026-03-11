@@ -10,6 +10,7 @@ import toast from "react-hot-toast";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { CommentCountBadge } from "../components/StrategicComments";
 import RichTextEditor, { RichTextDisplay } from "../components/RichTextEditor";
+import { useTranslation } from '@/i18n'
 
 interface TimelineEvent {
   year: number;
@@ -91,6 +92,7 @@ const milestoneTypes = [
 ];
 
 export default function StrategicAdminPage() {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const isAdmin = user && ["ADMIN", "SUPER_ADMIN"].includes(user.role);
 
@@ -199,7 +201,7 @@ export default function StrategicAdminPage() {
     } catch (_err) {
       // Revert on error
       fetchPlanDetails(plan.id);
-      toast.error("Failed to reorder goals");
+      toast.error(t('strategicAdmin.failedToReorderGoals'));
     }
 
     setDraggedGoalId(null);
@@ -275,7 +277,7 @@ export default function StrategicAdminPage() {
       }
       fetchPlans();
     } catch (_err) {
-      toast.error("Failed to save plan");
+      toast.error(t('strategicAdmin.failedToSavePlan'));
     } finally {
       setSaving(false);
     }
@@ -348,7 +350,7 @@ export default function StrategicAdminPage() {
       setShowGoalModal(false);
       fetchPlanDetails(plan.id);
     } catch (_err) {
-      toast.error("Failed to save goal");
+      toast.error(t('strategicAdmin.failedToSaveGoal'));
     }
   };
 
@@ -359,7 +361,7 @@ export default function StrategicAdminPage() {
       setDeleteGoalConfirm(null);
       if (plan?.id) fetchPlanDetails(plan.id);
     } catch (_err) {
-      toast.error("Failed to delete goal");
+      toast.error(t('strategicAdmin.failedToDeleteGoal'));
     }
   };
 
@@ -393,7 +395,7 @@ export default function StrategicAdminPage() {
       setShowMilestoneModal(false);
       fetchPlanDetails(plan.id);
     } catch (_err) {
-      toast.error("Failed to save milestone");
+      toast.error(t('strategicAdmin.failedToSaveMilestone'));
     }
   };
 
@@ -404,7 +406,7 @@ export default function StrategicAdminPage() {
       setDeleteMilestoneConfirm(null);
       if (plan?.id) fetchPlanDetails(plan.id);
     } catch (_err) {
-      toast.error("Failed to delete milestone");
+      toast.error(t('strategicAdmin.failedToDeleteMilestone'));
     }
   };
 
@@ -469,7 +471,7 @@ export default function StrategicAdminPage() {
       setImportJson("");
       fetchPlans();
     } catch (_err) {
-      toast.error("Failed to import - check JSON format");
+      toast.error(t('strategicAdmin.failedToImportCheckJson'));
     }
   };
 
@@ -612,7 +614,7 @@ export default function StrategicAdminPage() {
               onChange={(e) => setPlanForm({ ...planForm, description: e.target.value })}
               rows={2}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-              placeholder="Brief description of this strategic plan..."
+              placeholder={t('strategicAdmin.briefDescriptionOfThisStrategic')}
             />
           </div>
 
@@ -626,7 +628,7 @@ export default function StrategicAdminPage() {
               onChange={(e) => setPlanForm({ ...planForm, mission: e.target.value })}
               rows={3}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-              placeholder="The library's purpose and core mission..."
+              placeholder={t('strategicAdmin.theLibrarySPurposeAnd')}
             />
           </div>
 
@@ -640,7 +642,7 @@ export default function StrategicAdminPage() {
               onChange={(e) => setPlanForm({ ...planForm, vision: e.target.value })}
               rows={3}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-              placeholder="Where the library is heading..."
+              placeholder={t('strategicAdmin.whereTheLibraryIsHeading')}
             />
           </div>
 
@@ -712,7 +714,7 @@ export default function StrategicAdminPage() {
                   onChange={(e) => setPlanForm({ ...planForm, story_intro: e.target.value })}
                   rows={4}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-                  placeholder="Tell the story of your library for the public 'Our Story' page..."
+                  placeholder={t('strategicAdmin.tellTheStoryOfYour')}
                 />
               </div>
             </div>
@@ -1106,7 +1108,7 @@ export default function StrategicAdminPage() {
                     value={editingGoal.description || ""}
                     onChange={(value) => setEditingGoal({ ...editingGoal, description: value })}
                     rows={3}
-                    placeholder="Detailed internal description with formatting..."
+                    placeholder={t('strategicAdmin.detailedInternalDescriptionWithFormatting')}
                   />
                 </div>
                 <div>
@@ -1115,7 +1117,7 @@ export default function StrategicAdminPage() {
                     value={editingGoal.public_description || ""}
                     onChange={(value) => setEditingGoal({ ...editingGoal, public_description: value })}
                     rows={3}
-                    placeholder="Simplified version for public display..."
+                    placeholder={t('strategicAdmin.simplifiedVersionForPublicDisplay')}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -1136,7 +1138,7 @@ export default function StrategicAdminPage() {
                       value={editingGoal.department || ""}
                       onChange={(e) => setEditingGoal({ ...editingGoal, department: e.target.value })}
                       className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-                      placeholder="Youth Services, Technical, etc."
+                      placeholder={t('strategicAdmin.youthServicesTechnicalEtc')}
                     />
                   </div>
                 </div>
@@ -1173,7 +1175,7 @@ export default function StrategicAdminPage() {
                       onChange={(e) => setEditingGoal({ ...editingGoal, is_public: e.target.checked })}
                       className="w-4 h-4 rounded border-lsc-border"
                     />
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Show on public page</span>
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('strategicAdmin.showOnPublicPage')}</span>
                   </label>
                   <label className="flex items-center gap-2">
                     <input
@@ -1182,7 +1184,7 @@ export default function StrategicAdminPage() {
                       onChange={(e) => setEditingGoal({ ...editingGoal, staff_can_update: e.target.checked })}
                       className="w-4 h-4 rounded border-lsc-border"
                     />
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Staff can update progress</span>
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('strategicAdmin.staffCanUpdateProgress')}</span>
                   </label>
                 </div>
               </div>
@@ -1284,7 +1286,7 @@ export default function StrategicAdminPage() {
                       onChange={(e) => setEditingMilestone({ ...editingMilestone, is_public: e.target.checked })}
                       className="w-4 h-4 rounded border-lsc-border"
                     />
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Show on public page</span>
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('strategicAdmin.showOnPublicPage2')}</span>
                   </label>
                   <label className="flex items-center gap-2">
                     <input
@@ -1293,7 +1295,7 @@ export default function StrategicAdminPage() {
                       onChange={(e) => setEditingMilestone({ ...editingMilestone, is_featured: e.target.checked })}
                       className="w-4 h-4 rounded border-lsc-border"
                     />
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Featured (highlight on home)</span>
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('strategicAdmin.featuredHighlightOnHome')}</span>
                   </label>
                 </div>
               </div>

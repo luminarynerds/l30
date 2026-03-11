@@ -4,6 +4,7 @@ import { Calendar, MapPin, Video, Clock, FileText, Sparkles, ChevronLeft, AlertC
 import api from "../../api/api";
 import MeetingRecordingPlayer from "../../components/board/MeetingRecordingPlayer";
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface BoardMeeting {
   id: number;
@@ -50,6 +51,7 @@ const meetingTypeLabels: Record<string, string> = {
 };
 
 export default function MeetingDetailPage() {
+  const { t } = useTranslation()
   const { meetingId } = useParams();
   const [meeting, setMeeting] = useState<BoardMeeting | null>(null);
   const [brief, setBrief] = useState<MeetingBrief | null>(null);
@@ -260,7 +262,7 @@ export default function MeetingDetailPage() {
                       </>
                     )}
                   </button>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Requires Ollama to be running locally</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('meetingDetail.requiresOllamaToBeRunning')}</p>
                 </div>
               ) : brief.status === "generating" ? (
                 <div className="text-center py-8">

@@ -10,6 +10,7 @@ import toast from 'react-hot-toast'
 import api from '@/api/api'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useTranslation } from '@/i18n'
 
 type FormStep = 'metadata' | 'file' | 'success'
 type ContentRating = 'general' | 'teen' | 'mature'
@@ -39,6 +40,7 @@ const DEFAULT_FORM_DATA: AudiobookFormData = {
 }
 
 export function IndieAudiobookFormPage() {
+  const { t } = useTranslation()
   const [step, setStep] = useState<FormStep>('metadata')
   const [formData, setFormData] = useState<AudiobookFormData>(DEFAULT_FORM_DATA)
   const [audioFile, setAudioFile] = useState<File | null>(null)
@@ -131,17 +133,17 @@ export function IndieAudiobookFormPage() {
 
   const handleFileSubmit = () => {
     if (!audioFile) {
-      toast.error('Please select an audio file')
+      toast.error(t('indieAudiobookForm.pleaseSelectAnAudioFile'))
       return
     }
     const maxSize = 500 * 1024 * 1024 // 500MB
     if (audioFile.size > maxSize) {
-      toast.error('File size must be less than 500MB')
+      toast.error(t('indieAudiobookForm.fileSizeMustBeLess'))
       return
     }
     const validFormats = ['audio/mpeg', 'audio/mp4', 'audio/aac', 'audio/ogg', 'audio/flac']
     if (!validFormats.includes(audioFile.type)) {
-      toast.error('Invalid audio format. Supported: MP3, M4A, M4B, AAC, OGG, FLAC, Opus')
+      toast.error(t('indieAudiobookForm.invalidAudioFormatSupportedMp'))
       return
     }
     uploadFileMutation.mutate({ file: audioFile })
@@ -240,7 +242,7 @@ export function IndieAudiobookFormPage() {
                   type="text"
                   value={formData.narrator_name}
                   onChange={(e) => handleMetadataChange('narrator_name', e.target.value)}
-                  placeholder="Professional voice actor name"
+                  placeholder={t('indieAudiobookForm.professionalVoiceActorName')}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
@@ -393,7 +395,7 @@ export function IndieAudiobookFormPage() {
         {step === 'file' && (
           <Card>
             <CardHeader>
-              <CardTitle>Step 2: Upload Audio File</CardTitle>
+              <CardTitle>{t('indieAudiobookForm.stepUploadAudioFile')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Audio File */}

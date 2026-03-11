@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { CourseInPathCard } from "./CourseInPathCard";
 import { Clock, BookOpen, CheckCircle, ChevronRight } from "lucide-react";
+import { useTranslation } from '@/i18n'
 
 interface Course {
   id: number;
@@ -43,6 +44,7 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
   isAuthenticated = true,
   onEnroll,
 }) => {
+  const { t } = useTranslation()
   const difficultyColors = {
     beginner: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400",
     intermediate: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300",
@@ -124,10 +126,10 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
 
       {/* Courses List */}
       <div className="bg-white dark:bg-earth-800 rounded-lg shadow-md p-8">
-        <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6">Courses in this Path</h2>
+        <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6">{t('components.learningPaths.learningPathDetail.coursesInThisPath')}</h2>
         <div className="space-y-4">
           {courses.length === 0 ? (
-            <p className="text-earth-600 dark:text-earth-300 text-center py-8">No courses in this path yet.</p>
+            <p className="text-earth-600 dark:text-earth-300 text-center py-8">{t('components.learningPaths.learningPathDetail.noCoursesInThisPath')}</p>
           ) : (
             courses.map((course) => (
               <CourseInPathCard key={course.id} {...course} />

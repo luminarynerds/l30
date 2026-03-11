@@ -11,6 +11,7 @@ import {
 } from '../../api/api'
 import { formatDate } from '../../utils/helpers'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 interface SelfCheckoutTabProps {
   token: string
@@ -18,6 +19,7 @@ interface SelfCheckoutTabProps {
 }
 
 export default function SelfCheckoutTab({ token, onCheckoutComplete }: SelfCheckoutTabProps) {
+  const { t } = useTranslation()
   const [barcodeInput, setBarcodeInput] = useState('')
   const [scannedItem, setScannedItem] = useState<SelfCheckoutItem | null>(null)
   const [isLookingUp, setIsLookingUp] = useState(false)
@@ -60,7 +62,7 @@ export default function SelfCheckoutTab({ token, onCheckoutComplete }: SelfCheck
             type="text"
             value={barcodeInput}
             onChange={(e) => setBarcodeInput(e.target.value)}
-            placeholder="Enter or scan item barcode"
+            placeholder={t('selfCheckoutTab.enterOrScanItemBarcode')}
             className="flex-1 px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-lg"
             autoFocus
           />

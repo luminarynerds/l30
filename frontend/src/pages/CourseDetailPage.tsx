@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import api from '../api/api';
 import toast from 'react-hot-toast';
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface Lesson { id: number; title: string; lesson_type: string; estimated_minutes: number | null; sensory_notes: string | null; }
 interface Module { id: number; title: string; description: string | null; lessons: Lesson[]; }
@@ -37,6 +38,7 @@ interface CourseRatingSummary {
 }
 
 export default function CourseDetailPage() {
+  const { t } = useTranslation()
   const { id } = useParams<{ id: string }>();
   const { isAuthenticated, token } = useAuth();
   const [course, setCourse] = useState<Course | null>(null);
@@ -103,7 +105,7 @@ export default function CourseDetailPage() {
 
   const handleSubmitReview = async () => {
     if (userRating === 0) {
-      toast.error('Please select a rating');
+      toast.error(t('courseDetail.pleaseSelectARating'));
       return;
     }
     setSubmittingReview(true);
@@ -129,9 +131,9 @@ export default function CourseDetailPage() {
       setShowReviewForm(false);
       setUserRating(0);
       setUserComment('');
-      toast.success('Thank you for your review!');
+      toast.success(t('courseDetail.thankYouForYourReview'));
     } catch {
-      toast.error('Unable to submit review. Please try again.');
+      toast.error(t('courseDetail.unableToSubmitReviewPlease'));
     } finally {
       setSubmittingReview(false);
     }
@@ -151,7 +153,7 @@ export default function CourseDetailPage() {
       }
     } else {
       navigator.clipboard.writeText(shareUrl);
-      toast.success('Certificate link copied to clipboard!');
+      toast.success(t('courseDetail.certificateLinkCopiedToClipboard'));
     }
   };
 
@@ -160,7 +162,7 @@ export default function CourseDetailPage() {
     try {
       await api.post(`${API_BASE}/learning/courses/${id}/enroll`);
       setIsEnrolled(true);
-      toast.success('Successfully enrolled in course!');
+      toast.success(t('courseDetail.successfullyEnrolledInCourse'));
     } catch (err: unknown) {
       if (err.status === 400) {
         // Check if this is a prerequisite error
@@ -173,7 +175,7 @@ export default function CourseDetailPage() {
           toast.error(detail || 'Unable to enroll. Please try again.');
         }
       } else {
-        toast.error('Unable to enroll. Please try again.');
+        toast.error(t('courseDetail.unableToEnrollPleaseTry'));
       }
     }
     setEnrolling(false);
@@ -262,7 +264,7 @@ export default function CourseDetailPage() {
                     ? "Great job! You've completed all prerequisites for this course."
                     : "Complete these courses first to unlock enrollment:"}
                 </p>
-                <ul className="space-y-2" aria-label="List of prerequisite courses">
+                <ul className="space-y-2" aria-label={t('courseDetail.listOfPrerequisiteCourses')}>
                   {prerequisites.prerequisites.map((prereq) => (
                     <li key={prereq.id}>
                       <Link
@@ -352,7 +354,7 @@ export default function CourseDetailPage() {
                   Sign In to Enroll - Free
                   <ChevronRight aria-hidden="true" className="w-5 h-5" />
                 </Link>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Create a free account to take this course</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('courseDetail.createAFreeAccountTo')}</p>
               </div>
             )}
           </div>
@@ -464,7 +466,7 @@ export default function CourseDetailPage() {
                 <textarea
                   value={userComment}
                   onChange={e => setUserComment(e.target.value)}
-                  placeholder="Share your thoughts about this course (optional)..."
+                  placeholder={t('courseDetail.shareYourThoughtsAboutThis')}
                   className="w-full p-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none h-24"
                 />
                 <div className="flex gap-2 mt-3">
@@ -514,7 +516,7 @@ export default function CourseDetailPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-4">No reviews yet. Be the first to review this course!</p>
+              <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-4">{t('courseDetail.noReviewsYetBeThe')}</p>
             )}
           </div>
         </div>

@@ -1,6 +1,7 @@
 import React, { useState } from "react"
 import { Loader2, X, CheckCircle } from "lucide-react"
 import { CheckInException, getExceptionTypeLabel } from "@/api/book-drop-api"
+import { useTranslation } from '@/i18n'
 
 interface ResolveExceptionModalProps {
   exception: CheckInException
@@ -15,6 +16,7 @@ export const ResolveExceptionModal: React.FC<ResolveExceptionModalProps> = ({
   onSubmit,
   onCancel,
 }) => {
+  const { t } = useTranslation()
   const [resolveAction, setResolveAction] = useState("")
 
   return (
@@ -51,7 +53,7 @@ export const ResolveExceptionModal: React.FC<ResolveExceptionModalProps> = ({
             <textarea
               value={resolveAction}
               onChange={(e) => setResolveAction(e.target.value)}
-              placeholder="Describe how this exception was resolved..."
+              placeholder={t('resolveException.describeHowThisExceptionWas')}
               rows={3}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
             />

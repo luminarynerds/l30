@@ -8,6 +8,7 @@ import { Play, Pause, SkipBack, SkipForward, Volume2, Settings2 } from 'lucide-r
 import { formatDuration, updatePlaybackPosition } from '@/api/indie-audiobook-api'
 import { useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 interface AudiobookPlayerProps {
   borrowId: number
@@ -28,6 +29,7 @@ export function AudiobookPlayerComponent({
   onComplete,
   autoSaveInterval = 30000,
 }: AudiobookPlayerProps) {
+  const { t } = useTranslation()
   const audioRef = useRef<HTMLAudioElement>(null)
   const [isPlaying, setIsPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(initialPosition)
@@ -73,7 +75,7 @@ export function AudiobookPlayerComponent({
       audioRef.current.pause()
     } else {
       audioRef.current.play().catch(() => {
-        toast.error('Failed to play audio')
+        toast.error(t('components.indie.audiobookPlayer.failedToPlayAudio'))
       })
     }
     setIsPlaying(!isPlaying)
@@ -184,7 +186,7 @@ export function AudiobookPlayerComponent({
         <button
           onClick={() => skip(-15)}
           className="p-2 hover:bg-lsc-dark/10 dark:hover:bg-earth-700 rounded-lg transition-colors"
-          title="Skip 15 seconds back (Shift+Left)"
+          title={t('components.indie.audiobookPlayer.skipSecondsBackShiftLeft')}
         >
           <SkipBack className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
         </button>
@@ -202,7 +204,7 @@ export function AudiobookPlayerComponent({
         <button
           onClick={() => skip(15)}
           className="p-2 hover:bg-lsc-dark/10 dark:hover:bg-earth-700 rounded-lg transition-colors"
-          title="Skip 15 seconds forward (Shift+Right)"
+          title={t('components.indie.audiobookPlayer.skipSecondsForwardShiftRight')}
         >
           <SkipForward className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
         </button>

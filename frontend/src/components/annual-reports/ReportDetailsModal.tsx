@@ -15,9 +15,11 @@ import {
   ValidationResponse,
 } from '../../api/annual-reports-api'
 import { useAuth } from '../../contexts/AuthContext'
+import { useTranslation } from '@/i18n'
 
 // Type helper to safely access metric properties
 function getMetric(report: AnnualReport, key: string): number | undefined {
+  const { t } = useTranslation()
   const value = report[key]
   return typeof value === 'number' ? value : undefined
 }
@@ -66,7 +68,7 @@ export default function ReportDetailsModal({
       }
     } catch (err: unknown) {
       console.error('Failed to validate report:', err)
-      toast.error('Failed to validate report')
+      toast.error(t('components.annualReports.reportDetails.failedToValidateReport'))
     } finally {
       setIsLoading(false)
     }
@@ -80,7 +82,7 @@ export default function ReportDetailsModal({
       setYoYData(data)
     } catch (err: unknown) {
       console.error('Failed to load YoY comparison:', err)
-      toast.error('Failed to load year-over-year comparison')
+      toast.error(t('components.annualReports.reportDetails.failedToLoadYearOver'))
     } finally {
       setIsLoading(false)
     }
@@ -92,10 +94,10 @@ export default function ReportDetailsModal({
     try {
       const blob = await exportAsExcel(token, report.id)
       downloadFile(blob, `Annual-Report-FY${report.fiscal_year}-${report.state_code}.xlsx`)
-      toast.success('Report exported as Excel')
+      toast.success(t('components.annualReports.reportDetails.reportExportedAsExcel'))
     } catch (err: unknown) {
       console.error('Failed to export:', err)
-      toast.error('Failed to export report')
+      toast.error(t('components.annualReports.reportDetails.failedToExportReport'))
     } finally {
       setIsExporting(false)
     }
@@ -107,10 +109,10 @@ export default function ReportDetailsModal({
     try {
       const blob = await exportAsPdf(token, report.id)
       downloadFile(blob, `Annual-Report-FY${report.fiscal_year}-${report.state_code}.pdf`)
-      toast.success('Report exported as PDF')
+      toast.success(t('components.annualReports.reportDetails.reportExportedAsPdf'))
     } catch (err: unknown) {
       console.error('Failed to export:', err)
-      toast.error('Failed to export report')
+      toast.error(t('components.annualReports.reportDetails.failedToExportReport2'))
     } finally {
       setIsExporting(false)
     }

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { Rubric, RubricAssessment as RubricAssessmentType, RubricCriterion } from './types';
 import { rubricsApi } from './api';
+import { useTranslation } from '@/i18n'
 
 interface Props {
   rubric: Rubric;
@@ -31,6 +32,7 @@ export const RubricAssessment: React.FC<Props> = ({
   onComplete,
   showToast,
 }) => {
+  const { t } = useTranslation()
   const [targetIdentifier, setTargetIdentifier] = useState(existingAssessment?.target_identifier || '');
   const [targetDescription, setTargetDescription] = useState(existingAssessment?.target_description || '');
   const [scores, setScores] = useState<Record<string, number>>(existingAssessment?.scores || {});
@@ -228,7 +230,7 @@ export const RubricAssessment: React.FC<Props> = ({
               value={targetDescription}
               onChange={(e) => setTargetDescription(e.target.value)}
               rows={2}
-              placeholder="Brief description of what you're assessing..."
+              placeholder={t('components.rubrics.rubricAssessment.briefDescriptionOfWhatYou')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg shadow-sm focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light dark:bg-earth-800 dark:text-white"
             />
           </div>
@@ -299,7 +301,7 @@ export const RubricAssessment: React.FC<Props> = ({
           value={overallNotes}
           onChange={(e) => setOverallNotes(e.target.value)}
           rows={4}
-          placeholder="Add any overall observations, recommendations, or action items..."
+          placeholder={t('components.rubrics.rubricAssessment.addAnyOverallObservationsRecommendations')}
           className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg shadow-sm focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light dark:bg-earth-800 dark:text-white"
         />
       </div>
@@ -478,7 +480,7 @@ const CriterionAssessment: React.FC<CriterionAssessmentProps> = ({
             value={note}
             onChange={(e) => onNoteChange(e.target.value)}
             rows={2}
-            placeholder="Add notes for this criterion..."
+            placeholder={t('components.rubrics.rubricAssessment.addNotesForThisCriterion')}
             className="w-full px-3 py-2 text-sm border border-earth-300 dark:border-earth-500 rounded-lg shadow-sm focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light dark:bg-earth-800 dark:text-white"
           />
         </div>

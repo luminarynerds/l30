@@ -17,6 +17,7 @@ import {
   Link2,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 interface LCSHSubject {
   uri: string
@@ -30,6 +31,7 @@ interface LCSHSubject {
 }
 
 export default function StaffLCSHPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
 
@@ -91,12 +93,12 @@ export default function StaffLCSHPage(): React.ReactElement {
 
   const handleCopyUri = (uri: string) => {
     navigator.clipboard.writeText(uri)
-    toast.success("URI copied to clipboard")
+    toast.success(t('staffLCSH.uriCopiedToClipboard'))
   }
 
   const handleCopyLabel = (label: string) => {
     navigator.clipboard.writeText(label)
-    toast.success("Label copied to clipboard")
+    toast.success(t('staffLCSH.labelCopiedToClipboard'))
   }
 
   const toggleSection = (section: string) => {
@@ -117,7 +119,7 @@ export default function StaffLCSHPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="LCSH Subject Heading Lookup">
+    <StaffLayout title={t('staffLCSH.lcshSubjectHeadingLookup')}>
           {/* Header */}
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -136,7 +138,7 @@ export default function StaffLCSHPage(): React.ReactElement {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search subject headings (e.g., 'Climate change', 'American literature')..."
+                placeholder={t('staffLCSH.searchSubjectHeadingsEG')}
                 aria-label="Search subject headings"
                 className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />

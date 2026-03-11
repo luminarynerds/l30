@@ -25,8 +25,10 @@ import {
   type VendorCreateData,
 } from '@/api/acquisition-api'
 import { getVendorEDIProfile } from '@/api/domains/admin/edi-api'
+import { useTranslation } from '@/i18n'
 
 export default function AcquisitionVendorsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
 
   const [searchQuery, setSearchQuery] = useState('')
@@ -85,7 +87,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
       setShowModal(false)
       resetForm()
     },
-    onError: () => toast.error('Failed to create vendor'),
+    onError: () => toast.error(t('acquisitionVendors.failedToCreateVendor')),
   })
 
   const updateMutation = useMutation({
@@ -97,7 +99,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
       setEditingVendor(null)
       resetForm()
     },
-    onError: () => toast.error('Failed to update vendor'),
+    onError: () => toast.error(t('acquisitionVendors.failedToUpdateVendor')),
   })
 
   const resetForm = () => {
@@ -155,7 +157,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
               <Building2 className="w-8 h-8 text-lsc-orange" />
               Vendor Management
             </h1>
-            <p className="text-earth-600 dark:text-earth-300 mt-1">Manage supplier relationships and contacts</p>
+            <p className="text-earth-600 dark:text-earth-300 mt-1">{t('acquisitionVendors.manageSupplierRelationshipsAndContacts')}</p>
           </div>
           <button
             onClick={() => { resetForm(); setEditingVendor(null); setShowModal(true) }}

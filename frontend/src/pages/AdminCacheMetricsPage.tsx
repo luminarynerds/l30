@@ -18,6 +18,7 @@ import {
   Layers,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 // Interface for individual service cache metrics
 interface ServiceCacheMetrics {
@@ -50,6 +51,7 @@ interface CacheClearResponse {
 }
 
 export default function AdminCacheMetricsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -78,7 +80,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
       const data = await response.json()
       setStats(data)
     } catch (error: unknown) {
-      toast.error("Failed to load cache metrics")
+      toast.error(t('admin.adminCacheMetrics.failedToLoadCacheMetrics'))
     } finally {
       setIsLoading(false)
     }
@@ -122,7 +124,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
       toast.success(result.message)
       fetchStats()
     } catch (error: unknown) {
-      toast.error("Failed to clear cache")
+      toast.error(t('admin.adminCacheMetrics.failedToClearCache'))
     } finally {
       setClearingCache(null)
     }
@@ -441,7 +443,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                     {!stats.catalog?.by_prefix || Object.keys(stats.catalog.by_prefix).length === 0 ? (
                       <div className="text-center py-8">
                         <Database className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No cache data yet</p>
+                        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminCacheMetrics.noCacheDataYet')}</p>
                         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                           Metrics will appear after catalog requests are made
                         </p>
@@ -552,10 +554,10 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
               {viewMode === "services" && stats && (
                 <div className="grid gap-6 md:grid-cols-2">
                   {[
-                    { name: "Catalog", data: stats.catalog, icon: Database, description: "Search, books, materials, individual items" },
-                    { name: "Permissions", data: stats.permissions, icon: CheckCircle, description: "User authorization and role checks" },
+                    { name: "Catalog", data: stats.catalog, icon: Database, description: t('admin.adminCacheMetrics.searchBooksMaterialsIndividualItems') },
+                    { name: "Permissions", data: stats.permissions, icon: CheckCircle, description: t('admin.adminCacheMetrics.userAuthorizationAndRoleChecks') },
                     { name: "Recommendations", data: stats.recommendations, icon: TrendingUp, description: "Book recommendations engine" },
-                    { name: "Trending", data: stats.trending, icon: Zap, description: "Popular and trending items" },
+                    { name: "Trending", data: stats.trending, icon: Zap, description: t('admin.adminCacheMetrics.popularAndTrendingItems') },
                   ].map((service) => (
                     <div key={service.name} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
                       <div className="flex items-center gap-3 mb-4">

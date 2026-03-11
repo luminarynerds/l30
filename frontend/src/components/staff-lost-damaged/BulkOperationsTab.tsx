@@ -1,6 +1,7 @@
 import {
   Archive, Wrench, Clock, Users, AlertCircle,
 } from "lucide-react"
+import { useTranslation } from '@/i18n'
 
 interface BulkOperationsTabProps {
   setShowBulkWriteOffModal: (v: boolean) => void
@@ -13,6 +14,7 @@ export function BulkOperationsTab({
   setShowBulkAssignModal,
   setShowAutoConvertModal,
 }: BulkOperationsTabProps): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <div className="space-y-6">
       <div className="grid md:grid-cols-3 gap-6">
@@ -71,10 +73,10 @@ export function BulkOperationsTab({
           <AlertCircle className="w-5 h-5" /> Bulk Operations Guidelines
         </h4>
         <ul className="text-sm text-yellow-700 dark:text-yellow-500 space-y-1 list-disc list-inside">
-          <li>Always preview changes before executing bulk operations</li>
-          <li>Bulk write-offs are permanent and cannot be undone</li>
-          <li>Auto-convert uses a dry-run mode by default - toggle off to execute</li>
-          <li>Maximum 100 items can be processed in a single bulk operation</li>
+          <li>{t('components.staffLostDamaged.bulkOperationsTab.alwaysPreviewChangesBeforeExecuting')}</li>
+          <li>{t('components.staffLostDamaged.bulkOperationsTab.bulkWriteOffsArePermanent')}</li>
+          <li>{t('components.staffLostDamaged.bulkOperationsTab.autoConvertUsesADry')}</li>
+          <li>{t('components.staffLostDamaged.bulkOperationsTab.maximumItemsCanBeProcessed')}</li>
         </ul>
       </div>
     </div>

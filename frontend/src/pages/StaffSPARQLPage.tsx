@@ -17,6 +17,7 @@ import {
   BookOpen,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 interface SPARQLResults {
   head: { vars: string[] }
@@ -31,6 +32,7 @@ interface ExampleQuery {
 }
 
 export default function StaffSPARQLPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -89,7 +91,7 @@ LIMIT 10`)
 
   const executeQuery = async () => {
     if (!query.trim()) {
-      toast.error("Please enter a SPARQL query")
+      toast.error(t('staffSPARQL.pleaseEnterASparqlQuery'))
       return
     }
 
@@ -124,7 +126,7 @@ LIMIT 10`)
 
   const handleCopyQuery = () => {
     navigator.clipboard.writeText(query)
-    toast.success("Query copied to clipboard")
+    toast.success(t('staffSPARQL.queryCopiedToClipboard'))
   }
 
   const handleDownloadResults = () => {
@@ -234,7 +236,7 @@ LIMIT 10`)
             <textarea
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Enter your SPARQL query here..."
+              placeholder={t('staffSPARQL.enterYourSparqlQueryHere')}
               className="w-full h-64 p-4 font-mono text-sm bg-earth-50 dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream border-0 focus:outline-none resize-none"
               spellCheck={false}
             />

@@ -2,6 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import type { BoardMotion } from './MotionsSection'
+import { useTranslation } from '@/i18n'
 
 interface MotionFormProps {
   motion?: BoardMotion | null
@@ -16,6 +17,7 @@ export default function MotionForm({
   onCancel,
   loading = false,
 }: MotionFormProps): React.ReactElement {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     title: motion?.title || '',
     description: motion?.description || '',
@@ -153,7 +155,7 @@ export default function MotionForm({
                     ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                     : 'border-earth-200 dark:border-earth-700'
                 } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
-                placeholder="Motion to Approve Budget Amendment"
+                placeholder={t('components.board.motionForm.motionToApproveBudgetAmendment')}
               />
               {errors.title && (
                 <p id="motion-title-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.title}</p>
@@ -197,7 +199,7 @@ export default function MotionForm({
                 disabled={isLoading}
                 rows={2}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-                placeholder="A brief summary of what this motion aims to accomplish..."
+                placeholder={t('components.board.motionForm.aBriefSummaryOfWhat')}
               />
             </div>
 
@@ -221,7 +223,7 @@ export default function MotionForm({
                     ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                     : 'border-earth-200 dark:border-earth-700'
                 } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
-                placeholder="I move that the Board approve the proposed budget amendment to allocate $5,000 from the general fund to the technology improvement initiative for the fiscal year 2026."
+                placeholder={t('components.board.motionForm.iMoveThatTheBoard')}
               />
               <p id="motion-text-hint" className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
                 The exact language of the motion as it will be recorded in the minutes.

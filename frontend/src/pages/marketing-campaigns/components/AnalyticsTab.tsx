@@ -10,8 +10,10 @@ import {
 } from 'lucide-react'
 import { getMarketingAnalytics } from '@/api/marketing-api'
 import StatCard from './StatCard'
+import { useTranslation } from '@/i18n'
 
 export default function AnalyticsTab({ token }: { token: string }): React.ReactElement {
+  const { t } = useTranslation()
   const [dateRange, setDateRange] = useState<number>(30)
 
   const { data: analytics, isLoading } = useQuery({
@@ -31,7 +33,7 @@ export default function AnalyticsTab({ token }: { token: string }): React.ReactE
     return (
       <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
         <BarChart3 className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No analytics data available</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('analyticsTab.noAnalyticsDataAvailable')}</p>
       </div>
     )
   }

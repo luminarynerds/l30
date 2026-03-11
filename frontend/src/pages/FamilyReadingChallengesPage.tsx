@@ -69,7 +69,7 @@ export default function FamilyReadingChallengesPage() {
       }
     } catch (error) {
       console.error('Error fetching schools:', error)
-      toast.error('Failed to load schools')
+      toast.error(t('familyReadingChallenges.failedToLoadSchools'))
     }
   }
 
@@ -84,7 +84,7 @@ export default function FamilyReadingChallengesPage() {
       }
     } catch (error) {
       console.error('Error fetching challenges:', error)
-      toast.error('Failed to load challenges')
+      toast.error(t('familyReadingChallenges.failedToLoadChallenges'))
     } finally {
       setLoading(false)
     }
@@ -107,7 +107,7 @@ export default function FamilyReadingChallengesPage() {
 
   const handleRegisterChallenge = async () => {
     if (!selectedChallenge || !selectedSchoolId || !familyName || !studentAge) {
-      toast.error('Please fill in all required fields')
+      toast.error(t('familyReadingChallenges.pleaseFillInAllRequired'))
       return
     }
 
@@ -133,7 +133,7 @@ export default function FamilyReadingChallengesPage() {
       }
     } catch (error) {
       console.error('Error registering challenge:', error)
-      toast.error('Failed to register for challenge')
+      toast.error(t('familyReadingChallenges.failedToRegisterForChallenge'))
     }
   }
 
@@ -154,7 +154,7 @@ export default function FamilyReadingChallengesPage() {
       }
     } catch (error) {
       console.error('Error updating progress:', error)
-      toast.error('Failed to update progress')
+      toast.error(t('familyReadingChallenges.failedToUpdateProgress'))
     }
   }
 

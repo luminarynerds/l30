@@ -6,6 +6,7 @@ import {
   Upload, FileJson, ArrowLeft, Loader2, Check, X,
   BookOpen, FileText, AlertCircle, Download
 } from "lucide-react";
+import { useTranslation } from '@/i18n'
 
 interface ImportLesson {
   title: string;
@@ -71,6 +72,7 @@ const SAMPLE_JSON = `[
 ]`;
 
 export default function AdminCourseBulkImportPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate();
   const [jsonInput, setJsonInput] = useState("");
   const [parsedCourses, setParsedCourses] = useState<ImportCourse[] | null>(null);
@@ -213,7 +215,7 @@ export default function AdminCourseBulkImportPage() {
       };
       reader.readAsText(file);
     } else {
-      toast.error("Please drop a JSON file");
+      toast.error(t('admin.adminCourseBulkImport.pleaseDropAJsonFile'));
     }
   }, []);
 

@@ -4,6 +4,7 @@ import toast from "react-hot-toast"
 import type { PatronDetail } from "../types"
 import { useAuth } from "../../../../contexts/AuthContext"
 import { fetchApi } from "../../../../api/fetchApi"
+import { useTranslation } from '@/i18n'
 
 interface PatronProfileTabProps {
   patron: PatronDetail
@@ -13,6 +14,7 @@ interface PatronProfileTabProps {
 }
 
 export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatronUpdated }: PatronProfileTabProps) {
+  const { t } = useTranslation()
   const { token } = useAuth()
   const [isEditing, setIsEditing] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
@@ -62,7 +64,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
       if (address !== (patron.address || '')) body.address = address
 
       if (Object.keys(body).length === 0) {
-        toast('No changes to save')
+        toast(t('patronProfileTab.noChangesToSave'))
         setIsEditing(false)
         return
       }
@@ -358,7 +360,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                 />
                 <input
                   type="text"
-                  placeholder="Reason (e.g., overdue fine conversion)"
+                  placeholder={t('patronProfileTab.reasonEGOverdueFine')}
                   value={addMinutesReason}
                   onChange={(e) => setAddMinutesReason(e.target.value)}
                   maxLength={500}

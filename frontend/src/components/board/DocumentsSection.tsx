@@ -17,6 +17,7 @@ import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
 import DocumentVersionHistory from './DocumentVersionHistory'
 import api from '../../api/api'
+import { useTranslation } from '@/i18n'
 
 export interface BoardDocument {
   id: number
@@ -67,6 +68,7 @@ export default function DocumentsSection({
   token,
   userRole,
 }: DocumentsSectionProps): React.ReactElement {
+  const { t } = useTranslation()
   const [documents, setDocuments] = useState<BoardDocument[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -607,7 +609,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               disabled={loading}
               rows={3}
               className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-              placeholder="Brief description of the document"
+              placeholder={t('components.board.documentsSection.briefDescriptionOfTheDocument')}
             />
           </div>
 

@@ -75,7 +75,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
         <div className="max-w-2xl space-y-4 motion-safe:animate-hero-fade-up-2">
           {subtitleOpening && (
-            <p className="text-lg text-earth-600 dark:text-earth-300 leading-relaxed">
+            <p className="text-xl md:text-2xl font-serif font-bold text-sage-700 dark:text-lsc-orange leading-snug">
               {subtitleOpening}
             </p>
           )}

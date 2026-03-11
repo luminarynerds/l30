@@ -45,6 +45,7 @@ import {
   type CreateReviewResponseRequest,
 } from '@/api/review-response-api'
 import { clsx, formatDate } from '@/utils/helpers'
+import { useTranslation } from '@/i18n'
 
 const REVIEW_TYPE_LABELS: Record<ReviewType, string> = {
   'event': 'Event Reviews',
@@ -72,6 +73,7 @@ function StatsCard({ icon, label, value, subtext, color }: {
   subtext?: string
   color?: string
 }): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
       <div className="flex items-center gap-2 mb-2">
@@ -365,7 +367,7 @@ function ComposeResponseModal({
               minLength={10}
               maxLength={2000}
               required
-              placeholder="Write a thoughtful response to this review... (minimum 10 characters)"
+              placeholder={t('staffReviewResponses.writeAThoughtfulResponseTo')}
               className="w-full px-4 py-3 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
             />
             <div className="flex justify-between mt-1">
@@ -387,10 +389,10 @@ function ComposeResponseModal({
             <div className="text-sm text-lsc-orange dark:text-lsc-orange-light">
               <p className="font-medium mb-1">Staff Response Guidelines</p>
               <ul className="list-disc list-inside text-xs space-y-1 text-lsc-orange dark:text-lsc-orange-light">
-                <li>Be professional and courteous</li>
-                <li>Address specific concerns raised in the review</li>
-                <li>Provide helpful information when possible</li>
-                <li>Staff responses are automatically approved</li>
+                <li>{t('staffReviewResponses.beProfessionalAndCourteous')}</li>
+                <li>{t('staffReviewResponses.addressSpecificConcernsRaisedIn')}</li>
+                <li>{t('staffReviewResponses.provideHelpfulInformationWhenPossible')}</li>
+                <li>{t('staffReviewResponses.staffResponsesAreAutomaticallyApproved')}</li>
               </ul>
             </div>
           </div>
@@ -466,7 +468,7 @@ function RejectionModal({
               onChange={(e) => setReason(e.target.value)}
               rows={3}
               required
-              placeholder="Explain why this response is being rejected..."
+              placeholder={t('staffReviewResponses.explainWhyThisResponseIs')}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange resize-none"
             />
           </div>
@@ -721,7 +723,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
       setViewResponse(null)
     },
     onError: () => {
-      toast.error('Failed to approve response')
+      toast.error(t('staffReviewResponses.failedToApproveResponse'))
     },
   })
 
@@ -746,7 +748,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
       setViewResponse(null)
     },
     onError: () => {
-      toast.error('Failed to reject response')
+      toast.error(t('staffReviewResponses.failedToRejectResponse'))
     },
   })
 
@@ -770,7 +772,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
       setComposeReview(null)
     },
     onError: () => {
-      toast.error('Failed to submit response')
+      toast.error(t('staffReviewResponses.failedToSubmitResponse'))
     },
   })
 
@@ -1167,10 +1169,10 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
             setShowRejectionModal(true)
           }}
           onEdit={() => {
-            toast.error('Edit functionality not yet implemented')
+            toast.error(t('staffReviewResponses.editFunctionalityNotYetImplemented'))
           }}
           onDelete={() => {
-            toast.error('Delete functionality not yet implemented')
+            toast.error(t('staffReviewResponses.deleteFunctionalityNotYetImplemented'))
           }}
           isProcessing={approveMutation.isPending}
         />

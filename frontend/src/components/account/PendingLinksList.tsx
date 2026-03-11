@@ -7,6 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle, XCircle, Loader, AlertCircle } from 'lucide-react';
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface PendingLink {
   id: number;
@@ -24,6 +25,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
   onLinkApproved,
   onLinkDeclined,
 }) => {
+  const { t } = useTranslation()
   const [pendingLinks, setPendingLinks] = useState<PendingLink[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -142,7 +144,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
   if (pendingLinks.length === 0) {
     return (
       <div className="p-4 text-center text-earth-600 dark:text-earth-300">
-        <p>No pending link requests</p>
+        <p>{t('components.account.pendingLinksList.noPendingLinkRequests')}</p>
       </div>
     );
   }
@@ -182,7 +184,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
                 onChange={(e) =>
                   setDeclineReason({ ...declineReason, [link.id]: e.target.value })
                 }
-                placeholder="Briefly explain why you're declining..."
+                placeholder={t('components.account.pendingLinksList.brieflyExplainWhyYouRe')}
                 maxLength={500}
                 rows={3}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md text-sm focus:outline-none focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"

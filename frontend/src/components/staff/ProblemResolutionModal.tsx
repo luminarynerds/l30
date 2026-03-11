@@ -21,6 +21,7 @@ import {
   MoreVertical,
   X,
 } from "lucide-react"
+import { useTranslation } from '@/i18n'
 
 interface ResolutionAction {
   action_type: string
@@ -59,6 +60,7 @@ export default function ProblemResolutionModal({
   onRetryCheckout,
   isLoading = false,
 }: ProblemResolutionModalProps): React.ReactElement {
+  const { t } = useTranslation()
   const [selectedAction, setSelectedAction] = useState<ResolutionAction | null>(null)
   const [inputValue, setInputValue] = useState("")
   const [actionInProgress, setActionInProgress] = useState(false)
@@ -307,7 +309,7 @@ export default function ProblemResolutionModal({
                   {selectedAction.required_input === "item_to_return_id" ? (
                     // Show list of current checkouts
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-earth-700 dark:text-earth-200">Select item to return:</label>
+                      <label className="text-sm font-medium text-earth-700 dark:text-earth-200">{t('components.staff.problemResolution.selectItemToReturn')}</label>
                       {problem.context.items_checked_out?.length > 0 ? (
                         <select
                           value={inputValue}

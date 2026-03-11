@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import api from "../api/api";
 import toast from "react-hot-toast";
+import { useTranslation } from '@/i18n'
 
 // Types
 interface StrategicGoal {
@@ -106,6 +107,7 @@ function getDaysFromNow(dateStr: string): number {
 
 // Circular Progress Indicator
 function CircularProgress({ value, size = 120, strokeWidth = 10 }: { value: number; size?: number; strokeWidth?: number }) {
+  const { t } = useTranslation()
   const radius = (size - strokeWidth) / 2;
   const circumference = radius * 2 * Math.PI;
   const offset = circumference - (value / 100) * circumference;
@@ -297,7 +299,7 @@ function ProgressLineChart({ data }: { data: { date: string; progress: number }[
   if (data.length === 0) {
     return (
       <div className="flex items-center justify-center h-48 bg-lsc-cream/50 dark:bg-lsc-brown/50 rounded-lg">
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No progress data yet</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('strategicAnalytics.noProgressDataYet')}</p>
       </div>
     );
   }
@@ -368,7 +370,7 @@ function AtRiskGoalsTable({ goals }: { goals: StrategicGoal[] }) {
     return (
       <div className="text-center py-8">
         <CheckCircle2 className="w-12 h-12 mx-auto text-green-500 mb-3" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No at-risk or delayed goals</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('strategicAnalytics.noAtRiskOrDelayed')}</p>
       </div>
     );
   }
@@ -452,7 +454,7 @@ function UpcomingDeadlinesTable({ goals }: { goals: StrategicGoal[] }) {
     return (
       <div className="text-center py-8">
         <Calendar className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No upcoming deadlines in the next 30 days</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('strategicAnalytics.noUpcomingDeadlinesInThe')}</p>
       </div>
     );
   }
@@ -571,7 +573,7 @@ export default function StrategicAnalyticsPage() {
     } catch (err: unknown) {
       console.error("Failed to load analytics:", err);
       setError("Failed to load strategic analytics. Please try again.");
-      toast.error("Failed to load analytics data");
+      toast.error(t('strategicAnalytics.failedToLoadAnalyticsData'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -644,7 +646,7 @@ export default function StrategicAnalyticsPage() {
         <div className="max-w-4xl mx-auto text-center">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12">
             <AlertCircle className="w-16 h-16 mx-auto text-red-500 mb-4" />
-            <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Unable to Load Analytics</h1>
+            <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{t('strategicAnalytics.unableToLoadAnalytics')}</h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
               {error || "No active strategic plan found. Please create a plan first."}
             </p>

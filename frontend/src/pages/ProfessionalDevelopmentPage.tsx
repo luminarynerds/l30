@@ -84,7 +84,7 @@ export default function ProfessionalDevelopmentPage() {
       }
     } catch (error) {
       console.error('Error fetching schools:', error)
-      toast.error('Failed to load schools')
+      toast.error(t('professionalDevelopment.failedToLoadSchools'))
     }
   }
 
@@ -99,7 +99,7 @@ export default function ProfessionalDevelopmentPage() {
       }
     } catch (error) {
       console.error('Error fetching modules:', error)
-      toast.error('Failed to load training modules')
+      toast.error(t('professionalDevelopment.failedToLoadTrainingModules'))
     } finally {
       setLoading(false)
     }
@@ -151,7 +151,7 @@ export default function ProfessionalDevelopmentPage() {
       }
     } catch (error) {
       console.error('Error starting module:', error)
-      toast.error('Failed to start module')
+      toast.error(t('professionalDevelopment.failedToStartModule'))
     }
   }
 
@@ -194,7 +194,7 @@ export default function ProfessionalDevelopmentPage() {
       }
     } catch (error) {
       console.error('Error submitting quiz:', error)
-      toast.error('Failed to submit module')
+      toast.error(t('professionalDevelopment.failedToSubmitModule'))
     }
   }
 

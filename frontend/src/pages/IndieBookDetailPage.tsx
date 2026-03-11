@@ -42,6 +42,7 @@ import {
   type PublicReview,
   type ContentRating,
 } from '@/api/indie-api'
+import { useTranslation } from '@/i18n'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
   general: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
@@ -50,6 +51,7 @@ const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: strin
 }
 
 function StarRating({ rating }: { rating: number }): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <div className="flex items-center gap-0.5">
       {[1, 2, 3, 4, 5].map((star) => (
@@ -183,7 +185,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
       }
     } else {
       await navigator.clipboard.writeText(url)
-      toast.success('Link copied to clipboard!')
+      toast.success(t('indieBookDetail.linkCopiedToClipboard'))
     }
   }
 

@@ -18,8 +18,10 @@ import {
 
 import { useGenealogyProjects } from '@/pages/genealogy-research/hooks/useGenealogyProjects'
 import { GENEALOGY_TABS, type TabId } from '@/pages/genealogy-research/utils/genealogyTabs'
+import { useTranslation } from '@/i18n'
 
 export default function GenealogyResearchPage() {
+  const { t } = useTranslation()
   const {
     projects,
     selectedProject,
@@ -217,7 +219,7 @@ function CreateProjectModal({ onClose, onCreate }: {
               value={description}
               onChange={e => setDescription(e.target.value)}
               rows={3}
-              placeholder="Brief description of your research goals..."
+              placeholder={t('genealogyResearchPageContent.briefDescriptionOfYourResearch')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
@@ -268,7 +270,7 @@ function ProjectDashboardTab({ projectId }: { projectId: number }) {
       const data = await researchProjectsApi.getDashboard(projectId)
       setDashboard(data)
     } catch {
-      toast.error('Failed to load dashboard')
+      toast.error(t('genealogyResearchPageContent.failedToLoadDashboard'))
     } finally {
       setLoading(false)
     }
@@ -296,7 +298,7 @@ function ProjectDashboardTab({ projectId }: { projectId: number }) {
             Recent People
           </h3>
           {dashboard.recent_persons.length === 0 ? (
-            <p className="text-sm text-earth-600 dark:text-earth-300">No people added yet. Start building your family tree.</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noPeopleAddedYetStart')}</p>
           ) : (
             <div className="space-y-2">
               {dashboard.recent_persons.map(person => (
@@ -325,7 +327,7 @@ function ProjectDashboardTab({ projectId }: { projectId: number }) {
             Research Suggestions
           </h3>
           {dashboard.active_guidance.length === 0 ? (
-            <p className="text-sm text-earth-600 dark:text-earth-300">No active suggestions. Add more people to generate research guidance.</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noActiveSuggestionsAddMore')}</p>
           ) : (
             <div className="space-y-3">
               {dashboard.active_guidance.map(suggestion => (
@@ -403,7 +405,7 @@ function FamilyTreeTab({ projectId }: { projectId: number }) {
       setPersons(data.nodes || [])
       setRelationships(data.relationships || [])
     } catch {
-      toast.error('Failed to load family tree')
+      toast.error(t('genealogyResearchPageContent.failedToLoadFamilyTree'))
     } finally {
       setLoading(false)
     }
@@ -431,7 +433,7 @@ function FamilyTreeTab({ projectId }: { projectId: number }) {
       {persons.length === 0 ? (
         <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <GitBranch className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-300 mb-3" />
-          <p className="text-earth-600 dark:text-earth-300 mb-4">Your family tree is empty.</p>
+          <p className="text-earth-600 dark:text-earth-300 mb-4">{t('genealogyResearchPageContent.yourFamilyTreeIsEmpty')}</p>
           <button
             onClick={() => setShowAddPerson(true)}
             className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
@@ -545,7 +547,7 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
       toast.success('Person added')
       onCreated()
     } catch {
-      toast.error('Failed to add person')
+      toast.error(t('genealogyResearchPageContent.failedToAddPerson'))
     } finally {
       setSaving(false)
     }
@@ -647,7 +649,7 @@ function DocumentsTab({ projectId }: { projectId: number }) {
       const data = await documentsApi.list(projectId, { ...(typeFilter ? { document_type: typeFilter } : {}), ...(search ? { search: search } : {}),})
       setDocuments(data)
     } catch {
-      toast.error('Failed to load documents')
+      toast.error(t('genealogyResearchPageContent.failedToLoadDocuments'))
     } finally {
       setLoading(false)
     }
@@ -692,7 +694,7 @@ function DocumentsTab({ projectId }: { projectId: number }) {
       ) : documents.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <FileText className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-300 mb-3" />
-          <p className="text-earth-600 dark:text-earth-300">No documents found. Upload family records to get started.</p>
+          <p className="text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noDocumentsFoundUploadFamily')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -758,7 +760,7 @@ function TimelineTab({ projectId }: { projectId: number }) {
       allEvents.sort((a, b) => (a.event_date || '').localeCompare(b.event_date || ''))
       setEvents(allEvents)
     } catch {
-      toast.error('Failed to load timeline')
+      toast.error(t('genealogyResearchPageContent.failedToLoadTimeline'))
     } finally {
       setLoading(false)
     }
@@ -785,7 +787,7 @@ function TimelineTab({ projectId }: { projectId: number }) {
       {events.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <Clock className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-300 mb-3" />
-          <p className="text-earth-600 dark:text-earth-300">No timeline events yet. Add life events to see them visualized here.</p>
+          <p className="text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noTimelineEventsYetAdd')}</p>
         </div>
       ) : (
         <div className="relative">
@@ -846,7 +848,7 @@ function ResearchNotesTab({ projectId }: { projectId: number }) {
       })
       setNotes(data)
     } catch {
-      toast.error('Failed to load notes')
+      toast.error(t('genealogyResearchPageContent.failedToLoadNotes'))
     } finally {
       setLoading(false)
     }
@@ -859,7 +861,7 @@ function ResearchNotesTab({ projectId }: { projectId: number }) {
       toast.success(note.is_resolved ? 'Marked as unresolved' : 'Marked as resolved')
       loadNotes()
     } catch {
-      toast.error('Failed to update note')
+      toast.error(t('genealogyResearchPageContent.failedToUpdateNote'))
     }
   }
 
@@ -869,7 +871,7 @@ function ResearchNotesTab({ projectId }: { projectId: number }) {
       await researchNotesApi.update(projectId, note.id, { is_pinned: !note.is_pinned })
       loadNotes()
     } catch {
-      toast.error('Failed to update note')
+      toast.error(t('genealogyResearchPageContent.failedToUpdateNote2'))
     }
   }
 
@@ -1057,7 +1059,7 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
       toast.success('Research note created')
       onCreated()
     } catch {
-      toast.error('Failed to create note')
+      toast.error(t('genealogyResearchPageContent.failedToCreateNote'))
     } finally {
       setSaving(false)
     }
@@ -1071,7 +1073,7 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Title *</label>
             <input type="text" value={formData.title} onChange={e => setFormData(p => ({ ...p, title: e.target.value }))}
-              placeholder="Brief title for this note"
+              placeholder={t('genealogyResearchPageContent.briefTitleForThisNote')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
           </div>
           <div>
@@ -1079,9 +1081,9 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
             <select value={formData.note_type} onChange={e => setFormData(p => ({ ...p, note_type: e.target.value }))}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm">
               {[
-                { value: 'observation', label: 'Observation – What you found' },
-                { value: 'hypothesis', label: 'Hypothesis – Theory to test' },
-                { value: 'brick_wall', label: 'Brick Wall – Research obstacle' },
+                { value: 'observation', label: t('genealogyResearchPageContent.observationWhatYouFound') },
+                { value: 'hypothesis', label: t('genealogyResearchPageContent.hypothesisTheoryToTest') },
+                { value: 'brick_wall', label: t('genealogyResearchPageContent.brickWallResearchObstacle') },
                 { value: 'breakthrough', label: 'Breakthrough – Key discovery' },
                 { value: 'question', label: 'Question – Open question' },
                 { value: 'todo', label: 'To-Do – Action item' },
@@ -1091,7 +1093,7 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Content *</label>
             <textarea value={formData.content} onChange={e => setFormData(p => ({ ...p, content: e.target.value }))}
-              rows={5} placeholder="Detailed note content, observations, or action items..."
+              rows={5} placeholder={t('genealogyResearchPageContent.detailedNoteContentObservationsOr')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none" />
           </div>
           <div>
@@ -1105,7 +1107,7 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Sources</label>
             <input type="text" value={formData.sources} onChange={e => setFormData(p => ({ ...p, sources: e.target.value }))}
-              placeholder="Document IDs, URLs, or citations that support this note"
+              placeholder={t('genealogyResearchPageContent.documentIdsUrlsOrCitations')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
           </div>
           <label className="flex items-center gap-2 text-sm text-earth-700 dark:text-earth-300 cursor-pointer">
@@ -1145,7 +1147,7 @@ function RecordLinksTab({ projectId }: { projectId: number }) {
       const data = await recordLinkingApi.list(projectId)
       setLinks(data)
     } catch {
-      toast.error('Failed to load record links')
+      toast.error(t('genealogyResearchPageContent.failedToLoadRecordLinks'))
     } finally {
       setLoading(false)
     }
@@ -1201,7 +1203,7 @@ function RecordLinksTab({ projectId }: { projectId: number }) {
       {links.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <Link2 className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-300 mb-3" />
-          <p className="text-earth-600 dark:text-earth-300">No record links yet. Click &quot;Find Matches&quot; to analyze your data.</p>
+          <p className="text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noRecordLinksYetClick')}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -1276,7 +1278,7 @@ function DNATab({ projectId }: { projectId: number }) {
       const data = await dnaApi.listProfiles(projectId)
       setProfiles(data)
     } catch {
-      toast.error('Failed to load DNA profiles')
+      toast.error(t('genealogyResearchPageContent.failedToLoadDnaProfiles'))
     } finally {
       setLoading(false)
     }
@@ -1299,7 +1301,7 @@ function DNATab({ projectId }: { projectId: number }) {
       {profiles.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <Dna className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-300 mb-3" />
-          <p className="text-earth-600 dark:text-earth-300">No DNA profiles yet. Add DNA test information to start tracking genetic connections.</p>
+          <p className="text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noDnaProfilesYetAdd')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1342,7 +1344,7 @@ function GuidanceTab({ projectId }: { projectId: number }) {
       const data = await guidanceApi.list(projectId)
       setSuggestions(data)
     } catch {
-      toast.error('Failed to load suggestions')
+      toast.error(t('genealogyResearchPageContent.failedToLoadSuggestions'))
     } finally {
       setLoading(false)
     }
@@ -1356,7 +1358,7 @@ function GuidanceTab({ projectId }: { projectId: number }) {
       toast.success(`Generated ${newSuggestions.length} new suggestions`)
       loadSuggestions()
     } catch {
-      toast.error('Failed to generate suggestions')
+      toast.error(t('genealogyResearchPageContent.failedToGenerateSuggestions'))
     } finally {
       setGenerating(false)
     }
@@ -1395,7 +1397,7 @@ function GuidanceTab({ projectId }: { projectId: number }) {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-semibold text-earth-900 dark:text-white">Research Guidance</h2>
-          <p className="text-sm text-earth-600 dark:text-earth-300">AI-powered suggestions for your next research steps</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.aiPoweredSuggestionsForYour')}</p>
         </div>
         <button
           onClick={handleGenerate}
@@ -1410,7 +1412,7 @@ function GuidanceTab({ projectId }: { projectId: number }) {
       {suggestions.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <Lightbulb className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-300 mb-3" />
-          <p className="text-earth-600 dark:text-earth-300">No active suggestions. Click &quot;Generate Suggestions&quot; to get personalized research guidance.</p>
+          <p className="text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noActiveSuggestionsClickQuot')}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -1529,8 +1531,8 @@ function ProjectSearchTab({ projectId }: { projectId: number }) {
               value={query}
               onChange={e => setQuery(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleSearch()}
-              placeholder="Search names, dates, places, document text, notes..."
-              aria-label="Search names, dates, places, document text, notes"
+              placeholder={t('genealogyResearchPageContent.searchNamesDatesPlacesDocument')}
+              aria-label={t('genealogyResearchPageContent.searchNamesDatesPlacesDocument2')}
               className="w-full pl-10 pr-4 py-2.5 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>
@@ -1570,7 +1572,7 @@ function ProjectSearchTab({ projectId }: { projectId: number }) {
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <Search className="w-12 h-12 mx-auto text-earth-300 mb-3" />
           <p className="text-earth-600 dark:text-earth-300">No results found for "{query}"</p>
-          <p className="text-earth-500 dark:text-earth-300 text-sm mt-1">Try different search terms or expand the search scope.</p>
+          <p className="text-earth-500 dark:text-earth-300 text-sm mt-1">{t('genealogyResearchPageContent.tryDifferentSearchTermsOr')}</p>
         </div>
       ) : results.length > 0 ? (
         <div className="space-y-3">
@@ -1630,7 +1632,7 @@ function ProjectSettingsTab({ project, onUpdate }: {
       const data = await collaboratorsApi.list(project.id)
       setCollaborators(data)
     } catch {
-      toast.error('Failed to load collaborators')
+      toast.error(t('genealogyResearchPageContent.failedToLoadCollaborators'))
     } finally {
       setLoading(false)
     }

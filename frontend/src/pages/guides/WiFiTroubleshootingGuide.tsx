@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChevronLeft, Wifi, AlertCircle } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 type TroubleshootingPath = 'no-network' | 'connection-fails' | 'keeps-disconnecting' | 'slow-speed' | null
 
@@ -11,6 +12,7 @@ interface TroubleshootingStep {
 }
 
 export default function WiFiTroubleshootingGuide(): React.ReactElement {
+  const { t } = useTranslation()
   const [selectedPath, setSelectedPath] = useState<TroubleshootingPath>(null)
   const [currentStep, setCurrentStep] = useState(0)
 
@@ -19,7 +21,7 @@ export default function WiFiTroubleshootingGuide(): React.ReactElement {
       name: "Can't See the WiFi Network",
       steps: [
         {
-          title: 'Step 1: Confirm WiFi is Enabled',
+          title: t('wiFiTroubleshootingGuide.stepConfirmWifiIsEnabled'),
           content: `Make sure your device's WiFi is turned on:
 
 Windows or Laptop:
@@ -70,7 +72,7 @@ Android:
           tips: ['The library has multiple access points - you might see LSC_1, LSC_2, LSC_3, etc.', 'Choose the one with the strongest signal (full bars)'],
         },
         {
-          title: 'Step 3: Move Closer to the Library',
+          title: t('wiFiTroubleshootingGuide.stepMoveCloserToThe'),
           content: `WiFi has range limits - closer is better!
 
 Where to try:
@@ -97,7 +99,7 @@ What to avoid:
       name: 'WiFi Asks for Password or Connection Fails',
       steps: [
         {
-          title: 'Step 1: Get the Correct Password',
+          title: t('wiFiTroubleshootingGuide.stepGetTheCorrectPassword'),
           content: `Our library WiFi might require a password. Here's how to get it:
 
 Getting the Password:
@@ -119,7 +121,7 @@ Common Password Hints:
           tips: ['Write down the password - you\'ll need it to reconnect', 'Different networks might have different passwords'],
         },
         {
-          title: 'Step 2: Enter Password Correctly',
+          title: t('wiFiTroubleshootingGuide.stepEnterPasswordCorrectly'),
           content: `When connecting, carefully enter the password:
 
 iPhone/iPad:
@@ -185,7 +187,7 @@ Windows:
       name: 'WiFi Keeps Disconnecting',
       steps: [
         {
-          title: 'Step 1: Check Your Distance from WiFi',
+          title: t('wiFiTroubleshootingGuide.stepCheckYourDistanceFrom'),
           content: `WiFi strength weakens with distance. Your device might be too far away:
 
 Signs You're Too Far:
@@ -206,7 +208,7 @@ What to do:
           tips: ['WiFi range is usually 30-50 feet in open areas', 'Walls cut range in half or more'],
         },
         {
-          title: 'Step 2: Reduce WiFi Interference',
+          title: t('wiFiTroubleshootingGuide.stepReduceWifiInterference'),
           content: `Other wireless devices can interfere with WiFi:
 
 Common Interference Sources:
@@ -231,7 +233,7 @@ What to do:
           tips: ['Microwaves are notorious for WiFi interference', 'Bluetooth headphones/mice can interfere if too close'],
         },
         {
-          title: 'Step 3: Update Your Device',
+          title: t('wiFiTroubleshootingGuide.stepUpdateYourDevice'),
           content: `Outdated software can cause WiFi problems:
 
 Check for Updates:
@@ -258,7 +260,7 @@ Windows/Laptop:
           tips: ['Updates often fix WiFi stability problems', 'Set updates to automatic if possible'],
         },
         {
-          title: 'Step 4: Reset Network Settings (Last Resort)',
+          title: t('wiFiTroubleshootingGuide.stepResetNetworkSettingsLast'),
           content: `If nothing else works, reset your WiFi settings:
 
 iPhone/iPad:
@@ -292,7 +294,7 @@ Windows:
       name: 'WiFi is Very Slow',
       steps: [
         {
-          title: 'Step 1: Check Your Connection Speed',
+          title: t('wiFiTroubleshootingGuide.stepCheckYourConnectionSpeed'),
           content: `First, confirm the WiFi is actually slow:
 
 Quick Speed Test (requires already connected):
@@ -347,7 +349,7 @@ Windows/Laptop:
           tips: ['One streaming video uses as much bandwidth as 50 people browsing', 'Cloud sync (OneDrive, iCloud) runs in background'],
         },
         {
-          title: 'Step 3: Move Closer or Switch Networks',
+          title: t('wiFiTroubleshootingGuide.stepMoveCloserOrSwitch'),
           content: `WiFi strength affects speed:
 
 If Connection is Weak:
@@ -383,15 +385,15 @@ Strength matters:
           content: `If speed is still poor after these steps:
 
 Tell staff:
-• "I\m getting 2-3 Mbps on the WiFi"
+• "I'm getting 2-3 Mbps on the WiFi"
 • Or "My WiFi keeps dropping when I move around"
-• Or "WiFi works but videos won\t play"
+• Or "WiFi works but videos won't play"
 
 What staff can check:
 • Network load (how many people are online)
 • WiFi channel interference
-• Your device\s compatibility
-• Whether it\s a device problem or network problem
+• Your device's compatibility
+• Whether it's a device problem or network problem
 
 Next steps might be:
 • Use a library computer instead
@@ -447,8 +449,8 @@ Next steps might be:
               {[
                 { key: 'no-network' as const, emoji: '👻', label: "I can't see the WiFi network at all" },
                 { key: 'connection-fails' as const, emoji: '🔐', label: 'WiFi asks for password or won\'t connect' },
-                { key: 'keeps-disconnecting' as const, emoji: '📶', label: 'WiFi keeps disconnecting or dropping' },
-                { key: 'slow-speed' as const, emoji: '🐌', label: 'WiFi is connected but very slow' },
+                { key: 'keeps-disconnecting' as const, emoji: '📶', label: t('wiFiTroubleshootingGuide.wifiKeepsDisconnectingOrDropping') },
+                { key: 'slow-speed' as const, emoji: '🐌', label: t('wiFiTroubleshootingGuide.wifiIsConnectedButVery') },
               ].map((problem) => (
                 <button
                   key={problem.key}

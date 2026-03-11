@@ -24,6 +24,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
+import { useTranslation } from '@/i18n'
 
 interface HubData {
   id: number
@@ -47,6 +48,7 @@ interface HubData {
 }
 
 export default function EmergencyOperationsCommunityHubPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -114,7 +116,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
       setHubs(data)
     } catch (error: unknown) {
       console.error("Error loading hubs:", error)
-      toast.error("Failed to load community hubs")
+      toast.error(t('emergencyOperationsCommunityHub.failedToLoadCommunityHubs'))
     } finally {
       setIsLoading(false)
     }
@@ -122,17 +124,17 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
 
   const handleCreateHub = async () => {
     if (!form.hub_name.trim() || !form.location_description.trim()) {
-      toast.error("Please fill in all required fields")
+      toast.error(t('emergencyOperationsCommunityHub.pleaseFillInAllRequired'))
       return
     }
 
     if (form.hub_purposes.length === 0) {
-      toast.error("Please select at least one hub purpose")
+      toast.error(t('emergencyOperationsCommunityHub.pleaseSelectAtLeastOne'))
       return
     }
 
     if (form.emergency_types.length === 0) {
-      toast.error("Please select at least one emergency type")
+      toast.error(t('emergencyOperationsCommunityHub.pleaseSelectAtLeastOne2'))
       return
     }
 
@@ -148,13 +150,13 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
         volunteer_coordinator_id: form.volunteer_coordinator_id,
       })
 
-      toast.success("Community hub created successfully")
+      toast.success(t('emergencyOperationsCommunityHub.communityHubCreatedSuccessfully'))
       setShowCreateModal(false)
       resetForm()
       loadHubs()
     } catch (error: unknown) {
       console.error("Error creating hub:", error)
-      toast.error("Failed to create community hub")
+      toast.error(t('emergencyOperationsCommunityHub.failedToCreateCommunityHub'))
     } finally {
       setIsSaving(false)
     }
@@ -162,7 +164,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
 
   const handleActivateHub = async () => {
     if (!selectedHub || !activateForm.activation_reason.trim()) {
-      toast.error("Please provide activation reason")
+      toast.error(t('emergencyOperationsCommunityHub.pleaseProvideActivationReason'))
       return
     }
 
@@ -173,13 +175,13 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
         activation_message: activateForm.activation_message,
       })
 
-      toast.success("Community hub activated successfully")
+      toast.success(t('emergencyOperationsCommunityHub.communityHubActivatedSuccessfully'))
       setShowActivateModal(false)
       setActivateForm({ activation_reason: "", activation_message: "" })
       loadHubs()
     } catch (error: unknown) {
       console.error("Error activating hub:", error)
-      toast.error("Failed to activate community hub")
+      toast.error(t('emergencyOperationsCommunityHub.failedToActivateCommunityHub'))
     } finally {
       setIsSaving(false)
     }
@@ -193,7 +195,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
       loadHubs()
     } catch (error: unknown) {
       console.error("Error deactivating hub:", error)
-      toast.error("Failed to deactivate hub")
+      toast.error(t('emergencyOperationsCommunityHub.failedToDeactivateHub'))
     } finally {
       setIsSaving(false)
     }
@@ -229,7 +231,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
             </button>
             <div>
               <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Community Resource Hubs</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">Emergency community support centers</p>
+              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsCommunityHub.emergencyCommunitySupportCenters')}</p>
             </div>
           </div>
           <button
@@ -374,7 +376,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
         ) : (
           <div className="bg-green-50 dark:bg-green-900/20 border-2 border-green-200 dark:border-green-800 rounded-lg p-8 text-center mb-8">
             <Users className="w-12 h-12 text-green-600 mx-auto mb-3" />
-            <p className="text-earth-700 dark:text-earth-200 font-semibold">No active community hubs</p>
+            <p className="text-earth-700 dark:text-earth-200 font-semibold">{t('emergencyOperationsCommunityHub.noActiveCommunityHubs')}</p>
           </div>
         )}
 
@@ -440,7 +442,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                 <textarea
                   value={form.location_description}
                   onChange={(e) => setForm({ ...form, location_description: e.target.value })}
-                  placeholder="Describe the physical location..."
+                  placeholder={t('emergencyOperationsCommunityHub.describeThePhysicalLocation')}
                   className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none"
                   rows={2}
                 />
@@ -559,7 +561,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                 <textarea
                   value={activateForm.activation_reason}
                   onChange={(e) => setActivateForm({ ...activateForm, activation_reason: e.target.value })}
-                  placeholder="Why is this hub being activated?"
+                  placeholder={t('emergencyOperationsCommunityHub.whyIsThisHubBeing')}
                   className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none"
                   rows={3}
                 />
@@ -570,7 +572,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                 <textarea
                   value={activateForm.activation_message}
                   onChange={(e) => setActivateForm({ ...activateForm, activation_message: e.target.value })}
-                  placeholder="Message to display to community members..."
+                  placeholder={t('emergencyOperationsCommunityHub.messageToDisplayToCommunity')}
                   className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none"
                   rows={2}
                 />

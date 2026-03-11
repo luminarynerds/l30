@@ -7,8 +7,10 @@ import EventForm, { type EventFormData } from '../components/EventForm'
 import { Shield, Plus, Edit2, Trash2, Calendar, MapPin, Users, X, Loader2, Search } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { toApiDateTime, toDateTimeLocalValue } from '@/pages/events/utils/eventDateTime'
+import { useTranslation } from '@/i18n'
 
 export default function EventManagementPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token } = useAuth()
   const queryClient = useQueryClient()
   const [showModal, setShowModal] = useState(false)
@@ -23,7 +25,7 @@ export default function EventManagementPage(): React.ReactElement {
         <div className="max-w-4xl mx-auto px-4 text-center">
           <Shield className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Access Denied</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Staff or admin access required</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('eventManagement.staffOrAdminAccessRequired')}</p>
         </div>
       </div>
     )

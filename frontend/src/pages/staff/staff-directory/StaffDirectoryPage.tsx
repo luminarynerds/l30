@@ -6,8 +6,10 @@ import { useStaff } from './hooks/useStaff'
 import { StaffList } from './components/StaffList'
 import { StaffDetailModal } from './components/StaffDetailModal'
 import { Search } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 export default function StaffDirectoryPage() {
+  const { t } = useTranslation()
   const { token } = useAuth()
   const {
     staffList,
@@ -62,8 +64,8 @@ export default function StaffDirectoryPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" />
               <input
                 type="text"
-                placeholder="Search by name, email, or role..."
-                aria-label="Search by name, email, or role"
+                placeholder={t('staffDirectory.searchByNameEmailOr')}
+                aria-label={t('staffDirectory.searchByNameEmailOr2')}
                 value={localSearchQuery}
                 onChange={(e) => setLocalSearchQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -211,7 +213,7 @@ export default function StaffDirectoryPage() {
               </div>
             ) : (
               <div className="bg-white dark:bg-lsc-brown/30 rounded-xl p-6 border border-lsc-cream dark:border-lsc-brown/50 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
-                <p>Select a staff member to view details</p>
+                <p>{t('staffDirectory.selectAStaffMemberTo')}</p>
               </div>
             )}
           </div>

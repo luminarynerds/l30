@@ -46,6 +46,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { LifecycleTimeline as LifecycleTimelineComponent } from "../components/LifecycleTimeline"
+import { useTranslation } from '@/i18n'
 
 // Stage icons mapping
 const STAGE_ICONS: Record<LifecycleStage, React.ElementType> = {
@@ -76,6 +77,7 @@ const STAGE_COLORS: Record<LifecycleStage, { bg: string; text: string; border: s
 type ViewMode = "search" | "timeline" | "stages" | "stats"
 
 export default function StaffLifecycleManagementPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
 
@@ -110,13 +112,13 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
   // Search handler
   const handleSearch = useCallback(async () => {
     if (!token || !searchId.trim()) {
-      toast.error("Please enter an ID to search")
+      toast.error(t('staffLifecycleManagement.pleaseEnterAnIdTo'))
       return
     }
 
     const id = parseInt(searchId.trim())
     if (isNaN(id)) {
-      toast.error("Please enter a valid numeric ID")
+      toast.error(t('staffLifecycleManagement.pleaseEnterAValidNumeric'))
       return
     }
 
@@ -148,7 +150,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
   // Add event handler
   const handleAddEvent = async () => {
     if (!token || !selectedTimeline || !newEvent.event_type) {
-      toast.error("Please fill in the required fields")
+      toast.error(t('staffLifecycleManagement.pleaseFillInTheRequired'))
       return
     }
 
@@ -307,7 +309,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
                   <select
                     value={stageFilter}
                     onChange={(e) => setStageFilter(e.target.value as LifecycleStage | "all")}
-                    aria-label="Filter by lifecycle stage"
+                    aria-label={t('staffLifecycleManagement.filterByLifecycleStage')}
                     className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   >
                     <option value="all">All Stages</option>
@@ -764,7 +766,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
                 <textarea
                   value={newEvent.description || ""}
                   onChange={(e) => setNewEvent({ ...newEvent, description: e.target.value })}
-                  placeholder="Optional description or notes..."
+                  placeholder={t('staffLifecycleManagement.optionalDescriptionOrNotes')}
                   rows={3}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
                 />

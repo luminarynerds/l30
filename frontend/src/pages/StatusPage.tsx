@@ -21,6 +21,7 @@ import {
   Info
 } from 'lucide-react'
 import api from '@/api/client'
+import { useTranslation } from '@/i18n'
 
 type ServiceStatus = 'operational' | 'degraded' | 'outage' | 'maintenance'
 
@@ -159,6 +160,7 @@ function formatDateTime(date: Date): string {
 }
 
 export default function StatusPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [services, setServices] = useState<Service[]>(
     SERVICE_DEFINITIONS.map(def => ({ ...def, status: 'operational' as ServiceStatus, lastChecked: new Date() }))
   )
@@ -528,7 +530,7 @@ export default function StatusPage(): React.ReactElement {
                 We monitor our systems 24/7 and update this page automatically.
               </p>
               <p>
-                <strong>What the statuses mean:</strong>
+                <strong>{t('status.whatTheStatusesMean')}</strong>
               </p>
               <ul className="list-disc list-inside space-y-1 ml-2">
                 <li><span className="text-green-600 dark:text-green-400 font-medium">Operational</span> - The service is working normally</li>

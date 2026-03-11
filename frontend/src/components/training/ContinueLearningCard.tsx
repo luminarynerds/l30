@@ -6,8 +6,10 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { BookOpen, ChevronRight, Clock, CheckCircle } from 'lucide-react';
 import { learningApi } from './api';
+import { useTranslation } from '@/i18n'
 
 export function ContinueLearningCard() {
+  const { t } = useTranslation()
   const { data: courses, isLoading, error } = useQuery({
     queryKey: ['my-courses'],
     queryFn: learningApi.getMyCourses,
@@ -30,7 +32,7 @@ export function ContinueLearningCard() {
         <div className="text-center py-8">
           <BookOpen aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/80 mb-3" />
           <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">No courses yet</h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">Start learning something new!</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{t('components.training.continueLearningCard.startLearningSomethingNew')}</p>
           <Link
             to="/learn/catalog"
             className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange"

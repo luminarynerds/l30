@@ -14,6 +14,7 @@ import {
   Settings,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { useTranslation } from '@/i18n'
 interface SIP2Config {
   sip2_enabled: boolean;
   sip2_host: string;
@@ -45,6 +46,7 @@ const DEFAULT_SIP2_CONFIG: SIP2Config = {
 };
 
 export default function AdminSIP2SettingsPage() {
+  const { t } = useTranslation()
   const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
   const [saving, setSaving] = useState(false);
   const [config, setConfig] = useState<SIP2Config>(DEFAULT_SIP2_CONFIG);
@@ -85,7 +87,7 @@ export default function AdminSIP2SettingsPage() {
       };
       await api.patch(`${API_BASE}/organization-features`, payload);
       await refetch();
-      toast.success('SIP2 settings updated successfully');
+      toast.success(t('admin.adminSIP2Settings.sipSettingsUpdatedSuccessfully'));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       toast.error(err.response?.data?.detail || 'Failed to update SIP2 settings');
@@ -135,7 +137,7 @@ export default function AdminSIP2SettingsPage() {
             <div className="flex items-center justify-between py-3 md:col-span-2">
               <div>
                 <h3 className="font-medium text-earth-900 dark:text-white">SIP2 Enabled</h3>
-                <p className="text-sm text-earth-600 dark:text-earth-300">Enable the SIP2 server for self-checkout kiosks</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">{t('admin.adminSIP2Settings.enableTheSipServerFor')}</p>
               </div>
               <button
                 type="button"
@@ -224,7 +226,7 @@ export default function AdminSIP2SettingsPage() {
                 onChange={(e) => handleNumberChange('sip2_connection_timeout', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Idle timeout before disconnecting kiosk</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSIP2Settings.idleTimeoutBeforeDisconnectingKiosk')}</p>
             </div>
 
             <div>
@@ -239,7 +241,7 @@ export default function AdminSIP2SettingsPage() {
                 onChange={(e) => handleNumberChange('sip2_max_connections', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Maximum simultaneous kiosk connections</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSIP2Settings.maximumSimultaneousKioskConnections')}</p>
             </div>
           </div>
         </div>

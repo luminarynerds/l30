@@ -20,6 +20,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
+import { useTranslation } from '@/i18n'
 
 interface ServicePriority {
   id: number
@@ -40,6 +41,7 @@ interface ServicePriority {
 }
 
 export default function EmergencyOperationsServicePriorityPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -97,7 +99,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
 
   const handleCreateService = async () => {
     if (!form.service_name || !form.service_category || !form.priority) {
-      toast.error("Please fill in all required fields")
+      toast.error(t('emergencyOperationsServicePriority.pleaseFillInAllRequired'))
       return
     }
 
@@ -116,12 +118,12 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
         critical_forms: form.critical_forms.length > 0 ? form.critical_forms : undefined,
       })
 
-      toast.success("Service priority created successfully")
+      toast.success(t('emergencyOperationsServicePriority.servicePriorityCreatedSuccessfully'))
       setShowCreateModal(false)
       resetForm()
     } catch (error: unknown) {
       console.error("Error creating service:", error)
-      toast.error("Failed to create service priority")
+      toast.error(t('emergencyOperationsServicePriority.failedToCreateServicePriority'))
     } finally {
       setIsSaving(false)
     }
@@ -174,7 +176,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
             </button>
             <div>
               <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Service Continuity Priorities</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">Recovery Time Objectives (RTO) and Recovery Point Objectives (RPO)</p>
+              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsServicePriority.recoveryTimeObjectivesRtoAnd')}</p>
             </div>
           </div>
           <button
@@ -389,8 +391,8 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
         ) : (
           <div className="bg-green-50 dark:bg-green-900/20 border-2 border-green-200 dark:border-green-800 rounded-lg p-8 text-center">
             <Shield className="w-12 h-12 text-green-600 mx-auto mb-3" />
-            <p className="text-earth-700 dark:text-earth-200 font-semibold">No services configured yet</p>
-            <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">Add services to establish your continuity priorities</p>
+            <p className="text-earth-700 dark:text-earth-200 font-semibold">{t('emergencyOperationsServicePriority.noServicesConfiguredYet')}</p>
+            <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">{t('emergencyOperationsServicePriority.addServicesToEstablishYour')}</p>
           </div>
         )}
 
@@ -505,7 +507,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                 <textarea
                   value={form.manual_workaround}
                   onChange={(e) => setForm({ ...form, manual_workaround: e.target.value })}
-                  placeholder="Describe manual backup procedures..."
+                  placeholder={t('emergencyOperationsServicePriority.describeManualBackupProcedures')}
                   className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none"
                   rows={2}
                 />

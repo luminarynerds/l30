@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useFormModal } from '../hooks/useFormModal'
 import { notifySuccess, TOAST_MESSAGES } from '../utils/toastNotifications'
 import { AccessibleModal } from './training/AccessibleModal'
+import { useTranslation } from '@/i18n'
 
 interface AddRoleModalProps {
   isOpen: boolean
@@ -17,6 +18,7 @@ export default function AddRoleModal({
   onClose,
   onSuccess,
 }: AddRoleModalProps): React.ReactElement | null {
+  const { t } = useTranslation()
   const { token } = useAuth()
 
   const form = useFormModal({
@@ -126,7 +128,7 @@ export default function AddRoleModal({
                 name="description"
                 value={form.formData.description}
                 onChange={form.handleChange}
-                placeholder="Describe the purpose of this role..."
+                placeholder={t('components.addRole.describeThePurposeOfThis')}
                 rows={4}
                 aria-invalid={!!form.errors.description}
                 aria-describedby={form.errors.description ? 'add-role-desc-error' : 'add-role-desc-count'}

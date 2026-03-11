@@ -39,6 +39,7 @@ tracer = get_tracer(__name__)
 class ContentSource(str, Enum):
     """Source of search result."""
     LOCAL = "local"
+    OVERDRIVE = "overdrive"
     PALACE = "palace"
     KANOPY = "kanopy"
     INDIE = "indie"

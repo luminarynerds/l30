@@ -4,15 +4,17 @@
 import React from 'react'
 import { Library } from 'lucide-react'
 import MigrationWizardPage from './MigrationWizardPage'
+import { useTranslation } from '@/i18n'
 
 export default function OnboardingMigrationPage() {
+  const { t } = useTranslation()
   return (
     <div className="min-h-screen bg-gradient-to-b from-lsc-orange/10 to-gray-50 dark:from-gray-800 dark:to-gray-900">
       {/* Welcome Banner */}
       <div className="bg-gradient-to-r from-lsc-orange to-orange-600 text-white py-12 px-4">
         <div className="max-w-2xl mx-auto text-center">
           <Library className="w-12 h-12 mx-auto mb-4 opacity-90" />
-          <h1 className="text-4xl font-bold mb-3">Welcome to LSC Library</h1>
+          <h1 className="text-4xl font-bold mb-3">{t('onboardingMigration.welcomeToLscLibrary')}</h1>
           <p className="text-lg opacity-90 mb-2">
             Let's import your library's data from your previous system
           </p>

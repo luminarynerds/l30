@@ -18,6 +18,7 @@ import {
   Moon,
   Trophy,
 } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface ChecklistItem {
   id: number;
@@ -73,6 +74,7 @@ const CATEGORY_CONFIG = {
 };
 
 export function EndOfShiftChecklist() {
+  const { t } = useTranslation()
   const [session, setSession] = useState<ShiftSession | null>(null);
   const [loading, setLoading] = useState(true);
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
@@ -203,7 +205,7 @@ export function EndOfShiftChecklist() {
   }
 
   if (!session) {
-    return <div className="text-center py-8">Failed to load shift session</div>;
+    return <div className="text-center py-8">{t('components.staff.endOfShiftChecklist.failedToLoadShiftSession')}</div>;
   }
 
   const groupedItems = Object.groupBy(session.checklist_items, (item) => item.category);
@@ -406,7 +408,7 @@ export function EndOfShiftChecklist() {
           {showWinForm ? (
             <div className="space-y-3 p-4 bg-pink-50 dark:bg-pink-900/20 rounded-lg border border-pink-200 dark:border-pink-800">
               <Textarea
-                placeholder="What did you accomplish today? What are you proud of?"
+                placeholder={t('components.staff.endOfShiftChecklist.whatDidYouAccomplishToday')}
                 value={dailyWin}
                 onChange={(e) => setDailyWin(e.target.value)}
                 className="min-h-20"
@@ -467,7 +469,7 @@ export function EndOfShiftChecklist() {
         <Alert className="bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700">
           <Heart className="h-4 w-4 text-lsc-orange dark:text-lsc-orange-light" />
           <AlertDescription className="text-earth-900 dark:text-lsc-orange-light/80">
-            <strong>Permission to leave on time granted.</strong> You've completed your end-of-shift
+            <strong>{t('components.staff.endOfShiftChecklist.permissionToLeaveOnTime')}</strong> You've completed your end-of-shift
             wrap-up. Leave work at work and enjoy your time off! 👋
           </AlertDescription>
         </Alert>

@@ -6,12 +6,14 @@
 
 import React, { useState, useEffect } from 'react'
 import { shiftSwapApi } from '../../api/shift-swap-api'
+import { useTranslation } from '@/i18n'
 
 interface Props {
   onClose: () => void
 }
 
 export const PreferencesPanel: React.FC<Props> = ({ onClose }) => {
+  const { t } = useTranslation()
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -106,14 +108,14 @@ export const PreferencesPanel: React.FC<Props> = ({ onClose }) => {
                   wants_extra_hours: e.target.checked
                 })}
               />
-              <label htmlFor="wants_extra_hours">I want to pick up extra shifts</label>
+              <label htmlFor="wants_extra_hours">{t('components.shiftSwap.preferencesPanel.iWantToPickUp')}</label>
             </div>
 
             {preferences.wants_extra_hours && (
               <>
                 <div className="form-row">
                   <div className="form-group">
-                    <label htmlFor="max_extra_hours">Max hours per week:</label>
+                    <label htmlFor="max_extra_hours">{t('components.shiftSwap.preferencesPanel.maxHoursPerWeek')}</label>
                     <input
                       id="max_extra_hours"
                       type="number"
@@ -222,7 +224,7 @@ export const PreferencesPanel: React.FC<Props> = ({ onClose }) => {
                   notify_on_new_matches: e.target.checked
                 })}
               />
-              <label htmlFor="notify_matches">Notify me when compatible swaps are found</label>
+              <label htmlFor="notify_matches">{t('components.shiftSwap.preferencesPanel.notifyMeWhenCompatibleSwaps')}</label>
             </div>
 
             <div className="form-group checkbox">
@@ -235,7 +237,7 @@ export const PreferencesPanel: React.FC<Props> = ({ onClose }) => {
                   auto_claim_compatible: e.target.checked
                 })}
               />
-              <label htmlFor="auto_claim">Automatically claim compatible swaps</label>
+              <label htmlFor="auto_claim">{t('components.shiftSwap.preferencesPanel.automaticallyClaimCompatibleSwaps')}</label>
             </div>
           </div>
 
@@ -249,7 +251,7 @@ export const PreferencesPanel: React.FC<Props> = ({ onClose }) => {
                   ...preferences,
                   notes: e.target.value
                 })}
-                placeholder="Any other preferences or notes..."
+                placeholder={t('components.shiftSwap.preferencesPanel.anyOtherPreferencesOrNotes')}
                 rows={3}
               />
             </div>

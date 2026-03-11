@@ -13,6 +13,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { API_BASE } from '@/api/types';
 import { Users, Clock, TrendingUp, Star, Plus } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface TutorStats {
   tutorId: number;
@@ -42,6 +43,7 @@ interface UpcomingSession {
 }
 
 export const TutorDashboardPage: React.FC = () => {
+  const { t } = useTranslation()
   const { tutorId } = useParams<{ tutorId: string }>();
   const [tutorStats, setTutorStats] = useState<TutorStats | null>(null);
   const [assignedLearners, setAssignedLearners] = useState<AssignedLearner[]>([]);
@@ -144,7 +146,7 @@ export const TutorDashboardPage: React.FC = () => {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
-          <p className="text-red-600 dark:text-red-400 mb-2">Unable to load dashboard</p>
+          <p className="text-red-600 dark:text-red-400 mb-2">{t('tutorDashboard.unableToLoadDashboard')}</p>
           <p className="text-earth-600 dark:text-earth-300 text-sm">{error}</p>
         </div>
       </div>
@@ -159,7 +161,7 @@ export const TutorDashboardPage: React.FC = () => {
           <div className="flex justify-between items-center">
             <div>
               <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">Tutor Dashboard</h1>
-              <p className="mt-2 text-earth-600 dark:text-earth-300">Manage your learners and sessions</p>
+              <p className="mt-2 text-earth-600 dark:text-earth-300">{t('tutorDashboard.manageYourLearnersAndSessions')}</p>
             </div>
             <button className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90">
               <Plus className="h-5 w-5" />
@@ -292,7 +294,7 @@ export const TutorDashboardPage: React.FC = () => {
 
         {/* Upcoming Sessions */}
         <div className="mt-8 bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-          <h2 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4">Upcoming Sessions (Next 7 Days)</h2>
+          <h2 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4">{t('tutorDashboard.upcomingSessionsNextDays')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {upcomingSessions.map((session) => (
               <div key={session.id} className="border-2 border-earth-200 dark:border-earth-700 rounded-lg p-4 bg-earth-50 dark:bg-earth-800/20">

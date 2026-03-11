@@ -17,6 +17,7 @@ import {
   Info,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { useTranslation } from '@/i18n'
 interface FinancialConfig {
   // Fine Policies
   daily_fine_rate: number;
@@ -67,6 +68,7 @@ const DEFAULT_FINANCIAL_CONFIG: FinancialConfig = {
 };
 
 const formatCurrency = (value: number): string => {
+  const { t } = useTranslation()
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
@@ -95,7 +97,7 @@ const FIELD_CONFIGS: FieldConfig[] = [
   {
     key: 'daily_fine_rate',
     label: 'Daily Fine Rate',
-    description: 'Fine charged per day for overdue items',
+    description: t('admin.adminFinancialConfig.fineChargedPerDayFor'),
     type: 'currency',
     min: 0,
     max: 10,
@@ -104,8 +106,8 @@ const FIELD_CONFIGS: FieldConfig[] = [
   },
   {
     key: 'max_fine_per_user',
-    label: 'Maximum Fine Per User',
-    description: 'Maximum fine amount that can accumulate per user',
+    label: t('admin.adminFinancialConfig.maximumFinePerUser'),
+    description: t('admin.adminFinancialConfig.maximumFineAmountThatCan'),
     type: 'currency',
     min: 0,
     max: 1000,
@@ -115,7 +117,7 @@ const FIELD_CONFIGS: FieldConfig[] = [
   {
     key: 'grace_period_days',
     label: 'Grace Period',
-    description: 'Days before fines are applied (days)',
+    description: t('admin.adminFinancialConfig.daysBeforeFinesAreApplied'),
     type: 'number',
     min: 0,
     max: 30,
@@ -125,7 +127,7 @@ const FIELD_CONFIGS: FieldConfig[] = [
   {
     key: 'suspension_days',
     label: 'Suspension Duration',
-    description: 'Days patron is suspended for unpaid fines',
+    description: t('admin.adminFinancialConfig.daysPatronIsSuspendedFor'),
     type: 'number',
     min: 1,
     max: 365,
@@ -136,7 +138,7 @@ const FIELD_CONFIGS: FieldConfig[] = [
   {
     key: 'damage_charge_none',
     label: 'No Damage Charge',
-    description: 'Charge when item has no damage',
+    description: t('admin.adminFinancialConfig.chargeWhenItemHasNo'),
     type: 'currency',
     min: 0,
     max: 100,
@@ -146,7 +148,7 @@ const FIELD_CONFIGS: FieldConfig[] = [
   {
     key: 'damage_charge_minor',
     label: 'Minor Damage Charge',
-    description: 'Charge for minor wear (loose pages, small marks)',
+    description: t('admin.adminFinancialConfig.chargeForMinorWearLoose'),
     type: 'currency',
     min: 0,
     max: 100,
@@ -156,7 +158,7 @@ const FIELD_CONFIGS: FieldConfig[] = [
   {
     key: 'damage_charge_moderate',
     label: 'Moderate Damage Charge',
-    description: 'Charge for moderate damage (water damage, significant marks)',
+    description: t('admin.adminFinancialConfig.chargeForModerateDamageWater'),
     type: 'currency',
     min: 0,
     max: 100,
@@ -166,7 +168,7 @@ const FIELD_CONFIGS: FieldConfig[] = [
   {
     key: 'damage_charge_major',
     label: 'Major Damage Charge',
-    description: 'Charge for major damage (binding broken, pages missing)',
+    description: t('admin.adminFinancialConfig.chargeForMajorDamageBinding'),
     type: 'currency',
     min: 0,
     max: 500,
@@ -176,7 +178,7 @@ const FIELD_CONFIGS: FieldConfig[] = [
   {
     key: 'damage_charge_destroyed',
     label: 'Destroyed Item Charge',
-    description: 'Charge when item is effectively destroyed',
+    description: t('admin.adminFinancialConfig.chargeWhenItemIsEffectively'),
     type: 'currency',
     min: 0,
     max: 500,
@@ -187,7 +189,7 @@ const FIELD_CONFIGS: FieldConfig[] = [
   {
     key: 'lost_item_replacement_cost',
     label: 'Replacement Cost',
-    description: 'Cost to replace a lost item',
+    description: t('admin.adminFinancialConfig.costToReplaceALost'),
     type: 'currency',
     min: 0,
     max: 1000,
@@ -197,7 +199,7 @@ const FIELD_CONFIGS: FieldConfig[] = [
   {
     key: 'lost_item_processing_fee',
     label: 'Processing Fee',
-    description: 'Administrative fee for processing lost item',
+    description: t('admin.adminFinancialConfig.administrativeFeeForProcessingLost'),
     type: 'currency',
     min: 0,
     max: 100,
@@ -207,7 +209,7 @@ const FIELD_CONFIGS: FieldConfig[] = [
   {
     key: 'lost_item_threshold_days',
     label: 'Lost Item Threshold',
-    description: 'Days overdue before item is marked as lost',
+    description: t('admin.adminFinancialConfig.daysOverdueBeforeItemIs'),
     type: 'number',
     min: 1,
     max: 365,
@@ -217,8 +219,8 @@ const FIELD_CONFIGS: FieldConfig[] = [
   // Claims & Limits
   {
     key: 'max_claims_per_patron_per_year',
-    label: 'Max Claims Per Patron Per Year',
-    description: 'Maximum number of damage/loss claims per patron annually',
+    label: t('admin.adminFinancialConfig.maxClaimsPerPatronPer'),
+    description: t('admin.adminFinancialConfig.maximumNumberOfDamageLoss'),
     type: 'number',
     min: 0,
     max: 100,
@@ -232,25 +234,25 @@ const SECTIONS = [
     id: 'fines',
     label: 'Fine Policies',
     icon: TrendingUp,
-    description: 'Configure fines for overdue items and suspension policies',
+    description: t('admin.adminFinancialConfig.configureFinesForOverdueItems'),
   },
   {
     id: 'damage',
     label: 'Damage Charges',
     icon: AlertCircle,
-    description: 'Set charges based on item damage levels',
+    description: t('admin.adminFinancialConfig.setChargesBasedOnItem'),
   },
   {
     id: 'lost',
     label: 'Lost Items',
     icon: Shield,
-    description: 'Configure costs for lost and unreturned items',
+    description: t('admin.adminFinancialConfig.configureCostsForLostAnd'),
   },
   {
     id: 'claims',
     label: 'Claims & Limits',
     icon: User,
-    description: 'Set patron claim limits and restrictions',
+    description: t('admin.adminFinancialConfig.setPatronClaimLimitsAnd'),
   },
 ];
 
@@ -319,7 +321,7 @@ export default function AdminFinancialConfigPage() {
   const handleSave = async () => {
     try {
       if (!hasChanges) {
-        toast.error('No changes to save');
+        toast.error(t('admin.adminFinancialConfig.noChangesToSave'));
         return;
       }
 
@@ -357,7 +359,7 @@ export default function AdminFinancialConfigPage() {
       setBeforeConfig(JSON.parse(JSON.stringify(config)));
       setReason('');
 
-      toast.success('Financial configuration updated successfully');
+      toast.success(t('admin.adminFinancialConfig.financialConfigurationUpdatedSuccessfully'));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       toast.error(err.response?.data?.detail || 'Failed to update financial configuration');
@@ -565,7 +567,7 @@ export default function AdminFinancialConfigPage() {
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="Describe why you're making these changes..."
+              placeholder={t('admin.adminFinancialConfig.describeWhyYouReMaking')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-sm"
               rows={3}
             />

@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useTranslation } from '@/i18n'
 
 interface AnalyticsMetrics {
   totalBlocks: number
@@ -33,6 +34,7 @@ interface AnalyticsMetrics {
 }
 
 export const FocusTimeAnalyticsDashboard: React.FC = () => {
+  const { t } = useTranslation()
   const [period, setPeriod] = useState('30') // days
 
   // Fetch analytics data
@@ -147,7 +149,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
       {/* Header */}
       <div>
         <h2 className="text-2xl font-bold mb-2">Focus Time Analytics</h2>
-        <p className="text-earth-600 dark:text-earth-300">Track your deep work patterns and productivity metrics</p>
+        <p className="text-earth-600 dark:text-earth-300">{t('components.staff.focusTimeAnalyticsDashboard.trackYourDeepWorkPatterns')}</p>
       </div>
 
       {/* Period Selector */}
@@ -285,7 +287,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                     .slice(0, 6)
 
                   if (types.length === 0) {
-                    return <p className="text-earth-600 dark:text-earth-300">No focus blocks yet</p>
+                    return <p className="text-earth-600 dark:text-earth-300">{t('components.staff.focusTimeAnalyticsDashboard.noFocusBlocksYet')}</p>
                   }
 
                   const maxHours = Math.max(...types.map((t) => t[1].hours))

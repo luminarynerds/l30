@@ -32,7 +32,7 @@ const PIPELINE_STAGES: PipelineStage[] = [
   {
     id: "selection",
     label: "Selection",
-    description: "Choose materials for the collection",
+    description: 'Choose materials for the collection',
     icon: ListChecks,
     path: "/staff/acquisition",
     color: "text-teal-700 dark:text-teal-400",
@@ -42,7 +42,7 @@ const PIPELINE_STAGES: PipelineStage[] = [
   {
     id: "acquisition",
     label: "Acquisition",
-    description: "Order and receive materials",
+    description: 'Order and receive materials',
     icon: ShoppingCart,
     path: "/staff/acquisition",
     color: "text-lsc-orange dark:text-lsc-orange-light",
@@ -52,7 +52,7 @@ const PIPELINE_STAGES: PipelineStage[] = [
   {
     id: "cataloging",
     label: "Cataloging",
-    description: "Describe and classify items",
+    description: 'Describe and classify items',
     icon: BookPlus,
     path: "/staff/cataloging",
     color: "text-purple-700 dark:text-purple-400",
@@ -62,7 +62,7 @@ const PIPELINE_STAGES: PipelineStage[] = [
   {
     id: "circulation",
     label: "Circulation",
-    description: "Check out, return, and manage holds",
+    description: 'Check out, return, and manage holds',
     icon: ArrowRightLeft,
     path: "/staff/circulation",
     color: "text-green-700 dark:text-green-400",
@@ -72,7 +72,7 @@ const PIPELINE_STAGES: PipelineStage[] = [
   {
     id: "inventory",
     label: "Inventory",
-    description: "Track, audit, and manage copies",
+    description: 'Track, audit, and manage copies',
     icon: Package,
     path: "/staff/inventory",
     color: "text-indigo-700 dark:text-indigo-400",
@@ -82,7 +82,7 @@ const PIPELINE_STAGES: PipelineStage[] = [
   {
     id: "weeding",
     label: "Weeding",
-    description: "Review and deselect materials",
+    description: 'Review and deselect materials',
     icon: Leaf,
     path: "/staff/weeding",
     color: "text-red-700 dark:text-red-400",

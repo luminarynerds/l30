@@ -22,8 +22,10 @@ import {
   updateMyAuthorProfile,
   type IndieAuthor,
 } from '@/api/indie-api'
+import { useTranslation } from '@/i18n'
 
 export default function IndieAuthorEditProfilePage(): React.ReactElement {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { user } = useAuth()
 
@@ -158,7 +160,7 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
     e.preventDefault()
 
     if (!validateForm()) {
-      toast.error('Please fix the errors below')
+      toast.error(t('indieAuthorEditProfile.pleaseFixTheErrorsBelow'))
       return
     }
 
@@ -249,7 +251,7 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
             name="bio"
             value={formData.bio}
             onChange={handleChange}
-            placeholder="Tell us about yourself. What do you write? What inspires you?"
+            placeholder={t('indieAuthorEditProfile.tellUsAboutYourselfWhat')}
             maxLength={1000}
             rows={5}
             className={clsx(

@@ -12,6 +12,7 @@ import {
   UserX,
 } from "lucide-react"
 import { PatronStatistics } from "../../../api/api"
+import { useTranslation } from '@/i18n'
 
 type AlertFilter = "none" | "overdue" | "fines" | "inactive"
 
@@ -36,6 +37,7 @@ export function PatronStatisticsDashboard({
   onAlertClick,
   formatDate,
 }: PatronStatisticsDashboardProps) {
+  const { t } = useTranslation()
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
       {/* Dashboard Header */}
@@ -272,7 +274,7 @@ export function PatronStatisticsDashboard({
                           )}
                         </div>
                       )}
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Click to filter list</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('components.staff.patronStatisticsDashboard.clickToFilterList')}</p>
                     </button>
 
                     {/* Patrons with High Fines */}
@@ -307,7 +309,7 @@ export function PatronStatisticsDashboard({
                           )}
                         </div>
                       )}
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Click to filter list</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('components.staff.patronStatisticsDashboard.clickToFilterList2')}</p>
                     </button>
 
                     {/* Inactive Patrons */}
@@ -347,7 +349,7 @@ export function PatronStatisticsDashboard({
                           )}
                         </div>
                       )}
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Click to filter list</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('components.staff.patronStatisticsDashboard.clickToFilterList3')}</p>
                     </button>
                   </div>
                 </div>

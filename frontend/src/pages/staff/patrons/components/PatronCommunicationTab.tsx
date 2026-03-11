@@ -32,12 +32,14 @@ import {
   type PatronMessage,
 } from "../../../../api/patron-communication-api"
 import type { CommunicationSubTab } from "../types"
+import { useTranslation } from '@/i18n'
 
 interface PatronCommunicationTabProps {
   patronId: number
 }
 
 export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps) {
+  const { t } = useTranslation()
   const { token } = useAuth()
   const comm = useCommunication()
   const [expandedMessageId, setExpandedMessageId] = useState<number | null>(null)
@@ -190,7 +192,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
           {comm.patronNotes.length === 0 ? (
             <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50">
               <StickyNote className="w-10 h-10 mx-auto mb-2 opacity-40" />
-              <p className="text-sm">No staff notes for this patron</p>
+              <p className="text-sm">{t('patronCommunicationTab.noStaffNotesForThis')}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -260,7 +262,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
           {comm.patronMessages.length === 0 ? (
             <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50">
               <MessageSquare className="w-10 h-10 mx-auto mb-2 opacity-40" />
-              <p className="text-sm">No messages sent to this patron</p>
+              <p className="text-sm">{t('patronCommunicationTab.noMessagesSentToThis')}</p>
             </div>
           ) : (
             comm.patronMessages.map((msg: PatronMessage) => {

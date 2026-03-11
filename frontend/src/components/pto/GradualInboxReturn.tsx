@@ -53,7 +53,7 @@ export const GradualInboxReturn: React.FC<Props> = ({ returnDate, vacationDays }
         <Mail className="w-6 h-6 text-indigo-600" />
         <div>
           <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50">Gradual Inbox Return</h2>
-          <p className="text-sm text-earth-600 dark:text-earth-300">Ease back in without being buried</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300">{'Ease back in without being buried'}</p>
         </div>
       </div>
 
@@ -120,19 +120,19 @@ export const GradualInboxReturn: React.FC<Props> = ({ returnDate, vacationDays }
               <p className="font-medium text-red-900 dark:text-red-100 flex items-center gap-2 mb-1">
                 <AlertCircle className="w-4 h-4" /> Critical Infrastructure Issues
               </p>
-              <p className="text-sm text-red-700 dark:text-red-300">System down alerts, security issues, production failures</p>
+              <p className="text-sm text-red-700 dark:text-red-300">{'System down alerts, security issues, production failures'}</p>
             </div>
             <div className="p-3 bg-orange-50 dark:bg-orange-900/20 border-l-4 border-orange-500 rounded">
               <p className="font-medium text-orange-900 dark:text-orange-100 flex items-center gap-2 mb-1">
                 <AlertCircle className="w-4 h-4" /> Urgent Client Issues
               </p>
-              <p className="text-sm text-orange-700 dark:text-orange-300">Major client escalations, lost deals, contract issues</p>
+              <p className="text-sm text-orange-700 dark:text-orange-300">{'Major client escalations, lost deals, contract issues'}</p>
             </div>
             <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 rounded">
               <p className="font-medium text-yellow-900 dark:text-yellow-100 flex items-center gap-2 mb-1">
                 <AlertCircle className="w-4 h-4" /> Executive Priorities
               </p>
-              <p className="text-sm text-yellow-700 dark:text-yellow-300">Direct messages from leadership needing immediate attention</p>
+              <p className="text-sm text-yellow-700 dark:text-yellow-300">{'Direct messages from leadership needing immediate attention'}</p>
             </div>
           </div>
         )}
@@ -143,19 +143,19 @@ export const GradualInboxReturn: React.FC<Props> = ({ returnDate, vacationDays }
               <p className="font-medium text-earth-900 dark:text-earth-200 flex items-center gap-2 mb-1">
                 <CheckCircle className="w-4 h-4" /> Important Project Updates
               </p>
-              <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">Project status changes, milestone completions, deadline changes</p>
+              <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">{'Project status changes, milestone completions, deadline changes'}</p>
             </div>
             <div className="p-3 bg-purple-50 dark:bg-purple-900/20 border-l-4 border-purple-500 rounded">
               <p className="font-medium text-purple-900 dark:text-purple-100 flex items-center gap-2 mb-1">
                 <MessageSquare className="w-4 h-4" /> Team Messages
               </p>
-              <p className="text-sm text-purple-700 dark:text-purple-300">Follow-ups from urgent emails, team collaboration items</p>
+              <p className="text-sm text-purple-700 dark:text-purple-300">{'Follow-ups from urgent emails, team collaboration items'}</p>
             </div>
             <div className="p-3 bg-indigo-50 dark:bg-indigo-900/20 border-l-4 border-indigo-500 rounded">
               <p className="font-medium text-indigo-900 dark:text-indigo-100 flex items-center gap-2 mb-1">
                 <CheckCircle className="w-4 h-4" /> Key Decisions Made
               </p>
-              <p className="text-sm text-indigo-700 dark:text-indigo-300">Important decisions you should be aware of</p>
+              <p className="text-sm text-indigo-700 dark:text-indigo-300">{'Important decisions you should be aware of'}</p>
             </div>
           </div>
         )}
@@ -166,13 +166,13 @@ export const GradualInboxReturn: React.FC<Props> = ({ returnDate, vacationDays }
               <p className="font-medium text-green-900 dark:text-green-100 flex items-center gap-2 mb-1">
                 <CheckCircle className="w-4 h-4" /> Full Inbox Restored
               </p>
-              <p className="text-sm text-green-700 dark:text-green-300">All messages, notifications, and regular flow resume</p>
+              <p className="text-sm text-green-700 dark:text-green-300">{'All messages, notifications, and regular flow resume'}</p>
             </div>
             <div className="p-3 bg-green-50 dark:bg-green-900/20 border-l-4 border-green-500 rounded">
               <p className="font-medium text-green-900 dark:text-green-100 flex items-center gap-2 mb-1">
                 <CheckCircle className="w-4 h-4" /> You're Back to Normal
               </p>
-              <p className="text-sm text-green-700 dark:text-green-300">You've eased back in smoothly and are fully caught up</p>
+              <p className="text-sm text-green-700 dark:text-green-300">{'You\'ve eased back in smoothly and are fully caught up'}</p>
             </div>
           </div>
         )}
@@ -184,23 +184,23 @@ export const GradualInboxReturn: React.FC<Props> = ({ returnDate, vacationDays }
         <ul className="space-y-2 text-sm text-earth-700 dark:text-earth-200">
           <li className="flex gap-2">
             <span className="text-purple-600">✓</span>
-            <span>Start your day with a quick team sync to get context</span>
+            <span>{'Start your day with a quick team sync to get context'}</span>
           </li>
           <li className="flex gap-2">
             <span className="text-purple-600">✓</span>
-            <span>Don't try to catch up on everything at once</span>
+            <span>{'Don\'t try to catch up on everything at once'}</span>
           </li>
           <li className="flex gap-2">
             <span className="text-purple-600">✓</span>
-            <span>Prioritize critical items, skim lower-priority updates</span>
+            <span>{'Prioritize critical items, skim lower-priority updates'}</span>
           </li>
           <li className="flex gap-2">
             <span className="text-purple-600">✓</span>
-            <span>Take time to reconnect with colleagues</span>
+            <span>{'Take time to reconnect with colleagues'}</span>
           </li>
           <li className="flex gap-2">
             <span className="text-purple-600">✓</span>
-            <span>Remember: You're still benefiting from your time off</span>
+            <span>{'Remember: You\'re still benefiting from your time off'}</span>
           </li>
         </ul>
       </div>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Zap, Search, ChevronRight, ArrowLeft, ThumbsUp, Clock } from 'lucide-react';
 import api from '../../api/api';
+import { useTranslation } from '@/i18n'
 
 interface QuickAnswer {
   id: number;
@@ -30,6 +31,7 @@ const COMMON_QUESTIONS = [
 ];
 
 export default function QuickAnswers() {
+  const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('');
   const [activeQuery, setActiveQuery] = useState('');
   const [selectedAnswer, setSelectedAnswer] = useState<QuickAnswer | null>(null);
@@ -116,7 +118,7 @@ export default function QuickAnswers() {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder='Type your question... e.g. "How do I waive a fine?"'
-            aria-label="Search for quick answers"
+            aria-label={t('components.knowledgeBase.quickAnswers.searchForQuickAnswers')}
             className="w-full pl-10 pr-28 py-3 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 text-lg"
           />
           <button

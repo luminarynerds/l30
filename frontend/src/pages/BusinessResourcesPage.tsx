@@ -103,7 +103,7 @@ const quickAccessSections: QuickAccessSection[] = [
 const researchDatabases: ResourceCard[] = [
   {
     title: 'Reference USA',
-    description: 'Comprehensive database of U.S. businesses and consumers. Find company profiles, executive contacts, and market data for prospecting, competitive analysis, and job searching.',
+    description: t('businessResources.comprehensiveDatabaseOfUS'),
     icon: <Database aria-hidden="true" className="w-6 h-6" />,
     features: ['Company profiles', 'Consumer data', 'Industry reports', 'Executive contacts'],
     access: 'library-card',
@@ -119,7 +119,7 @@ const researchDatabases: ResourceCard[] = [
   },
   {
     title: 'SBDC Resources',
-    description: 'Small Business Development Center resources including business plan templates, financial calculators, and startup guides from our regional SBDC partner.',
+    description: t('businessResources.smallBusinessDevelopmentCenterResources'),
     icon: <Lightbulb aria-hidden="true" className="w-6 h-6" />,
     features: ['Business plan templates', 'Financial tools', 'Startup guides', 'Mentorship info'],
     access: 'free',
@@ -127,7 +127,7 @@ const researchDatabases: ResourceCard[] = [
   },
   {
     title: 'IBISWorld Industry Reports',
-    description: 'Detailed industry analysis reports covering market size, growth trends, competition, and key success factors for thousands of industries.',
+    description: t('businessResources.detailedIndustryAnalysisReportsCovering'),
     icon: <TrendingUp aria-hidden="true" className="w-6 h-6" />,
     features: ['Industry analysis', 'Market trends', 'Competitive landscape', 'Forecasts'],
     access: 'in-library',
@@ -135,7 +135,7 @@ const researchDatabases: ResourceCard[] = [
   },
   {
     title: 'Mergent Online',
-    description: 'Global business and financial information on public and private companies including annual reports, financials, and company histories.',
+    description: t('businessResources.globalBusinessAndFinancialInformation'),
     icon: <Building2 className="w-6 h-6" />,
     features: ['Company financials', 'Annual reports', 'Bond data', 'Global coverage'],
     access: 'library-card',
@@ -143,7 +143,7 @@ const researchDatabases: ResourceCard[] = [
   },
   {
     title: 'Demographics Now',
-    description: 'Location-based demographic data, consumer spending patterns, and market segmentation tools for site selection and market analysis.',
+    description: t('businessResources.locationBasedDemographicDataConsumer'),
     icon: <MapPin aria-hidden="true" className="w-6 h-6" />,
     features: ['Demographic data', 'Consumer spending', 'Market segments', 'Site selection'],
     access: 'in-library',
@@ -155,14 +155,14 @@ const researchDatabases: ResourceCard[] = [
 const careerServices: ResourceCard[] = [
   {
     title: 'Resume Writing Assistance',
-    description: 'Get personalized help crafting a professional resume. Our trained staff can review your resume, suggest improvements, and help you tailor it for specific positions.',
+    description: t('businessResources.getPersonalizedHelpCraftingA'),
     icon: <FileText aria-hidden="true" className="w-6 h-6" />,
     features: ['One-on-one consultations', 'Template library', 'ATS optimization tips', 'Cover letter help'],
     access: 'free',
   },
   {
     title: 'Job Search Databases',
-    description: 'Access premium job boards and employment resources. Search thousands of job listings, set up alerts, and research potential employers.',
+    description: t('businessResources.accessPremiumJobBoardsAnd'),
     icon: <Briefcase aria-hidden="true" className="w-6 h-6" />,
     features: ['Indeed access', 'LinkedIn Premium trials', 'Indeed Hire', 'Government job boards'],
     access: 'in-library',
@@ -170,21 +170,21 @@ const careerServices: ResourceCard[] = [
   },
   {
     title: 'Interview Preparation',
-    description: 'Practice makes perfect. Use our interview prep resources including mock interview guides, common questions by industry, and video practice tools.',
+    description: t('businessResources.practiceMakesPerfectUseOur'),
     icon: <Users aria-hidden="true" className="w-6 h-6" />,
     features: ['Mock interview guides', 'Industry-specific questions', 'Video practice room', 'Feedback sessions'],
     access: 'free',
   },
   {
     title: 'Career Counseling',
-    description: 'Schedule a session with our career services coordinator for personalized guidance on career transitions, skill development, and job search strategies.',
+    description: t('businessResources.scheduleASessionWithOur'),
     icon: <Target aria-hidden="true" className="w-6 h-6" />,
     features: ['Career assessment', 'Skill gap analysis', 'Job market insights', 'Networking tips'],
     access: 'free',
   },
   {
     title: 'Professional Attire Closet',
-    description: 'Need professional clothing for an interview? Borrow business attire from our community closet at no cost. Available in various sizes.',
+    description: t('businessResources.needProfessionalClothingForAn'),
     icon: <Award aria-hidden="true" className="w-6 h-6" />,
     features: ['Business suits', 'Dress shirts', 'Accessories', 'All sizes available'],
     access: 'free',
@@ -195,7 +195,7 @@ const careerServices: ResourceCard[] = [
 const smallBusinessSupport: ResourceCard[] = [
   {
     title: 'Business Plan Templates',
-    description: 'Comprehensive business plan templates and guides to help you structure your ideas, plan your finances, and present to investors or lenders.',
+    description: t('businessResources.comprehensiveBusinessPlanTemplatesAnd'),
     icon: <FileText aria-hidden="true" className="w-6 h-6" />,
     features: ['Multiple formats', 'Financial projections', 'Marketing sections', 'Executive summary guides'],
     access: 'free',
@@ -203,14 +203,14 @@ const smallBusinessSupport: ResourceCard[] = [
   },
   {
     title: 'Market Research Tools',
-    description: 'Access tools and databases to research your target market, analyze competitors, and identify opportunities in your industry.',
+    description: t('businessResources.accessToolsAndDatabasesTo'),
     icon: <TrendingUp aria-hidden="true" className="w-6 h-6" />,
     features: ['Competitor analysis', 'Market sizing', 'Customer demographics', 'Industry trends'],
     access: 'library-card',
   },
   {
     title: 'Business Licensing Guide',
-    description: 'Navigate the licensing process with our comprehensive guide covering local, provincial, and federal business registration requirements.',
+    description: t('businessResources.navigateTheLicensingProcessWith'),
     icon: <Scale aria-hidden="true" className="w-6 h-6" />,
     features: ['License checklist', 'Permit requirements', 'Registration links', 'Fee schedules'],
     access: 'free',
@@ -218,7 +218,7 @@ const smallBusinessSupport: ResourceCard[] = [
   },
   {
     title: 'SCORE Mentorship',
-    description: 'Connect with experienced business mentors through SCORE. Get free, confidential advice from volunteers with real-world business experience.',
+    description: t('businessResources.connectWithExperiencedBusinessMentors'),
     icon: <Users2 className="w-6 h-6" />,
     features: ['One-on-one mentoring', 'Industry experts', 'Ongoing support', 'Workshop access'],
     access: 'free',
@@ -226,14 +226,14 @@ const smallBusinessSupport: ResourceCard[] = [
   },
   {
     title: 'Funding Resources',
-    description: 'Explore funding options including grants, loans, and investor resources. Learn about SBA loans, microloans, and crowdfunding platforms.',
+    description: t('businessResources.exploreFundingOptionsIncludingGrants'),
     icon: <DollarSign aria-hidden="true" className="w-6 h-6" />,
     features: ['Grant databases', 'SBA loan info', 'Microloan programs', 'Investor guides'],
     access: 'free',
   },
   {
     title: 'Marketing Toolkit',
-    description: 'Free marketing resources including social media guides, email marketing templates, and branding basics for small businesses.',
+    description: t('businessResources.freeMarketingResourcesIncludingSocial'),
     icon: <Megaphone aria-hidden="true" className="w-6 h-6" />,
     features: ['Social media guides', 'Email templates', 'Branding basics', 'Marketing calendar'],
     access: 'free',
@@ -245,14 +245,14 @@ const smallBusinessSupport: ResourceCard[] = [
 const financialLiteracy: ResourceCard[] = [
   {
     title: 'Tax Preparation Resources',
-    description: 'Free tax preparation assistance through VITA (Volunteer Income Tax Assistance) and access to tax preparation software during tax season.',
+    description: t('businessResources.freeTaxPreparationAssistanceThrough'),
     icon: <Calculator aria-hidden="true" className="w-6 h-6" />,
     features: ['VITA assistance', 'Tax software access', 'Deduction guides', 'Self-employment help'],
     access: 'free',
   },
   {
     title: 'Small Business Accounting',
-    description: 'Resources for small business financial management including bookkeeping basics, QuickBooks training, and cash flow management.',
+    description: t('businessResources.resourcesForSmallBusinessFinancial'),
     icon: <Settings aria-hidden="true" className="w-6 h-6" />,
     features: ['Bookkeeping guides', 'QuickBooks training', 'Invoice templates', 'Cash flow tools'],
     access: 'free',
@@ -294,25 +294,25 @@ const facilities = [
 const technology = [
   {
     name: 'Printing & Copying',
-    description: 'Black & white and color printing available. Volume discounts for business customers.',
+    description: t('businessResources.blackWhiteAndColorPrinting'),
     pricing: 'B&W: $0.10/page | Color: $0.25/page',
     icon: <Printer aria-hidden="true" className="w-5 h-5" />,
   },
   {
     name: 'Scanning',
-    description: 'Scan documents to email, USB, or cloud storage. OCR available for text recognition.',
+    description: t('businessResources.scanDocumentsToEmailUsb'),
     pricing: 'Free',
     icon: <Monitor aria-hidden="true" className="w-5 h-5" />,
   },
   {
     name: 'Fax Services',
-    description: 'Send and receive faxes. Cover sheets provided.',
+    description: t('businessResources.sendAndReceiveFaxesCover'),
     pricing: 'Local: $1 | Long distance: $2 | Incoming: $0.50/page',
     icon: <Phone aria-hidden="true" className="w-5 h-5" />,
   },
   {
     name: 'Notary Services',
-    description: 'Notary public available by appointment for business documents.',
+    description: t('businessResources.notaryPublicAvailableByAppointment'),
     pricing: 'Free for basic notarization',
     icon: <FileText aria-hidden="true" className="w-5 h-5" />,
   },
@@ -321,28 +321,28 @@ const technology = [
 const localPartners = [
   {
     name: 'Little Schitt Creek Chamber of Commerce',
-    description: 'Local business networking, advocacy, and community events',
+    description: t('businessResources.localBusinessNetworkingAdvocacyAnd'),
     address: '456 Commerce Way',
     phone: '(555) 123-2345',
     services: ['Networking events', 'Business directory', 'Advocacy'],
   },
   {
     name: 'Small Business Development Center',
-    description: 'Free business counseling, workshops, and training programs',
+    description: t('businessResources.freeBusinessCounselingWorkshopsAnd'),
     address: '789 Enterprise Blvd',
     phone: '(555) 123-3456',
     services: ['Free counseling', 'Workshops', 'Loan assistance'],
   },
   {
     name: 'Economic Development Office',
-    description: 'Grants, incentives, and business attraction programs',
+    description: t('businessResources.grantsIncentivesAndBusinessAttraction'),
     address: '123 Main Street, Suite 200',
     phone: '(555) 123-4568',
     services: ['Grant programs', 'Tax incentives', 'Site selection'],
   },
   {
     name: 'Workforce Development Board',
-    description: 'Employment services, training programs, and hiring incentives',
+    description: t('businessResources.employmentServicesTrainingProgramsAnd'),
     address: '300 Employment Circle',
     phone: '(555) 123-5678',
     services: ['Job training', 'Hiring programs', 'Skill assessments'],
@@ -542,7 +542,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
         {activeTab === 'databases' && (
           <div>
             <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6 mb-8">
-              <h3 className="font-semibold text-earth-800 dark:text-lsc-orange-light/80 mb-2">Need Help Getting Started?</h3>
+              <h3 className="font-semibold text-earth-800 dark:text-lsc-orange-light/80 mb-2">{t('businessResources.needHelpGettingStarted')}</h3>
               <p className="text-lsc-orange dark:text-lsc-orange-light text-sm">
                 Our reference librarians can help you navigate these databases and find the information you need.
                 Stop by the reference desk or call (555) 867-5309 for assistance.
@@ -620,7 +620,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
         {activeTab === 'financial' && (
           <div>
             <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6 mb-8">
-              <h3 className="font-semibold text-green-800 dark:text-green-200 mb-2">Free Tax Preparation (VITA)</h3>
+              <h3 className="font-semibold text-green-800 dark:text-green-200 mb-2">{t('businessResources.freeTaxPreparationVita')}</h3>
               <p className="text-green-700 dark:text-green-300 text-sm">
                 Volunteer Income Tax Assistance available February 1 - April 15. Free tax preparation for qualifying individuals.
                 Appointments required - call (555) 867-5309 starting January 15.

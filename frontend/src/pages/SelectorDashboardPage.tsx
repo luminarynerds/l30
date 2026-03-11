@@ -49,6 +49,7 @@ import {
 import type {
   PurchaseOrderResponse,
 } from '../api/domains/admin/acquisition-po-api'
+import { useTranslation } from '@/i18n'
 
 // ─── Tab type ───────────────────────────────────────────────────
 type SelectorTab = 'requests' | 'intelligence' | 'selection' | 'orders'
@@ -62,6 +63,7 @@ const TAB_CONFIG: { id: SelectorTab; label: string; icon: React.ElementType }[] 
 
 // ─── Helpers ────────────────────────────────────────────────────
 function formatDate(iso: string | null): string {
+  const { t } = useTranslation()
   if (!iso) return '—'
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
@@ -242,7 +244,7 @@ function RequestsPanel({ token }: { token: string | null }) {
       return addToSelectionList(data)
     },
     onSuccess: () => {
-      toast.success('Approved and added to selection list')
+      toast.success(t('selectorDashboard.approvedAndAddedToSelection'))
       queryClient.invalidateQueries({ queryKey: ['selectors'] })
     },
     onError: () => toast.error('Failed to quick-add'),
@@ -271,7 +273,7 @@ function RequestsPanel({ token }: { token: string | null }) {
         <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/50">
           <Inbox className="w-12 h-12 mx-auto mb-3 opacity-40" />
           <p className="text-lg font-medium">No pending requests</p>
-          <p className="text-sm mt-1">All patron purchase requests have been reviewed</p>
+          <p className="text-sm mt-1">{t('selectorDashboard.allPatronPurchaseRequestsHave')}</p>
         </div>
       ) : (
         <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
@@ -402,7 +404,7 @@ function RequestsPanel({ token }: { token: string | null }) {
               onChange={e => setDeclineReason(e.target.value)}
               rows={3}
               className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-              placeholder="Enter the reason for declining..."
+              placeholder={t('selectorDashboard.enterTheReasonForDeclining')}
             />
           </div>
         </div>
@@ -449,7 +451,7 @@ function IntelligencePanel({ report }: { report: CollectionIntelligenceReport | 
       return addToSelectionList(data)
     },
     onSuccess: () => {
-      toast.success('Added to selection list')
+      toast.success(t('selectorDashboard.addedToSelectionList'))
       queryClient.invalidateQueries({ queryKey: ['selectors', 'selection-list'] })
     },
     onError: () => toast.error('Failed to add'),
@@ -471,10 +473,10 @@ function IntelligencePanel({ report }: { report: CollectionIntelligenceReport | 
     mutationFn: (item: CollectionInsightItem) =>
       addInsightToPurchaseConsideration(buildInsightData(item)),
     onSuccess: () => {
-      toast.success('Added to selection list')
+      toast.success(t('selectorDashboard.addedToSelectionList2'))
       queryClient.invalidateQueries({ queryKey: ['selectors', 'selection-list'] })
     },
-    onError: () => toast.error('Failed to add insight'),
+    onError: () => toast.error(t('selectorDashboard.failedToAddInsight')),
   })
 
   const addAllInsightsMut = useMutation({
@@ -484,10 +486,10 @@ function IntelligencePanel({ report }: { report: CollectionIntelligenceReport | 
       }
     },
     onSuccess: () => {
-      toast.success('All items added to selection list')
+      toast.success(t('selectorDashboard.allItemsAddedToSelection'))
       queryClient.invalidateQueries({ queryKey: ['selectors', 'selection-list'] })
     },
-    onError: () => toast.error('Failed to add some items'),
+    onError: () => toast.error(t('selectorDashboard.failedToAddSomeItems')),
   })
 
   const toggleCard = (key: string) => {
@@ -512,7 +514,7 @@ function IntelligencePanel({ report }: { report: CollectionIntelligenceReport | 
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleSearch()}
-              placeholder="Search by title, author, or ISBN..."
+              placeholder={t('selectorDashboard.searchByTitleAuthorOr')}
               className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
@@ -699,7 +701,7 @@ function SelectionListPanel() {
       setConvertFund(null)
       queryClient.invalidateQueries({ queryKey: ['selectors'] })
     },
-    onError: () => toast.error('Failed to convert to PO'),
+    onError: () => toast.error(t('selectorDashboard.failedToConvertToPo')),
   })
 
   const items = selData?.items ?? []
@@ -784,8 +786,8 @@ function SelectionListPanel() {
       {items.length === 0 ? (
         <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/50">
           <ListChecks className="w-12 h-12 mx-auto mb-3 opacity-40" />
-          <p className="text-lg font-medium">Selection list is empty</p>
-          <p className="text-sm mt-1">Add items from patron requests or collection intelligence</p>
+          <p className="text-lg font-medium">{t('selectorDashboard.selectionListIsEmpty')}</p>
+          <p className="text-sm mt-1">{t('selectorDashboard.addItemsFromPatronRequests')}</p>
         </div>
       ) : (
         <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
@@ -870,7 +872,7 @@ function SelectionListPanel() {
       <Modal
         isOpen={showConvertModal}
         onClose={() => setShowConvertModal(false)}
-        title="Convert to Purchase Order"
+        title={t('selectorDashboard.convertToPurchaseOrder')}
         size="md"
         footer={
           <>
@@ -948,11 +950,11 @@ function OrdersPanel() {
   const emailMut = useMutation({
     mutationFn: (poId: number) => emailPurchaseOrderToVendor(poId),
     onSuccess: () => {
-      toast.success('PO emailed to vendor')
+      toast.success(t('selectorDashboard.poEmailedToVendor'))
       setEmailTarget(null)
       queryClient.invalidateQueries({ queryKey: ['selectors', 'orders'] })
     },
-    onError: () => toast.error('Failed to email vendor'),
+    onError: () => toast.error(t('selectorDashboard.failedToEmailVendor')),
   })
 
   const submitForApprovalMut = useMutation({
@@ -999,7 +1001,7 @@ function OrdersPanel() {
         <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/50">
           <ShoppingCart className="w-12 h-12 mx-auto mb-3 opacity-40" />
           <p className="text-lg font-medium">No purchase orders</p>
-          <p className="text-sm mt-1">Convert selection list items to create purchase orders</p>
+          <p className="text-sm mt-1">{t('selectorDashboard.convertSelectionListItemsTo')}</p>
         </div>
       ) : (
         statusGroups.map(group => {

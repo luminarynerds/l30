@@ -14,6 +14,7 @@ import {
   Timer,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { useTranslation } from '@/i18n'
 interface SchedulerConfig {
   scheduler_enabled: boolean;
   scheduler_timezone: string;
@@ -59,6 +60,7 @@ const TIMEZONE_OPTIONS = [
 ];
 
 export default function AdminSchedulerSettingsPage() {
+  const { t } = useTranslation()
   const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
   const [saving, setSaving] = useState(false);
   const [config, setConfig] = useState<SchedulerConfig>(DEFAULT_SCHEDULER_CONFIG);
@@ -99,7 +101,7 @@ export default function AdminSchedulerSettingsPage() {
       };
       await api.patch(`${API_BASE}/organization-features`, payload);
       await refetch();
-      toast.success('Scheduler settings updated successfully');
+      toast.success(t('admin.adminSchedulerSettings.schedulerSettingsUpdatedSuccessfully'));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       toast.error(err.response?.data?.detail || 'Failed to update scheduler settings');
@@ -149,7 +151,7 @@ export default function AdminSchedulerSettingsPage() {
             <div className="flex items-center justify-between py-3">
               <div>
                 <h3 className="font-medium text-earth-900 dark:text-white">Scheduler Enabled</h3>
-                <p className="text-sm text-earth-600 dark:text-earth-300">Enable or disable the background job scheduler</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">{t('admin.adminSchedulerSettings.enableOrDisableTheBackground')}</p>
               </div>
               <button
                 type="button"
@@ -191,7 +193,7 @@ export default function AdminSchedulerSettingsPage() {
                 <option value="sqlalchemy">SQLAlchemy (Persistent)</option>
                 <option value="memory">Memory (Non-persistent)</option>
               </select>
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Persistent store survives restarts</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSchedulerSettings.persistentStoreSurvivesRestarts')}</p>
             </div>
 
             <div>
@@ -220,7 +222,7 @@ export default function AdminSchedulerSettingsPage() {
                 onChange={(e) => handleNumberChange('hold_expiry_days', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Days before unclaimed holds expire</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSchedulerSettings.daysBeforeUnclaimedHoldsExpire')}</p>
             </div>
 
             <div>
@@ -252,7 +254,7 @@ export default function AdminSchedulerSettingsPage() {
             <div className="flex items-center justify-between py-3">
               <div>
                 <h3 className="font-medium text-earth-900 dark:text-white">Retry Enabled</h3>
-                <p className="text-sm text-earth-600 dark:text-earth-300">Automatically retry failed jobs</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">{t('admin.adminSchedulerSettings.automaticallyRetryFailedJobs')}</p>
               </div>
               <button
                 type="button"
@@ -294,7 +296,7 @@ export default function AdminSchedulerSettingsPage() {
                 onChange={(e) => handleNumberChange('scheduler_retry_initial_delay', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Wait time before first retry</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSchedulerSettings.waitTimeBeforeFirstRetry')}</p>
             </div>
 
             <div>
@@ -309,7 +311,7 @@ export default function AdminSchedulerSettingsPage() {
                 onChange={(e) => handleNumberChange('scheduler_retry_max_delay', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Maximum wait between retries</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSchedulerSettings.maximumWaitBetweenRetries')}</p>
             </div>
           </div>
         </div>
@@ -327,7 +329,7 @@ export default function AdminSchedulerSettingsPage() {
             <div className="flex items-center justify-between py-3">
               <div>
                 <h3 className="font-medium text-earth-900 dark:text-white">Alerts Enabled</h3>
-                <p className="text-sm text-earth-600 dark:text-earth-300">Send alerts when jobs fail</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">{t('admin.adminSchedulerSettings.sendAlertsWhenJobsFail')}</p>
               </div>
               <button
                 type="button"
@@ -353,7 +355,7 @@ export default function AdminSchedulerSettingsPage() {
                 placeholder="admin@library.com"
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Falls back to system from-email if empty</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSchedulerSettings.fallsBackToSystemFrom')}</p>
             </div>
 
             <div>

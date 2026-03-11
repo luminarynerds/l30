@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import QRCode from 'qrcode.react';
 import { Download, Copy } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface QRCodeGeneratorProps {
   reservationId: number;
@@ -12,6 +13,7 @@ interface QRCodeGeneratorProps {
  * Can be scanned to check in or bookmarked for later
  */
 export default function QRCodeGenerator({ reservationId, roomName }: QRCodeGeneratorProps) {
+  const { t } = useTranslation()
   const qrRef = useRef<HTMLDivElement>(null);
 
   const qrValue = `${window.location.origin}/walk-in/booking/${reservationId}`;
@@ -46,7 +48,7 @@ export default function QRCodeGenerator({ reservationId, roomName }: QRCodeGener
       </div>
 
       <div className="text-center text-sm text-earth-600 dark:text-earth-300">
-        <p className="mb-2">Scan with phone camera or show at entrance</p>
+        <p className="mb-2">{t('components.walkIn.qRCodeGenerator.scanWithPhoneCameraOr')}</p>
         <p className="text-xs text-earth-600 dark:text-earth-300">Reservation ID: {reservationId}</p>
       </div>
 

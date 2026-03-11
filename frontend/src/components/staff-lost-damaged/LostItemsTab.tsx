@@ -4,6 +4,7 @@ import {
 import type { LostItemRecord } from "../../api/staff-api"
 import { getLostStatusColor, getLostTypeLabel } from "../../utils/status-colors"
 import { formatStatus, formatDate, formatCurrency } from "../../utils/format-utils"
+import { useTranslation } from '@/i18n'
 
 interface LostItemsTabProps {
   lostItemsData: { items: LostItemRecord[]; total: number } | undefined
@@ -30,6 +31,7 @@ export function LostItemsTab({
   setShowFoundModal,
   setShowWriteOffModal,
 }: LostItemsTabProps): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <div className="space-y-4">
       {/* Filters */}
@@ -144,7 +146,7 @@ export function LostItemsTab({
         ) : (
           <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
             <FileX className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p>No lost items found</p>
+            <p>{t('components.staffLostDamaged.lostItemsTab.noLostItemsFound')}</p>
           </div>
         )}
       </div>

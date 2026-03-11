@@ -12,6 +12,7 @@ import {
   Calendar,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 interface StatCard {
   title: string
@@ -61,6 +62,7 @@ export default function StaffOperationsStatistics({
   autoRefresh = false,
   refreshInterval = 5 * 60 * 1000, // 5 minutes
 }: StaffOperationsStatisticsProps) {
+  const { t } = useTranslation()
   const [stats, setStats] = useState<StaffStatistics | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date())
@@ -78,7 +80,7 @@ export default function StaffOperationsStatistics({
       onRefresh?.()
     } catch (error: unknown) {
       console.error("Error fetching statistics:", error)
-      toast.error("Failed to load statistics")
+      toast.error(t('components.staff.staffOperationsStatistics.failedToLoadStatistics'))
       // Set mock data for demonstration
       setStats({
         total_checkouts_today: 142,

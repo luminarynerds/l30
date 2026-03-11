@@ -21,6 +21,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
+import { useTranslation } from '@/i18n'
 
 interface ClosureData {
   id: number
@@ -39,6 +40,7 @@ interface ClosureData {
 }
 
 export default function EmergencyOperationsClosurePage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -94,7 +96,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
       setClosures(data)
     } catch (error: unknown) {
       console.error("Error loading closures:", error)
-      toast.error("Failed to load closures")
+      toast.error(t('emergencyOperationsClosure.failedToLoadClosures'))
     } finally {
       setIsLoading(false)
     }
@@ -102,7 +104,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
 
   const handleCreateClosure = async () => {
     if (!form.closure_reason || !form.reason_details || !form.closure_start) {
-      toast.error("Please fill in all required fields")
+      toast.error(t('emergencyOperationsClosure.pleaseFillInAllRequired'))
       return
     }
 
@@ -117,13 +119,13 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
         severity_level: form.severity_level,
       })
 
-      toast.success("Building closure created successfully")
+      toast.success(t('emergencyOperationsClosure.buildingClosureCreatedSuccessfully'))
       setShowCreateModal(false)
       resetForm()
       loadClosures()
     } catch (error: unknown) {
       console.error("Error creating closure:", error)
-      toast.error("Failed to create closure")
+      toast.error(t('emergencyOperationsClosure.failedToCreateClosure'))
     } finally {
       setIsSaving(false)
     }
@@ -141,7 +143,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
       loadClosures()
     } catch (error: unknown) {
       console.error("Error notifying patrons:", error)
-      toast.error("Failed to notify patrons")
+      toast.error(t('emergencyOperationsClosure.failedToNotifyPatrons'))
     } finally {
       setIsSaving(false)
     }
@@ -179,7 +181,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
             </button>
             <div>
               <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Building Closure Management</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">Communicate closures and manage patron notifications</p>
+              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsClosure.communicateClosuresAndManagePatron')}</p>
             </div>
           </div>
           <button
@@ -346,7 +348,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
         ) : (
           <div className="bg-earth-50 dark:bg-earth-800/20 border-2 border-earth-200 dark:border-earth-700 rounded-lg p-8 text-center mb-8">
             <Building2 className="w-12 h-12 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-3" />
-            <p className="text-earth-700 dark:text-earth-200">No active building closures</p>
+            <p className="text-earth-700 dark:text-earth-200">{t('emergencyOperationsClosure.noActiveBuildingClosures')}</p>
           </div>
         )}
 
@@ -414,7 +416,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                 <textarea
                   value={form.reason_details}
                   onChange={(e) => setForm({ ...form, reason_details: e.target.value })}
-                  placeholder="Provide details about the closure..."
+                  placeholder={t('emergencyOperationsClosure.provideDetailsAboutTheClosure')}
                   className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-red-500 outline-none"
                   rows={3}
                 />

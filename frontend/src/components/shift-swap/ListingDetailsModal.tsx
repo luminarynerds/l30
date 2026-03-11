@@ -7,6 +7,7 @@
 import React, { useState } from 'react'
 import { Modal } from '../ui/Modal'
 import { Listing } from '../../pages/ShiftSwapBoard'
+import { useTranslation } from '@/i18n'
 
 interface Props {
   listing: Listing
@@ -21,6 +22,7 @@ export const ListingDetailsModal: React.FC<Props> = ({
   onClaim,
   onRefresh,
 }) => {
+  const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [showClaimForm, setShowClaimForm] = useState(false)
@@ -197,13 +199,13 @@ export const ListingDetailsModal: React.FC<Props> = ({
           )}
 
           <div className="form-group">
-            <label htmlFor="message">Message to Staff Member</label>
+            <label htmlFor="message">{t('components.shiftSwap.listingDetails.messageToStaffMember')}</label>
             <textarea
               id="message"
               name="message"
               value={claimData.message}
               onChange={handleClaimChange}
-              placeholder="Any notes about your availability or preferences..."
+              placeholder={t('components.shiftSwap.listingDetails.anyNotesAboutYourAvailability')}
               rows={3}
             />
           </div>

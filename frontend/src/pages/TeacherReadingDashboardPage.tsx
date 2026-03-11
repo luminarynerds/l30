@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 interface SchoolBadge {
   id: number
@@ -54,6 +55,7 @@ interface ReadingProgram {
 }
 
 export default function TeacherReadingDashboardPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token } = useAuth()
   const [schoolId, setSchoolId] = useState<number | null>(null)
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'active' | 'completed'>('all')
@@ -65,7 +67,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
         <div className="max-w-4xl mx-auto px-4 text-center">
           <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Authentication Required</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Please log in to access this dashboard</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('teacherReadingDashboard.pleaseLogInToAccess')}</p>
         </div>
       </div>
     )
@@ -278,7 +280,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
             <div className="divide-y divide-lsc-dark/5 dark:divide-lsc-cream/5">
               {filteredPrograms.length === 0 ? (
                 <div className="p-6 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
-                  <p>No reading programs found. Create one to get started!</p>
+                  <p>{t('teacherReadingDashboard.noReadingProgramsFoundCreate')}</p>
                 </div>
               ) : (
                 filteredPrograms.map((program) => (

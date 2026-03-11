@@ -5,6 +5,7 @@ import { BookOpen, Clock, Download, RotateCcw, Loader2, ExternalLink } from 'luc
 import toast from 'react-hot-toast'
 import api from '@/api/client'
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface ActiveBorrow {
   id: number
@@ -20,6 +21,7 @@ interface ActiveBorrow {
 }
 
 export default function IndieMyBorrowsPage() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
 
   const { data: borrows, isLoading } = useQuery<ActiveBorrow[]>({
@@ -63,7 +65,7 @@ export default function IndieMyBorrowsPage() {
       ) : !borrows?.length ? (
         <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <BookOpen className="h-12 w-12 mx-auto text-earth-300 dark:text-earth-600 mb-4" />
-          <p className="text-earth-500 dark:text-earth-400 mb-2">No borrowed indie books</p>
+          <p className="text-earth-500 dark:text-earth-400 mb-2">{t('indieMyBorrows.noBorrowedIndieBooks')}</p>
           <Link to="/indie" className="text-lsc-blue hover:underline text-sm">
             Discover indie books to borrow
           </Link>
@@ -176,7 +178,7 @@ export function IndieBorrowsTab() {
     return (
       <div className="text-center py-12">
         <BookOpen className="h-10 w-10 mx-auto text-earth-300 dark:text-earth-600 mb-3" />
-        <p className="text-earth-500 dark:text-earth-400 mb-2">No borrowed indie books</p>
+        <p className="text-earth-500 dark:text-earth-400 mb-2">{t('indieMyBorrows.noBorrowedIndieBooks2')}</p>
         <Link to="/indie" className="text-lsc-blue hover:underline text-sm">Browse indie catalog</Link>
       </div>
     )

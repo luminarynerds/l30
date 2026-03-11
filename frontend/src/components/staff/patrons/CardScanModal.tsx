@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react"
 import { X, Barcode, Loader2, AlertCircle } from "lucide-react"
 import { PatronContextCard } from "./PatronContextCard"
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface CardScanModalProps {
   isOpen: boolean
@@ -9,6 +10,7 @@ interface CardScanModalProps {
 }
 
 export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
+  const { t } = useTranslation()
   const [input, setInput] = useState("")
   const [foundPatronId, setFoundPatronId] = useState<number | null>(null)
   const [loading, setLoading] = useState(false)
@@ -115,7 +117,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
                     setInput(e.target.value)
                     setError(null)
                   }}
-                  placeholder="Scan card or enter patron info..."
+                  placeholder={t('components.staff.cardScan.scanCardOrEnterPatron')}
                   className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   disabled={loading}
                 />

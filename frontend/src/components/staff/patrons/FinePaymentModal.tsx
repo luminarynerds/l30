@@ -4,6 +4,7 @@ import FocusTrap from 'focus-trap-react'
 import { makePartialPayment, type Patron, type PaymentMethod } from '@/api/staff-api'
 import { getAccessToken } from '@/utils/tokenStore'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 interface FinePaymentModalProps {
   isOpen: boolean
@@ -24,6 +25,7 @@ export function FinePaymentModal({
   patronId,
   fineId,
 }: FinePaymentModalProps) {
+  const { t } = useTranslation()
   const [paymentAmount, setPaymentAmount] = useState<string>(Number(balance).toFixed(2))
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash')
   const [notes, setNotes] = useState('')
@@ -48,7 +50,7 @@ export function FinePaymentModal({
 
       const amount = parseFloat(paymentAmount)
       if (isNaN(amount) || amount <= 0) {
-        toast.error('Please enter a valid payment amount')
+        toast.error(t('components.staff.finePayment.pleaseEnterAValidPayment'))
         return
       }
 
@@ -61,7 +63,7 @@ export function FinePaymentModal({
       try {
         const token = getAccessToken()
         if (!token) {
-          toast.error('Authentication required. Please log in.')
+          toast.error(t('components.staff.finePayment.authenticationRequiredPleaseLogIn'))
           return
         }
 
@@ -185,7 +187,7 @@ export function FinePaymentModal({
                   onChange={(e) => setNotes(e.target.value)}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
                   rows={2}
-                  placeholder="Payment reference, check number, etc."
+                  placeholder={t('components.staff.finePayment.paymentReferenceCheckNumberEtc')}
                 />
               </div>
 

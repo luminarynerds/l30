@@ -4,6 +4,7 @@ import type { SkillAssessmentQuestion } from './types';
 import { skillsApi } from './api';
 import { Modal } from '../ui/Modal';
 import ConfirmDialog from '../ConfirmDialog';
+import { useTranslation } from '@/i18n'
 
 interface Props {
   isOpen: boolean;
@@ -22,6 +23,7 @@ export const SkillAssessment: React.FC<Props> = ({
   onSuccess,
   onShowToast,
 }) => {
+  const { t } = useTranslation()
   const [questions, setQuestions] = useState<SkillAssessmentQuestion[]>([]);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(false);
@@ -252,7 +254,7 @@ export const SkillAssessment: React.FC<Props> = ({
               onChange={(e) =>
                 setNewQuestion((prev) => ({ ...prev, correct_answer: e.target.value }))
               }
-              placeholder="Enter the correct answer..."
+              placeholder={t('components.training.skillAssessment.enterTheCorrectAnswer')}
               className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
             />
             {errors.correct_answer && (
@@ -270,7 +272,7 @@ export const SkillAssessment: React.FC<Props> = ({
               onChange={(e) =>
                 setNewQuestion((prev) => ({ ...prev, explanation: e.target.value }))
               }
-              placeholder="Explain why this is the correct answer..."
+              placeholder={t('components.training.skillAssessment.explainWhyThisIsThe')}
               rows={3}
               className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
             />
@@ -299,7 +301,7 @@ export const SkillAssessment: React.FC<Props> = ({
       {!initialLoading && questions.length === 0 && !showPreview && (
         <div className="rounded-xl border-2 border-dashed border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-brown/50 p-12 text-center">
           <ClipboardList aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No questions yet. Add your first question above.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.training.skillAssessment.noQuestionsYetAddYour')}</p>
         </div>
       )}
 
@@ -373,7 +375,7 @@ export const SkillAssessment: React.FC<Props> = ({
               <div className="my-4 rounded-xl border border-lsc-border bg-white p-4 dark:border-earth-700 dark:bg-earth-800">
                 <input
                   type="text"
-                  placeholder="Staff response would go here..."
+                  placeholder={t('components.training.skillAssessment.staffResponseWouldGoHere')}
                   className="w-full border-0 bg-transparent text-lsc-dark/70 placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream/80"
                   disabled
                 />

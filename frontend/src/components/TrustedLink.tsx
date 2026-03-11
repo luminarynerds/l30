@@ -25,6 +25,7 @@
 
 import React from 'react'
 import { ExternalLink } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 export type TrustBadgeColor = 'orange' | 'blue' | 'green' | 'purple' | 'gray'
 
@@ -93,6 +94,7 @@ const TrustedLink = React.forwardRef<HTMLAnchorElement, TrustedLinkProps>(
     },
     ref
   ) => {
+    const { t } = useTranslation()
     // Extract domain from full URL if full URL was passed
     const displayDomain = domain.replace(/^https?:\/\//, '').split('/')[0]
 
@@ -167,7 +169,7 @@ const TrustedLink = React.forwardRef<HTMLAnchorElement, TrustedLinkProps>(
               {isVerified && (
                 <span
                   className="flex items-center gap-1 text-xs font-bold text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/30 px-2 py-1 rounded whitespace-nowrap"
-                  title="This resource has been verified by the library"
+                  title={t('components.trustedLink.thisResourceHasBeenVerified')}
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-green-600 dark:bg-green-400" />
                   <span>Verified</span>

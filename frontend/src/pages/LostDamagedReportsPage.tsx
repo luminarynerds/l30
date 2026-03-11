@@ -26,8 +26,10 @@ import {
   AccessibleChartWrapper,
 } from "../components/charts/AccessibleChartWrapper"
 import { useLostDamagedColors, useChartColors, useChartTooltipStyle } from "../hooks/useChartColors"
+import { useTranslation } from '@/i18n'
 
 export default function LostDamagedReportsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { token, isLoading: authLoading, isAuthenticated } = useAuth()
   const [isLoading, setIsLoading] = useState(true)
   const COLORS = useLostDamagedColors()
@@ -64,7 +66,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
       setPatronRisk(reports.patronRisk)
     } catch (_err) {
       console.error(_err)
-      toast.error("Failed to load lost & damaged reports")
+      toast.error(t('lostDamagedReports.failedToLoadLostDamaged'))
     } finally {
       setIsLoading(false)
     }
@@ -78,13 +80,13 @@ export default function LostDamagedReportsPage(): React.ReactElement {
 
   const exportToCSV = (data: unknown[], filename: string) => {
     if (data.length === 0) {
-      toast.error("No data to export")
+      toast.error(t('lostDamagedReports.noDataToExport'))
       return
     }
     const firstRow = data[0] as Record<string, unknown>
     const headers = Object.keys(firstRow).join(",")
     const rows = data.map(row => Object.values(row as Record<string, unknown>).join(",")).join("\n")
-    const csv = `${headers}\${rows}`
+    const csv = `${headers}\n${rows}`
     const blob = new Blob([csv], { type: "text/csv" })
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
@@ -124,7 +126,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
   ] : []
 
   return (
-    <StaffLayout title="Lost & Damaged Items Reports">
+    <StaffLayout title={t('lostDamagedReports.lostDamagedItemsReports')}>
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
@@ -303,7 +305,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                 <button
                   onClick={() => chargesByType && exportToCSV([chargesByType], "charges-by-type.csv")}
                   className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
-                  aria-label="Export charges by type to CSV"
+                  aria-label={t('lostDamagedReports.exportChargesByTypeTo')}
                 >
                   <Download aria-hidden="true" className="w-4 h-4" />
                   Export
@@ -390,14 +392,14 @@ export default function LostDamagedReportsPage(): React.ReactElement {
               <button
                 onClick={() => exportToCSV(lostByCategory, "lost-by-category.csv")}
                 className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
-                aria-label="Export lost items by category to CSV"
+                aria-label={t('lostDamagedReports.exportLostItemsByCategory')}
               >
                 <Download aria-hidden="true" className="w-4 h-4" />
                 Export
               </button>
             </div>
             <AccessibleChartWrapper
-              title="Lost Items by Category"
+              title={t('lostDamagedReports.lostItemsByCategory')}
               description="Count and total value of lost items grouped by item type"
               data={lostByCategory as unknown as Record<string, unknown>[]}
               columns={[
@@ -468,7 +470,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
               <button
                 onClick={() => exportToCSV(monthlyTrend, "monthly-trend.csv")}
                 className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
-                aria-label="Export monthly trends to CSV"
+                aria-label={t('lostDamagedReports.exportMonthlyTrendsToCsv')}
               >
                 <Download aria-hidden="true" className="w-4 h-4" />
                 Export

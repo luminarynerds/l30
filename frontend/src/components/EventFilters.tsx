@@ -2,21 +2,12 @@ import { useState } from 'react'
 import { Search, X, Filter, History, Tag, ChevronDown, Users, Layers } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import type { EventFilters } from '@/api/api'
+import { getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
 
-// Normalize raw/snake_case categories to display names and deduplicate
-const CATEGORY_DISPLAY_NAMES: Record<string, string> = {
-  'book_club': 'Book clubs', 'children': "Children's programs",
-  'childrens_programs': "Children's programs", 'social': 'Community',
-  'workshop': 'Workshop', 'community_meetings': 'Community meetings',
-  'crafts_and_maker_events': 'Crafts and maker events',
-  'movie_screenings': 'Movie screenings', 'stem_programs': 'STEM programs',
-  'author_visits': 'Author visits', 'teen_programs': 'Teen programs',
-  'all_ages_events': 'All-ages events', 'sports cards': 'Community', 'wnba': 'Community',
-}
 function deduplicateCategories(categories: string[]): { display: string; value: string }[] {
   const seen = new Map<string, string>()
   for (const cat of categories) {
-    const display = CATEGORY_DISPLAY_NAMES[cat.toLowerCase()] ?? cat
+    const display = getCategoryDisplayName(cat)
     if (!seen.has(display)) seen.set(display, cat)
   }
   return Array.from(seen.entries()).map(([display, value]) => ({ display, value }))

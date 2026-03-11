@@ -185,7 +185,7 @@ export default function AboutUsPage() {
           </div>
         ) : (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No staff bios available yet.</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('aboutUs.noStaffBiosAvailableYet')}</p>
           </div>
         )}
       </section>

@@ -21,6 +21,7 @@ import {
   type EDIMessageType,
   type EDITransactionStatus,
 } from "@/api/domains/admin/edi-api"
+import { useTranslation } from '@/i18n'
 
 interface EDITransactionsTabProps {
   token: string
@@ -81,6 +82,7 @@ function getStatusBadgeClasses(status: EDITransactionStatus): string {
 }
 
 export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
+  const { t } = useTranslation()
   // Stats
   const [stats, setStats] = useState<EDIStatistics | null>(null)
   const [statsLoading, setStatsLoading] = useState(false)
@@ -267,7 +269,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
         <select
           value={messageType}
           onChange={(e) => setMessageType(e.target.value)}
-          aria-label="Filter by message type"
+          aria-label={t('components.acquisition.eDITransactionsTab.filterByMessageType')}
           className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm"
         >
           {MESSAGE_TYPE_OPTIONS.map((opt) => (

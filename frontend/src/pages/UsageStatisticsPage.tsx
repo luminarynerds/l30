@@ -26,8 +26,10 @@ import {
   type ExportFormat
 } from "../api/usage-statistics-api"
 import { useUsageStatisticsColors, useChartTooltipStyle } from "../hooks/useChartColors"
+import { useTranslation } from '@/i18n'
 
 export default function UsageStatisticsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { token, isLoading: authLoading, isAuthenticated } = useAuth()
   const [isLoading, setIsLoading] = useState(true)
   const statsColors = useUsageStatisticsColors()
@@ -64,7 +66,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
       setReports(reportsData)
     } catch (_err) {
       console.error(_err)
-      toast.error("Failed to load usage statistics")
+      toast.error(t('usageStatistics.failedToLoadUsageStatistics'))
     } finally {
       setIsLoading(false)
     }
@@ -82,7 +84,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
       setTimeout(() => fetchData(), 2000) // Refresh reports list
     } catch (_err) {
       console.error(_err)
-      toast.error("Failed to export statistics")
+      toast.error(t('usageStatistics.failedToExportStatistics'))
     } finally {
       setIsExporting(false)
     }
@@ -97,7 +99,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
       setTimeout(() => fetchData(), 2000)
     } catch (_err) {
       console.error(_err)
-      toast.error("Failed to generate IMLS survey")
+      toast.error(t('usageStatistics.failedToGenerateImlsSurvey'))
     } finally {
       setIsGeneratingIMLS(false)
     }
@@ -109,7 +111,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
       toast.success("Report downloaded successfully")
     } catch (_err) {
       console.error(_err)
-      toast.error("Failed to download report")
+      toast.error(t('usageStatistics.failedToDownloadReport'))
     }
   }
 

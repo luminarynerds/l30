@@ -7,6 +7,7 @@ import {
   Eye,
 } from 'lucide-react'
 import { ClosureManagementPanel } from './ClosureManagementPanel'
+import { useTranslation } from '@/i18n'
 
 interface BranchClosure {
   id: number
@@ -44,6 +45,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
   isLoading,
   onRefresh,
 }) => {
+  const { t } = useTranslation()
   const [selectedClosure, setSelectedClosure] = useState<BranchClosure | null>(null)
 
   if (isLoading) {
@@ -59,7 +61,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
     return (
       <div className="p-6 text-center text-earth-600 dark:text-earth-300">
         <CheckCircle className="w-8 h-8 mx-auto mb-2 text-green-600" />
-        <p>No active or upcoming closures</p>
+        <p>{t('components.closureManagement.closuresList.noActiveOrUpcomingClosures')}</p>
       </div>
     )
   }

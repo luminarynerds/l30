@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { onboardingApi } from '@/api/onboarding-api';
 import toast from 'react-hot-toast';
+import { useTranslation } from '@/i18n'
 
 interface CheckInMeeting {
   id: number
@@ -136,6 +137,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
   isOpen,
   onClose,
 }) => {
+  const { t } = useTranslation()
   const [isLoading, setIsLoading] = useState(false);
 
   const acknowledgePolicy = async (policyId: number) => {
@@ -225,7 +227,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                   ))}
                 </div>
               ) : (
-                <p className="text-earth-600 dark:text-earth-300">No check-in meetings scheduled</p>
+                <p className="text-earth-600 dark:text-earth-300">{t('components.staff.staffOnboardingDetails.noCheckInMeetingsScheduled')}</p>
               )}
             </div>
 
@@ -352,7 +354,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                 ))}
               </div>
             ) : (
-              <p className="text-earth-600 dark:text-earth-300">No policies acknowledged yet</p>
+              <p className="text-earth-600 dark:text-earth-300">{t('components.staff.staffOnboardingDetails.noPoliciesAcknowledgedYet')}</p>
             )}
           </TabsContent>
 
@@ -384,7 +386,7 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
                 ))}
               </div>
             ) : (
-              <p className="text-earth-600 dark:text-earth-300">No system access provisioned</p>
+              <p className="text-earth-600 dark:text-earth-300">{t('components.staff.staffOnboardingDetails.noSystemAccessProvisioned')}</p>
             )}
           </TabsContent>
         </Tabs>

@@ -23,8 +23,10 @@ import {
 } from '@/api/api'
 import { StatCard } from '@/components/ui/StatCard'
 import { StatGrid } from '@/components/ui/StatGrid'
+import { useTranslation } from '@/i18n'
 
 function SectionHeader({ title, icon: Icon }: { title: string; icon: React.ElementType }) {
+  const { t } = useTranslation()
   return (
     <div className="flex items-center gap-2 mb-4">
       <Icon className="w-5 h-5 text-lsc-orange" />
@@ -102,7 +104,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100">Analytics Dashboard</h1>
-            <p className="text-earth-600 dark:text-earth-300 mt-1">Comprehensive library metrics and insights</p>
+            <p className="text-earth-600 dark:text-earth-300 mt-1">{t('analyticsDashboard.comprehensiveLibraryMetricsAndInsights')}</p>
           </div>
           <div className="flex items-center gap-3">
             <select
@@ -374,9 +376,9 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                 {/* Drifting Items */}
                 {driftingItems && driftingItems.items.length > 0 && (
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
-                    <SectionHeader title="Drifting Items (90-180 days since checkout)" icon={AlertTriangle} />
+                    <SectionHeader title={t('analyticsDashboard.driftingItemsDaysSinceCheckout')} icon={AlertTriangle} />
                     <div className="overflow-x-auto">
-                      <table className="w-full" aria-label="Drifting items - 90 to 180 days since checkout">
+                      <table className="w-full" aria-label={t('analyticsDashboard.driftingItemsToDaysSince')}>
                         <thead>
                           <tr className="border-b border-earth-200 dark:border-earth-700">
                             <th scope="col" className="text-left py-2 text-sm font-medium text-earth-600 dark:text-earth-300">Title</th>
@@ -572,7 +574,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                           </div>
                         </div>
                       ) : (
-                        <p className="text-earth-600 dark:text-earth-300 text-center py-8">No trend data available</p>
+                        <p className="text-earth-600 dark:text-earth-300 text-center py-8">{t('analyticsDashboard.noTrendDataAvailable')}</p>
                       )}
                     </div>
                   </div>

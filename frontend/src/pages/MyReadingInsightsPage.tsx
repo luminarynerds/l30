@@ -6,10 +6,12 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { EmptyState } from '../components/ui/EmptyState'
+import { useTranslation } from '@/i18n'
 
 type InsightsTab = 'overview' | 'trends' | 'genres' | 'year-in-review'
 
 export default function MyReadingInsightsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, isAuthenticated } = useAuth()
   const [activeTab, setActiveTab] = useState<InsightsTab>('overview')
   const [selectedYear] = useState(new Date().getFullYear())
@@ -18,8 +20,8 @@ export default function MyReadingInsightsPage(): React.ReactElement {
     return (
       <div className="py-12 text-center">
         <BookOpen className="w-12 h-12 text-lsc-orange/30 mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Sign in to view your reading insights</h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Track your reading journey with personalized analytics.</p>
+        <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('myReadingInsights.signInToViewYour')}</h2>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('myReadingInsights.trackYourReadingJourneyWith')}</p>
       </div>
     )
   }
@@ -140,7 +142,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
             </h3>
             <EmptyState
               icon={Calendar}
-              title="Your reading activity will appear here"
+              title={t('myReadingInsights.yourReadingActivityWillAppear')}
               description="Check out books from the library to start building your reading heatmap."
               primaryAction={{ label: 'Browse Catalog', href: '/catalog' }}
               size="sm"
@@ -158,7 +160,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
               </div>
               <div className="flex-1">
                 <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">Reading Challenge</h4>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Track achievements and earn badges</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('myReadingInsights.trackAchievementsAndEarnBadges')}</p>
               </div>
               <ArrowRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange transition-colors" />
             </Link>
@@ -171,7 +173,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
               </div>
               <div className="flex-1">
                 <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">Checkout History</h4>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">View your full borrowing history</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('myReadingInsights.viewYourFullBorrowingHistory')}</p>
               </div>
               <ArrowRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange transition-colors" />
             </Link>
@@ -187,7 +189,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
           </h3>
           <EmptyState
             icon={TrendingUp}
-            title="Your reading trends will appear here"
+            title={t('myReadingInsights.yourReadingTrendsWillAppear')}
             description="As you check out and return books, we'll chart your reading velocity over time."
             primaryAction={{ label: 'Browse Catalog', href: '/catalog' }}
             size="md"
@@ -203,7 +205,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
           </h3>
           <EmptyState
             icon={PieChart}
-            title="Your genre map will appear here"
+            title={t('myReadingInsights.yourGenreMapWillAppear')}
             description="Discover which genres you gravitate toward most. Every checkout adds a data point."
             primaryAction={{ label: 'Browse Catalog', href: '/catalog' }}
             size="md"

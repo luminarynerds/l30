@@ -5,13 +5,14 @@ const API_BASE = import.meta.env.VITE_API_URL || '/api/v1'
 interface RequestOptions {
   method?: string
   params?: Record<string, any>
-  body?: string
+  body?: any
   headers?: Record<string, string>
   token?: string
+  skipJsonParse?: boolean
 }
 
 export async function apiClient<T = any>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', params, body, headers = {}, token: explicitToken } = options
+  const { method = 'GET', params, body, headers = {}, token: explicitToken, skipJsonParse } = options
 
   let url = `${API_BASE}${path}`
   if (params) {
@@ -25,6 +26,10 @@ export async function apiClient<T = any>(path: string, options: RequestOptions =
     if (qs) url += `?${qs}`
   }
 
+  const serializedBody = body != null
+    ? (typeof body === 'string' ? body : JSON.stringify(body))
+    : undefined
+
   const token = explicitToken || getAccessToken()
   const res = await fetch(url, {
     method,
@@ -33,7 +38,7 @@ export async function apiClient<T = any>(path: string, options: RequestOptions =
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...headers,
     },
-    ...(body ? { body } : {}),
+    ...(serializedBody ? { body: serializedBody } : {}),
   })
 
   if (!res.ok) {
@@ -47,6 +52,8 @@ export async function apiClient<T = any>(path: string, options: RequestOptions =
     err.detail = detail
     throw err
   }
+
+  if (skipJsonParse) return undefined as T
 
   return res.json()
 }

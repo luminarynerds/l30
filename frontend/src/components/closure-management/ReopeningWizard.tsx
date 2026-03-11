@@ -202,7 +202,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
                 onChange={(e) => setAnnouncement(e.target.value)}
                 rows={6}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
-                placeholder="Write your reopening announcement here..."
+                placeholder={'Write your reopening announcement here...'}
               />
               <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
                 {announcement.length} characters
@@ -285,7 +285,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
                 <div className="border-t border-earth-200 dark:border-earth-700 pt-3 text-sm text-earth-700 dark:text-earth-200">
                   <p className="mb-3">Dear Valued Patron,</p>
                   <p className="whitespace-pre-wrap mb-3">{announcement}</p>
-                  <p>Visit us during our regular business hours.</p>
+                  <p>{'Visit us during our regular business hours.'}</p>
                   <p className="mt-3">Best regards,<br />Your Library Team</p>
                 </div>
               </div>

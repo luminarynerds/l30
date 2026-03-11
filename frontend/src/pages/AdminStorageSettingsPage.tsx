@@ -12,6 +12,7 @@ import {
   Info,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { useTranslation } from '@/i18n'
 interface StorageConfig {
   storage_backend: string;
   storage_local_path: string;
@@ -40,6 +41,7 @@ const S3_REGIONS = [
 ];
 
 export default function AdminStorageSettingsPage() {
+  const { t } = useTranslation()
   const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
   const [saving, setSaving] = useState(false);
   const [config, setConfig] = useState<StorageConfig>(DEFAULT_STORAGE_CONFIG);
@@ -69,7 +71,7 @@ export default function AdminStorageSettingsPage() {
       };
       await api.patch(`${API_BASE}/organization-features`, payload);
       await refetch();
-      toast.success('Storage settings updated successfully');
+      toast.success(t('admin.adminStorageSettings.storageSettingsUpdatedSuccessfully'));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       toast.error(err.response?.data?.detail || 'Failed to update storage settings');
@@ -125,7 +127,7 @@ export default function AdminStorageSettingsPage() {
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             >
               <option value="local">Local Filesystem</option>
-              <option value="s3">Amazon S3 / S3-Compatible</option>
+              <option value="s3">{t('admin.adminStorageSettings.amazonSSCompatible')}</option>
             </select>
           </div>
         </div>
@@ -150,7 +152,7 @@ export default function AdminStorageSettingsPage() {
                 onChange={(e) => handleStringChange('storage_local_path', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white font-mono text-sm"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Absolute path where uploaded files are stored</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminStorageSettings.absolutePathWhereUploadedFiles')}</p>
             </div>
 
             <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-4 text-sm text-earth-700 dark:text-earth-300">
@@ -210,7 +212,7 @@ export default function AdminStorageSettingsPage() {
                   placeholder="https://s3.custom-provider.com"
                   className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                 />
-                <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">For S3-compatible services (MinIO, DigitalOcean Spaces, etc.). Leave empty for AWS S3.</p>
+                <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminStorageSettings.forSCompatibleServicesMinio')}</p>
               </div>
             </div>
           </div>

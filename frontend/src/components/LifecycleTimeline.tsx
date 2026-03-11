@@ -27,6 +27,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { LifecycleEvent, LifecycleEventType } from '../api/api'
+import { useTranslation } from '@/i18n'
 
 interface LifecycleTimelineProps {
   events: LifecycleEvent[]
@@ -121,6 +122,7 @@ const eventTypeIcons: Record<LifecycleEventType, LucideIcon> = {
 }
 
 export function LifecycleTimeline({ events, loading = false }: LifecycleTimelineProps) {
+  const { t } = useTranslation()
   const [expandedEvents, setExpandedEvents] = useState<Set<number>>(new Set())
 
   const toggleEvent = (eventId: number) => {
@@ -159,7 +161,7 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
   if (!events || events.length === 0) {
     return (
       <div className="text-center py-8 text-earth-600 dark:text-earth-300">
-        <p>No lifecycle events recorded yet.</p>
+        <p>{t('components.lifecycleTimeline.noLifecycleEventsRecordedYet')}</p>
       </div>
     )
   }

@@ -42,6 +42,7 @@ import {
   type AttendanceDashboard,
   type ROIReport,
 } from '../api/attendance-api'
+import { useTranslation } from '@/i18n'
 
 const AGE_RANGES = [
   { value: '0-5', label: 'Child (0-5)' },
@@ -65,6 +66,7 @@ const METHOD_LABELS: Record<string, string> = {
 type Tab = 'dashboard' | 'sessions' | 'check-in' | 'trends'
 
 export default function AttendanceTrackingPage() {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<Tab>('dashboard')
@@ -75,7 +77,7 @@ export default function AttendanceTrackingPage() {
     return (
       <div className="max-w-4xl mx-auto px-4 py-12 text-center">
         <h1 className="text-2xl font-bold text-red-700 dark:text-red-400">Access Denied</h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-400">Staff or admin access required.</p>
+        <p className="mt-2 text-gray-600 dark:text-gray-400">{t('attendanceTracking.staffOrAdminAccessRequired')}</p>
       </div>
     )
   }
@@ -172,7 +174,7 @@ function DashboardTab() {
   }
 
   if (!dashboard) {
-    return <p className="text-earth-600 dark:text-earth-300 py-8 text-center">No data available yet.</p>
+    return <p className="text-earth-600 dark:text-earth-300 py-8 text-center">{t('attendanceTracking.noDataAvailableYet')}</p>
   }
 
   const stats = [
@@ -236,7 +238,7 @@ function DashboardTab() {
                 })}
             </div>
           ) : (
-            <p className="text-sm text-earth-600 dark:text-earth-300">No check-in data yet.</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">{t('attendanceTracking.noCheckInDataYet')}</p>
           )}
         </div>
 
@@ -270,7 +272,7 @@ function DashboardTab() {
                 })}
             </div>
           ) : (
-            <p className="text-sm text-earth-600 dark:text-earth-300">No attendance data yet.</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">{t('attendanceTracking.noAttendanceDataYet')}</p>
           )}
         </div>
       </div>
@@ -312,7 +314,7 @@ function DashboardTab() {
             </table>
           </div>
         ) : (
-          <p className="text-sm text-earth-600 dark:text-earth-300">No sessions yet. Create your first one!</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300">{t('attendanceTracking.noSessionsYetCreateYour')}</p>
         )}
       </div>
     </div>
@@ -437,7 +439,7 @@ function SessionsTab({
       ) : (
         <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
           <CalendarCheck size={40} className="mx-auto text-earth-400 dark:text-earth-500 mb-3" />
-          <p className="text-gray-500 dark:text-gray-400">No attendance sessions yet.</p>
+          <p className="text-gray-500 dark:text-gray-400">{t('attendanceTracking.noAttendanceSessionsYet')}</p>
           <button
             onClick={onCreateSession}
             className="mt-3 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange text-sm font-medium"
@@ -542,7 +544,7 @@ function CheckInTab({
     return (
       <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
         <UserCheck size={40} className="mx-auto text-earth-400 dark:text-earth-500 mb-3" />
-        <p className="text-earth-600 dark:text-earth-300">Select a session from the Sessions tab to start checking in attendees.</p>
+        <p className="text-earth-600 dark:text-earth-300">{t('attendanceTracking.selectASessionFromThe')}</p>
       </div>
     )
   }
@@ -662,7 +664,7 @@ function CheckInTab({
                   type="text"
                   value={cardNumber}
                   onChange={(e) => setCardNumber(e.target.value)}
-                  placeholder="Scan or type library card number..."
+                  placeholder={t('attendanceTracking.scanOrTypeLibraryCard')}
                   autoFocus
                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
                 />
@@ -704,7 +706,7 @@ function CheckInTab({
                   type="email"
                   value={walkInEmail}
                   onChange={(e) => setWalkInEmail(e.target.value)}
-                  placeholder="Email for survey (optional)"
+                  placeholder={t('attendanceTracking.emailForSurveyOptional')}
                   className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
                 />
                 <select
@@ -876,7 +878,7 @@ function TrendsTab() {
       {!roi && (
         <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
           <TrendingUp size={40} className="mx-auto text-earth-400 dark:text-earth-500 mb-3" />
-          <p className="text-earth-600 dark:text-earth-300">No trend data available yet. Start tracking attendance to see analytics.</p>
+          <p className="text-earth-600 dark:text-earth-300">{t('attendanceTracking.noTrendDataAvailableYet')}</p>
         </div>
       )}
     </div>

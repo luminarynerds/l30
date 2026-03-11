@@ -3,6 +3,7 @@ import { X, Mail, Phone, MapPin } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { createSupportTicket } from '@/api/support-api'
 import { isApiError } from '@/lib/api-client'
+import { useTranslation } from '@/i18n'
 
 interface EscalationModalProps {
   guideTitle: string
@@ -15,6 +16,7 @@ export default function EscalationModal({
   stepNumber,
   totalSteps,
 }: EscalationModalProps): React.ReactElement {
+  const { t } = useTranslation()
   const [showModal, setShowModal] = useState(false)
   const [selectedMethod, setSelectedMethod] = useState<'email' | 'phone' | 'visit' | null>(null)
   const [formData, setFormData] = useState({
@@ -27,12 +29,12 @@ export default function EscalationModal({
 
   const handleSubmit = async () => {
     if (!formData.name || !formData.email || !formData.issue) {
-      toast.error('Please fill in all required fields')
+      toast.error(t('components.escalation.pleaseFillInAllRequired'))
       return
     }
 
     if (!selectedMethod) {
-      toast.error('Please select a support method')
+      toast.error(t('components.escalation.pleaseSelectASupportMethod'))
       return
     }
 
@@ -238,7 +240,7 @@ export default function EscalationModal({
                 <textarea
                   value={formData.issue}
                   onChange={(e) => setFormData({ ...formData, issue: e.target.value })}
-                  placeholder="Please describe what you're having trouble with and any error messages you've seen..."
+                  placeholder={t('components.escalation.pleaseDescribeWhatYouRe')}
                   rows={4}
                   className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
                 />

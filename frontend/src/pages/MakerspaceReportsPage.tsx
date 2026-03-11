@@ -23,6 +23,7 @@ import {
   AccessibleChartWrapper,
 } from "../components/charts/AccessibleChartWrapper"
 import { useMakerspaceColors, useChartColors, useChartTooltipStyle, getColor } from "../hooks/useChartColors"
+import { useTranslation } from '@/i18n'
 
 // Resource types for filtering
 const RESOURCE_TYPES = [
@@ -44,6 +45,7 @@ interface Filters {
 }
 
 export default function MakerspaceReportsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { token, isLoading: authLoading, isAuthenticated } = useAuth()
   const [isLoading, setIsLoading] = useState(true)
   const CHART_COLORS = useMakerspaceColors()
@@ -85,7 +87,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
       setIncidentData(reports.incidents)
     } catch (_err) {
       console.error(_err)
-      toast.error("Failed to load makerspace reports")
+      toast.error(t('makerspaceReports.failedToLoadMakerspaceReports'))
     } finally {
       setIsLoading(false)
     }
@@ -287,7 +289,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                   <button
                     onClick={() => removeFilter("resourceType")}
                     className="hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 rounded-full p-0.5"
-                    aria-label="Remove resource type filter"
+                    aria-label={t('makerspaceReports.removeResourceTypeFilter')}
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -444,7 +446,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
               <button
                 onClick={() => exportToCSV(utilizationData as unknown as Record<string, unknown>[], "resource-utilization.csv")}
                 className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
-                aria-label="Export utilization data to CSV"
+                aria-label={t('makerspaceReports.exportUtilizationDataToCsv')}
               >
                 <Download aria-hidden="true" className="w-4 h-4" />
                 Export
@@ -520,7 +522,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                   ))}
                 </div>
               ) : (
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">No equipment data available</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">{t('makerspaceReports.noEquipmentDataAvailable')}</p>
               )}
             </div>
 

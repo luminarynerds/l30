@@ -23,8 +23,10 @@ import {
   BusiestHour,
   ActivePatronsData,
 } from '@/services/dashboardApi';
+import { useTranslation } from '@/i18n'
 
 const LibraryStatsOverview: React.FC = () => {
+  const { t } = useTranslation()
   const [comparison, setComparison] = useState<ComparisonStats | null>(null);
   const [trending, setTrending] = useState<TrendingItemsResponse | null>(null);
   const [busiest, setBusiest] = useState<BusiestHour | null>(null);
@@ -52,7 +54,7 @@ const LibraryStatsOverview: React.FC = () => {
       setLastUpdated(new Date());
     } catch (error) {
       console.error('Failed to fetch dashboard stats:', error);
-      toast.error('Failed to load library stats');
+      toast.error(t('components.staff.libraryStatsOverview.failedToLoadLibraryStats'));
     } finally {
       setIsLoading(false);
     }

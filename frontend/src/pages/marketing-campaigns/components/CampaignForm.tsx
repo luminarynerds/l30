@@ -5,6 +5,7 @@ import {
   type CampaignCreate,
   type InterestCategory,
 } from '@/api/marketing-api'
+import { useTranslation } from '@/i18n'
 
 export default function CampaignForm({
   campaign,
@@ -19,6 +20,7 @@ export default function CampaignForm({
   onCancel: () => void
   isLoading: boolean
 }): React.ReactElement {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState<CampaignCreate>({
     name: campaign?.name ?? '',
     description: campaign?.description ?? '',
@@ -110,7 +112,7 @@ export default function CampaignForm({
             value={formData.description}
             onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
             className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-            placeholder="Brief description of this campaign"
+            placeholder={t('campaignForm.briefDescriptionOfThisCampaign')}
           />
         </div>
 
@@ -124,7 +126,7 @@ export default function CampaignForm({
             value={formData.subject}
             onChange={(e) => setFormData((prev) => ({ ...prev, subject: e.target.value }))}
             className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-            placeholder="What's New at Your Library"
+            placeholder={t('campaignForm.whatSNewAtYour')}
           />
         </div>
 
@@ -138,7 +140,7 @@ export default function CampaignForm({
             value={formData.content}
             onChange={(e) => setFormData((prev) => ({ ...prev, content: e.target.value }))}
             className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
-            placeholder="Enter email content (HTML supported)"
+            placeholder={t('campaignForm.enterEmailContentHtmlSupported')}
           />
         </div>
 

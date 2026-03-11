@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import api from '@/api/api';
 import { Heart, Star, Users, TrendingUp } from 'lucide-react';
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface IndieAuthor {
   id: number;
@@ -28,6 +29,7 @@ export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
   authorId,
   onFollowChange,
 }) => {
+  const { t } = useTranslation()
   const [author, setAuthor] = useState<IndieAuthor | null>(null);
   const [isFollowing, setIsFollowing] = useState(false);
   const [isFollowLoading, setIsFollowLoading] = useState(false);
@@ -98,7 +100,7 @@ export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
     return (
       <Card className="border-red-200 dark:border-red-700">
         <CardContent className="p-6">
-          <p className="text-red-600 dark:text-red-400">Error loading author profile</p>
+          <p className="text-red-600 dark:text-red-400">{t('components.indie.indieAuthorProfileCard.errorLoadingAuthorProfile')}</p>
         </CardContent>
       </Card>
     );

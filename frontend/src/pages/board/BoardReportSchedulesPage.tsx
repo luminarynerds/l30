@@ -4,6 +4,7 @@ import { Plus, Edit2, Trash2, Clock, Loader2 } from "lucide-react";
 import api from "../../api/api";
 import toast from "react-hot-toast";
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface ReportSchedule {
   id: number;
@@ -40,6 +41,7 @@ const dayNames = [
 ];
 
 export default function BoardReportSchedulesPage() {
+  const { t } = useTranslation()
   const [schedules, setSchedules] = useState<ReportSchedule[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -59,7 +61,7 @@ export default function BoardReportSchedulesPage() {
       setSchedules(response);
     } catch (error: unknown) {
       console.error("Failed to fetch schedules:", error);
-      toast.error("Failed to load schedules");
+      toast.error(t('boardReportSchedules.failedToLoadSchedules'));
     } finally {
       setLoading(false);
     }
@@ -79,7 +81,7 @@ export default function BoardReportSchedulesPage() {
       fetchSchedules();
     } catch (error: unknown) {
       console.error("Failed to delete schedule:", error);
-      toast.error("Failed to delete schedule");
+      toast.error(t('boardReportSchedules.failedToDeleteSchedule'));
     } finally {
       setDeleting(null);
       setShowDeleteConfirm(false);
@@ -296,7 +298,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
       setFormData(response);
     } catch (error: unknown) {
       console.error("Failed to fetch schedule:", error);
-      toast.error("Failed to load schedule");
+      toast.error(t('boardReportSchedules.failedToLoadSchedule'));
     }
   };
 
@@ -333,7 +335,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
       onSuccess();
     } catch (error: unknown) {
       console.error("Failed to save schedule:", error);
-      toast.error("Failed to save schedule");
+      toast.error(t('boardReportSchedules.failedToSaveSchedule'));
     } finally {
       setLoading(false);
     }

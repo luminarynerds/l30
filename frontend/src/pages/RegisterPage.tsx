@@ -770,7 +770,7 @@ export default function RegisterPage(): React.ReactElement {
                       onChange={() => setCardDelivery('print')}
                       className="w-4 h-4 text-lsc-orange"
                     />
-                    <span className="ml-3 text-lsc-dark dark:text-lsc-cream">Print physical card (ready today)</span>
+                    <span className="ml-3 text-lsc-dark dark:text-lsc-cream">{t('register.printPhysicalCardReadyToday')}</span>
                   </label>
                   <label className="flex items-center p-3 border border-lsc-border dark:border-earth-700 rounded-lg cursor-pointer hover:bg-lsc-cream dark:hover:bg-lsc-dark/70 transition-colors"
                     onClick={() => setCardDelivery('text')}>
@@ -782,7 +782,7 @@ export default function RegisterPage(): React.ReactElement {
                       onChange={() => setCardDelivery('text')}
                       className="w-4 h-4 text-lsc-orange"
                     />
-                    <span className="ml-3 text-lsc-dark dark:text-lsc-cream">Text digital card (instant)</span>
+                    <span className="ml-3 text-lsc-dark dark:text-lsc-cream">{t('register.textDigitalCardInstant')}</span>
                   </label>
                 </div>
               </div>

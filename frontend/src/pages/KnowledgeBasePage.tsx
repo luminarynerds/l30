@@ -23,7 +23,8 @@ import {
   getFAQs,
   type KnowledgeBaseEntry,
   type ReadAlike,
-} from '@/api/api'
+} from '@/api/knowledge-base-api'
+import { useTranslation } from '@/i18n'
 
 const ENTRY_TYPES = [
   { value: 'faq', label: 'FAQ', icon: HelpCircle },
@@ -48,6 +49,7 @@ const CATEGORIES = [
 ]
 
 export default function KnowledgeBasePage(): React.ReactElement {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<'all' | 'faqs' | 'read-alikes'>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
@@ -90,8 +92,8 @@ export default function KnowledgeBasePage(): React.ReactElement {
   // Mutations
   const helpfulMutation = useMutation({
     mutationFn: (id: number) => markEntryHelpful(id),
-    onSuccess: () => toast.success('Thanks for your feedback!'),
-    onError: () => toast.error('Could not record feedback'),
+    onSuccess: () => toast.success(t('knowledgeBase.thanksForYourFeedback')),
+    onError: () => toast.error(t('knowledgeBase.couldNotRecordFeedback')),
   })
 
   const getTypeBadge = (type: string) => {
@@ -116,7 +118,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
             <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-orange" />
             Knowledge Base
           </h1>
-          <p className="text-earth-600 dark:text-earth-300 mt-2">Find answers, guides, and recommendations</p>
+          <p className="text-earth-600 dark:text-earth-300 mt-2">{t('knowledgeBase.findAnswersGuidesAndRecommendations')}</p>
         </div>
 
         {/* Search */}

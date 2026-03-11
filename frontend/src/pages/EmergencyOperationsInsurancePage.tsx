@@ -21,6 +21,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
+import { useTranslation } from '@/i18n'
 
 interface InsuranceClaim {
   id: number
@@ -42,6 +43,7 @@ interface InsuranceClaim {
 }
 
 export default function EmergencyOperationsInsurancePage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -85,19 +87,19 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
       !form.agent_name ||
       form.initial_damage_estimate <= 0
     ) {
-      toast.error("Please fill in all required fields")
+      toast.error(t('emergencyOperationsInsurance.pleaseFillInAllRequired'))
       return
     }
 
     try {
       setIsSaving(true)
       // API call would go here
-      toast.success("Insurance claim created successfully")
+      toast.success(t('emergencyOperationsInsurance.insuranceClaimCreatedSuccessfully'))
       setShowCreateModal(false)
       // Reset form
     } catch (error: unknown) {
       console.error("Error creating claim:", error)
-      toast.error("Failed to create claim")
+      toast.error(t('emergencyOperationsInsurance.failedToCreateClaim'))
     } finally {
       setIsSaving(false)
     }
@@ -123,7 +125,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
             </button>
             <div>
               <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Insurance Documentation</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">Manage disaster claims and recovery reimbursement</p>
+              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsInsurance.manageDisasterClaimsAndRecovery')}</p>
             </div>
           </div>
           <button
@@ -143,11 +145,11 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
               Required Documentation
             </h3>
             <ul className="space-y-2 text-sm text-earth-700 dark:text-earth-200 list-disc list-inside">
-              <li>Incident report with details</li>
-              <li>Photographic evidence of damage</li>
-              <li>Inventory list of damaged items</li>
-              <li>Repair estimates from vendors</li>
-              <li>Receipts for purchases/repairs</li>
+              <li>{t('emergencyOperationsInsurance.incidentReportWithDetails')}</li>
+              <li>{t('emergencyOperationsInsurance.photographicEvidenceOfDamage')}</li>
+              <li>{t('emergencyOperationsInsurance.inventoryListOfDamagedItems')}</li>
+              <li>{t('emergencyOperationsInsurance.repairEstimatesFromVendors')}</li>
+              <li>{t('emergencyOperationsInsurance.receiptsForPurchasesRepairs')}</li>
               <li>Professional damage assessment</li>
               <li>Insurance policy documentation</li>
             </ul>
@@ -159,9 +161,9 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
               Claims Timeline
             </h3>
             <ul className="space-y-2 text-sm text-earth-700 dark:text-earth-200 list-disc list-inside">
-              <li>Day 1-3: Report incident to insurer</li>
-              <li>Day 1-7: Gather all documentation</li>
-              <li>Day 7-14: Submit initial claim</li>
+              <li>{t('emergencyOperationsInsurance.dayReportIncidentToInsurer')}</li>
+              <li>{t('emergencyOperationsInsurance.dayGatherAllDocumentation')}</li>
+              <li>{t('emergencyOperationsInsurance.daySubmitInitialClaim')}</li>
               <li>Day 14-21: Adjuster inspection</li>
               <li>Day 21-30: Documentation clarification</li>
               <li>Day 30-60: Claim decision</li>
@@ -174,7 +176,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
         {claims.length === 0 && (
           <div className="bg-indigo-50 dark:bg-indigo-900/20 border-2 border-indigo-200 dark:border-indigo-800 rounded-lg p-8 text-center">
             <DollarSign className="w-12 h-12 text-indigo-600 mx-auto mb-3" />
-            <p className="text-earth-700 dark:text-earth-200 font-semibold">No insurance claims created yet</p>
+            <p className="text-earth-700 dark:text-earth-200 font-semibold">{t('emergencyOperationsInsurance.noInsuranceClaimsCreatedYet')}</p>
             <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">
               Create a new claim to begin managing insurance documentation and reimbursement
             </p>
@@ -383,7 +385,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                 <textarea
                   value={form.incident_description}
                   onChange={(e) => setForm({ ...form, incident_description: e.target.value })}
-                  placeholder="Describe the incident in detail..."
+                  placeholder={t('emergencyOperationsInsurance.describeTheIncidentInDetail')}
                   className="w-full p-3 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   rows={3}
                 />
@@ -395,7 +397,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                   type="text"
                   value={form.incident_location}
                   onChange={(e) => setForm({ ...form, incident_location: e.target.value })}
-                  placeholder="Building and area affected"
+                  placeholder={t('emergencyOperationsInsurance.buildingAndAreaAffected')}
                   className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                 />
               </div>

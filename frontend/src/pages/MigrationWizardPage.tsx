@@ -6,6 +6,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { AlertCircle, CheckCircle, Upload, RefreshCw } from 'lucide-react'
 import { migrationApi, type AnalysisReport, type DryRunReport, type MigrationJob } from '../api/migration-api'
+import { useTranslation } from '@/i18n'
 
 type WizardStep = 'upload' | 'analyzing' | 'map' | 'preview' | 'dry_run' | 'executing' | 'done'
 
@@ -28,6 +29,7 @@ const STEP_LABELS: Record<WizardStep, string> = {
 const STEP_SEQUENCE: WizardStep[] = ['upload', 'analyzing', 'map', 'preview', 'dry_run', 'executing', 'done']
 
 export default function MigrationWizardPage() {
+  const { t } = useTranslation()
   // Wizard state
   const [step, setStep] = useState<WizardStep>('upload')
   const [job, setJob] = useState<MigrationJob | null>(null)
@@ -216,7 +218,7 @@ export default function MigrationWizardPage() {
           </div>
 
           <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900 dark:text-white">Map source columns to LSC fields:</h3>
+            <h3 className="font-semibold text-gray-900 dark:text-white">{t('migrationWizard.mapSourceColumnsToLsc')}</h3>
             {analysis.detected_columns.map((col) => (
               <div key={col} className="flex gap-4 items-center">
                 <div className="flex-1">
@@ -384,7 +386,7 @@ export default function MigrationWizardPage() {
           <div className="flex flex-col items-center justify-center py-8">
             <CheckCircle className="w-16 h-16 text-green-500 mb-4" />
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Migration Complete!</h2>
-            <p className="text-gray-600 dark:text-gray-400 mt-2">Your data has been successfully imported.</p>
+            <p className="text-gray-600 dark:text-gray-400 mt-2">{t('migrationWizard.yourDataHasBeenSuccessfully')}</p>
           </div>
 
           <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg space-y-2">
@@ -421,7 +423,7 @@ export default function MigrationWizardPage() {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Library Data Migration</h1>
-          <p className="text-gray-600 dark:text-gray-400">Import data from your previous library system</p>
+          <p className="text-gray-600 dark:text-gray-400">{t('migrationWizard.importDataFromYourPrevious')}</p>
         </div>
 
         {/* Progress Bar */}
@@ -560,7 +562,7 @@ function FileUploadZone({ file, onFileSelect }: FileUploadZoneProps) {
       ) : (
         <div className="space-y-2">
           <Upload className="w-8 h-8 text-gray-400 mx-auto" />
-          <p className="font-medium text-gray-900 dark:text-white">Drag your file here or click to select</p>
+          <p className="font-medium text-gray-900 dark:text-white">{t('migrationWizard.dragYourFileHereOr')}</p>
           <p className="text-sm text-gray-600 dark:text-gray-400">
             Supported formats: CSV, TSV, MARC (.mrc, .xml)
           </p>

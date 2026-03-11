@@ -62,7 +62,7 @@ const SEARCH_MODES: SearchModeConfig[] = [
   {
     id: 'hybrid',
     label: 'Hybrid',
-    description: 'AI + keyword — best for most searches',
+    description: 'AI + keyword. Best for most searches.',
     icon: Zap,
     color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
     activeColor: 'bg-indigo-600 text-white',
@@ -70,7 +70,7 @@ const SEARCH_MODES: SearchModeConfig[] = [
   {
     id: 'semantic',
     label: 'AI Search',
-    description: 'Natural language — describe what you want',
+    description: 'Natural language. Describe what you want.',
     icon: Sparkles,
     color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
     activeColor: 'bg-purple-600 text-white',
@@ -78,7 +78,7 @@ const SEARCH_MODES: SearchModeConfig[] = [
   {
     id: 'cross-collection',
     label: 'Cross-Collection',
-    description: 'Search local + Palace + Gutenberg together',
+    description: 'Search local, Palace, & Gutenberg together.',
     icon: Globe,
     color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
     activeColor: 'bg-emerald-600 text-white',
@@ -86,7 +86,7 @@ const SEARCH_MODES: SearchModeConfig[] = [
   {
     id: 'hidden-gems',
     label: 'Hidden Gems',
-    description: 'Discover underrated, overlooked books',
+    description: 'Discover underrated, overlooked books.',
     icon: Gem,
     color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
     activeColor: 'bg-amber-600 text-white',
@@ -94,7 +94,7 @@ const SEARCH_MODES: SearchModeConfig[] = [
   {
     id: 'similar-authors',
     label: 'Similar Authors',
-    description: 'Find authors like your favorites',
+    description: 'Find authors like your favorites.',
     icon: Users,
     color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
     activeColor: 'bg-rose-600 text-white',
@@ -644,7 +644,7 @@ function HybridWeightSlider({
           value={semanticWeight}
           onChange={(e) => onChange(parseFloat(e.target.value))}
           className="flex-1 h-1.5 accent-indigo-600"
-          aria-label="Adjust semantic vs keyword weight"
+          aria-label={t('semanticSearch.adjustSemanticVsKeywordWeight')}
         />
         <span className="text-xs text-earth-500 dark:text-earth-300">AI</span>
       </div>

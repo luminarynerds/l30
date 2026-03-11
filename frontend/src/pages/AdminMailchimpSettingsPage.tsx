@@ -13,6 +13,7 @@ import {
   Send,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { useTranslation } from '@/i18n'
 interface MailchimpConfig {
   mailchimp_api_key: string;
   mailchimp_server_prefix: string;
@@ -29,7 +30,7 @@ const DEFAULT_MAILCHIMP_CONFIG: MailchimpConfig = {
   mailchimp_api_key: '',
   mailchimp_server_prefix: '',
   mailchimp_list_id: '',
-  email_domain: 'library2030.org',
+  email_domain: 'littleschitt.com',
   sendgrid_api_key: '',
   from_email: 'noreply@littleschitt.com',
   email_daily_send_cap: 500,
@@ -38,6 +39,7 @@ const DEFAULT_MAILCHIMP_CONFIG: MailchimpConfig = {
 };
 
 export default function AdminMailchimpSettingsPage() {
+  const { t } = useTranslation()
   const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
   const [saving, setSaving] = useState(false);
   const [config, setConfig] = useState<MailchimpConfig>(DEFAULT_MAILCHIMP_CONFIG);
@@ -74,7 +76,7 @@ export default function AdminMailchimpSettingsPage() {
       };
       await api.patch(`${API_BASE}/organization-features`, payload);
       await refetch();
-      toast.success('Email marketing settings updated successfully');
+      toast.success(t('admin.adminMailchimpSettings.emailMarketingSettingsUpdatedSuccessfully'));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       toast.error(err.response?.data?.detail || 'Failed to update email marketing settings');
@@ -129,7 +131,7 @@ export default function AdminMailchimpSettingsPage() {
                 type="password"
                 value={config.mailchimp_api_key}
                 onChange={(e) => handleStringChange('mailchimp_api_key', e.target.value)}
-                placeholder="Enter Mailchimp API key"
+                placeholder={t('admin.adminMailchimpSettings.enterMailchimpApiKey')}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
             </div>
@@ -145,7 +147,7 @@ export default function AdminMailchimpSettingsPage() {
                 placeholder="us1"
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Found in your Mailchimp API key (e.g., us1, us2)</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminMailchimpSettings.foundInYourMailchimpApi')}</p>
             </div>
 
             <div>
@@ -159,7 +161,7 @@ export default function AdminMailchimpSettingsPage() {
                 placeholder="abc123def4"
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Default audience for newsletter subscriptions</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminMailchimpSettings.defaultAudienceForNewsletterSubscriptions')}</p>
             </div>
           </div>
         </div>
@@ -235,7 +237,7 @@ export default function AdminMailchimpSettingsPage() {
                 onChange={(e) => handleNumberChange('email_daily_send_cap', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Max emails per day to prevent storms</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminMailchimpSettings.maxEmailsPerDayTo')}</p>
             </div>
 
             <div>
@@ -250,7 +252,7 @@ export default function AdminMailchimpSettingsPage() {
                 onChange={(e) => handleNumberChange('email_dedup_window_hours', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Suppress duplicate emails within this window</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminMailchimpSettings.suppressDuplicateEmailsWithinThis')}</p>
             </div>
 
             <div>
@@ -265,7 +267,7 @@ export default function AdminMailchimpSettingsPage() {
                 onChange={(e) => handleNumberChange('email_alert_threshold', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Alert after this many emails in 1 hour</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminMailchimpSettings.alertAfterThisManyEmails')}</p>
             </div>
           </div>
         </div>

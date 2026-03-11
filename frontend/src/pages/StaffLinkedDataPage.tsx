@@ -21,6 +21,7 @@ import {
   ExternalLink,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 interface BibframeWork {
   id: number
@@ -55,6 +56,7 @@ interface LinkedDataStats {
 }
 
 export default function StaffLinkedDataPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -105,7 +107,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
       const data = await response.json()
       setWorks(data.items || [])
     } catch (error: unknown) {
-      toast.error("Failed to load BIBFRAME works")
+      toast.error(t('staffLinkedData.failedToLoadBibframeWorks'))
     } finally {
       setIsLoading(false)
     }
@@ -124,7 +126,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
       const data = await response.json()
       setInstances(data.items || [])
     } catch (error: unknown) {
-      toast.error("Failed to load instances")
+      toast.error(t('staffLinkedData.failedToLoadInstances'))
     }
   }, [token])
 
@@ -359,8 +361,8 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search works by title, contributor, or subject..."
-                    aria-label="Search works by title, contributor, or subject"
+                    placeholder={t('staffLinkedData.searchWorksByTitleContributor')}
+                    aria-label={t('staffLinkedData.searchWorksByTitleContributor2')}
                     className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>

@@ -64,7 +64,7 @@ export default function ReadingBundleDistributionPage() {
       }
     } catch (error) {
       console.error('Error fetching schools:', error)
-      toast.error('Failed to load schools')
+      toast.error(t('readingBundleDistribution.failedToLoadSchools'))
     }
   }
 
@@ -79,7 +79,7 @@ export default function ReadingBundleDistributionPage() {
       }
     } catch (error) {
       console.error('Error fetching bundles:', error)
-      toast.error('Failed to load reading bundles')
+      toast.error(t('readingBundleDistribution.failedToLoadReadingBundles'))
     } finally {
       setLoading(false)
     }
@@ -102,7 +102,7 @@ export default function ReadingBundleDistributionPage() {
 
   const handleDistributeBundle = async () => {
     if (!selectedBundle || !selectedSchoolId || !studentName || !className) {
-      toast.error('Please fill in all required fields')
+      toast.error(t('readingBundleDistribution.pleaseFillInAllRequired'))
       return
     }
 
@@ -131,7 +131,7 @@ export default function ReadingBundleDistributionPage() {
       }
     } catch (error) {
       console.error('Error distributing bundle:', error)
-      toast.error('Failed to distribute bundle')
+      toast.error(t('readingBundleDistribution.failedToDistributeBundle'))
     }
   }
 
@@ -153,7 +153,7 @@ export default function ReadingBundleDistributionPage() {
       }
     } catch (error) {
       console.error('Error returning bundle:', error)
-      toast.error('Failed to record bundle return')
+      toast.error(t('readingBundleDistribution.failedToRecordBundleReturn'))
     }
   }
 
@@ -256,7 +256,7 @@ export default function ReadingBundleDistributionPage() {
               </div>
             ) : filteredBundles.length === 0 ? (
               <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-                <p className="text-earth-600 dark:text-earth-300">No reading bundles available.</p>
+                <p className="text-earth-600 dark:text-earth-300">{t('readingBundleDistribution.noReadingBundlesAvailable')}</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

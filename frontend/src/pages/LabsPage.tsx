@@ -8,6 +8,7 @@ import {
   Clock, ArrowRight, Zap, GraduationCap
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useTranslation } from '@/i18n'
 
 const LABS = [
   {
@@ -57,6 +58,7 @@ const LABS = [
 ];
 
 export default function LabsPage() {
+  const { t } = useTranslation()
   const { isAuthenticated } = useAuth();
 
   return (
@@ -83,8 +85,8 @@ export default function LabsPage() {
             <div className="flex items-center gap-3">
               <GraduationCap aria-hidden="true" className="w-8 h-8 text-lsc-orange flex-shrink-0" />
               <p className="text-lsc-dark dark:text-lsc-cream">
-                <span className="font-medium">Earn badges as you play!</span>{' '}
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Create a free account to track your progress and achievements.</span>
+                <span className="font-medium">{t('labs.earnBadgesAsYouPlay')}</span>{' '}
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('labs.createAFreeAccountTo')}</span>
               </p>
             </div>
             <Link

@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import { StaffLayout } from '../components/staff/StaffLayout';
 import api from '@/api/client'
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface Author {
   id: number
@@ -25,6 +26,7 @@ interface AuthorListResponse {
 }
 
 export default function AdminIndieAuthorsPage() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
@@ -85,7 +87,7 @@ export default function AdminIndieAuthorsPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-earth-400" />
             <input
               type="text"
-              placeholder="Search by pen name..."
+              placeholder={t('admin.adminIndieAuthors.searchByPenName')}
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1) }}
               className="w-full pl-9 pr-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"

@@ -19,6 +19,7 @@ import {
   type StaffCertificationListItem, type CertificationType
 } from "../api/makerspace-api"
 import { fetchApi } from "@/lib/api-client"
+import { useTranslation } from '@/i18n'
 
 type TabId = "queue" | "resources" | "certifications" | "inventory" | "incidents" | "reports"
 
@@ -39,6 +40,7 @@ interface QueueJob {
 }
 
 export default function StaffMakerspacePage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -148,7 +150,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
       return await fetchApi(`/staff/makerspace/jobs/${jobId}/ready-pickup`, { method: "POST", token })
     },
     onSuccess: () => {
-      toast.success("Job marked ready for pickup")
+      toast.success(t('staffMakerspace.jobMarkedReadyForPickup'))
       queryClient.invalidateQueries({ queryKey: ["staff-makerspace-queue"] })
       setSelectedJob(null)
     },
@@ -381,7 +383,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                 ) : (
                   <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
                     <Clock className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                    <p>No jobs in queue</p>
+                    <p>{t('staffMakerspace.noJobsInQueue')}</p>
                   </div>
                 )}
               </div>
@@ -503,7 +505,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                     <select
                       value={certStatusFilter}
                       onChange={(e) => setCertStatusFilter(e.target.value as CertificationStatus | "")}
-                      aria-label="Filter by certification status"
+                      aria-label={t('staffMakerspace.filterByCertificationStatus')}
                       className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream"
                     >
                       <option value="">All</option>
@@ -624,7 +626,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                 <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4">
                   <div className="flex items-center gap-2 text-yellow-800 dark:text-yellow-400 mb-3">
                     <AlertTriangle className="w-5 h-5" />
-                    <span className="font-medium">Certifications Expiring Within 30 Days</span>
+                    <span className="font-medium">{t('staffMakerspace.certificationsExpiringWithinDays')}</span>
                   </div>
                   <div className="space-y-2">
                     {expiringCertsData.slice(0, 5).map((cert) => (

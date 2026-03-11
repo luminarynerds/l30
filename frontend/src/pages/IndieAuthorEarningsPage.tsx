@@ -28,6 +28,7 @@ import {
   type EarningsByEbook,
   type RoyaltyTransaction,
 } from '@/api/indie-api'
+import { useTranslation } from '@/i18n'
 
 const STATUS_COLORS: Record<string, string> = {
   pending: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200',
@@ -54,6 +55,7 @@ function EarningsCard({
   subtext?: string
   highlight?: boolean
 }): React.ReactElement {
+  const { t } = useTranslation()
   const formattedAmount = typeof amount === 'number' ? `$${amount.toFixed(2)}` : amount
 
   return (
@@ -173,7 +175,7 @@ export default function IndieAuthorEarningsPage(): React.ReactElement {
         <div className="text-center py-12">
           <AlertCircle className="w-12 h-12 mx-auto text-red-500 mb-4" />
           <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Not Authenticated</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Please log in to view your earnings.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('indieAuthorEarnings.pleaseLogInToView')}</p>
         </div>
       </div>
     )
@@ -288,7 +290,7 @@ export default function IndieAuthorEarningsPage(): React.ReactElement {
                   ))}
                 </div>
               ) : (
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/70 py-8 text-center">No earnings yet. Publish a book to start earning.</p>
+                <p className="text-lsc-dark/60 dark:text-lsc-cream/70 py-8 text-center">{t('indieAuthorEarnings.noEarningsYetPublishA')}</p>
               )}
             </div>
           </div>

@@ -21,8 +21,10 @@ import {
 } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 export default function CertificateVerificationPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const [searchParams] = useSearchParams()
   const initialCode = searchParams.get('code') || ''
@@ -65,7 +67,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
       URL.revokeObjectURL(url)
       toast.success('Certificate downloaded')
     } catch {
-      toast.error('Failed to download certificate')
+      toast.error(t('certificateVerification.failedToDownloadCertificate'))
     }
   }
 
@@ -78,7 +80,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
             <Shield className="w-8 h-8 text-lsc-orange" />
           </div>
           <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100">Certificate Verification</h1>
-          <p className="text-earth-600 dark:text-earth-300 mt-2">Verify the authenticity of learning certificates</p>
+          <p className="text-earth-600 dark:text-earth-300 mt-2">{t('certificateVerification.verifyTheAuthenticityOfLearning')}</p>
         </div>
 
         {/* Verification Form */}
@@ -90,7 +92,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
                 type="text"
                 value={certificateNumber}
                 onChange={(e) => setCertificateNumber(e.target.value)}
-                placeholder="Enter certificate number (e.g., CERT-2025-ABCD1234)"
+                placeholder={t('certificateVerification.enterCertificateNumberEG')}
                 className="w-full pl-10 pr-4 py-3 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
               />
             </div>
@@ -219,7 +221,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
             ) : (
               <div className="p-8 text-center text-earth-600 dark:text-earth-300">
                 <Award className="w-12 h-12 mx-auto mb-4 text-earth-300 dark:text-earth-300" />
-                <p>No certificates yet. Complete a course to earn your first certificate!</p>
+                <p>{t('certificateVerification.noCertificatesYetCompleteA')}</p>
               </div>
             )}
           </div>
@@ -229,7 +231,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
         <div className="mt-8 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-earth-200 dark:border-earth-700 p-4">
           <h4 className="font-medium text-earth-800 dark:text-lsc-orange-light/80 mb-2">About Certificate Verification</h4>
           <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">
-            Each certificate issued by Library 2030 has a unique certificate number.
+            Each certificate issued by Little Schitt Creek Regional Library has a unique certificate number.
             Employers, institutions, or other parties can use this page to verify the authenticity
             of any certificate by entering its unique number.
           </p>

@@ -38,6 +38,7 @@ import {
   type EquipmentUpdate,
   type MaintenanceType,
 } from "../api/equipment-api"
+import { useTranslation } from '@/i18n'
 
 type TabId = "equipment" | "checkouts" | "reservations" | "maintenance" | "alerts" | "reports"
 
@@ -59,6 +60,7 @@ const MAINTENANCE_TYPES: MaintenanceType[] = [
 ]
 
 function getEquipmentIcon(type: EquipmentType | null) {
+  const { t } = useTranslation()
   const iconClass = "w-5 h-5"
   switch (type) {
     case 'laptop': return <Laptop className={iconClass} />
@@ -682,7 +684,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
               </p>
               <div className="mt-4 text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
                 <ArrowLeftRight className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                <p>Search for a patron to view their equipment checkouts</p>
+                <p>{t('staffEquipment.searchForAPatronTo')}</p>
               </div>
             </div>
           )}
@@ -695,7 +697,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
               </p>
               <div className="mt-4 text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
                 <Calendar className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                <p>Select an equipment item to view its reservations</p>
+                <p>{t('staffEquipment.selectAnEquipmentItemTo')}</p>
               </div>
             </div>
           )}
@@ -762,7 +764,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
               ) : (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 text-center">
                   <Wrench className="w-12 h-12 mx-auto mb-3 opacity-50 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No equipment currently due for maintenance</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffEquipment.noEquipmentCurrentlyDueFor')}</p>
                 </div>
               )}
             </div>
@@ -1088,7 +1090,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                     value={equipmentForm.return_instructions}
                     onChange={(e) => setEquipmentForm({ ...equipmentForm, return_instructions: e.target.value })}
                     rows={2}
-                    placeholder="Special instructions for returning this equipment"
+                    placeholder={t('staffEquipment.specialInstructionsForReturningThis')}
                     className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream resize-none"
                   />
                 </div>
@@ -1151,7 +1153,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
               onSubmit={(e) => {
                 e.preventDefault()
                 if (!checkoutPatronId) {
-                  toast.error("Please enter a patron ID")
+                  toast.error(t('staffEquipment.pleaseEnterAPatronId'))
                   return
                 }
                 checkoutMutation.mutate({

@@ -69,6 +69,7 @@ import {
   type CannabisEvent,
   type StaffQAResponse,
 } from '../api/cannabis-api'
+import { useTranslation } from '@/i18n'
 
 // ============================================================================
 // TYPES & CONSTANTS
@@ -101,6 +102,7 @@ interface StatCardProps {
 }
 
 function StatCard({ title, value, icon: Icon, color, description }: StatCardProps): React.ReactElement {
+  const { t } = useTranslation()
   const colorClasses: Record<string, string> = {
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
     yellow: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 dark:text-yellow-400',
@@ -345,8 +347,8 @@ function StrainsTab({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
           <input
             type="text"
-            placeholder="Search strains by name or description..."
-            aria-label="Search strains by name or description"
+            placeholder={t('admin.adminCannabis.searchStrainsByNameOr')}
+            aria-label={t('admin.adminCannabis.searchStrainsByNameOr2')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
@@ -356,7 +358,7 @@ function StrainsTab({
           value={strainTypeFilter}
           onChange={(e) => setStrainTypeFilter(e.target.value as StrainType | '')}
           className="px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-          aria-label="Filter by strain type"
+          aria-label={t('admin.adminCannabis.filterByStrainType')}
         >
           <option value="">All Types</option>
           {STRAIN_TYPES.map((t) => (
@@ -487,7 +489,7 @@ function StrainsTab({
             <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/70">
               <Leaf className="h-12 w-12 mx-auto mb-4 opacity-30" aria-hidden="true" />
               <p className="font-medium">No strains found.</p>
-              <p className="text-sm mt-1">Try adjusting your search or add a new strain.</p>
+              <p className="text-sm mt-1">{t('admin.adminCannabis.tryAdjustingYourSearchOr')}</p>
             </div>
           )}
         </div>
@@ -524,7 +526,7 @@ function ModerationTab({ queue, isLoading, onApprove, onReject }: ModerationTabP
       <div className="text-center py-16 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
         <Shield className="h-16 w-16 mx-auto mb-4 text-green-600 dark:text-green-400 opacity-40" aria-hidden="true" />
         <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">All Caught Up!</h3>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">No items pending moderation. Great work!</p>
+        <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">{t('admin.adminCannabis.noItemsPendingModerationGreat')}</p>
       </div>
     )
   }
@@ -606,7 +608,7 @@ function ModerationTab({ queue, isLoading, onApprove, onReject }: ModerationTabP
               <textarea
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
-                placeholder="Explain why this content was rejected..."
+                placeholder={t('admin.adminCannabis.explainWhyThisContentWas')}
                 className="w-full p-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none text-sm"
                 rows={2}
               />
@@ -683,7 +685,7 @@ function EducationTab({ resources, isLoading }: EducationTabProps): React.ReactE
       {resources.length === 0 ? (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <BookOpen className="h-12 w-12 mx-auto mb-4 text-green-600 dark:text-green-400 opacity-40" aria-hidden="true" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">No educational resources found.</p>
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('admin.adminCannabis.noEducationalResourcesFound')}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -877,7 +879,7 @@ function TrainingTab(): React.ReactElement {
       {trainingList.length === 0 ? (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <GraduationCap className="h-12 w-12 mx-auto mb-4 text-green-600 dark:text-green-400 opacity-40" aria-hidden="true" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">No training resources available yet.</p>
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('admin.adminCannabis.noTrainingResourcesAvailableYet')}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -971,7 +973,7 @@ function FAQAdminTab(): React.ReactElement {
       {faqList.length === 0 ? (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
           <HelpCircle className="h-12 w-12 mx-auto mb-4 text-green-600 dark:text-green-400 opacity-40" aria-hidden="true" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">No published Q&A yet.</p>
+          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('admin.adminCannabis.noPublishedQAYet')}</p>
           <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
             Answer patron questions and mark them as published to add them here.
           </p>
@@ -1129,7 +1131,7 @@ function StrainFormModal({ strain, isLoading, onSave, onClose }: StrainFormModal
               maxLength={500}
               value={formData.short_description ?? ''}
               onChange={(e) => setFormData({ ...formData, short_description: e.target.value })}
-              placeholder="Brief description for catalog views..."
+              placeholder={t('admin.adminCannabis.briefDescriptionForCatalogViews')}
               className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-green-500"
             />
           </div>
@@ -1319,7 +1321,7 @@ export default function AdminCannabisPage(): React.ReactElement {
       toast.success('Strain created successfully')
       setShowStrainForm(false)
     },
-    onError: () => toast.error('Failed to create strain'),
+    onError: () => toast.error(t('admin.adminCannabis.failedToCreateStrain')),
   })
 
   const updateMutation = useMutation({
@@ -1330,7 +1332,7 @@ export default function AdminCannabisPage(): React.ReactElement {
       setEditingStrain(null)
       setShowStrainForm(false)
     },
-    onError: () => toast.error('Failed to update strain'),
+    onError: () => toast.error(t('admin.adminCannabis.failedToUpdateStrain')),
   })
 
   const deleteMutation = useMutation({
@@ -1340,7 +1342,7 @@ export default function AdminCannabisPage(): React.ReactElement {
       toast.success('Strain deleted')
       setDeleteConfirmId(null)
     },
-    onError: () => toast.error('Failed to delete strain'),
+    onError: () => toast.error(t('admin.adminCannabis.failedToDeleteStrain')),
   })
 
   const verifyMutation = useMutation({
@@ -1349,7 +1351,7 @@ export default function AdminCannabisPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['admin-cannabis-strains'] })
       toast.success('Strain verified')
     },
-    onError: () => toast.error('Failed to verify strain'),
+    onError: () => toast.error(t('admin.adminCannabis.failedToVerifyStrain')),
   })
 
   const moderateMutation = useMutation({
@@ -1359,7 +1361,7 @@ export default function AdminCannabisPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['cannabis-moderation-queue'] })
       toast.success('Content moderated')
     },
-    onError: () => toast.error('Failed to moderate content'),
+    onError: () => toast.error(t('admin.adminCannabis.failedToModerateContent')),
   })
 
   // Access control
@@ -1479,7 +1481,7 @@ export default function AdminCannabisPage(): React.ReactElement {
               setEditingStrain(strain)
               setShowStrainForm(true)
             } catch {
-              toast.error('Failed to load strain details')
+              toast.error(t('admin.adminCannabis.failedToLoadStrainDetails'))
             }
           }}
           onDelete={(id) => setDeleteConfirmId(id)}

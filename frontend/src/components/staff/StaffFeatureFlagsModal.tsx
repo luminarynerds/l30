@@ -5,6 +5,7 @@ import api from '@/api/api';
 import { AlertCircle, CheckCircle, Loader } from 'lucide-react';
 import { SUCCESS_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface StaffFeatureFlagsModalProps {
   isOpen: boolean;
@@ -15,6 +16,7 @@ export const StaffFeatureFlagsModal: React.FC<StaffFeatureFlagsModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const { t } = useTranslation()
   const { features, refetch, loading: featuresLoading } = useOrganizationFeatures();
   const [updating, setUpdating] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -24,52 +26,52 @@ export const StaffFeatureFlagsModal: React.FC<StaffFeatureFlagsModalProps> = ({
     {
       key: 'gamification_enabled' as const,
       label: 'Gamification',
-      description: 'Badges, points, achievements, and leaderboards',
+      description: t('components.staff.staffFeatureFlags.badgesPointsAchievementsAndLeaderboards'),
     },
     {
       key: 'reading_programs_enabled' as const,
       label: 'Reading Programs',
-      description: 'Patron reading challenges and tracking',
+      description: t('components.staff.staffFeatureFlags.patronReadingChallengesAndTracking'),
     },
     {
       key: 'board_features_enabled' as const,
       label: 'Board Features',
-      description: 'Board members, meetings, motions, and minutes',
+      description: t('components.staff.staffFeatureFlags.boardMembersMeetingsMotionsAnd'),
     },
     {
       key: 'training_modules_enabled' as const,
       label: 'Training Modules',
-      description: 'Staff and patron training courses',
+      description: t('components.staff.staffFeatureFlags.staffAndPatronTrainingCourses'),
     },
     {
       key: 'community_features_enabled' as const,
       label: 'Community Features',
-      description: 'Community events and resources',
+      description: t('components.staff.staffFeatureFlags.communityEventsAndResources'),
     },
     {
       key: 'email_notifications_enabled' as const,
       label: 'Email Notifications',
-      description: 'Patron email notifications for holds, events, etc.',
+      description: t('components.staff.staffFeatureFlags.patronEmailNotificationsForHolds'),
     },
     {
       key: 'ernie_sightings_enabled' as const,
       label: 'Ernie Sightings',
-      description: 'Ernie the friendly ghost sightings tracking',
+      description: t('components.staff.staffFeatureFlags.ernieTheFriendlyGhostSightings'),
     },
     {
       key: 'cookie_of_week_enabled' as const,
-      label: 'Cookie of the Week',
-      description: 'Weekly featured cookie program',
+      label: t('components.staff.staffFeatureFlags.cookieOfTheWeek'),
+      description: t('components.staff.staffFeatureFlags.weeklyFeaturedCookieProgram'),
     },
     {
       key: 'banned_books_tracking_enabled' as const,
       label: 'Banned Books Tracking',
-      description: 'Track frequently challenged and banned books',
+      description: t('components.staff.staffFeatureFlags.trackFrequentlyChallengedAndBanned'),
     },
     {
       key: 'patron_portal_enabled' as const,
       label: 'Patron Portal',
-      description: 'Public patron-facing portal and services',
+      description: t('components.staff.staffFeatureFlags.publicPatronFacingPortalAnd'),
     },
     {
       key: 'self_checkout_enabled' as const,
@@ -79,7 +81,7 @@ export const StaffFeatureFlagsModal: React.FC<StaffFeatureFlagsModalProps> = ({
     {
       key: 'seed_library_enabled' as const,
       label: 'Seed Library',
-      description: 'Cannabis strain information and seed library (21+ age verified)',
+      description: t('components.staff.staffFeatureFlags.cannabisStrainInformationAndSeed'),
     },
   ];
 

@@ -17,6 +17,7 @@ import type {
   TrendDataPoint,
   InventorySummary,
 } from "../api/reports-api"
+import { useTranslation } from '@/i18n'
 
 // Item types available for filtering
 const ITEM_TYPES = [
@@ -42,6 +43,7 @@ const CheckoutTrendsChart = lazy(() => import("../components/charts/CheckoutTren
 const DailyDrillDownModal = lazy(() => import("../components/charts/DailyDrillDownModal"))
 
 export default function CirculationReportsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { token, isLoading: authLoading, isAuthenticated } = useAuth()
   const [isLoading, setIsLoading] = useState(true)
   const [dailyStats, setDailyStats] = useState<DailyStats | null>(null)
@@ -149,7 +151,7 @@ export default function CirculationReportsPage(): React.ReactElement {
       setInventorySummary(reports.inventory)
     } catch (_err) {
       console.error(_err)
-      toast.error("Failed to load reports")
+      toast.error(t('circulationReports.failedToLoadReports'))
     } finally {
       setIsLoading(false)
     }
@@ -364,7 +366,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                   <button
                     onClick={() => removeFilter("startDate")}
                     className="hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 rounded-full p-0.5"
-                    aria-label="Remove start date filter"
+                    aria-label={t('circulationReports.removeStartDateFilter')}
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -377,7 +379,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                   <button
                     onClick={() => removeFilter("endDate")}
                     className="hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 rounded-full p-0.5"
-                    aria-label="Remove end date filter"
+                    aria-label={t('circulationReports.removeEndDateFilter')}
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -531,7 +533,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                         ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
                         : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                     }`}
-                    aria-label="Compare with previous period"
+                    aria-label={t('circulationReports.compareWithPreviousPeriod')}
                   >
                     Previous Period
                   </button>
@@ -542,7 +544,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                         ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
                         : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                     }`}
-                    aria-label="Compare with previous year"
+                    aria-label={t('circulationReports.compareWithPreviousYear')}
                   >
                     Year-over-Year
                   </button>
@@ -558,7 +560,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                     <>Comparing current period with the previous {trendDays} days</>
                   )}
                   {comparisonMode === "previous_year" && (
-                    <>Comparing with the same period from last year</>
+                    <>{t('circulationReports.comparingWithTheSamePeriod')}</>
                   )}
                 </p>
               </div>
@@ -631,7 +633,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                   ))}
                 </div>
               ) : (
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">No checkout data available</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">{t('circulationReports.noCheckoutDataAvailable')}</p>
               )}
             </div>
 

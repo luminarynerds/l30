@@ -1,6 +1,7 @@
 import React, { useState } from "react"
 import { Edit3, Save, X, AlertTriangle } from "lucide-react"
 import { usePatronManagement } from "./PatronManagementContext"
+import { useTranslation } from '@/i18n'
 
 interface PatronDetailsProps {
   onSave: () => Promise<void>
@@ -13,6 +14,7 @@ export const PatronDetails: React.FC<PatronDetailsProps> = ({
   onToggleBlock,
   formatDate,
 }) => {
+  const { t } = useTranslation()
   const {
     selectedPatron,
     isEditing,
@@ -24,7 +26,7 @@ export const PatronDetails: React.FC<PatronDetailsProps> = ({
   } = usePatronManagement()
 
   if (!selectedPatron) {
-    return <div className="p-6 text-center text-lsc-dark/70 dark:text-lsc-cream/70">Select a patron to view details</div>
+    return <div className="p-6 text-center text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.patronDetails.selectAPatronToView')}</div>
   }
 
   return (

@@ -23,6 +23,7 @@
 import { WifiOff, RefreshCw, Cloud, AlertCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { BRIEF_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
+import { useTranslation } from '@/i18n'
 
 export interface NetworkErrorProps {
   /** Type of network error */
@@ -52,6 +53,7 @@ export function NetworkError({
   message,
   className = '',
 }: NetworkErrorProps) {
+  const { t } = useTranslation()
   const [isOnline, setIsOnline] = useState(navigator.onLine)
   const [isRetrying, setIsRetrying] = useState(false)
 
@@ -287,7 +289,7 @@ export function OfflineIndicator({ className = '' }: { className?: string }) {
       aria-live="polite"
     >
       <WifiOff className="w-4 h-4" aria-hidden="true" />
-      <span>You're offline - Some features may be unavailable</span>
+      <span>{t('components.ui.networkError.youReOfflineSomeFeatures')}</span>
     </div>
   )
 }

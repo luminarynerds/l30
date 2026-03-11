@@ -31,6 +31,7 @@ import { getInventoryAudits, startInventoryAudit, completeInventoryAudit } from 
 import { useInventoryScanner } from '@/hooks/useInventoryScanner'
 import type { ScanRecord } from '@/hooks/useInventoryScanner'
 import type { SectionItem, InventorySection } from '@/api/mobile-scanning-api'
+import { useTranslation } from '@/i18n'
 
 // ==================== Format Helpers ====================
 
@@ -224,6 +225,7 @@ function MissingItemsPanel({
   items: SectionItem[]
   onClose: () => void
 }) {
+  const { t } = useTranslation()
   return (
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50">
       <div className="bg-white dark:bg-earth-800 rounded-t-xl sm:rounded-xl w-full sm:max-w-lg max-h-[80vh] overflow-hidden">
@@ -239,7 +241,7 @@ function MissingItemsPanel({
           {items.length === 0 ? (
             <div className="text-center py-8">
               <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-2" />
-              <p className="text-earth-600 dark:text-earth-300">All items accounted for!</p>
+              <p className="text-earth-600 dark:text-earth-300">{t('mobileInventoryScan.allItemsAccountedFor')}</p>
             </div>
           ) : (
             items.map((item) => (
@@ -264,6 +266,7 @@ function MissingItemsPanel({
 type ViewState = 'section-picker' | 'scanning' | 'results'
 
 export default function MobileInventoryScanPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
 
@@ -328,7 +331,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
         })
         setActiveAuditId(newAudit.id)
       } catch {
-        toast.error('Failed to start audit')
+        toast.error(t('mobileInventoryScan.failedToStartAudit'))
         return
       }
     }
@@ -356,7 +359,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
       if (result.status === 'found') {
         toast.success(result.title ? `Found: ${result.title}` : 'Item found')
       } else if (result.status === 'not_on_shelf') {
-        toast.error('Not on shelf for this section')
+        toast.error(t('mobileInventoryScan.notOnShelfForThis'))
       } else if (result.status === 'out_of_order') {
         toast('Out of order', { icon: '↕' })
       } else if (result.status === 'already_scanned') {

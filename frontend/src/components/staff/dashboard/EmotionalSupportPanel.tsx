@@ -19,6 +19,7 @@ import {
   CalendarDays,
   Gift,
 } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 type StressTag = 'verbally upset' | 'policy conflict' | 'high volume' | 'safety concern';
 
@@ -78,23 +79,24 @@ const eapLinks = [
 const peerSupportChannels = [
   {
     title: 'Advice exchange forum',
-    description: 'Trade practical tips for tough patron moments, workflow snags, and stress recovery.',
+    description: 'Trade practical tips for tough patron interactions.',
   },
   {
     title: 'New staff questions channel',
-    description: 'Ask anything. No pressure, no judgement, and no “you should already know this.”',
+    description: 'Ask anything — no pressure, no judgment.',
   },
   {
     title: 'Veterans share wisdom',
-    description: 'Long-time staff post real scripts, checklists, and calm-down tactics that work.',
+    description: 'Long-time staff post real stories and advice.',
   },
   {
     title: 'Cross-branch connections',
-    description: 'Match with colleagues at other branches to swap ideas and support each other.',
+    description: 'Match with colleagues at other branches for support.',
   },
 ];
 
 const EmotionalSupportPanel: React.FC = () => {
+  const { t } = useTranslation()
   const [flaggedInteraction, setFlaggedInteraction] = useState(false);
   const [stressTags, setStressTags] = useState<StressTag[]>([]);
   const [breakRequested, setBreakRequested] = useState(false);
@@ -268,7 +270,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 value={mentorFocus}
                 onChange={(event) => setMentorFocus(event.target.value)}
                 className="mt-2 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
-                placeholder="Example: de-escalation, confidence at service desk"
+                placeholder={t('components.staff.emotionalSupportPanel.exampleDeEscalationConfidenceAt')}
               />
             </label>
             <p className="text-xs text-earth-600 dark:text-earth-300 flex items-center gap-1.5">
@@ -310,7 +312,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 value={celebrationNote}
                 onChange={(event) => setCelebrationNote(event.target.value)}
                 className="w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-950"
-                placeholder="Share a win: helped a patron, supported a teammate, solved a challenge"
+                placeholder={t('components.staff.emotionalSupportPanel.shareAWinHelpedA')}
               />
               <button
                 type="button"
@@ -383,7 +385,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 >
                   <option value="peer kudos">Peer-to-peer kudos</option>
                   <option value="manager appreciation">Manager appreciation</option>
-                  <option value="work anniversary">Milestone celebration (work anniversary)</option>
+                  <option value="work anniversary">{t('components.staff.emotionalSupportPanel.milestoneCelebrationWorkAnniversary')}</option>
                   <option value="caught doing good">Caught doing good</option>
                   <option value="patron appreciation">Patron appreciation forwarding</option>
                   <option value="monthly highlight">Monthly recognition highlight</option>
@@ -423,7 +425,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 rows={3}
                 value={recognitionMessage}
                 onChange={(event) => setRecognitionMessage(event.target.value)}
-                placeholder="Call out what was done well and why it mattered."
+                placeholder={t('components.staff.emotionalSupportPanel.callOutWhatWasDone')}
                 className="mt-1 w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
               />
             </label>
@@ -500,7 +502,7 @@ const EmotionalSupportPanel: React.FC = () => {
               value={reflection}
               onChange={(event) => setReflection(event.target.value)}
               className="w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
-              placeholder="Capture a short reflection for yourself or your supervisor."
+              placeholder={t('components.staff.emotionalSupportPanel.captureAShortReflectionFor')}
             />
             <button
               type="button"
@@ -520,7 +522,7 @@ const EmotionalSupportPanel: React.FC = () => {
               value={ventEntry}
               onChange={(event) => setVentEntry(event.target.value)}
               className="w-full px-3 py-2 rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-900"
-              placeholder="Share what happened. This entry is anonymous to peers."
+              placeholder={t('components.staff.emotionalSupportPanel.shareWhatHappenedThisEntry')}
             />
             <button
               type="button"

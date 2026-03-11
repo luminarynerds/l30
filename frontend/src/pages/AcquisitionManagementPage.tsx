@@ -4,6 +4,7 @@ import { Plus, Edit2, Trash2, X, Loader2, Check } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { API_BASE as API_ROOT } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface Vendor {
   id: number
@@ -32,6 +33,7 @@ interface AcquisitionFund {
 }
 
 const API_BASE = `${API_ROOT}/acquisition`
+  const { t } = useTranslation()
 
 export default function AcquisitionManagementPage(): React.ReactElement {
   const { user, token } = useAuth()
@@ -92,7 +94,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
         }
       }
     } catch (_err) {
-      toast.error('Failed to load data')
+      toast.error(t('acquisitionManagement.failedToLoadData'))
     } finally {
       setIsLoading(false)
     }
@@ -124,7 +126,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
         loadData()
       }
     } catch (_err) {
-      toast.error('Failed to save vendor')
+      toast.error(t('acquisitionManagement.failedToSaveVendor'))
     } finally {
       setIsSubmitting(false)
     }
@@ -138,7 +140,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
       setDeleteVendorConfirm(null)
       loadData()
     } catch {
-      toast.error('Failed to delete vendor')
+      toast.error(t('acquisitionManagement.failedToDeleteVendor'))
     }
   }
 
@@ -168,7 +170,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
         loadData()
       }
     } catch (_err) {
-      toast.error('Failed to save order')
+      toast.error(t('acquisitionManagement.failedToSaveOrder'))
     } finally {
       setIsSubmitting(false)
     }
@@ -182,7 +184,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
       setDeleteOrderConfirm(null)
       loadData()
     } catch {
-      toast.error('Failed to delete order')
+      toast.error(t('acquisitionManagement.failedToDeleteOrder'))
     }
   }
 
@@ -212,7 +214,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
         loadData()
       }
     } catch (_err) {
-      toast.error('Failed to save fund')
+      toast.error(t('acquisitionManagement.failedToSaveFund'))
     } finally {
       setIsSubmitting(false)
     }
@@ -234,7 +236,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Acquisition Management</h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Manage vendors, purchase orders, and acquisition funds</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('acquisitionManagement.manageVendorsPurchaseOrdersAnd')}</p>
           </div>
           <button onClick={() => { setShowForm(true); }} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors">
             <Plus className="w-5 h-5" />

@@ -200,9 +200,15 @@ export async function unifiedSearch(
   }
 
   try {
-    return await fetchApi<UnifiedSearchResponse>(`/search/unified?${urlParams}`)
+    const unified = await fetchApi<UnifiedSearchResponse>(`/search/unified?${urlParams}`)
+    // If unified search returns results, use them; otherwise fall back to catalog
+    if (unified.total_results > 0) return unified
+    // Fall through to catalog fallback when unified returns empty
   } catch {
-    // Fallback to /catalog endpoint when unified search is not available
+    // Unified search endpoint unavailable — fall back to catalog
+  }
+
+  // Fallback to /catalog endpoint
     const fallbackParams = new URLSearchParams()
     if (params.query && params.query !== '*') fallbackParams.set('search', params.query)
     if (params.limit !== undefined) fallbackParams.set('limit', String(params.limit))
@@ -257,8 +263,8 @@ export async function unifiedSearch(
       search_time_ms: 0,
       has_more: catalogResponse.page < catalogResponse.pages,
     }
-  }
 }
+
 
 /**
  * Get list of available search sources and their status.

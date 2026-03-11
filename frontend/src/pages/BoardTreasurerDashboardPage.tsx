@@ -18,6 +18,7 @@ import clsx from 'clsx'
 
 import { useAuth } from '../contexts/AuthContext'
 import { fetchApi } from '../lib/api-client'
+import { useTranslation } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -100,6 +101,7 @@ const StatCard: React.FC<StatCardProps> = ({
   loading,
   onClick,
 }) => {
+  const { t } = useTranslation()
   const colorMap = {
     blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light border-earth-200 dark:border-earth-700',
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 border-green-200 dark:border-green-800',
@@ -303,7 +305,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
         <div className="text-center">
           <Lock className="w-16 h-16 text-red-600 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">Access Denied</h1>
-          <p className="text-earth-600 dark:text-earth-300">You don't have permission to access this page.</p>
+          <p className="text-earth-600 dark:text-earth-300">{t('boardTreasurerDashboard.youDonTHavePermission')}</p>
         </div>
       </div>
     )
@@ -423,7 +425,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
         toast.success(`${reportType} exported successfully`)
       } catch (error: unknown) {
         console.error('Export error:', error)
-        toast.error('Failed to export report')
+        toast.error(t('boardTreasurerDashboard.failedToExportReport'))
       }
     },
     [startDate, endDate]
@@ -574,7 +576,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
 
         {/* Outstanding Balances by Age */}
         <DataTable
-          title="Outstanding Balances by Age"
+          title={t('boardTreasurerDashboard.outstandingBalancesByAge')}
           headers={['Age Category', 'Amount']}
           rows={
             outstandingBalances?.by_age
@@ -594,7 +596,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
         {outstandingBalances?.delinquent_accounts &&
           outstandingBalances.delinquent_accounts.length > 0 && (
             <DataTable
-              title="Top Delinquent Accounts (30+ Days Overdue)"
+              title={t('boardTreasurerDashboard.topDelinquentAccountsDaysOverdue')}
               headers={['Patron', 'Balance', 'Days Overdue']}
               rows={outstandingBalances.delinquent_accounts
                 .slice(0, 10)
@@ -609,7 +611,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
 
         {/* Budget vs Actual */}
         <DataTable
-          title="Budget vs Actual Analysis"
+          title={t('boardTreasurerDashboard.budgetVsActualAnalysis')}
           headers={['Month', 'Budget', 'Actual', 'Variance']}
           rows={
             budgetVsActual?.monthly
@@ -647,7 +649,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
 
         {/* Acquisition Spending */}
         <DataTable
-          title="Acquisition Spending by Category"
+          title={t('boardTreasurerDashboard.acquisitionSpendingByCategory')}
           headers={['Category', 'Spent', 'Budget', 'Utilization']}
           rows={
             acquisitionSpending?.by_category

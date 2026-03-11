@@ -17,6 +17,7 @@ import {
   CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
 import { BookOpen, Target, Calendar, Award, Zap } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface LearnerDashboardData {
   learnerId: number;
@@ -56,6 +57,7 @@ interface RecommendedResource {
 }
 
 export const LearnerDashboardPage: React.FC = () => {
+  const { t } = useTranslation()
   const { learnerId } = useParams<{ learnerId: string }>();
   const [learnerData, setLearnerData] = useState<LearnerDashboardData | null>(null);
   const [upcomingSessions, setUpcomingSessions] = useState<UpcomingSession[]>([]);
@@ -129,7 +131,7 @@ export const LearnerDashboardPage: React.FC = () => {
       <div className="bg-white dark:bg-earth-800 shadow">
         <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
           <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">Welcome Back!</h1>
-          <p className="mt-2 text-earth-600 dark:text-earth-300">Your literacy learning journey continues here.</p>
+          <p className="mt-2 text-earth-600 dark:text-earth-300">{t('learnerDashboard.yourLiteracyLearningJourneyContinues')}</p>
         </div>
       </div>
 
@@ -264,7 +266,7 @@ export const LearnerDashboardPage: React.FC = () => {
                   </div>
                 ))
               ) : (
-                <p className="text-earth-600 dark:text-earth-300">No upcoming sessions scheduled</p>
+                <p className="text-earth-600 dark:text-earth-300">{t('learnerDashboard.noUpcomingSessionsScheduled')}</p>
               )}
             </div>
           </div>

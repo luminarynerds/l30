@@ -63,7 +63,7 @@ export default function EventsPage(): React.ReactElement {
       toast.success('Registration cancelled successfully')
     },
     onError: () => {
-      toast.error('Failed to cancel registration. Please try again.')
+      toast.error(t('eventsPageContent.failedToCancelRegistrationPlease'))
     },
   })
 
@@ -86,7 +86,7 @@ export default function EventsPage(): React.ReactElement {
   // Handler for cancelling a registration
   const handleCancelRegistration = useCallback((eventId: number, registrationId: number) => {
     if (!personalization.userEmail) {
-      toast.error('Email not found. Please register again.')
+      toast.error(t('eventsPageContent.emailNotFoundPleaseRegister'))
       return
     }
     cancelRegistrationMutation.mutate({

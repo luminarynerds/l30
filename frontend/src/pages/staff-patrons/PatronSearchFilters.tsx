@@ -2,6 +2,7 @@ import type { FormEvent, ReactElement } from "react"
 import { Filter, Loader2, Search } from "lucide-react"
 
 import type { StatusFilter } from "./types"
+import { useTranslation } from '@/i18n'
 
 interface PatronSearchFiltersProps {
   searchQuery: string
@@ -20,6 +21,7 @@ export function PatronSearchFilters({
   onStatusFilterChange,
   onSubmit,
 }: PatronSearchFiltersProps): ReactElement {
+  const { t } = useTranslation()
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
       <form onSubmit={onSubmit} className="flex flex-col sm:flex-row gap-4">
@@ -29,7 +31,7 @@ export function PatronSearchFilters({
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
-            placeholder="Search by name, email, or library card number..."
+            placeholder={t('patronSearchFilters.searchByNameEmailOr')}
             aria-label="Search patrons"
             className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           />
@@ -40,7 +42,7 @@ export function PatronSearchFilters({
             <select
               value={statusFilter}
               onChange={(e) => onStatusFilterChange(e.target.value as StatusFilter)}
-              aria-label="Filter by patron status"
+              aria-label={t('patronSearchFilters.filterByPatronStatus')}
               className="pl-9 pr-8 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent appearance-none cursor-pointer"
             >
               <option value="all">All Patrons</option>

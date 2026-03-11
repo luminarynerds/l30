@@ -5,6 +5,7 @@ import {
   ArrowLeft, ChevronDown, ChevronRight, Save, Info, Eye
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { useTranslation } from '@/i18n'
 
 interface NotificationType {
   id: string
@@ -34,6 +35,7 @@ const DEFAULT_NOTIFICATION_TYPES: NotificationType[] = [
 const CATEGORIES = ['Circulation', 'Events', 'Programs', 'Discovery', 'Community', 'System']
 
 export default function NotificationPreferencesPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { isAuthenticated } = useAuth()
   const [preferences, setPreferences] = useState<NotificationType[]>(DEFAULT_NOTIFICATION_TYPES)
   const [digestEnabled, setDigestEnabled] = useState(false)
@@ -48,8 +50,8 @@ export default function NotificationPreferencesPage(): React.ReactElement {
     return (
       <div className="py-12 text-center">
         <Bell className="w-12 h-12 text-lsc-orange/30 mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Sign in to manage notifications</h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Control how you receive updates from the library.</p>
+        <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('notificationPreferences.signInToManageNotifications')}</h2>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('notificationPreferences.controlHowYouReceiveUpdates')}</p>
       </div>
     )
   }
@@ -196,7 +198,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
           />
           <div>
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Enable digest mode</span>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Batch notifications into a daily or weekly email summary</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{t('notificationPreferences.batchNotificationsIntoADaily')}</p>
           </div>
         </label>
 
@@ -244,7 +246,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
           />
           <div>
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Enable quiet hours</span>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Notifications will be held until quiet hours end</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{t('notificationPreferences.notificationsWillBeHeldUntil')}</p>
           </div>
         </label>
 

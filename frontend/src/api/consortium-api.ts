@@ -341,14 +341,14 @@ export async function listConsortiums(
 ): Promise<Consortium[]> {
   const params = new URLSearchParams()
   params.set('active_only', String(activeOnly))
-  return fetchApi<Consortium[]>(`${API_BASE}/consortiums?${params.toString()}`)
+  return fetchApi<Consortium[]>(`/consortiums?${params.toString()}`)
 }
 
 /**
  * Get a consortium by ID with members and settings
  */
 export async function getConsortium(consortiumId: number): Promise<ConsortiumDetail> {
-  return fetchApi<ConsortiumDetail>(`${API_BASE}/consortiums/${consortiumId}`)
+  return fetchApi<ConsortiumDetail>(`/consortiums/${consortiumId}`)
 }
 
 /**
@@ -359,7 +359,7 @@ export async function updateConsortium(
   consortiumId: number,
   data: ConsortiumUpdate
 ): Promise<Consortium> {
-  return fetchApi<Consortium>(`${API_BASE}/consortiums/${consortiumId}`, {
+  return fetchApi<Consortium>(`/consortiums/${consortiumId}`, {
     method: 'PATCH',
     token,
     body: data,
@@ -372,7 +372,7 @@ export async function updateConsortium(
 export async function getConsortiumSettings(
   consortiumId: number
 ): Promise<ConsortiumSettings> {
-  return fetchApi<ConsortiumSettings>(`${API_BASE}/consortiums/${consortiumId}/settings`)
+  return fetchApi<ConsortiumSettings>(`/consortiums/${consortiumId}/settings`)
 }
 
 /**
@@ -383,7 +383,7 @@ export async function updateConsortiumSettings(
   consortiumId: number,
   data: Partial<ConsortiumSettings>
 ): Promise<ConsortiumSettings> {
-  return fetchApi<ConsortiumSettings>(`${API_BASE}/consortiums/${consortiumId}/settings`, {
+  return fetchApi<ConsortiumSettings>(`/consortiums/${consortiumId}/settings`, {
     method: 'PATCH',
     token,
     body: data,
@@ -400,7 +400,7 @@ export async function addMember(
   consortiumId: number,
   data: Omit<ConsortiumMemberCreate, 'consortium_id'>
 ): Promise<ConsortiumMember> {
-  return fetchApi<ConsortiumMember>(`${API_BASE}/consortiums/${consortiumId}/members`, {
+  return fetchApi<ConsortiumMember>(`/consortiums/${consortiumId}/members`, {
     method: 'POST',
     token,
     body: data,
@@ -422,7 +422,7 @@ export async function listMembers(
   if (params?.active_only !== undefined) searchParams.set('active_only', String(params.active_only))
   const query = searchParams.toString()
   return fetchApi<ConsortiumMember[]>(
-    `${API_BASE}/consortiums/${consortiumId}/members${query ? `?${query}` : ''}`
+    `/consortiums/${consortiumId}/members${query ? `?${query}` : ''}`
   )
 }
 
@@ -430,7 +430,7 @@ export async function listMembers(
  * Get a consortium member by ID
  */
 export async function getMember(memberId: number): Promise<ConsortiumMemberDetail> {
-  return fetchApi<ConsortiumMemberDetail>(`${API_BASE}/consortiums/members/${memberId}`)
+  return fetchApi<ConsortiumMemberDetail>(`/consortiums/members/${memberId}`)
 }
 
 /**
@@ -441,7 +441,7 @@ export async function updateMember(
   memberId: number,
   data: ConsortiumMemberUpdate
 ): Promise<ConsortiumMember> {
-  return fetchApi<ConsortiumMember>(`${API_BASE}/consortiums/members/${memberId}`, {
+  return fetchApi<ConsortiumMember>(`/consortiums/members/${memberId}`, {
     method: 'PATCH',
     token,
     body: data,
@@ -455,7 +455,7 @@ export async function suspendMember(
   token: string,
   memberId: number
 ): Promise<ConsortiumMember> {
-  return fetchApi<ConsortiumMember>(`${API_BASE}/consortiums/members/${memberId}/suspend`, {
+  return fetchApi<ConsortiumMember>(`/consortiums/members/${memberId}/suspend`, {
     method: 'POST',
     token,
   })
@@ -468,7 +468,7 @@ export async function activateMember(
   token: string,
   memberId: number
 ): Promise<ConsortiumMember> {
-  return fetchApi<ConsortiumMember>(`${API_BASE}/consortiums/members/${memberId}/activate`, {
+  return fetchApi<ConsortiumMember>(`/consortiums/members/${memberId}/activate`, {
     method: 'POST',
     token,
   })
@@ -483,7 +483,7 @@ export async function getReciprocalSettings(
   memberId: number
 ): Promise<ReciprocalBorrowingSettings> {
   return fetchApi<ReciprocalBorrowingSettings>(
-    `${API_BASE}/consortiums/members/${memberId}/reciprocal-settings`
+    `/consortiums/members/${memberId}/reciprocal-settings`
   )
 }
 
@@ -496,7 +496,7 @@ export async function updateReciprocalSettings(
   data: ReciprocalBorrowingSettingsUpdate
 ): Promise<ReciprocalBorrowingSettings> {
   return fetchApi<ReciprocalBorrowingSettings>(
-    `${API_BASE}/consortiums/members/${memberId}/reciprocal-settings`,
+    `/consortiums/members/${memberId}/reciprocal-settings`,
     {
       method: 'PATCH',
       token,
@@ -513,7 +513,7 @@ export async function checkCanBorrow(
   patronId: number
 ): Promise<CanBorrowResponse> {
   return fetchApi<CanBorrowResponse>(
-    `${API_BASE}/consortiums/members/${memberId}/can-borrow?patron_id=${patronId}`
+    `/consortiums/members/${memberId}/can-borrow?patron_id=${patronId}`
   )
 }
 
@@ -544,7 +544,7 @@ export async function listPatronLinks(
   params.set('patron_id', String(patronId))
   params.set('active_only', String(activeOnly))
   return fetchApi<ConsortiumPatronLink[]>(
-    `${API_BASE}/consortiums/patron-links?${params.toString()}`
+    `/consortiums/patron-links?${params.toString()}`
   )
 }
 
@@ -558,7 +558,7 @@ export async function blockPatronAtMember(
   reason: string
 ): Promise<{ status: string; reason: string }> {
   return fetchApi<{ status: string; reason: string }>(
-    `${API_BASE}/consortiums/patron-links/${userId}/${memberId}/block?reason=${encodeURIComponent(reason)}`,
+    `/consortiums/patron-links/${userId}/${memberId}/block?reason=${encodeURIComponent(reason)}`,
     {
       method: 'POST',
       token,
@@ -581,7 +581,7 @@ export async function generateBilling(
   params.set('period_start', periodStart)
   params.set('period_end', periodEnd)
   return fetchApi<{ records_created: number; period: { start: string; end: string } }>(
-    `${API_BASE}/consortiums/${consortiumId}/billing/generate?${params.toString()}`,
+    `/consortiums/${consortiumId}/billing/generate?${params.toString()}`,
     {
       method: 'POST',
       token,
@@ -612,7 +612,7 @@ export async function listBillingRecords(
   if (params?.offset) searchParams.set('offset', String(params.offset))
   const query = searchParams.toString()
   return fetchApi<ConsortiumBilling[]>(
-    `${API_BASE}/consortiums/${consortiumId}/billing${query ? `?${query}` : ''}`
+    `/consortiums/${consortiumId}/billing${query ? `?${query}` : ''}`
   )
 }
 
@@ -620,7 +620,7 @@ export async function listBillingRecords(
  * Get a billing record by ID
  */
 export async function getBillingRecord(billingId: number): Promise<ConsortiumBilling> {
-  return fetchApi<ConsortiumBilling>(`${API_BASE}/consortiums/billing/${billingId}`)
+  return fetchApi<ConsortiumBilling>(`/consortiums/billing/${billingId}`)
 }
 
 /**
@@ -632,7 +632,7 @@ export async function createInvoice(
   dueDays = 30
 ): Promise<{ invoice_number: string; records_count: number; due_date: string }> {
   return fetchApi<{ invoice_number: string; records_count: number; due_date: string }>(
-    `${API_BASE}/consortiums/billing/create-invoice?due_days=${dueDays}`,
+    `/consortiums/billing/create-invoice?due_days=${dueDays}`,
     {
       method: 'POST',
       token,
@@ -653,7 +653,7 @@ export async function recordPayment(
     ? `?payment_reference=${encodeURIComponent(paymentReference)}`
     : ''
   return fetchApi<ConsortiumBilling>(
-    `${API_BASE}/consortiums/billing/${billingId}/pay${params}`,
+    `/consortiums/billing/${billingId}/pay${params}`,
     {
       method: 'POST',
       token,
@@ -670,7 +670,7 @@ export async function disputeBilling(
   reason: string
 ): Promise<ConsortiumBilling> {
   return fetchApi<ConsortiumBilling>(
-    `${API_BASE}/consortiums/billing/${billingId}/dispute?reason=${encodeURIComponent(reason)}`,
+    `/consortiums/billing/${billingId}/dispute?reason=${encodeURIComponent(reason)}`,
     {
       method: 'POST',
       token,
@@ -686,7 +686,7 @@ export async function getMemberBalance(
   memberId: number
 ): Promise<MemberBalance> {
   return fetchApi<MemberBalance>(
-    `${API_BASE}/consortiums/${consortiumId}/members/${memberId}/balance`
+    `/consortiums/${consortiumId}/members/${memberId}/balance`
   )
 }
 
@@ -705,7 +705,7 @@ export async function getFinancialSummary(
   if (params?.to_date) searchParams.set('to_date', params.to_date)
   const query = searchParams.toString()
   return fetchApi<FinancialSummary>(
-    `${API_BASE}/consortiums/${consortiumId}/financial-summary${query ? `?${query}` : ''}`
+    `/consortiums/${consortiumId}/financial-summary${query ? `?${query}` : ''}`
   )
 }
 
@@ -718,7 +718,7 @@ export async function getWhiteLabel(
   memberId: number
 ): Promise<ConsortiumWhiteLabel | null> {
   return fetchApi<ConsortiumWhiteLabel | null>(
-    `${API_BASE}/consortiums/members/${memberId}/white-label`
+    `/consortiums/members/${memberId}/white-label`
   )
 }
 
@@ -731,7 +731,7 @@ export async function updateWhiteLabel(
   data: ConsortiumWhiteLabelUpdate
 ): Promise<ConsortiumWhiteLabel> {
   return fetchApi<ConsortiumWhiteLabel>(
-    `${API_BASE}/consortiums/members/${memberId}/white-label`,
+    `/consortiums/members/${memberId}/white-label`,
     {
       method: 'PUT',
       token,
@@ -747,7 +747,7 @@ export async function getWhiteLabelByDomain(
   domain: string
 ): Promise<ConsortiumWhiteLabel> {
   return fetchApi<ConsortiumWhiteLabel>(
-    `${API_BASE}/consortiums/white-label/by-domain?domain=${encodeURIComponent(domain)}`
+    `/consortiums/white-label/by-domain?domain=${encodeURIComponent(domain)}`
   )
 }
 
@@ -764,6 +764,6 @@ export async function getSearchableSystems(
     ? `?requesting_system_id=${requestingSystemId}`
     : ''
   return fetchApi<{ library_system_ids: number[] }>(
-    `${API_BASE}/consortiums/${consortiumId}/searchable-systems${params}`
+    `/consortiums/${consortiumId}/searchable-systems${params}`
   )
 }

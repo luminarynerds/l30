@@ -16,6 +16,7 @@ import {
 import api from "../api/api";
 import toast from "react-hot-toast";
 import ConfirmDialog from "./ConfirmDialog";
+import { useTranslation } from '@/i18n'
 
 interface Comment {
   id: number;
@@ -35,6 +36,7 @@ interface StrategicCommentsProps {
 }
 
 export default function StrategicComments({ goalId, canComment }: StrategicCommentsProps) {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const { language } = useLanguage();
   const [comments, setComments] = useState<Comment[]>([]);
@@ -77,7 +79,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       setNewComment("");
       fetchComments();
     } catch {
-      toast.error("Unable to add comment. Please try again.");
+      toast.error(t('components.strategicComments.unableToAddCommentPlease'));
     } finally {
       setSubmitting(false);
     }
@@ -99,7 +101,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       setExpandedReplies((prev) => new Set(prev).add(parentId));
       fetchComments();
     } catch {
-      toast.error("Unable to add reply. Please try again.");
+      toast.error(t('components.strategicComments.unableToAddReplyPlease'));
     } finally {
       setSubmitting(false);
     }
@@ -118,7 +120,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       setEditContent("");
       fetchComments();
     } catch {
-      toast.error("Unable to update comment. Please try again.");
+      toast.error(t('components.strategicComments.unableToUpdateCommentPlease'));
     } finally {
       setSubmitting(false);
     }
@@ -131,7 +133,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       setDeleteConfirm(null);
       fetchComments();
     } catch {
-      toast.error("Unable to delete comment. Please try again.");
+      toast.error(t('components.strategicComments.unableToDeleteCommentPlease'));
     }
   };
 

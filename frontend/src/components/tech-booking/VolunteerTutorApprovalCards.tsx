@@ -29,6 +29,7 @@ import {
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import * as techBookingAPI from '@/api/tech-booking-api'
+import { useTranslation } from '@/i18n'
 
 interface VolunteerTutorApprovalCardsProps {
   tutors: techBookingAPI.TechVolunteerTutor[]
@@ -39,6 +40,7 @@ export function VolunteerTutorApprovalCards({
   tutors,
   onApprovalChange,
 }: VolunteerTutorApprovalCardsProps) {
+  const { t } = useTranslation()
   const [selectedTutors, setSelectedTutors] = useState<number[]>([])
   const [expandedTutor, setExpandedTutor] = useState<number | null>(null)
 
@@ -73,7 +75,7 @@ export function VolunteerTutorApprovalCards({
     return (
       <Card>
         <CardContent className="text-center py-8">
-          <p className="text-earth-600 dark:text-earth-300">No volunteer tutors to review</p>
+          <p className="text-earth-600 dark:text-earth-300">{t('components.techBooking.volunteerTutorApprovalCards.noVolunteerTutorsToReview')}</p>
         </CardContent>
       </Card>
     )

@@ -17,6 +17,7 @@ import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import type { ChecklistCategory } from '@/api/staff-api';
 import { Loader2, Plus, CheckCircle2, AlertCircle } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface ChecklistItem {
   id: number
@@ -69,6 +70,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
   onSuccess,
   availableCategories = [],
 }) => {
+  const { t } = useTranslation()
   const [showNewForm, setShowNewForm] = useState(false);
   const [formData, setFormData] = useState({
     title: '',
@@ -125,7 +127,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title || !formData.category) {
-      toast.error('Please fill in required fields');
+      toast.error(t('components.staff.preArrivalChecklistForm.pleaseFillInRequiredFields'));
       return;
     }
 
@@ -217,7 +219,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
               <Label htmlFor="description">Description</Label>
               <Textarea
                 id="description"
-                placeholder="Additional details about this task..."
+                placeholder={t('components.staff.preArrivalChecklistForm.additionalDetailsAboutThisTask')}
                 value={formData.description}
                 onChange={(e) =>
                   setFormData({ ...formData, description: e.target.value })
@@ -314,7 +316,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
               </div>
             ))
           ) : (
-            <p className="text-earth-600 dark:text-earth-300 text-center py-8">No checklist items yet</p>
+            <p className="text-earth-600 dark:text-earth-300 text-center py-8">{t('components.staff.preArrivalChecklistForm.noChecklistItemsYet')}</p>
           )}
         </div>
       </CardContent>

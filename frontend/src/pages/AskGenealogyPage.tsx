@@ -3,8 +3,10 @@ import { MessageCircle, CheckCircle2, AlertCircle, User, Mail, Phone, Loader } f
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 export default function AskGenealogyPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -54,7 +56,7 @@ export default function AskGenealogyPage(): React.ReactElement {
 
       setIsSubmitting(false)
       setSubmitted(true)
-      toast.success('Your question has been submitted! Patricia will respond within 2 business days.')
+      toast.success(t('askGenealogy.yourQuestionHasBeenSubmitted'))
       setFormData({
         firstName: '',
         lastName: '',
@@ -72,7 +74,7 @@ export default function AskGenealogyPage(): React.ReactElement {
       }, 3000)
     } catch (error: unknown) {
       setIsSubmitting(false)
-      toast.error('Failed to submit your question. Please try again.')
+      toast.error(t('askGenealogy.failedToSubmitYourQuestion'))
       console.error('Error submitting inquiry:', error)
     }
   }
@@ -246,7 +248,7 @@ export default function AskGenealogyPage(): React.ReactElement {
           >
             <option value="email">Email (preferred)</option>
             <option value="phone">Phone</option>
-            <option value="either">Either works for me</option>
+            <option value="either">{t('askGenealogy.eitherWorksForMe')}</option>
           </select>
         </div>
 
@@ -272,13 +274,13 @@ export default function AskGenealogyPage(): React.ReactElement {
               >
                 <option value="">-- Select a topic --</option>
                 <option value="getting-started">Getting Started</option>
-                <option value="vital-records">Vital Records (Birth, Marriage, Death)</option>
+                <option value="vital-records">{t('askGenealogy.vitalRecordsBirthMarriageDeath')}</option>
                 <option value="census">Census Records</option>
                 <option value="immigration">Immigration &amp; Naturalization</option>
                 <option value="dna">DNA Testing</option>
                 <option value="local-resources">Local Resources</option>
-                <option value="using-databases">Using Ancestry or FamilySearch</option>
-                <option value="roadblock">I'm Stuck (Genealogy Roadblock)</option>
+                <option value="using-databases">{t('askGenealogy.usingAncestryOrFamilysearch')}</option>
+                <option value="roadblock">{t('askGenealogy.iMStuckGenealogyRoadblock')}</option>
                 <option value="other">Other</option>
               </select>
             </div>
@@ -295,7 +297,7 @@ export default function AskGenealogyPage(): React.ReactElement {
                 required
                 aria-required="true"
                 rows={5}
-                placeholder="Tell Patricia about your research question. Include details like: What are you trying to find? What have you already tried? What time period or location are you researching?"
+                placeholder={t('askGenealogy.tellPatriciaAboutYourResearch')}
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
               />
             </div>
@@ -310,7 +312,7 @@ export default function AskGenealogyPage(): React.ReactElement {
                 value={formData.currentChallenges}
                 onChange={handleChange}
                 rows={3}
-                placeholder="Help Patricia understand what's been difficult-this helps her give better advice."
+                placeholder={t('askGenealogy.helpPatriciaUnderstandWhatS')}
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
               />
             </div>

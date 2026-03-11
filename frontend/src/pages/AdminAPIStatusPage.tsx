@@ -21,6 +21,7 @@ import {
   Shield,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 interface APIService {
   id: number
@@ -62,6 +63,7 @@ interface APIStatusSummary {
 }
 
 export default function AdminAPIStatusPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -107,7 +109,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       const data = await response.json()
       setServices(data.services || [])
     } catch (error: unknown) {
-      toast.error("Failed to load API services")
+      toast.error(t('admin.adminAPIStatus.failedToLoadApiServices'))
     } finally {
       setIsLoading(false)
     }
@@ -123,7 +125,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       const data = await response.json()
       setIncidents(data.incidents || [])
     } catch (error: unknown) {
-      toast.error("Failed to load incidents")
+      toast.error(t('admin.adminAPIStatus.failedToLoadIncidents'))
     }
   }, [token])
 
@@ -151,7 +153,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
 
   const handleSaveService = async () => {
     if (!token || !serviceForm.name) {
-      toast.error("Service name is required")
+      toast.error(t('admin.adminAPIStatus.serviceNameIsRequired'))
       return
     }
     try {
@@ -176,7 +178,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       fetchServices()
       fetchSummary()
     } catch (error: unknown) {
-      toast.error("Failed to save service")
+      toast.error(t('admin.adminAPIStatus.failedToSaveService'))
     }
   }
 
@@ -196,7 +198,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       fetchServices()
       fetchSummary()
     } catch (error: unknown) {
-      toast.error("Failed to update status")
+      toast.error(t('admin.adminAPIStatus.failedToUpdateStatus'))
     }
   }
 
@@ -212,7 +214,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       fetchServices()
       fetchSummary()
     } catch (error: unknown) {
-      toast.error("Failed to delete service")
+      toast.error(t('admin.adminAPIStatus.failedToDeleteService'))
     }
   }
 
@@ -237,7 +239,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       fetchIncidents()
       fetchSummary()
     } catch (error: unknown) {
-      toast.error("Failed to create incident")
+      toast.error(t('admin.adminAPIStatus.failedToCreateIncident'))
     }
   }
 
@@ -257,7 +259,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       fetchIncidents()
       fetchSummary()
     } catch (error: unknown) {
-      toast.error("Failed to resolve incident")
+      toast.error(t('admin.adminAPIStatus.failedToResolveIncident'))
     }
   }
 

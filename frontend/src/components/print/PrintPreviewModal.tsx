@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from '@/i18n'
 
 interface PrintPreviewModalProps {
   onClose: () => void;
@@ -7,6 +8,7 @@ interface PrintPreviewModalProps {
 }
 
 export default function PrintPreviewModal({ onClose, formData, file }: PrintPreviewModalProps) {
+  const { t } = useTranslation()
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const isPdf = file?.type === 'application/pdf' || file?.name?.endsWith('.pdf');
   const isImage = file?.type?.startsWith('image/');
@@ -59,8 +61,8 @@ export default function PrintPreviewModal({ onClose, formData, file }: PrintPrev
                 <div className="bg-white dark:bg-earth-800 border-2 border-dashed border-earth-300 dark:border-earth-500 rounded h-64 flex items-center justify-center text-earth-600 dark:text-earth-300">
                   <div className="text-center">
                     <p className="text-3xl mb-2">📄</p>
-                    <p>No file to preview</p>
-                    <p className="text-sm mt-2">Upload a PDF or image to see a preview</p>
+                    <p>{t('components.print.printPreview.noFileToPreview')}</p>
+                    <p className="text-sm mt-2">{t('components.print.printPreview.uploadAPdfOrImage')}</p>
                   </div>
                 </div>
               )}

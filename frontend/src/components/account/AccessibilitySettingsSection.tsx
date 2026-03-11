@@ -33,6 +33,7 @@ import { useUnifiedAccessibility } from '../../features/accessibility'
 import { PRESETS } from '../../lib/neurodivergent-presets'
 import type { SettingsPreset } from '../../types/neurodivergent-settings'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 interface SettingToggleProps {
   label: string
@@ -44,6 +45,7 @@ interface SettingToggleProps {
 }
 
 function SettingToggle({ label, description, checked, onChange, icon, disabled }: SettingToggleProps) {
+  const { t } = useTranslation()
   return (
     <label className="flex items-start gap-4 p-4 rounded-xl bg-white dark:bg-lsc-brown border-2 border-transparent hover:border-lsc-orange/30 transition-colors cursor-pointer group">
       <div className="flex-shrink-0 mt-0.5">
@@ -276,7 +278,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
       toast.success('Settings updated')
       announceToScreenReader(`${key} setting updated`)
     } catch {
-      toast.error('Could not save settings. Please try again.')
+      toast.error(t('components.account.accessibilitySettingsSection.couldNotSaveSettingsPlease'))
     } finally {
       setSaving(false)
     }
@@ -291,7 +293,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
 
   const handleReset = () => {
     resetSettings()
-    toast.success('Settings reset to defaults')
+    toast.success(t('components.account.accessibilitySettingsSection.settingsResetToDefaults'))
     announceToScreenReader('All settings reset to defaults')
   }
 

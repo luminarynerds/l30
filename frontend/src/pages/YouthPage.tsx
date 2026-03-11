@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Baby, BookOpen, Code2, Cpu, Users, Archive, Sparkles } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
+import { useTranslation } from '@/i18n'
 
 interface YouthProgram {
   title: string
@@ -13,35 +14,35 @@ interface YouthProgram {
 const youthPrograms: YouthProgram[] = [
   {
     title: 'Homework Help',
-    description: 'Drop in for after-school study support, research help, and project coaching.',
+    description: t('youth.dropInForAfterSchool'),
     href: '/youth/homework-help',
     icon: <BookOpen aria-hidden="true" className="h-5 w-5" />,
     ageGroup: 'Grades 3-12',
   },
   {
     title: 'Coding Tracks',
-    description: 'Beginner-to-advanced coding pathways in web, game, and creative tech projects.',
+    description: t('youth.beginnerToAdvancedCodingPathways'),
     href: '/youth/coding-tracks',
     icon: <Code2 aria-hidden="true" className="h-5 w-5" />,
     ageGroup: 'Ages 10-18',
   },
   {
     title: 'Teen Tech Mentors',
-    description: 'Get paired with youth mentors for one-on-one guidance and portfolio building.',
+    description: t('youth.getPairedWithYouthMentors'),
     href: '/youth/teen-mentors',
     icon: <Users aria-hidden="true" className="h-5 w-5" />,
     ageGroup: 'Ages 12-18',
   },
   {
     title: 'Youth Makerspace',
-    description: 'Design, build, and prototype with hands-on tools in supervised open-lab sessions.',
+    description: t('youth.designBuildAndPrototypeWith'),
     href: '/youth/makerspace',
     icon: <Cpu aria-hidden="true" className="h-5 w-5" />,
     ageGroup: 'Ages 9-18',
   },
   {
     title: 'Community Archives',
-    description: 'Collect local stories and preserve community history through youth-led projects.',
+    description: t('youth.collectLocalStoriesAndPreserve'),
     href: '/youth/archives',
     icon: <Archive aria-hidden="true" className="h-5 w-5" />,
     ageGroup: 'Ages 12-18',
@@ -49,10 +50,11 @@ const youthPrograms: YouthProgram[] = [
 ]
 
 export default function YouthPage(): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <StandardPageLayout
       title="Kids & Teens"
-      subtitle="Explore youth-focused programs designed for homework support, digital skills, creative making, and community leadership."
+      subtitle={t('youth.exploreYouthFocusedProgramsDesigned')}
       icon={Baby}
     >
       <section>

@@ -13,6 +13,7 @@ import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../api/api';
 import toast from 'react-hot-toast';
 import { addToRecentlyViewed, setLastLesson } from './LearnPage';
+import { useTranslation } from '@/i18n'
 
 // Security: Strict DOMPurify config to limit XSS attack surface
 const DOMPURIFY_CONFIG = {
@@ -95,6 +96,7 @@ interface VideoContent {
 const BOOKMARKS_KEY = 'lsc_lesson_bookmarks';
 
 const getBookmarksFromStorage = (): number[] => {
+  const { t } = useTranslation()
   try {
     const stored = localStorage.getItem(BOOKMARKS_KEY);
     return stored ? JSON.parse(stored) : [];
@@ -238,7 +240,7 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
               value={userInput || content.initial_code || ''}
               onChange={e => setUserInput(e.target.value)}
               className="w-full h-48 p-4 bg-transparent text-green-400 font-mono text-sm resize-none focus:outline-none"
-              placeholder="Write your code here..."
+              placeholder={t('lessonViewer.writeYourCodeHere')}
               spellCheck={false}
             />
           </div>
@@ -265,7 +267,7 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
             value={userInput}
             onChange={e => setUserInput(e.target.value)}
             className="w-full h-32 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream resize-none"
-            placeholder="Write your prompt here..."
+            placeholder={t('lessonViewer.writeYourPromptHere')}
           />
         </div>
       )}
@@ -517,7 +519,7 @@ export default function LessonViewerPage() {
     try {
       await api.post(`${API_BASE}/learning/lessons/${lessonId}/complete`);
       setCompleted(true);
-      toast.success('Lesson marked as complete!');
+      toast.success(t('lessonViewer.lessonMarkedAsComplete'));
     } catch {
       // Ignore errors
     }
@@ -543,7 +545,7 @@ export default function LessonViewerPage() {
       const isReport = !['helpful', 'not_helpful'].includes(type);
       toast.success(isReport ? 'Issue reported. Thank you!' : 'Thanks for your feedback!');
     } catch {
-      toast.error('Unable to submit feedback. Please try again.');
+      toast.error(t('lessonViewer.unableToSubmitFeedbackPlease'));
     }
   };
 
@@ -568,7 +570,7 @@ export default function LessonViewerPage() {
         setCompleted(true);
       }
     } catch {
-      toast.error('Unable to submit quiz. Please try again.');
+      toast.error(t('lessonViewer.unableToSubmitQuizPlease'));
     }
   };
 
@@ -585,7 +587,7 @@ export default function LessonViewerPage() {
     return (
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
         <div className="max-w-4xl mx-auto text-center">
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Please sign in to view this lesson.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('lessonViewer.pleaseSignInToView')}</p>
           <Link to="/account" className="text-lsc-orange dark:text-lsc-orange-light hover:underline">Sign In</Link>
         </div>
       </div>
@@ -938,7 +940,7 @@ export default function LessonViewerPage() {
           <div className="mt-8 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
             {!showFeedback ? (
               <div className="flex items-center justify-between">
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Was this lesson helpful?</span>
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('lessonViewer.wasThisLessonHelpful')}</span>
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleFeedback('helpful')}

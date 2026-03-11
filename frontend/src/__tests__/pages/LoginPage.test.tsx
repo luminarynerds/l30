@@ -51,7 +51,7 @@ describe('LoginPage', () => {
 
       expect(screen.getByText('Welcome Back')).toBeInTheDocument()
       expect(
-        screen.getByText(/Sign in to your Library 2030 account/i)
+        screen.getByText(/Sign in to your Little Schitt Creek Regional Library account/i)
       ).toBeInTheDocument()
     })
 

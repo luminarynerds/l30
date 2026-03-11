@@ -34,6 +34,7 @@ import { OverviewSkeleton } from './SkeletonLoaders'
 import { EmptyCheckouts, EmptyHolds } from './EmptyStates'
 import { QuickActionsCard } from './QuickActionsCard'
 import { GettingStartedChecklist } from '../onboarding'
+import { useTranslation } from '@/i18n'
 
 interface OverviewSectionProps {
   checkouts: Checkout[]
@@ -51,6 +52,7 @@ interface OverviewSectionProps {
  * Checks if a checkout is overdue
  */
 function isOverdue(dueDate: string): boolean {
+  const { t } = useTranslation()
   return new Date(dueDate) < new Date()
 }
 
@@ -286,7 +288,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         </div>
         <div className="flex-1">
           <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">My Reading Insights</h4>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Discover trends and patterns in your reading journey</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('components.account.overviewSection.discoverTrendsAndPatternsIn')}</p>
         </div>
         <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange transition-colors" />
       </a>

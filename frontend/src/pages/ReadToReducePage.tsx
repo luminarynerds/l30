@@ -7,6 +7,7 @@ import {
   Download, Printer, QrCode, Users
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 interface ReadingBalance {
   minutes_owed: number
@@ -90,6 +91,7 @@ const ICON_MAP: Record<string, React.ReactNode> = {
 }
 
 function ProgressRing({ progress, size = 60, strokeWidth = 6 }: { progress: number; size?: number; strokeWidth?: number }) {
+  const { t } = useTranslation()
   const radius = (size - strokeWidth) / 2
   const circumference = radius * 2 * Math.PI
   const offset = circumference - (progress / 100) * circumference
@@ -135,7 +137,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
       const data = await res.json()
       setExportData(data)
       toast.success("Report generated!")
-    } catch { toast.error("Failed to generate report") } finally { setIsExporting(false) }
+    } catch { toast.error(t('readToReduce.failedToGenerateReport')) } finally { setIsExporting(false) }
   }
 
   if (!isOpen) return null
@@ -146,7 +148,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
         {!exportData ? (
           <div className="p-6">
             <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2"><Download className="w-5 h-5 text-lsc-orange" />Export Reading Report</h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">Generate a report to show your teacher or school.</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{t('readToReduce.generateAReportToShow')}</p>
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">From Date</label><input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div>
@@ -183,7 +185,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
               {exportData.badges_earned && exportData.badges_earned.length > 0 && <div className="mb-6"><h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Badges Earned</h3><div className="flex flex-wrap gap-2">{exportData.badges_earned.map((b) => <span key={b.slug} className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-cream text-lsc-orange rounded-full text-sm">{b.name}</span>)}</div></div>}
               <div className="flex items-center justify-between border-t border-lsc-border dark:border-earth-700 pt-4">
                 <div><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Verification Code</p><p className="font-mono font-bold text-lsc-orange">{exportData.verification_code}</p></div>
-                <div className="text-right"><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Scan to verify</p><div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70"><QrCode className="w-4 h-4" /><span className="text-xs">library2030.org/reading/verify/{exportData.verification_code}</span></div></div>
+                <div className="text-right"><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Scan to verify</p><div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70"><QrCode className="w-4 h-4" /><span className="text-xs">littleschitt.com/reading/verify/{exportData.verification_code}</span></div></div>
               </div>
             </div>
             <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-2 print:hidden">
@@ -270,7 +272,7 @@ export default function ReadToReducePage(): React.ReactElement {
       if (!res.ok) { const err = await res.json(); throw new Error(err.detail || "Failed to submit") }
       const data = await res.json()
       if (data.badges_earned?.length > 0) { data.badges_earned.forEach((badge: BadgeEarned) => { toast.success(`Badge earned: ${badge.name}!`, { duration: 5000 }) }) }
-      else { toast.success("Reading logged! Keep it up!") }
+      else { toast.success(t('readToReduce.readingLoggedKeepItUp')) }
       setMinutes(15); setBookTitle(""); setBookAuthor(""); setNotes(""); fetchData()
     } catch (err: unknown) { toast.error(err instanceof Error ? err.message : "Failed to submit reading log") } finally { setIsSubmitting(false) }
   }
@@ -284,13 +286,13 @@ export default function ReadToReducePage(): React.ReactElement {
   }
 
   if (authLoading || isLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
-  if (!isAuthenticated) return <div className="text-center py-12"><p className="text-lsc-dark/70 dark:text-lsc-cream/70">Please log in to use Read to Reduce.</p></div>
+  if (!isAuthenticated) return <div className="text-center py-12"><p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('readToReduce.pleaseLogInToUse')}</p></div>
   if (balance && balance.minutes_owed === 0) return (
     <div className="max-w-2xl mx-auto py-8 px-4">
       <div className="bg-gradient-to-br from-lsc-cream to-lsc-cream dark:from-sage-900/20 dark:to-earth-800 rounded-xl p-8 text-center shadow-lg border border-earth-100 dark:border-lsc-dark">
         <div className="w-20 h-20 bg-lsc-cream dark:bg-lsc-brown/50 rounded-full flex items-center justify-center mx-auto mb-4"><Trophy className="w-10 h-10 text-lsc-orange dark:text-lsc-orange-light" /></div>
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">You're All Caught Up!</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">You don't have any reading minutes to complete. Keep up the great work!</p>
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('readToReduce.youReAllCaughtUp')}</h1>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('readToReduce.youDonTHaveAny')}</p>
         {achievements.filter(a => a.earned).length > 0 && <div className="mt-6"><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Your Badges</p><div className="flex justify-center gap-2">{achievements.filter(a => a.earned).map(badge => <div key={badge.slug} className="w-10 h-10 bg-lsc-cream rounded-full flex items-center justify-center text-lsc-orange">{ICON_MAP[badge.icon] || <Star className="w-5 h-5" />}</div>)}</div></div>}
       </div>
     </div>
@@ -300,8 +302,8 @@ export default function ReadToReducePage(): React.ReactElement {
     <div className="max-w-4xl mx-auto py-6 px-4 space-y-6">
       <div className="text-center">
         <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 rounded-full mb-4"><Sparkles className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /><span className="font-medium text-lsc-orange dark:text-lsc-orange-light">Read to Reduce</span></div>
-        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Turn Reading Time Into Free Time!</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-xl mx-auto">Log your reading to clear your balance and earn badges along the way!</p>
+        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('readToReduce.turnReadingTimeIntoFree')}</h1>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-xl mx-auto">{t('readToReduce.logYourReadingToClear')}</p>
       </div>
 
       {stats && (
@@ -335,7 +337,7 @@ export default function ReadToReducePage(): React.ReactElement {
           <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4"><Book className="w-5 h-5 text-lsc-orange" />Log Your Reading</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">How many minutes did you read? *</label>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">{t('readToReduce.howManyMinutesDidYou')}</label>
               <div className="flex items-center gap-3"><input type="range" min={5} max={120} step={5} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-xl appearance-none cursor-pointer accent-lsc-orange" /><span className="w-16 text-center text-lg font-bold text-lsc-orange dark:text-lsc-orange-light">{minutes} min</span></div>
             </div>
             <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">What book?</label><input type="text" value={bookTitle} onChange={(e) => setBookTitle(e.target.value)} placeholder="e.g., Harry Potter" className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500" /></div>
@@ -376,7 +378,7 @@ export default function ReadToReducePage(): React.ReactElement {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70"><Book className="w-12 h-12 mx-auto mb-2 opacity-50" /><p>No reading logged yet.</p></div>
+              <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70"><Book className="w-12 h-12 mx-auto mb-2 opacity-50" /><p>{t('readToReduce.noReadingLoggedYet')}</p></div>
             )}
           </div>
         </div>

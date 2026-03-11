@@ -5,6 +5,7 @@ import CollapsibleSection from './CollapsibleSection'
 import SaveButton from './SaveButton'
 import GlossaryTermLink from './GlossaryTermLink'
 import { useGlossaryTerms } from '@/hooks/useGlossaryTerms'
+import { useTranslation } from '@/i18n'
 
 interface ExpandableFormCardProps {
   form: LegalForm
@@ -21,6 +22,7 @@ export default function ExpandableFormCard({
   form,
   onFeedback,
 }: ExpandableFormCardProps): React.ReactElement {
+  const { t } = useTranslation()
   const [isExpanded, setIsExpanded] = useState(false)
   const [feedbackSubmitted, setFeedbackSubmitted] = useState<boolean | null>(null)
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({})
@@ -118,7 +120,7 @@ export default function ExpandableFormCard({
           {/* When to use section */}
           {form.when_to_use && (
             <CollapsibleSection
-              title="When to Use This Form"
+              title={t('components.legal.expandableFormCard.whenToUseThisForm')}
               badge="Info"
               isOpen={expandedSections['when'] || false}
               onToggle={() => toggleSection('when')}
@@ -204,19 +206,19 @@ export default function ExpandableFormCard({
             <ul className="space-y-2 text-sm text-earth-900 dark:text-lsc-orange-light/80">
               <li className="flex gap-2">
                 <span className="flex-shrink-0">•</span>
-                <span>Fill out all required fields completely and clearly</span>
+                <span>{t('components.legal.expandableFormCard.fillOutAllRequiredFields')}</span>
               </li>
               <li className="flex gap-2">
                 <span className="flex-shrink-0">•</span>
-                <span>Use black or blue ink if printing</span>
+                <span>{t('components.legal.expandableFormCard.useBlackOrBlueInk')}</span>
               </li>
               <li className="flex gap-2">
                 <span className="flex-shrink-0">•</span>
-                <span>Keep copies for your records</span>
+                <span>{t('components.legal.expandableFormCard.keepCopiesForYourRecords')}</span>
               </li>
               <li className="flex gap-2">
                 <span className="flex-shrink-0">•</span>
-                <span>If unsure about any field, consult the instructions</span>
+                <span>{t('components.legal.expandableFormCard.ifUnsureAboutAnyField')}</span>
               </li>
             </ul>
           </CollapsibleSection>
@@ -272,7 +274,7 @@ export default function ExpandableFormCard({
               <button
                 onClick={() => handleFeedback(true)}
                 className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
-                title="This form was helpful"
+                title={t('components.legal.expandableFormCard.thisFormWasHelpful')}
               >
                 <Heart className="w-3 h-3" />
                 Helpful
@@ -280,7 +282,7 @@ export default function ExpandableFormCard({
               <button
                 onClick={() => handleFeedback(false)}
                 className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
-                title="This form was not helpful"
+                title={t('components.legal.expandableFormCard.thisFormWasNotHelpful')}
               >
                 <MessageCircle className="w-3 h-3" />
                 Not helpful

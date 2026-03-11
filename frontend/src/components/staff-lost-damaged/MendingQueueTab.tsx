@@ -3,6 +3,7 @@ import {
   Loader2, Clock, Play, AlertCircle, CheckCircle, Wrench,
 } from "lucide-react"
 import type { MendingQueueEntry } from "../../api/staff-api"
+import { useTranslation } from '@/i18n'
 
 interface MendingQueueTabProps {
   mendingData: { items: MendingQueueEntry[]; total: number } | undefined
@@ -18,6 +19,7 @@ export function MendingQueueTab({
   mendingLoading,
   completeRepairMutation,
 }: MendingQueueTabProps): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <div className="space-y-4">
       {/* Summary Stats */}
@@ -144,7 +146,7 @@ export function MendingQueueTab({
         ) : (
           <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
             <Wrench className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p>No items in mending queue</p>
+            <p>{t('components.staffLostDamaged.mendingQueueTab.noItemsInMendingQueue')}</p>
           </div>
         )}
       </div>

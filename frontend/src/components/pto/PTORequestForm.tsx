@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, AlertCircle, CheckCircle, Lightbulb, FileText, Users } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface PTORequestFormProps {
   onSubmit: (data: PTORequestData) => Promise<void>;
@@ -31,6 +32,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
   userBalance,
   teamCoverage,
 }) => {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState<PTORequestData>({
     start_date: '',
     end_date: '',
@@ -134,7 +136,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
 
       {/* Type Selection */}
       <div>
-        <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">Type of Time Off</label>
+        <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">{t('components.pto.pTORequestForm.typeOfTimeOff')}</label>
         <select
           name="pto_type"
           value={formData.pto_type}
@@ -179,7 +181,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
       {/* Partial Day Options (for single-day requests) */}
       {formData.start_date === formData.end_date && formData.start_date && (
         <div>
-          <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">Is This a Full Day Off?</label>
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-2">{t('components.pto.pTORequestForm.isThisAFullDay')}</label>
           <div className="space-y-2">
             {['full_day', 'morning_off', 'leave_early'].map((option) => (
               <label key={option} className="flex items-center gap-2 p-2 hover:bg-earth-50 dark:hover:bg-earth-700 rounded cursor-pointer">
@@ -314,8 +316,8 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
         <div className="flex gap-2 items-start mb-3">
           <Lightbulb className="w-5 h-5 text-indigo-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-medium text-earth-900 dark:text-earth-50">Plan Ahead for Success</h3>
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Help your team manage coverage and ensure a smooth transition.</p>
+            <h3 className="font-medium text-earth-900 dark:text-earth-50">{t('components.pto.pTORequestForm.planAheadForSuccess')}</h3>
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('components.pto.pTORequestForm.helpYourTeamManageCoverage')}</p>
           </div>
         </div>
 
@@ -339,7 +341,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
             name="delegation_notes"
             value={formData.delegation_notes}
             onChange={handleChange}
-            placeholder="Key tasks to delegate: Project X review, Team meeting prep, Report compilation"
+            placeholder={t('components.pto.pTORequestForm.keyTasksToDelegateProject')}
             rows={2}
             className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm"
           />
@@ -356,7 +358,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
           />
           <div>
             <p className="text-sm font-medium text-earth-700 dark:text-earth-200">Auto-delegate critical tasks</p>
-            <p className="text-xs text-earth-600 dark:text-earth-300">Let the system suggest task assignments while you're away</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300">{t('components.pto.pTORequestForm.letTheSystemSuggestTask')}</p>
           </div>
         </label>
 
@@ -371,7 +373,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
           />
           <div>
             <p className="text-sm font-medium text-earth-700 dark:text-earth-200">Gradual inbox return</p>
-            <p className="text-xs text-earth-600 dark:text-earth-300">Return refreshed, not buried-messages trickle in over 3 days</p>
+            <p className="text-xs text-earth-600 dark:text-earth-300">{t('components.pto.pTORequestForm.returnRefreshedNotBuriedMessages')}</p>
           </div>
         </label>
       </div>
@@ -380,7 +382,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
       <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg flex gap-3">
         <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
         <div>
-          <p className="text-sm font-medium text-green-900 dark:text-green-100">Time Off Isn't Weakness</p>
+          <p className="text-sm font-medium text-green-900 dark:text-green-100">{t('components.pto.pTORequestForm.timeOffIsnTWeakness')}</p>
           <p className="text-xs text-green-700 dark:text-green-300 mt-1">
             Taking time to rest and recharge makes you stronger. Coverage is manageable, and we're excited to see you return refreshed!
           </p>

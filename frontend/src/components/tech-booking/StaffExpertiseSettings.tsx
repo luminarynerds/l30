@@ -23,8 +23,10 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import * as techBookingAPI from '@/api/tech-booking-api'
+import { useTranslation } from '@/i18n'
 
 export function StaffExpertiseSettings() {
+  const { t } = useTranslation()
   const [isEditing, setIsEditing] = useState(false)
   const [selectedTopics, setSelectedTopics] = useState<string[]>([])
   const [maxConcurrent, setMaxConcurrent] = useState('3')
@@ -72,7 +74,7 @@ export function StaffExpertiseSettings() {
 
   const handleSave = () => {
     if (selectedTopics.length === 0) {
-      toast.error('Please select at least one topic')
+      toast.error(t('components.techBooking.staffExpertiseSettings.pleaseSelectAtLeastOne'))
       return
     }
 

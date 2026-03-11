@@ -26,6 +26,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
+import { useTranslation } from '@/i18n'
 
 interface DashboardStats {
   offline_status: boolean
@@ -37,6 +38,7 @@ interface DashboardStats {
 }
 
 export default function EmergencyOperationsDashboardPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -88,7 +90,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
       })
     } catch (error: unknown) {
       console.error("Error loading dashboard data:", error)
-      toast.error("Failed to load emergency operations data")
+      toast.error(t('emergencyOperationsDashboard.failedToLoadEmergencyOperations'))
     } finally {
       setIsLoading(false)
     }
@@ -133,7 +135,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-2">Emergency Operations</h1>
-          <p className="text-earth-600 dark:text-earth-300">Crisis management and continuity planning dashboard</p>
+          <p className="text-earth-600 dark:text-earth-300">{t('emergencyOperationsDashboard.crisisManagementAndContinuityPlanning')}</p>
         </div>
 
         {/* Offline Status Alert */}
@@ -165,7 +167,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
                 <WifiOff className="w-5 h-5 text-yellow-700 dark:text-yellow-300" />
                 <span className="font-bold text-yellow-900 dark:text-yellow-200">Activate Offline Mode</span>
               </div>
-              <p className="text-sm text-yellow-700 dark:text-yellow-300">Prepare for system outage</p>
+              <p className="text-sm text-yellow-700 dark:text-yellow-300">{t('emergencyOperationsDashboard.prepareForSystemOutage')}</p>
             </button>
           )}
 
@@ -270,7 +272,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
                 className="w-full p-3 text-left bg-red-50 dark:bg-red-900/20 hover:bg-red-100 border border-red-200 dark:border-red-800 rounded-lg transition-colors"
               >
                 <div className="font-semibold text-red-900 dark:text-red-200">Announce Building Closure</div>
-                <div className="text-sm text-red-700 dark:text-red-300">Notify all patrons and staff</div>
+                <div className="text-sm text-red-700 dark:text-red-300">{t('emergencyOperationsDashboard.notifyAllPatronsAndStaff')}</div>
               </button>
               <button
                 onClick={() => navigate("/emergency-operations/cascades")}
@@ -301,21 +303,21 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
                 className="w-full p-3 text-left bg-orange-50 dark:bg-orange-900/20 hover:bg-orange-100 border border-orange-200 dark:border-orange-800 rounded-lg transition-colors"
               >
                 <div className="font-semibold text-orange-900 dark:text-orange-200">Collection Recovery Projects</div>
-                <div className="text-sm text-orange-700 dark:text-orange-300">Track damaged items and repairs</div>
+                <div className="text-sm text-orange-700 dark:text-orange-300">{t('emergencyOperationsDashboard.trackDamagedItemsAndRepairs')}</div>
               </button>
               <button
                 onClick={() => navigate("/emergency-operations/assessment")}
                 className="w-full p-3 text-left bg-cyan-50 dark:bg-cyan-900/20 hover:bg-cyan-100 border border-cyan-200 dark:border-cyan-800 rounded-lg transition-colors"
               >
                 <div className="font-semibold text-cyan-900 dark:text-cyan-200">Post-Disaster Assessment</div>
-                <div className="text-sm text-cyan-700 dark:text-cyan-300">Document damage and recovery needs</div>
+                <div className="text-sm text-cyan-700 dark:text-cyan-300">{t('emergencyOperationsDashboard.documentDamageAndRecoveryNeeds')}</div>
               </button>
               <button
                 onClick={() => navigate("/emergency-operations/insurance")}
                 className="w-full p-3 text-left bg-indigo-50 dark:bg-indigo-900/20 hover:bg-indigo-100 border border-indigo-200 dark:border-indigo-800 rounded-lg transition-colors"
               >
                 <div className="font-semibold text-indigo-900 dark:text-indigo-200">Insurance Documentation</div>
-                <div className="text-sm text-indigo-700 dark:text-indigo-300">Manage claims and recovery</div>
+                <div className="text-sm text-indigo-700 dark:text-indigo-300">{t('emergencyOperationsDashboard.manageClaimsAndRecovery')}</div>
               </button>
             </div>
           </div>

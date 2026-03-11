@@ -44,10 +44,12 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { ShareButton } from "@/components/ShareButton"
+import { useTranslation } from '@/i18n'
 
 type ViewMode = "lists" | "detail"
 
 export default function StaffPicksPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -213,7 +215,7 @@ export default function StaffPicksPage(): React.ReactElement {
     try {
       // Set selected list to display_order 0 and increment others
       await updateStaffPicksList(token, list.id, { display_order: 0 })
-      toast.success("List set as featured")
+      toast.success(t('staffPicks.listSetAsFeatured'))
       await fetchLists()
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to set featured")
@@ -228,7 +230,7 @@ export default function StaffPicksPage(): React.ReactElement {
       const result = await searchCatalog({ query: catalogSearchQuery, per_page: 20 })
       setCatalogSearchResults(result.items)
     } catch {
-      toast.error("Failed to search catalog")
+      toast.error(t('staffPicks.failedToSearchCatalog'))
     } finally {
       setIsSearchingCatalog(false)
     }
@@ -240,7 +242,7 @@ export default function StaffPicksPage(): React.ReactElement {
     setIsAddingItem(true)
     try {
       await addItemToStaffPicksList(token, selectedList.id, selectedCatalogItem.id, itemNotes.trim() || undefined)
-      toast.success("Item added to list")
+      toast.success(t('staffPicks.itemAddedToList'))
       setShowAddItemModal(false)
       setSelectedCatalogItem(null)
       setItemNotes("")
@@ -259,7 +261,7 @@ export default function StaffPicksPage(): React.ReactElement {
     if (!token || !selectedList) return
     try {
       await removeItemFromStaffPicksList(token, selectedList.id, item.id)
-      toast.success("Item removed from list")
+      toast.success(t('staffPicks.itemRemovedFromList'))
       await loadListDetail(selectedList.id)
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Failed to remove item")
@@ -797,7 +799,7 @@ export default function StaffPicksPage(): React.ReactElement {
                 <textarea
                   value={listForm.description}
                   onChange={(e) => setListForm({ ...listForm, description: e.target.value })}
-                  placeholder="A brief description of this reading list..."
+                  placeholder={t('staffPicks.aBriefDescriptionOfThis')}
                   rows={3}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
@@ -891,8 +893,8 @@ export default function StaffPicksPage(): React.ReactElement {
                     value={catalogSearchQuery}
                     onChange={(e) => setCatalogSearchQuery(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleCatalogSearch()}
-                    placeholder="Search by title, author, or ISBN..."
-                    aria-label="Search by title, author, or ISBN"
+                    placeholder={t('staffPicks.searchByTitleAuthorOr')}
+                    aria-label={t('staffPicks.searchByTitleAuthorOr2')}
                     className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                   <button
@@ -969,7 +971,7 @@ export default function StaffPicksPage(): React.ReactElement {
                   <textarea
                     value={itemNotes}
                     onChange={(e) => setItemNotes(e.target.value)}
-                    placeholder="Why you recommend this book..."
+                    placeholder={t('staffPicks.whyYouRecommendThisBook')}
                     rows={3}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
@@ -1040,7 +1042,7 @@ export default function StaffPicksPage(): React.ReactElement {
                 <textarea
                   value={editItemNotes}
                   onChange={(e) => setEditItemNotes(e.target.value)}
-                  placeholder="Why you recommend this book..."
+                  placeholder={t('staffPicks.whyYouRecommendThisBook2')}
                   rows={4}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />

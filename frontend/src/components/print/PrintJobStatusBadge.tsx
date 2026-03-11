@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n'
 /**
  * Print Job Status Badge
  *
@@ -41,7 +42,7 @@ const statusConfig: Record<PrintJobStatus, StatusConfig> = {
     bgColor: 'bg-amber-50 dark:bg-amber-900/20',
     borderColor: 'border-amber-200 dark:border-amber-800',
     icon: '⏳',
-    description: 'Waiting to be printed',
+    description: t('components.print.printJobStatusBadge.waitingToBePrinted'),
   },
   ready: {
     label: 'Ready',
@@ -78,6 +79,7 @@ export default function PrintJobStatusBadge({
   showIcon = true,
   size = 'md',
 }: PrintJobStatusBadgeProps) {
+  const { t } = useTranslation()
   const config = statusConfig[status]
 
   const sizeClasses = {

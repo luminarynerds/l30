@@ -29,6 +29,7 @@ import type {
   AgentConversation,
 } from '../api/library-agents-api'
 import { useAuth } from '../contexts/AuthContext'
+import { useTranslation } from '@/i18n'
 
 // ==================== Helpers ====================
 
@@ -45,6 +46,7 @@ function StatCard({
   icon: React.ElementType
   sublabel?: string
 }) {
+  const { t } = useTranslation()
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
       <div className="flex items-start justify-between">
@@ -194,7 +196,7 @@ function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormProps) {
               onChange={e => setField('bio', e.target.value)}
               rows={3}
               className={inputClass}
-              placeholder="A brief description of who this agent is..."
+              placeholder={t('admin.adminLibraryAgents.aBriefDescriptionOfWho')}
               required
             />
           </div>
@@ -241,7 +243,7 @@ function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormProps) {
               onChange={e => setField('greeting_message', e.target.value)}
               rows={2}
               className={inputClass}
-              placeholder="What the agent says when a conversation starts..."
+              placeholder={t('admin.adminLibraryAgents.whatTheAgentSaysWhen')}
             />
           </div>
 
@@ -283,7 +285,7 @@ function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormProps) {
                 onChange={e => setHelpInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addHelp())}
                 className={inputClass}
-                placeholder="Add a help topic..."
+                placeholder={t('admin.adminLibraryAgents.addAHelpTopic')}
               />
               <button type="button" onClick={addHelp} className="px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm hover:bg-lsc-orange/90 transition-colors whitespace-nowrap">
                 Add
@@ -369,7 +371,7 @@ function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
         className="bg-lsc-white dark:bg-earth-900 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
         role="dialog"
         aria-modal="true"
-        aria-label="Add knowledge base entry"
+        aria-label={t('admin.adminLibraryAgents.addKnowledgeBaseEntry')}
       >
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-900 border-b border-lsc-border dark:border-earth-700 px-6 py-4 flex items-center justify-between">
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream text-lg">
@@ -414,7 +416,7 @@ function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
 
           <div>
             <label htmlFor="kb-answer" className={labelClass}>Answer *</label>
-            <textarea id="kb-answer" rows={4} value={form.answer} onChange={e => setForm(p => ({ ...p, answer: e.target.value }))} className={inputClass} placeholder="The answer to this question..." required />
+            <textarea id="kb-answer" rows={4} value={form.answer} onChange={e => setForm(p => ({ ...p, answer: e.target.value }))} className={inputClass} placeholder={t('admin.adminLibraryAgents.theAnswerToThisQuestion')} required />
           </div>
 
           <div>
@@ -470,7 +472,7 @@ function AgentsTab({
       {agents.length === 0 && (
         <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/70">
           <Bot className="w-12 h-12 mx-auto mb-3 opacity-40" aria-hidden="true" />
-          <p>No agents found. Create one to get started.</p>
+          <p>{t('admin.adminLibraryAgents.noAgentsFoundCreateOne')}</p>
         </div>
       )}
       {agents.map(agent => (
