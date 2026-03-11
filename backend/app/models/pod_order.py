@@ -1,0 +1,67 @@
+"""Print-on-Demand order models for Indie Vault."""
+import enum
+from datetime import datetime, timezone
+
+from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Boolean, Enum, JSON
+from sqlalchemy.orm import relationship
+
+from ..core.database import Base
+
+
+class PodOrderStatus(str, enum.Enum):
+    PENDING = "pending"
+    SUBMITTED = "submitted"
+    PRINTING = "printing"
+    SHIPPED = "shipped"
+    DELIVERED = "delivered"
+    CANCELLED = "cancelled"
+    FAILED = "failed"
+
+
+class PodTitleConfig(Base):
+    """Author opt-in config for POD per ebook."""
+    __tablename__ = "pod_title_configs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id"), unique=True, nullable=False, index=True)
+    author_id = Column(Integer, ForeignKey("indie_authors.id"), nullable=False, index=True)
+    enabled = Column(Boolean, default=False, nullable=False)
+    list_price = Column(Float, nullable=False)
+    cost_price = Column(Float, nullable=True)
+    interior_type = Column(String(20), default="bw", nullable=False)  # bw, color
+    trim_size = Column(String(20), default="6x9", nullable=False)
+    paper_type = Column(String(20), default="cream", nullable=False)
+    lulu_printable_id = Column(String(100), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(DateTime(timezone=True), onupdate=lambda: datetime.now(timezone.utc))
+
+    ebook = relationship("IndieEbook", backref="pod_config")
+    author = relationship("IndieAuthor", backref="pod_title_configs")
+
+
+class PodOrder(Base):
+    """Patron print-on-demand order."""
+    __tablename__ = "pod_orders"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id"), nullable=False, index=True)
+    pod_config_id = Column(Integer, ForeignKey("pod_title_configs.id"), nullable=False)
+    status = Column(Enum(PodOrderStatus), default=PodOrderStatus.PENDING, nullable=False, index=True)
+    list_price = Column(Float, nullable=False)
+    print_cost = Column(Float, nullable=True)
+    shipping_cost = Column(Float, nullable=True)
+    author_royalty = Column(Float, nullable=True)
+    library_share = Column(Float, nullable=True)
+    lulu_order_id = Column(String(100), nullable=True)
+    tracking_number = Column(String(200), nullable=True)
+    tracking_url = Column(String(500), nullable=True)
+    shipping_address = Column(JSON, nullable=False)
+    stripe_payment_intent_id = Column(String(200), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(DateTime(timezone=True), onupdate=lambda: datetime.now(timezone.utc))
+    shipped_at = Column(DateTime(timezone=True), nullable=True)
+
+    user = relationship("User", backref="pod_orders")
+    ebook = relationship("IndieEbook", backref="pod_orders")
+    pod_config = relationship("PodTitleConfig")

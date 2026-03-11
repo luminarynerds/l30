@@ -16,6 +16,11 @@ from .api.v1 import ai_tools, knowledge_base, announcements, community, organiza
 from .api.v1 import metislib_ebooks, site_search
 from .api.v1 import rooms, system_status, panic_alert, library_agents
 from .api.v1.indie import catalog as indie_catalog, lending as indie_lending, authors as indie_authors
+from .api.v1.indie import (
+    watermark as indie_watermark, pod as indie_pod, dmca as indie_dmca,
+    verification as indie_verification, downloads as indie_downloads,
+    accessibility as indie_accessibility,
+)
 from .api.v1 import (
     acquisition_external, acquisition_selection, acquisition_vendors, admin, admin_analytics,
     annual_reports, api_status, audiobooks, audit_logs, audit_reversal,
@@ -51,6 +56,7 @@ from .api.v1 import (
     shelf_reading, shift_swap, signage, sms, sparql, staff_analytics,
     staff_lost_damaged, unified_reports, workflows,
 )
+from .api.v1 import demo
 from .api.v1.staff import dashboard as staff_dashboard
 from .api.v1.staff import picks as staff_picks
 from .api.v1.staff import patron_operations as staff_patron_operations
@@ -128,9 +134,15 @@ app.include_router(learning_paths.router, prefix="/api/v1")
 app.include_router(metislib_ebooks.router, prefix="/api/v1")
 app.include_router(site_search.router, prefix="/api/v1")
 app.include_router(rooms.router, prefix="/api/v1")
+app.include_router(indie_authors.router, prefix="/api/v1")
 app.include_router(indie_catalog.router, prefix="/api/v1")
 app.include_router(indie_lending.router, prefix="/api/v1")
-app.include_router(indie_authors.router, prefix="/api/v1")
+app.include_router(indie_watermark.router, prefix="/api/v1")
+app.include_router(indie_pod.router, prefix="/api/v1")
+app.include_router(indie_dmca.router, prefix="/api/v1")
+app.include_router(indie_verification.router, prefix="/api/v1")
+app.include_router(indie_downloads.router, prefix="/api/v1")
+app.include_router(indie_accessibility.router, prefix="/api/v1")
 app.include_router(system_status.router, prefix="/api/v1")
 app.include_router(panic_alert.router, prefix="/api/v1")
 app.include_router(library_agents.router, prefix="/api/v1")
@@ -292,6 +304,9 @@ app.include_router(threat_response.router, prefix="/api/v1")
 app.include_router(unified_reports.router, prefix="/api/v1")
 app.include_router(weeding.router, prefix="/api/v1")
 app.include_router(workflows.router, prefix="/api/v1")
+
+# Demo sandbox
+app.include_router(demo.router, prefix="/api/v1")
 
 
 @app.on_event("startup")

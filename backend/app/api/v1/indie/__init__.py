@@ -1,9 +1,12 @@
 # Indie API sub-routers
-from . import (analytics, audiobooks, authors, catalog, content, discovery,
-               discovery_collections, discovery_search, ebooks, engagement,
-               lending, marc, reading_lists, recommendations, review)
+from . import (accessibility, analytics, audiobooks, authors, catalog, content,
+               discovery, discovery_collections, discovery_search, dmca,
+               downloads, ebooks, engagement, lending, marc, pod,
+               reading_lists, recommendations, review, verification,
+               watermark)
 
 __all__ = [
+    "accessibility",
     "analytics",
     "audiobooks",
     "authors",
@@ -12,11 +15,16 @@ __all__ = [
     "discovery",
     "discovery_collections",
     "discovery_search",
+    "dmca",
+    "downloads",
     "ebooks",
     "engagement",
     "lending",
     "marc",
+    "pod",
     "reading_lists",
     "recommendations",
     "review",
+    "verification",
+    "watermark",
 ]

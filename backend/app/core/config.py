@@ -187,6 +187,35 @@ class Settings(BaseSettings):
     metislib_library_id: str = Field(default="", alias="METISLIB_LIBRARY_ID")
     metislib_timeout_seconds: int = Field(default=10, alias="METISLIB_TIMEOUT_SECONDS")
 
+    # Watermark / Social DRM
+    watermark_enabled: bool = Field(default=False, alias="WATERMARK_ENABLED")
+    watermark_secret_salt: str = Field(default="change-me-watermark-salt", alias="WATERMARK_SECRET_SALT")
+    watermark_pdf_visible: bool = Field(default=False, alias="WATERMARK_PDF_VISIBLE")
+    library_id: str = Field(default="", alias="LIBRARY_ID")
+    library_name: str = Field(default="", alias="LIBRARY_NAME")
+
+    # Print-on-Demand (Lulu Direct)
+    lulu_sandbox: bool = Field(default=True, alias="LULU_SANDBOX")
+    lulu_client_key: str = Field(default="", alias="LULU_CLIENT_KEY")
+    lulu_client_secret: str = Field(default="", alias="LULU_CLIENT_SECRET")
+    lulu_webhook_secret: str = Field(default="", alias="LULU_WEBHOOK_SECRET")
+    stripe_pod_webhook_secret: str = Field(default="", alias="STRIPE_POD_WEBHOOK_SECRET")
+
+    # DMCA
+    dmca_agent_email: str = Field(default="", alias="DMCA_AGENT_EMAIL")
+    dmca_strike_threshold: int = Field(default=3, alias="DMCA_STRIKE_THRESHOLD")
+
+    # Identity Verification
+    evidence_encryption_key: str = Field(default="", alias="EVIDENCE_ENCRYPTION_KEY")
+
+    # Download Tracking
+    download_ip_hash_salt: str = Field(default="change-me-download-salt", alias="DOWNLOAD_IP_HASH_SALT")
+    download_retention_days: int = Field(default=90, alias="DOWNLOAD_RETENTION_DAYS")
+
+    # Accessibility (Ace by DAISY)
+    ace_binary_path: str = Field(default="npx", alias="ACE_BINARY_PATH")
+    ace_timeout_seconds: int = Field(default=120, alias="ACE_TIMEOUT_SECONDS")
+
     class Config:
         env_file = ".env"
         extra = "ignore"
