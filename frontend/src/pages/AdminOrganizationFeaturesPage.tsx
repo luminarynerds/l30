@@ -7,8 +7,10 @@ import type { AgeGroupLimits, AgeGroupLimitConfig } from '../api/organization-fe
 import { applyFeaturePreset } from '../api/organization-features-api';
 import { StaffLayout } from '../components/staff/StaffLayout';
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 export default function AdminOrganizationFeaturesPage() {
+  const { t } = useTranslation()
   const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
   const [saving, setSaving] = useState(false);
   const [reason, setReason] = useState('');
@@ -85,7 +87,7 @@ export default function AdminOrganizationFeaturesPage() {
         reason: reason || 'Admin update via settings UI',
       });
       await refetch();
-      toast.success('Organization features updated successfully');
+      toast.success(t('admin.adminOrganizationFeatures.organizationFeaturesUpdatedSuccessfully'));
       setReason('');
     } catch (error: unknown) {
       toast.error(error.response?.data?.detail || 'Failed to update organization features');
@@ -104,17 +106,17 @@ export default function AdminOrganizationFeaturesPage() {
   }
 
   const toggles = [
-    { key: 'gamification_enabled', label: 'Gamification', description: 'Points, badges, and achievements' },
+    { key: 'gamification_enabled', label: 'Gamification', description: t('admin.adminOrganizationFeatures.pointsBadgesAndAchievements') },
     { key: 'reading_programs_enabled', label: 'Reading Programs', description: 'Summer reading, challenges' },
-    { key: 'board_features_enabled', label: 'Board Features', description: 'Board meetings, voting, documents' },
+    { key: 'board_features_enabled', label: 'Board Features', description: t('admin.adminOrganizationFeatures.boardMeetingsVotingDocuments') },
     { key: 'training_modules_enabled', label: 'Training Modules', description: 'Staff training content' },
     { key: 'community_features_enabled', label: 'Community Features', description: 'Forums, events, groups' },
     { key: 'email_notifications_enabled', label: 'Email Notifications', description: 'System-wide email notifications' },
-    { key: 'ernie_sightings_enabled', label: 'Ernie Sightings', description: 'Fun Easter egg feature' },
-    { key: 'cookie_of_week_enabled', label: 'Cookie of the Week', description: 'Weekly cookie spotlight' },
-    { key: 'banned_books_tracking_enabled', label: 'Banned Books Tracking', description: 'Track book challenges and bans' },
+    { key: 'ernie_sightings_enabled', label: 'Ernie Sightings', description: t('admin.adminOrganizationFeatures.funEasterEggFeature') },
+    { key: 'cookie_of_week_enabled', label: t('admin.adminOrganizationFeatures.cookieOfTheWeek'), description: 'Weekly cookie spotlight' },
+    { key: 'banned_books_tracking_enabled', label: 'Banned Books Tracking', description: t('admin.adminOrganizationFeatures.trackBookChallengesAndBans') },
     { key: 'patron_portal_enabled', label: 'Patron Portal', description: 'Public-facing patron interface' },
-    { key: 'self_checkout_enabled', label: 'Self-Checkout', description: 'Allow patrons to check out items themselves' },
+    { key: 'self_checkout_enabled', label: 'Self-Checkout', description: t('admin.adminOrganizationFeatures.allowPatronsToCheckOut') },
   ];
 
   return (
@@ -336,7 +338,7 @@ export default function AdminOrganizationFeaturesPage() {
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            placeholder="Describe why you're making these changes..."
+            placeholder={t('admin.adminOrganizationFeatures.describeWhyYouReMaking')}
             className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             rows={3}
           />

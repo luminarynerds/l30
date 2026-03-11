@@ -6,6 +6,7 @@ import CollapsibleSection from './CollapsibleSection'
 import SaveButton from './SaveButton'
 import GlossaryTermLink from './GlossaryTermLink'
 import { useGlossaryTerms } from '@/hooks/useGlossaryTerms'
+import { useTranslation } from '@/i18n'
 
 interface CostBreakdownItem {
   name?: string
@@ -22,6 +23,7 @@ const READING_LEVEL_LABELS: Record<string, string> = {
 }
 
 const formatReadingLevel = (readingLevel: string): string => {
+  const { t } = useTranslation()
   return READING_LEVEL_LABELS[readingLevel] || readingLevel.replace(/_/g, ' ')
 }
 
@@ -263,7 +265,7 @@ export default function ExpandableGuideCard({
               <button
                 onClick={() => handleFeedback(false)}
                 className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
-                title="This was not helpful"
+                title={t('components.legal.expandableGuideCard.thisWasNotHelpful')}
               >
                 <MessageCircle className="w-3 h-3" />
                 Not helpful

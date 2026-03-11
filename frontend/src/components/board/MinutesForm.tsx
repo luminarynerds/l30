@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import type { MeetingMinutes, BoardMeeting } from './MinutesSection'
+import { useTranslation } from '@/i18n'
 
 interface MinutesFormData {
   meeting_id: number | string
@@ -31,6 +32,7 @@ export default function MinutesForm({
   onCancel,
   loading = false,
 }: MinutesFormProps): React.ReactElement {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     meeting_id: minutes?.meeting_id || '',
     status: minutes?.status || 'not_started',
@@ -260,7 +262,7 @@ export default function MinutesForm({
                 disabled={isLoading}
                 rows={4}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-                placeholder="John Smith&#10;Jane Doe&#10;Bob Johnson"
+                placeholder={t('components.board.minutesForm.johnSmithJaneDoeBob')}
               />
             </div>
 
@@ -276,7 +278,7 @@ export default function MinutesForm({
                 disabled={isLoading}
                 rows={3}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-                placeholder="List any absent members"
+                placeholder={t('components.board.minutesForm.listAnyAbsentMembers')}
               />
             </div>
 
@@ -309,7 +311,7 @@ export default function MinutesForm({
                 disabled={isLoading}
                 rows={6}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-                placeholder="General notes about the meeting..."
+                placeholder={t('components.board.minutesForm.generalNotesAboutTheMeeting')}
               />
             </div>
 

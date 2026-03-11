@@ -6,8 +6,10 @@
 import React, { useState, useEffect } from 'react';
 import { AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
 import { useSystemAlerts } from '@/hooks/useDashboardMetrics';
+import { useTranslation } from '@/i18n'
 
 const SystemAlertsPanel: React.FC = () => {
+  const { t } = useTranslation()
   const { data: alertsResponse, isLoading } = useSystemAlerts();
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
 
@@ -59,7 +61,7 @@ const SystemAlertsPanel: React.FC = () => {
           <Info className="h-5 w-5" />
           <span className="font-medium">All systems operational</span>
         </div>
-        <p className="text-sm text-earth-600 dark:text-earth-300">No alerts at this time</p>
+        <p className="text-sm text-earth-600 dark:text-earth-300">{t('components.staff.systemAlertsPanel.noAlertsAtThisTime')}</p>
       </div>
     );
   }

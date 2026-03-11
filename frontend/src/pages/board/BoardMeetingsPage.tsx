@@ -4,6 +4,7 @@ import api from "../../api/api";
 import { searchMeetings } from "../../api/board-api";
 import type { MeetingSearchParams } from "../../api/board-api";
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface BoardMeeting {
   id: number;
@@ -56,6 +57,7 @@ const MEETING_STATUSES = [
 const DEBOUNCE_MS = 300;
 
 export default function BoardMeetingsPage() {
+  const { t } = useTranslation()
   const [upcomingMeetings, setUpcomingMeetings] = useState<BoardMeeting[]>([]);
   const [pastMeetings, setPastMeetings] = useState<BoardMeeting[]>([]);
   const [searchResults, setSearchResults] = useState<BoardMeeting[]>([]);
@@ -284,8 +286,8 @@ export default function BoardMeetingsPage() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search meetings by title, description, location, or agenda..."
-            aria-label="Search meetings by title, description, location, or agenda"
+            placeholder={t('boardMeetings.searchMeetingsByTitleDescription')}
+            aria-label={t('boardMeetings.searchMeetingsByTitleDescription2')}
             className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-lsc-border bg-transparent text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-brown"
           />
           {query && (

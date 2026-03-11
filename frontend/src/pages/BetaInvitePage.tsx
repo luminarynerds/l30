@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { Sparkles, CheckCircle, XCircle, BookOpen, Users, Calendar, Search } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 export default function BetaInvitePage() {
+  const { t } = useTranslation()
   const { code } = useParams<{ code: string }>()
   const navigate = useNavigate()
   const [status, setStatus] = useState<'loading' | 'valid' | 'invalid'>('loading')
@@ -67,7 +69,7 @@ export default function BetaInvitePage() {
             <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6 text-center mb-8">
               <CheckCircle className="w-10 h-10 text-green-500 mx-auto mb-3" />
               <h2 className="text-lg font-semibold text-green-700 dark:text-green-300 mb-1">{message}</h2>
-              <p className="text-green-600/70 dark:text-green-400/70">Create an account to get started.</p>
+              <p className="text-green-600/70 dark:text-green-400/70">{t('betaInvite.createAnAccountToGet')}</p>
             </div>
 
             {/* Features preview */}

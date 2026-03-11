@@ -39,6 +39,7 @@ import {
   type EbookSubmissionStatus,
   type EbookFormat,
 } from '@/api/indie-api'
+import { useTranslation } from '@/i18n'
 
 const GENRES = [
   'Fiction',
@@ -115,7 +116,7 @@ function AutoSaveIndicator({
       <button
         onClick={onSaveNow}
         className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 rounded-full hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
-        title="Click to retry saving"
+        title={'Click to retry saving'}
       >
         <CloudOff className="w-3.5 h-3.5" />
         <span>Save failed</span>
@@ -137,7 +138,7 @@ function AutoSaveIndicator({
       <button
         onClick={onSaveNow}
         className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 rounded-full hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors"
-        title="Draft saved. Click to save now"
+        title={'Draft saved. Click to save now'}
       >
         <Cloud className="w-3.5 h-3.5" />
         <span>Saved {formatTime(lastSaved)}</span>
@@ -306,6 +307,7 @@ function ConflictResolutionDialog({
 // ==================== Main Component ====================
 
 export default function IndieBookFormPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const isNew = !id || id === 'new'
   const navigate = useNavigate()
@@ -516,7 +518,7 @@ export default function IndieBookFormPage(): React.ReactElement {
     onSuccess: (newEbook) => {
       // Clear the new book draft since it's now saved to server
       autoSave.clearDraft()
-      toast.success('Book created! Now upload your file.')
+      toast.success(t('indieBookForm.bookCreatedNowUploadYour'))
       queryClient.invalidateQueries({ queryKey: ['my-ebooks'] })
       navigate(`/indie/book/edit/${newEbook.id}`, { replace: true })
     },
@@ -594,13 +596,13 @@ export default function IndieBookFormPage(): React.ReactElement {
     if (file) {
       // Validate file size (100MB max)
       if (file.size > 100 * 1024 * 1024) {
-        toast.error('Your file is too large. Maximum allowed size is 100MB. Try compressing your file or contact support for help.')
+        toast.error(t('indieBookForm.yourFileIsTooLarge'))
         return
       }
       // Validate file type
       const ext = file.name.split('.').pop()?.toLowerCase()
       if (!['pdf', 'epub', 'mobi', 'azw3'].includes(ext || '')) {
-        toast.error('This file format is not supported. Please upload a PDF, EPUB, or MOBI file. If you need to convert your file, free online tools are available.')
+        toast.error(t('indieBookForm.thisFileFormatIsNot'))
         return
       }
       setSelectedFile(file)
@@ -630,30 +632,30 @@ export default function IndieBookFormPage(): React.ReactElement {
     // Validate title
     const trimmedTitle = title.trim()
     if (!trimmedTitle) {
-      toast.error('Please enter a title for your book. This is required so readers can find it.')
+      toast.error(t('indieBookForm.pleaseEnterATitleFor'))
       return
     }
     if (trimmedTitle.length < 2) {
-      toast.error('Title must be at least 2 characters long. Please add a bit more.')
+      toast.error(t('indieBookForm.titleMustBeAtLeast'))
       return
     }
     if (trimmedTitle.length > 500) {
-      toast.error('Title must be less than 500 characters. Try shortening it a bit.')
+      toast.error(t('indieBookForm.titleMustBeLessThan'))
       return
     }
 
     // Validate description
     const trimmedDescription = description.trim()
     if (!trimmedDescription) {
-      toast.error('Please enter a description for your book. This helps readers understand what your book is about.')
+      toast.error(t('indieBookForm.pleaseEnterADescriptionFor'))
       return
     }
     if (trimmedDescription.length < 50) {
-      toast.error('Description needs at least 50 characters. Help readers learn more about your book!')
+      toast.error(t('indieBookForm.descriptionNeedsAtLeastCharacters'))
       return
     }
     if (trimmedDescription.length > 10000) {
-      toast.error('Description is too long (maximum 10000 characters). Try trimming it down.')
+      toast.error(t('indieBookForm.descriptionIsTooLongMaximum'))
       return
     }
 
@@ -682,7 +684,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       try {
         const url = new URL(coverUrl)
         if (!['http:', 'https:'].includes(url.protocol)) {
-          toast.error('Cover image URL must start with http:// or https://. Please check the URL.')
+          toast.error(t('indieBookForm.coverImageUrlMustStart'))
           return
         }
       } catch {
@@ -696,7 +698,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       try {
         const url = new URL(purchaseUrl)
         if (!['http:', 'https:'].includes(url.protocol)) {
-          toast.error('Purchase URL must start with http:// or https://.')
+          toast.error(t('indieBookForm.purchaseUrlMustStartWith'))
           return
         }
       } catch {
@@ -747,7 +749,7 @@ export default function IndieBookFormPage(): React.ReactElement {
   // Handle submit for review
   const handleSubmitForReview = () => {
     if (!fileInfo) {
-      toast.error('Please upload your book file first. Accepted formats: PDF, EPUB, or MOBI (maximum 100MB).')
+      toast.error(t('indieBookForm.pleaseUploadYourBookFile'))
       return
     }
     if (hasUnsavedChanges) {
@@ -954,7 +956,7 @@ export default function IndieBookFormPage(): React.ReactElement {
             rows={4}
             maxLength={10000}
             className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
-            placeholder="Tell potential readers what your book is about..."
+            placeholder={t('indieBookForm.tellPotentialReadersWhatYour')}
           />
           <div className="flex justify-between mt-1">
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">

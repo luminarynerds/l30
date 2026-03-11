@@ -24,6 +24,7 @@ import {
   Eye,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 interface SystemHealth {
   status: string
@@ -78,6 +79,7 @@ interface AlertThreshold {
 }
 
 export default function AdminMonitoringPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -106,7 +108,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
       const data = await response.json()
       setSystemHealth(data.current)
     } catch (error: unknown) {
-      toast.error("Failed to load system health")
+      toast.error(t('admin.adminMonitoring.failedToLoadSystemHealth'))
     } finally {
       setIsLoading(false)
     }
@@ -122,7 +124,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
       const data = await response.json()
       setPrivacyAlerts(data.alerts || [])
     } catch (error: unknown) {
-      toast.error("Failed to load privacy alerts")
+      toast.error(t('admin.adminMonitoring.failedToLoadPrivacyAlerts'))
     }
   }, [token])
 
@@ -136,7 +138,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
       const data = await response.json()
       setModerationAlerts(data.alerts || [])
     } catch (error: unknown) {
-      toast.error("Failed to load moderation status")
+      toast.error(t('admin.adminMonitoring.failedToLoadModerationStatus'))
     }
   }, [token])
 
@@ -150,7 +152,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
       const data = await response.json()
       setThresholds(data.thresholds || [])
     } catch (error: unknown) {
-      toast.error("Failed to load thresholds")
+      toast.error(t('admin.adminMonitoring.failedToLoadThresholds'))
     }
   }, [token])
 
@@ -178,7 +180,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
       toast.success("Alert acknowledged")
       fetchPrivacyAlerts()
     } catch (error: unknown) {
-      toast.error("Failed to acknowledge alert")
+      toast.error(t('admin.adminMonitoring.failedToAcknowledgeAlert'))
     }
   }
 

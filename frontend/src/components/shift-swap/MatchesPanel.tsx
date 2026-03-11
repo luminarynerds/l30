@@ -7,6 +7,7 @@
 
 import React from 'react'
 import { ShiftSwapMatch, Listing } from '../../pages/ShiftSwapBoard'
+import { useTranslation } from '@/i18n'
 
 interface Props {
   matches: ShiftSwapMatch[]
@@ -18,6 +19,7 @@ interface Props {
 }
 
 const formatDate = (dateStr: string) => {
+  const { t } = useTranslation()
   const date = new Date(dateStr)
   return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
 }
@@ -274,7 +276,7 @@ export const MatchesPanel: React.FC<Props> = ({
 
       {matches.length === 0 && (
         <div className="empty-state">
-          <p>No matches found yet</p>
+          <p>{t('components.shiftSwap.matchesPanel.noMatchesFoundYet')}</p>
           <p className="text-muted">
             Post a shift listing, then click "Find New Matches" to discover compatible swaps.
           </p>

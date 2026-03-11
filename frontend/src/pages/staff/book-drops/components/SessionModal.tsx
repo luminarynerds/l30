@@ -2,6 +2,7 @@ import React from "react"
 import { Loader2, X, Play } from "lucide-react"
 import { BookDrop } from "@/api/book-drop-api"
 import { SessionFormState } from "../hooks/useBookDropProcessing"
+import { useTranslation } from '@/i18n'
 
 interface SessionModalProps {
   form: SessionFormState
@@ -20,6 +21,7 @@ export const SessionModal: React.FC<SessionModalProps> = ({
   onSubmit,
   onCancel,
 }) => {
+  const { t } = useTranslation()
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
@@ -57,7 +59,7 @@ export const SessionModal: React.FC<SessionModalProps> = ({
               onChange={(e) => onFormChange({ ...form, book_drop_id: e.target.value ? parseInt(e.target.value) : undefined })}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
-              <option value="">No book drop (manual check-in)</option>
+              <option value="">{t('session.noBookDropManualCheck')}</option>
               {bookDrops.filter((d) => d.status === "active").map((drop) => (
                 <option key={drop.id} value={drop.id}>
                   {drop.name} ({drop.code})

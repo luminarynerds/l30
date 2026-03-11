@@ -29,6 +29,7 @@ import {
   type PayoutFrequency,
   type PayoutSettingsUpdate,
 } from '@/api/indie-api'
+import { useTranslation } from '@/i18n'
 
 const FREQUENCY_LABELS: Record<PayoutFrequency, { label: string; description: string }> = {
   manual: { label: 'Manual', description: 'Only when processed by admin' },
@@ -39,6 +40,7 @@ const FREQUENCY_LABELS: Record<PayoutFrequency, { label: string; description: st
 }
 
 export default function IndiePayoutSettingsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const [saving, setSaving] = useState(false)
@@ -106,7 +108,7 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
         <div className="text-center py-12">
           <AlertCircle className="w-12 h-12 mx-auto text-red-500 mb-4" />
           <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Not Authenticated</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Please log in to manage your payout settings.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('indiePayoutSettings.pleaseLogInToManage')}</p>
         </div>
       </div>
     )
@@ -332,9 +334,9 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
 
                 <div className="space-y-4">
                   {[
-                    { key: 'notify_on_payout' as const, label: 'Payout processed', description: 'Get notified when a payout is sent to your bank' },
-                    { key: 'notify_on_checkout' as const, label: 'Book borrowed', description: 'Get notified when someone borrows one of your books' },
-                    { key: 'notify_earnings_summary' as const, label: 'Earnings summary', description: 'Receive periodic earnings summary emails' },
+                    { key: 'notify_on_payout' as const, label: 'Payout processed', description: t('indiePayoutSettings.getNotifiedWhenAPayout') },
+                    { key: 'notify_on_checkout' as const, label: 'Book borrowed', description: t('indiePayoutSettings.getNotifiedWhenSomeoneBorrows') },
+                    { key: 'notify_earnings_summary' as const, label: 'Earnings summary', description: t('indiePayoutSettings.receivePeriodicEarningsSummaryEmails') },
                   ].map(({ key, label, description }) => (
                     <label key={key} className="flex items-start gap-3 cursor-pointer">
                       <input

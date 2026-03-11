@@ -25,6 +25,7 @@ import {
   type PayoutRecord,
   type PayoutStatus,
 } from '@/api/indie-api'
+import { useTranslation } from '@/i18n'
 
 const STATUS_CONFIG: Record<PayoutStatus, { label: string; color: string; icon: React.ReactNode }> = {
   pending: {
@@ -45,6 +46,7 @@ const STATUS_CONFIG: Record<PayoutStatus, { label: string; color: string; icon: 
 }
 
 function PayoutDetailModal({ payoutId, onClose }: { payoutId: number; onClose: () => void }): React.ReactElement {
+  const { t } = useTranslation()
   const detailQuery = useQuery({
     queryKey: ['indie', 'payout-detail', payoutId],
     queryFn: () => getPayoutDetail(payoutId),
@@ -157,7 +159,7 @@ export default function IndiePayoutHistoryPage(): React.ReactElement {
         <div className="text-center py-12">
           <AlertCircle className="w-12 h-12 mx-auto text-red-500 mb-4" />
           <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Not Authenticated</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Please log in to view your payout history.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('indiePayoutHistory.pleaseLogInToView')}</p>
         </div>
       </div>
     )

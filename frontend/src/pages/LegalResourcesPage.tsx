@@ -39,6 +39,7 @@ import LegalCollectionCard from '../components/legal/LegalCollectionCard'
 import ExpandableGuideCard from '../components/legal/ExpandableGuideCard'
 import ExpandableFormCard from '../components/legal/ExpandableFormCard'
 import Breadcrumb from '../components/legal/Breadcrumb'
+import { useTranslation } from '@/i18n'
 
 type TabId = 'resources' | 'clinics' | 'forms' | 'privacy'
 
@@ -59,25 +60,25 @@ interface RemovalStep {
 const googleRemovalResources: RemovalResource[] = [
   {
     name: 'Google Search Result Removal Request',
-    description: 'Official Google tool to request removal of personal information like phone numbers, email addresses, or physical addresses from Google Search results.',
+    description: t('legalResources.officialGoogleToolToRequest'),
     url: 'https://support.google.com/websearch/troubleshooter/9685456',
     type: 'official',
   },
   {
     name: 'Remove Outdated Content from Google',
-    description: 'Request removal of content that has already been deleted from a website but still appears in Google search results.',
+    description: t('legalResources.requestRemovalOfContentThat'),
     url: 'https://search.google.com/search-console/remove-outdated-content',
     type: 'official',
   },
   {
     name: 'Google Legal Removal Requests',
-    description: 'Submit legal requests for content removal including defamation, copyright, and court orders.',
+    description: t('legalResources.submitLegalRequestsForContent'),
     url: 'https://support.google.com/legal/troubleshooter/1114905',
     type: 'official',
   },
   {
     name: 'Results About You Tool',
-    description: 'Monitor and request removal of search results containing your personal contact information directly from Google.',
+    description: t('legalResources.monitorAndRequestRemovalOf'),
     url: 'https://support.google.com/websearch/answer/12719076',
     type: 'official',
   },
@@ -86,25 +87,25 @@ const googleRemovalResources: RemovalResource[] = [
 const otherRemovalResources: RemovalResource[] = [
   {
     name: 'Federal Trade Commission (FTC) Identity Theft & Privacy',
-    description: 'Report identity theft, fraud, and privacy-related harms, and access official recovery checklists.',
+    description: t('legalResources.reportIdentityTheftFraudAnd'),
     url: 'https://www.identitytheft.gov/',
     type: 'official',
   },
   {
     name: 'OptOutPrescreen.com',
-    description: 'Official opt-out service for pre-approved credit and insurance offers.',
+    description: t('legalResources.officialOptOutServiceFor'),
     url: 'https://www.optoutprescreen.com/',
     type: 'tool',
   },
   {
     name: 'National Do Not Call Registry',
-    description: 'Register your phone number with the official U.S. Do Not Call Registry to reduce telemarketing calls.',
+    description: t('legalResources.registerYourPhoneNumberWith'),
     url: 'https://www.donotcall.gov/',
     type: 'official',
   },
   {
     name: 'Have I Been Pwned',
-    description: 'Check if your email or phone number has been compromised in a data breach.',
+    description: t('legalResources.checkIfYourEmailOr'),
     url: 'https://haveibeenpwned.com/',
     type: 'tool',
   },
@@ -113,25 +114,25 @@ const otherRemovalResources: RemovalResource[] = [
 const dataBrokerOptOuts: RemovalResource[] = [
   {
     name: 'TruePeopleSearch Opt-Out',
-    description: 'Request removal of your profile from TruePeopleSearch records.',
+    description: t('legalResources.requestRemovalOfYourProfile'),
     url: 'https://www.truepeoplesearch.com/removal',
     type: 'tool',
   },
   {
     name: 'Whitepages Opt-Out',
-    description: 'Remove your listing from Whitepages people search.',
+    description: t('legalResources.removeYourListingFromWhitepages'),
     url: 'https://www.whitepages.com/suppression-requests',
     type: 'tool',
   },
   {
     name: 'Spokeo Opt-Out',
-    description: 'Request removal of your profile from Spokeo.',
+    description: t('legalResources.requestRemovalOfYourProfile2'),
     url: 'https://www.spokeo.com/optout',
     type: 'tool',
   },
   {
     name: 'BeenVerified Opt-Out',
-    description: 'Remove your information from BeenVerified searches.',
+    description: t('legalResources.removeYourInformationFromBeenverified'),
     url: 'https://www.beenverified.com/faq/opt-out/',
     type: 'tool',
   },
@@ -141,17 +142,17 @@ const removalSteps: RemovalStep[] = [
   {
     step: 1,
     title: 'Search for Yourself',
-    description: 'Google your name in quotes along with your city, phone number, or email to find what information is publicly available.',
+    description: t('legalResources.googleYourNameInQuotes'),
   },
   {
     step: 2,
-    title: 'Document What You Find',
-    description: 'Screenshot or save URLs of pages containing your personal information. Note which sites host the content.',
+    title: t('legalResources.documentWhatYouFind'),
+    description: t('legalResources.screenshotOrSaveUrlsOf'),
   },
   {
     step: 3,
-    title: 'Contact the Source Website',
-    description: 'Request removal directly from the website hosting your information. Many sites have opt-out or removal request forms.',
+    title: t('legalResources.contactTheSourceWebsite'),
+    description: t('legalResources.requestRemovalDirectlyFromThe'),
   },
   {
     step: 4,
@@ -160,8 +161,8 @@ const removalSteps: RemovalStep[] = [
   },
   {
     step: 5,
-    title: 'Opt Out from Data Brokers',
-    description: 'Submit opt-out requests to people-search sites and data brokers. This may need to be repeated periodically.',
+    title: t('legalResources.optOutFromDataBrokers'),
+    description: t('legalResources.submitOptOutRequestsTo'),
   },
   {
     step: 6,
@@ -183,6 +184,7 @@ const getCategoryIcon = (slug: string) => {
 }
 
 export default function LegalResourcesPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<TabId>('resources')
   const [searchQuery, setSearchQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState<number | null>(null)
@@ -427,7 +429,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
                   <input
                     type="text"
-                    placeholder="Search legal guides and resources..."
+                    placeholder={t('legalResources.searchLegalGuidesAndResources')}
                     aria-label="Search legal resources"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -574,7 +576,7 @@ export default function LegalResourcesPage(): React.ReactElement {
 
             {/* Emergency Help */}
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
-              <h3 className="font-semibold text-red-800 dark:text-red-200 mb-2">Need Immediate Legal Help?</h3>
+              <h3 className="font-semibold text-red-800 dark:text-red-200 mb-2">{t('legalResources.needImmediateLegalHelp')}</h3>
               <p className="text-red-700 dark:text-red-300 text-sm mb-4">
                 If you're facing an emergency legal situation, contact these resources:
               </p>
@@ -817,13 +819,13 @@ export default function LegalResourcesPage(): React.ReactElement {
                   <h3 className="font-semibold text-amber-800 dark:text-amber-200 mb-2">Important Information</h3>
                   <ul className="text-sm text-amber-700 dark:text-amber-300 space-y-2">
                     <li>
-                      <strong>Removal is not guaranteed.</strong> Google reviews requests and may decline if the content doesn't meet their criteria.
+                      <strong>{t('legalResources.removalIsNotGuaranteed')}</strong> Google reviews requests and may decline if the content doesn't meet their criteria.
                     </li>
                     <li>
-                      <strong>Removal from Google doesn't delete the source.</strong> Content must be removed from the original website to be fully deleted.
+                      <strong>{t('legalResources.removalFromGoogleDoesnT')}</strong> Content must be removed from the original website to be fully deleted.
                     </li>
                     <li>
-                      <strong>Data broker opt-outs may need to be repeated.</strong> Some sites re-add information from public records over time.
+                      <strong>{t('legalResources.dataBrokerOptOutsMay')}</strong> Some sites re-add information from public records over time.
                     </li>
                     <li>
                       <strong>Consider your safety.</strong> If you're in danger, contact local authorities. Domestic violence organizations can help with privacy planning.
@@ -838,7 +840,7 @@ export default function LegalResourcesPage(): React.ReactElement {
               <div className="flex items-start gap-4">
                 <Users aria-hidden="true" className="w-6 h-6 text-lsc-orange flex-shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">Need Help? Visit the Library</h3>
+                  <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{t('legalResources.needHelpVisitTheLibrary')}</h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
                     Our staff can help you navigate these resources and provide guidance on protecting your online privacy.
                     We offer free one-on-one tech help sessions where we can walk you through the removal request process.

@@ -69,7 +69,7 @@ export default function LibraryVisitSchedulingPage() {
       }
     } catch (error) {
       console.error('Error fetching schools:', error)
-      toast.error('Failed to load schools')
+      toast.error(t('libraryVisitScheduling.failedToLoadSchools'))
     }
   }
 
@@ -84,7 +84,7 @@ export default function LibraryVisitSchedulingPage() {
       }
     } catch (error) {
       console.error('Error fetching visits:', error)
-      toast.error('Failed to load library visits')
+      toast.error(t('libraryVisitScheduling.failedToLoadLibraryVisits'))
     } finally {
       setLoading(false)
     }
@@ -105,7 +105,7 @@ export default function LibraryVisitSchedulingPage() {
 
   const handleSubmitRequest = async () => {
     if (!selectedSchoolId || !requestedDate || !numberOfStudents || !gradeLevel || !teacherName || !purpose) {
-      toast.error('Please fill in all required fields')
+      toast.error(t('libraryVisitScheduling.pleaseFillInAllRequired'))
       return
     }
 
@@ -124,7 +124,7 @@ export default function LibraryVisitSchedulingPage() {
       })
 
       if (response.ok) {
-        toast.success('Visit request submitted successfully!')
+        toast.success(t('libraryVisitScheduling.visitRequestSubmittedSuccessfully'))
         setShowRequestModal(false)
         setRequestedDate('')
         setNumberOfStudents('')
@@ -135,7 +135,7 @@ export default function LibraryVisitSchedulingPage() {
       }
     } catch (error) {
       console.error('Error submitting request:', error)
-      toast.error('Failed to submit visit request')
+      toast.error(t('libraryVisitScheduling.failedToSubmitVisitRequest'))
     }
   }
 
@@ -151,7 +151,7 @@ export default function LibraryVisitSchedulingPage() {
       }
     } catch (error) {
       console.error('Error cancelling request:', error)
-      toast.error('Failed to cancel request')
+      toast.error(t('libraryVisitScheduling.failedToCancelRequest'))
     }
   }
 
@@ -456,7 +456,7 @@ export default function LibraryVisitSchedulingPage() {
                   <textarea
                     value={purpose}
                     onChange={(e) => setPurpose(e.target.value)}
-                    placeholder="What would you like to focus on during the visit?"
+                    placeholder={t('libraryVisitScheduling.whatWouldYouLikeTo')}
                     rows={3}
                     className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />

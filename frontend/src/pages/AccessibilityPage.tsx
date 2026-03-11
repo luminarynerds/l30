@@ -1,6 +1,8 @@
 import { PersonStanding, Eye, Ear, Hand, Monitor, MessageCircle, Phone, Mail } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 export default function AccessibilityPage(): JSX.Element {
+  const { t } = useTranslation()
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -11,11 +13,11 @@ export default function AccessibilityPage(): JSX.Element {
           </div>
           <div>
             <h1 className="text-3xl font-serif font-bold">Accessibility</h1>
-            <p className="text-white/80">Our commitment to inclusive access</p>
+            <p className="text-white/80">{t('accessibility.ourCommitmentToInclusiveAccess')}</p>
           </div>
         </div>
         <p className="text-lg text-sage-100 max-w-3xl">
-          Library 2030, Somewhere North is committed to ensuring that our services, facilities, and digital resources are accessible to all members of our community.
+          Little Schitt Creek, Somewhere North is committed to ensuring that our services, facilities, and digital resources are accessible to all members of our community.
         </p>
       </div>
 
@@ -191,7 +193,7 @@ export default function AccessibilityPage(): JSX.Element {
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 text-center">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream">Alternative Input</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Switch access, Eye tracking</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('accessibility.switchAccessEyeTracking')}</p>
           </div>
         </div>
       </section>

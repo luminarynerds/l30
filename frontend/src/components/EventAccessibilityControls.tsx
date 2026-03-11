@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import FocusTrap from 'focus-trap-react'
 import { Accessibility, Eye, Type, Zap, X, Check } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 export interface EventAccessibilitySettings {
   highContrast: boolean
@@ -16,6 +17,7 @@ const DEFAULT_SETTINGS: EventAccessibilitySettings = {
 }
 
 function loadSettings(): EventAccessibilitySettings {
+  const { t } = useTranslation()
   if (typeof window === 'undefined') return DEFAULT_SETTINGS
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
@@ -435,7 +437,7 @@ export default function EventAccessibilityControls({
 
               {/* Info text */}
               <div className="px-4 pb-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                <p>Settings are saved automatically and will be remembered on your next visit.</p>
+                <p>{t('components.eventAccessibilityControls.settingsAreSavedAutomaticallyAnd')}</p>
               </div>
             </div>
           </>

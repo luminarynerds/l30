@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { fetchApi } from '@/lib/api-client'
 import { clsx } from '@/utils/helpers'
+import { useTranslation } from '@/i18n'
 
 interface CreatorInfo {
   id: number
@@ -54,6 +55,7 @@ interface GetPublicListPreviewResponse {
 }
 
 function formatDate(dateString: string): string {
+  const { t } = useTranslation()
   const date = new Date(dateString)
   return date.toLocaleDateString('en-US', {
     year: 'numeric',
@@ -111,8 +113,8 @@ export default function PublicReadingListDetailPage() {
             'rounded-lg p-6 border-2',
             isDark ? 'bg-earth-800 border-red-900 text-red-300' : 'bg-red-50 border-red-200 text-red-700'
           )}>
-            <p className="font-semibold">Reading list not found</p>
-            <p className="text-sm mt-1">This reading list may have been removed or made private.</p>
+            <p className="font-semibold">{t('publicReadingListDetail.readingListNotFound')}</p>
+            <p className="text-sm mt-1">{t('publicReadingListDetail.thisReadingListMayHave')}</p>
           </div>
         )}
 

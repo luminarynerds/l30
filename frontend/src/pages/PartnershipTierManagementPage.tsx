@@ -68,7 +68,7 @@ export default function PartnershipTierManagementPage() {
       }
     } catch (error) {
       console.error('Error fetching tiers:', error)
-      toast.error('Failed to load partnership tiers')
+      toast.error(t('partnershipTierManagement.failedToLoadPartnershipTiers'))
     }
   }
 
@@ -81,7 +81,7 @@ export default function PartnershipTierManagementPage() {
       }
     } catch (error) {
       console.error('Error fetching schools:', error)
-      toast.error('Failed to load schools')
+      toast.error(t('partnershipTierManagement.failedToLoadSchools'))
     } finally {
       setLoading(false)
     }
@@ -118,11 +118,11 @@ export default function PartnershipTierManagementPage() {
         setSelectedNewTier('')
         fetchSchools()
       } else {
-        toast.error('Failed to upgrade partnership tier')
+        toast.error(t('partnershipTierManagement.failedToUpgradePartnershipTier'))
       }
     } catch (error) {
       console.error('Error upgrading tier:', error)
-      toast.error('Error updating partnership tier')
+      toast.error(t('partnershipTierManagement.errorUpdatingPartnershipTier'))
     }
   }
 
@@ -144,7 +144,7 @@ export default function PartnershipTierManagementPage() {
       }
     } catch (error) {
       console.error('Error approving request:', error)
-      toast.error('Failed to approve request')
+      toast.error(t('partnershipTierManagement.failedToApproveRequest'))
     }
   }
 
@@ -165,7 +165,7 @@ export default function PartnershipTierManagementPage() {
       }
     } catch (error) {
       console.error('Error rejecting request:', error)
-      toast.error('Failed to reject request')
+      toast.error(t('partnershipTierManagement.failedToRejectRequest'))
     }
   }
 

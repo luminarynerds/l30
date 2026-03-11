@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyStateCard } from '@/components/ui/EmptyState'
+import { useTranslation } from '@/i18n'
 
 interface BorrowWithPlayer extends AudiobookBorrow {
   showPlayer: boolean
@@ -45,6 +46,7 @@ interface ReturnModalProps {
 }
 
 const getTimeUntilDue = (dueAt: string): { days: number; hours: number; isOverdue: boolean } => {
+  const { t } = useTranslation()
   const now = new Date()
   const due = new Date(dueAt)
   const diff = due.getTime() - now.getTime()
@@ -172,7 +174,7 @@ const BorrowCard: FC<BorrowCardProps> = ({
               href={`/indie/audiobooks/download/${borrow.access_token}`}
               download
               className="inline-flex items-center justify-center px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800 transition-colors text-sm font-medium text-lsc-dark dark:text-lsc-cream"
-              title="Download (limited to 3 per borrow)"
+              title={t('indieAudiobookBorrows.downloadLimitedToPerBorrow')}
             >
               Download
             </a>
@@ -254,7 +256,7 @@ const ReturnModal: FC<ReturnModalProps> = ({
           <textarea
             value={review}
             onChange={(e) => onReviewChange(e.target.value)}
-            placeholder="Share your thoughts about this audiobook..."
+            placeholder={t('indieAudiobookBorrows.shareYourThoughtsAboutThis')}
             maxLength={500}
             className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none h-24"
           />

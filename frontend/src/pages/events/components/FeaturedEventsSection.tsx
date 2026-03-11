@@ -1,6 +1,6 @@
 import { Calendar, Clock, Star, UserPlus } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
-import { getCategoryColorClasses } from '@/pages/events/utils/eventCategoryColors'
+import { getCategoryColorClasses, getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
 import { formatTime } from '@/pages/events/utils/formatters'
 import type { Event } from '@/api/api'
 
@@ -47,7 +47,7 @@ export default function FeaturedEventsSection({
                     </span>
                     {event.category && (
                       <span className={`text-xs px-2 py-0.5 rounded ${getCategoryColorClasses(event.category)}`}>
-                        {event.category}
+                        {getCategoryDisplayName(event.category)}
                       </span>
                     )}
                   </div>

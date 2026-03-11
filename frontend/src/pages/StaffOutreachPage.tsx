@@ -39,10 +39,12 @@ import {
   NotificationType,
   NotificationChannel,
 } from "../api/staff-outreach-api"
+import { useTranslation } from '@/i18n'
 
 type TabId = "overview" | "partners" | "visits" | "checkouts" | "deposits" | "cards" | "templates" | "reports"
 
 export default function StaffOutreachPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<TabId>("overview")
@@ -224,7 +226,7 @@ export default function StaffOutreachPage(): React.ReactElement {
   const setDefaultTemplateMutation = useMutation({
     mutationFn: setDefaultTemplate,
     onSuccess: () => {
-      toast.success("Set as default template")
+      toast.success(t('staffOutreach.setAsDefaultTemplate'))
       refetchTemplates()
     },
     onError: (error: Error) => toast.error(error.message),
@@ -253,36 +255,36 @@ export default function StaffOutreachPage(): React.ReactElement {
     switch (bulkActionType) {
       case "partner_status":
         if (selectedPartners.length === 0) {
-          toast.error("Select at least one partner")
+          toast.error(t('staffOutreach.selectAtLeastOnePartner'))
           return
         }
         bulkPartnerStatusMutation.mutate({ ids: selectedPartners, status: newPartnerStatus })
         break
       case "cancel_visits":
         if (selectedVisits.length === 0) {
-          toast.error("Select at least one visit")
+          toast.error(t('staffOutreach.selectAtLeastOneVisit'))
           return
         }
         if (!cancellationReason.trim()) {
-          toast.error("Please provide a cancellation reason")
+          toast.error(t('staffOutreach.pleaseProvideACancellationReason'))
           return
         }
         bulkCancelVisitsMutation.mutate({ ids: selectedVisits, reason: cancellationReason })
         break
       case "extend_due":
         if (selectedCheckouts.length === 0) {
-          toast.error("Select at least one checkout")
+          toast.error(t('staffOutreach.selectAtLeastOneCheckout'))
           return
         }
         bulkExtendMutation.mutate({ ids: selectedCheckouts, days: extensionDays })
         break
       case "forfeit_deposits":
         if (selectedDeposits.length === 0) {
-          toast.error("Select at least one deposit")
+          toast.error(t('staffOutreach.selectAtLeastOneDeposit'))
           return
         }
         if (!forfeitReason.trim()) {
-          toast.error("Please provide a reason for forfeiture")
+          toast.error(t('staffOutreach.pleaseProvideAReasonFor'))
           return
         }
         bulkForfeitMutation.mutate({ ids: selectedDeposits, reason: forfeitReason })
@@ -326,7 +328,7 @@ export default function StaffOutreachPage(): React.ReactElement {
 
   const handleSaveTemplate = () => {
     if (!templateForm.name.trim() || !templateForm.body.trim()) {
-      toast.error("Name and body are required")
+      toast.error(t('staffOutreach.nameAndBodyAreRequired'))
       return
     }
     if (selectedTemplate) {
@@ -939,7 +941,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                         ))}
                       </div>
                     ) : (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No deposits expiring soon</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffOutreach.noDepositsExpiringSoon')}</p>
                     )}
                   </div>
                 </div>
@@ -1330,7 +1332,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                     onChange={(e) => setTemplateForm({ ...templateForm, body: e.target.value })}
                     rows={5}
                     className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
-                    placeholder="Use {{variable_name}} for dynamic content..."
+                    placeholder={t('staffOutreach.useVariableNameForDynamic')}
                   />
                 </div>
                 <div className="flex items-center gap-4">
@@ -1393,7 +1395,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                   className="w-full p-3 text-left bg-lsc-cream dark:bg-earth-700 hover:bg-lsc-border dark:hover:bg-earth-600 rounded-lg transition-colors"
                 >
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream">Partners</p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Export all partner data</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffOutreach.exportAllPartnerData')}</p>
                 </button>
                 <button
                   onClick={() => handleExport("visits")}
@@ -1472,7 +1474,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                 <button
                   onClick={() => {
                     if (!reportStartDate || !reportEndDate) {
-                      toast.error("Please select both dates")
+                      toast.error(t('staffOutreach.pleaseSelectBothDates'))
                       return
                     }
                     regenerateStatsMutation.mutate({ start: reportStartDate, end: reportEndDate })

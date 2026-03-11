@@ -6,6 +6,7 @@
 
 import React, { useState } from 'react'
 import { Modal } from '../ui/Modal'
+import { useTranslation } from '@/i18n'
 
 interface Props {
   onClose: () => void
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export const CreateListingModal: React.FC<Props> = ({ onClose, onSubmit }) => {
+  const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [formData, setFormData] = useState({
@@ -62,7 +64,7 @@ export const CreateListingModal: React.FC<Props> = ({ onClose, onSubmit }) => {
     <Modal
       isOpen={true}
       onClose={onClose}
-      title="Post a Shift Swap"
+      title={t('components.shiftSwap.createListing.postAShiftSwap')}
     >
       <form onSubmit={handleSubmit} className="form">
         {error && <div className="alert alert-error">{error}</div>}
@@ -76,7 +78,7 @@ export const CreateListingModal: React.FC<Props> = ({ onClose, onSubmit }) => {
             onChange={handleChange}
             required
           >
-            <option value="giving_away">Give Away a Shift</option>
+            <option value="giving_away">{t('components.shiftSwap.createListing.giveAwayAShift')}</option>
             <option value="looking_for">Find Someone's Shift</option>
           </select>
         </div>
@@ -159,12 +161,12 @@ export const CreateListingModal: React.FC<Props> = ({ onClose, onSubmit }) => {
             checked={formData.is_partial}
             onChange={handleChange}
           />
-          <label htmlFor="is_partial">This is partial coverage</label>
+          <label htmlFor="is_partial">{t('components.shiftSwap.createListing.thisIsPartialCoverage')}</label>
         </div>
 
         {formData.is_partial && (
           <div className="form-group">
-            <label htmlFor="partial_description">Coverage Details (e.g., "2-5pm of 12-5pm shift")</label>
+            <label htmlFor="partial_description">{t('components.shiftSwap.createListing.coverageDetailsEGPm')}</label>
             <input
               id="partial_description"
               type="text"
@@ -183,7 +185,7 @@ export const CreateListingModal: React.FC<Props> = ({ onClose, onSubmit }) => {
             name="description"
             value={formData.description}
             onChange={handleChange}
-            placeholder="Any special notes or preferences?"
+            placeholder={t('components.shiftSwap.createListing.anySpecialNotesOrPreferences')}
             rows={3}
           />
         </div>

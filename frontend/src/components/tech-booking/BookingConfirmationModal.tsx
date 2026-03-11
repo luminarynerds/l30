@@ -20,6 +20,7 @@ import { Label } from '@/components/ui/label'
 import toast from 'react-hot-toast'
 import { format } from 'date-fns'
 import * as techBookingAPI from '@/api/tech-booking-api'
+import { useTranslation } from '@/i18n'
 
 interface BookingConfirmationModalProps {
   isOpen: boolean
@@ -32,6 +33,7 @@ export function BookingConfirmationModal({
   booking,
   onClose,
 }: BookingConfirmationModalProps) {
+  const { t } = useTranslation()
   const [wantReminder, setWantReminder] = useState(true)
   const [copied, setCopied] = useState(false)
 
@@ -53,7 +55,7 @@ Skill Level: ${booking.skill_level}
     navigator.clipboard.writeText(confirmationText)
     setCopied(true)
     setTimeout(() => setCopied(false), COPY_FEEDBACK_DURATION_MS)
-    toast.success('Confirmation copied to clipboard')
+    toast.success(t('components.techBooking.bookingConfirmation.confirmationCopiedToClipboard'))
   }
 
   return (
@@ -64,7 +66,7 @@ Skill Level: ${booking.skill_level}
             <CheckCircle className="w-6 h-6 text-green-600" />
             <DialogTitle>Session Booked!</DialogTitle>
           </div>
-          <DialogDescription>Your tech help session is confirmed</DialogDescription>
+          <DialogDescription>{t('components.techBooking.bookingConfirmation.yourTechHelpSessionIs')}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 py-4">
@@ -143,10 +145,10 @@ Skill Level: ${booking.skill_level}
           <div className="space-y-2 p-3 bg-earth-50 dark:bg-earth-900 rounded border border-earth-200 dark:border-earth-700">
             <h4 className="font-semibold text-sm text-earth-900 dark:text-earth-50">What's Next?</h4>
             <ol className="space-y-1 text-sm text-earth-700 dark:text-earth-200 list-decimal list-inside">
-              <li>Check your email for confirmation details</li>
-              <li>Arrive 5 minutes early to your session</li>
-              <li>Our staff will help you achieve your tech goals!</li>
-              <li>After the session, you'll receive resource materials</li>
+              <li>{t('components.techBooking.bookingConfirmation.checkYourEmailForConfirmation')}</li>
+              <li>{t('components.techBooking.bookingConfirmation.arriveMinutesEarlyToYour')}</li>
+              <li>{t('components.techBooking.bookingConfirmation.ourStaffWillHelpYou')}</li>
+              <li>{t('components.techBooking.bookingConfirmation.afterTheSessionYouLl')}</li>
             </ol>
           </div>
 

@@ -11,6 +11,7 @@ import {
 } from "./course-templates-data";
 
 export default function AdminCourseTemplatesPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate();
   const [creating, setCreating] = useState<string | null>(null);
   const [selectedTemplate, setSelectedTemplate] = useState<CourseTemplate | null>(null);
@@ -18,7 +19,7 @@ export default function AdminCourseTemplatesPage() {
 
   const handleCreateFromTemplate = async (template: CourseTemplate) => {
     if (!courseTitle.trim()) {
-      toast.error("Please enter a course title");
+      toast.error(t('admin.adminCourseTemplates.pleaseEnterACourseTitle'));
       return;
     }
 
@@ -63,7 +64,7 @@ export default function AdminCourseTemplatesPage() {
         }
       }
 
-      toast.success("Course created from template");
+      toast.success(t('admin.adminCourseTemplates.courseCreatedFromTemplate'));
       navigate(`/admin/courses/${courseId}/edit`);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { detail?: string } } };
@@ -160,6 +161,7 @@ export default function AdminCourseTemplatesPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full p-6">
             <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Create from "{selectedTemplate.name}"
+import { useTranslation } from '@/i18n'
             </h2>
 
             <div className="mb-6">
@@ -170,7 +172,7 @@ export default function AdminCourseTemplatesPage() {
                 type="text"
                 value={courseTitle}
                 onChange={(e) => setCourseTitle(e.target.value)}
-                placeholder="Enter your course title"
+                placeholder={t('admin.adminCourseTemplates.enterYourCourseTitle')}
                 className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 autoFocus
               />

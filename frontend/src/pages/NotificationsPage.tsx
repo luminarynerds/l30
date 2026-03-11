@@ -13,6 +13,7 @@ import toast from 'react-hot-toast'
 import { clsx } from '../utils/helpers'
 import { EMPTY_STATE_MESSAGES } from '../constants/brandMessages'
 import { Button } from '@/components/ui/Button'
+import { useTranslation } from '@/i18n'
 
 // View density options for different user preferences
 type ViewDensity = 'comfortable' | 'compact'
@@ -136,6 +137,7 @@ function groupNotificationsByDate(notifications: Notification[]): Map<string, No
 }
 
 export default function NotificationsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { isAuthenticated, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
 
@@ -205,7 +207,7 @@ export default function NotificationsPage(): React.ReactElement {
       setTotalPages(data.total_pages || 1)
       setTotalCount(data.total || (data.notifications || data || []).length)
     } catch {
-      toast.error('Failed to load notifications')
+      toast.error(t('notifications.failedToLoadNotifications'))
       setNotifications([])
     } finally {
       setLoading(false)
@@ -232,7 +234,7 @@ export default function NotificationsPage(): React.ReactElement {
       )
       toast.success(notification.is_read ? 'Marked as unread' : 'Marked as read')
     } catch {
-      toast.error('Failed to update notification')
+      toast.error(t('notifications.failedToUpdateNotification'))
     } finally {
       setProcessingIds(prev => {
         const next = new Set(prev)
@@ -267,7 +269,7 @@ export default function NotificationsPage(): React.ReactElement {
         { duration: 5000 }
       )
     } catch {
-      toast.error('Failed to delete notification')
+      toast.error(t('notifications.failedToDeleteNotification'))
     } finally {
       setProcessingIds(prev => {
         const next = new Set(prev)
@@ -310,9 +312,9 @@ export default function NotificationsPage(): React.ReactElement {
     try {
       await api.post(`${API_BASE}/strategic/notifications/mark-all-read`)
       setNotifications(prev => prev.map(n => ({ ...n, is_read: true })))
-      toast.success('All notifications marked as read')
+      toast.success(t('notifications.allNotificationsMarkedAsRead'))
     } catch {
-      toast.error('Failed to mark all as read')
+      toast.error(t('notifications.failedToMarkAllAs'))
     } finally {
       setMarkingAllRead(false)
     }
@@ -455,7 +457,7 @@ export default function NotificationsPage(): React.ReactElement {
                 <Button variant="secondary"
                   onClick={() => setViewMode('list')}
                   aria-label="List view"
-                  title="List view - see all notifications"
+                  title={t('notifications.listViewSeeAllNotifications')}
                 >
                   <List className="w-4 h-4" />
                   <span className="hidden sm:inline">List</span>
@@ -463,7 +465,7 @@ export default function NotificationsPage(): React.ReactElement {
                 <Button variant="secondary"
                   onClick={() => setViewMode('focus')}
                   aria-label="Focus view"
-                  title="Focus view - one notification at a time (reduces overwhelm)"
+                  title={t('notifications.focusViewOneNotificationAt')}
                 >
                   <Eye className="w-4 h-4" />
                   <span className="hidden sm:inline">Focus</span>
@@ -567,7 +569,7 @@ export default function NotificationsPage(): React.ReactElement {
                 </select>
               </div>
 
-              <label htmlFor="read-filter" className="sr-only">Filter by read status</label>
+              <label htmlFor="read-filter" className="sr-only">{t('notifications.filterByReadStatus2')}</label>
               <select
                 id="read-filter"
                 value={readFilter}
@@ -952,12 +954,12 @@ export default function NotificationsPage(): React.ReactElement {
                   <div className="flex items-center gap-2">
                     <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">↑</kbd>
                     <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">k</kbd>
-                    <span>Previous notification (focus mode)</span>
+                    <span>{t('notifications.previousNotificationFocusMode')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">↓</kbd>
                     <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">j</kbd>
-                    <span>Next notification (focus mode)</span>
+                    <span>{t('notifications.nextNotificationFocusMode')}</span>
                   </div>
                 </div>
               </div>
@@ -966,11 +968,11 @@ export default function NotificationsPage(): React.ReactElement {
                 <div className="space-y-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                   <div className="flex items-center gap-2">
                     <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">x</kbd>
-                    <span>Toggle read status (focus mode)</span>
+                    <span>{t('notifications.toggleReadStatusFocusMode')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">Enter</kbd>
-                    <span>View details (focus mode)</span>
+                    <span>{t('notifications.viewDetailsFocusMode')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">r</kbd>

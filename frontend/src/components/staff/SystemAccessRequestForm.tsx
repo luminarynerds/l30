@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, CheckCircle2, Clock, AlertCircle, Server } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface SystemAccess {
   id: number
@@ -51,6 +52,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
   provisioning,
   onSuccess,
 }) => {
+  const { t } = useTranslation()
   const [showRequestForm, setShowRequestForm] = useState(false);
   const [selectedSystem, setSelectedSystem] = useState<number | null>(null);
 
@@ -126,7 +128,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
         {/* Request Form */}
         {showRequestForm && (
           <div className="p-4 border rounded-lg bg-earth-50 dark:bg-earth-900 space-y-3">
-            <h3 className="font-semibold">Select System to Request Access</h3>
+            <h3 className="font-semibold">{t('components.staff.systemAccessRequestForm.selectSystemToRequestAccess')}</h3>
             <div className="space-y-2">
               {systems.map((system) => {
                 const prov = getProvisioning(system.id);

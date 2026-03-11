@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Eye, ThumbsUp, Bookmark, Flag } from 'lucide-react';
 import api from '../../api/api';
 import ArticleViewer from './ArticleViewer';
+import { useTranslation } from '@/i18n'
 
 interface Article {
   id: number;
@@ -21,6 +22,7 @@ interface ArticleListProps {
 }
 
 export default function ArticleList({ searchQuery }: ArticleListProps) {
+  const { t } = useTranslation()
   const [selectedArticle, setSelectedArticle] = useState<number | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [selectedType, setSelectedType] = useState<string>('');
@@ -134,7 +136,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
 
         {articles && articles.length === 0 && (
           <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
-            <p className="text-earth-600 dark:text-earth-300">No articles found. Try adjusting your filters.</p>
+            <p className="text-earth-600 dark:text-earth-300">{t('components.knowledgeBase.articleList.noArticlesFoundTryAdjusting')}</p>
           </div>
         )}
 

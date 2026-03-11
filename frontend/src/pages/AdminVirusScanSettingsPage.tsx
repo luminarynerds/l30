@@ -12,6 +12,7 @@ import {
   Info,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { useTranslation } from '@/i18n'
 interface VirusScanConfig {
   virus_scan_enabled: boolean;
   virus_scan_fail_on_error: boolean;
@@ -29,6 +30,7 @@ const DEFAULT_VIRUS_SCAN_CONFIG: VirusScanConfig = {
 };
 
 export default function AdminVirusScanSettingsPage() {
+  const { t } = useTranslation()
   const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
   const [saving, setSaving] = useState(false);
   const [config, setConfig] = useState<VirusScanConfig>(DEFAULT_VIRUS_SCAN_CONFIG);
@@ -69,7 +71,7 @@ export default function AdminVirusScanSettingsPage() {
       };
       await api.patch(`${API_BASE}/organization-features`, payload);
       await refetch();
-      toast.success('Virus scanning settings updated successfully');
+      toast.success(t('admin.adminVirusScanSettings.virusScanningSettingsUpdatedSuccessfully'));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       toast.error(err.response?.data?.detail || 'Failed to update virus scanning settings');
@@ -119,7 +121,7 @@ export default function AdminVirusScanSettingsPage() {
             <div className="flex items-center justify-between py-3">
               <div>
                 <h3 className="font-medium text-earth-900 dark:text-white">Virus Scanning Enabled</h3>
-                <p className="text-sm text-earth-600 dark:text-earth-300">Scan all uploaded files for malware</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">{t('admin.adminVirusScanSettings.scanAllUploadedFilesFor')}</p>
               </div>
               <button
                 type="button"
@@ -137,7 +139,7 @@ export default function AdminVirusScanSettingsPage() {
             <div className="flex items-center justify-between py-3">
               <div>
                 <h3 className="font-medium text-earth-900 dark:text-white">Fail on Error</h3>
-                <p className="text-sm text-earth-600 dark:text-earth-300">Reject uploads if scanner is unavailable</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">{t('admin.adminVirusScanSettings.rejectUploadsIfScannerIs')}</p>
               </div>
               <button
                 type="button"
@@ -185,7 +187,7 @@ export default function AdminVirusScanSettingsPage() {
                 placeholder="/var/run/clamav/clamd.sock"
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white font-mono text-sm"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Preferred connection method. Leave empty to use TCP instead.</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminVirusScanSettings.preferredConnectionMethodLeaveEmpty')}</p>
             </div>
 
             <div>
@@ -199,7 +201,7 @@ export default function AdminVirusScanSettingsPage() {
                 placeholder="clamav"
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Used when socket path is empty</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminVirusScanSettings.usedWhenSocketPathIs')}</p>
             </div>
 
             <div>

@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Loader2 } from "lucide-react"
 import type { StaffRoom, StaffRoomCreate, StaffRoomUpdate } from "../../../../api/staff-rooms-api"
 import { ROOM_TYPES, AMENITIES } from "../constants"
+import { useTranslation } from '@/i18n'
 
 interface RoomDetailProps {
   room: StaffRoom | null | undefined
@@ -16,6 +17,7 @@ export function RoomDetail({
   onSave,
   isLoading,
 }: RoomDetailProps) {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState<StaffRoomCreate>({
     name: room?.name || "",
     room_type: room?.room_type || "study_room",
@@ -153,7 +155,7 @@ export function RoomDetail({
               onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))}
               rows={3}
               className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-              placeholder="Describe the room and its features..."
+              placeholder={t('roomDetail.describeTheRoomAndIts')}
             />
           </div>
 

@@ -1,4 +1,5 @@
 import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
+import { useTranslation } from '@/i18n'
 
 const steps: WalkthroughStep[] = [
   {
@@ -306,10 +307,11 @@ Questions?
 ]
 
 export default function CheckPrintJobsGuide(): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <GuidedWalkthrough
       guideId="check-print-jobs"
-      title="Check Your Print Job Status"
+      title={t('checkPrintJobsGuide.checkYourPrintJobStatus2')}
       description="Find out if your print job is queued, printing, or ready to pick up"
       steps={steps}
       onComplete={() => {

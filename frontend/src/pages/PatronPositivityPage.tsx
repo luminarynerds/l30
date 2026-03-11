@@ -1,14 +1,16 @@
 import { FormEvent, useState } from 'react'
 import { Heart, Send } from 'lucide-react'
 import { submitPatronPositivity } from '../api/public-positivity-api'
+import { useTranslation } from '@/i18n'
 
 const entryTypeOptions = [
   { value: 'feedback', label: 'Positive Feedback' },
   { value: 'thank-you', label: 'Thank You' },
-  { value: 'story', label: 'A Story to Share' },
+  { value: 'story', label: t('patronPositivity.aStoryToShare') },
 ]
 
 export default function PatronPositivityPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [entryType, setEntryType] = useState('feedback')
   const [text, setText] = useState('')
   const [patronName, setPatronName] = useState('')
@@ -34,7 +36,7 @@ export default function PatronPositivityPage(): React.ReactElement {
         <div className="max-w-md w-full text-center">
           <Heart className="w-12 h-12 text-lsc-orange mx-auto" />
           <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-4">Thank you!</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Our staff will review your submission. We appreciate you taking the time to share your experience.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('patronPositivity.ourStaffWillReviewYour')}</p>
           <button onClick={() => { setSubmitted(false); setText(''); setPatronName(''); setPatronEmail(''); setEntryType('feedback') }} className="mt-6 inline-flex items-center gap-2 rounded-lg bg-lsc-orange text-white px-4 py-2 font-medium hover:bg-lsc-orange-dark transition-colors">Share another experience</button>
         </div>
       </div>
@@ -46,14 +48,14 @@ export default function PatronPositivityPage(): React.ReactElement {
       <div className="max-w-xl mx-auto px-4 py-12">
         <div className="text-center mb-8">
           <Heart className="w-10 h-10 text-lsc-orange mx-auto" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mt-3">Share Your Library Experience</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Had a positive experience at the library? We'd love to hear about it.</p>
+          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mt-3">{t('patronPositivity.shareYourLibraryExperience')}</h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('patronPositivity.hadAPositiveExperienceAt')}</p>
         </div>
         <div className="bg-white dark:bg-earth-800 rounded-xl shadow-soft-sm p-6">
           {error && <div className="mb-4 rounded-lg bg-red-50 dark:bg-red-900/20 p-3"><p className="text-sm text-red-800 dark:text-red-200">{error}</p></div>}
           <form onSubmit={handleSubmit} className="space-y-4">
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">What kind of experience?<select value={entryType} onChange={e => setEntryType(e.target.value)} className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-2">{entryTypeOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">Tell us about it<textarea required minLength={10} value={text} onChange={e => setText(e.target.value)} className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-2 min-h-[120px]" placeholder="What happened? How did the library help you?" /></label>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('patronPositivity.whatKindOfExperience')}<select value={entryType} onChange={e => setEntryType(e.target.value)} className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-2">{entryTypeOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('patronPositivity.tellUsAboutIt')}<textarea required minLength={10} value={text} onChange={e => setText(e.target.value)} className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-2 min-h-[120px]" placeholder={t('patronPositivity.whatHappenedHowDidThe')} /></label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">Your name (optional)<input type="text" value={patronName} onChange={e => setPatronName(e.target.value)} className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-2" placeholder="First name" /></label>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">Your email (optional)<input type="email" value={patronEmail} onChange={e => setPatronEmail(e.target.value)} className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-2" placeholder="email@example.com" /></label>

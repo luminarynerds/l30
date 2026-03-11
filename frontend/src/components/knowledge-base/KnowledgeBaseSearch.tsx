@@ -1,5 +1,6 @@
 import React from 'react';
 import { Search, X } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface KnowledgeBaseSearchProps {
   query: string;
@@ -10,6 +11,7 @@ export default function KnowledgeBaseSearch({
   query,
   onQueryChange,
 }: KnowledgeBaseSearchProps) {
+  const { t } = useTranslation()
   return (
     <div className="relative">
       <div className="relative">
@@ -18,8 +20,8 @@ export default function KnowledgeBaseSearch({
           type="text"
           value={query}
           onChange={e => onQueryChange(e.target.value)}
-          placeholder="Search policies, procedures, how-to guides..."
-          aria-label="Search policies, procedures, how-to guides"
+          placeholder={t('components.knowledgeBase.knowledgeBaseSearch.searchPoliciesProceduresHowTo')}
+          aria-label={t('components.knowledgeBase.knowledgeBaseSearch.searchPoliciesProceduresHowTo2')}
           className="w-full pl-10 pr-10 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
         />
         {query && (

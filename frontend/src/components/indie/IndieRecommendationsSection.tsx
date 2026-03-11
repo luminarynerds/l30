@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import api from '@/api/api';
 import { Heart, Star, TrendingUp, Flame } from 'lucide-react';
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface IndieBook {
   id: number;
@@ -24,6 +25,7 @@ interface RecommendationSection {
 }
 
 export const IndieRecommendationsSection: React.FC = () => {
+  const { t } = useTranslation()
   const [recommendations, setRecommendations] = useState<IndieBook[]>([]);
   const [trending, setTrending] = useState<IndieBook[]>([]);
   const [topRated, setTopRated] = useState<IndieBook[]>([]);
@@ -62,19 +64,19 @@ export const IndieRecommendationsSection: React.FC = () => {
   const sections: RecommendationSection[] = [
     {
       title: 'Recommended For You',
-      description: 'Based on your reading history and followed authors',
+      description: t('components.indie.indieRecommendationsSection.basedOnYourReadingHistory'),
       endpoint: 'recommendations',
       icon: <Heart className="w-5 h-5 text-lsc-orange" />,
     },
     {
       title: 'Trending Now',
-      description: 'Popular indie books this week',
+      description: t('components.indie.indieRecommendationsSection.popularIndieBooksThisWeek'),
       endpoint: 'trending',
       icon: <TrendingUp className="w-5 h-5 text-lsc-orange" />,
     },
     {
       title: 'Top Rated',
-      description: 'Highest-rated indie ebooks by the community',
+      description: t('components.indie.indieRecommendationsSection.highestRatedIndieEbooksBy'),
       endpoint: 'topRated',
       icon: <Star className="w-5 h-5 text-lsc-orange" />,
     },
@@ -151,7 +153,7 @@ export const IndieRecommendationsSection: React.FC = () => {
           </div>
         ) : (
           <div className="bg-lsc-cream/50 dark:bg-earth-800/50 rounded-lg p-6 text-center">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No trending books at the moment</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.indie.indieRecommendationsSection.noTrendingBooksAtThe')}</p>
           </div>
         )}
       </section>
@@ -175,7 +177,7 @@ export const IndieRecommendationsSection: React.FC = () => {
           </div>
         ) : (
           <div className="bg-lsc-cream/50 dark:bg-earth-800/50 rounded-lg p-6 text-center">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No rated books yet</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.indie.indieRecommendationsSection.noRatedBooksYet')}</p>
           </div>
         )}
       </section>

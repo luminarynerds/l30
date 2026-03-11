@@ -17,6 +17,7 @@ import {
   type SharePlatform,
   type SharingConfig,
 } from '@/api/share-service'
+import { useTranslation } from '@/i18n'
 
 interface ShareButtonProps {
   /**
@@ -159,6 +160,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   onShare,
   className = '',
 }) => {
+  const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [stats, setStats] = useState<ShareStats | null>(null)
@@ -230,13 +232,13 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
           } as ShareStats
         })
       } else {
-        toast.error('Unable to share. Please try again.')
+        toast.error(t('components.shareButton.unableToSharePleaseTry'))
       }
 
       setIsOpen(false)
     } catch (error: unknown) {
       console.error('Share error:', error)
-      toast.error('Unable to share. Please try again.')
+      toast.error(t('components.shareButton.unableToSharePleaseTry2'))
     } finally {
       setShareInProgress(null)
       setIsLoading(false)

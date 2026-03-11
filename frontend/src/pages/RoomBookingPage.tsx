@@ -5,6 +5,7 @@ import api from '../api/client'
 import { useRoomBookings } from '../features/rooms/useRoomBookings'
 import type { Room } from '../features/rooms/useRoomBookings'
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface AvailabilitySlot {
   start_time: string
@@ -28,6 +29,7 @@ const ROOM_TYPE_LABELS: Record<string, string> = {
 }
 
 function formatSlotTime(isoString: string) {
+  const { t } = useTranslation()
   return new Date(isoString).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 }
 
@@ -92,7 +94,7 @@ export default function RoomBookingPage() {
     e.preventDefault()
 
     if (!selectedRoom || !selectedSlot || !name || !email) {
-      toast.error('Please fill in all required fields')
+      toast.error(t('roomBooking.pleaseFillInAllRequired'))
       return
     }
 
@@ -120,11 +122,11 @@ export default function RoomBookingPage() {
       if (result.status === 'confirmed') {
         toast.success('Room reservation confirmed!')
       } else {
-        toast.success('Room reservation submitted for approval!')
+        toast.success(t('roomBooking.roomReservationSubmittedForApproval'))
       }
     } catch (err: any) {
       if (err.status === 409) {
-        toast.error('This time slot is no longer available. Please select another.')
+        toast.error(t('roomBooking.thisTimeSlotIsNo'))
         // Refresh availability
         try {
           const data: RoomAvailability = await api.get(
@@ -134,7 +136,7 @@ export default function RoomBookingPage() {
           setSelectedSlot(null)
         } catch { /* ignore */ }
       } else if (err.status === 401) {
-        toast.error('Please log in to make a reservation')
+        toast.error(t('roomBooking.pleaseLogInToMake'))
       } else {
         toast.error(err.message || 'Failed to submit reservation')
       }
@@ -176,7 +178,7 @@ export default function RoomBookingPage() {
           <p className={`mb-4 ${isPending ? 'text-amber-700 dark:text-amber-200' : 'text-green-700 dark:text-green-200'}`}>
             {isPending
               ? <>Your reservation for <strong>{selectedRoomData?.name}</strong> requires staff approval. You'll receive an email at <strong>{email}</strong> once it's been reviewed.</>
-              : <>Your room reservation has been confirmed. A confirmation email will be sent to <strong>{email}</strong> shortly.</>
+              : <>{t('roomBooking.yourRoomReservationHasBeen')} <strong>{email}</strong> shortly.</>
             }
           </p>
           {isPending && (
@@ -231,8 +233,8 @@ export default function RoomBookingPage() {
       {!roomsLoading && !roomsError && rooms.length === 0 && (
         <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-8 text-center border border-earth-200 dark:border-earth-700">
           <Calendar className="w-12 h-12 text-earth-500 mx-auto mb-4 opacity-50" />
-          <p className="text-lsc-dark dark:text-lsc-cream font-medium">No rooms available at this time</p>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">Please check back later or contact the front desk.</p>
+          <p className="text-lsc-dark dark:text-lsc-cream font-medium">{t('roomBooking.noRoomsAvailableAtThis')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">{t('roomBooking.pleaseCheckBackLaterOr')}</p>
         </div>
       )}
 
@@ -324,7 +326,7 @@ export default function RoomBookingPage() {
               disabled={!selectedRoom}
             />
             {!selectedRoom && (
-              <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">Select a room first</p>
+              <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">{t('roomBooking.selectARoomFirst')}</p>
             )}
           </div>
 
@@ -366,8 +368,8 @@ export default function RoomBookingPage() {
               {!loadingAvailability && availability && availability.available_slots.length === 0 && (
                 <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/70">
                   <AlertCircle className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                  <p>No available time slots for this date.</p>
-                  <p className="text-sm mt-1">Try selecting a different date or room.</p>
+                  <p>{t('roomBooking.noAvailableTimeSlotsFor')}</p>
+                  <p className="text-sm mt-1">{t('roomBooking.trySelectingADifferentDate')}</p>
                 </div>
               )}
             </div>

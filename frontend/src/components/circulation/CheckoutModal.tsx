@@ -33,6 +33,7 @@ import toast from 'react-hot-toast'
 import { Modal } from '../ui/Modal'
 import ProblemResolutionAlert from './ProblemResolutionAlert'
 import type { CheckoutProblem } from './ProblemResolutionAlert'
+import { useTranslation } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -66,6 +67,7 @@ export default function CheckoutModal({
   onClose,
   onCheckoutComplete,
 }: CheckoutModalProps): React.ReactElement | null {
+  const { t } = useTranslation()
   // Search state
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<Patron[]>([])
@@ -152,7 +154,7 @@ export default function CheckoutModal({
           setSearchResults(result.patrons.slice(0, 10))
           setShowSearchResults(true)
         } catch (error: unknown) {
-          toast.error('Failed to search patrons')
+          toast.error(t('components.circulation.checkout.failedToSearchPatrons'))
           setSearchResults([])
         } finally {
           setIsSearching(false)
@@ -186,7 +188,7 @@ export default function CheckoutModal({
           loadingCheckouts: false,
         }))
       } catch (error: unknown) {
-        toast.error('Failed to load patron checkouts')
+        toast.error(t('components.circulation.checkout.failedToLoadPatronCheckouts'))
         setPatronState(prev => ({
           ...prev,
           loadingCheckouts: false,
@@ -202,7 +204,7 @@ export default function CheckoutModal({
           loadingFines: false,
         }))
       } catch (error: unknown) {
-        toast.error('Failed to load patron fines')
+        toast.error(t('components.circulation.checkout.failedToLoadPatronFines'))
         setPatronState(prev => ({
           ...prev,
           loadingFines: false,
@@ -335,7 +337,7 @@ export default function CheckoutModal({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => handleSearchChange(e.target.value)}
-                  placeholder="Enter patron email or name..."
+                  placeholder={t('components.circulation.checkout.enterPatronEmailOrName')}
                   autoComplete="off"
                   disabled={isSearching}
                   className="w-full pl-10 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50 transition-all"

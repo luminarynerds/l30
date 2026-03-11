@@ -4,6 +4,7 @@ import { ThumbsUp, MessageSquare, X, Send, Search } from 'lucide-react';
 import api from '../../api/api';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
+import { useTranslation } from '@/i18n'
 
 interface Question {
   id: number;
@@ -21,6 +22,7 @@ interface Question {
 }
 
 export default function StaffQA() {
+  const { t } = useTranslation()
   const [showNewQuestion, setShowNewQuestion] = useState(false);
   const [newQuestion, setNewQuestion] = useState('');
   const [newCategory, setNewCategory] = useState('General');
@@ -58,7 +60,7 @@ export default function StaffQA() {
       toast.success('Question posted successfully');
     },
     onError: () => {
-      toast.error('Failed to post question');
+      toast.error(t('components.knowledgeBase.staffQA.failedToPostQuestion'));
     },
   });
 
@@ -73,7 +75,7 @@ export default function StaffQA() {
       toast.success('Answer submitted');
     },
     onError: () => {
-      toast.error('Failed to submit answer');
+      toast.error(t('components.knowledgeBase.staffQA.failedToSubmitAnswer'));
     },
   });
 
@@ -135,7 +137,7 @@ export default function StaffQA() {
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Search questions and answers..."
+            placeholder={t('components.knowledgeBase.staffQA.searchQuestionsAndAnswers')}
             aria-label="Search questions"
             className="w-full pl-9 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
           />
@@ -200,7 +202,7 @@ export default function StaffQA() {
               <textarea
                 value={newQuestion}
                 onChange={e => setNewQuestion(e.target.value)}
-                placeholder="What do you need help with? Be specific so colleagues can give the best answer..."
+                placeholder={t('components.knowledgeBase.staffQA.whatDoYouNeedHelp')}
                 rows={4}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
               />
@@ -297,7 +299,7 @@ export default function StaffQA() {
                   <textarea
                     value={answerText}
                     onChange={e => setAnswerText(e.target.value)}
-                    placeholder="Share your knowledge with your colleague..."
+                    placeholder={t('components.knowledgeBase.staffQA.shareYourKnowledgeWithYour')}
                     rows={4}
                     className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 mb-3"
                   />
@@ -332,7 +334,7 @@ export default function StaffQA() {
 
               {!q.is_answered && !isStaff && (
                 <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 text-center text-earth-800 dark:text-lsc-orange-light">
-                  <p className="text-sm font-medium">Awaiting answer from a colleague...</p>
+                  <p className="text-sm font-medium">{t('components.knowledgeBase.staffQA.awaitingAnswerFromAColleague')}</p>
                 </div>
               )}
             </div>

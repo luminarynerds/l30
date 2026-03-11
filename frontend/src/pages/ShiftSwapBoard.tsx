@@ -23,6 +23,7 @@ import PreferencesPanel from '../components/shift-swap/PreferencesPanel'
 import ReliabilityScore from '../components/shift-swap/ReliabilityScore'
 import MatchesPanel from '../components/shift-swap/MatchesPanel'
 import '../styles/shift-swap-board.css'
+import { useTranslation } from '@/i18n'
 
 export interface Listing {
   id: number
@@ -72,6 +73,7 @@ interface Notification {
 }
 
 export const ShiftSwapBoard: React.FC = () => {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const [listings, setListings] = useState<Listing[]>([])
   const [matches, setMatches] = useState<ShiftSwapMatch[]>([])
@@ -376,8 +378,8 @@ export const ShiftSwapBoard: React.FC = () => {
             <div className="loading">Loading shifts...</div>
           ) : availableListings.length === 0 ? (
             <div className="empty-state">
-              <p>No shifts available for swapping</p>
-              <p className="text-muted">Check back later or post your own shift!</p>
+              <p>{t('shiftSwapBoard.noShiftsAvailableForSwapping')}</p>
+              <p className="text-muted">{t('shiftSwapBoard.checkBackLaterOrPost')}</p>
             </div>
           ) : (
             <ShiftSwapBoardView
@@ -394,7 +396,7 @@ export const ShiftSwapBoard: React.FC = () => {
         <div className="my-swaps-section">
           {myListings.length === 0 ? (
             <div className="empty-state">
-              <p>You haven't posted any swaps yet</p>
+              <p>{t('shiftSwapBoard.youHavenTPostedAny')}</p>
               <button
                 className="btn btn-primary"
                 onClick={() => setShowCreateModal(true)}

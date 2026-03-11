@@ -14,6 +14,7 @@ import {
   indieEbookReviewResponseAPI,
   type CreateReviewResponseRequest,
 } from '@/api/review-response-api'
+import { useTranslation } from '@/i18n'
 
 interface ResponseComposerDialogProps {
   isOpen: boolean
@@ -40,6 +41,7 @@ export default function ResponseComposerDialog({
 
   // Select API based on review type
   const getApi = () => {
+    const { t } = useTranslation()
     switch (reviewType) {
       case 'event':
         return eventReviewResponseAPI
@@ -59,7 +61,7 @@ export default function ResponseComposerDialog({
       return api.create(responseId!, data)
     },
     onSuccess: () => {
-      toast.success('Response submitted for moderation')
+      toast.success(t('components.responseComposerDialog.responseSubmittedForModeration'))
       setContent('')
       setError(null)
       onSuccess?.()
@@ -153,7 +155,7 @@ export default function ResponseComposerDialog({
                   setContent(e.target.value)
                   setError(null)
                 }}
-                placeholder="Share your perspective on this review..."
+                placeholder={t('components.responseComposerDialog.shareYourPerspectiveOnThis')}
                 className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
                 rows={6}
                 maxLength={MAX_CONTENT_LENGTH}

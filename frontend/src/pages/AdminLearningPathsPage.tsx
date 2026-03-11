@@ -4,8 +4,10 @@ import toast from "react-hot-toast";
 import { Plus, Edit, Trash2, Loader2 } from "lucide-react";
 import api from "../api/api";
 import ConfirmDialog from "../components/ConfirmDialog";
+import { useTranslation } from '@/i18n'
 
 export default function AdminLearningPathsPage() {
+  const { t } = useTranslation()
   const [paths, setPaths] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; title: string } | null>(null);
@@ -58,7 +60,7 @@ export default function AdminLearningPathsPage() {
           <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange" />
         </div>
       ) : paths.length === 0 ? (
-        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">No learning paths yet</div>
+        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminLearningPaths.noLearningPathsYet')}</div>
       ) : (
         <div className="bg-lsc-white dark:bg-earth-800 shadow-md rounded-lg overflow-hidden border border-lsc-border dark:border-earth-700">
           <table className="min-w-full divide-y divide-lsc-border dark:divide-earth-700">

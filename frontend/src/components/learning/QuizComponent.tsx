@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { learningApi, QuizQuestion, QuizResult } from '@/api/learning-api';
 import { CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface QuizComponentProps {
   lessonId: number;
@@ -13,6 +14,7 @@ interface QuizComponentProps {
 type QuizState = 'loading' | 'questions' | 'results';
 
 export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSuccess }) => {
+  const { t } = useTranslation()
   const [state, setState] = useState<QuizState>('loading');
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<number, number>>({});
@@ -30,7 +32,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
       setQuestions(response.questions || []);
       setState('questions');
     } catch {
-      toast.error('Failed to load quiz questions');
+      toast.error(t('components.learning.quiz.failedToLoadQuizQuestions'));
     }
   };
 
@@ -43,7 +45,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
 
   const handleSubmit = async () => {
     if (Object.keys(answers).length !== questions.length) {
-      toast.error('Please answer all questions before submitting');
+      toast.error(t('components.learning.quiz.pleaseAnswerAllQuestionsBefore'));
       return;
     }
 
@@ -80,7 +82,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
             <div className="text-center">
               <p className="text-4xl font-bold">{result.percentage.toFixed(1)}%</p>
               <p className="text-lg font-semibold mt-2">{result.score} out of {result.total_questions} correct</p>
-              {result.passed ? <div className="mt-4 flex items-center justify-center gap-2 text-green-700 dark:text-green-300"><CheckCircle className="w-5 h-5" /><span>Passed! Great job!</span></div> : <div className="mt-4 flex items-center justify-center gap-2 text-yellow-700 dark:text-yellow-300"><AlertCircle className="w-5 h-5" /><span>Not quite there yet. Review and try again.</span></div>}
+              {result.passed ? <div className="mt-4 flex items-center justify-center gap-2 text-green-700 dark:text-green-300"><CheckCircle className="w-5 h-5" /><span>Passed! Great job!</span></div> : <div className="mt-4 flex items-center justify-center gap-2 text-yellow-700 dark:text-yellow-300"><AlertCircle className="w-5 h-5" /><span>{t('components.learning.quiz.notQuiteThereYetReview')}</span></div>}
             </div>
           </CardContent>
         </Card>
@@ -111,7 +113,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
 
   return (
     <Card>
-      <CardHeader><CardTitle>Quiz: Answer the questions below</CardTitle></CardHeader>
+      <CardHeader><CardTitle>{t('components.learning.quiz.quizAnswerTheQuestionsBelow')}</CardTitle></CardHeader>
       <CardContent className="space-y-6">
         {questions.map((question, idx) => (
           <div key={question.id} className="border-b pb-6 last:border-b-0">

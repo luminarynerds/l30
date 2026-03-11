@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
 import api from '../../api/api';
+import { useTranslation } from '@/i18n'
 
 interface TreeNode {
   id: string;
@@ -24,6 +25,7 @@ interface DecisionTree {
 }
 
 export default function DecisionTreeBrowser() {
+  const { t } = useTranslation()
   const [selectedTreeId, setSelectedTreeId] = useState<number | null>(null);
   const [currentNodeId, setCurrentNodeId] = useState<string>('');
 
@@ -153,7 +155,7 @@ export default function DecisionTreeBrowser() {
 
       {!isLoading && (!trees || trees.length === 0) && (
         <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
-          <p className="text-earth-600 dark:text-earth-300">No decision trees available yet.</p>
+          <p className="text-earth-600 dark:text-earth-300">{t('components.knowledgeBase.decisionTreeBrowser.noDecisionTreesAvailableYet')}</p>
         </div>
       )}
 

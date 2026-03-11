@@ -11,6 +11,7 @@
 import React, { useState, useEffect } from 'react';
 import { AlertTriangle, MapPin, Users, AlertCircle, CheckCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useTranslation } from '@/i18n'
 
 interface ThreatAlert {
   id: number;
@@ -43,6 +44,7 @@ interface ThreatStatus {
 }
 
 export const ThreatResponseCenter: React.FC = () => {
+  const { t } = useTranslation()
   const [activeAlert, setActiveAlert] = useState<ThreatAlert | null>(null);
   const [threatStatus, setThreatStatus] = useState<ThreatStatus | null>(null);
   const [isCheckedIn, setIsCheckedIn] = useState(false);
@@ -85,12 +87,12 @@ export const ThreatResponseCenter: React.FC = () => {
       const alert = await response.json();
       setActiveAlert(alert);
       setShowInitiateDialog(false);
-      toast.error('THREAT ALERT INITIATED - 911 DISPATCHED', {
+      toast.error(t('components.threatResponseCenter.threatAlertInitiatedDispatched'), {
         duration: Infinity,
         icon: '🚨',
       });
     } catch (error: unknown) {
-      toast.error('Failed to initiate threat alert');
+      toast.error(t('components.threatResponseCenter.failedToInitiateThreatAlert'));
       console.error(error);
     }
   };
@@ -115,7 +117,7 @@ export const ThreatResponseCenter: React.FC = () => {
         await fetchThreatStatus(activeAlert.id);
       }
     } catch (error: unknown) {
-      toast.error('Failed to check in');
+      toast.error(t('components.threatResponseCenter.failedToCheckIn'));
       console.error(error);
     }
   };
@@ -144,12 +146,12 @@ export const ThreatResponseCenter: React.FC = () => {
         }),
       });
 
-      toast.error('EVACUATION INITIATED - PROCEED TO RALLY POINT', {
+      toast.error(t('components.threatResponseCenter.evacuationInitiatedProceedToRally'), {
         duration: Infinity,
         icon: '🚪',
       });
     } catch (error: unknown) {
-      toast.error('Failed to initiate evacuation');
+      toast.error(t('components.threatResponseCenter.failedToInitiateEvacuation'));
       console.error(error);
     }
   };
@@ -171,7 +173,7 @@ export const ThreatResponseCenter: React.FC = () => {
         icon: '✅',
       });
     } catch (error: unknown) {
-      toast.error('Failed to issue all-clear');
+      toast.error(t('components.threatResponseCenter.failedToIssueAllClear'));
       console.error(error);
     }
   };
@@ -181,7 +183,7 @@ export const ThreatResponseCenter: React.FC = () => {
       <div className="min-h-screen bg-earth-100 dark:bg-earth-700 p-4">
         <div className="max-w-4xl mx-auto">
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg p-8">
-            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-4">Active Threat Response System</h1>
+            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-4">{t('components.threatResponseCenter.activeThreatResponseSystem')}</h1>
             <p className="text-earth-600 dark:text-earth-300 mb-6">
               System monitoring for active threats. No active threats detected.
             </p>
@@ -219,7 +221,7 @@ export const ThreatResponseCenter: React.FC = () => {
                       onChange={(e) => setThreatLevel(e.target.value)}
                       className="mt-1 block w-full rounded-lg border-earth-300 dark:border-earth-500 shadow-sm p-2 border dark:bg-earth-700 dark:text-earth-100"
                     >
-                      <option value="shelter_in_place">Shelter in Place (Lockdown)</option>
+                      <option value="shelter_in_place">{t('components.threatResponseCenter.shelterInPlaceLockdown')}</option>
                       <option value="evacuation">Evacuation Required</option>
                     </select>
                   </div>
@@ -346,9 +348,9 @@ export const ThreatResponseCenter: React.FC = () => {
             If evacuation is ordered, proceed to the designated rally point via the primary evacuation route.
           </p>
           <div className="bg-earth-100 dark:bg-earth-700 rounded p-4">
-            <p className="text-earth-600 dark:text-earth-300">Primary Route: Main Exit → North Parking Lot</p>
-            <p className="text-earth-600 dark:text-earth-300">Secondary Route: Emergency Exit → South Parking Lot</p>
-            <p className="text-earth-600 dark:text-earth-300 mt-4">Rally Points: Assembly Location - Main Parking Lot</p>
+            <p className="text-earth-600 dark:text-earth-300">{t('components.threatResponseCenter.primaryRouteMainExitNorth')}</p>
+            <p className="text-earth-600 dark:text-earth-300">{t('components.threatResponseCenter.secondaryRouteEmergencyExitSouth')}</p>
+            <p className="text-earth-600 dark:text-earth-300 mt-4">{t('components.threatResponseCenter.rallyPointsAssemblyLocationMain')}</p>
           </div>
         </div>
 
@@ -356,7 +358,7 @@ export const ThreatResponseCenter: React.FC = () => {
         {threatStatus && threatStatus.children_reunified > 0 && (
           <div className="bg-earth-100 dark:bg-earth-800/30 border-2 border-lsc-orange rounded-lg p-4">
             <h3 className="font-bold text-earth-900 dark:text-lsc-orange-light/80 mb-2">Children Reunified: {threatStatus.children_reunified}</h3>
-            <p className="text-earth-800 dark:text-lsc-orange-light">Reunification procedures are active.</p>
+            <p className="text-earth-800 dark:text-lsc-orange-light">{t('components.threatResponseCenter.reunificationProceduresAreActive')}</p>
           </div>
         )}
 

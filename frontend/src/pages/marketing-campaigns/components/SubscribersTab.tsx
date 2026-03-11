@@ -7,8 +7,10 @@ import {
   getStatusColor,
   getFrequencyLabel,
 } from '@/api/marketing-api'
+import { useTranslation } from '@/i18n'
 
 export default function SubscribersTab({ token }: { token: string }): React.ReactElement {
+  const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('')
   const [filterStatus, setFilterStatus] = useState<string>('all')
 
@@ -30,7 +32,7 @@ export default function SubscribersTab({ token }: { token: string }): React.Reac
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
           <input
             type="text"
-            placeholder="Search by email or name..."
+            placeholder={t('subscribersTab.searchByEmailOrName')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"

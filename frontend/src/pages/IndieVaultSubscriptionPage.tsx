@@ -18,6 +18,7 @@ import {
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
+import { useTranslation } from '@/i18n'
 
 interface SubscriptionTier {
   id: string
@@ -84,6 +85,7 @@ function TierCard({
   isSelected: boolean
   onSelect: () => void
 }) {
+  const { t } = useTranslation()
   return (
     <div
       onClick={onSelect}
@@ -151,11 +153,11 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
       })
     },
     onSuccess: () => {
-      toast.success('Subscription created! Check your email for confirmation.')
+      toast.success(t('indieVaultSubscription.subscriptionCreatedCheckYourEmail'))
       navigate('/indie/vault/cards')
     },
     onError: () => {
-      toast.error('Failed to create subscription. Please try again.')
+      toast.error(t('indieVaultSubscription.failedToCreateSubscriptionPlease'))
     },
   })
 

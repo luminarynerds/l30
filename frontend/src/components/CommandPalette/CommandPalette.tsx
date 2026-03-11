@@ -187,8 +187,8 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Search pages, patrons, or catalog items..."
-              aria-label="Search pages, patrons, or catalog items"
+              placeholder={'Search pages, patrons, or catalog items...'}
+              aria-label={'Search pages, patrons, or catalog items'}
               className="flex-1 py-4 bg-transparent text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none text-base"
               autoComplete="off"
               spellCheck={false}

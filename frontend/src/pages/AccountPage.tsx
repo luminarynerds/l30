@@ -25,11 +25,13 @@ import {
   Calendar, ChevronRight, Eye, EyeOff, Heart, List, Trash2, MapPin,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 type AuthMode = 'login' | 'register'
 type AccountTab = 'overview' | 'checkouts' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security'
 
 export default function AccountPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading, isAuthenticated, login, register, logout, updateProfile } = useAuth()
   const [mode, setMode] = useState<AuthMode>('login')
   const [activeTab, setActiveTab] = useState<AccountTab>('overview')
@@ -64,7 +66,7 @@ export default function AccountPage(): React.ReactElement {
       const data = await getMyCheckouts(token)
       setCheckouts(data)
     } catch (err) {
-      toast.error('Failed to load checkouts')
+      toast.error(t('account.failedToLoadCheckouts'))
     } finally {
       setCheckoutsLoading(false)
     }
@@ -77,7 +79,7 @@ export default function AccountPage(): React.ReactElement {
       const data = await getMyHolds(token)
       setHolds(data)
     } catch (err) {
-      toast.error('Failed to load holds')
+      toast.error(t('account.failedToLoadHolds'))
     } finally {
       setHoldsLoading(false)
     }
@@ -90,7 +92,7 @@ export default function AccountPage(): React.ReactElement {
       const data = await getMyHistory(token)
       setHistory(data)
     } catch (err) {
-      toast.error('Failed to load history')
+      toast.error(t('account.failedToLoadHistory'))
     } finally {
       setHistoryLoading(false)
     }
@@ -103,7 +105,7 @@ export default function AccountPage(): React.ReactElement {
       const data = await getMyFavorites(token)
       setFavorites(data)
     } catch (err) {
-      toast.error('Failed to load favorites')
+      toast.error(t('account.failedToLoadFavorites'))
     } finally {
       setFavoritesLoading(false)
     }
@@ -116,7 +118,7 @@ export default function AccountPage(): React.ReactElement {
       const data = await getMyLists(token)
       setLists(data)
     } catch (err) {
-      toast.error('Failed to load lists')
+      toast.error(t('account.failedToLoadLists'))
     } finally {
       setListsLoading(false)
     }
@@ -139,7 +141,7 @@ export default function AccountPage(): React.ReactElement {
       const data = await getMyEventRegistrations(token)
       setMyEvents(data)
     } catch (err) {
-      toast.error('Failed to load event registrations')
+      toast.error(t('account.failedToLoadEventRegistrations'))
     } finally {
       setEventsLoading(false)
     }
@@ -188,7 +190,7 @@ export default function AccountPage(): React.ReactElement {
       toast.success('Hold cancelled')
       await fetchHolds()
     } catch (err) {
-      toast.error('Failed to cancel hold')
+      toast.error(t('account.failedToCancelHold2'))
     } finally {
       setCancellingId(null)
     }
@@ -202,7 +204,7 @@ export default function AccountPage(): React.ReactElement {
       toast.success('Removed from favorites')
       await fetchFavorites()
     } catch (err) {
-      toast.error('Failed to remove favorite')
+      toast.error(t('account.failedToRemoveFavorite2'))
     } finally {
       setRemovingFavId(null)
     }
@@ -216,7 +218,7 @@ export default function AccountPage(): React.ReactElement {
       toast.success('List deleted')
       await fetchLists()
     } catch (err) {
-      toast.error('Failed to delete list')
+      toast.error(t('account.failedToDeleteList'))
     } finally {
       setDeletingListId(null)
     }
@@ -817,7 +819,7 @@ export default function AccountPage(): React.ReactElement {
                   ) : lists.length === 0 ? (
                     <div className="text-center py-12">
                       <List className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No reading lists yet</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.noReadingListsYet')}</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
@@ -914,7 +916,7 @@ export default function AccountPage(): React.ReactElement {
                   <div className="space-y-4">
                     <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
                       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Profile Information</h3>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">Update your account details and preferences.</p>
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">{t('account.updateYourAccountDetailsAnd')}</p>
                       <div className="space-y-3">
                         <div>
                           <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Name</label>
@@ -938,7 +940,7 @@ export default function AccountPage(): React.ReactElement {
                     </div>
                     <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
                       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Privacy</h3>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">Control your reading history and privacy settings.</p>
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">{t('account.controlYourReadingHistoryAnd')}</p>
                       <label className="flex items-center space-x-3 cursor-pointer">
                         <input
                           type="checkbox"
@@ -948,14 +950,14 @@ export default function AccountPage(): React.ReactElement {
                               await updateProfile({ track_reading_history: e.target.checked })
                               toast.success(e.target.checked ? 'Reading history tracking enabled' : 'Reading history tracking disabled')
                             } catch (err) {
-                              toast.error('Failed to update privacy settings')
+                              toast.error(t('account.failedToUpdatePrivacySettings'))
                             }
                           }}
                           className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-cream0"
                         />
                         <div>
-                          <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Track My Reading History</div>
-                          <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">When enabled, your checkout history will be saved and visible in the History tab</div>
+                          <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('account.trackMyReadingHistory')}</div>
+                          <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">{t('account.whenEnabledYourCheckoutHistory')}</div>
                         </div>
                       </label>
                     </div>
@@ -966,10 +968,10 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'notifications' && (
                 <div>
                   <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Notification Preferences</h2>
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">Manage how you receive updates from the library.</p>
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">{t('account.manageHowYouReceiveUpdates')}</p>
                   <div className="space-y-3">
                     <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Notification settings will be available soon.</p>
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{t('account.notificationSettingsWillBeAvailable')}</p>
                     </div>
                   </div>
                 </div>
@@ -978,10 +980,10 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'security' && (
                 <div>
                   <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Security Settings</h2>
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">Manage your password and account security.</p>
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">{t('account.manageYourPasswordAndAccount')}</p>
                   <div className="space-y-3">
                     <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">Security settings will be available soon.</p>
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{t('account.securitySettingsWillBeAvailable')}</p>
                     </div>
                   </div>
                 </div>

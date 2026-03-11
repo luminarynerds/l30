@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react'
 import { Checkout } from '../../api/api'
+import { useTranslation } from '@/i18n'
 
 interface HistorySectionProps {
   history: Checkout[]
@@ -31,6 +32,7 @@ const ITEMS_PER_PAGE = 10
  * Formats date to localized string
  */
 function formatDate(dateStr: string): string {
+  const { t } = useTranslation()
   return new Date(dateStr).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
@@ -125,7 +127,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
             <input
               type="text"
-              placeholder="Search by title or author..."
+              placeholder={t('components.account.historySection.searchByTitleOrAuthor')}
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
               className="w-full pl-10 pr-10 py-3 rounded-xl border-2 border-sage/20 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/60 dark:placeholder:text-lsc-cream/60 focus:border-sage focus:outline-none transition-colors"

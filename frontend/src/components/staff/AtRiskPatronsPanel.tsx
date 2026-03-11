@@ -12,6 +12,7 @@ import {
   CheckCircle2,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 interface AtRiskPatron {
   id: number
@@ -53,6 +54,7 @@ export default function AtRiskPatronsPanel({
   autoRefresh = false,
   refreshInterval = 5 * 60 * 1000,
 }: AtRiskPatronsPanelProps) {
+  const { t } = useTranslation()
   const [patrons, setPatrons] = useState<AtRiskPatron[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [filterLevel, setFilterLevel] = useState<"all" | "high" | "medium" | "low">("all")
@@ -71,7 +73,7 @@ export default function AtRiskPatronsPanel({
       onRefresh?.()
     } catch (error: unknown) {
       console.error("Error fetching at-risk patrons:", error)
-      toast.error("Failed to load at-risk patrons")
+      toast.error(t('components.staff.atRiskPatronsPanel.failedToLoadAtRisk'))
       // Mock data for demonstration
       setPatrons([
         {
@@ -152,7 +154,7 @@ export default function AtRiskPatronsPanel({
   // Bulk send notices
   const sendNotices = async () => {
     if (selectedPatrons.size === 0) {
-      toast.error("Please select patrons first")
+      toast.error(t('components.staff.atRiskPatronsPanel.pleaseSelectPatronsFirst'))
       return
     }
 
@@ -173,7 +175,7 @@ export default function AtRiskPatronsPanel({
       await fetchAtRiskPatrons()
     } catch (error: unknown) {
       console.error("Error sending notices:", error)
-      toast.error("Failed to send notices")
+      toast.error(t('components.staff.atRiskPatronsPanel.failedToSendNotices'))
     } finally {
       setIsProcessing(false)
     }
@@ -182,7 +184,7 @@ export default function AtRiskPatronsPanel({
   // Bulk waive fines
   const waiveFines = async () => {
     if (selectedPatrons.size === 0) {
-      toast.error("Please select patrons first")
+      toast.error(t('components.staff.atRiskPatronsPanel.pleaseSelectPatronsFirst2'))
       return
     }
 
@@ -207,7 +209,7 @@ export default function AtRiskPatronsPanel({
       await fetchAtRiskPatrons()
     } catch (error: unknown) {
       console.error("Error waiving fines:", error)
-      toast.error("Failed to waive fines")
+      toast.error(t('components.staff.atRiskPatronsPanel.failedToWaiveFines'))
     } finally {
       setIsProcessing(false)
     }

@@ -5,6 +5,7 @@ import ConfirmDialog from '../ConfirmDialog'
 import { lookupISBN } from '@/api/acquisition-api'
 import { validatePOBudget } from '@/api/domains/admin/acquisition-po-api'
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface PurchaseOrderItem {
   id: number
@@ -70,6 +71,7 @@ export default function EditPurchaseOrderModal({
   token,
   onUpdate
 }: EditPurchaseOrderModalProps) {
+  const { t } = useTranslation()
   const [poData, setPoData] = useState({
     vendor_id: purchaseOrder.vendor_id || 0,
     fund_id: purchaseOrder.fund_id || 0,
@@ -113,7 +115,7 @@ export default function EditPurchaseOrderModal({
 
   useEffect(() => {
     if (!isEditable) {
-      toast.error('Only purchase orders in draft status can be edited')
+      toast.error(t('components.acquisition.editPurchaseOrder.onlyPurchaseOrdersInDraft'))
     }
   }, [isEditable])
 
@@ -137,7 +139,7 @@ export default function EditPurchaseOrderModal({
   const handleISBNLookup = async () => {
     const rawIsbn = itemFormData.isbn.replace(/[-\s]/g, '')
     if (rawIsbn.length < 10) {
-      toast.error('Enter a valid ISBN (10 or 13 digits)')
+      toast.error(t('components.acquisition.editPurchaseOrder.enterAValidIsbnOr'))
       return
     }
     setIsbnLoading(true)
@@ -157,7 +159,7 @@ export default function EditPurchaseOrderModal({
           toast(`Previously ordered on PO(s): ${r.previous_po_numbers.join(', ')}`, { icon: '⚠️' })
         }
         if (r.in_catalog) {
-          toast('This item is already in the catalog', { icon: 'ℹ️' })
+          toast(t('components.acquisition.editPurchaseOrder.thisItemIsAlreadyIn'), { icon: 'ℹ️' })
         }
       } else {
         toast.error(data.error || 'ISBN not found in external databases')
@@ -186,7 +188,7 @@ export default function EditPurchaseOrderModal({
         throw new Error(err.detail || 'Failed to update')
       }
 
-      toast.success('Purchase order updated successfully')
+      toast.success(t('components.acquisition.editPurchaseOrder.purchaseOrderUpdatedSuccessfully'))
       onUpdate()
       if (poData.fund_id > 0) {
         runBudgetValidation()
@@ -220,7 +222,7 @@ export default function EditPurchaseOrderModal({
         throw new Error(err.detail || 'Unable to add item. Please try again.')
       }
 
-      toast.success('Line item added successfully')
+      toast.success(t('components.acquisition.editPurchaseOrder.lineItemAddedSuccessfully'))
       setShowAddItem(false)
       resetItemForm()
       onUpdate()
@@ -249,7 +251,7 @@ export default function EditPurchaseOrderModal({
         throw new Error(err.detail || 'Unable to update item. Please try again.')
       }
 
-      toast.success('Line item updated successfully')
+      toast.success(t('components.acquisition.editPurchaseOrder.lineItemUpdatedSuccessfully'))
       setEditingItemId(null)
       resetItemForm()
       onUpdate()
@@ -276,7 +278,7 @@ export default function EditPurchaseOrderModal({
         throw new Error(err.detail || 'Unable to delete item. Please try again.')
       }
 
-      toast.success('Line item deleted successfully')
+      toast.success(t('components.acquisition.editPurchaseOrder.lineItemDeletedSuccessfully'))
       setDeleteLineItemConfirm(null)
       onUpdate()
       runBudgetValidation()

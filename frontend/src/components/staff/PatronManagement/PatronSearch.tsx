@@ -16,6 +16,7 @@ import {
 import { BulkOperationsPanel, useBulkSelection, type BulkAction, type BulkOperationResult } from "../../../components/staff"
 import { Patron } from "../../../api/api"
 import { usePatronManagement } from "./PatronManagementContext"
+import { useTranslation } from '@/i18n'
 
 interface PatronSearchProps {
   onSearch: (e: React.FormEvent) => void
@@ -32,6 +33,7 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
   bulkOperationResult,
   onBulkResultDismiss,
 }) => {
+  const { t } = useTranslation()
   const {
     searchQuery,
     setSearchQuery,
@@ -106,8 +108,8 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by name, email, or library card number..."
-              aria-label="Search by name, email, or library card number"
+              placeholder={t('components.staff.patronSearch.searchByNameEmailOr')}
+              aria-label={t('components.staff.patronSearch.searchByNameEmailOr2')}
               className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>

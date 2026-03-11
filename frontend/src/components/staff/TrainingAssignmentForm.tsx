@@ -16,6 +16,7 @@ import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, Plus, CheckCircle2, AlertCircle, BookOpen } from 'lucide-react';
 import type { TrainingModule } from '@/api/staff-api';
+import { useTranslation } from '@/i18n'
 
 interface TrainingAssignment {
   id: number
@@ -58,6 +59,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
   availableModules = [],
   onSuccess,
 }) => {
+  const { t } = useTranslation()
   const [showNewForm, setShowNewForm] = useState(false);
   const [selectedModuleId, setSelectedModuleId] = useState('');
   const [dueDate, setDueDate] = useState('');
@@ -80,7 +82,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedModuleId || !dueDate) {
-      toast.error('Please select a module and due date');
+      toast.error(t('components.staff.trainingAssignmentForm.pleaseSelectAModuleAnd'));
       return;
     }
 
@@ -269,7 +271,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
               );
             })
           ) : (
-            <p className="text-earth-600 dark:text-earth-300 text-center py-8">No training modules assigned yet</p>
+            <p className="text-earth-600 dark:text-earth-300 text-center py-8">{t('components.staff.trainingAssignmentForm.noTrainingModulesAssignedYet')}</p>
           )}
         </div>
       </CardContent>

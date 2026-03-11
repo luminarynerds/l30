@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import type { Patron } from '@/api/staff-api'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -46,6 +47,7 @@ export default function PatronQuickActionsMenu({
   onTogglePin,
   className = '',
 }: PatronQuickActionsMenuProps): React.ReactElement {
+  const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const menuContentRef = useRef<HTMLDivElement>(null)
@@ -105,12 +107,12 @@ export default function PatronQuickActionsMenu({
     if (patron.library_card) {
       try {
         await navigator.clipboard.writeText(patron.library_card)
-        toast.success('Library card number copied to clipboard')
+        toast.success(t('components.staff.patronQuickActionsMenu.libraryCardNumberCopiedTo'))
       } catch {
-        toast.error('Unable to copy to clipboard. Please try again.')
+        toast.error(t('components.staff.patronQuickActionsMenu.unableToCopyToClipboard'))
       }
     } else {
-      toast.error('No library card number available')
+      toast.error(t('components.staff.patronQuickActionsMenu.noLibraryCardNumberAvailable'))
     }
     setIsOpen(false)
   }

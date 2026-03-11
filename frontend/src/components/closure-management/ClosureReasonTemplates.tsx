@@ -9,6 +9,7 @@ import {
   Copy,
   CheckCircle,
 } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 interface ClosureTemplate {
   id: string
@@ -26,6 +27,7 @@ interface ClosureReasonTemplatesProps {
 export const ClosureReasonTemplates: React.FC<
   ClosureReasonTemplatesProps
 > = ({ onSelectReason }) => {
+  const { t } = useTranslation()
   const [customReason, setCustomReason] = useState('')
   const [showCustom, setShowCustom] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -35,7 +37,7 @@ export const ClosureReasonTemplates: React.FC<
       id: 'weather',
       label: 'Severe Weather',
       reason: 'Severe Weather',
-      description: 'For weather emergencies (storms, snow, extreme temps)',
+      description: t('components.closureManagement.closureReasonTemplates.forWeatherEmergenciesStormsSnow'),
       icon: <Cloud className="w-6 h-6" />,
       documentation:
         'Closure due to severe weather conditions posing safety risks to patrons and staff. All activities cancelled.',
@@ -44,7 +46,7 @@ export const ClosureReasonTemplates: React.FC<
       id: 'power',
       label: 'Power Outage',
       reason: 'Power Outage',
-      description: 'For unexpected power failures or electrical issues',
+      description: t('components.closureManagement.closureReasonTemplates.forUnexpectedPowerFailuresOr'),
       icon: <Zap className="w-6 h-6" />,
       documentation:
         'Emergency closure due to power outage. Services unavailable. Regular operations will resume when power is restored.',
@@ -53,7 +55,7 @@ export const ClosureReasonTemplates: React.FC<
       id: 'emergency',
       label: 'Emergency Closure',
       reason: 'Emergency Closure',
-      description: 'For immediate unforeseen emergencies',
+      description: t('components.closureManagement.closureReasonTemplates.forImmediateUnforeseenEmergencies'),
       icon: <AlertTriangle className="w-6 h-6" />,
       documentation:
         'Emergency closure due to unforeseen circumstances. Safety of patrons and staff is our priority.',
@@ -62,7 +64,7 @@ export const ClosureReasonTemplates: React.FC<
       id: 'staffing',
       label: 'Staffing Issue',
       reason: 'Insufficient Staffing',
-      description: 'For unexpected staff shortages or emergencies',
+      description: t('components.closureManagement.closureReasonTemplates.forUnexpectedStaffShortagesOr'),
       icon: <Users className="w-6 h-6" />,
       documentation:
         'Temporary closure due to unexpected staffing situation. We apologize for the inconvenience.',
@@ -71,7 +73,7 @@ export const ClosureReasonTemplates: React.FC<
       id: 'maintenance',
       label: 'Emergency Maintenance',
       reason: 'Emergency Maintenance',
-      description: 'For equipment failures or urgent repairs',
+      description: t('components.closureManagement.closureReasonTemplates.forEquipmentFailuresOrUrgent'),
       icon: <Wrench className="w-6 h-6" />,
       documentation:
         'Emergency maintenance closure for critical repairs. Operations will resume as soon as possible.',
@@ -167,7 +169,7 @@ export const ClosureReasonTemplates: React.FC<
                 type="text"
                 value={customReason}
                 onChange={(e) => setCustomReason(e.target.value)}
-                placeholder="Enter your custom closure reason..."
+                placeholder={t('components.closureManagement.closureReasonTemplates.enterYourCustomClosureReason')}
                 maxLength={255}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-white"
               />
@@ -202,11 +204,11 @@ export const ClosureReasonTemplates: React.FC<
       <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
         <h4 className="font-medium text-earth-900 dark:text-earth-200 mb-2">Reason Selection Tips</h4>
         <ul className="text-sm text-earth-800 dark:text-lsc-orange-light space-y-1 list-disc list-inside">
-          <li>Be concise but descriptive</li>
-          <li>Use clear language patrons will understand</li>
-          <li>Include timeframe if known</li>
-          <li>Templates auto-populate documentation suggestions</li>
-          <li>Custom reasons can be saved for future use</li>
+          <li>{t('components.closureManagement.closureReasonTemplates.beConciseButDescriptive')}</li>
+          <li>{t('components.closureManagement.closureReasonTemplates.useClearLanguagePatronsWill')}</li>
+          <li>{t('components.closureManagement.closureReasonTemplates.includeTimeframeIfKnown')}</li>
+          <li>{t('components.closureManagement.closureReasonTemplates.templatesAutoPopulateDocumentationSuggestions')}</li>
+          <li>{t('components.closureManagement.closureReasonTemplates.customReasonsCanBeSaved')}</li>
         </ul>
       </div>
     </div>

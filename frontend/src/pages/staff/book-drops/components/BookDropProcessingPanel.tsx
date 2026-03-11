@@ -1,6 +1,7 @@
 import React from "react"
 import { Loader2, Activity, Square, Package, Play, History, ArrowRight } from "lucide-react"
 import { CheckInSession } from "@/api/book-drop-api"
+import { useTranslation } from '@/i18n'
 
 interface BookDropProcessingPanelProps {
   currentSession: CheckInSession | null
@@ -31,6 +32,7 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
   onBarcodeChange,
   onSubmit,
 }) => {
+  const { t } = useTranslation()
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return "N/A"
     return new Date(dateStr).toLocaleString("en-US", {
@@ -113,7 +115,7 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
           type="text"
           value={barcodeInput}
           onChange={(e) => onBarcodeChange(e.target.value)}
-          placeholder="Scan or enter barcode..."
+          placeholder={t('bookDropProcessingPanel.scanOrEnterBarcode')}
           autoFocus
           className="flex-1 px-4 py-3 text-lg border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
         />

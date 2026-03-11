@@ -4,8 +4,10 @@ import { BranchFinder } from '@/components/BranchFinder'
 import { BranchDetailModal } from '@/components/BranchDetailModal'
 import { Branch } from '@/api/branch-api'
 import StandardPageLayout from '@/components/StandardPageLayout'
+import { useTranslation } from '@/i18n'
 
 export function BranchesPage() {
+  const { t } = useTranslation()
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'bookmobile'>('all')
   const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null)
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false)
@@ -23,7 +25,7 @@ export function BranchesPage() {
   return (
     <StandardPageLayout
       title="Our Branches"
-      subtitle="Locate your nearest library branch, bookmobile, or kiosk."
+      subtitle={t('branches.locateYourNearestLibraryBranch')}
       icon={Building2}
       maxWidth="7xl"
     >

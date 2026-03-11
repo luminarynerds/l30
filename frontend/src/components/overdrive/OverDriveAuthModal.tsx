@@ -6,6 +6,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { X, Loader2, CreditCard, Smartphone, CheckCircle, AlertCircle } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { authenticateWithOverDrive } from '../../api/overdrive-api'
+import { useTranslation } from '@/i18n'
 
 interface OverDriveAuthModalProps {
   isOpen: boolean
@@ -20,6 +21,7 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
   onSuccess,
   token,
 }) => {
+  const { t } = useTranslation()
   const [libraryCard, setLibraryCard] = useState('')
   const [pin, setPin] = useState('')
   const [loading, setLoading] = useState(false)
@@ -176,7 +178,7 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
                     type="text"
                     value={libraryCard}
                     onChange={(e) => setLibraryCard(e.target.value)}
-                    placeholder="Enter your library card number"
+                    placeholder={t('components.overdrive.overDriveAuth.enterYourLibraryCardNumber')}
                     required
                     disabled={loading}
                     aria-required="true"

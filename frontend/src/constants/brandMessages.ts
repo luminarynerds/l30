@@ -327,7 +327,7 @@ export const BRAND_ERROR_MESSAGES = {
   // Authentication errors
   auth: {
     loginFailed: "Hmm, we couldn't find that combination. Double-check your email and password? If you've forgotten your password, the 'Forgot Password' link can help you get back in.",
-    cardLoginFailed: "We couldn't match that library card and PIN. Take a moment to double-check both - your card number starts with L30 followed by 6 digits (like L30123456).",
+    cardLoginFailed: "We couldn't match that library card and PIN. Take a moment to double-check both - your card number starts with LSCRL followed by 6 digits (like LSCRL123456).",
     registrationFailed: "We weren't able to create your account just yet. This usually happens when:\n- The email address is already in use\n- The password doesn't meet our requirements\n- There's a connection hiccup\n\nGive it another try, and if it's still not working, we're here to help at (555) 867-5309.",
     sessionExpired: "Your session has timed out for security. No worries - just sign in again and you'll be right back where you were!",
     accountLocked: "For your security, we've temporarily locked this account after several login attempts. You can try again in 30 minutes, or call us at (555) 867-5309 and we'll help sort it out.",
@@ -386,7 +386,7 @@ export const VALIDATION_MESSAGES = {
     passwordShort: "Your password needs to be at least 8 characters - a bit longer for better security!",
     passwordNeedsNumber: "Add a number to your password (0-9) to make it stronger",
     passwordMismatch: "Those passwords don't match. Try typing them both again?",
-    libraryCard: "Library card numbers look like L30 followed by 6 digits - for example, L30123456. Check your physical card!",
+    libraryCard: "Library card numbers look like LSCRL followed by 6 digits - for example, LSCRL123456. Check your physical card!",
     pin: "PINs are 4 to 6 digits, numbers only - like 1234 or 123456",
     phone: "That phone number doesn't look quite right. Try a format like (555) 867-5309",
     url: "That URL doesn't look quite right. Make sure it starts with http:// or https://",

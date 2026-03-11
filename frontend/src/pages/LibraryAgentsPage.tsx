@@ -17,6 +17,7 @@ import type {
   KnowledgeBaseEntry,
 } from '../api/library-agents-api'
 import { useAuth } from '../contexts/AuthContext'
+import { useTranslation } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -549,7 +550,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
                     <button
                       onClick={() => void handleFeedback(idx, true)}
                       className="text-earth-300 hover:text-green-600 transition-colors p-0.5"
-                      aria-label="Mark response as helpful"
+                      aria-label={'Mark response as helpful'}
                       title="Helpful"
                     >
                       <ThumbsUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -557,7 +558,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
                     <button
                       onClick={() => void handleFeedback(idx, false)}
                       className="text-earth-300 hover:text-red-600 transition-colors p-0.5"
-                      aria-label="Mark response as not helpful"
+                      aria-label={'Mark response as not helpful'}
                       title="Not helpful"
                     >
                       <ThumbsDown className="w-3.5 h-3.5" aria-hidden="true" />
@@ -653,6 +654,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
 // ==================== Knowledge Base ====================
 
 function KnowledgeBaseSection() {
+  const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<KnowledgeBaseEntry[]>([])
   const [isSearching, setIsSearching] = useState(false)
@@ -695,7 +697,7 @@ function KnowledgeBaseSection() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search hours, events, services..."
+          placeholder={t('libraryAgents.searchHoursEventsServices')}
           aria-label="Search knowledge base"
           className="flex-1 px-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50 text-sm text-earth-700 dark:text-lsc-cream placeholder-earth-400 focus:outline-none focus:border-lsc-orange"
         />
@@ -755,6 +757,7 @@ function KnowledgeBaseSection() {
 // ==================== Main Page ====================
 
 export default function LibraryAgentsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { token } = useAuth()
   const [agents, setAgents] = useState<LibraryAgent[]>([])
   const [isLoading, setIsLoading] = useState(true)

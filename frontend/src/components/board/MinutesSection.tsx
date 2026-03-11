@@ -16,6 +16,7 @@ import ConfirmDialog from '../ConfirmDialog'
 import MinutesForm from './MinutesForm'
 import MinutesDetailModal from './MinutesDetailModal'
 import api from '../../api/api'
+import { useTranslation } from '@/i18n'
 
 export interface MeetingMinutes {
   id: number
@@ -73,6 +74,7 @@ export default function MinutesSection({
   token,
   userRole,
 }: MinutesSectionProps): React.ReactElement {
+  const { t } = useTranslation()
   const [minutes, setMinutes] = useState<MeetingMinutes[]>([])
   const [meetings, setMeetings] = useState<BoardMeeting[]>([])
   const [loading, setLoading] = useState(true)
@@ -136,7 +138,7 @@ export default function MinutesSection({
 
   const handleAddMinutes = async (formData: MinutesFormData) => {
     if (!token || !formData.meeting_id) {
-      toast.error('Please select a meeting')
+      toast.error(t('components.board.minutesSection.pleaseSelectAMeeting'))
       return
     }
 
@@ -153,7 +155,7 @@ export default function MinutesSection({
         ...(formData.quorum_met !== undefined && { quorum_met: formData.quorum_met }),
         ...(formData.quorum_count && { quorum_count: formData.quorum_count }),
       })
-      toast.success('Meeting minutes created successfully')
+      toast.success(t('components.board.minutesSection.meetingMinutesCreatedSuccessfully'))
       setShowForm(false)
       await fetchMinutes()
     } catch (err: unknown) {
@@ -180,7 +182,7 @@ export default function MinutesSection({
         ...(formData.quorum_met !== undefined && { quorum_met: formData.quorum_met }),
         ...(formData.quorum_count && { quorum_count: formData.quorum_count }),
       })
-      toast.success('Meeting minutes updated successfully')
+      toast.success(t('components.board.minutesSection.meetingMinutesUpdatedSuccessfully'))
       setEditingMinutes(null)
       await fetchMinutes()
     } catch (err: unknown) {
@@ -201,7 +203,7 @@ export default function MinutesSection({
         `${API_BASE}/board/meetings/${approveConfirm.meeting_id}/minutes/approve?vote_result=${encodeURIComponent(voteResult)}`,
         {}
       )
-      toast.success('Meeting minutes approved successfully')
+      toast.success(t('components.board.minutesSection.meetingMinutesApprovedSuccessfully'))
       setApproveConfirm(null)
       setVoteResult('Approved unanimously')
       await fetchMinutes()
@@ -219,7 +221,7 @@ export default function MinutesSection({
     try {
       setSubmitting(true)
       await api.delete(`${API_BASE}/board/meetings/${deleteConfirm.meeting_id}/minutes`)
-      toast.success('Meeting minutes deleted successfully')
+      toast.success(t('components.board.minutesSection.meetingMinutesDeletedSuccessfully'))
       setDeleteConfirm(null)
       await fetchMinutes()
     } catch (err: unknown) {

@@ -7,12 +7,14 @@
 import React, { useState } from 'react'
 import { WorkflowCard, ContextualHelp } from './GuidanceComponents'
 import type { Step } from './GuidanceComponents'
+import { useTranslation } from '@/i18n'
 
 /**
  * Example: Google Data Removal Workflow
  * This demonstrates all three components working together for a coherent user experience
  */
 export function GuidanceComponentsExample(): React.ReactElement {
+  const { t } = useTranslation()
   const [completedSteps, setCompletedSteps] = useState<string[]>([])
   const [workflowExpanded, setWorkflowExpanded] = useState(false)
 
@@ -112,7 +114,7 @@ export function GuidanceComponentsExample(): React.ReactElement {
       {/* Contextual help about why this matters */}
       <ContextualHelp
         type="info"
-        title="Why Remove Your Personal Data?"
+        title={t('components.guidanceComponentsExample.whyRemoveYourPersonalData')}
         message="Your personal information visible in search results can make you vulnerable to unwanted contact, spam, and identity theft. Removing it helps protect your privacy."
         isDismissible={true}
         ariaLive="polite"
@@ -122,7 +124,7 @@ export function GuidanceComponentsExample(): React.ReactElement {
       <section>
         <WorkflowCard
           id="google-removal-workflow"
-          title="Remove Your Data from Google"
+          title={t('components.guidanceComponentsExample.removeYourDataFromGoogle')}
           description="Delete your phone number, address, and other personal information from Google Search results. This is the most important search engine to clean up."
           priority="essential"
           estimatedTime="15-20 minutes"
@@ -140,7 +142,7 @@ export function GuidanceComponentsExample(): React.ReactElement {
           <div className="mt-4">
             <ContextualHelp
               type="stuck"
-              title="Need help with Google removal?"
+              title={t('components.guidanceComponentsExample.needHelpWithGoogleRemoval')}
               message="Google's interface changes frequently. If you can't find the Personal Info section, try searching for 'remove my phone number from Google' in your browser."
               actionLabel="Chat with a Librarian"
               onAction={() => window.location.href = '/contact?context=google-removal'}
@@ -154,7 +156,7 @@ export function GuidanceComponentsExample(): React.ReactElement {
       <section>
         <WorkflowCard
           id="bing-removal-workflow"
-          title="Remove Your Data from Bing"
+          title={t('components.guidanceComponentsExample.removeYourDataFromBing')}
           description="Clear your search history and personal information from Microsoft Bing. This helps reduce targeted advertisements and protects your browsing privacy."
           priority="recommended"
           estimatedTime="10 minutes"
@@ -174,7 +176,7 @@ export function GuidanceComponentsExample(): React.ReactElement {
 
         <ContextualHelp
           type="tip"
-          title="Set up a Google Alert"
+          title={t('components.guidanceComponentsExample.setUpAGoogleAlert')}
           message="After removing your information, create a Google Alert for your name. This will notify you if your personal information appears again in search results, helping you stay on top of your digital privacy."
           actionLabel="Learn More"
           onAction={() => window.location.href = 'https://www.google.com/alerts'}
@@ -183,7 +185,7 @@ export function GuidanceComponentsExample(): React.ReactElement {
 
         <ContextualHelp
           type="tip"
-          title="Check with Other Search Engines"
+          title={t('components.guidanceComponentsExample.checkWithOtherSearchEngines')}
           message="Don't forget about DuckDuckGo, Yahoo, and other smaller search engines. They often pick up data from larger engines, so you may need to request removal from them as well."
           isDismissible={false}
         />

@@ -26,6 +26,7 @@ import {
   type MaterialFormatCosts,
   type CostFactor,
 } from '../api/material-cost-api'
+import { useTranslation } from '@/i18n'
 
 // Category icons mapping
 const categoryIcons: Record<string, React.ElementType> = {
@@ -47,6 +48,7 @@ function formatCurrency(value: string): string {
 
 // Cost range display component
 function CostRange({ factor }: { factor: CostFactor }) {
+  const { t } = useTranslation()
   return (
     <div className="bg-white dark:bg-earth-700 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
       <div className="flex items-center justify-between mb-2">
@@ -92,7 +94,7 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
           </div>
           <div className="flex items-center gap-4">
             <div className="text-right hidden sm:block">
-              <div className="text-xs text-earth-600 dark:text-earth-300">Est. total cost range</div>
+              <div className="text-xs text-earth-600 dark:text-earth-300">{t('materialCostComparison.estTotalCostRange')}</div>
               <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                 {formatCurrency(
                   (
@@ -257,7 +259,7 @@ function SummaryCard({ summary }: { summary: CostComparisonSummary }) {
           </span>
         </div>
         <div className="flex justify-between text-sm">
-          <span className="text-earth-600 dark:text-earth-300">Cost per user slot</span>
+          <span className="text-earth-600 dark:text-earth-300">{t('materialCostComparison.costPerUserSlot')}</span>
           <span className="font-medium text-lsc-dark dark:text-lsc-cream">
             {formatCurrency(summary.cost_per_simultaneous_user)}
           </span>

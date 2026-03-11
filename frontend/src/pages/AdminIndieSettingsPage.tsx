@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import { StaffLayout } from '../components/staff/StaffLayout';
 import api from '@/api/client'
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface PlatformSettings {
   commission_rate: number
@@ -21,6 +22,7 @@ interface PlatformSettings {
 }
 
 export default function AdminIndieSettingsPage() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [form, setForm] = useState({
     commission_rate: 0.30,
@@ -156,7 +158,7 @@ export default function AdminIndieSettingsPage() {
                   onChange={(e) => setForm({ ...form, auto_approve_verified: e.target.checked })}
                   className="h-4 w-4 rounded border-earth-300 text-lsc-blue"
                 />
-                <label className="text-sm text-earth-700 dark:text-earth-300">Auto-approve verified author submissions</label>
+                <label className="text-sm text-earth-700 dark:text-earth-300">{t('admin.adminIndieSettings.autoApproveVerifiedAuthorSubmissions')}</label>
               </div>
 
               <div className="flex items-center gap-3">
@@ -166,7 +168,7 @@ export default function AdminIndieSettingsPage() {
                   onChange={(e) => setForm({ ...form, require_isbn: e.target.checked })}
                   className="h-4 w-4 rounded border-earth-300 text-lsc-blue"
                 />
-                <label className="text-sm text-earth-700 dark:text-earth-300">Require ISBN for submissions</label>
+                <label className="text-sm text-earth-700 dark:text-earth-300">{t('admin.adminIndieSettings.requireIsbnForSubmissions')}</label>
               </div>
             </div>
 

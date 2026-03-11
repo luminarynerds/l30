@@ -58,7 +58,7 @@ export default function StaffStreamingPage() {
       setConfigs(configsData)
     } catch (error: unknown) {
       console.error('Failed to fetch streaming data:', error)
-      toast.error('Failed to load streaming data')
+      toast.error(t('staffStreaming.failedToLoadStreamingData'))
     } finally {
       setLoading(false)
     }
@@ -348,14 +348,14 @@ function BudgetsTab({ budgets }: { budgets: StreamingBudget[] }) {
       <div className="bg-white dark:bg-earth-800 rounded-lg shadow">
         <div className="p-6 border-b">
           <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Streaming Budgets</h3>
-          <p className="text-earth-600 dark:text-earth-300 mt-1">View budget allocation and utilization by service</p>
+          <p className="text-earth-600 dark:text-earth-300 mt-1">{t('staffStreaming.viewBudgetAllocationAndUtilization')}</p>
         </div>
         <div className="divide-y">
           {budgets.length === 0 ? (
             <div className="p-8 text-center text-earth-600 dark:text-earth-300">
               <DollarSign className="w-12 h-12 mx-auto mb-4 text-earth-300" />
-              <p>No budgets configured yet.</p>
-              <p className="text-sm">Contact an administrator to set up streaming budgets.</p>
+              <p>{t('staffStreaming.noBudgetsConfiguredYet')}</p>
+              <p className="text-sm">{t('staffStreaming.contactAnAdministratorToSet')}</p>
             </div>
           ) : (
             budgets
@@ -483,7 +483,7 @@ function SettingsTab({
           {configs.length === 0 ? (
             <div className="p-8 text-center text-earth-600 dark:text-earth-300">
               <Settings className="w-12 h-12 mx-auto mb-4 text-earth-300" />
-              <p>No streaming services configured yet.</p>
+              <p>{t('staffStreaming.noStreamingServicesConfiguredYet')}</p>
             </div>
           ) : (
             configs.map((config) => (

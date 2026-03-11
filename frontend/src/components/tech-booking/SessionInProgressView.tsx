@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { format, differenceInMinutes } from 'date-fns'
 import * as techBookingAPI from '@/api/tech-booking-api'
+import { useTranslation } from '@/i18n'
 
 interface SessionInProgressViewProps {
   booking: techBookingAPI.BookingDetailResponse
@@ -21,6 +22,7 @@ export function SessionInProgressView({
   booking,
   onSessionEnd,
 }: SessionInProgressViewProps) {
+  const { t } = useTranslation()
   const [elapsed, setElapsed] = useState(0)
   const [isActive, setIsActive] = useState(true)
 
@@ -94,7 +96,7 @@ export function SessionInProgressView({
         <div className="space-y-2">
           <label className="text-sm font-semibold">Quick Notes</label>
           <textarea
-            placeholder="What topics are you covering? Any challenges?"
+            placeholder={t('components.techBooking.sessionInProgressView.whatTopicsAreYouCovering')}
             className="w-full p-2 border rounded text-sm resize-none h-20 focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-transparent"
             defaultValue={booking.description || ''}
           />

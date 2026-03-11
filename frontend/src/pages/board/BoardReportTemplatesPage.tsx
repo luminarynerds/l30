@@ -4,6 +4,7 @@ import { Plus, Edit2, Trash2, Star, Loader2 } from "lucide-react";
 import api from "../../api/api";
 import toast from "react-hot-toast";
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface ReportTemplate {
   id: number;
@@ -18,6 +19,7 @@ interface ReportTemplate {
 }
 
 export default function BoardReportTemplatesPage() {
+  const { t } = useTranslation()
   const [templates, setTemplates] = useState<ReportTemplate[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -37,7 +39,7 @@ export default function BoardReportTemplatesPage() {
       setTemplates(response);
     } catch (error: unknown) {
       console.error("Failed to fetch templates:", error);
-      toast.error("Failed to load templates");
+      toast.error(t('boardReportTemplates.failedToLoadTemplates'));
     } finally {
       setLoading(false);
     }
@@ -57,7 +59,7 @@ export default function BoardReportTemplatesPage() {
       fetchTemplates();
     } catch (error: unknown) {
       console.error("Failed to delete template:", error);
-      toast.error("Failed to delete template");
+      toast.error(t('boardReportTemplates.failedToDeleteTemplate'));
     } finally {
       setDeleting(null);
       setShowDeleteConfirm(false);
@@ -105,7 +107,7 @@ export default function BoardReportTemplatesPage() {
       {/* Templates Grid */}
       {templates.length === 0 ? (
         <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
-          <p className="text-earth-600 dark:text-earth-300 mb-4">No templates created yet</p>
+          <p className="text-earth-600 dark:text-earth-300 mb-4">{t('boardReportTemplates.noTemplatesCreatedYet')}</p>
           <button
             onClick={() => setShowForm(true)}
             className="px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90"
@@ -250,7 +252,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
       setFormData(response);
     } catch (error: unknown) {
       console.error("Failed to fetch template:", error);
-      toast.error("Failed to load template");
+      toast.error(t('boardReportTemplates.failedToLoadTemplate'));
     }
   };
 
@@ -270,7 +272,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
       onSuccess();
     } catch (error: unknown) {
       console.error("Failed to save template:", error);
-      toast.error("Failed to save template");
+      toast.error(t('boardReportTemplates.failedToSaveTemplate'));
     } finally {
       setLoading(false);
     }

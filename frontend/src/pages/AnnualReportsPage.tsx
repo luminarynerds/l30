@@ -10,6 +10,7 @@ import {
 } from '../api/annual-reports-api'
 import GenerateReportModal from '../components/annual-reports/GenerateReportModal'
 import ReportsList from '../components/annual-reports/ReportsList'
+import { useTranslation } from '@/i18n'
 
 const STATES = [
   { code: 'CA', name: 'California' },
@@ -21,6 +22,7 @@ const STATES = [
 
 const currentYear = new Date().getFullYear()
 const FISCAL_YEARS = Array.from({ length: 10 }, (_, i) => currentYear - i)
+  const { t } = useTranslation()
 
 export default function AnnualReportsPage(): React.ReactElement {
   const { user, token } = useAuth()
@@ -55,7 +57,7 @@ export default function AnnualReportsPage(): React.ReactElement {
       setReports(data.reports || [])
     } catch (err: unknown) {
       console.error('Failed to load reports:', err)
-      toast.error('Failed to load annual reports')
+      toast.error(t('annualReports.failedToLoadAnnualReports'))
       setReports([])
     } finally {
       setIsLoading(false)
@@ -87,7 +89,7 @@ export default function AnnualReportsPage(): React.ReactElement {
       await loadReports()
     } catch (err: unknown) {
       console.error('Failed to generate report:', err)
-      toast.error('Failed to generate annual report')
+      toast.error(t('annualReports.failedToGenerateAnnualReport'))
     } finally {
       setRefreshing(false)
     }
@@ -215,7 +217,7 @@ export default function AnnualReportsPage(): React.ReactElement {
         ) : (
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
             <FileText className="w-12 h-12 text-earth-500 dark:text-earth-300 mx-auto mb-4" />
-            <p className="text-earth-600 dark:text-earth-300 mb-4">No annual reports found</p>
+            <p className="text-earth-600 dark:text-earth-300 mb-4">{t('annualReports.noAnnualReportsFound')}</p>
             <button
               onClick={() => setShowGenerateModal(true)}
               className="inline-flex items-center gap-2 bg-lsc-orange text-white px-4 py-2 rounded-lg hover:bg-lsc-orange/90 transition"

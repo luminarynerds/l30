@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react"
 import { Search, Filter, Loader2 } from "lucide-react"
 import { useAdaptiveDebounce } from "../../../../hooks/useAdaptiveDebounce"
 import type { StatusFilter } from "../types"
+import { useTranslation } from '@/i18n'
 
 interface PatronSearchPanelProps {
   searchQuery: string
@@ -24,6 +25,7 @@ export function PatronSearchPanel({
   onPageChange,
   onDebouncedSearch,
 }: PatronSearchPanelProps) {
+  const { t } = useTranslation()
   const hasTriggeredInitialDebounceRef = useRef(false)
   const onDebouncedSearchRef = useRef(onDebouncedSearch)
 
@@ -54,7 +56,7 @@ export function PatronSearchPanel({
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
-            placeholder="Search by name, email, or library card number..."
+            placeholder={t('patronSearchPanel.searchByNameEmailOr')}
             aria-label="Search patrons"
             className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           />
@@ -71,7 +73,7 @@ export function PatronSearchPanel({
                 onStatusFilterChange(e.target.value as StatusFilter)
                 onPageChange?.(1)
               }}
-              aria-label="Filter by patron status"
+              aria-label={t('patronSearchPanel.filterByPatronStatus')}
               className="pl-9 pr-8 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent appearance-none cursor-pointer"
             >
               <option value="all">All Patrons</option>

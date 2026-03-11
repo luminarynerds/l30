@@ -28,6 +28,7 @@ import AccessibleFormField, {
   textareaClasses,
 } from '../components/admin/AccessibleFormField';
 import ConfirmDialog from '../components/ConfirmDialog';
+import { useTranslation } from '@/i18n'
 
 // Available course for prerequisite selection
 interface AvailableCourse {
@@ -95,6 +96,7 @@ function LessonTypeBadge({ type }: { type: keyof typeof lessonTypeConfig }) {
 }
 
 export default function AdminCourseFormPage() {
+  const { t } = useTranslation()
   const { id } = useParams<{ id?: string }>();
   const navigate = useNavigate();
   const isEdit = Boolean(id && id !== 'new');
@@ -431,7 +433,7 @@ export default function AdminCourseFormPage() {
   const saveLesson = () => {
     if (!editingLesson) return;
     if (!lessonForm.title.trim()) {
-      toast.error('Lesson title is required');
+      toast.error(t('admin.adminCourseForm.lessonTitleIsRequired'));
       return;
     }
 
@@ -519,7 +521,7 @@ export default function AdminCourseFormPage() {
             hover:underline focus:outline-none focus:underline
             min-h-[44px] px-2
           "
-          aria-label="Go back to courses list"
+          aria-label={t('admin.adminCourseForm.goBackToCoursesList')}
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           Back to Courses
@@ -585,7 +587,7 @@ export default function AdminCourseFormPage() {
                 onChange={(e) => updateField('description', e.target.value)}
                 className={textareaClasses}
                 rows={4}
-                placeholder="A brief overview of the course content and learning objectives..."
+                placeholder={t('admin.adminCourseForm.aBriefOverviewOfThe')}
               />
             </AccessibleFormField>
 
@@ -871,7 +873,7 @@ export default function AdminCourseFormPage() {
 
           {visibleModules.length === 0 ? (
             <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
-              <p className="mb-4">No modules yet. Add a module to start organizing your content.</p>
+              <p className="mb-4">{t('admin.adminCourseForm.noModulesYetAddA')}</p>
             </div>
           ) : (
             <div className="space-y-4" role="list" aria-label="Course modules">
@@ -1032,7 +1034,7 @@ export default function AdminCourseFormPage() {
                             No lessons in this module yet.
                           </p>
                         ) : (
-                          <ul className="space-y-2" aria-label="Lessons in this module">
+                          <ul className="space-y-2" aria-label={t('admin.adminCourseForm.lessonsInThisModule')}>
                             {visibleLessons.map((lesson, lIndex) => {
                               const actualLessonIndex = module.lessons.findIndex((l) => l === lesson);
                               return (

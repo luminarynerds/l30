@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import api from '../../api/api';
+import { useTranslation } from '@/i18n'
 
 interface PrintCostConfirmationProps {
   onClose: () => void;
 }
 
 export default function PrintCostConfirmation({ onClose }: PrintCostConfirmationProps) {
+  const { t } = useTranslation()
   const [paymentMethod, setPaymentMethod] = useState<'card' | 'cash' | 'account_balance'>('card');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,7 +89,7 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
                 onChange={(e) => setPaymentMethod(e.target.value as any)}
                 className="rounded-full"
               />
-              <span className="ml-2 text-earth-900 dark:text-earth-50">Cash (at release station)</span>
+              <span className="ml-2 text-earth-900 dark:text-earth-50">{t('components.print.printCostConfirmation.cashAtReleaseStation')}</span>
             </label>
             <label className="flex items-center">
               <input

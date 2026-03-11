@@ -25,9 +25,11 @@ import toast from 'react-hot-toast'
 import { formatDurationFriendly } from '@/api/indie-audiobook-api'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useTranslation } from '@/i18n'
 
 // Placeholder API function - would be implemented in production
 async function getAudiobooksForReview() {
+  const { t } = useTranslation()
   const response = await fetch(`${API_BASE}/staff/audiobooks/review-queue?status=submitted&limit=20`)
   if (!response.ok) throw new Error('Failed to fetch review queue')
   return response.json()
@@ -215,7 +217,7 @@ function ReviewCard({ audiobook, onAction }: {
                 <textarea
                   value={revisionNotes}
                   onChange={(e) => setRevisionNotes(e.target.value)}
-                  placeholder="What needs to be revised? (audio quality, metadata, etc.)"
+                  placeholder={t('staffAudiobookReview.whatNeedsToBeRevised')}
                   className="w-full text-sm p-2 border border-yellow-200 dark:border-yellow-800 rounded bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
                 />
                 <Button
@@ -237,7 +239,7 @@ function ReviewCard({ audiobook, onAction }: {
                 <textarea
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
-                  placeholder="Why is this audiobook being rejected?"
+                  placeholder={t('staffAudiobookReview.whyIsThisAudiobookBeing')}
                   className="w-full text-sm p-2 border border-red-200 dark:border-red-800 rounded bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
                 />
                 <Button
@@ -330,7 +332,7 @@ export default function StaffAudiobookReviewPage() {
       <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 flex gap-4">
         <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
         <div>
-          <h2 className="font-semibold text-red-800 dark:text-red-200">Error loading review queue</h2>
+          <h2 className="font-semibold text-red-800 dark:text-red-200">{t('staffAudiobookReview.errorLoadingReviewQueue')}</h2>
           <p className="text-sm text-red-700 dark:text-red-300 mt-1">
             {error instanceof Error ? error.message : 'An unexpected error occurred'}
           </p>

@@ -9,6 +9,7 @@ import {
 import api from "../api/api";
 import toast from "react-hot-toast";
 import { AdminShell } from "../components/shells";
+import { useTranslation } from '@/i18n'
 
 // ============================================================================
 // Types
@@ -151,6 +152,7 @@ const TABS: { id: TabId; label: string; icon: React.ElementType }[] = [
 // ============================================================================
 
 function SectionCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  const { t } = useTranslation()
   return (
     <div className={`bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6 ${className}`}>
       {children}
@@ -319,7 +321,7 @@ export default function AdminAISettingsPage() {
       if (ollama) setOllamaConfig(ollama.config_value);
     } catch (_err) {
       console.error(_err);
-      toast.error("Failed to load AI settings");
+      toast.error(t('admin.adminAISettings.failedToLoadAiSettings'));
     } finally {
       setLoading(false);
     }
@@ -339,28 +341,28 @@ export default function AdminAISettingsPage() {
     try {
       const res = await api.get("/api/v1/admin/ollama/guardrails");
       setGuardrails(res);
-    } catch { toast.error("Failed to load guardrails"); }
+    } catch { toast.error(t('admin.adminAISettings.failedToLoadGuardrails')); }
   };
 
   const fetchAllowedModels = async () => {
     try {
       const res = await api.get("/api/v1/admin/ollama/models/allowlist");
       setAllowedModels(res);
-    } catch { toast.error("Failed to load model allowlist"); }
+    } catch { toast.error(t('admin.adminAISettings.failedToLoadModelAllowlist')); }
   };
 
   const fetchUsageLimits = async () => {
     try {
       const res = await api.get("/api/v1/admin/ollama/usage-limits");
       setUsageLimits(res);
-    } catch { toast.error("Failed to load usage limits"); }
+    } catch { toast.error(t('admin.adminAISettings.failedToLoadUsageLimits')); }
   };
 
   const fetchAiTools = async () => {
     try {
       const res = await api.get("/api/v1/admin/ollama/tools");
       setAiTools(res);
-    } catch { toast.error("Failed to load AI tools"); }
+    } catch { toast.error(t('admin.adminAISettings.failedToLoadAiTools')); }
   };
 
   const fetchAuditData = async () => {
@@ -371,7 +373,7 @@ export default function AdminAISettingsPage() {
       ]);
       setUsageLogs(logsRes.items || []);
       setUsageSummary(summaryRes);
-    } catch { toast.error("Failed to load audit data"); }
+    } catch { toast.error(t('admin.adminAISettings.failedToLoadAuditData')); }
   };
 
   // Config save helpers
@@ -381,7 +383,7 @@ export default function AdminAISettingsPage() {
       await api.put(`/api/v1/admin/ai/configs/${configKey}`, { config_value: configValue });
       toast.success("Configuration saved");
       fetchCoreData();
-    } catch { toast.error("Failed to save configuration"); }
+    } catch { toast.error(t('admin.adminAISettings.failedToSaveConfiguration')); }
     finally { setSaving(false); }
   };
 
@@ -429,7 +431,7 @@ export default function AdminAISettingsPage() {
       }
       setEditingGuardrail(null);
       fetchGuardrails();
-    } catch { toast.error("Failed to save guardrail"); }
+    } catch { toast.error(t('admin.adminAISettings.failedToSaveGuardrail')); }
     finally { setSaving(false); }
   };
 
@@ -438,7 +440,7 @@ export default function AdminAISettingsPage() {
       await api.delete(`/api/v1/admin/ollama/guardrails/${id}`);
       toast.success("Guardrail deleted");
       fetchGuardrails();
-    } catch { toast.error("Failed to delete guardrail"); }
+    } catch { toast.error(t('admin.adminAISettings.failedToDeleteGuardrail')); }
   };
 
   // Model allowlist CRUD
@@ -451,20 +453,20 @@ export default function AdminAISettingsPage() {
         toast.success("Model updated");
       } else {
         await api.post("/api/v1/admin/ollama/models/allowlist", editingModel);
-        toast.success("Model added to allowlist");
+        toast.success(t('admin.adminAISettings.modelAddedToAllowlist'));
       }
       setEditingModel(null);
       fetchAllowedModels();
-    } catch { toast.error("Failed to save model"); }
+    } catch { toast.error(t('admin.adminAISettings.failedToSaveModel')); }
     finally { setSaving(false); }
   };
 
   const deleteAllowedModel = async (id: number) => {
     try {
       await api.delete(`/api/v1/admin/ollama/models/allowlist/${id}`);
-      toast.success("Model removed from allowlist");
+      toast.success(t('admin.adminAISettings.modelRemovedFromAllowlist'));
       fetchAllowedModels();
-    } catch { toast.error("Failed to remove model"); }
+    } catch { toast.error(t('admin.adminAISettings.failedToRemoveModel')); }
   };
 
   // Usage limits CRUD
@@ -481,7 +483,7 @@ export default function AdminAISettingsPage() {
       }
       setEditingLimit(null);
       fetchUsageLimits();
-    } catch { toast.error("Failed to save usage limit"); }
+    } catch { toast.error(t('admin.adminAISettings.failedToSaveUsageLimit')); }
     finally { setSaving(false); }
   };
 
@@ -490,7 +492,7 @@ export default function AdminAISettingsPage() {
       await api.delete(`/api/v1/admin/ollama/usage-limits/${id}`);
       toast.success("Usage limit deleted");
       fetchUsageLimits();
-    } catch { toast.error("Failed to delete usage limit"); }
+    } catch { toast.error(t('admin.adminAISettings.failedToDeleteUsageLimit')); }
   };
 
   // Tool toggling and prompt editing
@@ -499,7 +501,7 @@ export default function AdminAISettingsPage() {
       await api.put(`/api/v1/admin/ollama/tools/${toolId}/toggle?enabled=${enabled}`);
       toast.success(`Tool ${enabled ? "enabled" : "disabled"}`);
       fetchAiTools();
-    } catch { toast.error("Failed to toggle tool"); }
+    } catch { toast.error(t('admin.adminAISettings.failedToToggleTool')); }
   };
 
   const saveToolPrompt = async () => {
@@ -519,7 +521,7 @@ export default function AdminAISettingsPage() {
       toast.success("Tool updated");
       setEditingTool(null);
       fetchAiTools();
-    } catch { toast.error("Failed to update tool"); }
+    } catch { toast.error(t('admin.adminAISettings.failedToUpdateTool')); }
     finally { setSaving(false); }
   };
 
@@ -666,7 +668,7 @@ export default function AdminAISettingsPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-2">
         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">AI Tool Personalities</h3>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Manage prompts, models, and access controls for each AI tool</p>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminAISettings.managePromptsModelsAndAccess')}</p>
       </div>
 
       {editingTool && (
@@ -688,7 +690,7 @@ export default function AdminAISettingsPage() {
               <InputField value={editingTool.description || ""} onChange={(e) => setEditingTool({ ...editingTool, description: e.target.value })} />
             </div>
             <div>
-              <Label>System Prompt (controls the AI's personality and behavior)</Label>
+              <Label>{t('admin.adminAISettings.systemPromptControlsTheAi')}</Label>
               <TextArea
                 value={editingTool.system_prompt}
                 onChange={(e) => setEditingTool({ ...editingTool, system_prompt: e.target.value })}
@@ -786,7 +788,7 @@ export default function AdminAISettingsPage() {
       <div className="flex items-center justify-between mb-2">
         <div>
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Content Guardrails</h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Set boundaries for what AI tools can and cannot discuss</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminAISettings.setBoundariesForWhatAi')}</p>
         </div>
         <PrimaryButton onClick={() => setEditingGuardrail({ name: "", rule_type: "blocked_topic", rule_config: { keywords: [], message: "I'm not able to discuss that topic." }, applies_to_tools: [], priority: 0, enabled: true })}>
           <Plus className="h-4 w-4" /> Add Guardrail
@@ -812,9 +814,9 @@ export default function AdminAISettingsPage() {
                     const newType = e.target.value;
                     const defaults: Record<string, Record<string, unknown>> = {
                       blocked_topic: { keywords: [], message: "I'm not able to discuss that topic." },
-                      required_disclaimer: { text: "This is AI-generated content and may not be accurate.", position: "append" },
+                      required_disclaimer: { text: t('admin.adminAISettings.thisIsAiGeneratedContent'), position: "append" },
                       content_filter: { max_length: 2000, block_urls: true, block_code: false },
-                      response_prefix: { text: "As a library AI assistant, " },
+                      response_prefix: { text: t('admin.adminAISettings.asALibraryAiAssistant') },
                     };
                     setEditingGuardrail({ ...editingGuardrail, rule_type: newType, rule_config: defaults[newType] || {} });
                   }}
@@ -829,7 +831,7 @@ export default function AdminAISettingsPage() {
             </div>
             <div>
               <Label>Description</Label>
-              <InputField value={editingGuardrail.description || ""} onChange={(e) => setEditingGuardrail({ ...editingGuardrail, description: e.target.value })} placeholder="What does this guardrail do?" />
+              <InputField value={editingGuardrail.description || ""} onChange={(e) => setEditingGuardrail({ ...editingGuardrail, description: e.target.value })} placeholder={t('admin.adminAISettings.whatDoesThisGuardrailDo')} />
             </div>
 
             {editingGuardrail.rule_type === "blocked_topic" && (
@@ -846,7 +848,7 @@ export default function AdminAISettingsPage() {
                   />
                 </div>
                 <div>
-                  <Label>Block Message (shown to user)</Label>
+                  <Label>{t('admin.adminAISettings.blockMessageShownToUser')}</Label>
                   <InputField
                     value={String((editingGuardrail.rule_config as Record<string, unknown>)?.message || "")}
                     onChange={(e) => setEditingGuardrail({ ...editingGuardrail, rule_config: { ...editingGuardrail.rule_config, message: e.target.value } })}
@@ -901,7 +903,7 @@ export default function AdminAISettingsPage() {
 
             {editingGuardrail.rule_type === "response_prefix" && (
               <div>
-                <Label>Prefix Text (added to start of every response)</Label>
+                <Label>{t('admin.adminAISettings.prefixTextAddedToStart')}</Label>
                 <InputField
                   value={String((editingGuardrail.rule_config as Record<string, unknown>)?.text || "")}
                   onChange={(e) => setEditingGuardrail({ ...editingGuardrail, rule_config: { ...editingGuardrail.rule_config, text: e.target.value } })}
@@ -911,7 +913,7 @@ export default function AdminAISettingsPage() {
 
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <Label>Priority (lower = applied first)</Label>
+                <Label>{t('admin.adminAISettings.priorityLowerAppliedFirst')}</Label>
                 <InputField type="number" value={editingGuardrail.priority || 0}
                   onChange={(e) => setEditingGuardrail({ ...editingGuardrail, priority: parseInt(e.target.value) })} />
               </div>
@@ -977,7 +979,7 @@ export default function AdminAISettingsPage() {
       <div className="flex items-center justify-between mb-2">
         <div>
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Model Allowlist</h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Control which models librarians can assign to AI tools. If empty, all models are allowed.</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminAISettings.controlWhichModelsLibrariansCan')}</p>
         </div>
         <PrimaryButton onClick={() => setEditingModel({ model_name: "", display_name: "", max_tokens_limit: 4000, allowed_temperature_min: 0, allowed_temperature_max: 1.5, enabled: true })}>
           <Plus className="h-4 w-4" /> Add Model
@@ -992,7 +994,7 @@ export default function AdminAISettingsPage() {
           <div className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <Label>Model Name (as seen in Ollama)</Label>
+                <Label>{t('admin.adminAISettings.modelNameAsSeenIn')}</Label>
                 <InputField value={editingModel.model_name || ""} onChange={(e) => setEditingModel({ ...editingModel, model_name: e.target.value })} placeholder="llama3.2:3b" disabled={!!editingModel.id} />
               </div>
               <div>
@@ -1002,7 +1004,7 @@ export default function AdminAISettingsPage() {
             </div>
             <div>
               <Label>Description</Label>
-              <InputField value={editingModel.description || ""} onChange={(e) => setEditingModel({ ...editingModel, description: e.target.value })} placeholder="Good for general library queries" />
+              <InputField value={editingModel.description || ""} onChange={(e) => setEditingModel({ ...editingModel, description: e.target.value })} placeholder={t('admin.adminAISettings.goodForGeneralLibraryQueries')} />
             </div>
             <div className="grid md:grid-cols-3 gap-4">
               <div>
@@ -1067,8 +1069,8 @@ export default function AdminAISettingsPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-2">
         <div>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Usage Limits by Role</h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Set daily/hourly request limits per user role to control costs</p>
+          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('admin.adminAISettings.usageLimitsByRole')}</h3>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminAISettings.setDailyHourlyRequestLimits')}</p>
         </div>
         <PrimaryButton onClick={() => setEditingLimit({ role: "", daily_limit: 50, hourly_limit: 10, max_tokens_per_request: 2000, enabled: true })}>
           <Plus className="h-4 w-4" /> Add Limit
@@ -1098,19 +1100,19 @@ export default function AdminAISettingsPage() {
                 </select>
               </div>
               <div>
-                <Label>Max Tokens Per Request</Label>
+                <Label>{t('admin.adminAISettings.maxTokensPerRequest')}</Label>
                 <InputField type="number" value={editingLimit.max_tokens_per_request || 2000}
                   onChange={(e) => setEditingLimit({ ...editingLimit, max_tokens_per_request: parseInt(e.target.value) })} />
               </div>
             </div>
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <Label>Daily Limit (requests/day)</Label>
+                <Label>{t('admin.adminAISettings.dailyLimitRequestsDay')}</Label>
                 <InputField type="number" value={editingLimit.daily_limit || 50}
                   onChange={(e) => setEditingLimit({ ...editingLimit, daily_limit: parseInt(e.target.value) })} />
               </div>
               <div>
-                <Label>Hourly Limit (requests/hour)</Label>
+                <Label>{t('admin.adminAISettings.hourlyLimitRequestsHour')}</Label>
                 <InputField type="number" value={editingLimit.hourly_limit || 10}
                   onChange={(e) => setEditingLimit({ ...editingLimit, hourly_limit: parseInt(e.target.value) })} />
               </div>
@@ -1221,11 +1223,11 @@ export default function AdminAISettingsPage() {
       <div className="space-y-4">
         <div>
           <Label>Test Prompt</Label>
-          <TextArea value={testPrompt} onChange={(e) => setTestPrompt(e.target.value)} rows={3} placeholder="Enter a test prompt..." />
+          <TextArea value={testPrompt} onChange={(e) => setTestPrompt(e.target.value)} rows={3} placeholder={t('admin.adminAISettings.enterATestPrompt')} />
         </div>
         <div>
-          <Label>System Prompt Override (optional)</Label>
-          <TextArea value={testSystemPrompt} onChange={(e) => setTestSystemPrompt(e.target.value)} rows={2} placeholder="Leave empty to use configured system prompt" />
+          <Label>{t('admin.adminAISettings.systemPromptOverrideOptional')}</Label>
+          <TextArea value={testSystemPrompt} onChange={(e) => setTestSystemPrompt(e.target.value)} rows={2} placeholder={t('admin.adminAISettings.leaveEmptyToUseConfigured')} />
         </div>
         <button
           onClick={runTest}
@@ -1333,7 +1335,7 @@ export default function AdminAISettingsPage() {
             </tbody>
           </table>
           {usageLogs.length === 0 && (
-            <p className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-8">No AI usage logged yet.</p>
+            <p className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-8">{t('admin.adminAISettings.noAiUsageLoggedYet')}</p>
           )}
         </div>
       </SectionCard>
@@ -1354,7 +1356,7 @@ export default function AdminAISettingsPage() {
   return (
     <AdminShell
       title="Ollama AI Controls"
-      subtitle="Full admin controls for AI tools - prompts, guardrails, models, usage limits, and audit logs."
+      subtitle={t('admin.adminAISettings.fullAdminControlsForAi')}
       icon={<Settings className="h-8 w-8" />}
       loading={loading}
       maxWidth="max-w-6xl"

@@ -30,6 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { useTranslation } from '@/i18n'
 
 interface ApprovalWithDetails extends FocusTimeApproval {
   staff_name?: string
@@ -40,6 +41,7 @@ interface ApprovalWithDetails extends FocusTimeApproval {
 }
 
 export const FocusTimeApprovalDashboard: React.FC = () => {
+  const { t } = useTranslation()
   const [selectedApprovalId, setSelectedApprovalId] = useState<number | null>(null)
   const [decisionComment, setDecisionComment] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -60,7 +62,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
         decision_comment: decisionComment || undefined,
       }),
     onSuccess: () => {
-      toast.success('Focus time request approved successfully')
+      toast.success(t('components.staff.focusTimeApprovalDashboard.focusTimeRequestApprovedSuccessfully'))
       setDecisionComment('')
       setSelectedApprovalId(null)
       setIsModalOpen(false)
@@ -77,7 +79,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
     mutationFn: (approvalId: number) =>
       rejectFocusTimeRequest(approvalId, decisionComment),
     onSuccess: () => {
-      toast.success('Focus time request rejected')
+      toast.success(t('components.staff.focusTimeApprovalDashboard.focusTimeRequestRejected'))
       setDecisionComment('')
       setSelectedApprovalId(null)
       setIsModalOpen(false)
@@ -119,7 +121,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
     if (!selectedApprovalId || !pendingAction) return
 
     if (pendingAction === 'reject' && !decisionComment.trim()) {
-      toast.error('Please provide a reason for rejection')
+      toast.error(t('components.staff.focusTimeApprovalDashboard.pleaseProvideAReasonFor'))
       return
     }
 
@@ -135,7 +137,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold mb-2">Focus Time Approval Queue</h2>
+        <h2 className="text-2xl font-bold mb-2">{t('components.staff.focusTimeApprovalDashboard.focusTimeApprovalQueue')}</h2>
         <p className="text-earth-600 dark:text-earth-300">
           Review and approve focus time requests from your team members
         </p>
@@ -146,7 +148,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
           <CardContent className="pt-6">
             <div className="text-center py-8">
               <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto mb-2" />
-              <p className="text-earth-600 dark:text-earth-300">No pending focus time approvals</p>
+              <p className="text-earth-600 dark:text-earth-300">{t('components.staff.focusTimeApprovalDashboard.noPendingFocusTimeApprovals')}</p>
             </div>
           </CardContent>
         </Card>

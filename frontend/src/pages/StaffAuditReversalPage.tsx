@@ -20,6 +20,7 @@ import {
   Shield,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 interface AuditEntry {
   id: number
@@ -53,6 +54,7 @@ interface ReversalRequest {
 }
 
 export default function StaffAuditReversalPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -95,7 +97,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       setAuditEntries(data.entries || [])
       setTotalPages(Math.ceil((data.total || 0) / pageSize))
     } catch (error: unknown) {
-      toast.error("Failed to load audit entries")
+      toast.error(t('staffAuditReversal.failedToLoadAuditEntries'))
     } finally {
       setIsLoading(false)
     }
@@ -111,7 +113,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       const data = await response.json()
       setReversalRequests(data.requests || [])
     } catch (error: unknown) {
-      toast.error("Failed to load reversal requests")
+      toast.error(t('staffAuditReversal.failedToLoadReversalRequests'))
     }
   }, [token])
 
@@ -127,7 +129,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
 
   const handleRequestReversal = async () => {
     if (!token || !selectedEntry || !reversalReason.trim()) {
-      toast.error("Please provide a reason for the reversal")
+      toast.error(t('staffAuditReversal.pleaseProvideAReasonFor'))
       return
     }
     try {
@@ -149,7 +151,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       setReversalReason("")
       fetchAuditEntries()
     } catch (error: unknown) {
-      toast.error("Failed to submit reversal request")
+      toast.error(t('staffAuditReversal.failedToSubmitReversalRequest'))
     }
   }
 
@@ -165,10 +167,10 @@ export default function StaffAuditReversalPage(): React.ReactElement {
         body: JSON.stringify({ notes: "Approved" }),
       })
       if (!response.ok) throw new Error("Failed to approve")
-      toast.success("Reversal approved and executed")
+      toast.success(t('staffAuditReversal.reversalApprovedAndExecuted'))
       fetchReversalRequests()
     } catch (error: unknown) {
-      toast.error("Failed to approve reversal")
+      toast.error(t('staffAuditReversal.failedToApproveReversal'))
     }
   }
 
@@ -187,7 +189,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       toast.success("Reversal rejected")
       fetchReversalRequests()
     } catch (error: unknown) {
-      toast.error("Failed to reject reversal")
+      toast.error(t('staffAuditReversal.failedToRejectReversal'))
     }
   }
 
@@ -300,7 +302,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                 ) : auditEntries.length === 0 ? (
                   <div className="p-8 text-center">
                     <History className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No reversible audit entries found</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffAuditReversal.noReversibleAuditEntriesFound')}</p>
                   </div>
                 ) : (
                   <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -384,7 +386,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
               {reversalRequests.length === 0 ? (
                 <div className="p-8 text-center">
                   <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No pending reversal requests</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffAuditReversal.noPendingReversalRequests')}</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">
@@ -477,7 +479,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                   value={reversalReason}
                   onChange={(e) => setReversalReason(e.target.value)}
                   rows={3}
-                  placeholder="Explain why this change needs to be reversed..."
+                  placeholder={t('staffAuditReversal.explainWhyThisChangeNeeds')}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>

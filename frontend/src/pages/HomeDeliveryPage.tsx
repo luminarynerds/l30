@@ -40,6 +40,7 @@ import {
   Delivery,
   DeliveryRoute,
 } from '../api/homeDeliveryApi';
+import { useTranslation } from '@/i18n'
 
 type Tab = 'schedule' | 'deliveries' | 'routes';
 
@@ -59,6 +60,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 function getStatusColor(status: string): string {
+  const { t } = useTranslation()
   return STATUS_COLORS[status] ?? 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300';
 }
 
@@ -257,7 +259,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
     mutationFn: ({ routeId, deliveryIds }: { routeId: number; deliveryIds: number[] }) =>
       assignDeliveriesToRoute(routeId, deliveryIds),
     onSuccess: () => {
-      toast.success('Deliveries assigned to route');
+      toast.success(t('homeDelivery.deliveriesAssignedToRoute'));
       queryClient.invalidateQueries({ queryKey: ['home-delivery-deliveries'] });
       queryClient.invalidateQueries({ queryKey: ['home-delivery-routes'] });
       setSelectedDeliveryIds([]);
@@ -399,7 +401,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                 ) : todayDeliveries.length === 0 ? (
                   <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
                     <Truck className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                    <p>No deliveries scheduled for this date</p>
+                    <p>{t('homeDelivery.noDeliveriesScheduledForThis')}</p>
                     <button
                       onClick={() => { setNewDeliveryDate(selectedDate); setShowCreateDeliveryModal(true); }}
                       className="mt-3 text-lsc-orange hover:text-lsc-orange/80 text-sm font-medium"
@@ -484,14 +486,14 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                       placeholder="Search patron..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      aria-label="Search deliveries by patron"
+                      aria-label={t('homeDelivery.searchDeliveriesByPatron')}
                       className="pl-10 pr-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream text-sm"
                     />
                   </div>
                   <select
                     value={deliveryStatusFilter}
                     onChange={(e) => setDeliveryStatusFilter(e.target.value as DeliveryStatus | '')}
-                    aria-label="Filter by delivery status"
+                    aria-label={t('homeDelivery.filterByDeliveryStatus')}
                     className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   >
                     <option value="">All Statuses</option>
@@ -670,7 +672,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                 <select
                   value={routeStatusFilter}
                   onChange={(e) => setRouteStatusFilter(e.target.value as RouteStatus | '')}
-                  aria-label="Filter routes by status"
+                  aria-label={t('homeDelivery.filterRoutesByStatus')}
                   className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 >
                   <option value="">All Statuses</option>
@@ -872,7 +874,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Assign to Route (optional)</label>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('homeDelivery.assignToRouteOptional')}</label>
                   <select
                     value={newDeliveryRouteId ?? ''}
                     onChange={(e) => setNewDeliveryRouteId(Number(e.target.value) || null)}
@@ -891,7 +893,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                     value={newDeliveryNotes}
                     onChange={(e) => setNewDeliveryNotes(e.target.value)}
                     rows={2}
-                    placeholder="Internal notes for staff..."
+                    placeholder={t('homeDelivery.internalNotesForStaff')}
                     className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
                   />
                 </div>
@@ -907,7 +909,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                 <button
                   onClick={() => {
                     if (!newDeliveryEnrollmentId || !newDeliveryDate) {
-                      toast.error('Please select a patron and delivery date');
+                      toast.error(t('homeDelivery.pleaseSelectAPatronAnd'));
                       return;
                     }
                     createDeliveryMutation.mutate();
@@ -1003,7 +1005,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                     value={newRouteNotes}
                     onChange={(e) => setNewRouteNotes(e.target.value)}
                     rows={2}
-                    placeholder="Route notes or special instructions..."
+                    placeholder={t('homeDelivery.routeNotesOrSpecialInstructions')}
                     className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
                   />
                 </div>
@@ -1019,7 +1021,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                 <button
                   onClick={() => {
                     if (!newRouteName || !newRouteDate) {
-                      toast.error('Please enter a route name and date');
+                      toast.error(t('homeDelivery.pleaseEnterARouteName'));
                       return;
                     }
                     createRouteMutation.mutate();

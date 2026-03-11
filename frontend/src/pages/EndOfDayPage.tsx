@@ -42,9 +42,11 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { getCurrentSession } from "@/api/domains/staff/cash-drawer-api"
+import { useTranslation } from '@/i18n'
 
 // Cash Drawer Status Card for EOD integration
 function DrawerStatusCard() {
+  const { t } = useTranslation()
   const drawerQuery = useQuery({
     queryKey: ["eod-cash-drawer-status"],
     queryFn: async () => {
@@ -292,7 +294,7 @@ export default function EndOfDayPage(): React.ReactElement {
       setSession(newSession)
       toast.success("EOD session started")
     } catch (error: unknown) {
-      toast.error("Failed to start EOD session")
+      toast.error(t('endOfDay.failedToStartEodSession'))
       console.error(error)
     } finally {
       setIsLoading(false)
@@ -331,7 +333,7 @@ export default function EndOfDayPage(): React.ReactElement {
 
         toast.success("Task completed")
       } catch (error: unknown) {
-        toast.error("Failed to execute task")
+        toast.error(t('endOfDay.failedToExecuteTask'))
         console.error(error)
       } finally {
         setIsExecuting(false)
@@ -375,7 +377,7 @@ export default function EndOfDayPage(): React.ReactElement {
         }
       }
     } catch (error: unknown) {
-      toast.error("Failed to complete quick close")
+      toast.error(t('endOfDay.failedToCompleteQuickClose'))
       console.error(error)
     } finally {
       setIsLoading(false)
@@ -403,7 +405,7 @@ export default function EndOfDayPage(): React.ReactElement {
       setSession(completedSession)
       toast.success("EOD session completed!")
     } catch (error: unknown) {
-      toast.error("Failed to complete session")
+      toast.error(t('endOfDay.failedToCompleteSession'))
       console.error(error)
     } finally {
       setIsLoading(false)
@@ -427,9 +429,9 @@ export default function EndOfDayPage(): React.ReactElement {
         throw new Error("Failed to schedule logout")
       }
 
-      toast.success("Auto-logout scheduled for 5 minutes")
+      toast.success(t('endOfDay.autoLogoutScheduledForMinutes'))
     } catch (error: unknown) {
-      toast.error("Failed to schedule logout")
+      toast.error(t('endOfDay.failedToScheduleLogout'))
       console.error(error)
     }
   }, [session, token])

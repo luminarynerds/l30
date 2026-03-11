@@ -21,6 +21,7 @@ import {
   Calendar,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 interface CIPADashboardStats {
   active_sessions: number
@@ -74,6 +75,7 @@ interface ComputerSession {
 }
 
 export default function AdminCIPACompliancePage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -102,7 +104,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       const data = await response.json()
       setStats(data)
     } catch (error: unknown) {
-      toast.error("Failed to load CIPA dashboard")
+      toast.error(t('admin.adminCIPACompliance.failedToLoadCipaDashboard'))
     } finally {
       setIsLoading(false)
     }
@@ -118,7 +120,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       const data = await response.json()
       setSessions(data.sessions || [])
     } catch (error: unknown) {
-      toast.error("Failed to load active sessions")
+      toast.error(t('admin.adminCIPACompliance.failedToLoadActiveSessions'))
     }
   }, [token])
 
@@ -132,7 +134,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       const data = await response.json()
       setBypasses(data.bypasses || [])
     } catch (error: unknown) {
-      toast.error("Failed to load bypass requests")
+      toast.error(t('admin.adminCIPACompliance.failedToLoadBypassRequests'))
     }
   }, [token])
 
@@ -160,13 +162,13 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       fetchBypasses()
       fetchDashboard()
     } catch (error: unknown) {
-      toast.error("Failed to revoke bypass")
+      toast.error(t('admin.adminCIPACompliance.failedToRevokeBypass'))
     }
   }
 
   const handleGenerateReport = async () => {
     if (!token || !reportPeriod.start || !reportPeriod.end) {
-      toast.error("Please select a date range")
+      toast.error(t('admin.adminCIPACompliance.pleaseSelectADateRange'))
       return
     }
     try {
@@ -185,7 +187,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       const data = await response.json()
       toast.success(data.message || "Report generated successfully")
     } catch (error: unknown) {
-      toast.error("Failed to generate report")
+      toast.error(t('admin.adminCIPACompliance.failedToGenerateReport'))
     }
   }
 

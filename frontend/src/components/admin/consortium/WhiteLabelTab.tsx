@@ -14,6 +14,7 @@ import {
   type ConsortiumMember,
   type ConsortiumWhiteLabel,
 } from '../../../api/consortium-api'
+import { useTranslation } from '@/i18n'
 
 function WhiteLabelTab({
   token,
@@ -22,6 +23,7 @@ function WhiteLabelTab({
   token: string | null
   selectedConsortium: ConsortiumDetail | null
 }) {
+  const { t } = useTranslation()
   const [members, setMembers] = useState<ConsortiumMember[]>([])
   const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null)
   const [whiteLabel, setWhiteLabel] = useState<ConsortiumWhiteLabel | null>(null)
@@ -62,7 +64,7 @@ function WhiteLabelTab({
       const updated = await updateWhiteLabel(token, selectedMemberId, formData)
       setWhiteLabel(updated)
       setIsEditing(false)
-      toast.success('White label settings saved')
+      toast.success(t('components.admin.whiteLabelTab.whiteLabelSettingsSaved'))
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to save settings')
     } finally {

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getUserFocusStatus, UserFocusStatus, FocusWorkType } from '@/api/focus-time-api'
 import { Badge } from '@/components/ui/badge'
 import { AlertCircle, CheckCircle2, Clock } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 interface FocusTimeStatusIndicatorProps {
   userId: number
@@ -27,6 +28,7 @@ const WORK_TYPE_COLORS: Record<FocusWorkType, string> = {
  * Compact status indicator - Show in staff directory or list
  */
 const CompactIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) => {
+  const { t } = useTranslation()
   if (!status.in_focus_time) {
     return <span className="text-xs text-earth-600 dark:text-earth-300">Available</span>
   }
@@ -96,7 +98,7 @@ const DoorSignIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) =>
     return (
       <div className="w-full p-6 bg-green-600 rounded-lg text-center text-white">
         <div className="text-2xl font-bold">AVAILABLE</div>
-        <div className="text-sm opacity-90">Stop by to talk</div>
+        <div className="text-sm opacity-90">{t('components.staff.focusTimeStatusIndicator.stopByToTalk')}</div>
       </div>
     )
   }
@@ -115,7 +117,7 @@ const DoorSignIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) =>
           {endTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
         </div>
       )}
-      <div className="text-xs mt-2 opacity-75">Emergency? Contact backup staff</div>
+      <div className="text-xs mt-2 opacity-75">{t('components.staff.focusTimeStatusIndicator.emergencyContactBackupStaff')}</div>
     </div>
   )
 }

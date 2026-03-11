@@ -53,10 +53,12 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useTranslation } from '@/i18n'
 
 type Tab = 'dashboard' | 'applications' | 'enrollments' | 'volunteers' | 'deliveries' | 'routes' | 'preferences' | 'reports';
 
 export default function HomeDeliveryManagementPage() {
+  const { t } = useTranslation()
   const { user } = useAuth();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
@@ -128,7 +130,7 @@ export default function HomeDeliveryManagementPage() {
       setRoutes(routeData.routes);
     } catch (error: unknown) {
       console.error('Failed to load home delivery data:', error);
-      toast.error('Failed to load home delivery data');
+      toast.error(t('homeDeliveryManagement.failedToLoadHomeDelivery'));
     } finally {
       setLoading(false);
     }
@@ -163,7 +165,7 @@ export default function HomeDeliveryManagementPage() {
       loadData();
     } catch (error: unknown) {
       console.error('Failed to review application:', error);
-      toast.error('Failed to review application');
+      toast.error(t('homeDeliveryManagement.failedToReviewApplication'));
     }
   };
 
@@ -180,13 +182,13 @@ export default function HomeDeliveryManagementPage() {
       loadData();
     } catch (error: unknown) {
       console.error('Failed to approve volunteer:', error);
-      toast.error('Failed to approve volunteer');
+      toast.error(t('homeDeliveryManagement.failedToApproveVolunteer'));
     }
   };
 
   const handleCreateDelivery = async () => {
     if (!newDeliveryEnrollmentId || !newDeliveryDate) {
-      toast.error('Please select a patron and date');
+      toast.error(t('homeDeliveryManagement.pleaseSelectAPatronAnd'));
       return;
     }
 
@@ -202,13 +204,13 @@ export default function HomeDeliveryManagementPage() {
       loadData();
     } catch (error: unknown) {
       console.error('Failed to create delivery:', error);
-      toast.error('Failed to create delivery');
+      toast.error(t('homeDeliveryManagement.failedToCreateDelivery'));
     }
   };
 
   const handleCreateRoute = async () => {
     if (!newRouteName || !newRouteDate) {
-      toast.error('Please enter route name and date');
+      toast.error(t('homeDeliveryManagement.pleaseEnterRouteNameAnd'));
       return;
     }
 
@@ -226,7 +228,7 @@ export default function HomeDeliveryManagementPage() {
       loadData();
     } catch (error: unknown) {
       console.error('Failed to create route:', error);
-      toast.error('Failed to create route');
+      toast.error(t('homeDeliveryManagement.failedToCreateRoute'));
     }
   };
 
@@ -257,7 +259,7 @@ export default function HomeDeliveryManagementPage() {
       loadData();
     } catch (error: unknown) {
       console.error('Failed to update contact info:', error);
-      toast.error('Failed to update contact info');
+      toast.error(t('homeDeliveryManagement.failedToUpdateContactInfo'));
     }
   };
 
@@ -268,7 +270,7 @@ export default function HomeDeliveryManagementPage() {
       loadData();
     } catch (error: unknown) {
       console.error('Failed to update delivery status:', error);
-      toast.error('Failed to update delivery status');
+      toast.error(t('homeDeliveryManagement.failedToUpdateDeliveryStatus'));
     }
   };
 
@@ -355,7 +357,7 @@ export default function HomeDeliveryManagementPage() {
               <Home className="w-8 h-8 text-amber-600" />
               <div>
                 <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">Home Delivery Service</h1>
-                <p className="text-sm text-earth-600 dark:text-earth-300">Manage patron applications, volunteers, and deliveries</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">{t('homeDeliveryManagement.managePatronApplicationsVolunteersAnd')}</p>
               </div>
             </div>
           </div>
@@ -439,7 +441,7 @@ export default function HomeDeliveryManagementPage() {
                 <div className="flex items-center gap-3">
                   <Package className="w-8 h-8 text-earth-500" />
                   <div>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">Items Delivered This Month</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">{t('homeDeliveryManagement.itemsDeliveredThisMonth')}</p>
                     <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">{summary.total_items_delivered_this_month}</p>
                   </div>
                 </div>
@@ -461,7 +463,7 @@ export default function HomeDeliveryManagementPage() {
                 <div className="flex items-center gap-3">
                   <Clock className="w-8 h-8 text-purple-500" />
                   <div>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">Volunteer Hours This Month</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">{t('homeDeliveryManagement.volunteerHoursThisMonth')}</p>
                     <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">{summary.total_volunteer_hours_this_month.toFixed(1)}</p>
                   </div>
                 </div>
@@ -508,7 +510,7 @@ export default function HomeDeliveryManagementPage() {
                     <Truck className="w-5 h-5 text-amber-600" />
                     <div>
                       <p className="font-medium text-earth-900 dark:text-earth-50">Delivery Management</p>
-                      <p className="text-xs text-earth-600 dark:text-earth-300">Day schedule, routes, tracking</p>
+                      <p className="text-xs text-earth-600 dark:text-earth-300">{t('homeDeliveryManagement.dayScheduleRoutesTracking')}</p>
                     </div>
                   </div>
                   <ExternalLink className="w-4 h-4 text-earth-500 dark:text-earth-300" />
@@ -937,7 +939,7 @@ export default function HomeDeliveryManagementPage() {
         {activeTab === 'preferences' && (
           <div className="space-y-4">
             <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4">
-              <h3 className="text-lg font-semibold mb-2">Patron Reading Preferences &amp; Contact Info</h3>
+              <h3 className="text-lg font-semibold mb-2">{t('homeDeliveryManagement.patronReadingPreferencesAmpContact')}</h3>
               <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
                 Select an enrolled patron to view and manage their reading preferences and delivery contact information.
               </p>
@@ -964,7 +966,7 @@ export default function HomeDeliveryManagementPage() {
                 {/* Contact information */}
                 <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
                   <div className="flex items-center justify-between mb-4">
-                    <h4 className="font-semibold text-earth-900 dark:text-earth-50">Contact &amp; Delivery Info</h4>
+                    <h4 className="font-semibold text-earth-900 dark:text-earth-50">{t('homeDeliveryManagement.contactAmpDeliveryInfo')}</h4>
                     {!editingContactInfo ? (
                       <button
                         onClick={() => setEditingContactInfo(true)}
@@ -1107,7 +1109,7 @@ export default function HomeDeliveryManagementPage() {
                       )}
                     </div>
                   ) : (
-                    <p className="text-sm text-earth-600 dark:text-earth-300">No reading preferences set for this patron.</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">{t('homeDeliveryManagement.noReadingPreferencesSetFor')}</p>
                   )}
                 </div>
               </div>
@@ -1118,7 +1120,7 @@ export default function HomeDeliveryManagementPage() {
         {/* Reports Tab */}
         {activeTab === 'reports' && (
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
-            <h3 className="text-lg font-semibold mb-4">Home Delivery Service Reports</h3>
+            <h3 className="text-lg font-semibold mb-4">{t('homeDeliveryManagement.homeDeliveryServiceReports')}</h3>
             <p className="text-earth-600 dark:text-earth-300 mb-4">
               View detailed analytics, satisfaction metrics, and data exports on the dedicated reports page.
             </p>
@@ -1169,7 +1171,7 @@ export default function HomeDeliveryManagementPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Denial Reason (if denying)</label>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">{t('homeDeliveryManagement.denialReasonIfDenying')}</label>
                   <textarea
                     value={denialReason}
                     onChange={(e) => setDenialReason(e.target.value)}

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { X, Package, AlertCircle, CheckCircle2 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 interface POItem {
   id: number
@@ -33,6 +34,7 @@ interface ReceiveItemsModalProps {
 const API_BASE = "/api/v1/acquisition"
 
 async function apiFetch<T>(token: string, endpoint: string, options: RequestInit = {}): Promise<T> {
+  const { t } = useTranslation()
   const res = await fetch(API_BASE + endpoint, {
     ...options,
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...options.headers },
@@ -83,7 +85,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
       }))
 
     if (items.length === 0) {
-      toast.error("No items to receive")
+      toast.error(t('components.acquisition.receiveItems.noItemsToReceive'))
       return
     }
 
@@ -129,7 +131,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
               <CheckCircle2 className="w-5 h-5 text-green-600" />
               <div>
                 <p className="font-medium text-green-900 dark:text-green-100">All items received</p>
-                <p className="text-sm text-green-800 dark:text-green-200">This purchase order has been fully received</p>
+                <p className="text-sm text-green-800 dark:text-green-200">{t('components.acquisition.receiveItems.thisPurchaseOrderHasBeen')}</p>
               </div>
             </div>
           ) : (
@@ -138,7 +140,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
                 <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
                 <div>
                   <p className="font-medium text-earth-900 dark:text-earth-200">{remainingItems.length} items awaiting delivery</p>
-                  <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">Enter quantities received to update inventory and move budget from encumbered to spent</p>
+                  <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">{t('components.acquisition.receiveItems.enterQuantitiesReceivedToUpdate')}</p>
                 </div>
               </div>
 
@@ -205,7 +207,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
                 <div className="bg-lsc-cream dark:bg-lsc-brown/50 border border-lsc-border dark:border-earth-700 rounded-lg p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Cost of items being received:</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.acquisition.receiveItems.costOfItemsBeingReceived')}</p>
                       <p className="text-lg font-semibold text-lsc-orange">${totalReceiving.toFixed(2)}</p>
                     </div>
                     <div className="text-right text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

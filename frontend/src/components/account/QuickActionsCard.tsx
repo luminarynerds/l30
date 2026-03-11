@@ -20,6 +20,7 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 interface QuickActionProps {
   icon: React.ReactNode
@@ -42,6 +43,7 @@ function QuickAction({
   disabled = false,
   badge,
 }: QuickActionProps) {
+  const { t } = useTranslation()
   const [isLoading, setIsLoading] = useState(false)
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle')
 
@@ -233,12 +235,12 @@ export const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
         {hasReadyHolds && (
           <QuickAction
             icon={<BookOpen className="w-6 h-6" />}
-            title="Holds Ready for Pickup"
+            title={t('components.account.quickActionsCard.holdsReadyForPickup')}
             description={`${readyHoldsCount} ${readyHoldsCount === 1 ? 'item is' : 'items are'} waiting for you at the library.`}
             actionLabel="View Holds"
             onAction={async () => {
               // Navigate to holds tab
-              toast.success('Scroll down to see your ready holds')
+              toast.success(t('components.account.quickActionsCard.scrollDownToSeeYour'))
             }}
             variant="success"
             badge={readyHoldsCount}
@@ -249,7 +251,7 @@ export const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
         {activeCheckouts > 0 && (
           <QuickAction
             icon={<Calendar className="w-6 h-6" />}
-            title="Add Due Dates to Calendar"
+            title={t('components.account.quickActionsCard.addDueDatesToCalendar')}
             description="Add your due dates to your calendar app so you don't forget to return items."
             actionLabel="Export Dates"
             onAction={async () => {

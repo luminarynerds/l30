@@ -30,6 +30,7 @@ import {
 import { useRooms, useReservations, useRoomStats } from './hooks'
 
 import type { TabId } from './types'
+import { useTranslation } from '@/i18n'
 
 // Equipment modal component (kept in page since it's equipment-specific)
 function EquipmentFormModal({
@@ -43,6 +44,7 @@ function EquipmentFormModal({
   onSave: (data: StaffEquipmentCreate) => void
   isLoading: boolean
 }) {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState<StaffEquipmentCreate>(() => ({
     name: equipment?.name || '',
     equipment_code: equipment?.equipment_code || '',
@@ -247,7 +249,7 @@ export default function StaffRoomsPage(): React.ReactElement {
       setSettingsSaved(true)
       setTimeout(() => setSettingsSaved(false), 2000)
     } catch {
-      toast.error('Failed to save settings')
+      toast.error(t('staffRooms.failedToSaveSettings'))
     } finally {
       setIsSavingSettings(false)
     }

@@ -49,6 +49,7 @@ import {
   type DeliveryFrequency,
   type HomeDeliveryApplicationStatus,
 } from '@/api/homeDeliveryApi'
+import { useTranslation } from '@/i18n'
 
 type TabId = 'apply' | 'enrollment' | 'deliveries' | 'preferences' | 'requests'
 
@@ -117,6 +118,7 @@ function formatDate(dateStr?: string): string {
 }
 
 function StarRating({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const { t } = useTranslation()
   return (
     <div className="flex gap-1" role="radiogroup" aria-label="Rating">
       {[1, 2, 3, 4, 5].map(n => (
@@ -209,7 +211,7 @@ export default function PatronHomeDeliveryPage(): React.ReactElement {
         <div className="text-center">
           <Truck className="w-12 h-12 text-sage mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Home Delivery Service</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Please sign in to access the home delivery service.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('patronHomeDelivery.pleaseSignInToAccess')}</p>
         </div>
       </div>
     )
@@ -330,7 +332,7 @@ function ApplyTab({
         <button
           onClick={onGoToEnrollment}
           className="bg-sage text-white px-6 py-2 rounded-lg font-medium hover:bg-sage/90 transition-colors min-h-[44px]"
-          aria-label="Go to enrollment details"
+          aria-label={t('patronHomeDelivery.goToEnrollmentDetails')}
         >
           View Enrollment
         </button>
@@ -353,7 +355,7 @@ function ApplyTab({
               {latestApp.denial_reason && (
                 <p className="text-sm text-red-700 dark:text-red-400 mt-1">Reason: {latestApp.denial_reason}</p>
               )}
-              <p className="text-sm text-red-600 dark:text-red-400 mt-1">You may reapply below.</p>
+              <p className="text-sm text-red-600 dark:text-red-400 mt-1">{t('patronHomeDelivery.youMayReapplyBelow')}</p>
             </div>
           </div>
         </div>
@@ -399,7 +401,7 @@ function ApplicationStatus({
       {s === 'pending' || s === 'under_review' ? (
         <div className="mt-4 flex items-center gap-2 text-sm text-amber-700 dark:text-amber-300">
           <Clock className="w-4 h-4" />
-          <span>Your application is being reviewed. We will notify you when a decision is made.</span>
+          <span>{t('patronHomeDelivery.yourApplicationIsBeingReviewed')}</span>
         </div>
       ) : null}
 
@@ -421,7 +423,7 @@ function ApplicationStatus({
       {s === 'waitlisted' && (
         <div className="mt-4 flex items-center gap-2 text-sm text-lsc-orange dark:text-lsc-orange-light">
           <AlertCircle className="w-4 h-4" />
-          <span>You are on the waitlist. We will contact you when a spot becomes available.</span>
+          <span>{t('patronHomeDelivery.youAreOnTheWaitlist')}</span>
         </div>
       )}
     </div>
@@ -447,7 +449,7 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!reason.trim() || !address.trim() || !phone.trim()) {
-      toast.error('Please fill in all required fields.')
+      toast.error(t('patronHomeDelivery.pleaseFillInAllRequired'))
       return
     }
     setSubmitting(true)
@@ -474,7 +476,7 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
 
   return (
     <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
-      <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Apply for Home Delivery</h2>
+      <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">{t('patronHomeDelivery.applyForHomeDelivery')}</h2>
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
         Home delivery is available to patrons who are homebound or have difficulty visiting the library.
       </p>
@@ -486,7 +488,7 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
             value={reason}
             onChange={e => setReason(e.target.value)}
             className={`${inputCls} min-h-[80px]`}
-            placeholder="Please describe why you need home delivery service"
+            placeholder={t('patronHomeDelivery.pleaseDescribeWhyYouNeed')}
             required
           />
         </div>
@@ -552,7 +554,7 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
           type="submit"
           disabled={submitting}
           className="w-full md:w-auto bg-sage text-white px-6 py-3 rounded-lg font-medium hover:bg-sage/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] flex items-center justify-center gap-2"
-          aria-label="Submit home delivery application"
+          aria-label={t('patronHomeDelivery.submitHomeDeliveryApplication')}
         >
           {submitting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Send className="w-4 h-4" />}
           {submitting ? 'Submitting...' : 'Submit Application'}
@@ -776,7 +778,7 @@ function EnrollmentTab({
                   onChange={e => setPauseReason(e.target.value)}
                   placeholder="Reason (optional)"
                   className="px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm min-h-[44px]"
-                  aria-label="Reason for pausing deliveries"
+                  aria-label={t('patronHomeDelivery.reasonForPausingDeliveries')}
                 />
                 <button
                   onClick={handlePause}
@@ -865,7 +867,7 @@ function DeliveriesTab() {
     return (
       <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-8 text-center">
         <Truck className="w-12 h-12 text-sage/40 mx-auto mb-3" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No deliveries yet. Your first delivery will appear here once scheduled.</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('patronHomeDelivery.noDeliveriesYetYourFirst')}</p>
       </div>
     )
   }
@@ -895,7 +897,7 @@ function DeliveriesTab() {
                 {d.is_out_for_delivery && (
                   <div className="mt-2 flex items-center gap-2 text-sm text-purple-700 dark:text-purple-300">
                     <Truck className="w-4 h-4" />
-                    <span>Out for delivery now!</span>
+                    <span>{t('patronHomeDelivery.outForDeliveryNow')}</span>
                   </div>
                 )}
               </div>
@@ -1038,7 +1040,7 @@ function FeedbackForm({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (rating === 0) {
-      toast.error('Please select a rating.')
+      toast.error(t('patronHomeDelivery.pleaseSelectARating'))
       return
     }
     setSubmitting(true)
@@ -1047,7 +1049,7 @@ function FeedbackForm({
         overall_rating: rating,
         comments: comments.trim() || undefined,
       })
-      toast.success('Thank you for your feedback!')
+      toast.success(t('patronHomeDelivery.thankYouForYourFeedback'))
       onSubmitted()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to submit feedback.')
@@ -1069,7 +1071,7 @@ function FeedbackForm({
           value={comments}
           onChange={e => setComments(e.target.value)}
           className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream min-h-[60px]"
-          placeholder="Tell us about your experience"
+          placeholder={t('patronHomeDelivery.tellUsAboutYourExperience')}
         />
       </div>
       <div className="flex gap-2">
@@ -1155,7 +1157,7 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
       {/* Preferred Genres */}
       <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
         <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Preferred Genres</h2>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">Select genres you enjoy reading.</p>
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">{t('patronHomeDelivery.selectGenresYouEnjoyReading')}</p>
         <div className="flex flex-wrap gap-2">
           {GENRE_OPTIONS.map(g => (
             <button
@@ -1179,7 +1181,7 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
       {/* Excluded Genres */}
       <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
         <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Excluded Genres</h2>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">Select genres you want to avoid.</p>
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">{t('patronHomeDelivery.selectGenresYouWantTo')}</p>
         <div className="flex flex-wrap gap-2">
           {GENRE_OPTIONS.map(g => (
             <button
@@ -1210,7 +1212,7 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
             onChange={e => setAuthorInput(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addAuthor() } }}
             className={inputCls}
-            placeholder="Type an author name and press Enter"
+            placeholder={t('patronHomeDelivery.typeAnAuthorNameAnd')}
             aria-label="Add favorite author"
           />
           <button
@@ -1284,7 +1286,7 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
           {[
             { id: 'pref-large', label: 'Large print books', checked: largePrint, setter: setLargePrint },
             { id: 'pref-audio', label: 'Audiobooks', checked: audiobooks, setter: setAudiobooks },
-            { id: 'pref-short', label: 'Short books (under 200 pages)', checked: shortBooks, setter: setShortBooks },
+            { id: 'pref-short', label: t('patronHomeDelivery.shortBooksUnderPages'), checked: shortBooks, setter: setShortBooks },
           ].map(opt => (
             <label key={opt.id} className="flex items-center gap-3 cursor-pointer min-h-[44px]">
               <input
@@ -1308,7 +1310,7 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
           value={notes}
           onChange={e => setNotes(e.target.value)}
           className={`${inputCls} min-h-[80px]`}
-          placeholder="Anything else we should know about your reading preferences?"
+          placeholder={t('patronHomeDelivery.anythingElseWeShouldKnow')}
         />
       </div>
 
@@ -1340,7 +1342,7 @@ function RequestsTab() {
       const res = await getMyItemRequests({ limit: 50 })
       setRequests(res.requests)
     } catch {
-      toast.error('Failed to load requests.')
+      toast.error(t('patronHomeDelivery.failedToLoadRequests'))
     } finally {
       setLoading(false)
     }
@@ -1468,7 +1470,7 @@ function ItemRequestForm({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (requestType !== 'surprise_me' && !details.trim()) {
-      toast.error('Please provide details for your request.')
+      toast.error(t('patronHomeDelivery.pleaseProvideDetailsForYour'))
       return
     }
     setSubmitting(true)

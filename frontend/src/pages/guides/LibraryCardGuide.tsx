@@ -1,9 +1,10 @@
 import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
+import { useTranslation } from '@/i18n'
 
 const steps: WalkthroughStep[] = [
   {
     id: 'intro',
-    title: 'Get Your Library Card',
+    title: t('libraryCardGuide.getYourLibraryCard'),
     content: `A library card unlocks access to everything at our library:
 ✓ Borrow books, movies, and music
 ✓ Use computers and WiFi
@@ -24,7 +25,7 @@ This guide shows you how to apply for your card.`,
   },
   {
     id: 'online-apply',
-    title: 'Option 1: Apply Online (Fastest)',
+    title: t('libraryCardGuide.optionApplyOnlineFastest'),
     content: `Want your card right now? Apply online:
 
 1. Go to our library website
@@ -61,7 +62,7 @@ Most people complete this in 5 minutes online.`,
   },
   {
     id: 'in-person-apply',
-    title: 'Option 2: Apply In Person',
+    title: t('libraryCardGuide.optionApplyInPerson'),
     content: `Prefer to apply at the library? Here's how:
 
 What to Bring:
@@ -153,7 +154,7 @@ Your PIN:
   },
   {
     id: 'lost-card',
-    title: 'Lost or Damaged Card?',
+    title: t('libraryCardGuide.lostOrDamagedCard'),
     content: `No problem - happens to everyone!
 
 If Your Card is Lost:
@@ -236,7 +237,7 @@ Your card might be inactive, but:
   },
   {
     id: 'complete',
-    title: 'Welcome to the Library!',
+    title: t('libraryCardGuide.welcomeToTheLibrary'),
     content: `You're ready to use everything our library offers!
 
 Your Next Steps:
@@ -270,10 +271,11 @@ Welcome to your library! We're glad you're here.`,
 ]
 
 export default function LibraryCardGuide(): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <GuidedWalkthrough
       guideId="library-card"
-      title="Get Your Library Card"
+      title={t('libraryCardGuide.getYourLibraryCard2')}
       description="Easy step-by-step guide to apply for your free library card"
       steps={steps}
       onComplete={() => {

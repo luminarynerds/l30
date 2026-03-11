@@ -19,6 +19,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { fetchApi } from "@/lib/api-client"
+import { useTranslation } from '@/i18n'
 
 interface PullListItem {
   hold_id: number
@@ -127,6 +128,7 @@ const getUrgencyLabel = (daysUntilExpiry: number | null): string => {
 type ViewMode = "pull-list" | "expiring"
 
 export default function StaffHoldShelfPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -222,7 +224,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           headers: { Authorization: `Bearer ${token}` },
         }
       )
-      toast.success("Hold marked as not picked up")
+      toast.success(t('staffHoldShelf.holdMarkedAsNotPicked'))
       if (response.next_hold_promoted) {
         toast.success(`Queue advanced to: ${response.next_hold?.patron_name}`)
       }
@@ -745,7 +747,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                                 onClick={() => handleRequeue(hold.hold_id)}
                                 disabled={processingHoldId === hold.hold_id}
                                 className="flex items-center gap-1 px-2 py-1 text-xs bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 rounded hover:bg-amber-100 transition-colors disabled:opacity-50"
-                                title="Re-queue to end of line"
+                                title={t('staffHoldShelf.reQueueToEndOf')}
                               >
                                 <RotateCcw className="h-3 w-3" />
                                 Re-queue
@@ -754,7 +756,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                                 onClick={() => handleMarkNotPickedUp(hold.hold_id)}
                                 disabled={processingHoldId === hold.hold_id}
                                 className="flex items-center gap-1 px-2 py-1 text-xs bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded hover:bg-red-100 transition-colors disabled:opacity-50"
-                                title="Expire and advance queue"
+                                title={t('staffHoldShelf.expireAndAdvanceQueue')}
                               >
                                 <Trash2 className="h-3 w-3" />
                                 Remove
@@ -901,7 +903,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                                 <button
                                   onClick={() => handlePrintSlip(item.hold_id)}
                                   className="flex items-center gap-1 px-2 py-1 text-xs bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light rounded hover:bg-earth-100 transition-colors"
-                                  title="Print shelf slip with QR code"
+                                  title={t('staffHoldShelf.printShelfSlipWithQr')}
                                 >
                                   <ScanLine className="h-3 w-3" />
                                   Slip
@@ -910,7 +912,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                                   onClick={() => handleRequeue(item.hold_id)}
                                   disabled={processingHoldId === item.hold_id}
                                   className="flex items-center gap-1 px-2 py-1 text-xs bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 rounded hover:bg-amber-100 transition-colors disabled:opacity-50"
-                                  title="Re-queue to end of line"
+                                  title={t('staffHoldShelf.reQueueToEndOf2')}
                                 >
                                   <RotateCcw className="h-3 w-3" />
                                 </button>
@@ -918,7 +920,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                                   onClick={() => handleMarkNotPickedUp(item.hold_id)}
                                   disabled={processingHoldId === item.hold_id}
                                   className="flex items-center gap-1 px-2 py-1 text-xs bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded hover:bg-red-100 transition-colors disabled:opacity-50"
-                                  title="Mark not picked up"
+                                  title={t('staffHoldShelf.markNotPickedUp')}
                                 >
                                   {processingHoldId === item.hold_id ? (
                                     <Loader2 className="h-3 w-3 motion-safe:animate-spin" />

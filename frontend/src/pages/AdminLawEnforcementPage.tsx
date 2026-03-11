@@ -28,6 +28,7 @@ import {
   Gavel,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 // ========== INTERFACES ==========
 
@@ -85,6 +86,7 @@ interface LEStats {
 }
 
 export default function AdminLawEnforcementPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -137,7 +139,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || !["ADMIN", "SUPER_ADMIN", "DIRECTOR", "LEGAL"].includes(user.role))) {
-      toast.error("Director or Legal access required")
+      toast.error(t('admin.adminLawEnforcement.directorOrLegalAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -160,7 +162,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       setRequests(data.items || [])
       setTotalPages(Math.ceil((data.total || 0) / pageSize))
     } catch (error: unknown) {
-      toast.error("Failed to load law enforcement requests")
+      toast.error(t('admin.adminLawEnforcement.failedToLoadLawEnforcement'))
     } finally {
       setIsLoading(false)
     }
@@ -194,7 +196,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
         const data = await response.json()
         setSelectedRequest(data)
       } catch (error: unknown) {
-        toast.error("Failed to load request details")
+        toast.error(t('admin.adminLawEnforcement.failedToLoadRequestDetails'))
       } finally {
         setDetailLoading(false)
       }
@@ -213,7 +215,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
         const data = await response.json()
         setChecklist(data.items || [])
       } catch (error: unknown) {
-        toast.error("Failed to load checklist")
+        toast.error(t('admin.adminLawEnforcement.failedToLoadChecklist'))
       }
     },
     [token]
@@ -230,7 +232,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
         const data = await response.json()
         setAuditLog(data.items || [])
       } catch (error: unknown) {
-        toast.error("Failed to load audit log")
+        toast.error(t('admin.adminLawEnforcement.failedToLoadAuditLog'))
       }
     },
     [token]
@@ -247,7 +249,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
 
   const handleCreateRequest = async () => {
     if (!token || !newRequest.requesting_agency || !newRequest.date_received || !newRequest.data_requested) {
-      toast.error("Agency, date received, and data requested are required")
+      toast.error(t('admin.adminLawEnforcement.agencyDateReceivedAndData'))
       return
     }
     try {
@@ -284,7 +286,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       fetchRequests()
       fetchStats()
     } catch (error: unknown) {
-      toast.error("Failed to create request")
+      toast.error(t('admin.adminLawEnforcement.failedToCreateRequest'))
     }
   }
 
@@ -315,7 +317,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       await fetchRequestDetail(selectedRequest.id)
       fetchRequests()
     } catch (error: unknown) {
-      toast.error("Failed to update request")
+      toast.error(t('admin.adminLawEnforcement.failedToUpdateRequest'))
     }
   }
 
@@ -344,7 +346,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       fetchRequests()
       fetchStats()
     } catch (error: unknown) {
-      toast.error("Failed to perform workflow action")
+      toast.error(t('admin.adminLawEnforcement.failedToPerformWorkflowAction'))
     }
   }
 
@@ -368,13 +370,13 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       toast.success(completed ? "Item completed" : "Item marked incomplete")
       await fetchAuditLog(selectedRequest.id)
     } catch (error: unknown) {
-      toast.error("Failed to update checklist item")
+      toast.error(t('admin.adminLawEnforcement.failedToUpdateChecklistItem'))
     }
   }
 
   const handleAddNote = async () => {
     if (!token || !selectedRequest || !noteText.trim()) {
-      toast.error("Note text is required")
+      toast.error(t('admin.adminLawEnforcement.noteTextIsRequired'))
       return
     }
     try {
@@ -394,7 +396,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       setNoteText("")
       await fetchAuditLog(selectedRequest.id)
     } catch (error: unknown) {
-      toast.error("Failed to add note")
+      toast.error(t('admin.adminLawEnforcement.failedToAddNote'))
     }
   }
 
@@ -728,7 +730,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                 setStatusFilter(e.target.value)
                 setPage(1)
               }}
-              aria-label="Filter by request status"
+              aria-label={t('admin.adminLawEnforcement.filterByRequestStatus')}
               className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="">All Statuses</option>
@@ -746,7 +748,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                 setTypeFilter(e.target.value)
                 setPage(1)
               }}
-              aria-label="Filter by request type"
+              aria-label={t('admin.adminLawEnforcement.filterByRequestType')}
               className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="">All Types</option>
@@ -1118,7 +1120,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                         value={noteText}
                         onChange={(e) => setNoteText(e.target.value)}
                         rows={3}
-                        placeholder="Add a note to this request..."
+                        placeholder={t('admin.adminLawEnforcement.addANoteToThis')}
                         className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                       />
                       <button
@@ -1137,7 +1139,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   {auditLog.length === 0 ? (
                     <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <Activity className="w-12 h-12 mx-auto opacity-50 mb-3" />
-                      <p>No audit log entries</p>
+                      <p>{t('admin.adminLawEnforcement.noAuditLogEntries')}</p>
                     </div>
                   ) : (
                     <div className="relative">
@@ -1250,7 +1252,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   value={newRequest.data_requested}
                   onChange={(e) => setNewRequest({ ...newRequest, data_requested: e.target.value })}
                   rows={2}
-                  placeholder="Description of data being requested..."
+                  placeholder={t('admin.adminLawEnforcement.descriptionOfDataBeingRequested')}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
@@ -1262,7 +1264,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   type="text"
                   value={newRequest.patron_name_on_request}
                   onChange={(e) => setNewRequest({ ...newRequest, patron_name_on_request: e.target.value })}
-                  placeholder="Name as it appears on the request"
+                  placeholder={t('admin.adminLawEnforcement.nameAsItAppearsOn')}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
@@ -1298,7 +1300,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   value={newRequest.description}
                   onChange={(e) => setNewRequest({ ...newRequest, description: e.target.value })}
                   rows={2}
-                  placeholder="Additional description of the request..."
+                  placeholder={t('admin.adminLawEnforcement.additionalDescriptionOfTheRequest')}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>

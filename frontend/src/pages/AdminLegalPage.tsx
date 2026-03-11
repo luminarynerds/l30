@@ -52,6 +52,7 @@ import {
   type DeadlineRule,
   type LegalGlossaryTerm,
 } from '@/api/legal-api'
+import { useTranslation } from '@/i18n'
 
 type AdminTab =
   | 'overview'
@@ -85,6 +86,7 @@ interface ClinicFormModalProps {
 }
 
 function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormModalProps) {
+  const { t } = useTranslation()
   const [form, setForm] = useState({
     title: '',
     topic_id: '',
@@ -215,7 +217,7 @@ function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormModalPro
               onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
               rows={3}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-              placeholder="What will be covered at this clinic..."
+              placeholder={t('admin.adminLegal.whatWillBeCoveredAt')}
             />
           </div>
           <div>
@@ -225,7 +227,7 @@ function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormModalPro
               onChange={e => setForm(f => ({ ...f, eligibility_notes: e.target.value }))}
               rows={2}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-              placeholder="Who is eligible to attend this clinic..."
+              placeholder={t('admin.adminLegal.whoIsEligibleToAttend')}
             />
           </div>
         </div>
@@ -340,7 +342,7 @@ function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormModalProps
               onChange={e => setForm(f => ({ ...f, summary: e.target.value }))}
               rows={3}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-              placeholder="Brief summary shown in search results..."
+              placeholder={t('admin.adminLegal.briefSummaryShownInSearch')}
             />
           </div>
           <div>
@@ -350,7 +352,7 @@ function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormModalProps
               onChange={e => setForm(f => ({ ...f, content: e.target.value }))}
               rows={6}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-              placeholder="Full guide content (supports Markdown)..."
+              placeholder={t('admin.adminLegal.fullGuideContentSupportsMarkdown')}
             />
           </div>
           <div className="flex items-center gap-6">
@@ -476,7 +478,7 @@ export default function AdminLegalPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['legal-clinics-admin'] })
       setShowClinicModal(false)
     },
-    onError: () => toast.error('Failed to schedule clinic'),
+    onError: () => toast.error(t('admin.adminLegal.failedToScheduleClinic')),
   })
 
   const createGuideMutation = useMutation({
@@ -486,7 +488,7 @@ export default function AdminLegalPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['legal-guides-admin'] })
       setShowGuideModal(false)
     },
-    onError: () => toast.error('Failed to create guide'),
+    onError: () => toast.error(t('admin.adminLegal.failedToCreateGuide')),
   })
 
   const publishGuideMutation = useMutation({
@@ -495,7 +497,7 @@ export default function AdminLegalPage(): React.ReactElement {
       toast.success('Guide published')
       queryClient.invalidateQueries({ queryKey: ['legal-guides-admin'] })
     },
-    onError: () => toast.error('Failed to publish guide'),
+    onError: () => toast.error(t('admin.adminLegal.failedToPublishGuide')),
   })
 
   // Early return AFTER all hooks have been called (Rules of Hooks)
@@ -594,7 +596,7 @@ export default function AdminLegalPage(): React.ReactElement {
             ))}
           </div>
         ) : (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 py-4 text-center">No clinics scheduled yet.</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 py-4 text-center">{t('admin.adminLegal.noClinicsScheduledYet')}</p>
         )}
       </div>
 
@@ -669,7 +671,7 @@ export default function AdminLegalPage(): React.ReactElement {
         <div className="text-center py-12">
           <Calendar className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
           <p className="text-lsc-dark dark:text-earth-50 font-medium">No clinics scheduled</p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">Schedule the first legal aid clinic.</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{t('admin.adminLegal.scheduleTheFirstLegalAid')}</p>
         </div>
       )}
     </div>
@@ -740,7 +742,7 @@ export default function AdminLegalPage(): React.ReactElement {
         <div className="text-center py-12">
           <Users className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
           <p className="text-lsc-dark dark:text-earth-50 font-medium">No providers listed</p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">Add legal aid organizations to the directory.</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{t('admin.adminLegal.addLegalAidOrganizationsTo')}</p>
         </div>
       )}
     </div>
@@ -763,8 +765,8 @@ export default function AdminLegalPage(): React.ReactElement {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" />
         <input
           type="text"
-          placeholder="Search forms by title or number..."
-          aria-label="Search forms by title or number"
+          placeholder={t('admin.adminLegal.searchFormsByTitleOr')}
+          aria-label={t('admin.adminLegal.searchFormsByTitleOr2')}
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
           className="w-full pl-9 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50 text-sm"
@@ -819,8 +821,8 @@ export default function AdminLegalPage(): React.ReactElement {
       ) : (
         <div className="text-center py-12">
           <FileText className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-          <p className="text-lsc-dark dark:text-earth-50 font-medium">No forms in library</p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">Upload legal forms for patrons to access.</p>
+          <p className="text-lsc-dark dark:text-earth-50 font-medium">{t('admin.adminLegal.noFormsInLibrary')}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{t('admin.adminLegal.uploadLegalFormsForPatrons')}</p>
         </div>
       )}
     </div>
@@ -888,7 +890,7 @@ export default function AdminLegalPage(): React.ReactElement {
         <div className="text-center py-12">
           <BookOpen className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
           <p className="text-lsc-dark dark:text-earth-50 font-medium">No guides created</p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">Create plain-language legal guides for patrons.</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{t('admin.adminLegal.createPlainLanguageLegalGuides')}</p>
         </div>
       )}
     </div>
@@ -943,8 +945,8 @@ export default function AdminLegalPage(): React.ReactElement {
       ) : (
         <div className="text-center py-12">
           <MapPin className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-          <p className="text-lsc-dark dark:text-earth-50 font-medium">No courts in directory</p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">Add court locations to help patrons find the right courthouse.</p>
+          <p className="text-lsc-dark dark:text-earth-50 font-medium">{t('admin.adminLegal.noCourtsInDirectory')}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{t('admin.adminLegal.addCourtLocationsToHelp')}</p>
         </div>
       )}
     </div>
@@ -954,7 +956,7 @@ export default function AdminLegalPage(): React.ReactElement {
   const renderCalculators = () => (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Calculators & Deadline Rules</h2>
+        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">{t('admin.adminLegal.legalCalculatorsDeadlineRules')}</h2>
         <a
           href="/legal/calculators"
           target="_blank"
@@ -971,21 +973,21 @@ export default function AdminLegalPage(): React.ReactElement {
         {[
           {
             title: 'Deadline Calculator',
-            description: 'Calculate legal deadlines accounting for business days, court holidays, and jurisdiction rules.',
+            description: t('admin.adminLegal.calculateLegalDeadlinesAccountingFor'),
             endpoint: '/legal/deadlines/calculate',
             icon: <Clock className="w-6 h-6" />,
             color: 'text-lsc-orange dark:text-lsc-orange-light',
           },
           {
             title: 'Fee Waiver Eligibility',
-            description: 'Check preliminary eligibility for court fee waivers based on income and household size.',
+            description: t('admin.adminLegal.checkPreliminaryEligibilityForCourt'),
             endpoint: '/legal/fee-waiver/check',
             icon: <Shield className="w-6 h-6" />,
             color: 'text-green-600',
           },
           {
             title: 'Expungement Eligibility',
-            description: 'Check basic expungement eligibility based on offense type, jurisdiction, and waiting periods.',
+            description: t('admin.adminLegal.checkBasicExpungementEligibilityBased'),
             endpoint: '/legal/expungement/check',
             icon: <CheckCircle className="w-6 h-6" />,
             color: 'text-purple-600',
@@ -1040,7 +1042,7 @@ export default function AdminLegalPage(): React.ReactElement {
           </div>
         ) : (
           <div className="text-center py-8">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">No deadline rules configured.</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLegal.noDeadlineRulesConfigured')}</p>
           </div>
         )}
       </div>
@@ -1082,7 +1084,7 @@ export default function AdminLegalPage(): React.ReactElement {
         ) : (
           <div className="text-center py-8">
             <Star className="w-10 h-10 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">No review cycles pending.</p>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLegal.noReviewCyclesPending')}</p>
           </div>
         )}
       </div>
@@ -1126,42 +1128,42 @@ export default function AdminLegalPage(): React.ReactElement {
         {[
           {
             title: 'Form Downloads',
-            description: 'Track which legal forms are most frequently downloaded.',
+            description: t('admin.adminLegal.trackWhichLegalFormsAre'),
             metric: `${formsData?.total ?? 0} forms available`,
             icon: <FileText className="w-5 h-5" />,
             color: 'text-lsc-orange dark:text-lsc-orange-light',
           },
           {
             title: 'Clinic Registrations',
-            description: 'Monitor attendance and waitlist trends for legal clinics.',
+            description: t('admin.adminLegal.monitorAttendanceAndWaitlistTrends'),
             metric: `${clinicsData?.total ?? 0} clinics scheduled`,
             icon: <Calendar className="w-5 h-5" />,
             color: 'text-green-600',
           },
           {
             title: 'Provider Directory Usage',
-            description: 'See which legal aid providers get the most referrals.',
+            description: t('admin.adminLegal.seeWhichLegalAidProviders'),
             metric: `${providersData?.total ?? 0} providers listed`,
             icon: <Users className="w-5 h-5" />,
             color: 'text-purple-600',
           },
           {
             title: 'Guide Helpfulness',
-            description: 'Track helpful/not helpful ratings on legal guides.',
+            description: t('admin.adminLegal.trackHelpfulNotHelpfulRatings'),
             metric: `${guidesData?.total ?? 0} guides published`,
             icon: <BookOpen className="w-5 h-5" />,
             color: 'text-lsc-orange',
           },
           {
             title: 'Calculator Usage',
-            description: 'Monitor use of deadline, fee waiver, and expungement calculators.',
+            description: t('admin.adminLegal.monitorUseOfDeadlineFee'),
             metric: '3 calculators active',
             icon: <Calculator className="w-5 h-5" />,
             color: 'text-indigo-600',
           },
           {
             title: 'Court Directory Views',
-            description: 'See which court locations patrons look up most frequently.',
+            description: t('admin.adminLegal.seeWhichCourtLocationsPatrons'),
             metric: `${courtsData?.total ?? 0} courts listed`,
             icon: <MapPin className="w-5 h-5" />,
             color: 'text-rose-600',

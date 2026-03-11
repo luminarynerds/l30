@@ -2,16 +2,18 @@ import { useState } from 'react'
 import { MessageSquare, Bug, Lightbulb, HelpCircle, Heart, Send, CheckCircle } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 const FEEDBACK_TYPES = [
-  { value: 'BUG', label: 'Bug Report', icon: Bug, description: 'Something is broken or not working right' },
-  { value: 'SUGGESTION', label: 'Suggestion', icon: Lightbulb, description: 'An idea to make things better' },
-  { value: 'CONFUSION', label: 'Confusing', icon: HelpCircle, description: 'Something was hard to understand or find' },
-  { value: 'PRAISE', label: 'Something Great', icon: Heart, description: 'Something you really liked' },
-  { value: 'OTHER', label: 'Other', icon: MessageSquare, description: 'Anything else on your mind' },
+  { value: 'BUG', label: 'Bug Report', icon: Bug, description: t('betaFeedback.somethingIsBrokenOrNot') },
+  { value: 'SUGGESTION', label: 'Suggestion', icon: Lightbulb, description: t('betaFeedback.anIdeaToMakeThings') },
+  { value: 'CONFUSION', label: 'Confusing', icon: HelpCircle, description: t('betaFeedback.somethingWasHardToUnderstand') },
+  { value: 'PRAISE', label: 'Something Great', icon: Heart, description: t('betaFeedback.somethingYouReallyLiked') },
+  { value: 'OTHER', label: 'Other', icon: MessageSquare, description: t('betaFeedback.anythingElseOnYourMind') },
 ]
 
 export default function BetaFeedbackPage() {
+  const { t } = useTranslation()
   const [type, setType] = useState('')
   const [subject, setSubject] = useState('')
   const [description, setDescription] = useState('')
@@ -58,7 +60,7 @@ export default function BetaFeedbackPage() {
 
   if (submitted) {
     return (
-      <StandardPageLayout title="Thank You!" subtitle="Your feedback helps us build a better library." icon={CheckCircle}>
+      <StandardPageLayout title="Thank You!" subtitle={t('betaFeedback.yourFeedbackHelpsUsBuild')} icon={CheckCircle}>
         <div className="max-w-lg mx-auto text-center py-12">
           <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
@@ -79,11 +81,11 @@ export default function BetaFeedbackPage() {
   }
 
   return (
-    <StandardPageLayout title="Beta Feedback" subtitle="Help us shape the library experience. Every bit of feedback matters." icon={MessageSquare}>
+    <StandardPageLayout title="Beta Feedback" subtitle={t('betaFeedback.helpUsShapeTheLibrary')} icon={MessageSquare}>
       <form onSubmit={handleSubmit} className="max-w-2xl mx-auto space-y-8 py-4">
         {/* Type Selection */}
         <fieldset>
-          <legend className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">What kind of feedback?</legend>
+          <legend className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">{t('betaFeedback.whatKindOfFeedback')}</legend>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {FEEDBACK_TYPES.map((ft) => {
               const Icon = ft.icon

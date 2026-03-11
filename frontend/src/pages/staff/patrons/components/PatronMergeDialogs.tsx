@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { X, Loader2, AlertTriangle, ArrowRight, Check, GitMerge, Users, ChevronLeft } from "lucide-react"
 import type { DuplicatePatron, MergePreview } from "@/api/staff-api"
+import { useTranslation } from '@/i18n'
 
 interface PatronMergeDialogsProps {
   showDuplicatesModal: boolean
@@ -33,6 +34,7 @@ interface PatronMergeDialogsProps {
 }
 
 function MatchBadge({ type, score }: { type: string; score: number }) {
+  const { t } = useTranslation()
   const color =
     score >= 90
       ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
@@ -95,7 +97,7 @@ function DuplicatesList({
     return (
       <div className="flex flex-col items-center justify-center py-12">
         <Loader2 className="w-8 h-8 animate-spin text-lsc-orange mb-3" />
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Scanning for duplicate accounts...</p>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('patronMergeDialogs.scanningForDuplicateAccounts')}</p>
       </div>
     )
   }
@@ -214,12 +216,12 @@ function MergePreviewPanel({
       {/* Transfer arrow */}
       <div className="flex items-center justify-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         <GitMerge className="w-4 h-4 text-lsc-orange" />
-        <span>Data from secondary will be merged into primary</span>
+        <span>{t('patronMergeDialogs.dataFromSecondaryWillBe')}</span>
       </div>
 
       {/* Merge options */}
       <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg p-4 space-y-3">
-        <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Select data to transfer:</p>
+        <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">{t('patronMergeDialogs.selectDataToTransfer')}</p>
 
         <label className="flex items-center justify-between py-2 border-b border-earth-200 dark:border-earth-700 cursor-pointer">
           <div>
@@ -291,7 +293,7 @@ function MergePreviewPanel({
         <div className="flex items-start gap-2">
           <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
           <div className="text-sm">
-            <p className="font-semibold text-amber-800 dark:text-amber-300">This action cannot be undone</p>
+            <p className="font-semibold text-amber-800 dark:text-amber-300">{t('patronMergeDialogs.thisActionCannotBeUndone')}</p>
             <p className="text-amber-700 dark:text-amber-400 mt-1">
               {totalItems > 0
                 ? `${totalItems} item${totalItems !== 1 ? "s" : ""} will be transferred to the primary account.`

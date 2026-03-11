@@ -158,7 +158,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
         {viewingList.items.length === 0 ? (
           <div className="text-center py-12">
             <Book className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">This list is empty</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{'This list is empty'}</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
               Browse the catalog to add items to this list
             </p>
@@ -312,7 +312,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                 id="list-description"
                 value={newListDescription}
                 onChange={(e) => setNewListDescription(e.target.value)}
-                placeholder="What is this list about?"
+                placeholder={'What is this list about?'}
                 rows={2}
                 disabled={creating}
                 className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50 resize-none"
@@ -363,7 +363,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
       ) : lists.length === 0 ? (
         <div className="text-center py-12">
           <List className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No reading lists yet</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{'No reading lists yet'}</p>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             Create your first list to start organizing your reading!
           </p>
@@ -462,7 +462,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
 
       <ConfirmDialog
         isOpen={confirmDeleteListId !== null}
-        title="Delete this reading list?"
+        title={'Delete this reading list?'}
         message={
           listToDelete
             ? `Permanently delete "${listToDelete.name}" and all ${listToDelete.item_count} ${listToDelete.item_count === 1 ? 'item' : 'items'} in it? This cannot be undone.`

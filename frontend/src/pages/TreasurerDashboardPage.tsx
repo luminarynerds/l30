@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { listBillingRecords, recordPayment, type ConsortiumBilling, type BillingStatus } from '../api/consortium-api'
+import { useTranslation } from '@/i18n'
 
 type StatusFilter = 'all' | BillingStatus
 
@@ -69,6 +70,7 @@ const STATUS_STYLES: Record<BillingStatus, { bg: string; text: string; icon: Rea
 }
 
 export default function TreasurerDashboardPage() {
+  const { t } = useTranslation()
   const { token, user } = useAuth()
   const [billingRecords, setBillingRecords] = useState<ConsortiumBilling[]>([])
   const [loading, setLoading] = useState(false)
@@ -99,7 +101,7 @@ export default function TreasurerDashboardPage() {
         <div className="text-center">
           <Lock className="w-16 h-16 text-red-600 dark:text-red-400 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Access Denied</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">You don't have permission to access this page.</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('treasurerDashboard.youDonTHavePermission')}</p>
         </div>
       </div>
     )
@@ -136,7 +138,7 @@ export default function TreasurerDashboardPage() {
   // Download invoice
   const handleDownload = async (billingId: number, format: 'pdf' | 'csv') => {
     if (!token || !canDownload) {
-      toast.error('You do not have permission to download invoices')
+      toast.error(t('treasurerDashboard.youDoNotHavePermission'))
       return
     }
 
@@ -178,7 +180,7 @@ export default function TreasurerDashboardPage() {
   // Bulk export all invoices as CSV
   const handleBulkExportCSV = async () => {
     if (!token || !canDownload) {
-      toast.error('You do not have permission to export invoices')
+      toast.error(t('treasurerDashboard.youDoNotHavePermission2'))
       return
     }
 
@@ -223,7 +225,7 @@ export default function TreasurerDashboardPage() {
   // Record payment
   const handleRecordPayment = async () => {
     if (!token || !canManagePayments) {
-      toast.error('You do not have permission to record payments')
+      toast.error(t('treasurerDashboard.youDoNotHavePermission3'))
       return
     }
 
@@ -256,7 +258,7 @@ export default function TreasurerDashboardPage() {
   // Open payment modal
   const openPaymentModal = (billingId: number) => {
     if (!canManagePayments) {
-      toast.error('You do not have permission to record payments')
+      toast.error(t('treasurerDashboard.youDoNotHavePermission4'))
       return
     }
     setPaymentModal({ isOpen: true, billingId, paymentReference: '', isProcessing: false })

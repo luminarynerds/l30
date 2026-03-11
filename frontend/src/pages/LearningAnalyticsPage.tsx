@@ -8,6 +8,7 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../api/api';
+import { useTranslation } from '@/i18n'
 
 interface EnrolledCourse {
   course: { id: number; title: string; description: string; estimated_minutes: number | null; difficulty?: string; };
@@ -49,6 +50,7 @@ interface RecentActivity {
 }
 
 export default function LearningAnalyticsPage() {
+  const { t } = useTranslation()
   const { isAuthenticated } = useAuth();
   const { preferences } = usePreferences();
   const [enrolledCourses, setEnrolledCourses] = useState<EnrolledCourse[]>([]);
@@ -141,7 +143,7 @@ export default function LearningAnalyticsPage() {
         <div className="max-w-4xl mx-auto text-center">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12">
             <BarChart3 className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Sign in to view analytics</h2>
+            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('learningAnalytics.signInToViewAnalytics')}</h2>
             <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-orange text-white px-8 py-3 rounded-xl font-medium mt-4">Sign In</Link>
           </div>
         </div>
@@ -294,7 +296,7 @@ export default function LearningAnalyticsPage() {
               {enrolledCourses.length === 0 ? (
                 <div className="text-center py-8">
                   <BookOpen className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No courses enrolled yet</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('learningAnalytics.noCoursesEnrolledYet')}</p>
                   <Link to="/learn/catalog" className="text-lsc-orange hover:underline text-sm mt-2 inline-block">
                     Browse courses
                   </Link>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle, AlertCircle, Archive, Share2 } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface Task {
   id: string;
@@ -17,6 +18,7 @@ interface Props {
 }
 
 export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacationEnd, onTasksProcessed }) => {
+  const { t } = useTranslation()
   const [tasks, setTasks] = useState<Task[]>([]);
   const [completed, setCompleted] = useState(0);
 
@@ -108,16 +110,16 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
             <div className="text-sm text-red-700 dark:text-red-300">
               <p className="font-medium mb-2">Examples:</p>
               <ul className="list-disc list-inside space-y-1 text-xs">
-                <li>Submit critical reports or approvals</li>
+                <li>{t('components.pto.preVacationTaskTriage.submitCriticalReportsOrApprovals')}</li>
                 <li>Finalize project deliverables</li>
-                <li>Close urgent client communications</li>
-                <li>Ensure critical systems are running</li>
-                <li>Brief coverage person on urgent items</li>
+                <li>{t('components.pto.preVacationTaskTriage.closeUrgentClientCommunications')}</li>
+                <li>{t('components.pto.preVacationTaskTriage.ensureCriticalSystemsAreRunning')}</li>
+                <li>{t('components.pto.preVacationTaskTriage.briefCoveragePersonOnUrgent')}</li>
               </ul>
             </div>
             <input
               type="text"
-              placeholder="Add a critical task..."
+              placeholder={t('components.pto.preVacationTaskTriage.addACriticalTask')}
               className="w-full mt-3 px-3 py-2 border border-red-300 dark:border-red-700 rounded text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent placeholder-earth-400 dark:placeholder-earth-500"
             />
           </div>
@@ -137,7 +139,7 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
                 <li>Non-critical project updates</li>
                 <li>Routine client check-ins</li>
                 <li>Standard administrative tasks</li>
-                <li>Training or mentoring sessions</li>
+                <li>{t('components.pto.preVacationTaskTriage.trainingOrMentoringSessions')}</li>
               </ul>
             </div>
             <div className="flex gap-2 mt-3">
@@ -167,13 +169,13 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
                 <li>Long-term project planning</li>
                 <li>Non-urgent strategy discussions</li>
                 <li>Professional development activities</li>
-                <li>Performance reviews (can wait)</li>
-                <li>New initiatives or experiments</li>
+                <li>{t('components.pto.preVacationTaskTriage.performanceReviewsCanWait')}</li>
+                <li>{t('components.pto.preVacationTaskTriage.newInitiativesOrExperiments')}</li>
               </ul>
             </div>
             <input
               type="text"
-              placeholder="Add a postponable task..."
+              placeholder={t('components.pto.preVacationTaskTriage.addAPostponableTask')}
               className="w-full mt-3 px-3 py-2 border border-purple-300 dark:border-purple-700 rounded text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent placeholder-earth-400 dark:placeholder-earth-500"
             />
           </div>

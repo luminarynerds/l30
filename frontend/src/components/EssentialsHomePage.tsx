@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from '@/i18n'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 
@@ -24,6 +25,7 @@ function formatTime(hour: number): string {
 }
 
 export default function EssentialsHomePage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { isAuthenticated } = useAuth()
   const [searchQuery, setSearchQuery] = useState('')
@@ -85,7 +87,7 @@ export default function EssentialsHomePage() {
           </div>
 
           {/* Search */}
-          <form onSubmit={handleSearch} role="search" aria-label="Search the library catalog">
+          <form onSubmit={handleSearch} role="search" aria-label={t('components.essentialsHome.searchTheLibraryCatalog')}>
             <label htmlFor="home-search" className="block text-[15px] text-[#6B6B66] dark:text-[#A8A8A2] mb-3">
               Search books, media, and resources
             </label>
@@ -95,7 +97,7 @@ export default function EssentialsHomePage() {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Title, author, subject, ISBN..."
+                placeholder={t('components.essentialsHome.titleAuthorSubjectIsbn')}
                 className="flex-1 px-4 py-3 text-base bg-white dark:bg-[#1E1E1C] border border-[#C8C8C2] dark:border-[#444440] border-r-0 text-[#111111] dark:text-[#F5F5F0] placeholder:text-[#A8A8A2] dark:placeholder:text-[#6B6B66] focus:outline-none focus:border-[#A86060] dark:focus:border-[#D49898] focus:ring-1 focus:ring-[#A86060] dark:focus:ring-[#D49898]"
                 autoComplete="off"
               />
@@ -123,7 +125,7 @@ export default function EssentialsHomePage() {
             >
               <div>
                 <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Browse Full Catalog</span>
-                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">Books, audiobooks, DVDs, games, digital media</span>
+                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.booksAudiobooksDvdsGamesDigital')}</span>
               </div>
               <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
             </a>
@@ -149,7 +151,7 @@ export default function EssentialsHomePage() {
             >
               <div>
                 <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Events &amp; Programs</span>
-                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">Classes, readings, kids' programs, community events</span>
+                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.classesReadingsKidsProgramsCommunity')}</span>
               </div>
               <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
             </a>
@@ -161,7 +163,7 @@ export default function EssentialsHomePage() {
             >
               <div>
                 <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Reserve a Room</span>
-                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">Study rooms, meeting spaces, recording studio</span>
+                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.studyRoomsMeetingSpacesRecording')}</span>
               </div>
               <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
             </a>
@@ -173,7 +175,7 @@ export default function EssentialsHomePage() {
             >
               <div>
                 <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Online Resources</span>
-                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">Databases, streaming, e-books, research tools</span>
+                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.databasesStreamingEBooksResearch')}</span>
               </div>
               <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
             </a>
@@ -185,7 +187,7 @@ export default function EssentialsHomePage() {
             >
               <div>
                 <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Ask a Librarian</span>
-                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">Chat, email, or call for research help</span>
+                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.chatEmailOrCallFor')}</span>
               </div>
               <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
             </a>
@@ -228,8 +230,8 @@ export default function EssentialsHomePage() {
         {!isAuthenticated && (
           <div className="mt-10 border border-[#E2E2DE] dark:border-[#333330] px-4 py-4 flex items-center justify-between gap-4 flex-wrap">
             <div>
-              <p className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Get a library card</p>
-              <p className="text-sm text-[#8A8A85] dark:text-[#6B6B66]">Free for all residents. Apply online or visit any branch.</p>
+              <p className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">{t('components.essentialsHome.getALibraryCard')}</p>
+              <p className="text-sm text-[#8A8A85] dark:text-[#6B6B66]">{t('components.essentialsHome.freeForAllResidentsApply')}</p>
             </div>
             <button
               onClick={() => navigate('/card-application')}

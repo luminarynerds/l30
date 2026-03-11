@@ -8,6 +8,7 @@ import {
   FileText, Video, HelpCircle, Beaker, FlaskConical,
   GripVertical, Check, X
 } from "lucide-react";
+import { useTranslation } from '@/i18n'
 
 type LessonType = 'article' | 'video' | 'quiz' | 'sandbox' | 'lab';
 
@@ -69,6 +70,7 @@ const LESSON_TYPE_CONFIG: Record<LessonType, { icon: React.ReactNode; label: str
 };
 
 export default function AdminLessonEditorPage() {
+  const { t } = useTranslation()
   const { courseId, lessonId } = useParams<{ courseId: string; lessonId: string }>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -131,7 +133,7 @@ export default function AdminLessonEditorPage() {
       }
     } catch (_err) {
       console.error("Error fetching lesson:", _err);
-      toast.error("Failed to load lesson");
+      toast.error(t('admin.adminLessonEditor.failedToLoadLesson'));
     } finally {
       setLoading(false);
     }
@@ -156,7 +158,7 @@ export default function AdminLessonEditorPage() {
 
       if (isNew) {
         // For new lessons, we need the module ID from the course
-        toast.error("Please save the lesson from the course builder");
+        toast.error(t('admin.adminLessonEditor.pleaseSaveTheLessonFrom'));
         return;
       } else {
         await api.put(`/learning/lessons/${lessonId}`, payload);
@@ -229,7 +231,7 @@ export default function AdminLessonEditorPage() {
       try {
         await api.delete(`/learning/questions/${question.id}`);
       } catch (_err) {
-        toast.error("Failed to delete question");
+        toast.error(t('admin.adminLessonEditor.failedToDeleteQuestion'));
         return;
       }
     }
@@ -423,7 +425,7 @@ export default function AdminLessonEditorPage() {
                     rows={15}
                     value={(lesson.content.body as string) || ''}
                     onChange={(e) => updateContent('body', e.target.value)}
-                    placeholder="Write your lesson content here using Markdown..."
+                    placeholder={t('admin.adminLessonEditor.writeYourLessonContentHere')}
                     className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
                   />
                 )}
@@ -457,7 +459,7 @@ export default function AdminLessonEditorPage() {
                   rows={10}
                   value={(lesson.content.transcript as string) || ''}
                   onChange={(e) => updateContent('transcript', e.target.value)}
-                  placeholder="Video transcript for accessibility..."
+                  placeholder={t('admin.adminLessonEditor.videoTranscriptForAccessibility')}
                   className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
@@ -579,7 +581,7 @@ export default function AdminLessonEditorPage() {
                           type="text"
                           value={question.explanation}
                           onChange={(e) => updateQuestion(qIndex, 'explanation', e.target.value)}
-                          placeholder="Explain why this answer is correct..."
+                          placeholder={t('admin.adminLessonEditor.explainWhyThisAnswerIs')}
                           className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
                         />
                       </div>
@@ -601,7 +603,7 @@ export default function AdminLessonEditorPage() {
                   rows={6}
                   value={(lesson.content.instructions as string) || ''}
                   onChange={(e) => updateContent('instructions', e.target.value)}
-                  placeholder="Step-by-step instructions for this exercise..."
+                  placeholder={t('admin.adminLessonEditor.stepByStepInstructionsFor')}
                   className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
@@ -647,7 +649,7 @@ export default function AdminLessonEditorPage() {
                 rows={3}
                 value={lesson.summary}
                 onChange={(e) => setLesson({ ...lesson, summary: e.target.value })}
-                placeholder="Brief summary of this lesson..."
+                placeholder={t('admin.adminLessonEditor.briefSummaryOfThisLesson')}
                 className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>

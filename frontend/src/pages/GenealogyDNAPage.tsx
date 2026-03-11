@@ -14,6 +14,7 @@ import {
   type PersonSummary,
   type ExternalReference,
 } from '@/api/genealogy-research-api'
+import { useTranslation } from '@/i18n'
 
 interface GenealogyDNAPageProps {
   projectId: number
@@ -41,6 +42,7 @@ const RELATIONSHIP_RANGES: Record<string, { cm: string; desc: string; color: str
 }
 
 export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
+  const { t } = useTranslation()
   const [profiles, setProfiles] = useState<DNAProfile[]>([])
   const [persons, setPersons] = useState<PersonSummary[]>([])
   const [loading, setLoading] = useState(true)
@@ -61,7 +63,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
       setProfiles(profilesData as DNAProfile[])
       setPersons(personsData as PersonSummary[])
     } catch {
-      toast.error('Failed to load DNA profiles')
+      toast.error(t('genealogyDNA.failedToLoadDnaProfiles'))
     } finally {
       setLoading(false)
     }
@@ -77,7 +79,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
       const matches = await dnaApi.getMatches(projectId, profileId)
       setProfileMatches(matches as DNAMatch[])
     } catch {
-      toast.error('Failed to load DNA matches')
+      toast.error(t('genealogyDNA.failedToLoadDnaMatches'))
     } finally {
       setMatchesLoading(false)
     }
@@ -178,7 +180,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
           {profiles.length === 0 ? (
             <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
               <Dna className="w-14 h-14 mx-auto text-earth-300 mb-4" />
-              <h3 className="font-semibold text-earth-700 dark:text-earth-300 mb-2">No DNA Profiles Yet</h3>
+              <h3 className="font-semibold text-earth-700 dark:text-earth-300 mb-2">{t('genealogyDNA.noDnaProfilesYet')}</h3>
               <p className="text-earth-600 dark:text-earth-300 text-sm mb-5 max-w-sm mx-auto">
                 Add DNA test results for family members to track genetic connections and analyze matches across testing platforms.
               </p>
@@ -270,7 +272,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
           {!selectedProfile ? (
             <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
               <Dna className="w-12 h-12 mx-auto text-earth-300 mb-3" />
-              <p className="text-earth-600 dark:text-earth-300">Select a DNA profile from the Profiles tab to view matches.</p>
+              <p className="text-earth-600 dark:text-earth-300">{t('genealogyDNA.selectADnaProfileFrom')}</p>
             </div>
           ) : (
             <>
@@ -504,7 +506,7 @@ function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; 
       {/* Profile Summary */}
       {profiles.length > 0 && (
         <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg p-4">
-          <h3 className="font-semibold text-purple-900 dark:text-purple-300 mb-3 text-sm">Your Project's DNA Coverage</h3>
+          <h3 className="font-semibold text-purple-900 dark:text-purple-300 mb-3 text-sm">{t('genealogyDNA.yourProjectSDnaCoverage')}</h3>
           <div className="space-y-2">
             {profiles.map(p => {
               const person = persons.find(x => x.id === p.person_id)
@@ -568,7 +570,7 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
       toast.success('DNA profile added')
       onCreated()
     } catch {
-      toast.error('Failed to add DNA profile')
+      toast.error(t('genealogyDNA.failedToAddDnaProfile'))
     } finally {
       setSaving(false)
     }
@@ -638,7 +640,7 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
             <input type="checkbox" checked={formData.consent_given} onChange={e => setFormData(p => ({ ...p, consent_given: e.target.checked }))} className="mt-0.5 accent-purple-500" />
             <div>
               <p className="text-sm font-medium text-earth-900 dark:text-white">Privacy Consent Given</p>
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">The person whose DNA was tested has consented to its inclusion in this research project.</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">{t('genealogyDNA.thePersonWhoseDnaWas')}</p>
             </div>
           </label>
         </div>
@@ -694,7 +696,7 @@ function AddDNAMatchModal({ profileId, projectId, profiles, onClose, onCreated }
       toast.success('DNA match recorded')
       onCreated()
     } catch {
-      toast.error('Failed to record match')
+      toast.error(t('genealogyDNA.failedToRecordMatch'))
     } finally {
       setSaving(false)
     }
@@ -717,7 +719,7 @@ function AddDNAMatchModal({ profileId, projectId, profiles, onClose, onCreated }
               ))}
             </select>
             {otherProfiles.length === 0 && (
-              <p className="text-xs text-amber-600 mt-1">Add at least 2 DNA profiles to record matches between them.</p>
+              <p className="text-xs text-amber-600 mt-1">{t('genealogyDNA.addAtLeastDnaProfiles')}</p>
             )}
           </div>
           <div className="grid grid-cols-3 gap-3">
@@ -761,7 +763,7 @@ function AddDNAMatchModal({ profileId, projectId, profiles, onClose, onCreated }
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Notes</label>
             <textarea value={formData.notes} onChange={e => setFormData(p => ({ ...p, notes: e.target.value }))}
-              rows={2} placeholder="Additional observations about this match..."
+              rows={2} placeholder={t('genealogyDNA.additionalObservationsAboutThisMatch')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none" />
           </div>
         </div>

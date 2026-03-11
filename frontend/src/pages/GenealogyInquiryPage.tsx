@@ -13,6 +13,7 @@ import {
   type GenealogyInquiry,
   type CourseEnrollment,
 } from '@/api/genealogy-api'
+import { useTranslation } from '@/i18n'
 
 // ============================================================================
 // Status badge helper
@@ -409,7 +410,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
               required
               rows={5}
               className={clsx(inputClass, 'resize-none')}
-              placeholder="Tell Patricia about your research. What are you trying to find? What have you already tried? Include names, dates, and locations if you know them."
+              placeholder={'Tell Patricia about your research. What are you trying to find? What have you already tried? Include names, dates, and locations if you know them.'}
             />
             <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
               The more detail you provide, the better Patricia can help you.
@@ -436,7 +437,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
       <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 flex gap-3">
         <HelpCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
         <div className="text-sm text-earth-900 dark:text-earth-200">
-          <strong>Need help with the form?</strong> Call the library at (555) LIBRARY and ask for Patricia. She's happy to take your inquiry by phone.
+          <strong>{'Need help with the form?'}</strong> Call the library at (555) LIBRARY and ask for Patricia. She's happy to take your inquiry by phone.
         </div>
       </div>
 
@@ -472,6 +473,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
 type ActiveTab = 'submit' | 'track'
 
 export default function GenealogyInquiryPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { isAuthenticated } = useAuth()
   const [activeTab, setActiveTab] = useState<ActiveTab>('submit')
   const [myInquiries, setMyInquiries] = useState<GenealogyInquiry[]>([])
@@ -703,7 +705,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
           </div>
           <div>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Genealogy Training Courses</p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Learn research skills with free courses</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{t('genealogyInquiry.learnResearchSkillsWithFree')}</p>
           </div>
           <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 ml-auto group-hover:text-lsc-orange transition-colors" />
         </a>
@@ -716,7 +718,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
           </div>
           <div>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Community Archives</p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Browse historical records contributed by the community</p>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{t('genealogyInquiry.browseHistoricalRecordsContributedBy')}</p>
           </div>
           <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 ml-auto group-hover:text-lsc-orange transition-colors" />
         </a>

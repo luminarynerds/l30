@@ -33,6 +33,7 @@ import {
   Zap,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 interface SessionData {
   id: number
@@ -67,6 +68,7 @@ interface FastProcessingResponse {
 }
 
 export default function FastBookDropProcessPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -224,7 +226,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
       setTimeout(() => barcodeInputRef.current?.focus(), 100)
     } catch (error: unknown) {
       console.error("Failed to start session:", error)
-      toast.error("Failed to start session")
+      toast.error(t('fastBookDropProcess.failedToStartSession'))
     }
   }
 
@@ -250,7 +252,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
       setElapsedSeconds(0)
     } catch (error: unknown) {
       console.error("Failed to end session:", error)
-      toast.error("Failed to end session")
+      toast.error(t('fastBookDropProcess.failedToEndSession'))
     }
   }
 
@@ -291,7 +293,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
       }
     } catch (error: unknown) {
       console.error("Failed to process barcode:", error)
-      toast.error("Failed to process barcode")
+      toast.error(t('fastBookDropProcess.failedToProcessBarcode'))
     } finally {
       setIsProcessing(false)
     }
@@ -349,13 +351,13 @@ export default function FastBookDropProcessPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Fast Book Drop Processing">
+    <StaffLayout title={t('fastBookDropProcess.fastBookDropProcessing')}>
         <div className="max-w-6xl mx-auto p-8">
           {/* Header */}
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
               <Zap className="w-8 h-8 text-amber-600" />
-              <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">Fast Book Drop Processing</h1>
+              <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">{t('fastBookDropProcess.fastBookDropProcessing2')}</h1>
             </div>
             <button
               onClick={() => navigate("/staff/book-drop")}
@@ -371,7 +373,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
             <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
               <AlertCircle className="w-16 h-16 text-earth-500 mx-auto mb-4" />
               <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">No Active Session</h2>
-              <p className="text-earth-600 dark:text-earth-300 mb-6">Start a new fast processing session to begin scanning items</p>
+              <p className="text-earth-600 dark:text-earth-300 mb-6">{t('fastBookDropProcess.startANewFastProcessing')}</p>
               <button
                 onClick={handleStartSession}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white font-semibold rounded-lg hover:bg-lsc-orange/90 transition"
@@ -475,7 +477,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                         {lastResult.sort_destination === "exception" && "⚠️ EXCEPTION"}
                       </div>
                       {lastResult.requires_damage_check && !damageCheckPending && (
-                        <div className="mt-4 text-sm">Please verify item condition</div>
+                        <div className="mt-4 text-sm">{t('fastBookDropProcess.pleaseVerifyItemCondition')}</div>
                       )}
                     </div>
                   )}

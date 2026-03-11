@@ -1,5 +1,6 @@
 import React from 'react'
 import { BookOpen, Tv, Lightbulb, Calendar } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 interface Destination {
   id: string
@@ -13,14 +14,14 @@ const defaultDestinations: Destination[] = [
   {
     id: 'catalog',
     title: 'Browse Catalog',
-    description: 'Books, movies, music, and more',
+    description: t('components.destinationsGrid.booksMoviesMusicAndMore'),
     icon: <BookOpen className="w-6 h-6" />,
     href: '/catalog',
   },
   {
     id: 'digital',
     title: 'Digital Resources',
-    description: 'Stream, read, learn from home',
+    description: t('components.destinationsGrid.streamReadLearnFromHome'),
     icon: <Tv className="w-6 h-6" />,
     href: '/digital',
   },
@@ -49,6 +50,7 @@ const DestinationsGrid: React.FC<DestinationsGridProps> = React.memo(({
   title = 'Popular Destinations',
   destinations = defaultDestinations,
 }) => {
+  const { t } = useTranslation()
   return (
     <div className="mb-16">
       <h2 className="text-2xl font-bold font-serif mb-6 text-lsc-dark dark:text-lsc-cream">

@@ -5,6 +5,7 @@ import ConfirmDialog from '../ConfirmDialog'
 import BoardMemberForm from './BoardMemberForm'
 import api from '../../api/api'
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 export interface BoardMember {
   id: number
@@ -36,6 +37,7 @@ export default function BoardMembersSection({
   token,
   userRole,
 }: BoardMembersSectionProps): React.ReactElement {
+  const { t } = useTranslation()
   const [members, setMembers] = useState<BoardMember[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -78,7 +80,7 @@ export default function BoardMembersSection({
     try {
       setSubmitting(true)
       await api.post(`${API_BASE}/board/members`, formData)
-      toast.success('Board member added successfully')
+      toast.success(t('components.board.boardMembersSection.boardMemberAddedSuccessfully'))
       setShowForm(false)
       await fetchMembers()
     } catch (_err) {
@@ -95,7 +97,7 @@ export default function BoardMembersSection({
     try {
       setSubmitting(true)
       await api.put(`${API_BASE}/board/members/${editingMember.id}`, formData)
-      toast.success('Board member updated successfully')
+      toast.success(t('components.board.boardMembersSection.boardMemberUpdatedSuccessfully'))
       setEditingMember(null)
       await fetchMembers()
     } catch (_err) {
@@ -112,7 +114,7 @@ export default function BoardMembersSection({
     try {
       setSubmitting(true)
       await api.delete(`${API_BASE}/board/members/${deleteConfirm.id}`)
-      toast.success('Board member deleted successfully')
+      toast.success(t('components.board.boardMembersSection.boardMemberDeletedSuccessfully'))
       setDeleteConfirm(null)
       await fetchMembers()
     } catch (_err) {
@@ -172,8 +174,8 @@ export default function BoardMembersSection({
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
         <input
           type="text"
-          placeholder="Search by name or email..."
-          aria-label="Search by name or email"
+          placeholder={t('components.board.boardMembersSection.searchByNameOrEmail')}
+          aria-label={t('components.board.boardMembersSection.searchByNameOrEmail2')}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"

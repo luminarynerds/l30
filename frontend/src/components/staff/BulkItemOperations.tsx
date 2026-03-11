@@ -40,6 +40,7 @@ import {
   type BulkMendingAssignRequest,
   type BulkMendingAssignResponse,
 } from '@/api/staff-api'
+import { useTranslation } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -117,6 +118,7 @@ export default function BulkItemOperations({
   className = '',
   compact = false,
 }: BulkItemOperationsProps): React.ReactElement {
+  const { t } = useTranslation()
   // Selection state
   const {
     selectedIds,
@@ -318,7 +320,7 @@ export default function BulkItemOperations({
           id: 'write-off',
           label: 'Write Off Items',
           icon: <Trash2 className="w-4 h-4" />,
-          description: 'Write off items that will not be recovered',
+          description: t('components.staff.bulkItemOperations.writeOffItemsThatWill'),
           variant: 'danger',
           confirmMessage: (count) => `Are you sure you want to write off ${count} lost items? This action cannot be undone.`,
           onExecute: handleBulkWriteOff,
@@ -332,7 +334,7 @@ export default function BulkItemOperations({
           id: 'assign-mending',
           label: 'Assign to Mending',
           icon: <Wrench className="w-4 h-4" />,
-          description: 'Add items to the mending queue',
+          description: t('components.staff.bulkItemOperations.addItemsToTheMending'),
           onExecute: async () => {
             setShowAssignMendingModal(true)
             return new Promise<BulkOperationResult>((resolve) => {
@@ -350,7 +352,7 @@ export default function BulkItemOperations({
           id: 'reassign',
           label: 'Reassign Staff',
           icon: <Users className="w-4 h-4" />,
-          description: 'Reassign items to a different staff member',
+          description: t('components.staff.bulkItemOperations.reassignItemsToADifferent'),
           onExecute: async () => {
             setShowAssignMendingModal(true)
             return new Promise<BulkOperationResult>((resolve) => {
@@ -363,7 +365,7 @@ export default function BulkItemOperations({
           id: 'update-priority',
           label: 'Update Priority',
           icon: <ArrowUpDown className="w-4 h-4" />,
-          description: 'Change the priority level for selected items',
+          description: t('components.staff.bulkItemOperations.changeThePriorityLevelFor'),
           onExecute: async () => {
             setShowPriorityModal(true)
             return new Promise<BulkOperationResult>((resolve) => {
@@ -626,7 +628,7 @@ export default function BulkItemOperations({
                   onChange={(e) => setAssignToStaffId(e.target.value ? Number(e.target.value) : '')}
                   className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 >
-                  <option value="">Select a staff member...</option>
+                  <option value="">{t('components.staff.bulkItemOperations.selectAStaffMember')}</option>
                   {staffMembers.map((staff) => (
                     <option key={staff.id} value={staff.id}>
                       {staff.name}

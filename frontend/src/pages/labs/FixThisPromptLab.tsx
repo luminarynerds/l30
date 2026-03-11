@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, RotateCcw, Trophy, ThumbsUp, ThumbsDown } from 'lucide-react';
 import clsx from 'clsx';
+import { useTranslation } from '@/i18n'
 
 interface PromptExample {
   badPrompt: string;
@@ -52,6 +53,7 @@ const ROUNDS: PromptExample[] = [
 ];
 
 export default function FixThisPromptLab() {
+  const { t } = useTranslation()
   const [currentRound, setCurrentRound] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -109,9 +111,9 @@ export default function FixThisPromptLab() {
             <div className="bg-purple-50 dark:bg-purple-900/20 rounded-xl p-4 mb-6 text-left">
               <p className="font-medium text-purple-800 dark:text-purple-200 mb-2">Great Prompts Include:</p>
               <ul className="text-sm text-purple-700 dark:text-purple-300 space-y-1">
-                <li>• <strong>Who:</strong> Who is this for?</li>
+                <li>• <strong>Who:</strong> {t('fixThisPromptLab.whoIsThisFor')}</li>
                 <li>• <strong>What:</strong> What format/length?</li>
-                <li>• <strong>Context:</strong> What\'s the situation?</li>
+                <li>• <strong>Context:</strong> {t('fixThisPromptLab.whatSTheSituation')}</li>
                 <li>• <strong>Tone:</strong> Formal? Casual? Funny?</li>
               </ul>
             </div>
@@ -158,7 +160,7 @@ export default function FixThisPromptLab() {
 
             {/* Bad Response */}
             <div className="mb-6">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">AI\'s generic response:</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">{t('fixThisPromptLab.aiSGenericResponse')}</p>
               <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 italic">
                 "{round.badResponse.slice(0, 150)}..."
               </div>

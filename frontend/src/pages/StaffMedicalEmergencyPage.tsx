@@ -35,6 +35,7 @@ import {
   Home,
 } from 'lucide-react';
 import { fetchApi } from '@/lib/api-client';
+import { useTranslation } from '@/i18n'
 
 // Types
 interface MedicalEmergencyAlert {
@@ -201,6 +202,7 @@ function getSeverityColor(severity: string) {
 // ============================================================================
 
 function CPRGuideSection() {
+  const { t } = useTranslation()
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -221,56 +223,56 @@ function CPRGuideSection() {
           <div>
             <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">STEP 1: Check Responsiveness</h4>
             <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
-              <li>Tap shoulders and shout "Are you okay?"</li>
-              <li>Check for normal breathing (max 10 seconds)</li>
-              <li>If no response → begin CPR</li>
+              <li>{t('staffMedicalEmergency.tapShouldersAndShoutAre')}</li>
+              <li>{t('staffMedicalEmergency.checkForNormalBreathingMax')}</li>
+              <li>{t('staffMedicalEmergency.ifNoResponseBeginCpr')}</li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">STEP 2: Position the Person</h4>
+            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">{t('staffMedicalEmergency.stepPositionThePerson')}</h4>
             <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
-              <li>Place on firm, flat surface</li>
-              <li>Ensure airway is clear (remove obstructions)</li>
-              <li>Tilt head back slightly to open airway</li>
+              <li>{t('staffMedicalEmergency.placeOnFirmFlatSurface')}</li>
+              <li>{t('staffMedicalEmergency.ensureAirwayIsClearRemove')}</li>
+              <li>{t('staffMedicalEmergency.tiltHeadBackSlightlyTo')}</li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">STEP 3: Hand Position for Compression</h4>
+            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">{t('staffMedicalEmergency.stepHandPositionForCompression')}</h4>
             <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
-              <li>Place heel of one hand on center of chest</li>
-              <li>Place other hand on top, fingers interlaced</li>
-              <li>Keep arms straight, elbows locked</li>
+              <li>{t('staffMedicalEmergency.placeHeelOfOneHand')}</li>
+              <li>{t('staffMedicalEmergency.placeOtherHandOnTop')}</li>
+              <li>{t('staffMedicalEmergency.keepArmsStraightElbowsLocked')}</li>
             </ul>
           </div>
 
           <div>
             <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">STEP 4: Chest Compressions</h4>
             <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
-              <li>Push hard and fast at least 2 inches deep</li>
-              <li>Rate: 100-120 compressions per minute (think "Stayin' Alive" beat)</li>
-              <li>Allow chest to fully recoil between compressions</li>
+              <li>{t('staffMedicalEmergency.pushHardAndFastAt')}</li>
+              <li>{t('staffMedicalEmergency.rateCompressionsPerMinuteThink')}</li>
+              <li>{t('staffMedicalEmergency.allowChestToFullyRecoil')}</li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">STEP 5: Rescue Breathing (30:2 Ratio)</h4>
+            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">{t('staffMedicalEmergency.stepRescueBreathingRatio')}</h4>
             <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
-              <li>After 30 compressions, give 2 rescue breaths</li>
-              <li>Pinch nose, seal mouth, blow for 1 second</li>
-              <li>Watch for chest rise, repeat cycle</li>
-              <li>Continue until: AED is applied, professional arrives, or person responds</li>
+              <li>{t('staffMedicalEmergency.afterCompressionsGiveRescueBreaths')}</li>
+              <li>{t('staffMedicalEmergency.pinchNoseSealMouthBlow')}</li>
+              <li>{t('staffMedicalEmergency.watchForChestRiseRepeat')}</li>
+              <li>{t('staffMedicalEmergency.continueUntilAedIsApplied')}</li>
             </ul>
           </div>
 
           <div className="bg-earth-100 dark:bg-earth-800/30 p-3 rounded border-l-4 border-lsc-orange mt-4">
             <p className="font-semibold text-earth-900 dark:text-lsc-orange-light/80">⏱️ Continue CPR until:</p>
             <ul className="list-disc list-inside mt-2 text-earth-800 dark:text-lsc-orange-light text-xs">
-              <li>Person starts breathing/moving</li>
-              <li>AED arrives and is applied</li>
-              <li>Emergency responders take over</li>
-              <li>You are exhausted (rotate with another trained person)</li>
+              <li>{t('staffMedicalEmergency.personStartsBreathingMoving')}</li>
+              <li>{t('staffMedicalEmergency.aedArrivesAndIsApplied')}</li>
+              <li>{t('staffMedicalEmergency.emergencyRespondersTakeOver')}</li>
+              <li>{t('staffMedicalEmergency.youAreExhaustedRotateWith')}</li>
             </ul>
           </div>
         </div>
@@ -302,63 +304,63 @@ function AEDGuideSection() {
       {expanded && (
         <div className="mt-4 space-y-4 text-sm">
           <div>
-            <h4 className="font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 1: Retrieve the AED</h4>
+            <h4 className="font-semibold text-yellow-900 dark:text-yellow-200 mb-2">{t('staffMedicalEmergency.stepRetrieveTheAed')}</h4>
             <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
-              <li>Locate nearest AED (see locations on this page)</li>
-              <li>Check signage - public AEDs are clearly marked</li>
-              <li>If locked, break glass or use access code (on this page)</li>
+              <li>{t('staffMedicalEmergency.locateNearestAedSeeLocations')}</li>
+              <li>{t('staffMedicalEmergency.checkSignagePublicAedsAre')}</li>
+              <li>{t('staffMedicalEmergency.ifLockedBreakGlassOr')}</li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 2: Prepare the Person</h4>
+            <h4 className="font-semibold text-yellow-900 dark:text-yellow-200 mb-2">{t('staffMedicalEmergency.stepPrepareThePerson')}</h4>
             <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
-              <li>Remove clothing from chest (cut if needed)</li>
-              <li>Dry chest if wet/sweaty (for pad adhesion)</li>
-              <li>Remove any medication patches or jewelry</li>
-              <li>If person has pacemaker/defibrillator, place pads on opposite side</li>
+              <li>{t('staffMedicalEmergency.removeClothingFromChestCut')}</li>
+              <li>{t('staffMedicalEmergency.dryChestIfWetSweaty')}</li>
+              <li>{t('staffMedicalEmergency.removeAnyMedicationPatchesOr')}</li>
+              <li>{t('staffMedicalEmergency.ifPersonHasPacemakerDefibrillator')}</li>
             </ul>
           </div>
 
           <div>
             <h4 className="font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 3: Apply Pads</h4>
             <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
-              <li>Turn on AED (opens automatically or press power button)</li>
-              <li>Remove pad backing and apply firmly:</li>
-              <li>Right pad: Upper right chest below collarbone</li>
-              <li>Left pad: Lower left side, midaxillary line</li>
-              <li>Press firmly to ensure contact</li>
+              <li>{t('staffMedicalEmergency.turnOnAedOpensAutomatically')}</li>
+              <li>{t('staffMedicalEmergency.removePadBackingAndApply')}</li>
+              <li>{t('staffMedicalEmergency.rightPadUpperRightChest')}</li>
+              <li>{t('staffMedicalEmergency.leftPadLowerLeftSide')}</li>
+              <li>{t('staffMedicalEmergency.pressFirmlyToEnsureContact')}</li>
             </ul>
           </div>
 
           <div>
             <h4 className="font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 4: Analyze & Shock</h4>
             <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
-              <li>Don't touch person while AED analyzes rhythm</li>
-              <li>If "SHOCK ADVISED" displayed:</li>
-              <li>Say "CLEAR!" - ensure no one touches person</li>
-              <li>Press SHOCK button firmly</li>
-              <li>Continue CPR immediately after shock</li>
+              <li>{t('staffMedicalEmergency.donTTouchPersonWhile')}</li>
+              <li>{t('staffMedicalEmergency.ifShockAdvisedDisplayed')}</li>
+              <li>{t('staffMedicalEmergency.sayClearEnsureNoOne')}</li>
+              <li>{t('staffMedicalEmergency.pressShockButtonFirmly')}</li>
+              <li>{t('staffMedicalEmergency.continueCprImmediatelyAfterShock')}</li>
             </ul>
           </div>
 
           <div>
             <h4 className="font-semibold text-yellow-900 dark:text-yellow-200 mb-2">STEP 5: Continue Protocol</h4>
             <ul className="list-disc list-inside space-y-1 text-yellow-800 dark:text-yellow-300">
-              <li>Follow AED voice prompts</li>
-              <li>Continue CPR between shocks (2 minutes)</li>
-              <li>AED will prompt to check rhythm periodically</li>
-              <li>Don't remove pads until ambulance arrives</li>
+              <li>{t('staffMedicalEmergency.followAedVoicePrompts')}</li>
+              <li>{t('staffMedicalEmergency.continueCprBetweenShocksMinutes')}</li>
+              <li>{t('staffMedicalEmergency.aedWillPromptToCheck')}</li>
+              <li>{t('staffMedicalEmergency.donTRemovePadsUntil')}</li>
             </ul>
           </div>
 
           <div className="bg-yellow-100 dark:bg-yellow-900/30 p-3 rounded border-l-4 border-yellow-600 mt-4">
             <p className="font-semibold text-yellow-900 dark:text-yellow-200">⚡ Critical Points:</p>
             <ul className="list-disc list-inside mt-2 text-yellow-800 dark:text-yellow-300 text-xs space-y-1">
-              <li>AED is easy to use - voice prompts guide you</li>
-              <li>Doesn't harm if person is breathing</li>
-              <li>Should NOT be used on wet surface (dry first)</li>
-              <li>Call 911 BEFORE applying AED if possible</li>
+              <li>{t('staffMedicalEmergency.aedIsEasyToUse')}</li>
+              <li>{t('staffMedicalEmergency.doesnTHarmIfPerson')}</li>
+              <li>{t('staffMedicalEmergency.shouldNotBeUsedOn')}</li>
+              <li>{t('staffMedicalEmergency.callBeforeApplyingAedIf')}</li>
             </ul>
           </div>
         </div>
@@ -390,27 +392,27 @@ function FirstAidBasicsSection() {
       {expanded && (
         <div className="mt-4 space-y-4 text-sm">
           <div>
-            <h4 className="font-semibold text-green-900 dark:text-green-200 mb-2">Basic First Aid Kit Contents</h4>
+            <h4 className="font-semibold text-green-900 dark:text-green-200 mb-2">{t('staffMedicalEmergency.basicFirstAidKitContents')}</h4>
             <div className="grid grid-cols-2 gap-3">
               <div className="flex items-start gap-2">
                 <span className="text-green-600">✓</span>
                 <div>
                   <p className="font-semibold text-green-900 dark:text-green-200">Bandages & Gauze</p>
-                  <p className="text-green-700 dark:text-green-300 text-xs">Multiple sizes for wound covering</p>
+                  <p className="text-green-700 dark:text-green-300 text-xs">{t('staffMedicalEmergency.multipleSizesForWoundCovering')}</p>
                 </div>
               </div>
               <div className="flex items-start gap-2">
                 <span className="text-green-600">✓</span>
                 <div>
                   <p className="font-semibold text-green-900 dark:text-green-200">Antiseptic Wipes</p>
-                  <p className="text-green-700 dark:text-green-300 text-xs">Clean and disinfect wounds</p>
+                  <p className="text-green-700 dark:text-green-300 text-xs">{t('staffMedicalEmergency.cleanAndDisinfectWounds')}</p>
                 </div>
               </div>
               <div className="flex items-start gap-2">
                 <span className="text-green-600">✓</span>
                 <div>
                   <p className="font-semibold text-green-900 dark:text-green-200">Elastic Bandages</p>
-                  <p className="text-green-700 dark:text-green-300 text-xs">For sprains and strains</p>
+                  <p className="text-green-700 dark:text-green-300 text-xs">{t('staffMedicalEmergency.forSprainsAndStrains')}</p>
                 </div>
               </div>
               <div className="flex items-start gap-2">
@@ -493,12 +495,12 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
         },
       }),
     onSuccess: () => {
-      toast.success('Medical emergency alert triggered!');
+      toast.success(t('staffMedicalEmergency.medicalEmergencyAlertTriggered'));
       setIsOpen(false);
       onSuccess();
     },
     onError: () => {
-      toast.error('Failed to trigger emergency alert');
+      toast.error(t('staffMedicalEmergency.failedToTriggerEmergencyAlert'));
     },
   });
 
@@ -518,7 +520,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center mb-4">
-          <h3 className="text-xl font-semibold text-red-700 dark:text-red-300">Trigger Medical Emergency Alert</h3>
+          <h3 className="text-xl font-semibold text-red-700 dark:text-red-300">{t('staffMedicalEmergency.triggerMedicalEmergencyAlert')}</h3>
           <button
             onClick={() => setIsOpen(false)}
             className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200"
@@ -536,12 +538,12 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
               className="w-full border rounded px-3 py-2"
             >
               <option value="medical_emergency">General Medical Emergency</option>
-              <option value="cardiac_event">Cardiac Event (Heart Attack, Arrhythmia)</option>
-              <option value="respiratory_distress">Respiratory Distress (Choking, Asthma)</option>
-              <option value="severe_injury">Severe Injury (Trauma, Bleeding)</option>
+              <option value="cardiac_event">{t('staffMedicalEmergency.cardiacEventHeartAttackArrhythmia')}</option>
+              <option value="respiratory_distress">{t('staffMedicalEmergency.respiratoryDistressChokingAsthma')}</option>
+              <option value="severe_injury">{t('staffMedicalEmergency.severeInjuryTraumaBleeding')}</option>
               <option value="allergic_reaction">Allergic Reaction</option>
               <option value="unconscious_unresponsive">Unconscious/Unresponsive</option>
-              <option value="acute_mental_health">Acute Mental Health Crisis</option>
+              <option value="acute_mental_health">{t('staffMedicalEmergency.acuteMentalHealthCrisis')}</option>
             </select>
           </div>
 
@@ -557,12 +559,12 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
           </div>
 
           <div>
-            <label className="block font-semibold text-earth-700 dark:text-earth-200 mb-2">Patron ID (if known)</label>
+            <label className="block font-semibold text-earth-700 dark:text-earth-200 mb-2">{t('staffMedicalEmergency.patronIdIfKnown')}</label>
             <input
               type="number"
               value={patronId}
               onChange={(e) => setPatronId(e.target.value)}
-              placeholder="Leave blank if unknown"
+              placeholder={t('staffMedicalEmergency.leaveBlankIfUnknown')}
               className="w-full border rounded px-3 py-2"
             />
           </div>
@@ -575,7 +577,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
               className="w-full border rounded px-3 py-2"
             >
               <option value="alert">Alert & Responsive</option>
-              <option value="responsive">Responsive to Pain/Voice</option>
+              <option value="responsive">{t('staffMedicalEmergency.responsiveToPainVoice')}</option>
               <option value="unresponsive">Unresponsive</option>
             </select>
           </div>
@@ -610,7 +612,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Any other relevant information for responders..."
+              placeholder={t('staffMedicalEmergency.anyOtherRelevantInformationFor')}
               className="w-full border rounded px-3 py-2 h-20"
             />
           </div>
@@ -673,7 +675,7 @@ function ActiveEmergencyCard({ alert, onRefresh }: { alert: any; onRefresh: () =
       setShowResolve(false);
       onRefresh();
     },
-    onError: () => toast.error('Failed to resolve emergency'),
+    onError: () => toast.error(t('staffMedicalEmergency.failedToResolveEmergency')),
   });
 
   return (
@@ -842,10 +844,10 @@ export default function StaffMedicalEmergencyPage() {
   }
 
   return (
-    <StaffLayout title="Medical Emergency Response System">
+    <StaffLayout title={t('staffMedicalEmergency.medicalEmergencyResponseSystem')}>
         <div className="max-w-6xl mx-auto">
           <div className="mb-6">
-            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-2">Medical Emergency Response System</h1>
+            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-2">{t('staffMedicalEmergency.medicalEmergencyResponseSystem2')}</h1>
             <p className="text-earth-600 dark:text-earth-300">
               Coordinated medical emergency response with staff training, equipment locations, and patron medical info
             </p>
@@ -900,7 +902,7 @@ export default function StaffMedicalEmergencyPage() {
               ) : (
                 <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-8 text-center">
                   <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto mb-3" />
-                  <p className="text-earth-600 dark:text-earth-300 font-semibold">No active medical emergencies</p>
+                  <p className="text-earth-600 dark:text-earth-300 font-semibold">{t('staffMedicalEmergency.noActiveMedicalEmergencies')}</p>
                 </div>
               )}
             </div>
@@ -941,7 +943,7 @@ export default function StaffMedicalEmergencyPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-earth-600 dark:text-earth-300">No staff with medical training currently</p>
+                  <p className="text-earth-600 dark:text-earth-300">{t('staffMedicalEmergency.noStaffWithMedicalTraining')}</p>
                 )}
               </div>
 
@@ -981,7 +983,7 @@ export default function StaffMedicalEmergencyPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-earth-600 dark:text-earth-300">No AED locations registered</p>
+                  <p className="text-earth-600 dark:text-earth-300">{t('staffMedicalEmergency.noAedLocationsRegistered')}</p>
                 )}
               </div>
 
@@ -1017,7 +1019,7 @@ export default function StaffMedicalEmergencyPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-earth-600 dark:text-earth-300">No first aid kit locations registered</p>
+                  <p className="text-earth-600 dark:text-earth-300">{t('staffMedicalEmergency.noFirstAidKitLocations')}</p>
                 )}
               </div>
             </div>

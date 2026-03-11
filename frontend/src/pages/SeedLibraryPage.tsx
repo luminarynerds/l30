@@ -29,6 +29,7 @@ import {
   type StrainType as ApiStrainType,
   type StrainSearchParams,
 } from '../api/cannabis-api'
+import { useTranslation } from '@/i18n'
 
 interface FAQ {
   question: string
@@ -46,19 +47,19 @@ const strainTypeInfos: StrainTypeInfo[] = [
   {
     id: 'indica',
     name: 'Indica',
-    description: 'Known for relaxing, calming effects. Often used in the evening for rest and relaxation.',
+    description: t('seedLibrary.knownForRelaxingCalmingEffects'),
     effects: ['Relaxation', 'Sleep Aid', 'Pain Relief', 'Appetite Stimulation'],
   },
   {
     id: 'sativa',
     name: 'Sativa',
-    description: 'Known for uplifting, energizing effects. Often used during the day for creativity and focus.',
+    description: t('seedLibrary.knownForUpliftingEnergizingEffects'),
     effects: ['Energy', 'Creativity', 'Focus', 'Mood Enhancement'],
   },
   {
     id: 'hybrid',
     name: 'Hybrid',
-    description: 'A combination of Indica and Sativa genetics, offering balanced effects based on the specific cross.',
+    description: t('seedLibrary.aCombinationOfIndicaAnd'),
     effects: ['Balanced Effects', 'Customizable Experience', 'Variety of Options'],
   },
 ]
@@ -104,6 +105,7 @@ interface AgeVerificationGateProps {
 }
 
 function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificationGateProps): React.ReactElement {
+  const { t } = useTranslation()
   const [birthDate, setBirthDate] = useState('')
   const [error, setError] = useState('')
   const [agreed, setAgreed] = useState(false)
@@ -492,7 +494,7 @@ function SeedLibraryContent(): React.ReactElement {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
                   <input
                     type="text"
-                    placeholder="Search by strain name, effects, or terpenes..."
+                    placeholder={t('seedLibrary.searchByStrainNameEffects')}
                     aria-label="Search cannabis strains"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -518,7 +520,7 @@ function SeedLibraryContent(): React.ReactElement {
                   value={selectedType}
                   onChange={(e) => setSelectedType(e.target.value as ApiStrainType | '')}
                   className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  aria-label="Filter by strain type"
+                  aria-label={t('seedLibrary.filterByStrainType')}
                 >
                   <option value="">All Types</option>
                   <option value="indica">Indica</option>
@@ -557,8 +559,8 @@ function SeedLibraryContent(): React.ReactElement {
             ) : (
               <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
                 <Leaf className="w-12 h-12 mx-auto mb-4 opacity-50" aria-hidden="true" />
-                <p>No strains found matching your search.</p>
-                <p className="text-sm mt-2">Try adjusting your search terms or filters.</p>
+                <p>{t('seedLibrary.noStrainsFoundMatchingYour')}</p>
+                <p className="text-sm mt-2">{t('seedLibrary.tryAdjustingYourSearchTerms')}</p>
               </div>
             )}
           </section>
@@ -679,19 +681,19 @@ function SeedLibraryContent(): React.ReactElement {
                 <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   <li className="flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Start with low doses and go slow</span>
+                    <span>{t('seedLibrary.startWithLowDosesAnd')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Consult healthcare providers for medical use</span>
+                    <span>{t('seedLibrary.consultHealthcareProvidersForMedical')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Store safely away from children and pets</span>
+                    <span>{t('seedLibrary.storeSafelyAwayFromChildren')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Know your local laws and regulations</span>
+                    <span>{t('seedLibrary.knowYourLocalLawsAnd')}</span>
                   </li>
                 </ul>
               </div>
@@ -700,19 +702,19 @@ function SeedLibraryContent(): React.ReactElement {
                 <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   <li className="flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Drive or operate machinery while impaired</span>
+                    <span>{t('seedLibrary.driveOrOperateMachineryWhile')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Mix with alcohol or other substances</span>
+                    <span>{t('seedLibrary.mixWithAlcoholOrOther')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Use if pregnant or breastfeeding</span>
+                    <span>{t('seedLibrary.useIfPregnantOrBreastfeeding')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Share with minors under any circumstances</span>
+                    <span>{t('seedLibrary.shareWithMinorsUnderAny')}</span>
                   </li>
                 </ul>
               </div>

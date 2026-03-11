@@ -76,7 +76,7 @@ export default function TeacherReadingListsPage() {
       }
     } catch (error) {
       console.error('Error fetching schools:', error)
-      toast.error('Failed to load schools')
+      toast.error(t('teacherReadingLists.failedToLoadSchools'))
     }
   }
 
@@ -91,7 +91,7 @@ export default function TeacherReadingListsPage() {
       }
     } catch (error) {
       console.error('Error fetching reading lists:', error)
-      toast.error('Failed to load reading lists')
+      toast.error(t('teacherReadingLists.failedToLoadReadingLists'))
     } finally {
       setLoading(false)
     }
@@ -106,7 +106,7 @@ export default function TeacherReadingListsPage() {
       }
     } catch (error) {
       console.error('Error fetching list items:', error)
-      toast.error('Failed to load reading list items')
+      toast.error(t('teacherReadingLists.failedToLoadReadingList'))
     }
   }
 
@@ -150,7 +150,7 @@ export default function TeacherReadingListsPage() {
       }
     } catch (error) {
       console.error('Error requesting list:', error)
-      toast.error('Failed to request reading list')
+      toast.error(t('teacherReadingLists.failedToRequestReadingList'))
     }
   }
 

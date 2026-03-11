@@ -4,6 +4,7 @@ import { Loader2, CheckCircle } from 'lucide-react'
 import { registerForProgram, type ReadingProgram, type ReadingRegistrationCreate } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import { Modal } from './ui/Modal'
+import { useTranslation } from '@/i18n'
 
 interface ProgramRegistrationModalProps {
   program: ReadingProgram
@@ -14,6 +15,7 @@ export default function ProgramRegistrationModal({
   program,
   onClose,
 }: ProgramRegistrationModalProps): React.ReactElement {
+  const { t } = useTranslation()
   const { token } = useAuth()
   const queryClient = useQueryClient()
   const [success, setSuccess] = useState(false)
@@ -154,8 +156,8 @@ export default function ProgramRegistrationModal({
 
                 <div className="p-4 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800/60 space-y-3">
                   <div>
-                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Senior support options (optional)</p>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Personalized options to support your experience.</p>
+                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('components.programRegistration.seniorSupportOptionsOptional')}</p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.programRegistration.personalizedOptionsToSupportYour')}</p>
                   </div>
 
                   <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream/80">
@@ -176,7 +178,7 @@ export default function ProgramRegistrationModal({
                       onChange={(e) => setTransportationNotes(e.target.value)}
                       className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                       rows={2}
-                      placeholder="Preferred pickup windows, driver notes, route requests"
+                      placeholder={t('components.programRegistration.preferredPickupWindowsDriverNotes')}
                     />
                   </div>
 
@@ -214,7 +216,7 @@ export default function ProgramRegistrationModal({
                       onChange={(e) => setHomeDeliveryNotes(e.target.value)}
                       className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                       rows={2}
-                      placeholder="Delivery or porch drop-off instructions"
+                      placeholder={t('components.programRegistration.deliveryOrPorchDropOff')}
                     />
                   )}
 
@@ -229,13 +231,13 @@ export default function ProgramRegistrationModal({
                   </label>
 
                   <div>
-                    <label htmlFor="senior_center_partner" className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Senior center partnership tools</label>
+                    <label htmlFor="senior_center_partner" className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">{t('components.programRegistration.seniorCenterPartnershipTools')}</label>
                     <input
                       id="senior_center_partner"
                       value={seniorCenterPartner}
                       onChange={(e) => setSeniorCenterPartner(e.target.value)}
                       className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-                      placeholder="Partner site or coordinator"
+                      placeholder={t('components.programRegistration.partnerSiteOrCoordinator')}
                     />
                   </div>
 
@@ -247,7 +249,7 @@ export default function ProgramRegistrationModal({
                       onChange={(e) => setAccessibilityNeeds(e.target.value)}
                       className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                       rows={2}
-                      placeholder="Hearing, vision, mobility, or communication preferences"
+                      placeholder={t('components.programRegistration.hearingVisionMobilityOrCommunication')}
                     />
                   </div>
 
@@ -266,10 +268,10 @@ export default function ProgramRegistrationModal({
                 <div className="bg-lsc-cream dark:bg-lsc-brown/30 p-3 rounded-xl text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   <p className="mb-2 font-medium">What happens next:</p>
                   <ul className="space-y-1 text-xs list-disc list-inside">
-                    <li>You'll join the program and start tracking your reading</li>
-                    <li>Log your reading entries to track progress toward your goal</li>
-                    <li>Earn badges and achievements as you reach milestones</li>
-                    <li>Check your progress anytime from your dashboard</li>
+                    <li>{t('components.programRegistration.youLlJoinTheProgram')}</li>
+                    <li>{t('components.programRegistration.logYourReadingEntriesTo')}</li>
+                    <li>{t('components.programRegistration.earnBadgesAndAchievementsAs')}</li>
+                    <li>{t('components.programRegistration.checkYourProgressAnytimeFrom')}</li>
                   </ul>
                 </div>
 

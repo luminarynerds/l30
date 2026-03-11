@@ -4,6 +4,7 @@ import { Eye, ThumbsUp, Trash2 } from 'lucide-react';
 import api from '../../api/api';
 import ArticleViewer from './ArticleViewer';
 import toast from 'react-hot-toast';
+import { useTranslation } from '@/i18n'
 
 interface Article {
   id: number;
@@ -17,6 +18,7 @@ interface Article {
 }
 
 export default function BookmarkedArticles() {
+  const { t } = useTranslation()
   const [selectedArticle, setSelectedArticle] = useState<number | null>(null);
   const queryClient = useQueryClient();
 
@@ -61,7 +63,7 @@ export default function BookmarkedArticles() {
   if (!articles || articles.length === 0) {
     return (
       <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
-        <p className="text-earth-600 dark:text-earth-300 mb-4">No bookmarked articles yet.</p>
+        <p className="text-earth-600 dark:text-earth-300 mb-4">{t('components.knowledgeBase.bookmarkedArticles.noBookmarkedArticlesYet')}</p>
         <p className="text-sm text-earth-600 dark:text-earth-300">
           Visit the Articles section and click the bookmark icon on any article to save it here.
         </p>

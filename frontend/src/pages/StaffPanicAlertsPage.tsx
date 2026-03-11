@@ -15,8 +15,10 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { acknowledgePanicAlert, resolvePanicAlert } from '../api/panic-alert-api'
+import { useTranslation } from '@/i18n'
 
 export default function StaffPanicAlertsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { user } = useAuth()
   const { activeAlerts, activeAlertsLoading, loadActiveAlerts } = usePanicAlert()
@@ -48,7 +50,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
         <div className="text-center">
           <AlertTriangle className="w-12 h-12 text-red-500 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">Access Denied</h1>
-          <p className="text-earth-600 dark:text-earth-300">You do not have permission to access this page.</p>
+          <p className="text-earth-600 dark:text-earth-300">{t('staffPanicAlerts.youDoNotHavePermission')}</p>
         </div>
       </div>
     )
@@ -61,7 +63,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
       toast.success('Alert acknowledged')
       await loadActiveAlerts()
     } catch (error: unknown) {
-      toast.error('Failed to acknowledge alert')
+      toast.error(t('staffPanicAlerts.failedToAcknowledgeAlert'))
       console.error(error)
     } finally {
       setAcknowledging((prev) => ({ ...prev, [alertId]: false }))
@@ -70,7 +72,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
 
   const handleResolve = async (alertId: number) => {
     if (!resolutionNotes[alertId]?.trim()) {
-      toast.error('Please enter resolution notes')
+      toast.error(t('staffPanicAlerts.pleaseEnterResolutionNotes'))
       return
     }
 
@@ -85,7 +87,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
       })
       await loadActiveAlerts()
     } catch (error: unknown) {
-      toast.error('Failed to resolve alert')
+      toast.error(t('staffPanicAlerts.failedToResolveAlert'))
       console.error(error)
     } finally {
       setResolving((prev) => ({ ...prev, [alertId]: false }))
@@ -304,7 +306,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                         <div className="flex-1 flex gap-2">
                           <input
                             type="text"
-                            placeholder="How was this resolved?"
+                            placeholder={t('staffPanicAlerts.howWasThisResolved')}
                             value={resolutionNotes[alert.id] || ''}
                             onChange={(e) =>
                               setResolutionNotes((prev) => ({

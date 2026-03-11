@@ -18,8 +18,10 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
+import { useTranslation } from '@/i18n'
 
 export default function EmergencyOperationsOfflineModePage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -80,7 +82,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
       setSyncData(syncStats)
     } catch (error: unknown) {
       console.error("Error loading offline mode data:", error)
-      toast.error("Failed to load offline mode data")
+      toast.error(t('emergencyOperationsOfflineMode.failedToLoadOfflineMode'))
     } finally {
       setIsLoading(false)
     }
@@ -88,12 +90,12 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
 
   const handleActivateOfflineMode = async () => {
     if (!activateForm.reason.trim()) {
-      toast.error("Please provide a reason for offline mode activation")
+      toast.error(t('emergencyOperationsOfflineMode.pleaseProvideAReasonFor'))
       return
     }
 
     if (activateForm.affected_services.length === 0) {
-      toast.error("Please select at least one affected service")
+      toast.error(t('emergencyOperationsOfflineMode.pleaseSelectAtLeastOne'))
       return
     }
 
@@ -107,7 +109,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
         ...(activateForm.estimated_restoration ? { estimated_restoration: activateForm.estimated_restoration } : {}),
       })
 
-      toast.success("Offline mode activated successfully")
+      toast.success(t('emergencyOperationsOfflineMode.offlineModeActivatedSuccessfully'))
       setShowActivateModal(false)
       setActivateForm({
         reason: "",
@@ -119,7 +121,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
       loadOfflineModeData()
     } catch (error: unknown) {
       console.error("Error activating offline mode:", error)
-      toast.error("Failed to activate offline mode")
+      toast.error(t('emergencyOperationsOfflineMode.failedToActivateOfflineMode'))
     } finally {
       setIsSaving(false)
     }
@@ -131,12 +133,12 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
     try {
       setIsSaving(true)
       await emergencyOperationsAPI.offlineMode.deactivateOfflineMode(offlineStatus.mode_details.id)
-      toast.success("Offline mode deactivated. System is restoring...")
+      toast.success(t('emergencyOperationsOfflineMode.offlineModeDeactivatedSystemIs'))
       setShowDeactivateModal(false)
       loadOfflineModeData()
     } catch (error: unknown) {
       console.error("Error deactivating offline mode:", error)
-      toast.error("Failed to deactivate offline mode")
+      toast.error(t('emergencyOperationsOfflineMode.failedToDeactivateOfflineMode'))
     } finally {
       setIsSaving(false)
     }
@@ -161,7 +163,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
             </button>
             <div>
               <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Offline Mode Management</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">Enable operations during system outages</p>
+              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsOfflineMode.enableOperationsDuringSystemOutages')}</p>
             </div>
           </div>
         </div>
@@ -207,7 +209,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                   </p>
                 </div>
               ) : (
-                <p className="text-green-800 dark:text-green-300 mt-2">All systems operational. No offline mode active.</p>
+                <p className="text-green-800 dark:text-green-300 mt-2">{t('emergencyOperationsOfflineMode.allSystemsOperationalNoOffline')}</p>
               )}
             </div>
             <div className="flex gap-2 flex-shrink-0">
@@ -327,23 +329,23 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-3">
-              <h4 className="font-semibold text-earth-900 dark:text-earth-50">Available During Offline Mode:</h4>
+              <h4 className="font-semibold text-earth-900 dark:text-earth-50">{t('emergencyOperationsOfflineMode.availableDuringOfflineMode')}</h4>
               <ul className="space-y-2 text-sm text-earth-700 dark:text-earth-200">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>Paper-based checkout and return procedures</span>
+                  <span>{t('emergencyOperationsOfflineMode.paperBasedCheckoutAndReturn')}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>Manual hold and renewal processing</span>
+                  <span>{t('emergencyOperationsOfflineMode.manualHoldAndRenewalProcessing')}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>Patron information lookup via backup system</span>
+                  <span>{t('emergencyOperationsOfflineMode.patronInformationLookupViaBackup')}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>Transaction logging for later sync</span>
+                  <span>{t('emergencyOperationsOfflineMode.transactionLoggingForLaterSync')}</span>
                 </li>
               </ul>
             </div>
@@ -375,12 +377,12 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
             Staff Instructions During Offline Mode
           </h3>
           <ol className="space-y-2 text-sm text-yellow-900 dark:text-yellow-200 list-decimal list-inside">
-            <li>Print paper backup forms for all transactions</li>
-            <li>Record all patron activity on paper forms</li>
-            <li>Verify patron information manually from backup records</li>
-            <li>Store completed forms in secure location</li>
-            <li>Prepare for automatic sync when system comes back online</li>
-            <li>Contact management with questions or issues</li>
+            <li>{t('emergencyOperationsOfflineMode.printPaperBackupFormsFor')}</li>
+            <li>{t('emergencyOperationsOfflineMode.recordAllPatronActivityOn')}</li>
+            <li>{t('emergencyOperationsOfflineMode.verifyPatronInformationManuallyFrom')}</li>
+            <li>{t('emergencyOperationsOfflineMode.storeCompletedFormsInSecure')}</li>
+            <li>{t('emergencyOperationsOfflineMode.prepareForAutomaticSyncWhen')}</li>
+            <li>{t('emergencyOperationsOfflineMode.contactManagementWithQuestionsOr')}</li>
           </ol>
         </div>
 
@@ -400,7 +402,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
 
             <div className="space-y-4">
               <div>
-                <label className="block font-semibold mb-2">Reason for Offline Mode *</label>
+                <label className="block font-semibold mb-2">{t('emergencyOperationsOfflineMode.reasonForOfflineMode')}</label>
                 <textarea
                   value={activateForm.reason}
                   onChange={(e) => setActivateForm({ ...activateForm, reason: e.target.value })}
@@ -503,10 +505,10 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
             </p>
 
             <ul className="space-y-2 text-sm text-earth-700 dark:text-earth-200 mb-6 list-disc list-inside">
-              <li>End paper backup procedures</li>
-              <li>Begin automatic data synchronization</li>
+              <li>{t('emergencyOperationsOfflineMode.endPaperBackupProcedures')}</li>
+              <li>{t('emergencyOperationsOfflineMode.beginAutomaticDataSynchronization')}</li>
               <li>Process {syncData.pending} pending items</li>
-              <li>Resume normal system operations</li>
+              <li>{t('emergencyOperationsOfflineMode.resumeNormalSystemOperations')}</li>
             </ul>
 
             <div className="flex gap-3">

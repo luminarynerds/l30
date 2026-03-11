@@ -60,6 +60,7 @@ import {
   type DiscussionThread,
   type StaffQAResponse,
 } from '../api/cannabis-api'
+import { useTranslation } from '@/i18n'
 
 // ============================================================================
 // TYPES & CONSTANTS
@@ -634,6 +635,7 @@ function DiscussionCard({ thread }: { thread: DiscussionThread }): React.ReactEl
 // ============================================================================
 
 function DrugInteractionsTab(): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <div className="space-y-6">
       {/* Disclaimer */}
@@ -725,8 +727,8 @@ function DrugInteractionsTab(): React.ReactElement {
               MedlinePlus (National Library of Medicine) <ExternalLink className="w-3 h-3" aria-hidden="true" />
             </a>
           </li>
-          <li>Consult your pharmacist — they have access to your full medication profile</li>
-          <li>Ask your primary care physician or specialist</li>
+          <li>{t('cannabis.consultYourPharmacistTheyHave')}</li>
+          <li>{t('cannabis.askYourPrimaryCarePhysician')}</li>
         </ul>
       </div>
     </div>
@@ -738,6 +740,7 @@ function DrugInteractionsTab(): React.ReactElement {
 // ============================================================================
 
 function CannabisContent(): React.ReactElement {
+  const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
   const [activeTab, setActiveTab] = useState<TabType>('strains')
   const [expandedTypes, setExpandedTypes] = useState<Set<string>>(new Set())
@@ -995,7 +998,7 @@ function CannabisContent(): React.ReactElement {
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" aria-hidden="true" />
                       <input
                         type="text"
-                        placeholder="Search by name, effects, flavors, or terpenes..."
+                        placeholder={t('cannabis.searchByNameEffectsFlavors')}
                         aria-label="Search cannabis strains"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -1018,7 +1021,7 @@ function CannabisContent(): React.ReactElement {
                     <select
                       value={selectedType}
                       onChange={(e) => setSelectedType(e.target.value as ApiStrainType | '')}
-                      aria-label="Filter by strain type"
+                      aria-label={t('cannabis.filterByStrainType')}
                       className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-green-500"
                     >
                       <option value="">All Types</option>
@@ -1029,7 +1032,7 @@ function CannabisContent(): React.ReactElement {
                     <select
                       value={thcMax}
                       onChange={(e) => setThcMax(e.target.value)}
-                      aria-label="Filter by max THC"
+                      aria-label={t('cannabis.filterByMaxThc')}
                       className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-green-500"
                     >
                       <option value="">Any THC Level</option>
@@ -1087,7 +1090,7 @@ function CannabisContent(): React.ReactElement {
                   <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/70">
                     <Leaf className="w-12 h-12 mx-auto mb-4 opacity-40" aria-hidden="true" />
                     <p className="font-medium">No strains found.</p>
-                    <p className="text-sm mt-1">Try adjusting your search terms or clearing filters.</p>
+                    <p className="text-sm mt-1">{t('cannabis.tryAdjustingYourSearchTerms')}</p>
                   </div>
                 )}
               </section>
@@ -1106,7 +1109,7 @@ function CannabisContent(): React.ReactElement {
                     {popularStrains.map((strain) => <StrainCard key={strain.id} strain={strain} />)}
                   </div>
                 ) : (
-                  <p className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/70">No popular strains available yet.</p>
+                  <p className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/70">{t('cannabis.noPopularStrainsAvailableYet')}</p>
                 )}
               </section>
             )}
@@ -1208,7 +1211,7 @@ function CannabisContent(): React.ReactElement {
             ) : (
               <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
                 <FlaskConical className="w-12 h-12 mx-auto mb-4 text-green-600 dark:text-green-400 opacity-40" aria-hidden="true" />
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Terpene information is being prepared. Check back soon.</p>
+                <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('cannabis.terpeneInformationIsBeingPrepared')}</p>
               </div>
             )}
 
@@ -1245,7 +1248,7 @@ function CannabisContent(): React.ReactElement {
             ) : (
               <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
                 <GraduationCap className="w-12 h-12 mx-auto mb-4 text-green-600 dark:text-green-400 opacity-40" aria-hidden="true" />
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Educational resources are being prepared. Check back soon.</p>
+                <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('cannabis.educationalResourcesAreBeingPrepared')}</p>
               </div>
             )}
 
@@ -1286,8 +1289,8 @@ function CannabisContent(): React.ReactElement {
             ) : (
               <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
                 <Calendar className="w-12 h-12 mx-auto mb-4 text-green-600 dark:text-green-400 opacity-40" aria-hidden="true" />
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/70">No upcoming events at this time.</p>
-                <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">Check back soon for new events.</p>
+                <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('cannabis.noUpcomingEventsAtThis')}</p>
+                <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">{t('cannabis.checkBackSoonForNew')}</p>
               </div>
             )}
           </div>
@@ -1328,7 +1331,7 @@ function CannabisContent(): React.ReactElement {
               <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
                 <MessageSquare className="w-12 h-12 mx-auto mb-4 text-green-600 dark:text-green-400 opacity-40" aria-hidden="true" />
                 <p className="text-lsc-dark/60 dark:text-lsc-cream/70">No discussions yet.</p>
-                <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">Be the first to start a discussion.</p>
+                <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">{t('cannabis.beTheFirstToStart')}</p>
               </div>
             )}
           </div>
@@ -1447,6 +1450,7 @@ function CannabisContent(): React.ReactElement {
 // ============================================================================
 
 export default function CannabisPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { isAuthenticated } = useAuth()
   const [isVerified, setIsVerified] = useState<boolean | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)

@@ -3,6 +3,7 @@ import { ChevronDown, Clock, Zap, Heart, MessageCircle, DollarSign, CheckCircle,
 import { LegalCollection, recordCollectionFeedback } from '@/api/legal-api'
 import SaveButton from './SaveButton'
 import RelatedCollections from './RelatedCollections'
+import { useTranslation } from '@/i18n'
 
 interface LegalCollectionCardProps {
   collection: LegalCollection
@@ -17,6 +18,7 @@ export default function LegalCollectionCard({
   relatedCollections,
   onRelatedCollectionClick
 }: LegalCollectionCardProps): React.ReactElement {
+  const { t } = useTranslation()
   const [isExpanded, setIsExpanded] = useState(false)
   const [feedbackSubmitted, setFeedbackSubmitted] = useState<boolean | null>(null)
 
@@ -234,7 +236,7 @@ export default function LegalCollectionCard({
           <a
             href="/contact?topic=legal-resources"
             className="flex items-center justify-center gap-2 flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium transition-colors"
-            title="Book a consultation with library staff"
+            title={t('components.legal.legalCollectionCard.bookAConsultationWithLibrary')}
           >
             <AlertCircle className="w-4 h-4" />
             Ask a Librarian
@@ -273,7 +275,7 @@ export default function LegalCollectionCard({
                 <button
                   onClick={() => handleFeedback(false)}
                   className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
-                  title="This was not helpful"
+                  title={t('components.legal.legalCollectionCard.thisWasNotHelpful')}
                 >
                   <MessageCircle className="w-3 h-3" />
                   Not helpful

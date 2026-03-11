@@ -10,8 +10,10 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import * as rfidSimulatorApi from "../api/rfid-simulator-api"
+import { useTranslation } from '@/i18n'
 
 const API_BASE = `${API_ROOT}/rfid`
+  const { t } = useTranslation()
 
 // Types for RFID readers and sessions from main RFID API
 interface RFIDReader {
@@ -127,7 +129,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
   // Check authentication
   useEffect(() => {
     if (!authLoading && (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role))) {
-      toast.error("Admin access required for RFID Simulator")
+      toast.error(t('rFIDSimulator.adminAccessRequiredForRfid'))
       navigate("/staff/rfid")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -189,7 +191,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
   // Simulate single tag read
   const handleSimulateScan = async () => {
     if (!token || !selectedSession) {
-      toast.error("Please select an active session")
+      toast.error(t('rFIDSimulator.pleaseSelectAnActiveSession'))
       return
     }
     setIsLoading(true)
@@ -211,7 +213,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
   // Simulate batch read
   const handleSimulateBatchScan = async () => {
     if (!token || !selectedSession) {
-      toast.error("Please select an active session")
+      toast.error(t('rFIDSimulator.pleaseSelectAnActiveSession2'))
       return
     }
     setIsLoading(true)
@@ -232,7 +234,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
   // Simulate security alert
   const handleSimulateSecurityAlert = async () => {
     if (!token || !selectedReader) {
-      toast.error("Please select a reader")
+      toast.error(t('rFIDSimulator.pleaseSelectAReader'))
       return
     }
     setIsLoading(true)
@@ -254,7 +256,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
   // Simulate reader status change
   const handleSimulateStatusChange = async () => {
     if (!token || !statusForm.reader_id) {
-      toast.error("Please select a reader")
+      toast.error(t('rFIDSimulator.pleaseSelectAReader2'))
       return
     }
     setIsLoading(true)
@@ -276,7 +278,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
   // Start auto-scan
   const handleStartAutoScan = async () => {
     if (!token || !selectedSession) {
-      toast.error("Please select an active session")
+      toast.error(t('rFIDSimulator.pleaseSelectAnActiveSession3'))
       return
     }
     setIsLoading(true)
@@ -321,7 +323,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
   // Create test tags
   const handleCreateTestTags = async () => {
     if (!token || !testTagsForm.reader_id) {
-      toast.error("Please select a reader")
+      toast.error(t('rFIDSimulator.pleaseSelectAReader3'))
       return
     }
     setIsLoading(true)
@@ -347,7 +349,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                 <FlaskConical className="w-7 h-7 text-lsc-orange" />
                 RFID Simulator
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Test RFID functionality without physical hardware (Development Only)</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('rFIDSimulator.testRfidFunctionalityWithoutPhysical')}</p>
             </div>
             <div className="flex items-center gap-2">
               <span className="px-3 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 text-sm font-medium rounded-full flex items-center gap-1">
@@ -469,7 +471,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                 </div>
 
                 {readers.length === 0 ? (
-                  <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">No readers found. Create a simulated reader to get started.</p>
+                  <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">{t('rFIDSimulator.noReadersFoundCreateA')}</p>
                 ) : (
                   <div className="grid gap-4">
                     {readers.map((reader) => (
@@ -568,7 +570,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Tag ID (optional, random if empty)</label>
+                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('rFIDSimulator.tagIdOptionalRandomIf')}</label>
                       <input
                         type="text"
                         value={tagSimForm.tag_id}
@@ -589,7 +591,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Found at Location (optional)</label>
+                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('rFIDSimulator.foundAtLocationOptional')}</label>
                       <input
                         type="text"
                         value={tagSimForm.found_at_location}
@@ -628,7 +630,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Delay Between Scans (ms)</label>
+                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('rFIDSimulator.delayBetweenScansMs')}</label>
                       <input
                         type="number"
                         value={batchForm.delay_ms}
@@ -675,7 +677,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
                     <Plus className="w-4 h-4" />Create Test Tags
                   </h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">Create test RFID tags linked to existing catalog items</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('rFIDSimulator.createTestRfidTagsLinked')}</p>
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Reader</label>
@@ -739,7 +741,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                         type="text"
                         value={securityForm.tag_id}
                         onChange={(e) => setSecurityForm({ ...securityForm, tag_id: e.target.value })}
-                        placeholder="Leave empty for random tag"
+                        placeholder={t('rFIDSimulator.leaveEmptyForRandomTag')}
                         className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono"
                       />
                     </div>
@@ -751,7 +753,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                           onChange={(e) => setSecurityForm({ ...securityForm, use_registered_tag: e.target.checked })}
                           className="w-4 h-4 rounded border-lsc-border"
                         />
-                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">Use Registered Tag (linked to item)</span>
+                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">{t('rFIDSimulator.useRegisteredTagLinkedTo')}</span>
                       </label>
                     </div>
                   </div>
@@ -916,7 +918,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                     </button>
                   </div>
                   {scanResults.length === 0 ? (
-                    <p className="text-center py-4 text-lsc-dark/70 dark:text-lsc-cream/70">No scan results yet</p>
+                    <p className="text-center py-4 text-lsc-dark/70 dark:text-lsc-cream/70">{t('rFIDSimulator.noScanResultsYet')}</p>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full">
@@ -973,7 +975,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                     </button>
                   </div>
                   {statusChanges.length === 0 ? (
-                    <p className="text-center py-4 text-lsc-dark/70 dark:text-lsc-cream/70">No status changes yet</p>
+                    <p className="text-center py-4 text-lsc-dark/70 dark:text-lsc-cream/70">{t('rFIDSimulator.noStatusChangesYet')}</p>
                   ) : (
                     <div className="space-y-2">
                       {statusChanges.slice(0, 10).map((change, idx) => (
@@ -1028,7 +1030,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Create Simulated Reader</h2>
-              <button onClick={() => setShowCreateReaderForm(false)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark rounded-xl" aria-label="Close create reader form"><X aria-hidden="true" className="w-5 h-5" /></button>
+              <button onClick={() => setShowCreateReaderForm(false)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark rounded-xl" aria-label={t('rFIDSimulator.closeCreateReaderForm')}><X aria-hidden="true" className="w-5 h-5" /></button>
             </div>
             <form onSubmit={handleCreateReader} className="p-6 space-y-4">
               <div>

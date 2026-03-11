@@ -27,6 +27,7 @@ import {
   type AccountPaymentMethod,
   type TransactionType,
 } from "../../../api/domains/staff/patron-account-api"
+import { useTranslation } from '@/i18n'
 
 interface PatronAccountTabProps {
   selectedPatron: Patron | null
@@ -64,6 +65,7 @@ function getTransactionBadge(type: TransactionType) {
 }
 
 export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProps) {
+  const { t } = useTranslation()
   const [account, setAccount] = useState<PatronAccountBalance | null>(null)
   const [transactions, setTransactions] = useState<TransactionListResponse | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -124,7 +126,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
     if (!token || !selectedPatron) return
     const amount = parseFloat(depositAmount)
     if (isNaN(amount) || amount <= 0) {
-      toast.error("Enter a valid amount")
+      toast.error(t('components.staff.patronAccountTab.enterAValidAmount'))
       return
     }
     setIsDepositing(true)
@@ -151,7 +153,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
     if (!token || !selectedPatron) return
     const amount = parseFloat(refundAmount)
     if (isNaN(amount) || amount <= 0) {
-      toast.error("Enter a valid amount")
+      toast.error(t('components.staff.patronAccountTab.enterAValidAmount2'))
       return
     }
     if (refundReason.length < 1) {

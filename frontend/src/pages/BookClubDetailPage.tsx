@@ -7,10 +7,12 @@ import {
 import { EmptyState } from '../components/ui/EmptyState'
 import { Button } from '@/components/ui/Button'
 import { getBookClub, joinBookClub, leaveBookClub, type BookClubDetail } from '../api/book-clubs-api'
+import { useTranslation } from '@/i18n'
 
 type DetailTab = 'about' | 'discussions' | 'meetings'
 
 export default function BookClubDetailPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const [activeTab, setActiveTab] = useState<DetailTab>('about')
   const [club, setClub] = useState<BookClubDetail | null>(null)
@@ -78,7 +80,7 @@ export default function BookClubDetailPage(): React.ReactElement {
         </Link>
         <EmptyState
           icon={BookOpen}
-          title="Book club not found"
+          title={t('bookClubDetail.bookClubNotFound')}
           description={error || 'This book club may have been removed or is no longer available.'}
           primaryAction={{ label: 'Browse Book Clubs', href: '/book-clubs' }}
           size="lg"

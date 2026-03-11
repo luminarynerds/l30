@@ -62,7 +62,7 @@ export async function staffCheckoutItem(token: string, patronId: number, barcode
 
 export async function staffCheckinItem(token: string, barcode: string): Promise<{ message: string; checkout: Checkout }> {
   try {
-    const checkout = await fetchApi<Checkout>(`/staff/checkin-barcode?barcode=${encodeURIComponent(barcode)}`, {
+    const checkout = await fetchApi<Checkout>(`/circulation/staff/checkin-barcode?barcode=${encodeURIComponent(barcode)}`, {
       method: 'POST',
       token,
     })

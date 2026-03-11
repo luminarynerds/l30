@@ -23,6 +23,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import * as techBookingAPI from '@/api/tech-booking-api'
+import { useTranslation } from '@/i18n'
 
 interface ResourceDistributionPanelProps {
   booking: techBookingAPI.BookingDetailResponse
@@ -33,6 +34,7 @@ export function ResourceDistributionPanel({
   booking,
   onResourcesSent,
 }: ResourceDistributionPanelProps) {
+  const { t } = useTranslation()
   const [selectedResources, setSelectedResources] = useState<number[]>([])
   const [newResource, setNewResource] = useState({
     title: '',
@@ -49,31 +51,31 @@ export function ResourceDistributionPanel({
   const libraryResources: Partial<techBookingAPI.TechResourceHandout>[] = [
     {
       title: 'Email Basics Guide',
-      description: 'Step-by-step guide to email setup, sending, and managing inbox',
+      description: t('components.techBooking.resourceDistributionPanel.stepByStepGuideTo'),
       resource_type: 'PDF Guide',
       resource_url: '#',
     },
     {
       title: 'Password Security Checklist',
-      description: 'Best practices for creating and managing strong passwords',
+      description: t('components.techBooking.resourceDistributionPanel.bestPracticesForCreatingAnd'),
       resource_type: 'Checklist',
       resource_url: '#',
     },
     {
       title: 'Smartphone Tips & Tricks',
-      description: 'Common smartphone features and how to use them',
+      description: t('components.techBooking.resourceDistributionPanel.commonSmartphoneFeaturesAndHow'),
       resource_type: 'Video Playlist',
       resource_url: '#',
     },
     {
       title: 'Online Safety Resources',
-      description: 'Protecting yourself from scams and phishing',
+      description: t('components.techBooking.resourceDistributionPanel.protectingYourselfFromScamsAnd'),
       resource_type: 'Website Link',
       resource_url: '#',
     },
     {
       title: 'Resume Building Template',
-      description: 'Template and tips for creating an effective resume',
+      description: t('components.techBooking.resourceDistributionPanel.templateAndTipsForCreating'),
       resource_type: 'Google Docs',
       resource_url: '#',
     },
@@ -83,7 +85,7 @@ export function ResourceDistributionPanel({
     mutationFn: (data: Partial<techBookingAPI.TechResourceHandout>) =>
       techBookingAPI.addResourceHandout(booking.id, data),
     onSuccess: () => {
-      toast.success('Resource added to booking')
+      toast.success(t('components.techBooking.resourceDistributionPanel.resourceAddedToBooking'))
       setNewResource({ title: '', description: '', resource_url: '', resource_type: '' })
       setIsAddingNew(false)
     },
@@ -95,7 +97,7 @@ export function ResourceDistributionPanel({
   const sendResourcesMutation = useMutation({
     mutationFn: () => techBookingAPI.sendResourcesToPatron(booking.id),
     onSuccess: () => {
-      toast.success('Resources sent to patron!')
+      toast.success(t('components.techBooking.resourceDistributionPanel.resourcesSentToPatron'))
       setSelectedResources([])
       onResourcesSent()
     },
@@ -112,7 +114,7 @@ export function ResourceDistributionPanel({
 
   const handleAddResource = () => {
     if (!newResource.title) {
-      toast.error('Please enter a resource title')
+      toast.error(t('components.techBooking.resourceDistributionPanel.pleaseEnterAResourceTitle'))
       return
     }
 
@@ -127,7 +129,7 @@ export function ResourceDistributionPanel({
 
   const handleSendResources = () => {
     if (selectedResources.length === 0) {
-      toast.error('Please select at least one resource')
+      toast.error(t('components.techBooking.resourceDistributionPanel.pleaseSelectAtLeastOne'))
       return
     }
 

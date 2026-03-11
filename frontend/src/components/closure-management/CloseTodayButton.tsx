@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { AlertCircle, AlertTriangle } from 'lucide-react'
 import { createBranchClosure } from '../../api/branch-api'
+import { useTranslation } from '@/i18n'
 
 interface CloseTodayButtonProps {
   branchId: number
@@ -13,6 +14,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
   onSuccess,
   onError,
 }) => {
+  const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [reason, setReason] = useState('')
@@ -99,7 +101,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                 <textarea
                   value={documentation}
                   onChange={(e) => setDocumentation(e.target.value)}
-                  placeholder="Detailed explanation of the closure..."
+                  placeholder={t('components.closureManagement.closeTodayButton.detailedExplanationOfTheClosure')}
                   rows={3}
                   className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-earth-700 dark:text-white"
                   disabled={isLoading}

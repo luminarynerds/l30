@@ -13,6 +13,7 @@ import {
   Info,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { useTranslation } from '@/i18n'
 interface HomeDeliveryConfig {
   home_delivery_default_checkout_days: number;
   home_delivery_reminder_days: number;
@@ -40,6 +41,7 @@ const DEFAULT_HOME_DELIVERY_CONFIG: HomeDeliveryConfig = {
 };
 
 export default function AdminHomeDeliverySettingsPage() {
+  const { t } = useTranslation()
   const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
   const [saving, setSaving] = useState(false);
   const [config, setConfig] = useState<HomeDeliveryConfig>(DEFAULT_HOME_DELIVERY_CONFIG);
@@ -76,7 +78,7 @@ export default function AdminHomeDeliverySettingsPage() {
       };
       await api.patch(`${API_BASE}/organization-features`, payload);
       await refetch();
-      toast.success('Home delivery settings updated successfully');
+      toast.success(t('admin.adminHomeDeliverySettings.homeDeliverySettingsUpdatedSuccessfully'));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       toast.error(err.response?.data?.detail || 'Failed to update home delivery settings');
@@ -135,7 +137,7 @@ export default function AdminHomeDeliverySettingsPage() {
                 onChange={(e) => handleNumberChange('home_delivery_default_checkout_days', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Loan period for delivered items</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminHomeDeliverySettings.loanPeriodForDeliveredItems')}</p>
             </div>
 
             <div>
@@ -150,7 +152,7 @@ export default function AdminHomeDeliverySettingsPage() {
                 onChange={(e) => handleNumberChange('home_delivery_max_items_per_delivery', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Maximum items per single delivery</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminHomeDeliverySettings.maximumItemsPerSingleDelivery')}</p>
             </div>
 
             <div>
@@ -179,7 +181,7 @@ export default function AdminHomeDeliverySettingsPage() {
                 onChange={(e) => handleNumberChange('home_delivery_feedback_delay_hours', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Wait time before requesting delivery feedback</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminHomeDeliverySettings.waitTimeBeforeRequestingDelivery')}</p>
             </div>
           </div>
         </div>
@@ -206,7 +208,7 @@ export default function AdminHomeDeliverySettingsPage() {
                 onChange={(e) => handleNumberChange('home_delivery_service_time_minutes', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Average time spent at each delivery stop</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminHomeDeliverySettings.averageTimeSpentAtEach')}</p>
             </div>
 
             <div>
@@ -222,7 +224,7 @@ export default function AdminHomeDeliverySettingsPage() {
                 onChange={(e) => handleNumberChange('home_delivery_average_speed_mph', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Used for delivery time estimates</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminHomeDeliverySettings.usedForDeliveryTimeEstimates')}</p>
             </div>
           </div>
         </div>
@@ -246,7 +248,7 @@ export default function AdminHomeDeliverySettingsPage() {
                 onChange={(e) => handleStringChange('mapping_provider', e.target.value)}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               >
-                <option value="none">None (no route optimization)</option>
+                <option value="none">{t('admin.adminHomeDeliverySettings.noneNoRouteOptimization')}</option>
                 <option value="google_maps">Google Maps</option>
                 <option value="mapbox">Mapbox</option>
                 <option value="osrm">OSRM (Open Source)</option>

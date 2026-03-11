@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight, BookOpen } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 interface Book {
   id: string | number
@@ -28,6 +29,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 }
 
 function getColorForCategory(category?: string): string {
+  const { t } = useTranslation()
   if (!category) return CATEGORY_COLORS.default
   const key = category.toLowerCase()
   return CATEGORY_COLORS[key] || CATEGORY_COLORS.default
@@ -36,7 +38,7 @@ function getColorForCategory(category?: string): string {
 const defaultBooks: Book[] = [
   {
     id: 'ocean',
-    title: 'The Ocean at Night',
+    title: t('components.bookCarousel.theOceanAtNight'),
     author: 'A. Author',
     category: 'Novel',
     color: 'bg-lsc-orange/90',

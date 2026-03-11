@@ -10,6 +10,7 @@ import api from '../../api/api'
 import PrintJobStatusBadge from './PrintJobStatusBadge'
 import type { PrintJob } from '../../hooks/usePrintQueue'
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -32,6 +33,7 @@ export default function PrintJobDetailPanel({
   onClose,
   className = '',
 }: PrintJobDetailPanelProps) {
+  const { t } = useTranslation()
   const [isReleasing, setIsReleasing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
@@ -68,7 +70,7 @@ export default function PrintJobDetailPanel({
         className={`flex flex-col items-center justify-center py-12 text-earth-600 dark:text-earth-300 ${className}`}
       >
         <p className="text-lg font-semibold">No job selected</p>
-        <p className="text-sm">Select a job from the queue to see details</p>
+        <p className="text-sm">{t('components.print.printJobDetailPanel.selectAJobFromThe')}</p>
       </div>
     )
   }

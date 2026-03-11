@@ -38,6 +38,7 @@ import {
   type BulkWaiveFinesResponse,
   type BulkNotificationResponse,
 } from '@/api/staff-api'
+import { useTranslation } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -74,6 +75,7 @@ export default function BulkPatronOperations({
   className = '',
   compact = false,
 }: BulkPatronOperationsProps): React.ReactElement {
+  const { t } = useTranslation()
   // Selection state
   const {
     selectedIds,
@@ -346,7 +348,7 @@ export default function BulkPatronOperations({
       id: 'block',
       label: 'Block Patrons',
       icon: <Ban className="w-4 h-4" />,
-      description: 'Block selected patron accounts',
+      description: t('components.staff.bulkPatronOperations.blockSelectedPatronAccounts'),
       variant: 'danger',
       confirmMessage: (count) => `Are you sure you want to block ${count} patron accounts? They will not be able to check out items or access their accounts.`,
       onExecute: handleBulkBlock,
@@ -357,7 +359,7 @@ export default function BulkPatronOperations({
       id: 'unblock',
       label: 'Unblock Patrons',
       icon: <CheckCircle className="w-4 h-4" />,
-      description: 'Unblock selected patron accounts',
+      description: t('components.staff.bulkPatronOperations.unblockSelectedPatronAccounts'),
       onExecute: handleBulkUnblock,
       confirmMessage: (count) => `Unblock ${count} patron accounts?`,
       disabled: blockedCount === 0,
@@ -367,7 +369,7 @@ export default function BulkPatronOperations({
       id: 'waive-fines',
       label: 'Waive All Fines',
       icon: <DollarSign className="w-4 h-4" />,
-      description: 'Waive all outstanding fines for selected patrons',
+      description: t('components.staff.bulkPatronOperations.waiveAllOutstandingFinesFor'),
       variant: 'warning',
       onExecute: async () => {
         setShowWaiveFinesModal(true)
@@ -381,7 +383,7 @@ export default function BulkPatronOperations({
       id: 'notify',
       label: 'Send Notification',
       icon: <Bell className="w-4 h-4" />,
-      description: 'Send a notification to selected patrons',
+      description: t('components.staff.bulkPatronOperations.sendANotificationToSelected'),
       onExecute: async () => {
         setShowNotificationModal(true)
         return new Promise<BulkOperationResult>((resolve) => {
@@ -394,7 +396,7 @@ export default function BulkPatronOperations({
       id: 'export',
       label: 'Export to CSV',
       icon: <Download className="w-4 h-4" />,
-      description: 'Export selected patron data to CSV file',
+      description: t('components.staff.bulkPatronOperations.exportSelectedPatronDataTo'),
       onExecute: handleBulkExport,
     },
   ], [handleBulkBlock, handleBulkUnblock, handleBulkExport, activeCount, blockedCount])

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, Trash2, Check, GripVertical, AlertCircle, HelpCircle } from 'lucide-react';
 import AccessibleFormField, { inputClasses, textareaClasses } from './AccessibleFormField';
+import { useTranslation } from '@/i18n'
 
 export interface QuizOption {
   text: string;
@@ -40,6 +41,7 @@ export default function QuizQuestionEditor({
   lessonId: _lessonId,
   passingThreshold = 70,
 }: QuizQuestionEditorProps) {
+  const { t } = useTranslation()
   // lessonId reserved for future server-side quiz persistence
   void _lessonId;
   const [expandedQuestion, setExpandedQuestion] = useState<number | null>(
@@ -194,7 +196,7 @@ export default function QuizQuestionEditor({
           type="button"
           onClick={addQuestion}
           className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 min-h-[44px]"
-          aria-label="Add new quiz question"
+          aria-label={t('components.admin.quizQuestionEditor.addNewQuizQuestion')}
         >
           <Plus aria-hidden="true" className="w-4 h-4" />
           Add Question
@@ -330,7 +332,7 @@ export default function QuizQuestionEditor({
                         onChange={(e) =>
                           updateQuestion(qIndex, { question_text: e.target.value })
                         }
-                        placeholder="Enter your question here..."
+                        placeholder={t('components.admin.quizQuestionEditor.enterYourQuestionHere')}
                         rows={2}
                         className={textareaClasses}
                       />
@@ -460,7 +462,7 @@ export default function QuizQuestionEditor({
                         onChange={(e) =>
                           updateQuestion(qIndex, { explanation: e.target.value })
                         }
-                        placeholder="Explain why the correct answer is correct..."
+                        placeholder={t('components.admin.quizQuestionEditor.explainWhyTheCorrectAnswer')}
                         rows={2}
                         className={textareaClasses}
                       />

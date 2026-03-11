@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import toast from 'react-hot-toast';
 import { learningApi, CourseProgressResponse } from '@/api/learning-api';
 import { ArrowRight, CheckCircle, Clock } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface ProgressDashboardProps {
   courseId: number;
@@ -12,6 +13,7 @@ interface ProgressDashboardProps {
 }
 
 export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, onLessonSelect }) => {
+  const { t } = useTranslation()
   const [progress, setProgress] = useState<CourseProgressResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -25,7 +27,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
       const data = await learningApi.getCourseProgress(courseId);
       setProgress(data);
     } catch (error: any) {
-      toast.error('Failed to load progress data');
+      toast.error(t('components.learning.progressDashboard.failedToLoadProgressData'));
     } finally {
       setLoading(false);
     }

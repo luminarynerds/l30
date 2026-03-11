@@ -52,6 +52,7 @@ import {
   getStatusColor,
   getFrequencyLabel,
 } from '@/api/marketing-api'
+import { useTranslation } from '@/i18n'
 
 type TabId = 'campaigns' | 'subscribers' | 'analytics' | 'interests'
 
@@ -69,6 +70,7 @@ const tabs: Tab[] = [
 ]
 
 export default function MarketingCampaignsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token } = useAuth()
   const [activeTab, setActiveTab] = useState<TabId>('campaigns')
 
@@ -79,7 +81,7 @@ export default function MarketingCampaignsPage(): React.ReactElement {
         <div className="max-w-4xl mx-auto px-4 text-center">
           <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Access Denied</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Staff or admin access required</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('marketingCampaigns.staffOrAdminAccessRequired')}</p>
         </div>
       </div>
     )
@@ -541,7 +543,7 @@ function CampaignForm({
             value={formData.description}
             onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
             className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-            placeholder="Brief description of this campaign"
+            placeholder={t('marketingCampaigns.briefDescriptionOfThisCampaign')}
           />
         </div>
 
@@ -555,7 +557,7 @@ function CampaignForm({
             value={formData.subject}
             onChange={(e) => setFormData((prev) => ({ ...prev, subject: e.target.value }))}
             className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-            placeholder="What's New at Your Library"
+            placeholder={t('marketingCampaigns.whatSNewAtYour')}
           />
         </div>
 
@@ -569,7 +571,7 @@ function CampaignForm({
             value={formData.content}
             onChange={(e) => setFormData((prev) => ({ ...prev, content: e.target.value }))}
             className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
-            placeholder="Enter email content (HTML supported)"
+            placeholder={t('marketingCampaigns.enterEmailContentHtmlSupported')}
           />
         </div>
 
@@ -780,8 +782,8 @@ function SubscribersTab({ token }: { token: string }): React.ReactElement {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
           <input
             type="text"
-            placeholder="Search by email or name..."
-            aria-label="Search by email or name"
+            placeholder={t('marketingCampaigns.searchByEmailOrName')}
+            aria-label={t('marketingCampaigns.searchByEmailOrName2')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
@@ -923,7 +925,7 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
     return (
       <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
         <BarChart3 className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No analytics data available</p>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('marketingCampaigns.noAnalyticsDataAvailable')}</p>
       </div>
     )
   }
@@ -1094,7 +1096,7 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
   const createMutation = useMutation({
     mutationFn: (data: InterestCategoryCreate) => createInterestCategory(token, data),
     onSuccess: () => {
-      toast.success('Interest category created successfully')
+      toast.success(t('marketingCampaigns.interestCategoryCreatedSuccessfully'))
       queryClient.invalidateQueries({ queryKey: ['interest-categories'] })
       setShowForm(false)
       setFormData({ name: '', slug: '', description: '', icon: '', color: '' })
@@ -1178,7 +1180,7 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
                 value={formData.description}
                 onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
                 className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                placeholder="Novels, short stories, and literary fiction"
+                placeholder={t('marketingCampaigns.novelsShortStoriesAndLiterary')}
               />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1242,7 +1244,7 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
       ) : interests.length === 0 ? (
         <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
           <Tag className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No interest categories yet</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('marketingCampaigns.noInterestCategoriesYet')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

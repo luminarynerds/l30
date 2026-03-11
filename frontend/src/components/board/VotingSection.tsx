@@ -13,6 +13,7 @@ import ConfirmDialog from '../ConfirmDialog'
 import VotingForm from './VotingForm'
 import VotingDetailModal from './VotingDetailModal'
 import api from '../../api/api'
+import { useTranslation } from '@/i18n'
 
 export interface VoteItem {
   id: number
@@ -36,6 +37,7 @@ export default function VotingSection({
   token,
   userRole,
 }: VotingSectionProps): React.ReactElement {
+  const { t } = useTranslation()
   const [votes, setVotes] = useState<VoteItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -80,7 +82,7 @@ export default function VotingSection({
     try {
       setSubmitting(true)
       await api.post(`${API_BASE}/board/votes`, formData)
-      toast.success('Vote item created successfully')
+      toast.success(t('components.board.votingSection.voteItemCreatedSuccessfully'))
       setShowForm(false)
       await fetchVotes()
     } catch (_err) {
@@ -113,7 +115,7 @@ export default function VotingSection({
 
     try {
       await api.post(`${API_BASE}/board/votes/${voteId}/cast`, { choice })
-      toast.success('Your vote has been recorded')
+      toast.success(t('components.board.votingSection.yourVoteHasBeenRecorded'))
       await fetchVotes()
     } catch (_err) {
       const message = _err instanceof Error ? _err.message : 'Failed to record vote'

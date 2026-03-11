@@ -2,6 +2,7 @@ import {
   Loader2, DollarSign, Package, BarChart3, AlertTriangle,
 } from "lucide-react"
 import { formatCurrency } from "../../utils/format-utils"
+import { useTranslation } from '@/i18n'
 
 interface FinancialSummary {
   total_charges: number
@@ -53,6 +54,7 @@ export function ReportsTab({
   chargesByType,
   patronRiskData,
 }: ReportsTabProps): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <div className="space-y-6">
       {/* Financial Summary */}
@@ -92,7 +94,7 @@ export function ReportsTab({
             </div>
           </div>
         ) : (
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No financial data available</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('components.staffLostDamaged.reportsTab.noFinancialDataAvailable')}</p>
         )}
       </div>
 
@@ -125,7 +127,7 @@ export function ReportsTab({
             </div>
           </div>
         ) : (
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No inventory data available</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('components.staffLostDamaged.reportsTab.noInventoryDataAvailable')}</p>
         )}
       </div>
 

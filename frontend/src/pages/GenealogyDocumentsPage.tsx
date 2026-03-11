@@ -13,6 +13,7 @@ import {
   type PersonSummary,
   type RecordLink,
 } from '@/api/genealogy-research-api'
+import { useTranslation } from '@/i18n'
 
 interface GenealogyDocumentsPageProps {
   projectId: number
@@ -43,6 +44,7 @@ const DOC_TYPE_ICONS: Record<string, React.ReactNode> = {
 }
 
 function getDocIcon(docType: string) {
+  const { t } = useTranslation()
   return DOC_TYPE_ICONS[docType] || <FileText className="w-5 h-5 text-earth-500" />
 }
 
@@ -73,7 +75,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
       setDocuments(docsData as GenealogyDocument[])
       setPersons(personsData as PersonSummary[])
     } catch {
-      toast.error('Failed to load documents')
+      toast.error(t('genealogyDocuments.failedToLoadDocuments'))
     } finally {
       setLoading(false)
     }
@@ -85,7 +87,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
       const links = await recordLinkingApi.list(projectId, 'suggested')
       setPendingLinks(links as RecordLink[])
     } catch {
-      toast.error('Failed to load record links')
+      toast.error(t('genealogyDocuments.failedToLoadRecordLinks'))
     } finally {
       setLinksLoading(false)
     }
@@ -108,7 +110,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
       toast.success('OCR processing started')
       loadDocuments()
     } catch {
-      toast.error('Failed to start OCR')
+      toast.error(t('genealogyDocuments.failedToStartOcr'))
     } finally {
       setOcrLoading(null)
     }
@@ -120,7 +122,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
       toast.success(status === 'confirmed' ? 'Link confirmed' : 'Link rejected')
       loadPendingLinks()
     } catch {
-      toast.error('Failed to review link')
+      toast.error(t('genealogyDocuments.failedToReviewLink'))
     }
   }
 
@@ -204,8 +206,8 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && loadDocuments()}
-                  placeholder="Search by title, description, or OCR text..."
-                  aria-label="Search by title, description, or OCR text"
+                  placeholder={t('genealogyDocuments.searchByTitleDescriptionOr')}
+                  aria-label={t('genealogyDocuments.searchByTitleDescriptionOr2')}
                   className="w-full pl-9 pr-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm text-earth-900 dark:text-white"
                 />
               </div>
@@ -491,7 +493,7 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
       {documents.length === 0 && (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <FileText className="w-12 h-12 mx-auto text-earth-300 mb-3" />
-          <p className="text-earth-600 dark:text-earth-300">No documents in the project yet. Add documents to enable OCR processing.</p>
+          <p className="text-earth-600 dark:text-earth-300">{t('genealogyDocuments.noDocumentsInTheProject')}</p>
         </div>
       )}
     </div>
@@ -577,7 +579,7 @@ function RecordLinkingTab({ projectId, links, persons, documents, loading, onAna
         <div className="flex justify-center py-12">
           <div className="text-center">
             <Loader className="w-8 h-8 animate-spin text-amber-500 mx-auto mb-3" />
-            <p className="text-sm text-earth-600 dark:text-earth-300">Analyzing documents and persons for potential matches...</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">{t('genealogyDocuments.analyzingDocumentsAndPersonsFor')}</p>
           </div>
         </div>
       ) : links.length === 0 ? (
@@ -688,7 +690,7 @@ function UploadDocumentModal({ projectId, onClose, onCreated }: {
       toast.success('Document added')
       onCreated()
     } catch {
-      toast.error('Failed to add document')
+      toast.error(t('genealogyDocuments.failedToAddDocument'))
     } finally {
       setSaving(false)
     }
@@ -718,7 +720,7 @@ function UploadDocumentModal({ projectId, onClose, onCreated }: {
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Description</label>
             <textarea value={formData.description} onChange={e => setFormData(p => ({ ...p, description: e.target.value }))}
-              rows={2} placeholder="Describe the contents of this document..."
+              rows={2} placeholder={t('genealogyDocuments.describeTheContentsOfThis')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none" />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -744,7 +746,7 @@ function UploadDocumentModal({ projectId, onClose, onCreated }: {
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Source Citation</label>
             <input type="text" value={formData.source_citation} onChange={e => setFormData(p => ({ ...p, source_citation: e.target.value }))}
-              placeholder="Full source citation for genealogical standards"
+              placeholder={t('genealogyDocuments.fullSourceCitationForGenealogical')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
           </div>
           <div>
@@ -800,13 +802,13 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
         document_id: doc.id,
         role_in_document: roleInDoc || undefined,
       })
-      toast.success('Person linked to document')
+      toast.success(t('genealogyDocuments.personLinkedToDocument'))
       setShowLinkPerson(false)
       setSelectedPersonId('')
       setRoleInDoc('')
       onLinked()
     } catch {
-      toast.error('Failed to link person')
+      toast.error(t('genealogyDocuments.failedToLinkPerson'))
     } finally {
       setLinking(false)
     }
@@ -915,7 +917,7 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Role in Document (optional)</label>
+                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">{t('genealogyDocuments.roleInDocumentOptional')}</label>
                 <input type="text" value={roleInDoc} onChange={e => setRoleInDoc(e.target.value)}
                   placeholder="e.g., Head of household, Witness, Deceased"
                   className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />

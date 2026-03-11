@@ -18,6 +18,7 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { useTranslation } from '@/i18n'
 
 interface Submission {
   id: string
@@ -41,8 +42,8 @@ interface ArchiveResource {
 const mockSubmissions: Submission[] = [
   {
     id: '1',
-    title: 'Local Historical Photos - 1950s Main Street',
-    description: 'Collection of vintage photographs showing Main Street from the 1950s with original storefronts',
+    title: t('youthCommunityArchives.localHistoricalPhotosSMain'),
+    description: t('youthCommunityArchives.collectionOfVintagePhotographsShowing'),
     type: 'photo',
     submittedDate: '2024-02-10',
     status: 'approved',
@@ -50,8 +51,8 @@ const mockSubmissions: Submission[] = [
   },
   {
     id: '2',
-    title: 'Interview with Community Founder',
-    description: 'Recorded oral history interview discussing the founding of our community',
+    title: t('youthCommunityArchives.interviewWithCommunityFounder'),
+    description: t('youthCommunityArchives.recordedOralHistoryInterviewDiscussing'),
     type: 'audio',
     submittedDate: '2024-02-08',
     status: 'approved',
@@ -60,7 +61,7 @@ const mockSubmissions: Submission[] = [
   {
     id: '3',
     title: 'Family Tree Documentation',
-    description: 'Digitized family tree records and genealogical documents',
+    description: t('youthCommunityArchives.digitizedFamilyTreeRecordsAnd'),
     type: 'document',
     submittedDate: '2024-02-12',
     status: 'pending',
@@ -71,43 +72,43 @@ const mockSubmissions: Submission[] = [
 const genealogyResources: ArchiveResource[] = [
   {
     id: 'ancestory',
-    title: 'Ancestry.com Library Access',
-    description: 'Free access to genealogy databases through your library card',
+    title: t('youthCommunityArchives.ancestryComLibraryAccess'),
+    description: t('youthCommunityArchives.freeAccessToGenealogyDatabases'),
     type: 'Database',
     link: '#',
   },
   {
     id: 'familysearch',
     title: 'FamilySearch.org',
-    description: 'Free genealogy research tool with billions of historical records',
+    description: t('youthCommunityArchives.freeGenealogyResearchToolWith'),
     type: 'Online Tool',
     link: '#',
   },
   {
     id: 'newspapers',
     title: 'Historical Newspapers Collection',
-    description: 'Search digitized newspapers from local and state archives',
+    description: t('youthCommunityArchives.searchDigitizedNewspapersFromLocal'),
     type: 'Collection',
     link: '#',
   },
   {
     id: 'census',
     title: 'Census Records Archive',
-    description: 'Access to historical U.S. Census data and records',
+    description: t('youthCommunityArchives.accessToHistoricalUS'),
     type: 'Database',
     link: '#',
   },
   {
     id: 'vital-records',
     title: 'Vital Records Guide',
-    description: 'Guide to finding birth, marriage, and death records',
+    description: t('youthCommunityArchives.guideToFindingBirthMarriage'),
     type: 'Guide',
     link: '#',
   },
   {
     id: 'local-history',
-    title: 'Local History Room Materials',
-    description: 'Physical and digital materials in our special collections',
+    title: t('youthCommunityArchives.localHistoryRoomMaterials'),
+    description: t('youthCommunityArchives.physicalAndDigitalMaterialsIn'),
     type: 'Collection',
     link: '#',
   },
@@ -142,6 +143,7 @@ function getStatusColor(status: Submission['status']): string {
 }
 
 export default function YouthCommunityArchivesPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<'browse' | 'submit' | 'genealogy'>('browse')
   const [submissions, setSubmissions] = useState(mockSubmissions)
   const [showSubmissionForm, setShowSubmissionForm] = useState(false)
@@ -209,7 +211,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
           <div className="flex gap-3">
             <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-semibold text-earth-900 dark:text-earth-200 mb-1">Help Preserve Our History</h3>
+              <h3 className="font-semibold text-earth-900 dark:text-earth-200 mb-1">{t('youthCommunityArchives.helpPreserveOurHistory')}</h3>
               <p className="text-earth-800 dark:text-lsc-orange-light text-sm mb-3">
                 Do you have photographs, documents, or recordings that tell the story of our community? We'd love to include them in our digital archives!
               </p>
@@ -359,7 +361,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                       onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                       required
                       className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder="Title of your submission"
+                      placeholder={t('youthCommunityArchives.titleOfYourSubmission')}
                     />
                   </div>
 
@@ -373,7 +375,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                       required
                       rows={4}
                       className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder="Provide details about what you're submitting and why it's important to our community history..."
+                      placeholder={t('youthCommunityArchives.provideDetailsAboutWhatYou')}
                     />
                   </div>
 
@@ -475,23 +477,23 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
 
             {/* Genealogy Tips */}
             <div className="mt-12 bg-lsc-cream dark:bg-earth-800/20 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-4">Getting Started with Genealogy</h3>
+              <h3 className="text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-4">{t('youthCommunityArchives.gettingStartedWithGenealogy')}</h3>
               <ul className="space-y-3">
                 <li className="flex gap-3">
                   <span className="text-lsc-orange dark:text-lsc-orange-light font-bold flex-shrink-0">1.</span>
-                  <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Start with what you know: gather information about your living relatives and work backward</span>
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('youthCommunityArchives.startWithWhatYouKnow')}</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-lsc-orange dark:text-lsc-orange-light font-bold flex-shrink-0">2.</span>
-                  <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Organize your findings in a family tree chart or use genealogy software</span>
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('youthCommunityArchives.organizeYourFindingsInA')}</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-lsc-orange dark:text-lsc-orange-light font-bold flex-shrink-0">3.</span>
-                  <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Search primary sources like census records, vital records, and newspapers</span>
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('youthCommunityArchives.searchPrimarySourcesLikeCensus')}</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-lsc-orange dark:text-lsc-orange-light font-bold flex-shrink-0">4.</span>
-                  <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Connect with other researchers and genealogy societies in your area</span>
+                  <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('youthCommunityArchives.connectWithOtherResearchersAnd')}</span>
                 </li>
               </ul>
             </div>

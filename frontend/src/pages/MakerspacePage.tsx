@@ -41,6 +41,7 @@ import {
 import RegistrationModal from '@/components/RegistrationModal'
 import toast from 'react-hot-toast'
 import { useAuth } from '@/contexts/AuthContext'
+import { useTranslation } from '@/i18n'
 
 type TabId = 'equipment' | 'booking' | 'workshops' | 'certifications' | 'my-jobs'
 
@@ -117,6 +118,7 @@ function generateTimeSlotsFromHours(
   closeTime: string,
   slotDurationMinutes: number = 120
 ): string[] {
+  const { t } = useTranslation()
   const slots: string[] = []
 
   const [openHour = 0, openMin = 0] = openTime.split(':').map(Number)
@@ -274,7 +276,7 @@ export default function MakerspacePage(): React.ReactElement {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['makerspace', 'my-certifications'] })
-      toast.success('Enrolled in certification successfully!')
+      toast.success(t('makerspace.enrolledInCertificationSuccessfully'))
     },
     onError: (error: Error) => {
       toast.error(error.message || 'Failed to enroll in certification')
@@ -307,7 +309,7 @@ export default function MakerspacePage(): React.ReactElement {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['makerspace', 'my-jobs'] })
-      toast.success('Job submitted successfully! Staff will review it shortly.')
+      toast.success(t('makerspace.jobSubmittedSuccessfullyStaffWill'))
       setJobFile(null)
       setJobNotes('')
       setJobProjectName('')
@@ -380,7 +382,7 @@ export default function MakerspacePage(): React.ReactElement {
   const handleBookingSubmit = () => {
     if (!selectedEquipment || !selectedDate || !selectedTime) return
     if (!isAuthenticated) {
-      toast.error('Please sign in to book equipment.')
+      toast.error(t('makerspace.pleaseSignInToBook'))
       return
     }
 
@@ -400,7 +402,7 @@ export default function MakerspacePage(): React.ReactElement {
   const handleJobSubmit = () => {
     if (!selectedJobResource || !jobFile || !jobProjectName) return
     if (!isAuthenticated) {
-      toast.error('Please sign in to submit a job.')
+      toast.error(t('makerspace.pleaseSignInToSubmit'))
       return
     }
     submitJobMutation.mutate({
@@ -532,7 +534,7 @@ export default function MakerspacePage(): React.ReactElement {
                 <Info aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5" />
                 <div>
                   <p className="text-sm text-lsc-dark dark:text-lsc-cream">
-                    <strong>First time using the Makerspace?</strong> Some equipment requires a brief certification course before use.
+                    <strong>{t('makerspace.firstTimeUsingTheMakerspace')}</strong> Some equipment requires a brief certification course before use.
                     Check the requirements below and sign up for a workshop to get certified!
                   </p>
                 </div>
@@ -712,10 +714,10 @@ export default function MakerspacePage(): React.ReactElement {
                 <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4">
                   <h4 className="font-medium text-lsc-dark dark:text-earth-50 mb-2">Booking Guidelines</h4>
                   <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1">
-                    <li>Sessions are limited to 2 hours</li>
-                    <li>Cancel at least 24 hours in advance</li>
-                    <li>Bring your own materials or purchase from library</li>
-                    <li>Library card required for all bookings</li>
+                    <li>{t('makerspace.sessionsAreLimitedToHours')}</li>
+                    <li>{t('makerspace.cancelAtLeastHoursIn')}</li>
+                    <li>{t('makerspace.bringYourOwnMaterialsOr')}</li>
+                    <li>{t('makerspace.libraryCardRequiredForAll')}</li>
                   </ul>
                 </div>
 
@@ -954,7 +956,7 @@ export default function MakerspacePage(): React.ReactElement {
                     type="text"
                     value={jobProjectName}
                     onChange={(e) => setJobProjectName(e.target.value)}
-                    placeholder="Enter a project name"
+                    placeholder={t('makerspace.enterAProjectName')}
                     className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
@@ -998,7 +1000,7 @@ export default function MakerspacePage(): React.ReactElement {
                   <textarea
                     value={jobNotes}
                     onChange={(e) => setJobNotes(e.target.value)}
-                    placeholder="Any special instructions, material preferences, etc."
+                    placeholder={t('makerspace.anySpecialInstructionsMaterialPreferences')}
                     rows={3}
                     className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
                   />
@@ -1094,7 +1096,7 @@ export default function MakerspacePage(): React.ReactElement {
           <div className="space-y-4">
             <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4 mb-6">
               <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
-                <strong>All workshops are free!</strong> Registration is required as space is limited.
+                <strong>{t('makerspace.allWorkshopsAreFree')}</strong> Registration is required as space is limited.
                 Some workshops provide certification for equipment use.
               </p>
             </div>

@@ -3,12 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import { Clock, Users, AlertCircle } from 'lucide-react';
 import { walkInRoomsApi } from '../../api/walk-in-rooms-api';
 import { DASHBOARD_REFRESH_INTERVAL_MS } from '@/constants/timeouts';
+import { useTranslation } from '@/i18n'
 
 /**
  * Queue display showing wait times for busy rooms
  * Appears on entrance displays and room detail pages
  */
 export default function QueueDisplay() {
+  const { t } = useTranslation()
   const { data: queueDisplay = [], isLoading, error } = useQuery({
     queryKey: ['queue-display'],
     queryFn: () => walkInRoomsApi.getEntranceDisplay(),
@@ -19,7 +21,7 @@ export default function QueueDisplay() {
     return (
       <div className="flex items-center gap-2 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
         <AlertCircle className="w-5 h-5 text-red-600" />
-        <span className="text-red-700 dark:text-red-300">Failed to load queue information</span>
+        <span className="text-red-700 dark:text-red-300">{t('components.walkIn.queueDisplay.failedToLoadQueueInformation')}</span>
       </div>
     );
   }

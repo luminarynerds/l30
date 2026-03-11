@@ -9,6 +9,7 @@ import {
   PurchaseRequest, PurchaseRequestCreate, PurchaseRequestStatus, RequestMaterialType,
   DuplicateCheckResult
 } from '@/api/purchase-requests-api'
+import { useTranslation } from '@/i18n'
 
 const MATERIAL_TYPES: { value: RequestMaterialType; label: string }[] = [
   { value: 'book', label: 'Book' },
@@ -57,6 +58,7 @@ function StatusBadge({ status }: { status: PurchaseRequestStatus }) {
 }
 
 export default function PurchaseRequestPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { token } = useAuth()
   const [activeTab, setActiveTab] = useState<'request' | 'history'>('request')
   const [isLoading, setIsLoading] = useState(false)
@@ -90,7 +92,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
       setRequests(data.items)
       setTotalRequests(data.total)
     } catch {
-      toast.error('Failed to load your requests')
+      toast.error(t('purchaseRequest.failedToLoadYourRequests'))
     } finally {
       setIsLoading(false)
     }
@@ -148,7 +150,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
       toast.success('Request cancelled')
       loadRequests()
     } catch {
-      toast.error('Failed to cancel request')
+      toast.error(t('purchaseRequest.failedToCancelRequest'))
     }
   }
 
@@ -283,7 +285,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
                 maxLength={1000}
                 value={form.patron_notes}
                 onChange={(e) => setForm({ ...form, patron_notes: e.target.value })}
-                placeholder="Tell us why you'd like this item - it helps us prioritize requests!"
+                placeholder={t('purchaseRequest.tellUsWhyYouD')}
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent"
               />
             </div>
@@ -339,7 +341,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
           ) : requests.length === 0 ? (
             <div className="text-center py-12">
               <BookOpen className="w-12 h-12 mx-auto text-earth-400 dark:text-earth-500 mb-3" />
-              <p className="text-gray-500 dark:text-gray-400">You haven't submitted any purchase requests yet.</p>
+              <p className="text-gray-500 dark:text-gray-400">{t('purchaseRequest.youHavenTSubmittedAny')}</p>
               <button
                 onClick={() => setActiveTab('request')}
                 className="mt-3 text-brand-600 dark:text-brand-400 hover:underline text-sm font-medium"

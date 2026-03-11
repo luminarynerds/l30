@@ -1,4 +1,5 @@
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts"
+import { useTranslation } from '@/i18n'
 
 interface TrendDataPoint {
   date: string
@@ -24,11 +25,12 @@ function AccessibleDataTable({
   formatDate: (dateStr: string) => string
   comparisonMode: "none" | "previous_period" | "previous_year"
 }) {
+  const { t } = useTranslation()
   if (data.length === 0) return null
 
   return (
-    <table className="sr-only" aria-label="Checkout trends data table">
-      <caption>Checkout trends data for the selected period</caption>
+    <table className="sr-only" aria-label={t('components.charts.checkoutTrendsChart.checkoutTrendsDataTable')}>
+      <caption>{t('components.charts.checkoutTrendsChart.checkoutTrendsDataForThe')}</caption>
       <thead>
         <tr>
           <th scope="col">Date</th>
@@ -113,7 +115,7 @@ export default function CheckoutTrendsChart({
       <div
         className="flex items-center justify-center h-[300px] text-lsc-dark/70 dark:text-lsc-cream/70"
         role="img"
-        aria-label="No checkout trends data available"
+        aria-label={t('components.charts.checkoutTrendsChart.noCheckoutTrendsDataAvailable')}
       >
         No checkout data available for the selected period
       </div>

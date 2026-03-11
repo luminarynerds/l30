@@ -32,6 +32,7 @@ const RECENT_SEARCHES_KEY = 'lsc_recent_searches'
 const MAX_RECENT_SEARCHES = 8
 
 function getRecentSearches(): string[] {
+  const { t } = useTranslation()
   try {
     const stored = localStorage.getItem(RECENT_SEARCHES_KEY)
     return stored ? JSON.parse(stored) : []
@@ -91,7 +92,6 @@ const typeFilters: Array<{ value: 'all' | StaffSearchEntityType; label: string }
 ]
 
 export default function HeaderSearch({ className }: HeaderSearchProps): React.ReactElement {
-  const { t } = useTranslation()
   const navigate = useNavigate()
   const { user } = useAuth()
   const isStaffUser = Boolean(user && ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role))
@@ -581,7 +581,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
                     )}
 
                     {isStaffSearching ? (
-                      <p className="text-sm text-[#999]">Searching patrons, items, orders, and events…</p>
+                      <p className="text-sm text-[#999]">{t('components.headerSearch.searchingPatronsItemsOrdersAnd')}</p>
                     ) : filteredStaffResults.length > 0 ? (
                       <ul className="space-y-2">
                         {filteredStaffResults.slice(0, 20).map((result) => (
@@ -602,7 +602,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-sm text-[#999]">No results yet. Try barcode, ISBN, patron ID, phone, email, or name.</p>
+                      <p className="text-sm text-[#999]">{t('components.headerSearch.noResultsYetTryBarcode')}</p>
                     )}
                   </div>
                 )}
@@ -697,7 +697,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
                   <div className="text-center text-[#888] mt-8">
                     <Search aria-hidden="true" className="w-12 h-12 mx-auto mb-3 opacity-30" />
                     <p className="text-sm">{searchScope === 'staff' ? 'Find anything in under 5 seconds.' : t('catalog.searchPlaceholder')}</p>
-                    {speechSupported && <p className="text-xs mt-2 text-[#888]">Tip: Tap the microphone to search by voice</p>}
+                    {speechSupported && <p className="text-xs mt-2 text-[#888]">{t('components.headerSearch.tipTapTheMicrophoneTo')}</p>}
                   </div>
                 )}
               </div>

@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Check, Clock, AlertCircle } from 'lucide-react';
 import api from '../../api/api';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTranslation } from '@/i18n'
 
 interface ChecklistItem {
   id: string;
@@ -27,6 +28,7 @@ interface Checklist {
 }
 
 export default function OnboardingChecklist() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const userId = user?.id;
@@ -76,7 +78,7 @@ export default function OnboardingChecklist() {
   if (!checklists || checklists.length === 0) {
     return (
       <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
-        <p className="text-earth-600 dark:text-earth-300">No onboarding checklists assigned yet.</p>
+        <p className="text-earth-600 dark:text-earth-300">{t('components.knowledgeBase.onboardingChecklist.noOnboardingChecklistsAssignedYet')}</p>
       </div>
     );
   }

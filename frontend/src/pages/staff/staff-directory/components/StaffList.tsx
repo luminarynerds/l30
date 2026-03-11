@@ -1,5 +1,6 @@
 import { Loader2, Mail, Phone, Badge } from 'lucide-react'
 import type { StaffMember } from '@/api/staff-api'
+import { useTranslation } from '@/i18n'
 
 interface StaffListProps {
   staff: StaffMember[]
@@ -9,6 +10,7 @@ interface StaffListProps {
 }
 
 export function StaffList({ staff, isLoading, onSelectStaff, selectedId }: StaffListProps) {
+  const { t } = useTranslation()
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -20,7 +22,7 @@ export function StaffList({ staff, isLoading, onSelectStaff, selectedId }: Staff
   if (staff.length === 0) {
     return (
       <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
-        <p className="font-medium">No staff members found</p>
+        <p className="font-medium">{t('staffList.noStaffMembersFound')}</p>
       </div>
     )
   }

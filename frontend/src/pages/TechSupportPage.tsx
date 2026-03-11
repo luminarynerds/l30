@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { getUpcomingClasses, getTechHelpOptions, getQuickAccessSections, TechClass, TechHelpOption, QuickAccessSection } from '@/api/tech-support-api'
+import { useTranslation } from '@/i18n'
 
 type TabId = 'resources' | 'classes' | 'help'
 
@@ -44,8 +45,8 @@ interface TechResource {
 
 const techResourceCatalog: TechResource[] = [
   {
-    title: 'Computer Basics: Getting Started',
-    description: 'Learn to use a mouse, keyboard, desktop windows, and common settings at your own pace.',
+    title: t('techSupport.computerBasicsGettingStarted'),
+    description: t('techSupport.learnToUseAMouse'),
     category: 'basics',
     format: 'Self-paced guide',
     duration: '20 min',
@@ -53,7 +54,7 @@ const techResourceCatalog: TechResource[] = [
   },
   {
     title: 'Internet Safety Checklist',
-    description: 'Simple steps to avoid scams, create stronger passwords, and protect your personal information online.',
+    description: t('techSupport.simpleStepsToAvoidScams'),
     category: 'safety',
     format: 'Printable PDF',
     duration: '10 min',
@@ -61,23 +62,23 @@ const techResourceCatalog: TechResource[] = [
   },
   {
     title: 'Email Essentials',
-    description: 'Practice creating an email account, organizing inbox folders, and identifying suspicious messages.',
+    description: t('techSupport.practiceCreatingAnEmailAccount'),
     category: 'internet',
     format: 'Interactive lesson',
     duration: '30 min',
     href: '/guides/email-account',
   },
   {
-    title: 'Smartphone Basics for Android & iPhone',
-    description: 'Get confident with app installs, notifications, photos, updates, and accessibility settings.',
+    title: t('techSupport.smartphoneBasicsForAndroidIphone'),
+    description: t('techSupport.getConfidentWithAppInstalls'),
     category: 'mobile',
     format: 'Video + worksheet',
     duration: '25 min',
     href: '/tech-support?guide=smartphone-basics',
   },
   {
-    title: 'Job Search with Library Computers',
-    description: 'Use browser bookmarks, cloud storage, and resume templates to streamline your applications.',
+    title: t('techSupport.jobSearchWithLibraryComputers'),
+    description: t('techSupport.useBrowserBookmarksCloudStorage'),
     category: 'apps',
     format: 'Step-by-step guide',
     duration: '35 min',
@@ -85,7 +86,7 @@ const techResourceCatalog: TechResource[] = [
   },
   {
     title: 'Printing & Scanning Help',
-    description: 'Find instructions for wireless printing, scan-to-email, and troubleshooting print queue issues.',
+    description: t('techSupport.findInstructionsForWirelessPrinting'),
     category: 'apps',
     format: 'Quick reference',
     duration: '15 min',
@@ -115,6 +116,7 @@ const helpOptionIconMap: Record<string, React.ReactNode> = {
 }
 
 export default function TechSupportPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<TabId>('resources')
   const [searchQuery, setSearchQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
@@ -139,12 +141,12 @@ export default function TechSupportPage(): React.ReactElement {
         // Provide defaults if API returns empty
         setUpcomingClasses(classes.length > 0 ? classes : [
           {
-            title: 'Computer Basics for Beginners',
+            title: t('techSupport.computerBasicsForBeginners'),
             date: 'Mar 15, 2026',
             time: '2:00 PM',
             location: 'Main Meeting Room',
             level: 'Beginner',
-            description: 'Learn essential computer skills including using a mouse, keyboard, and navigating Windows or macOS.',
+            description: t('techSupport.learnEssentialComputerSkillsIncluding'),
           },
           {
             title: 'Email & Internet Safety',
@@ -152,7 +154,7 @@ export default function TechSupportPage(): React.ReactElement {
             time: '3:00 PM',
             location: 'Computer Lab',
             level: 'Beginner',
-            description: 'Set up email accounts and learn how to protect yourself from scams online.',
+            description: t('techSupport.setUpEmailAccountsAnd'),
           },
           {
             title: 'Smartphone Essentials',
@@ -160,27 +162,27 @@ export default function TechSupportPage(): React.ReactElement {
             time: '10:00 AM',
             location: 'Main Meeting Room',
             level: 'Beginner',
-            description: 'Master your iPhone or Android with hands-on practice using apps, photos, and settings.',
+            description: t('techSupport.masterYourIphoneOrAndroid'),
           },
         ])
 
         setTechHelpOptions(helpOptions.length > 0 ? helpOptions : [
           {
             title: 'Drop-In Tech Help',
-            description: 'Walk in without an appointment and get help from our friendly tech staff.',
+            description: t('techSupport.walkInWithoutAnAppointment'),
             schedule: 'Mon–Fri 10 AM–5 PM, Sat 11 AM–3 PM',
             location: 'Computer Lab',
           },
           {
             title: 'Tech Appointments',
-            description: 'Book a one-on-one session for personalized tech support.',
+            description: t('techSupport.bookAOneOnOne'),
             schedule: 'By appointment',
             location: 'Tech Help Desk',
             phone: '(555) 555-0100',
           },
           {
             title: 'Tech Help Hotline',
-            description: 'Call us with your tech questions.',
+            description: t('techSupport.callUsWithYourTech'),
             schedule: 'Tue–Thu 2–4 PM',
             phone: '(555) 555-0101',
           },
@@ -251,7 +253,7 @@ export default function TechSupportPage(): React.ReactElement {
   return (
     <StandardPageLayout
       title="Tech Support Center"
-      subtitle="Free technology help, classes, and resources for all skill levels"
+      subtitle={t('techSupport.freeTechnologyHelpClassesAnd')}
       icon={Laptop}
       isLoading={loading}
     >
@@ -437,7 +439,7 @@ export default function TechSupportPage(): React.ReactElement {
           <div id="tabpanel-classes" role="tabpanel" aria-labelledby="tab-classes" className="space-y-4">
             <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4 mb-6">
               <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
-                <strong>All classes are free!</strong> Registration is recommended but not required. Drop-ins welcome if space is available.
+                <strong>{t('techSupport.allClassesAreFree')}</strong> Registration is recommended but not required. Drop-ins welcome if space is available.
               </p>
             </div>
 

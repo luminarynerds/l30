@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import type { VoteItem } from './VotingSection'
+import { useTranslation } from '@/i18n'
 
 interface VotingFormProps {
   vote?: VoteItem | null
@@ -15,6 +16,7 @@ export default function VotingForm({
   onCancel,
   loading = false,
 }: VotingFormProps): React.ReactElement {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     title: vote?.title || '',
     description: vote?.description || '',
@@ -119,7 +121,7 @@ export default function VotingForm({
               disabled={isLoading}
               rows={4}
               className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-              placeholder="Provide details about what board members are voting on..."
+              placeholder={t('components.board.votingForm.provideDetailsAboutWhatBoard')}
             />
           </div>
 

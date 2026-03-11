@@ -21,6 +21,7 @@ import {
   Bell,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 interface StateConfig {
   state_code: string
@@ -59,6 +60,7 @@ interface ComplianceAlert {
 }
 
 export default function AdminStateCompliancePage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -88,7 +90,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       const data = await response.json()
       setStates(data)
     } catch (error: unknown) {
-      toast.error("Failed to load state configurations")
+      toast.error(t('admin.adminStateCompliance.failedToLoadStateConfigurations'))
     } finally {
       setIsLoading(false)
     }
@@ -104,7 +106,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       const data = await response.json()
       setDeadlines(data)
     } catch (error: unknown) {
-      toast.error("Failed to load deadlines")
+      toast.error(t('admin.adminStateCompliance.failedToLoadDeadlines'))
     }
   }, [token])
 
@@ -118,7 +120,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       const data = await response.json()
       setAlerts(data)
     } catch (error: unknown) {
-      toast.error("Failed to load alerts")
+      toast.error(t('admin.adminStateCompliance.failedToLoadAlerts'))
     }
   }, [token])
 
@@ -132,7 +134,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       const data = await response.json()
       setStateDetails(data)
     } catch (error: unknown) {
-      toast.error("Failed to load state details")
+      toast.error(t('admin.adminStateCompliance.failedToLoadStateDetails'))
     }
   }, [token])
 
@@ -165,7 +167,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       toast.success("Alert resolved")
       fetchAlerts()
     } catch (error: unknown) {
-      toast.error("Failed to resolve alert")
+      toast.error(t('admin.adminStateCompliance.failedToResolveAlert'))
     }
   }
 
@@ -353,7 +355,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                 {!selectedState ? (
                   <div className="p-8 text-center">
                     <Eye className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Select a state to view details</p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminStateCompliance.selectAStateToView')}</p>
                   </div>
                 ) : stateDetails ? (
                   <div className="p-4 space-y-4">

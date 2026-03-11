@@ -7,6 +7,7 @@ import {
   DocumentVersion,
   DocumentVersionCreate,
 } from '../../api/board-api'
+import { useTranslation } from '@/i18n'
 
 interface DocumentVersionHistoryProps {
   documentId: number
@@ -21,6 +22,7 @@ export default function DocumentVersionHistory({
   canCreate,
   onClose,
 }: DocumentVersionHistoryProps): React.ReactElement {
+  const { t } = useTranslation()
   const [versions, setVersions] = useState<DocumentVersion[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -321,7 +323,7 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
             disabled={loading}
             rows={2}
             className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream resize-none"
-            placeholder="Describe what changed in this version..."
+            placeholder={t('components.board.documentVersionHistory.describeWhatChangedInThis')}
           />
         </div>
 

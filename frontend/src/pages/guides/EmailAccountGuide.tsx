@@ -1,9 +1,10 @@
 import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
+import { useTranslation } from '@/i18n'
 
 const steps: WalkthroughStep[] = [
   {
     id: 'intro',
-    title: 'Creating Your Email Account',
+    title: t('emailAccountGuide.creatingYourEmailAccount'),
     content: `An email account allows you to send and receive messages online. This guide will help you create a free email address using Gmail, which is one of the most popular email services.
 
 By the end of this guide, you'll have:
@@ -18,7 +19,7 @@ By the end of this guide, you'll have:
   },
   {
     id: 'choose-service',
-    title: 'Step 1: Choose Your Email Service',
+    title: t('emailAccountGuide.stepChooseYourEmailService'),
     content: `There are several free email options available. We recommend:
 
 Gmail (Google):
@@ -69,7 +70,7 @@ The Gmail sign-up page will appear with a form asking for your information.`,
   },
   {
     id: 'fill-form',
-    title: 'Step 3: Fill Out the Sign-Up Form',
+    title: t('emailAccountGuide.stepFillOutTheSign'),
     content: `The form will ask for these details. Take your time filling it out:
 
 First Name:
@@ -104,7 +105,7 @@ Confirm Password:
   },
   {
     id: 'personal-info',
-    title: 'Step 4: Enter Personal Information',
+    title: t('emailAccountGuide.stepEnterPersonalInformation'),
     content: `Next, Gmail asks for more details:
 
 Phone Number (Optional but recommended):
@@ -134,7 +135,7 @@ After filling these in, click "Next" or "Continue"`,
   },
   {
     id: 'terms-privacy',
-    title: 'Step 5: Review Terms and Privacy',
+    title: t('emailAccountGuide.stepReviewTermsAndPrivacy'),
     content: `Google will show you their terms of service and privacy policy:
 
 You'll see:
@@ -156,7 +157,7 @@ Don't worry - these are standard agreements that every free email service uses. 
   },
   {
     id: 'verify-account',
-    title: 'Step 6: Verify Your Account',
+    title: t('emailAccountGuide.stepVerifyYourAccount'),
     content: `Google sends a verification code to confirm you\re real:
 
 If you provided a phone number:
@@ -179,7 +180,7 @@ This step takes just a few minutes. Once verified, you'll have your own email ac
   },
   {
     id: 'first-look',
-    title: 'Step 7: Your New Inbox',
+    title: t('emailAccountGuide.stepYourNewInbox'),
     content: `Congratulations! Your email account is created!
 
 You'll see:
@@ -203,7 +204,7 @@ Take a moment to explore:
   },
   {
     id: 'send-email',
-    title: 'Step 8: Send Your First Email',
+    title: t('emailAccountGuide.stepSendYourFirstEmail'),
     content: `Let's send a test email to make sure everything works:
 
 1. Click the "Compose" button (usually in the top left)
@@ -237,7 +238,7 @@ That's it! Your email has been sent.`,
   },
   {
     id: 'security',
-    title: 'Step 9: Keep Your Email Safe',
+    title: t('emailAccountGuide.stepKeepYourEmailSafe'),
     content: `Now that you have an email account, protect it:
 
 Strong Password Reminder:
@@ -267,7 +268,7 @@ This makes your account much safer!`,
   },
   {
     id: 'next-steps',
-    title: 'Next Steps and Resources',
+    title: t('emailAccountGuide.nextStepsAndResources'),
     content: `You now have an email account! Here's what you can do next:
 
 Access Your Email:
@@ -297,10 +298,11 @@ You're all set! Your new email address is ready to use.`,
 ]
 
 export default function EmailAccountGuide(): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <GuidedWalkthrough
       guideId="email-setup"
-      title="Creating an Email Account"
+      title={t('emailAccountGuide.creatingAnEmailAccount')}
       description="Learn how to create your own free email address with Gmail"
       steps={steps}
       onComplete={() => {

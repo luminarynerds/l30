@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2 } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface CreateOnboardingData {
   user_id: number
@@ -41,6 +42,7 @@ interface CreateOnboardingFormProps {
 }
 
 export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSuccess }) => {
+  const { t } = useTranslation()
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -70,7 +72,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
     e.preventDefault();
 
     if (!formData.user_id || !formData.position || !formData.department || !formData.start_date || !formData.expected_completion_date) {
-      toast.error('Please fill in all required fields');
+      toast.error(t('components.staff.createOnboardingForm.pleaseFillInAllRequired'));
       return;
     }
 
@@ -109,12 +111,12 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
               <Input
                 id="user_id"
                 type="number"
-                placeholder="Enter staff member ID"
+                placeholder={t('components.staff.createOnboardingForm.enterStaffMemberId')}
                 value={formData.user_id}
                 onChange={(e) => handleChange('user_id', e.target.value)}
                 required
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300">The unique ID of the staff member</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300">{t('components.staff.createOnboardingForm.theUniqueIdOfThe')}</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="position" className="font-semibold">
@@ -149,7 +151,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
               <Input
                 id="manager_id"
                 type="number"
-                placeholder="Staff member's direct manager ID"
+                placeholder={t('components.staff.createOnboardingForm.staffMemberSDirectManager')}
                 value={formData.manager_id}
                 onChange={(e) => handleChange('manager_id', e.target.value)}
               />
@@ -181,7 +183,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
                 onChange={(e) => handleChange('expected_completion_date', e.target.value)}
                 required
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300">Typically 30-90 days after start date</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300">{t('components.staff.createOnboardingForm.typicallyDaysAfterStartDate')}</p>
             </div>
           </div>
 
@@ -192,20 +194,20 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
               <Input
                 id="buddy_mentor_id"
                 type="number"
-                placeholder="ID of assigned mentor"
+                placeholder={t('components.staff.createOnboardingForm.idOfAssignedMentor')}
                 value={formData.buddy_mentor_id}
                 onChange={(e) => handleChange('buddy_mentor_id', e.target.value)}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="probation_end_date">Probation End Date (Optional)</Label>
+              <Label htmlFor="probation_end_date">{t('components.staff.createOnboardingForm.probationEndDateOptional')}</Label>
               <Input
                 id="probation_end_date"
                 type="date"
                 value={formData.probation_end_date}
                 onChange={(e) => handleChange('probation_end_date', e.target.value)}
               />
-              <p className="text-xs text-earth-600 dark:text-earth-300">Default: 90 days from start date</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300">{t('components.staff.createOnboardingForm.defaultDaysFromStartDate')}</p>
             </div>
           </div>
 

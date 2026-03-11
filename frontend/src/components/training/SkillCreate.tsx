@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { ProficiencyLevel, SkillCreatePayload } from './types';
 import { skillsApi } from './api';
 import { Modal } from '../ui/Modal';
+import { useTranslation } from '@/i18n'
 
 interface Props {
   isOpen: boolean;
@@ -13,6 +14,7 @@ interface Props {
 const PROFICIENCY_LEVELS: ProficiencyLevel[] = ['beginner', 'intermediate', 'advanced'];
 
 export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onShowToast }) => {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -153,7 +155,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             onChange={(e) =>
               setFormData((prev) => ({ ...prev, description: e.target.value }))
             }
-            placeholder="Describe what this skill encompasses..."
+            placeholder={t('components.training.skillCreate.describeWhatThisSkillEncompasses')}
             rows={4}
             className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
           />

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../api/api'
+import { useTranslation } from '@/i18n'
 
 interface PrinterData {
   id: number
@@ -44,6 +45,7 @@ interface PrintJob {
 type TabId = 'printers' | 'queue'
 
 export default function StaffPrintManagementPage() {
+  const { t } = useTranslation()
   const { user, isLoading: authLoading } = useAuth()
   const navigate = useNavigate()
   const [printers, setPrinters] = useState<PrinterData[]>([])
@@ -91,7 +93,7 @@ export default function StaffPrintManagementPage() {
       setAlerts((prev) => prev.filter((a) => a.id !== alertId))
       toast.success('Alert resolved')
     } catch {
-      toast.error('Failed to resolve alert')
+      toast.error(t('staffPrintManagement.failedToResolveAlert'))
     }
   }
 
@@ -299,7 +301,7 @@ export default function StaffPrintManagementPage() {
                   {queue.length === 0 ? (
                     <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <FileText className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                      <p>No jobs in queue</p>
+                      <p>{t('staffPrintManagement.noJobsInQueue')}</p>
                     </div>
                   ) : (
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">

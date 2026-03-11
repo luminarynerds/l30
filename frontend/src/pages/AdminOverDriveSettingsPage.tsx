@@ -21,6 +21,7 @@ import {
   Clock,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 interface OverDriveConfig {
   library_id: string
@@ -57,6 +58,7 @@ interface WebhookEvent {
 }
 
 export default function AdminOverDriveSettingsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -88,7 +90,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
       const data = await response.json()
       setConfig(data)
     } catch (error: unknown) {
-      toast.error("Failed to load OverDrive configuration")
+      toast.error(t('admin.adminOverDriveSettings.failedToLoadOverdriveConfiguration'))
     } finally {
       setIsLoading(false)
     }
@@ -161,7 +163,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
       setNewClientSecret("")
       fetchConfig()
     } catch (error: unknown) {
-      toast.error("Failed to save configuration")
+      toast.error(t('admin.adminOverDriveSettings.failedToSaveConfiguration'))
     } finally {
       setIsSaving(false)
     }
@@ -198,10 +200,10 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Sync failed")
-      toast.success("Sync started - this may take a few minutes")
+      toast.success(t('admin.adminOverDriveSettings.syncStartedThisMayTake'))
       setTimeout(fetchStats, 5000)
     } catch (error: unknown) {
-      toast.error("Failed to start sync")
+      toast.error(t('admin.adminOverDriveSettings.failedToStartSync'))
     } finally {
       setIsSyncing(false)
     }
@@ -358,7 +360,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                             type="text"
                             value={config.library_id || ""}
                             onChange={(e) => setConfig({ ...config, library_id: e.target.value })}
-                            placeholder="Your OverDrive Library ID"
+                            placeholder={t('admin.adminOverDriveSettings.yourOverdriveLibraryId')}
                             className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                           />
                         </div>
@@ -567,7 +569,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
               {webhookEvents.length === 0 ? (
                 <div className="p-8 text-center">
                   <Globe className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No webhook events yet</p>
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminOverDriveSettings.noWebhookEventsYet')}</p>
                 </div>
               ) : (
                 <div className="divide-y divide-lsc-border dark:divide-earth-700">

@@ -4,10 +4,12 @@ import { Plus, Search, Edit2, Trash2, X, Loader2, Check } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { listStaff, createStaffMember, updateStaffMember, deleteStaffMember, type StaffMember } from '../api/api'
 import ConfirmDialog from '../components/ConfirmDialog'
+import { useTranslation } from '@/i18n'
 
 const ROLES = ['STAFF', 'ADMIN', 'LIBRARIAN', 'CIRCULATION', 'CATALOGING', 'REFERENCE']
 
 export default function StaffManagementPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token } = useAuth()
   const [staff, setStaff] = useState<StaffMember[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -118,7 +120,7 @@ export default function StaffManagementPage(): React.ReactElement {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Staff Management</h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Manage library staff members</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffManagement.manageLibraryStaffMembers')}</p>
           </div>
           <button onClick={openAddForm} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors">
             <Plus className="w-5 h-5" />
@@ -128,7 +130,7 @@ export default function StaffManagementPage(): React.ReactElement {
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 mb-6">
           <div className="flex gap-2">
-            <input type="text" placeholder="Search by name or email..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label="Search staff" className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+            <input type="text" placeholder={t('staffManagement.searchByNameOrEmail')} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label="Search staff" className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
             <button onClick={handleSearch} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2">
               <Search className="w-5 h-5" />
               Search
@@ -142,7 +144,7 @@ export default function StaffManagementPage(): React.ReactElement {
           </div>
         ) : staff.length === 0 ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No staff members found</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffManagement.noStaffMembersFound')}</p>
           </div>
         ) : (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden">

@@ -4,6 +4,7 @@ import { Shield, Loader2, ChevronLeft, ChevronRight } from 'lucide-react'
 import { StaffLayout } from '../components/staff/StaffLayout';
 import api from '@/api/client'
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface AuditEntry {
   id: number
@@ -29,6 +30,7 @@ const ACTION_LABELS: Record<string, { label: string; color: string }> = {
 const ACTION_OPTIONS = Object.keys(ACTION_LABELS)
 
 export default function AdminIndieAuditPage() {
+  const { t } = useTranslation()
   const [page, setPage] = useState(1)
   const [actionFilter, setActionFilter] = useState('')
 
@@ -67,7 +69,7 @@ export default function AdminIndieAuditPage() {
           {isLoading ? (
             <div className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-400" /></div>
           ) : !data?.logs.length ? (
-            <div className="text-center py-12 text-earth-500 text-sm">No audit entries found</div>
+            <div className="text-center py-12 text-earth-500 text-sm">{t('admin.adminIndieAudit.noAuditEntriesFound')}</div>
           ) : (
             <>
               <div className="overflow-x-auto">

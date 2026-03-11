@@ -5,6 +5,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from .core.config import get_settings
+from .core.exceptions import APIError
 from .core.rate_limit import limiter
 from .core.logging import setup_logging, get_logger
 from .core.monitoring import setup_sentry
@@ -15,6 +16,46 @@ from .api.v1 import ai_tools, knowledge_base, announcements, community, organiza
 from .api.v1 import metislib_ebooks, site_search
 from .api.v1 import rooms, system_status, panic_alert, library_agents
 from .api.v1.indie import catalog as indie_catalog, lending as indie_lending, authors as indie_authors
+from .api.v1 import (
+    acquisition_external, acquisition_selection, acquisition_vendors, admin, admin_analytics,
+    annual_reports, api_status, audiobooks, audit_logs, audit_reversal,
+    bibframe_catalog, book_challenges, book_clubs, book_clubs_patron, branches,
+    cipa_compliance, comic_cataloging, content_flags, database_subscriptions, delivery_requests,
+    emergency_operations, equipment, financial_reports, genealogy, genealogy_research,
+    home_delivery_applications, home_delivery_deliveries, home_delivery_reports, home_delivery_volunteers, households,
+    indie_admin_advanced, indie_author_dashboard, indie_discovery, indie_discovery_collections,
+    indie_discovery_search, indie_reading_lists, indie_tax_compliance,
+    learning_gamification, learning_platform, learning_certificates, learning_feedback, learning_lessons,
+    learning_quizzes, makerspace, marketing_hub, navigation, notifications,
+    notification_preferences, onboarding, outreach, overdrive, overdrive_staff,
+    patron_onboarding, patron_reading_insights, permissions, pto, pto_promotion,
+    reading_certificates, reading_leaderboards, reading_lists_public, reading_prizes, rfid,
+    rfid_simulator, roles, series_management, sip2, social_sharing,
+    staff_fines, staff_command_search, patron_segmentation, staff_makerspace, staff_patron_profile_edit,
+    staff_positivity, staff_tech_booking, state_compliance, storytime, streaming,
+    tech_booking, tech_support, unified_compliance_audit, unified_search, postgres_search, semantic_search,
+    usage_statistics, users, volunteers, walk_in_rooms, z3950_cataloging,
+    indie_admin_analytics, indie_admin_audit, indie_admin_authors, indie_admin_content,
+    indie_admin_financials, indie_admin_settings, interlibrary_loan, staff_message_board, stats,
+    circulation_unified_router,
+    attendance, audit, ban_tracker, beta_invites, book_drop,
+    compliance, ebook_access_cards, end_of_day, focus_time,
+    marketing, patron_profile, privacy, public_positivity,
+    school_reading_partnerships, support, threat_response, weeding,
+    cash_drawer, card_applications, computers, consortiums,
+    end_of_shift, event_marketing, immigrant_services,
+    linked_data, material_cost, meeting_rooms, monitoring,
+    ollama_admin, operations_audit, patron_account, patron_communication,
+    patron_engagement, patron_preferences, print_notices, program_planning,
+    public_records, purchase_requests, report_exports, review_responses,
+    shelf_reading, shift_swap, signage, sms, sparql, staff_analytics,
+    staff_lost_damaged, unified_reports, workflows,
+)
+from .api.v1.staff import dashboard as staff_dashboard
+from .api.v1.staff import picks as staff_picks
+from .api.v1.staff import patron_operations as staff_patron_operations
+from .api.v1.staff import safety as staff_safety
+from .api.v1.staff import medical_emergency_alerts as staff_medical_alerts
 
 # Initialize logging and monitoring
 setup_logging()
@@ -34,6 +75,16 @@ app = FastAPI(
 # Rate limiting
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+
+async def api_error_handler(request: Request, exc: APIError):
+    return JSONResponse(
+        status_code=exc.status_code or 500,
+        content={"detail": exc.message, "code": exc.code.value if exc.code else None},
+    )
+
+
+app.add_exception_handler(APIError, api_error_handler)
 
 # Request/response logging middleware (add before CORS for proper execution order)
 app.add_middleware(RequestLoggingMiddleware)
@@ -83,6 +134,164 @@ app.include_router(indie_authors.router, prefix="/api/v1")
 app.include_router(system_status.router, prefix="/api/v1")
 app.include_router(panic_alert.router, prefix="/api/v1")
 app.include_router(library_agents.router, prefix="/api/v1")
+
+# Newly registered routers
+app.include_router(acquisition_external.router, prefix="/api/v1")
+app.include_router(acquisition_selection.router, prefix="/api/v1")
+app.include_router(acquisition_vendors.router, prefix="/api/v1")
+app.include_router(admin.router, prefix="/api/v1")
+app.include_router(admin_analytics.router, prefix="/api/v1")
+app.include_router(annual_reports.router, prefix="/api/v1")
+app.include_router(api_status.router, prefix="/api/v1")
+app.include_router(audiobooks.router, prefix="/api/v1")
+app.include_router(audit_logs.router, prefix="/api/v1")
+app.include_router(audit_reversal.router, prefix="/api/v1")
+app.include_router(bibframe_catalog.router, prefix="/api/v1")
+app.include_router(book_challenges.router, prefix="/api/v1")
+app.include_router(book_clubs.router, prefix="/api/v1")
+app.include_router(book_clubs_patron.router, prefix="/api/v1")
+app.include_router(branches.router, prefix="/api/v1")
+app.include_router(cipa_compliance.router, prefix="/api/v1")
+app.include_router(comic_cataloging.router, prefix="/api/v1")
+app.include_router(content_flags.router, prefix="/api/v1")
+app.include_router(database_subscriptions.router, prefix="/api/v1")
+app.include_router(delivery_requests.router, prefix="/api/v1")
+app.include_router(emergency_operations.router, prefix="/api/v1")
+app.include_router(equipment.router, prefix="/api/v1")
+app.include_router(financial_reports.router, prefix="/api/v1")
+app.include_router(genealogy.router, prefix="/api/v1")
+app.include_router(genealogy_research.router, prefix="/api/v1")
+app.include_router(home_delivery_applications.router, prefix="/api/v1")
+app.include_router(home_delivery_deliveries.router, prefix="/api/v1")
+app.include_router(home_delivery_reports.router, prefix="/api/v1")
+app.include_router(home_delivery_volunteers.router, prefix="/api/v1")
+app.include_router(households.router, prefix="/api/v1")
+app.include_router(indie_admin_advanced.router, prefix="/api/v1")
+app.include_router(indie_author_dashboard.router, prefix="/api/v1")
+app.include_router(indie_discovery.router, prefix="/api/v1")
+app.include_router(indie_discovery_collections.router, prefix="/api/v1")
+app.include_router(indie_discovery_search.router, prefix="/api/v1")
+app.include_router(indie_reading_lists.router, prefix="/api/v1")
+app.include_router(indie_tax_compliance.router, prefix="/api/v1")
+app.include_router(learning_gamification.router, prefix="/api/v1")
+app.include_router(learning_platform.router, prefix="/api/v1")
+app.include_router(learning_certificates.router, prefix="/api/v1")
+app.include_router(learning_feedback.router, prefix="/api/v1")
+app.include_router(learning_lessons.router, prefix="/api/v1")
+app.include_router(learning_quizzes.router, prefix="/api/v1")
+app.include_router(makerspace.router, prefix="/api/v1")
+app.include_router(marketing_hub.router, prefix="/api/v1")
+app.include_router(navigation.router, prefix="/api/v1")
+app.include_router(notifications.router, prefix="/api/v1")
+app.include_router(notification_preferences.router, prefix="/api/v1")
+app.include_router(onboarding.router, prefix="/api/v1")
+app.include_router(outreach.router, prefix="/api/v1")
+app.include_router(overdrive.router, prefix="/api/v1")
+app.include_router(overdrive_staff.router, prefix="/api/v1")
+app.include_router(patron_onboarding.router, prefix="/api/v1")
+app.include_router(patron_reading_insights.router, prefix="/api/v1")
+app.include_router(permissions.router, prefix="/api/v1")
+app.include_router(pto.router, prefix="/api/v1")
+app.include_router(pto_promotion.router, prefix="/api/v1")
+app.include_router(reading_certificates.router, prefix="/api/v1")
+app.include_router(reading_leaderboards.router, prefix="/api/v1")
+app.include_router(reading_lists_public.router, prefix="/api/v1")
+app.include_router(reading_prizes.router, prefix="/api/v1")
+app.include_router(rfid.router, prefix="/api/v1")
+app.include_router(rfid_simulator.router, prefix="/api/v1")
+app.include_router(roles.router, prefix="/api/v1")
+app.include_router(series_management.router, prefix="/api/v1")
+app.include_router(sip2.router, prefix="/api/v1")
+app.include_router(social_sharing.router, prefix="/api/v1")
+app.include_router(staff_fines.router, prefix="/api/v1")
+app.include_router(staff_command_search.router, prefix="/api/v1")
+app.include_router(patron_segmentation.router, prefix="/api/v1")
+app.include_router(staff_makerspace.router, prefix="/api/v1")
+app.include_router(staff_patron_profile_edit.router, prefix="/api/v1")
+app.include_router(staff_positivity.router, prefix="/api/v1")
+app.include_router(staff_tech_booking.router, prefix="/api/v1")
+app.include_router(state_compliance.router, prefix="/api/v1")
+app.include_router(storytime.router, prefix="/api/v1")
+app.include_router(streaming.router, prefix="/api/v1")
+app.include_router(tech_booking.router, prefix="/api/v1")
+app.include_router(unified_compliance_audit.router, prefix="/api/v1")
+app.include_router(unified_search.router, prefix="/api/v1")
+app.include_router(postgres_search.router, prefix="/api/v1")
+app.include_router(semantic_search.router, prefix="/api/v1")
+app.include_router(usage_statistics.router, prefix="/api/v1")
+app.include_router(users.router, prefix="/api/v1")
+app.include_router(volunteers.router, prefix="/api/v1")
+app.include_router(walk_in_rooms.router, prefix="/api/v1")
+app.include_router(z3950_cataloging.router, prefix="/api/v1")
+
+# Additional routers (batch 2)
+app.include_router(indie_admin_analytics.router, prefix="/api/v1")
+app.include_router(indie_admin_audit.router, prefix="/api/v1")
+app.include_router(indie_admin_authors.router, prefix="/api/v1")
+app.include_router(indie_admin_content.router, prefix="/api/v1")
+app.include_router(indie_admin_financials.router, prefix="/api/v1")
+app.include_router(indie_admin_settings.router, prefix="/api/v1")
+app.include_router(interlibrary_loan.router, prefix="/api/v1")
+app.include_router(staff_dashboard.router, prefix="/api/v1")
+app.include_router(staff_message_board.router, prefix="/api/v1")
+app.include_router(stats.router, prefix="/api/v1")
+app.include_router(tech_support.router, prefix="/api/v1")
+
+# Additional routers (batch 3)
+app.include_router(circulation_unified_router.router, prefix="/api/v1")
+app.include_router(attendance.router, prefix="/api/v1")
+app.include_router(audit.router, prefix="/api/v1")
+app.include_router(ban_tracker.router, prefix="/api/v1")
+app.include_router(beta_invites.router, prefix="/api/v1")
+app.include_router(book_drop.router, prefix="/api/v1")
+app.include_router(card_applications.router, prefix="/api/v1")
+app.include_router(cash_drawer.router, prefix="/api/v1")
+app.include_router(compliance.router, prefix="/api/v1")
+app.include_router(computers.router, prefix="/api/v1")
+app.include_router(consortiums.router, prefix="/api/v1")
+app.include_router(ebook_access_cards.router, prefix="/api/v1")
+app.include_router(end_of_day.router, prefix="/api/v1")
+app.include_router(end_of_shift.router, prefix="/api/v1")
+app.include_router(event_marketing.router, prefix="/api/v1")
+app.include_router(focus_time.router, prefix="/api/v1")
+app.include_router(immigrant_services.router, prefix="/api/v1")
+app.include_router(linked_data.router, prefix="/api/v1")
+app.include_router(marketing.router, prefix="/api/v1")
+app.include_router(material_cost.router, prefix="/api/v1")
+app.include_router(meeting_rooms.router, prefix="/api/v1")
+app.include_router(monitoring.router, prefix="/api/v1")
+app.include_router(ollama_admin.router, prefix="/api/v1")
+app.include_router(operations_audit.router, prefix="/api/v1")
+app.include_router(patron_account.router, prefix="/api/v1")
+app.include_router(patron_communication.router, prefix="/api/v1")
+app.include_router(patron_engagement.router, prefix="/api/v1")
+app.include_router(patron_preferences.router, prefix="/api/v1")
+app.include_router(patron_profile.router, prefix="/api/v1")
+app.include_router(print_notices.router, prefix="/api/v1")
+app.include_router(privacy.router, prefix="/api/v1")
+app.include_router(program_planning.router, prefix="/api/v1")
+app.include_router(public_positivity.router, prefix="/api/v1")
+app.include_router(public_records.router, prefix="/api/v1")
+app.include_router(purchase_requests.router, prefix="/api/v1")
+app.include_router(report_exports.router, prefix="/api/v1")
+app.include_router(review_responses.router, prefix="/api/v1")
+app.include_router(school_reading_partnerships.router, prefix="/api/v1")
+app.include_router(shelf_reading.router, prefix="/api/v1")
+app.include_router(shift_swap.router, prefix="/api/v1")
+app.include_router(signage.router, prefix="/api/v1")
+app.include_router(sms.router, prefix="/api/v1")
+app.include_router(sparql.router, prefix="/api/v1")
+app.include_router(staff_analytics.router, prefix="/api/v1")
+app.include_router(staff_lost_damaged.router, prefix="/api/v1")
+app.include_router(staff_picks.router, prefix="/api/v1")
+app.include_router(staff_patron_operations.router, prefix="/api/v1")
+app.include_router(staff_safety.router, prefix="/api/v1")
+app.include_router(staff_medical_alerts.router, prefix="/api/v1")
+app.include_router(support.router, prefix="/api/v1")
+app.include_router(threat_response.router, prefix="/api/v1")
+app.include_router(unified_reports.router, prefix="/api/v1")
+app.include_router(weeding.router, prefix="/api/v1")
+app.include_router(workflows.router, prefix="/api/v1")
 
 
 @app.on_event("startup")

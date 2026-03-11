@@ -211,7 +211,6 @@ async def checkout_item(
                 Checkout.user_id == patron.id,
                 Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
             )
-            .with_for_update()
         )
         current_count = current_count_result.scalar() or 0
         if current_count >= max_checkouts:
@@ -294,16 +293,19 @@ async def checkout_item(
                 details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
             )
 
-        # COMMON: Check for duplicate checkout
+        # COMMON: Check for duplicate checkout (any patron)
         existing = await db.execute(
             select(Checkout).where(
-                Checkout.user_id == patron.id,
                 Checkout.item_id == item.id,
                 Checkout.status == CheckoutStatus.active,
             )
         )
-        if existing.scalar_one_or_none():
-            raise ConflictError(code=ErrorCode.CHECKOUT_EXISTS, message="Already checked out")
+        existing_checkout = existing.scalar_one_or_none()
+        if existing_checkout:
+            if existing_checkout.user_id == patron.id:
+                raise ConflictError(code=ErrorCode.CHECKOUT_EXISTS, message="You already have this item checked out")
+            else:
+                raise ConflictError(code=ErrorCode.ITEM_CHECKED_OUT, message="This item is already checked out by another patron")
 
         # Check for existing active checkout by item_copy_id if provided
         if item_copy_id is not None:
@@ -443,8 +445,11 @@ async def checkin_by_barcode(
     """
     from ..services.fine_service import check_and_create_overdue_fine
 
+    normalized = barcode.replace("-", "")
     item_result = await db.execute(
-        select(CatalogItem).where(CatalogItem.barcode == barcode)
+        select(CatalogItem).where(
+            (CatalogItem.barcode == barcode) | (CatalogItem.barcode == normalized)
+        )
     )
     item = item_result.scalar_one_or_none()
     if not item:

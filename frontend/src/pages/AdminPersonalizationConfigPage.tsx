@@ -17,6 +17,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { useTranslation } from '@/i18n'
 interface OptionConfig {
   id: string;
   value: string;
@@ -164,6 +165,7 @@ const AVAILABLE_FOCUS_MODES: OptionConfig[] = [
 ];
 
 export default function AdminPersonalizationConfigPage() {
+  const { t } = useTranslation()
   const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
   const [saving, setSaving] = useState(false);
   const [reason, setReason] = useState('');
@@ -180,7 +182,7 @@ export default function AdminPersonalizationConfigPage() {
         {
           key: 'enabled_themes',
           label: 'Themes',
-          description: 'Visual appearance options for users',
+          description: t('admin.adminPersonalizationConfig.visualAppearanceOptionsForUsers'),
           icon: Palette,
           options: (features.enabled_themes || []).map(
             (value) =>
@@ -195,7 +197,7 @@ export default function AdminPersonalizationConfigPage() {
         {
           key: 'enabled_fonts',
           label: 'Fonts',
-          description: 'Font options for improved readability',
+          description: t('admin.adminPersonalizationConfig.fontOptionsForImprovedReadability'),
           icon: Type,
           options: (features.enabled_fonts || []).map(
             (value) =>
@@ -210,7 +212,7 @@ export default function AdminPersonalizationConfigPage() {
         {
           key: 'enabled_focus_modes',
           label: 'Focus Modes',
-          description: 'Productivity and distraction management features',
+          description: t('admin.adminPersonalizationConfig.productivityAndDistractionManagementFeatures'),
           icon: Clock,
           options: (features.enabled_focus_modes || []).map(
             (value) =>
@@ -234,7 +236,7 @@ export default function AdminPersonalizationConfigPage() {
 
   const handleAddOption = (sectionKey: ConfigSection['key'], value: string) => {
     if (!value) {
-      toast.error('Please select an option');
+      toast.error(t('admin.adminPersonalizationConfig.pleaseSelectAnOption'));
       return;
     }
 
@@ -327,7 +329,7 @@ export default function AdminPersonalizationConfigPage() {
 
       await api.patch(`${API_BASE}/organization-features`, payload);
       await refetch();
-      toast.success('Personalization settings updated successfully');
+      toast.success(t('admin.adminPersonalizationConfig.personalizationSettingsUpdatedSuccessfully'));
       setReason('');
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
@@ -515,7 +517,7 @@ export default function AdminPersonalizationConfigPage() {
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="Describe why you're making these changes..."
+              placeholder={t('admin.adminPersonalizationConfig.describeWhyYouReMaking')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               rows={3}
             />

@@ -108,7 +108,7 @@ export default function Layout(): React.ReactElement {
         items: [
           { to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen, description: t('navigation.reserveARoomDesc') },
           { to: '/tech', label: t('navigation.techSupport'), icon: Laptop, description: t('navigation.techSupportDesc') },
-          { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle, description: 'Chat, email, or call for research help' },
+          { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle, description: t('components.layout.chatEmailOrCallFor') },
           ...(isFeatureEnabled('home_delivery_enabled') ? [{ to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck, description: t('navigation.homeDeliveryDesc') }] : []),
           { to: '/register', label: t('navigation.getALibraryCard'), icon: CreditCard, description: t('navigation.getALibraryCardDesc') },
         ],
@@ -124,7 +124,7 @@ export default function Layout(): React.ReactElement {
         heading: t('navigation.explore'),
         items: [
           { to: '/digital', label: t('navigation.onlineResources'), icon: Monitor, description: t('navigation.onlineResourcesDesc') },
-          { to: '/ebooks', label: 'Ebooks', icon: Library, description: 'Browse and borrow digital books' },
+          { to: '/ebooks', label: 'Ebooks', icon: Library, description: t('components.layout.browseAndBorrowDigitalBooks') },
           ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') }] : []),
           ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap, description: t('navigation.learningAndClassesDesc') }] : []),
           ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather, description: t('navigation.localAuthorsDesc') }] : []),
@@ -610,7 +610,7 @@ export default function Layout(): React.ReactElement {
                 className="lg:hidden flex items-center gap-2 shrink-0 text-base font-bold text-earth-900 dark:text-white whitespace-nowrap"
               >
                 <BookOpen className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
-                <span className="hidden sm:inline">Little Schitt Creek Regional Library</span>
+                <span className="hidden sm:inline">{t('components.layout.littleSchittCreekRegionalLibrary')}</span>
                 <span className="sm:hidden">LSCRL</span>
               </Link>
               <div className="flex lg:hidden items-center gap-1">
@@ -631,8 +631,8 @@ export default function Layout(): React.ReactElement {
         {accessibilitySettings.blinders && (
           <div className="bg-lsc-orange border-t border-b border-lsc-orange/80">
             <div className="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center gap-2 text-sm">
-              <span className="font-medium text-white">Focus tunnel is on.</span>
-              <span className="text-white/90">This narrows page width to reduce distractions.</span>
+              <span className="font-medium text-white">{t('components.layout.focusTunnelIsOn')}</span>
+              <span className="text-white/90">{t('components.layout.thisNarrowsPageWidthTo')}</span>
               <button
                 type="button"
                 onClick={() => updateAccessibilitySetting('blinders', false)}

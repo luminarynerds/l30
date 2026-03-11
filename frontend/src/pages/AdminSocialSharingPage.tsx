@@ -19,6 +19,7 @@ import {
   Copy,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useTranslation } from '@/i18n'
 
 interface SocialSharingConfig {
   sharing_enabled: boolean
@@ -51,6 +52,7 @@ interface SharingStats {
 }
 
 export default function AdminSocialSharingPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -78,7 +80,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
       const data = await response.json()
       setConfig(data)
     } catch (error: unknown) {
-      toast.error("Failed to load social sharing configuration")
+      toast.error(t('admin.adminSocialSharing.failedToLoadSocialSharing'))
     } finally {
       setIsLoading(false)
     }
@@ -120,7 +122,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to save config")
       toast.success("Configuration saved")
     } catch (error: unknown) {
-      toast.error("Failed to save configuration")
+      toast.error(t('admin.adminSocialSharing.failedToSaveConfiguration'))
     } finally {
       setIsSaving(false)
     }
@@ -518,7 +520,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                       Most Shared Items
                     </h3>
                     {stats.most_shared_items.length === 0 ? (
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No shared items yet</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminSocialSharing.noSharedItemsYet')}</p>
                     ) : (
                       <div className="space-y-3">
                         {stats.most_shared_items.map((item, index) => (

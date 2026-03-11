@@ -73,8 +73,8 @@ vi.mock("../../i18n/I18nContext", () => ({
         "navigation.askALibrarian": "Ask a Librarian",
         "navigation.techSupport": "Tech Support",
         "navigation.legalHelp": "Legal Help",
-        "header.libraryName": "Library 2030",
-        "header.libraryFullName": "Library 2030",
+        "header.libraryName": "Little Schitt Creek Regional Library",
+        "header.libraryFullName": "Little Schitt Creek Regional Library",
         "header.librarySubtitle": "Regional Library",
         "header.switchToLightMode": "Switch to light mode",
         "header.switchToDarkMode": "Switch to dark mode",
@@ -138,7 +138,7 @@ vi.mock("../../components/Footer", () => ({
       <div>(555) 123-4567</div>
       <div>howdy@littleschitt.com</div>
       <a href="/catalog">Catalog</a>
-      <div>2026 Library 2030</div>
+      <div>2026 Little Schitt Creek Regional Library</div>
     </footer>
   ),
 }))

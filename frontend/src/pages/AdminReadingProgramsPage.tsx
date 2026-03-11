@@ -12,8 +12,10 @@ import {
 import { useAuth } from '@/contexts/AuthContext'
 import AdminProgramForm from '@/components/AdminProgramForm'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 export default function AdminReadingProgramsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token } = useAuth()
   const queryClient = useQueryClient()
   const [showForm, setShowForm] = useState(false)
@@ -27,7 +29,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
         <div className="max-w-4xl mx-auto px-4 text-center">
           <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Access Denied</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Staff or admin access required</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('admin.adminReadingPrograms.staffOrAdminAccessRequired')}</p>
         </div>
       </div>
     )
@@ -113,7 +115,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
               Manage Reading Programs
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Create, edit, and manage library reading programs</p>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminReadingPrograms.createEditAndManageLibrary')}</p>
           </div>
           <button
             onClick={() => {
@@ -135,7 +137,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
         ) : error ? (
           <div className="p-4 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-xl flex gap-3">
             <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-            <p>Failed to load programs. Please try again.</p>
+            <p>{t('admin.adminReadingPrograms.failedToLoadProgramsPlease')}</p>
           </div>
         ) : programs.length === 0 ? (
           <div className="text-center py-12">

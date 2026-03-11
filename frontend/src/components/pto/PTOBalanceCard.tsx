@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertCircle, CheckCircle, Calendar } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface PTOBalance {
   id: number;
@@ -19,6 +20,7 @@ interface Props {
 }
 
 export const PTOBalanceCard: React.FC<Props> = ({ balance, isLoading, onRequestClick }) => {
+  const { t } = useTranslation()
   if (isLoading) {
     return (
       <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6 animate-pulse">
@@ -42,7 +44,7 @@ export const PTOBalanceCard: React.FC<Props> = ({ balance, isLoading, onRequestC
           <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 capitalize">
             {balance.pto_type.toLowerCase()} Days
           </h3>
-          <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">Available days to use</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{t('components.pto.pTOBalanceCard.availableDaysToUse')}</p>
         </div>
         <Calendar className="w-8 h-8 text-indigo-600" />
       </div>
@@ -92,7 +94,7 @@ export const PTOBalanceCard: React.FC<Props> = ({ balance, isLoading, onRequestC
           <div className="flex gap-3 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
             <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-medium text-amber-900 dark:text-amber-100">Use Your Time Off</p>
+              <p className="text-sm font-medium text-amber-900 dark:text-amber-100">{t('components.pto.pTOBalanceCard.useYourTimeOff')}</p>
               <p className="text-xs text-amber-700 dark:text-amber-300 mt-0.5">
                 Only {available.toFixed(1)} days remaining. Taking time off refreshes you-don't let it expire!
               </p>
@@ -104,7 +106,7 @@ export const PTOBalanceCard: React.FC<Props> = ({ balance, isLoading, onRequestC
           <div className="flex gap-3 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
             <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-medium text-green-900 dark:text-green-100">Time Off Isn't Weakness</p>
+              <p className="text-sm font-medium text-green-900 dark:text-green-100">{t('components.pto.pTOBalanceCard.timeOffIsnTWeakness')}</p>
               <p className="text-xs text-green-700 dark:text-green-300 mt-0.5">
                 You deserve rest. Plan your vacation to come back refreshed and stronger!
               </p>

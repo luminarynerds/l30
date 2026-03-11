@@ -20,6 +20,7 @@ import {
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
 import type { DeadlineAlert } from '@/types/compliance';
+import { useTranslation } from '@/i18n'
 
 type SortField = 'due_date' | 'severity' | 'type';
 type SortDirection = 'asc' | 'desc';
@@ -42,6 +43,7 @@ const SEVERITY_COLORS: Record<Severity, { bg: string; text: string; border: stri
 };
 
 export default function ComplianceAlerts(): React.ReactElement {
+  const { t } = useTranslation()
   const { data: alerts = [], isLoading, refetch } = useComplianceAlerts();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -59,7 +61,7 @@ export default function ComplianceAlerts(): React.ReactElement {
       await refetch();
       toast.success('Alerts updated');
     } catch (err: unknown) {
-      toast.error('Failed to refresh alerts');
+      toast.error(t('complianceAlerts.failedToRefreshAlerts'));
     } finally {
       setIsRefreshing(false);
     }
@@ -224,8 +226,8 @@ export default function ComplianceAlerts(): React.ReactElement {
             >
               <option value="due_date:asc">Due Date (Soonest)</option>
               <option value="due_date:desc">Due Date (Latest)</option>
-              <option value="severity:asc">Severity (Low to High)</option>
-              <option value="severity:desc">Severity (High to Low)</option>
+              <option value="severity:asc">{t('complianceAlerts.severityLowToHigh')}</option>
+              <option value="severity:desc">{t('complianceAlerts.severityHighToLow')}</option>
               <option value="type:asc">Type (A-Z)</option>
             </select>
           </div>

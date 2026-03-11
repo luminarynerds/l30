@@ -46,10 +46,12 @@ import {
   type SubscriptionStatus,
   type DatabaseCategory,
 } from '../api/databases-api'
+import { useTranslation } from '@/i18n'
 
 type TabType = 'dashboard' | 'subscriptions' | 'vendors' | 'proxy'
 
 export default function AdminDatabasesPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<TabType>('dashboard')
@@ -101,7 +103,7 @@ export default function AdminDatabasesPage(): React.ReactElement {
       toast.success('Subscription deleted')
     },
     onError: () => {
-      toast.error('Failed to delete subscription')
+      toast.error(t('admin.adminDatabases.failedToDeleteSubscription'))
     },
   })
 

@@ -1,6 +1,8 @@
 import { Shield, Lock, Eye, FileText, UserCheck, Database, Bell, HelpCircle } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 export default function PrivacyPage(): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -11,7 +13,7 @@ export default function PrivacyPage(): React.ReactElement {
           </div>
           <div>
             <h1 className="text-3xl font-serif font-bold">Privacy Policy</h1>
-            <p className="text-lsc-border">Last updated: January 2026</p>
+            <p className="text-lsc-border">{t('privacy.lastUpdatedMarchEst')}</p>
           </div>
         </div>
         <p className="text-lg text-sage-100 max-w-3xl">

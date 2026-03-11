@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { Button } from '@/components/ui/Button'
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface PublishedSubmission {
   id: number
@@ -30,7 +31,7 @@ const submissionSteps: Step[] = [
   {
     id: 'prepare',
     title: '1. Prepare Your Materials',
-    description: 'Gather the items you want to contribute to our community archives.',
+    description: 'Gather the items you want to contribute to the community archive.',
     details: 'Look for photographs, documents, letters, newspapers, yearbooks, maps, or other historical materials related to our community. Physical items, high-quality scans, or digital files are all welcome.',
     examples: [
       'Old family photographs or portraits',
@@ -46,7 +47,7 @@ const submissionSteps: Step[] = [
   {
     id: 'digitize',
     title: '2. Digitize (If Needed)',
-    description: 'Convert physical materials to digital format if needed.',
+    description: 'Convert physical materials to digital format for preservation.',
     details: 'If you have physical items, we can help you scan them. We recommend high-resolution color scans (at least 300 DPI) to preserve quality. We also accept items already in digital format (JPG, PDF, etc.).',
     examples: [
       'Photographs: Color scan at 300+ DPI',
@@ -58,7 +59,7 @@ const submissionSteps: Step[] = [
   {
     id: 'describe',
     title: '3. Add Description & Metadata',
-    description: 'Tell us about the material to help others find and understand it.',
+    description: 'Tell us about the material — who, what, when, and why it matters.',
     details: 'Provide context about what you\'re submitting. Include the date (if known), location, people involved, and why it\'s historically significant. This helps researchers find your contribution.',
     examples: [
       'Date or time period (e.g., "circa 1950s" or "January 15, 1987")',
@@ -71,7 +72,7 @@ const submissionSteps: Step[] = [
   {
     id: 'review',
     title: '4. Review & Rights',
-    description: 'Confirm permissions and complete the submission.',
+    description: 'Confirm permissions and complete the submission process.',
     details: 'Confirm that you have the right to share this material. Most community submissions are made available to the public under a Creative Commons license, which means others can view and learn from them. You retain ownership, but agree to share with the community.',
     examples: [
       'You own the material (taken by you or given to you)',
@@ -83,6 +84,7 @@ const submissionSteps: Step[] = [
 ]
 
 function StepCard({ step, isExpanded, onToggle }: { step: Step; isExpanded: boolean; onToggle: () => void }) {
+  const { t } = useTranslation()
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
       <Button variant="secondary"
@@ -164,7 +166,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
         }
       } catch (error: unknown) {
         console.error('Error loading data:', error)
-        toast.error('Failed to load some data')
+        toast.error(t('communityArchives.failedToLoadSomeData'))
       } finally {
         setIsLoadingSubmissions(false)
       }

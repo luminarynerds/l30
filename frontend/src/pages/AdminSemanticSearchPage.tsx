@@ -35,6 +35,7 @@ import {
   type EmbeddingStatsResponse,
 } from '../api/domains/catalog/semantic-search-api'
 import { fetchApi } from '@/lib/api-client'
+import { useTranslation } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -371,6 +372,7 @@ function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_TYPES[nu
 // ==================== Main Admin Page ====================
 
 export default function AdminSemanticSearchPage() {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -434,7 +436,7 @@ export default function AdminSemanticSearchPage() {
   const uploadPdfMutation = useMutation({
     mutationFn: uploadPdfDocument,
     onSuccess: () => {
-      toast.success('PDF uploaded and chunked successfully')
+      toast.success(t('admin.adminSemanticSearch.pdfUploadedAndChunkedSuccessfully'))
       refetchDocs()
       refetchDocStats()
       queryClient.invalidateQueries({ queryKey: ['embedding-stats'] })
@@ -449,7 +451,7 @@ export default function AdminSemanticSearchPage() {
   const uploadTextMutation = useMutation({
     mutationFn: uploadTextDocument,
     onSuccess: () => {
-      toast.success('Text content ingested and chunked successfully')
+      toast.success(t('admin.adminSemanticSearch.textContentIngestedAndChunked'))
       refetchDocs()
       refetchDocStats()
       queryClient.invalidateQueries({ queryKey: ['embedding-stats'] })
@@ -490,14 +492,14 @@ export default function AdminSemanticSearchPage() {
     if (uploadMode === 'pdf') {
       const input = document.getElementById('doc-pdf-input') as HTMLInputElement
       if (!input?.files?.length) {
-        toast.error('Select a PDF file')
+        toast.error(t('admin.adminSemanticSearch.selectAPdfFile'))
         return
       }
       formData.append('file', input.files[0])
       uploadPdfMutation.mutate(formData)
     } else {
       if (!docTextContent.trim()) {
-        toast.error('Paste some text content')
+        toast.error(t('admin.adminSemanticSearch.pasteSomeTextContent'))
         return
       }
       formData.append('text_content', docTextContent)
@@ -552,7 +554,7 @@ export default function AdminSemanticSearchPage() {
 
   const handleGenerate = () => {
     if (selectedEntityTypes.length === 0) {
-      toast.error('Select at least one entity type')
+      toast.error(t('admin.adminSemanticSearch.selectAtLeastOneEntity'))
       return
     }
     generateMutation.mutate({
@@ -573,7 +575,7 @@ export default function AdminSemanticSearchPage() {
   return (
     <PageShell
       title="Semantic Search Admin"
-      subtitle="Manage embedding generation, monitor system health, and configure AI-powered search."
+      subtitle={t('admin.adminSemanticSearch.manageEmbeddingGenerationMonitorSystem')}
       icon={<Brain className="h-8 w-8 text-indigo-600" />}
       loading={loading}
       className="container mx-auto py-8 px-4 max-w-5xl"
@@ -752,7 +754,7 @@ export default function AdminSemanticSearchPage() {
               </div>
             </div>
           ) : (
-            <p className="text-sm text-earth-600 dark:text-earth-300">No embedding statistics available yet.</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">{t('admin.adminSemanticSearch.noEmbeddingStatisticsAvailableYet')}</p>
           )}
         </AccordionSection>
 
@@ -822,7 +824,7 @@ export default function AdminSemanticSearchPage() {
                   max={500}
                   className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                 />
-                <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">Embeddings processed per API call (10–500)</p>
+                <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">{t('admin.adminSemanticSearch.embeddingsProcessedPerApiCall')}</p>
               </div>
 
               <div>
@@ -1001,7 +1003,7 @@ export default function AdminSemanticSearchPage() {
                   type="text"
                   value={docDescription}
                   onChange={(e) => setDocDescription(e.target.value)}
-                  placeholder="Quarterly newsletter with staff picks and upcoming events"
+                  placeholder={t('admin.adminSemanticSearch.quarterlyNewsletterWithStaffPicks')}
                   className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
                 />
               </div>
@@ -1023,7 +1025,7 @@ export default function AdminSemanticSearchPage() {
                     value={docTextContent}
                     onChange={(e) => setDocTextContent(e.target.value)}
                     rows={6}
-                    placeholder="Paste the newsletter or report text here..."
+                    placeholder={t('admin.adminSemanticSearch.pasteTheNewsletterOrReport')}
                     className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm font-mono"
                   />
                 </div>
@@ -1202,7 +1204,7 @@ export default function AdminSemanticSearchPage() {
 
         {/* Footer: link to search UI */}
         <div className="pt-4 border-t border-earth-100 dark:border-earth-800 flex items-center justify-between text-xs text-earth-500 dark:text-earth-300">
-          <span>Powered by pgvector HNSW index · text-embedding-3-small · 1536 dimensions</span>
+          <span>{t('admin.adminSemanticSearch.poweredByPgvectorHnswIndex')}</span>
           <Link to="/catalog/search" className="inline-flex items-center gap-1 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300">
             <ArrowRight className="w-3 h-3" />
             Test in Search UI

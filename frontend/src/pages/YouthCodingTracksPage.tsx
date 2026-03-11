@@ -12,6 +12,7 @@ import {
   Clock,
   BarChart3,
 } from 'lucide-react'
+import { useTranslation } from '@/i18n'
 
 interface Track {
   id: string
@@ -38,7 +39,7 @@ const tracks: Track[] = [
   {
     id: 'scratch-basics',
     name: 'Scratch Basics',
-    description: 'Learn programming fundamentals with visual blocks. Create games, animations, and interactive stories.',
+    description: t('youthCodingTracks.learnProgrammingFundamentalsWithVisual'),
     difficulty: 'beginner',
     duration: '4 weeks',
     lessons: 12,
@@ -48,7 +49,7 @@ const tracks: Track[] = [
   {
     id: 'web-dev-intro',
     name: 'Web Development Intro',
-    description: 'Master HTML, CSS, and JavaScript. Build your first websites and interactive web applications.',
+    description: t('youthCodingTracks.masterHtmlCssAndJavascript'),
     difficulty: 'intermediate',
     duration: '6 weeks',
     lessons: 18,
@@ -58,7 +59,7 @@ const tracks: Track[] = [
   {
     id: 'python-fundamentals',
     name: 'Python Fundamentals',
-    description: 'Start your journey with Python. Learn variables, functions, loops, and data structures.',
+    description: t('youthCodingTracks.startYourJourneyWithPython'),
     difficulty: 'beginner',
     duration: '5 weeks',
     lessons: 15,
@@ -68,7 +69,7 @@ const tracks: Track[] = [
   {
     id: 'game-dev',
     name: 'Game Development',
-    description: 'Create 2D games using Python. Learn game loops, collision detection, and sprite management.',
+    description: t('youthCodingTracks.createDGamesUsingPython'),
     difficulty: 'intermediate',
     duration: '7 weeks',
     lessons: 20,
@@ -78,7 +79,7 @@ const tracks: Track[] = [
   {
     id: 'web-advanced',
     name: 'Advanced Web Development',
-    description: 'Build modern web apps with React. Learn component architecture and state management.',
+    description: t('youthCodingTracks.buildModernWebAppsWith'),
     difficulty: 'advanced',
     duration: '8 weeks',
     lessons: 24,
@@ -88,7 +89,7 @@ const tracks: Track[] = [
   {
     id: 'data-science',
     name: 'Data Science with Python',
-    description: 'Explore data analysis and visualization. Learn pandas, matplotlib, and basic machine learning.',
+    description: t('youthCodingTracks.exploreDataAnalysisAndVisualization'),
     difficulty: 'advanced',
     duration: '8 weeks',
     lessons: 22,
@@ -116,6 +117,7 @@ function getDifficultyColor(difficulty: Track['difficulty']): string {
 }
 
 export default function YouthCodingTracksPage(): React.ReactElement {
+  const { t } = useTranslation()
   const [selectedTrack, setSelectedTrack] = useState<string | null>(null)
   const [enrolledTracks, setEnrolledTracks] = useState<string[]>([])
   const [difficultyFilter, setDifficultyFilter] = useState<'all' | 'beginner' | 'intermediate' | 'advanced'>('all')
@@ -309,7 +311,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                   </div>
                 ))
               ) : (
-                <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">No lessons available yet</p>
+                <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">{t('youthCodingTracks.noLessonsAvailableYet')}</p>
               )}
             </div>
           </div>

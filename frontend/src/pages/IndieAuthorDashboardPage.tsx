@@ -33,6 +33,7 @@ import {
   type EbookSubmissionStatus,
 } from '@/api/indie-api'
 import { getActiveAudiobookBorrows } from '@/api/indie-audiobook-api'
+import { useTranslation } from '@/i18n'
 
 const STATUS_LABELS: Record<EbookSubmissionStatus, { label: string; color: string; icon: React.ReactNode }> = {
   draft: { label: 'Draft', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300', icon: <Edit className="w-3 h-3" /> },
@@ -53,6 +54,7 @@ function StatCard({ icon, label, value, subtext }: {
   value: string | number
   subtext?: string
 }): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
       <div className="flex items-center gap-3">
@@ -365,7 +367,7 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
             />
           </div>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">
-            📍 <Link to="/indie/audiobooks/upload" className="text-lsc-orange hover:underline">Upload a new audiobook</Link> to grow your collection.
+            📍 <Link to="/indie/audiobooks/upload" className="text-lsc-orange hover:underline">{t('indieAuthorDashboard.uploadANewAudiobook')}</Link> to grow your collection.
           </p>
         </div>
       )}
@@ -477,7 +479,7 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
             <div>
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">File Formats</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                <strong>Ebooks:</strong> PDF, EPUB, MOBI (up to 100MB)<br/>
+                <strong>Ebooks:</strong> {t('indieAuthorDashboard.pdfEpubMobiUpTo')}<br/>
                 <strong>Audiobooks:</strong> MP3, M4B, M4A, AAC, FLAC, OGG, Opus (up to 500MB)
               </p>
             </div>

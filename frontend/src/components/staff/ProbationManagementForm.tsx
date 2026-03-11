@@ -16,6 +16,7 @@ import {
   User,
   FileText,
 } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface OnboardingForProbation {
   id: number
@@ -47,6 +48,7 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
   onboarding,
   onSuccess,
 }) => {
+  const { t } = useTranslation()
   const [showOutcomeForm, setShowOutcomeForm] = useState(false);
   const [outcome, setOutcome] = useState<'passed' | 'failed' | null>(null);
   const [notes, setNotes] = useState('');
@@ -69,7 +71,7 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
   const handleSubmitOutcome = (e: React.FormEvent) => {
     e.preventDefault();
     if (!outcome) {
-      toast.error('Please select an outcome');
+      toast.error(t('components.staff.probationManagementForm.pleaseSelectAnOutcome'));
       return;
     }
 
@@ -304,7 +306,7 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
                   <Label htmlFor="notes">Notes (Optional)</Label>
                   <Textarea
                     id="notes"
-                    placeholder="Document reasoning for the outcome, performance observations, areas of strength/improvement..."
+                    placeholder={t('components.staff.probationManagementForm.documentReasoningForTheOutcome')}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     rows={4}

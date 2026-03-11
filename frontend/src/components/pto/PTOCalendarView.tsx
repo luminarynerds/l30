@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, User } from 'lucide-react';
+import { useTranslation } from '@/i18n'
 
 interface PTORequest {
   id: number;
@@ -18,6 +19,7 @@ interface Props {
 }
 
 export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamView = false }) => {
+  const { t } = useTranslation()
   const [currentDate, setCurrentDate] = useState(new Date());
 
   const getDaysInMonth = (date: Date) => {
@@ -223,7 +225,7 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
       {/* Empty State */}
       {requests.length === 0 && (
         <div className="mt-6 p-8 text-center bg-earth-50 dark:bg-earth-900 rounded-lg">
-          <p className="text-earth-600 dark:text-earth-300">No PTO requests scheduled yet</p>
+          <p className="text-earth-600 dark:text-earth-300">{t('components.pto.pTOCalendarView.noPtoRequestsScheduledYet')}</p>
         </div>
       )}
     </div>

@@ -61,6 +61,7 @@ import {
   type EducationResource,
   type CannabisEvent,
 } from '../api/cannabis-api'
+import { useTranslation } from '@/i18n'
 
 type TabType = 'dashboard' | 'strains' | 'moderation' | 'education' | 'events'
 
@@ -71,6 +72,7 @@ const STRAIN_TYPES: { value: StrainType; label: string }[] = [
 ]
 
 export default function AdminSeedLibraryPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<TabType>('dashboard')
@@ -134,7 +136,7 @@ export default function AdminSeedLibraryPage(): React.ReactElement {
       setShowStrainForm(false)
     },
     onError: () => {
-      toast.error('Failed to create strain')
+      toast.error(t('admin.adminSeedLibrary.failedToCreateStrain'))
     },
   })
 
@@ -148,7 +150,7 @@ export default function AdminSeedLibraryPage(): React.ReactElement {
       setShowStrainForm(false)
     },
     onError: () => {
-      toast.error('Failed to update strain')
+      toast.error(t('admin.adminSeedLibrary.failedToUpdateStrain'))
     },
   })
 
@@ -161,7 +163,7 @@ export default function AdminSeedLibraryPage(): React.ReactElement {
       setDeleteConfirm(null)
     },
     onError: () => {
-      toast.error('Failed to delete strain')
+      toast.error(t('admin.adminSeedLibrary.failedToDeleteStrain'))
     },
   })
 
@@ -173,7 +175,7 @@ export default function AdminSeedLibraryPage(): React.ReactElement {
       toast.success('Strain verified')
     },
     onError: () => {
-      toast.error('Failed to verify strain')
+      toast.error(t('admin.adminSeedLibrary.failedToVerifyStrain'))
     },
   })
 
@@ -193,7 +195,7 @@ export default function AdminSeedLibraryPage(): React.ReactElement {
       toast.success('Review moderated')
     },
     onError: () => {
-      toast.error('Failed to moderate review')
+      toast.error(t('admin.adminSeedLibrary.failedToModerateReview'))
     },
   })
 
@@ -282,7 +284,7 @@ export default function AdminSeedLibraryPage(): React.ReactElement {
               setEditingStrain(strain)
               setShowStrainForm(true)
             } catch {
-              toast.error('Failed to load strain')
+              toast.error(t('admin.adminSeedLibrary.failedToLoadStrain'))
             }
           }}
           onDelete={(id) => setDeleteConfirm(id)}
@@ -861,7 +863,7 @@ function ModerationTab({
               {rejectingId === item.content_id && (
                 <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700">
                   <textarea
-                    placeholder="Reason for rejection (optional)"
+                    placeholder={t('admin.adminSeedLibrary.reasonForRejectionOptional')}
                     value={rejectReason}
                     onChange={(e) => setRejectReason(e.target.value)}
                     className="w-full p-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none"
@@ -1262,7 +1264,7 @@ function StrainFormModal({
               maxLength={500}
               value={formData.short_description ?? ''}
               onChange={(e) => setFormData({ ...formData, short_description: e.target.value })}
-              placeholder="Brief description for list views"
+              placeholder={t('admin.adminSeedLibrary.briefDescriptionForListViews')}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
             />
           </div>
@@ -1275,7 +1277,7 @@ function StrainFormModal({
               rows={4}
               value={formData.description ?? ''}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              placeholder="Detailed description including effects, taste, and growing information"
+              placeholder={t('admin.adminSeedLibrary.detailedDescriptionIncludingEffectsTaste')}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none"
             />
           </div>

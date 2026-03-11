@@ -17,6 +17,7 @@ import {
   generateGoogleCalendarUrl,
   generateOutlookCalendarUrl,
 } from '@/utils/calendarExport'
+import { useTranslation } from '@/i18n'
 
 interface EventAgendaViewProps {
   events: Event[]
@@ -37,6 +38,7 @@ interface DayGroup {
 // Utility to format date for grouping
 const formatDateKey = (date: Date): string =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+    const { t } = useTranslation()
 
 const isSameDay = (date1: Date, date2: Date): boolean =>
   date1.getFullYear() === date2.getFullYear() &&
@@ -497,7 +499,7 @@ const EventAgendaView = React.memo(function EventAgendaView({
       </div>
 
       {/* Day groups */}
-      <div className="space-y-3" role="list" aria-label="Events grouped by day">
+      <div className="space-y-3" role="list" aria-label={t('components.eventAgendaView.eventsGroupedByDay')}>
         {dayGroups.map((group) => {
           const isExpanded = !collapsedDays.has(group.dateKey)
 

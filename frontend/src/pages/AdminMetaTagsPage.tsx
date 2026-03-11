@@ -23,6 +23,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import ConfirmDialog from "../components/ConfirmDialog"
+import { useTranslation } from '@/i18n'
 
 interface MetaTag {
   id: number
@@ -57,6 +58,7 @@ interface MetaTagFormData {
 }
 
 export default function AdminMetaTagsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -100,7 +102,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
       const data = await response.json()
       setMetaTags(data.tags || [])
     } catch (error: unknown) {
-      toast.error("Failed to load meta tags")
+      toast.error(t('admin.adminMetaTags.failedToLoadMetaTags'))
     } finally {
       setIsLoading(false)
     }
@@ -150,7 +152,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
 
   const handleSave = async () => {
     if (!token || !formData.page_path || !formData.page_name) {
-      toast.error("Path and name are required")
+      toast.error(t('admin.adminMetaTags.pathAndNameAreRequired'))
       return
     }
     setIsSaving(true)
@@ -173,7 +175,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
       setShowEditModal(false)
       fetchMetaTags()
     } catch (error: unknown) {
-      toast.error("Failed to save meta tag")
+      toast.error(t('admin.adminMetaTags.failedToSaveMetaTag'))
     } finally {
       setIsSaving(false)
     }
@@ -191,7 +193,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
       toast.success("Meta tag deleted")
       fetchMetaTags()
     } catch (error: unknown) {
-      toast.error("Failed to delete meta tag")
+      toast.error(t('admin.adminMetaTags.failedToDeleteMetaTag'))
     } finally {
       setIsDeleting(false)
       setDeleteConfirm(null)
@@ -217,7 +219,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Meta Tags / SEO Settings">
+    <StaffLayout title={t('admin.adminMetaTags.metaTagsSeoSettings')}>
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -253,8 +255,8 @@ export default function AdminMetaTagsPage(): React.ReactElement {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by page name or path..."
-              aria-label="Search by page name or path"
+              placeholder={t('admin.adminMetaTags.searchByPageNameOr')}
+              aria-label={t('admin.adminMetaTags.searchByPageNameOr2')}
               className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
@@ -386,7 +388,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                     type="text"
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    placeholder="Page Title | Library Name"
+                    placeholder={t('admin.adminMetaTags.pageTitleLibraryName')}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -398,7 +400,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     rows={2}
-                    placeholder="A brief description of this page for search engines..."
+                    placeholder={t('admin.adminMetaTags.aBriefDescriptionOfThis')}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -430,7 +432,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                     type="text"
                     value={formData.og_title}
                     onChange={(e) => setFormData({ ...formData, og_title: e.target.value })}
-                    placeholder="Title for social media shares"
+                    placeholder={t('admin.adminMetaTags.titleForSocialMediaShares')}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -442,7 +444,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                     value={formData.og_description}
                     onChange={(e) => setFormData({ ...formData, og_description: e.target.value })}
                     rows={2}
-                    placeholder="Description for social media shares"
+                    placeholder={t('admin.adminMetaTags.descriptionForSocialMediaShares')}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -532,7 +534,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
 
       <ConfirmDialog
         isOpen={deleteConfirm !== null}
-        title="Delete this meta tag?"
+        title={t('admin.adminMetaTags.deleteThisMetaTag')}
         message="This will permanently remove this meta tag configuration. This action cannot be undone."
         confirmText="Yes, delete it"
         cancelText="Keep it"

@@ -35,6 +35,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts';
+import { useTranslation } from '@/i18n'
 
 const SEVERITY_COLORS = {
   low: '#ffc107',        // Yellow
@@ -105,6 +106,7 @@ interface SystemHealth {
 type TabId = 'privacy' | 'moderation' | 'health';
 
 export const MonitoringDashboard: React.FC = () => {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<TabId>('privacy');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -283,7 +285,7 @@ export const MonitoringDashboard: React.FC = () => {
           {privacyAlerts.length === 0 ? (
             <div className="flex items-center gap-2 p-3 rounded-lg bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300 border border-green-200 dark:border-green-800">
               <CheckCircle className="w-5 h-5 flex-shrink-0" />
-              <span>No privacy alerts detected</span>
+              <span>{t('components.admin.monitoringDashboard.noPrivacyAlertsDetected')}</span>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -503,7 +505,7 @@ export const MonitoringDashboard: React.FC = () => {
       {systemHealth && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-soft-sm">
           <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">API Response Time Percentiles</h3>
+            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{t('components.admin.monitoringDashboard.apiResponseTimePercentiles')}</h3>
           </div>
           <div className="p-4">
             <ResponsiveContainer width="100%" height={300}>
@@ -654,7 +656,7 @@ export const MonitoringDashboard: React.FC = () => {
                 rows={4}
                 value={acknowledgeNotes}
                 onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setAcknowledgeNotes(e.target.value)}
-                placeholder="Add notes about this acknowledgment..."
+                placeholder={t('components.admin.monitoringDashboard.addNotesAboutThisAcknowledgment')}
               />
             </div>
             <div className="px-6 py-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-2">

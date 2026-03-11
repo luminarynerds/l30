@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Loader2, AlertCircle } from 'lucide-react'
 import { type ReadingProgram, type ReadingProgramCreateData } from '@/api/api'
+import { useTranslation } from '@/i18n'
 
 interface AdminProgramFormProps {
   program?: ReadingProgram
@@ -29,6 +30,7 @@ export default function AdminProgramForm({
   onCancel,
   isLoading = false,
 }: AdminProgramFormProps): React.ReactElement {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState<FormState>({
     name: program?.name || '',
     description: program?.description || '',
@@ -261,7 +263,7 @@ export default function AdminProgramForm({
               aria-describedby="start-date-hint"
               className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
-            <p id="start-date-hint" className="sr-only">When the reading program begins</p>
+            <p id="start-date-hint" className="sr-only">{t('components.adminProgramForm.whenTheReadingProgramBegins')}</p>
           </div>
 
           <div>
@@ -280,7 +282,7 @@ export default function AdminProgramForm({
               aria-describedby="end-date-hint"
               className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
-            <p id="end-date-hint" className="sr-only">When the reading program ends. Must be after start date.</p>
+            <p id="end-date-hint" className="sr-only">{t('components.adminProgramForm.whenTheReadingProgramEnds')}</p>
           </div>
         </div>
       </div>
@@ -339,7 +341,7 @@ export default function AdminProgramForm({
           />
           <div>
             <div className="font-medium text-lsc-dark dark:text-lsc-cream">Active</div>
-            <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Patrons can register for this program</div>
+            <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.adminProgramForm.patronsCanRegisterForThis')}</div>
           </div>
         </label>
       </div>

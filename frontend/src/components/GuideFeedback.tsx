@@ -3,6 +3,7 @@ import { ThumbsUp, ThumbsDown } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { submitGuideFeedback } from '@/api/guide-feedback-api'
 import { isApiError } from '@/lib/api-client'
+import { useTranslation } from '@/i18n'
 
 interface GuideFeedbackProps {
   guideId: string
@@ -19,6 +20,7 @@ export default function GuideFeedback({
   guideTitle: _guideTitle,
   onSubmitFeedback,
 }: GuideFeedbackProps): React.ReactElement {
+  const { t } = useTranslation()
   const [helpful, setHelpful] = useState<boolean | null>(null)
   const [showComment, setShowComment] = useState(false)
   const [comment, setComment] = useState('')
@@ -52,7 +54,7 @@ export default function GuideFeedback({
       onSubmitFeedback?.(feedbackData)
 
       setSubmitted(true)
-      toast.success('Thank you for your feedback!')
+      toast.success(t('components.guideFeedback.thankYouForYourFeedback'))
 
       // Reset after 3 seconds
       setTimeout(() => {
@@ -133,7 +135,7 @@ export default function GuideFeedback({
           <textarea
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            placeholder="Let us know what we can improve..."
+            placeholder={t('components.guideFeedback.letUsKnowWhatWe')}
             className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
             rows={3}
           />

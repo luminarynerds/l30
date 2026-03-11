@@ -11,8 +11,10 @@ import ProgramRegistrationModal from '@/components/ProgramRegistrationModal'
 import ProgramDetailModal from '@/components/ProgramDetailModal'
 import { getMyRegistrations, type ReadingProgram, type ReadingRegistration } from '@/api/api'
 import { ProgramCardSkeletonGrid } from '@/components/skeletons/ProgramCardSkeleton'
+import { useTranslation } from '@/i18n'
 
 export default function ReadingProgramsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { token, isAuthenticated } = useAuth()
   const [filters, setFilters] = useState<ReadingProgramFilters>({ active_only: true })
   const [searchQuery, setSearchQuery] = useState('')
@@ -124,7 +126,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
   return (
     <StandardPageLayout
       title="Reading Programs"
-      subtitle="Join reading challenges, track your progress, and earn achievements. Find the perfect program for your reading goals."
+      subtitle={t('readingPrograms.joinReadingChallengesTrackYour')}
       icon={BookMarked}
       isLoading={isLoadingPrograms}
     >
@@ -157,10 +159,10 @@ export default function ReadingProgramsPage(): React.ReactElement {
           <div className="flex-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">How it works:</p>
             <ul className="space-y-1 text-xs list-disc list-inside">
-              <li>Find a program that matches your interests and reading goals</li>
-              <li>Join to start tracking your reading activity</li>
-              <li>Log your reading entries to see progress and earn badges</li>
-              <li>Compare your progress with other participants</li>
+              <li>{t('readingPrograms.findAProgramThatMatches')}</li>
+              <li>{t('readingPrograms.joinToStartTrackingYour')}</li>
+              <li>{t('readingPrograms.logYourReadingEntriesTo')}</li>
+              <li>{t('readingPrograms.compareYourProgressWithOther')}</li>
             </ul>
           </div>
           <button
@@ -191,7 +193,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
             onRegister={
               isAuthenticated
                 ? setSelectedProgram
-                : () => toast.error('Please log in to join a program')
+                : () => toast.error(t('readingPrograms.pleaseLogInToJoin'))
             }
             onClick={() => setDetailProgram(featuredProgram)}
             isFeatured={true}
@@ -276,7 +278,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
               </div>
 
               {/* Age group quick-filter chips */}
-              <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label="Filter by age group">
+              <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label={t('readingPrograms.filterByAgeGroup')}>
                 {[
                   { value: null, label: 'All Ages' },
                   { value: 'children', label: 'Children' },
@@ -305,8 +307,8 @@ export default function ReadingProgramsPage(): React.ReactElement {
                 </div>
               ) : programsError ? (
                 <div className="text-center text-red-500 dark:text-red-400 py-12">
-                  <p className="mb-2">Unable to load reading programs right now.</p>
-                  <p className="text-sm">Please refresh the page or try again in a few minutes.</p>
+                  <p className="mb-2">{t('readingPrograms.unableToLoadReadingPrograms')}</p>
+                  <p className="text-sm">{t('readingPrograms.pleaseRefreshThePageOr')}</p>
                 </div>
               ) : activePrograms.length > 0 ? (
                 <div className="grid gap-4 md:grid-cols-2 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
@@ -320,7 +322,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
                         onRegister={
                           isAuthenticated
                             ? setSelectedProgram
-                            : () => toast.error('Please log in to join a program')
+                            : () => toast.error(t('readingPrograms.pleaseLogInToJoin2'))
                         }
                         onClick={() => setDetailProgram(program)}
                       />
@@ -413,7 +415,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
             if (isAuthenticated) {
               setSelectedProgram(program)
             } else {
-              toast.error('Please log in to join a program')
+              toast.error(t('readingPrograms.pleaseLogInToJoin3'))
             }
           }}
           isRegistered={registeredProgramIds.has(detailProgram.id)}
