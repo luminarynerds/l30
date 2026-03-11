@@ -69,6 +69,8 @@ const SeedLibraryPage = lazy(() => import('../pages/SeedLibraryPage'))
 const CannabisPage = lazy(() => import('../pages/CannabisPage'))
 const CareersPage = lazy(() => import('../pages/CareersPage'))
 const BoardDemoPage = lazy(() => import('../pages/BoardDemoPage'))
+const DemoLandingPage = lazy(() => import('../pages/DemoLandingPage'))
+const DemoDashboardPage = lazy(() => import('../pages/DemoDashboardPage'))
 const StatusPage = lazy(() => import('../pages/StatusPage'))
 const SystemStatusPage = lazy(() => import('../pages/SystemStatusPage'))
 const MaterialCostComparisonPage = lazy(() => import('../pages/MaterialCostComparisonPage'))
@@ -262,6 +264,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="cannabis" element={withFeature('seed_library_enabled', <CannabisPage />)} />
       <Route path="indie-authors/register" element={withFeature('indie_platform_enabled', <IndieAuthorRegisterPage />)} />
       <Route path="indie/author/edit" element={withFeature('indie_platform_enabled', withAuth(<IndieAuthorEditProfilePage />))} />
+      <Route path="indie/author/register" element={withFeature('indie_platform_enabled', <IndieAuthorRegisterPage />)} />
       <Route path="indie-authors/books/new" element={withFeature('indie_platform_enabled', withAuth(<IndieBookFormPage />))} />
       <Route path="indie/author/:slug" element={withFeature('indie_platform_enabled', <IndieAuthorProfilePage />)} />
       <Route path="interlibrary-loan" element={withFeature('ill_enabled', withAuth(<InterlibraryLoanPage />))} />
@@ -270,6 +273,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="share-experience" element={<PatronPositivityPage />} />
       <Route path="board-management" element={<Navigate to="/board/meetings" replace />} />
       <Route path="board-demo" element={withFeature('board_features_enabled', <BoardDemoPage />)} />
+      <Route path="demo" element={<DemoLandingPage />} />
+      <Route path="demo/dashboard" element={<DemoDashboardPage />} />
       <Route path="*" element={<NotFoundPage />} />
   </>
 )
