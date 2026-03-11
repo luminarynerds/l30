@@ -256,6 +256,9 @@ class IndieEbook(Base):
     # Purchase Link (external URL where readers can buy the book)
     purchase_url = Column(String(500), nullable=True)
 
+    # Buy It Now trigger override (null = use org config, True = always show, False = never show)
+    buy_now_override = Column(Boolean, nullable=True, default=None, doc="Per-title Buy It Now override. null=auto, True=force on, False=force off")
+
     # Lending Configuration
     lending_enabled = Column(Boolean, default=True, nullable=False)
     total_copies = Column(Integer, default=5, nullable=False)  # Virtual copies available

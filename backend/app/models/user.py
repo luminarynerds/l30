@@ -231,6 +231,11 @@ class User(Base):
     # This allows unified holds/checkouts/fines views
     household_id = Column(Integer, nullable=True, index=True)
 
+    # Residency
+    is_resident = Column(Boolean, nullable=True, default=None, doc="Auto-detected from zip code. null=unknown, True=in-service-area, False=out-of-area")
+    residency_override = Column(Boolean, nullable=True, default=None, doc="Admin manual override. When set, takes precedence over auto-detection")
+    residency_verified_at = Column(DateTime(timezone=True), nullable=True)
+
     # Room reservation no-show tracking
     room_reservation_no_show_count = Column(Integer, default=0, nullable=False)  # Track no-show count for room reservations
 

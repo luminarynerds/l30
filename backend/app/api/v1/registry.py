@@ -474,6 +474,10 @@ def register_indie_admin_routers(app: FastAPI) -> None:
     app.include_router(indie_stripe_connect.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_admin_audit.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_vault.router, prefix="/api/v1", dependencies=_indie_deps)
+    digital_access = _lazy_import('app.api.v1.digital_access')
+    collectible_cards = _lazy_import('app.api.v1.collectible_cards')
+    app.include_router(digital_access.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(collectible_cards.router, prefix="/api/v1", dependencies=_indie_deps)
 
 
 def register_governance_extended_routers(app: FastAPI) -> None:

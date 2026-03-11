@@ -3014,5 +3014,29 @@
     },
     "subtitle": "Learning, creating, and growing together. Free for everyone.",
     "title": "Your Space -- Programs for Young People"
+  },
+  "indieBookDetail": {
+    "linkCopiedToClipboard": "¡Enlace copiado al portapapeles!",
+    "availableNow": "Disponible ahora",
+    "allCopiesOut": "Todas las copias prestadas",
+    "copies": "copias",
+    "borrowFor": "Pedir prestado por {days} días",
+    "placeHold": "Reservar",
+    "supportTheAuthor": "Apoyar al autor — ${price}",
+    "buyNow": "Comprar ahora — ${price}",
+    "subscribeForAccess": "Suscribirse para acceso continuo",
+    "signInToBorrow": "Inicia sesión para pedir prestado",
+    "borrowSuccess": "¡Prestado exitosamente!",
+    "holdSuccess": "¡Agregado a la lista de espera!"
+  },
+  "indieCollectibleCard": {
+    "signed": "Firmado",
+    "printCard": "Imprimir tarjeta"
+  },
+  "indieMyCards": {
+    "title": "Mi colección de tarjetas",
+    "subtitle": "{count} tarjetas en tu colección",
+    "noCards": "Aún no tienes tarjetas",
+    "noCardsDesc": "Cuando compres un libro electrónico independiente, recibirás una tarjeta coleccionable como recuerdo."
   }
 }

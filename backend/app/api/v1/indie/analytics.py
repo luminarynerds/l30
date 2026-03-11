@@ -918,3 +918,33 @@ async def export_raw_data(
             "message": "Export queued for processing",
             "report_id": report.id
         }
+
+
+# ============================================================================
+# Aggregation Trigger (Task 14)
+# ============================================================================
+
+@router.post("/admin/aggregate", response_model=dict)
+async def trigger_aggregation(
+    start_date: date = Query(default=None),
+    end_date: date = Query(default=None),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Admin: manually trigger analytics aggregation across all authors."""
+    from ....models.user import UserRole
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    if not end_date:
+        end_date = date.today()
+    if not start_date:
+        start_date = end_date.replace(day=1)
+
+    from ....services.analytics_aggregation_service import aggregate_all_authors
+    count = await aggregate_all_authors(db, start_date, end_date)
+    return {
+        "authors_processed": count,
+        "start_date": start_date.isoformat(),
+        "end_date": end_date.isoformat(),
+    }
