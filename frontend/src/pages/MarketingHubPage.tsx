@@ -110,6 +110,7 @@ export default function MarketingHubPage(): React.ReactElement {
 // ==================== History Tab ====================
 
 function HistoryTab({ token }: { token: string }): React.ReactElement {
+  const { t } = useTranslation();
   const queryClient = useQueryClient()
   const [filterType, setFilterType] = useState<string>('all')
   const [favoritesOnly, setFavoritesOnly] = useState(false)

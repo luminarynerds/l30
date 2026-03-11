@@ -286,6 +286,7 @@ function CPRGuideSection() {
 // ============================================================================
 
 function AEDGuideSection() {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -374,6 +375,7 @@ function AEDGuideSection() {
 // ============================================================================
 
 function FirstAidBasicsSection() {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -474,6 +476,7 @@ function FirstAidBasicsSection() {
 // ============================================================================
 
 function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [emergencyType, setEmergencyType] = useState('medical_emergency');
   const [location, setLocation] = useState('');
@@ -650,6 +653,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
 // ============================================================================
 
 function ActiveEmergencyCard({ alert, onRefresh }: { alert: any; onRefresh: () => void }) {
+  const { t } = useTranslation();
   const [showPackage, setShowPackage] = useState(false);
   const [showResolve, setShowResolve] = useState(false);
 

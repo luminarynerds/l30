@@ -261,6 +261,7 @@ interface GuideFormModalProps {
 }
 
 function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormModalProps) {
+  const { t } = useTranslation();
   const [form, setForm] = useState({
     title: '',
     slug: '',

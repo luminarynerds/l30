@@ -145,6 +145,7 @@ export default function IndieMyBorrowsPage() {
 
 // Embeddable version for Account page tab
 export function IndieBorrowsTab() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient()
 
   const { data: borrows, isLoading } = useQuery<ActiveBorrow[]>({

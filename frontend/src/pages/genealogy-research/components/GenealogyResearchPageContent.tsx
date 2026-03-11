@@ -188,6 +188,7 @@ function CreateProjectModal({ onClose, onCreate }: {
   onClose: () => void
   onCreate: (name: string, description: string, isPublic: boolean) => void
 }) {
+  const { t } = useTranslation()
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [isPublic, setIsPublic] = useState(false)
@@ -257,6 +258,7 @@ function CreateProjectModal({ onClose, onCreate }: {
 // ============================================================================
 
 function ProjectDashboardTab({ projectId }: { projectId: number }) {
+  const { t } = useTranslation();
   const [dashboard, setDashboard] = useState<ProjectDashboard | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -388,6 +390,7 @@ function StatCard({ icon, label, value, color }: {
 // ============================================================================
 
 function FamilyTreeTab({ projectId }: { projectId: number }) {
+  const { t } = useTranslation();
   const [persons, setPersons] = useState<any[]>([])
   const [relationships, setRelationships] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
@@ -522,6 +525,7 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
   onClose: () => void
   onCreated: () => void
 }) {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     given_names: '',
     surname: '',
@@ -633,6 +637,7 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
 // ============================================================================
 
 function DocumentsTab({ projectId }: { projectId: number }) {
+  const { t } = useTranslation();
   const [documents, setDocuments] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -730,6 +735,7 @@ function DocumentsTab({ projectId }: { projectId: number }) {
 // ============================================================================
 
 function TimelineTab({ projectId }: { projectId: number }) {
+  const { t } = useTranslation();
   const [events, setEvents] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -827,6 +833,7 @@ function TimelineTab({ projectId }: { projectId: number }) {
 // ============================================================================
 
 function ResearchNotesTab({ projectId }: { projectId: number }) {
+  const { t } = useTranslation();
   const [notes, setNotes] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [showAddNote, setShowAddNote] = useState(false)
@@ -1036,6 +1043,7 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
   onClose: () => void
   onCreated: () => void
 }) {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     title: '',
     content: '',
@@ -1132,6 +1140,7 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
 // ============================================================================
 
 function RecordLinksTab({ projectId }: { projectId: number }) {
+  const { t } = useTranslation();
   const [links, setLinks] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [analyzing, setAnalyzing] = useState(false)
@@ -1264,6 +1273,7 @@ function RecordLinksTab({ projectId }: { projectId: number }) {
 // ============================================================================
 
 function DNATab({ projectId }: { projectId: number }) {
+  const { t } = useTranslation();
   const [profiles, setProfiles] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -1329,6 +1339,7 @@ function DNATab({ projectId }: { projectId: number }) {
 // ============================================================================
 
 function GuidanceTab({ projectId }: { projectId: number }) {
+  const { t } = useTranslation();
   const [suggestions, setSuggestions] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [generating, setGenerating] = useState(false)
@@ -1475,6 +1486,7 @@ function GuidanceTab({ projectId }: { projectId: number }) {
 // ============================================================================
 
 function ProjectSearchTab({ projectId }: { projectId: number }) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<SearchResult[]>([])
   const [loading, setLoading] = useState(false)
@@ -1619,6 +1631,7 @@ function ProjectSettingsTab({ project, onUpdate }: {
   project: ResearchProject
   onUpdate: (project: ResearchProject) => void
 }) {
+  const { t } = useTranslation()
   const [collaborators, setCollaborators] = useState<ProjectCollaborator[]>([])
   const [loading, setLoading] = useState(true)
 

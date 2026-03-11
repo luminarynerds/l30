@@ -510,6 +510,7 @@ function InfoCard({ icon: Icon, label, value }: { icon: React.ElementType; label
 // ==================== Create Template Modal ====================
 
 function CreateTemplateModal({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient()
   const [formData, setFormData] = useState({
     name: '',
@@ -701,6 +702,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
 // ==================== Copy From Program Modal ====================
 
 function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient()
   const [programId, setProgramId] = useState('')
   const [templateName, setTemplateName] = useState('')
@@ -779,6 +781,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
 // ==================== Marketing Reminders Tab ====================
 
 function MarketingRemindersTab() {
+  const { t } = useTranslation();
   const [daysAhead, setDaysAhead] = useState(14)
 
   const { data: reminders, isLoading } = useQuery({
@@ -849,6 +852,7 @@ function MarketingRemindersTab() {
 // ==================== Success Metrics Tab ====================
 
 function SuccessMetricsTab() {
+  const { t } = useTranslation();
   const [programType, setProgramType] = useState('')
 
   const { data: metricsData, isLoading } = useQuery({

@@ -341,6 +341,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
 
 // Budgets Tab Component
 function BudgetsTab({ budgets }: { budgets: StreamingBudget[] }) {
+  const { t } = useTranslation();
   const currentYear = new Date().getFullYear()
 
   return (

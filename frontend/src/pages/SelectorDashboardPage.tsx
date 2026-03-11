@@ -174,6 +174,7 @@ export default function SelectorDashboardPage(): React.ReactElement {
 //  REQUESTS PANEL
 // ═══════════════════════════════════════════════════════════════════
 function RequestsPanel({ token }: { token: string | null }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient()
   const [page, setPage] = useState(1)
   const [declineTarget, setDeclineTarget] = useState<PurchaseRequestStaff | null>(null)
@@ -418,6 +419,7 @@ function RequestsPanel({ token }: { token: string | null }) {
 //  INTELLIGENCE PANEL
 // ═══════════════════════════════════════════════════════════════════
 function IntelligencePanel({ report }: { report: CollectionIntelligenceReport | null }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient()
   const [searchQuery, setSearchQuery] = useState('')
   const [isSearching, setIsSearching] = useState(false)
@@ -626,6 +628,7 @@ function IntelligencePanel({ report }: { report: CollectionIntelligenceReport | 
 //  SELECTION LIST PANEL
 // ═══════════════════════════════════════════════════════════════════
 function SelectionListPanel() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient()
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [priorityFilter, setPriorityFilter] = useState<string>('')
@@ -939,6 +942,7 @@ function SelectionListPanel() {
 //  ORDERS PANEL
 // ═══════════════════════════════════════════════════════════════════
 function OrdersPanel() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient()
   const [showCompleted, setShowCompleted] = useState(false)
   const [emailTarget, setEmailTarget] = useState<PurchaseOrderResponse | null>(null)

@@ -100,6 +100,7 @@ function FillRateBar({ rate }: { rate: number }) {
 // ============ Dashboard Tab ============
 
 function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary | null; token: string; onRefresh: () => void }) {
+  const { t } = useTranslation();
   const [analyzing, setAnalyzing] = useState(false)
 
   const handleRunAnalysis = async () => {
@@ -208,6 +209,7 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
 // ============ Candidates Tab ============
 
 function CandidatesTab({ token }: { token: string }) {
+  const { t } = useTranslation();
   const [candidates, setCandidates] = useState<WeedingCandidate[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
@@ -536,6 +538,7 @@ function CandidateRow({
 // ============ Section Pressure Tab ============
 
 function SectionPressureTab({ token }: { token: string }) {
+  const { t } = useTranslation();
   const [sections, setSections] = useState<SectionPressure[]>([])
   const [loading, setLoading] = useState(false)
 
@@ -595,6 +598,7 @@ function SectionPressureTab({ token }: { token: string }) {
 // ============ Duplicates Tab ============
 
 function DuplicatesTab({ token }: { token: string }) {
+  const { t } = useTranslation();
   const [groups, setGroups] = useState<DuplicateGroup[]>([])
   const [totalExcess, setTotalExcess] = useState(0)
   const [loading, setLoading] = useState(false)
@@ -673,6 +677,7 @@ function DuplicatesTab({ token }: { token: string }) {
 // ============ Superseded Tab ============
 
 function SupersededTab({ token }: { token: string }) {
+  const { t } = useTranslation();
   const [items, setItems] = useState<SupersededEdition[]>([])
   const [loading, setLoading] = useState(false)
 

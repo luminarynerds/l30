@@ -623,6 +623,7 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
   onClose: () => void
   onCreated: () => void
 }) {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     given_names: '',
     surname: '',

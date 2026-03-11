@@ -152,6 +152,7 @@ interface SandboxContent {
 }
 
 function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null; onComplete: () => void }) {
+  const { t } = useTranslation();
   const [userInput, setUserInput] = useState('');
   const [output, setOutput] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(0);

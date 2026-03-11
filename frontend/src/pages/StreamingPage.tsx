@@ -163,6 +163,7 @@ export default function StreamingPage() {
 
 // Browse Tab Component
 function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => void }) {
+  const { t } = useTranslation();
   const searchInputId = useId()
   const contentTypeFilterId = useId()
   const serviceFilterId = useId()

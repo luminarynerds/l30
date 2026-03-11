@@ -94,6 +94,7 @@ const ExpandedIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) =>
  * Door sign style - Large, visible indicator
  */
 const DoorSignIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) => {
+  const { t } = useTranslation();
   if (!status.in_focus_time) {
     return (
       <div className="w-full p-6 bg-green-600 rounded-lg text-center text-white">
