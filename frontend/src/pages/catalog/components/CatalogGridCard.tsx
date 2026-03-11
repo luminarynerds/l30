@@ -10,6 +10,7 @@ import {
   statusLabel,
   statusIcon,
 } from '../utils/catalogHelpers'
+import { getMoodTags } from '../utils/catalogItemUtils'
 
 // ---------------------------------------------------------------------------
 // CatalogGridCard
@@ -48,6 +49,7 @@ interface CatalogGridCardProps {
 
 export default function CatalogGridCard({ item, source }: CatalogGridCardProps) {
   const [imageError, setImageError] = useState(false)
+  const moods = getMoodTags(item.id, item.subjects ?? null)
   // Prefer primary uploaded image, then first uploaded image, then cover_url
   const primaryImage = item.images?.find((img) => img.is_primary) ?? item.images?.[0]
   const coverSrc = primaryImage?.image_url || item.cover_url
@@ -114,6 +116,11 @@ export default function CatalogGridCard({ item, source }: CatalogGridCardProps) 
       {item.author && (
         <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 truncate">
           {item.author}
+        </p>
+      )}
+      {moods.length > 0 && (
+        <p className="text-[10px] text-purple-500 dark:text-purple-400 truncate mt-0.5">
+          {moods.join(' · ')}
         </p>
       )}
     </Link>

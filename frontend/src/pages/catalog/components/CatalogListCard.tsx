@@ -27,6 +27,7 @@ import {
   statusIcon,
   FORMAT_LABELS,
 } from '@/pages/catalog/utils/catalogHelpers'
+import { getMoodTags } from '@/pages/catalog/utils/catalogItemUtils'
 
 // Re-export for backwards compat (other files may import from here)
 export { statusColor, statusLabel, FORMAT_LABELS }
@@ -99,6 +100,7 @@ export default function CatalogListCard({
   onStopSpeak,
 }: CatalogListCardProps): React.ReactElement {
   const [imageError, setImageError] = useState(false)
+  const moods = getMoodTags(item.id, item.subjects ?? null)
 
   const formatLabel = FORMAT_LABELS[item.item_type] || item.item_type
   const primaryImage = item.images?.find((img) => img.is_primary) ?? item.images?.[0]
@@ -181,6 +183,17 @@ export default function CatalogListCard({
               </span>
             )}
           </div>
+
+          {/* Mood tags - hidden in quiet mode */}
+          {!quietMode && moods.length > 0 && (
+            <div className="flex flex-wrap gap-1 mt-2">
+              {moods.map(mood => (
+                <span key={mood} className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-800/30">
+                  {mood}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Read-aloud icon button - hidden in quiet mode and simplified view */}

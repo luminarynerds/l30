@@ -49,4 +49,19 @@ export function CatalogItemSkeletonList({ count = 5 }: { count?: number }): Reac
   )
 }
 
+export function CatalogItemSkeletonGrid({ count = 8 }: { count?: number }): React.ReactElement {
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[18px]">
+      {Array.from({ length: count }).map((_, index) => (
+        <div key={index} className="motion-safe:animate-pulse motion-reduce:animate-none" role="status" aria-label="Loading catalog item">
+          <div className="w-full aspect-[2/3] rounded-2xl bg-lsc-cream dark:bg-lsc-brown mb-2" />
+          <div className="h-4 bg-lsc-cream dark:bg-lsc-brown rounded w-3/4 mb-1" />
+          <div className="h-3 bg-lsc-cream dark:bg-lsc-brown rounded w-1/2" />
+          <span className="sr-only">Loading...</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export default CatalogItemSkeleton

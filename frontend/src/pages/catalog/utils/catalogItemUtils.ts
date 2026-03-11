@@ -173,6 +173,57 @@ export function getComplexityRating(pageCount: number | null, itemType: string):
   }
 }
 
+/** Mood/experience tags for catalog items (by ID for the 25 known items). */
+export const MOOD_TAGS: Record<number, string[]> = {
+  1: ['Mind-bending', 'Hopeful'],
+  2: ['Intense', 'Personal'],
+  3: ['Calm', 'Gentle'],
+  4: ['Personal', 'Hopeful'],
+  5: ['Personal', 'Hopeful'],
+  6: ['Intense', 'Fast-paced'],
+  7: ['Intense', 'Dark'],
+  8: ['Hopeful', 'Mind-bending'],
+  9: ['Intense', 'Personal'],
+  10: ['Personal', 'Intense'],
+  11: ['Fast-paced', 'Intense'],
+  12: ['Personal', 'Hopeful'],
+  13: ['Gentle', 'Hopeful'],
+  14: ['Mind-bending', 'Funny'],
+  15: ['Calm', 'Personal'],
+  16: ['Mind-bending'],
+  17: ['Gentle', 'Hopeful'],
+  18: ['Intense', 'Hopeful'],
+  19: ['Intense', 'Dark'],
+  20: ['Dark', 'Hopeful'],
+  21: ['Gentle', 'Calm'],
+  22: ['Calm', 'Personal'],
+  23: ['Mind-bending'],
+  24: ['Gentle', 'Funny'],
+  25: ['Calm', 'Gentle'],
+}
+
+/** Get mood tags for a catalog item, using hardcoded map or deriving from subjects. */
+export function getMoodTags(itemId: number, subjects: string | null): string[] {
+  const hardcoded = MOOD_TAGS[itemId]
+  if (hardcoded) return hardcoded
+
+  if (!subjects) return []
+  const s = subjects.toLowerCase()
+  const moods: string[] = []
+
+  if (s.includes('thriller') || s.includes('suspense')) moods.push('Intense')
+  if (s.includes('poetry') || s.includes('nature')) moods.push('Calm')
+  if (s.includes('humor') || s.includes('comedy')) moods.push('Funny')
+  if (s.includes('coming-of-age')) moods.push('Hopeful')
+  if (s.includes('dystopian')) moods.push('Dark')
+  if (s.includes('science fiction') || s.includes('time travel')) moods.push('Mind-bending')
+  if (s.includes('cooking') || s.includes('self-help')) moods.push('Gentle')
+  if (s.includes('memoir')) moods.push('Personal')
+  if (s.includes('history') || s.includes('maritime')) moods.push('Fast-paced')
+
+  return moods
+}
+
 /** Derive content tone/mood from subjects string. */
 export function getContentTones(subjects: string | null): { label: string; emoji: string }[] {
   if (!subjects) return []
