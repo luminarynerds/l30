@@ -13,7 +13,6 @@ import * as rfidSimulatorApi from "../api/rfid-simulator-api"
 import { useTranslation } from '@/i18n'
 
 const API_BASE = `${API_ROOT}/rfid`
-  const { t } = useTranslation()
 
 // Types for RFID readers and sessions from main RFID API
 interface RFIDReader {
