@@ -761,6 +761,7 @@ function CampaignViewModal({
 // ==================== Subscribers Tab ====================
 
 function SubscribersTab({ token }: { token: string }): React.ReactElement {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('')
   const [filterStatus, setFilterStatus] = useState<string>('all')
 
@@ -906,6 +907,7 @@ function SubscribersTab({ token }: { token: string }): React.ReactElement {
 // ==================== Analytics Tab ====================
 
 function AnalyticsTab({ token }: { token: string }): React.ReactElement {
+  const { t } = useTranslation();
   const [dateRange, setDateRange] = useState<number>(30)
 
   const { data: analytics, isLoading } = useQuery({
@@ -1078,6 +1080,7 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
 // ==================== Interests Tab ====================
 
 function InterestsTab({ token }: { token: string }): React.ReactElement {
+  const { t } = useTranslation();
   const queryClient = useQueryClient()
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState<InterestCategoryCreate>({

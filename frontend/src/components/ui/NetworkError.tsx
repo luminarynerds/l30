@@ -265,6 +265,7 @@ export function NetworkError({
  * OfflineIndicator - Small banner for offline mode
  */
 export function OfflineIndicator({ className = '' }: { className?: string }) {
+  const { t } = useTranslation();
   const [isOnline, setIsOnline] = useState(navigator.onLine)
 
   useEffect(() => {

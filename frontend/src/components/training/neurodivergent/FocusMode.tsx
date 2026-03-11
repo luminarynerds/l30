@@ -183,6 +183,7 @@ function AutoScroll({ enabled, onToggle, containerRef }: AutoScrollProps) {
 }
 
 export function FocusMode({ enabled, onToggle, children }: FocusModeProps) {
+  const { t } = useTranslation();
   const [readingRulerEnabled, setReadingRulerEnabled] = useState(false);
   const [autoScrollEnabled, setAutoScrollEnabled] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);

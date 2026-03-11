@@ -89,6 +89,7 @@ function formatDate(d: string | null): string {
 // ==================== Patron: Request Form ====================
 
 function NewRequestForm({ token, onClose }: { token: string; onClose: () => void }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient()
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')

@@ -307,6 +307,7 @@ function ActiveIssuesSection({
 // ---------------------------------------------------------------------------
 
 function DegradationSection({ degradation }: { degradation: { degraded_features: string[]; available_features: string[]; alternatives: Record<string, string> } }) {
+  const { t } = useTranslation();
   return (
     <section>
       <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3">{t('systemStatus.whatSWorkingWhatS')}</h2>
@@ -350,6 +351,7 @@ function DegradationSection({ degradation }: { degradation: { degraded_features:
 // ---------------------------------------------------------------------------
 
 function StaffNotificationsSection({ token }: { token: string }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient()
   const { data } = useQuery({
     queryKey: ['staff-status-notifications'],
@@ -702,6 +704,7 @@ function PaperBackupsSection({ token }: { token: string }) {
 // ---------------------------------------------------------------------------
 
 function ReportIssueSection({ token }: { token: string }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState({

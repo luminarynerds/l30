@@ -952,6 +952,7 @@ interface EmailModalProps {
 }
 
 function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalProps) {
+  const { t } = useTranslation();
   const [sending, setSending] = useState(false);
   const [emails, setEmails] = useState<string[]>([]);
   const [emailInput, setEmailInput] = useState("");
@@ -1093,6 +1094,7 @@ interface GeneratorFormProps {
 }
 
 function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     start_date: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],

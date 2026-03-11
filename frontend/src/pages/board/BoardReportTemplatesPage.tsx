@@ -227,6 +227,7 @@ interface TemplateFormModalProps {
 }
 
 function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModalProps) {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: "",

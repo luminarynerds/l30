@@ -74,6 +74,7 @@ function CostRange({ factor }: { factor: CostFactor }) {
 
 // Format card component
 function FormatCard({ format }: { format: MaterialFormatCosts }) {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false)
 
   return (
@@ -242,6 +243,7 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
 
 // Summary card component
 function SummaryCard({ summary }: { summary: CostComparisonSummary }) {
+  const { t } = useTranslation();
   return (
     <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-500">
       <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">{summary.format_name}</h4>

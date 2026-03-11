@@ -288,6 +288,7 @@ const DataTable: React.FC<TableProps> = ({
 // ==================== Main Component ====================
 
 export const BoardTreasurerDashboardPage: React.FC = () => {
+  const { t } = useTranslation();
   const { user } = useAuth()
   const [startDate, setStartDate] = useState(
     startOfMonth(subMonths(new Date(), 3))

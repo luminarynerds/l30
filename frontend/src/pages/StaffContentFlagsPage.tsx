@@ -119,6 +119,7 @@ interface FlagDetailModalProps {
 }
 
 function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditReview }: FlagDetailModalProps) {
+  const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [resolution, setResolution] = useState<"resolved" | "false_positive" | "false_negative">("resolved")
   const [isCorrectFlag, setIsCorrectFlag] = useState(true)

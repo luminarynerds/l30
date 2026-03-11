@@ -428,6 +428,7 @@ export default function GenealogyDNAPage({ projectId }: GenealogyDNAPageProps) {
 // ============================================================================
 
 function DNAResearchGuidance({ persons, profiles }: { persons: PersonSummary[]; profiles: DNAProfile[] }) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-6">
       {/* cM Reference Chart */}

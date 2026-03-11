@@ -510,6 +510,7 @@ interface ModerationTabProps {
 }
 
 function ModerationTab({ queue, isLoading, onApprove, onReject }: ModerationTabProps): React.ReactElement {
+  const { t } = useTranslation();
   const [rejectingId, setRejectingId] = useState<number | null>(null)
   const [rejectReason, setRejectReason] = useState('')
 
@@ -648,6 +649,7 @@ interface EducationTabProps {
 }
 
 function EducationTab({ resources, isLoading }: EducationTabProps): React.ReactElement {
+  const { t } = useTranslation();
   const topicLabels: Record<string, string> = {
     endocannabinoid_system: 'ECS',
     cannabinoids: 'Cannabinoids',
@@ -852,6 +854,7 @@ interface TrainingResource {
 }
 
 function TrainingTab(): React.ReactElement {
+  const { t } = useTranslation();
   const { data: resources, isLoading } = useQuery({
     queryKey: ['cannabis-staff-training'],
     queryFn: () => getStaffTrainingResources(),
@@ -934,6 +937,7 @@ function TrainingTab(): React.ReactElement {
 // ============================================================================
 
 function FAQAdminTab(): React.ReactElement {
+  const { t } = useTranslation();
   const { data: faqItems, isLoading } = useQuery({
     queryKey: ['cannabis-faq-admin'],
     queryFn: () => getFAQ(1, 50),
@@ -1026,6 +1030,7 @@ interface StrainFormModalProps {
 }
 
 function StrainFormModal({ strain, isLoading, onSave, onClose }: StrainFormModalProps): React.ReactElement {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState<CannabisStrainCreate>({
     name: strain?.name ?? '',
     strain_type: strain?.strain_type ?? 'hybrid',

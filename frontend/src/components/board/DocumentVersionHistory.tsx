@@ -212,6 +212,7 @@ interface NewVersionFormProps {
 }
 
 function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): React.ReactElement {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState<DocumentVersionCreate>({
     file_url: '',
     file_size: null,

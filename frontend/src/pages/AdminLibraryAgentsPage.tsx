@@ -75,6 +75,7 @@ interface AgentFormProps {
 }
 
 function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormProps) {
+  const { t } = useTranslation();
   const [form, setForm] = useState<AgentCreateData>({
     name: agent?.name || '',
     nickname: agent?.nickname || '',
@@ -335,6 +336,7 @@ interface KBFormProps {
 }
 
 function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
+  const { t } = useTranslation();
   const [form, setForm] = useState<KnowledgeBaseCreateData>({
     category: KNOWLEDGE_CATEGORIES[0],
     question: '',

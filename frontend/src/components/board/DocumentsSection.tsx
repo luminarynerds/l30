@@ -506,6 +506,7 @@ interface DocumentFormProps {
 }
 
 function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps): React.ReactElement {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     document_type: 'other',
     title: '',

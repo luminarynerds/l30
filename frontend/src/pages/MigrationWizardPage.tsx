@@ -490,6 +490,7 @@ interface FileUploadZoneProps {
 }
 
 function FileUploadZone({ file, onFileSelect }: FileUploadZoneProps) {
+  const { t } = useTranslation();
   const [dragActive, setDragActive] = useState(false)
   const inputRef = React.useRef<HTMLInputElement>(null)
 
