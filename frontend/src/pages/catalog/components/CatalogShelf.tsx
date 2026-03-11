@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, CircleCheck, Clock } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
+import { useTranslation } from '@/i18n/I18nContext'
 import CatalogItemThumbnail from './CatalogItemThumbnail'
 
 interface ShelfItem {
@@ -21,6 +22,7 @@ interface CatalogShelfProps {
 }
 
 function ShelfCard({ item }: { item: ShelfItem }) {
+  const { t } = useTranslation()
   const coverSrc = item.cover_url
   const shortTime = item.page_count
     ? `~${Math.round(item.page_count * 250 / 200 / 60)} hrs \u00b7 ${item.page_count}p`
@@ -39,9 +41,9 @@ function ShelfCard({ item }: { item: ShelfItem }) {
         )}
         <span className="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center">
           {item.status === 'available' ? (
-            <CircleCheck className="w-4 h-4 text-green-400" aria-label="Available" />
+            <CircleCheck className="w-4 h-4 text-green-400" aria-label={t('catalog.shelf.available')} />
           ) : (
-            <Clock className="w-4 h-4 text-amber-400" aria-label="Checked out" />
+            <Clock className="w-4 h-4 text-amber-400" aria-label={t('catalog.shelf.checkedOut')} />
           )}
         </span>
       </div>
@@ -59,6 +61,7 @@ function ShelfCard({ item }: { item: ShelfItem }) {
 }
 
 export default function CatalogShelf({ title, items, quietMode }: CatalogShelfProps) {
+  const { t } = useTranslation()
   const scrollRef = useRef<HTMLDivElement>(null)
 
   if (items.length === 0) return null
@@ -80,9 +83,9 @@ export default function CatalogShelf({ title, items, quietMode }: CatalogShelfPr
               className="flex items-center gap-3 py-2 px-3 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             >
               {item.status === 'available' ? (
-                <CircleCheck className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" aria-label="Available" />
+                <CircleCheck className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" aria-label={t('catalog.shelf.available')} />
               ) : (
-                <Clock className="w-4 h-4 text-amber-500 dark:text-amber-400 flex-shrink-0" aria-label="Checked out" />
+                <Clock className="w-4 h-4 text-amber-500 dark:text-amber-400 flex-shrink-0" aria-label={t('catalog.shelf.checkedOut')} />
               )}
               <span className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">{item.title}</span>
               {item.author && <span className="text-lsc-dark/50 dark:text-lsc-cream/50 truncate hidden sm:inline">— {item.author}</span>}
@@ -98,10 +101,10 @@ export default function CatalogShelf({ title, items, quietMode }: CatalogShelfPr
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">{title}</h2>
         <div className="flex gap-1">
-          <button onClick={() => scroll('left')} className="w-8 h-8 rounded-lg flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800" aria-label={`Scroll ${title} left`}>
+          <button onClick={() => scroll('left')} className="w-8 h-8 rounded-lg flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800" aria-label={t('catalog.shelf.scrollLeft', { title })}>
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <button onClick={() => scroll('right')} className="w-8 h-8 rounded-lg flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800" aria-label={`Scroll ${title} right`}>
+          <button onClick={() => scroll('right')} className="w-8 h-8 rounded-lg flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800" aria-label={t('catalog.shelf.scrollRight', { title })}>
             <ChevronRight className="w-5 h-5" />
           </button>
         </div>

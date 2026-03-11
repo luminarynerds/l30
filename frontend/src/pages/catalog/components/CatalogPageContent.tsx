@@ -45,22 +45,23 @@ import { useCatalogViewMode } from '@/pages/catalog/hooks/useCatalogViewMode'
 const QUIET_BANNER_KEY = 'lsc-quiet-mode-banner-dismissed'
 
 function QuietModeBanner({ onEnable, onDismiss }: { onEnable: () => void; onDismiss: () => void }) {
+  const { t } = useTranslation()
   return (
     <div className="flex items-center gap-3 px-4 py-3 mb-4 rounded-xl bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700" role="status">
       <VolumeX className="w-5 h-5 text-lsc-orange flex-shrink-0" aria-hidden="true" />
       <p className="text-sm text-lsc-dark dark:text-lsc-cream flex-1">
-        Feeling overwhelmed? Try <strong>Quiet Mode</strong> for a calmer experience.
+        {t('catalog.banner.quietModeText')}
       </p>
       <button
         onClick={onEnable}
         className="px-3 py-1.5 text-sm font-semibold bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex-shrink-0"
       >
-        Enable
+        {t('catalog.banner.enable')}
       </button>
       <button
         onClick={onDismiss}
         className="p-1.5 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream flex-shrink-0"
-        aria-label="Dismiss quiet mode suggestion"
+        aria-label={t('catalog.banner.dismiss')}
       >
         <X className="w-4 h-4" />
       </button>
@@ -81,33 +82,33 @@ function ExploreIcon({ name }: { name: string }) {
 }
 
 const EXPLORE_CARDS = [
-  { title: 'E-Books & Audiobooks', desc: 'Borrow digital titles from home, anytime', link: '/digital', icon: 'Smartphone' },
-  { title: 'Reading Programs', desc: 'Challenges and reading lists for all ages', link: '/programs', icon: 'Trophy' },
-  { title: 'Local Authors', desc: 'Discover writers from our community', link: '/local-authors', icon: 'PenTool' },
-  { title: 'Events & Programs', desc: 'Workshops, story times, and community events', link: '/events', icon: 'Calendar' },
-  { title: 'Learning & Classes', desc: 'ESL, computer skills, and lifelong learning', link: '/classes', icon: 'GraduationCap' },
-  { title: 'Makerspace', desc: '3D printers, laser cutters, and creative tools', link: '/makerspace', icon: 'Wrench' },
+  { titleKey: 'catalog.landing.ebooksAndAudiobooks', descKey: 'catalog.landing.ebooksDesc', link: '/digital', icon: 'Smartphone' },
+  { titleKey: 'catalog.landing.readingPrograms', descKey: 'catalog.landing.readingProgramsDesc', link: '/programs', icon: 'Trophy' },
+  { titleKey: 'catalog.landing.localAuthors', descKey: 'catalog.landing.localAuthorsDesc', link: '/local-authors', icon: 'PenTool' },
+  { titleKey: 'catalog.landing.eventsAndPrograms', descKey: 'catalog.landing.eventsDesc', link: '/events', icon: 'Calendar' },
+  { titleKey: 'catalog.landing.learningAndClasses', descKey: 'catalog.landing.learningDesc', link: '/classes', icon: 'GraduationCap' },
+  { titleKey: 'catalog.landing.makerspace', descKey: 'catalog.landing.makerspaceDesc', link: '/makerspace', icon: 'Wrench' },
 ] as const
 
 const SHELF_CONFIG = [
-  { title: 'Quick & gentle', itemIds: [22, 3, 21, 13] },
-  { title: 'Stories to get lost in', itemIds: [1, 2, 9, 6, 7, 8] },
-  { title: 'Learn something new', itemIds: [24, 23, 10, 11] },
-  { title: 'See yourself here', itemIds: [4, 5, 18, 12, 17] },
+  { titleKey: 'catalog.shelves.quickAndGentle', itemIds: [22, 3, 21, 13] },
+  { titleKey: 'catalog.shelves.storiesToGetLostIn', itemIds: [1, 2, 9, 6, 7, 8] },
+  { titleKey: 'catalog.shelves.learnSomethingNew', itemIds: [24, 23, 10, 11] },
+  { titleKey: 'catalog.shelves.seeYourselfHere', itemIds: [4, 5, 18, 12, 17] },
 ]
 
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
 
-const SORT_OPTIONS: { value: string; label: string; sortBy: CatalogSortBy; sortDirection: CatalogSortDirection }[] = [
-  { value: 'relevance', label: 'Relevance', sortBy: 'relevance', sortDirection: 'desc' },
-  { value: 'title-asc', label: 'Title (A-Z)', sortBy: 'title', sortDirection: 'asc' },
-  { value: 'title-desc', label: 'Title (Z-A)', sortBy: 'title', sortDirection: 'desc' },
-  { value: 'author-asc', label: 'Author (A-Z)', sortBy: 'author', sortDirection: 'asc' },
-  { value: 'author-desc', label: 'Author (Z-A)', sortBy: 'author', sortDirection: 'desc' },
-  { value: 'year-desc', label: 'Year (Newest)', sortBy: 'year', sortDirection: 'desc' },
-  { value: 'year-asc', label: 'Year (Oldest)', sortBy: 'year', sortDirection: 'asc' },
+const SORT_OPTIONS: { value: string; labelKey: string; sortBy: CatalogSortBy; sortDirection: CatalogSortDirection }[] = [
+  { value: 'relevance', labelKey: 'catalog.sort.relevance', sortBy: 'relevance', sortDirection: 'desc' },
+  { value: 'title-asc', labelKey: 'catalog.sort.titleAZ', sortBy: 'title', sortDirection: 'asc' },
+  { value: 'title-desc', labelKey: 'catalog.sort.titleZA', sortBy: 'title', sortDirection: 'desc' },
+  { value: 'author-asc', labelKey: 'catalog.sort.authorAZ', sortBy: 'author', sortDirection: 'asc' },
+  { value: 'author-desc', labelKey: 'catalog.sort.authorZA', sortBy: 'author', sortDirection: 'desc' },
+  { value: 'year-desc', labelKey: 'catalog.sort.yearNewest', sortBy: 'year', sortDirection: 'desc' },
+  { value: 'year-asc', labelKey: 'catalog.sort.yearOldest', sortBy: 'year', sortDirection: 'asc' },
 ]
 
 /** Human-friendly labels for facet groups (used in screen reader announcements) */
@@ -123,6 +124,7 @@ const FACET_GROUP_LABELS: Record<string, string> = {
 // Copy & helpers
 // ---------------------------------------------------------------------------
 
+// These are kept as fallback copy; actual rendering uses t() where possible.
 const CATALOG_COPY = {
   loadingResults: 'Loading results...',
   clearFiltersCta: 'Clear filters',
@@ -702,7 +704,7 @@ export default function CatalogPage(): React.ReactElement {
       setSortBy(option.sortBy)
       setSortDirection(option.sortDirection)
       setCurrentPage(1)
-      announceToScreenReader(`Sorted by ${option.label}`)
+      announceToScreenReader(`Sorted by ${t(option.labelKey)}`)
     }
   }
 
@@ -956,8 +958,8 @@ export default function CatalogPage(): React.ReactElement {
                 }
               }}
               maxLength={1000}
-              placeholder="Search for a book, author, movie, or just a vibe..."
-              aria-label="Search for a book, author, movie, or just a vibe"
+              placeholder={t('catalog.searchPlaceholder')}
+              aria-label={t('catalog.searchAriaLabel')}
               aria-autocomplete="list"
               aria-controls="catalog-suggestions"
               aria-expanded={showSuggestions && suggestions.length > 0}
@@ -989,7 +991,7 @@ export default function CatalogPage(): React.ReactElement {
           <div
             id="catalog-suggestions"
             role="listbox"
-            aria-label="Search suggestions"
+            aria-label={t('catalog.searchAriaLabel')}
             className="absolute left-0 right-0 top-full mt-1 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg z-50 overflow-hidden max-h-[320px] overflow-y-auto"
           >
             {suggestions.map((suggestion, index) => (
@@ -1028,13 +1030,13 @@ export default function CatalogPage(): React.ReactElement {
         )}
         </div>
         <div className="max-w-[720px] mx-auto text-center pt-[6px] text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1">
-          Tip: press{' '}
+          {t('catalog.tipPrefix')}{' '}
           <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">/</kbd>{' '}
-          to search,{' '}
+          {t('catalog.tipSearch')}{' '}
           <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">f</kbd>{' '}
-          for filters,{' '}
+          {t('catalog.tipFilters')}{' '}
           <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">q</kbd>{' '}
-          for quiet mode
+          {t('catalog.tipQuietMode')}
         </div>
       </div>
 
@@ -1103,7 +1105,7 @@ export default function CatalogPage(): React.ReactElement {
               >
                 {SORT_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
-                    {option.label}
+                    {t(option.labelKey)}
                   </option>
                 ))}
               </select>
@@ -1165,7 +1167,7 @@ export default function CatalogPage(): React.ReactElement {
               {/* Pagination + back to top */}
               <div className="mt-8 text-center space-y-5">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
-                  Showing {filteredItems.length} of {data.total}
+                  {t('catalog.results.showingOf', { showing: filteredItems.length, total: data.total })}
                 </p>
 
                 {/* Load More (non-pagination mode) */}
@@ -1174,7 +1176,7 @@ export default function CatalogPage(): React.ReactElement {
                     href={`/catalog?q=${encodeURIComponent(activeQuery || '')}&page=2`}
                     className="inline-block px-7 py-[11px] min-h-[44px] border-2 border-lsc-orange rounded-lg text-lsc-orange text-sm font-bold bg-lsc-white dark:bg-earth-800 hover:bg-lsc-orange/10"
                   >
-                    View All {data.total} Results
+                    {t('catalog.results.viewAllResults', { total: data.total })}
                   </a>
                 )}
 
@@ -1208,7 +1210,7 @@ export default function CatalogPage(): React.ReactElement {
                     href="#results-top"
                     className="inline-block text-[13px] font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
                   >
-                    &uarr; Back to top
+                    &uarr; {t('catalog.results.backToTop')}
                   </a>
                 </div>
               </div>
@@ -1223,13 +1225,13 @@ export default function CatalogPage(): React.ReactElement {
 
               {activeQuery && (
                 <p className="text-sm mb-4">
-                  Try checking your spelling, or search with fewer or different words.
+                  {t('catalog.tryDifferentSearch')}
                 </p>
               )}
 
               {didYouMean && (
                 <p className="text-sm mb-4">
-                  Did you mean{' '}
+                  {t('catalog.results.didYouMean')}{' '}
                   <button
                     onClick={() => {
                       setSearchQuery(didYouMean)
@@ -1253,7 +1255,7 @@ export default function CatalogPage(): React.ReactElement {
               </button>
 
               <div className="pt-6 border-t border-lsc-border dark:border-earth-700">
-                <p className="text-sm mb-4 font-medium">You can also explore by type:</p>
+                <p className="text-sm mb-4 font-medium">{t('catalog.results.exploreByType')}</p>
                 <div className="flex flex-wrap justify-center gap-3">
                   {[
                     { type: 'book', icon: <BookOpen className="w-4 h-4" aria-hidden="true" /> },
@@ -1291,8 +1293,8 @@ export default function CatalogPage(): React.ReactElement {
                       .filter((i): i is CatalogDisplayItem => !!i)
                     return (
                       <CatalogShelf
-                        key={shelf.title}
-                        title={shelf.title}
+                        key={shelf.titleKey}
+                        title={t(shelf.titleKey)}
                         items={shelfItems}
                         quietMode={effectiveQuietMode}
                       />
@@ -1302,7 +1304,7 @@ export default function CatalogPage(): React.ReactElement {
               )}
               {!effectiveQuietMode && (
                 <div className="mt-8 mb-8">
-                  <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">More to explore</h2>
+                  <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">{t('catalog.landing.moreToExplore')}</h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {EXPLORE_CARDS.map(card => (
                       <Link
@@ -1312,8 +1314,8 @@ export default function CatalogPage(): React.ReactElement {
                       >
                         <ExploreIcon name={card.icon} />
                         <div>
-                          <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream">{card.title}</h3>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{card.desc}</p>
+                          <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream">{t(card.titleKey)}</h3>
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{t(card.descKey)}</p>
                         </div>
                       </Link>
                     ))}
@@ -1323,7 +1325,7 @@ export default function CatalogPage(): React.ReactElement {
               {data && filteredItems.length > 0 && (
                 <div className="mt-8 pt-6 border-t border-lsc-border dark:border-earth-700">
                   <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-                    Everything available
+                    {t('catalog.landing.everythingAvailable')}
                   </h2>
                   {viewMode === 'list' ? renderListItems() : renderGridItems()}
                 </div>

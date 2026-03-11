@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Settings, X, BookOpen, Loader2 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
+import { useTranslation } from '@/i18n/I18nContext'
 import type { CatalogItem } from '@/api/api'
 import { useItemReviews, type SimilarItemsPreferences } from '../hooks/useItemReviews'
 import { Button } from '@/components/ui/Button'
@@ -26,22 +27,23 @@ interface ItemReviewsProps {
 }
 
 export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
+  const { t } = useTranslation()
   const { preferences, showSettings, setShowSettings, similarItems, isLoading, handlePreferenceChange } = useItemReviews(item)
 
   const similarItemStrategies: Array<{ value: SimilarItemsPreferences['strategy']; label: string; desc: string }> = [
-    { value: 'mixed', label: 'Mixed (Recommended)', desc: 'Try subjects, then author, then type' },
-    { value: 'subject', label: 'By Subject', desc: 'Match by subject tags only' },
-    { value: 'author', label: 'By Author', desc: 'Match by same author only' },
-    { value: 'type', label: 'By Type', desc: 'Match by item type only' },
+    { value: 'mixed', label: t('catalog.similarItems.strategyMixed'), desc: t('catalog.similarItems.strategyMixedDesc') },
+    { value: 'subject', label: t('catalog.similarItems.strategySubject'), desc: t('catalog.similarItems.strategySubjectDesc') },
+    { value: 'author', label: t('catalog.similarItems.strategyAuthor'), desc: t('catalog.similarItems.strategyAuthorDesc') },
+    { value: 'type', label: t('catalog.similarItems.strategyType'), desc: t('catalog.similarItems.strategyTypeDesc') },
   ]
 
   const renderSettingsPanel = () => (
     <div className="mb-4 p-4 bg-lsc-cream dark:bg-lsc-dark rounded-xl border border-lsc-border dark:border-earth-700">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Similar Items Settings</h3>
+        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('catalog.similarItems.similarItemsSettings')}</h3>
         <Button variant="tertiary" size="sm"
           onClick={() => setShowSettings(false)}
-          aria-label="Close settings"
+          aria-label={t('catalog.closeFilters')}
         >
           <X className="w-4 h-4" />
         </Button>
@@ -51,7 +53,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
         {/* Number of items */}
         <div>
           <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-            Number of items to show
+            {t('catalog.similarItems.numberOfItems')}
           </label>
           <div className="flex gap-2">
             {[3, 6, 9].map((count) => (
@@ -68,7 +70,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
         {/* Matching strategy */}
         <div>
           <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-            Matching strategy
+            {t('catalog.similarItems.matchingStrategy')}
           </label>
           <div className="grid grid-cols-2 gap-2">
             {similarItemStrategies.map((strategy) => (
@@ -95,7 +97,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
           <Button variant="danger"
             onClick={() => handlePreferenceChange({ enabled: false })}
           >
-            Hide Similar Items Section
+            {t('catalog.similarItems.hideSimilarItems')}
           </Button>
         </div>
       </div>
@@ -103,13 +105,22 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
   )
 
   if (!preferences.enabled) {
-    return <></>
+    return (
+      <div className="text-center py-4">
+        <button
+          onClick={() => handlePreferenceChange({ enabled: true })}
+          className="text-sm text-earth-500 dark:text-earth-400 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors underline underline-offset-2"
+        >
+          {t('catalog.similarItems.showSimilarItems')}
+        </button>
+      </div>
+    )
   }
 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-label="Loading similar items" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-label={t('catalogItem.loadingSimilarItems')} />
       </div>
     )
   }
@@ -119,11 +130,11 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
       <div>
         <div className="flex items-center justify-between mb-4">
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-            No similar items found at this time.
+            {t('catalog.similarItems.noSimilarItems')}
           </p>
           <Button variant="secondary" size="sm"
             onClick={() => setShowSettings(!showSettings)}
-            aria-label="Similar items settings"
+            aria-label={t('catalog.similarItems.similarItemsSettings')}
           >
             <Settings className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </Button>
@@ -137,11 +148,11 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
     <div>
       <div className="flex items-center justify-between mb-4">
         <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-          Found {similarItems.length} similar item{similarItems.length !== 1 ? 's' : ''}
+          {t('catalog.similarItems.foundSimilar', { count: similarItems.length })}
         </p>
         <Button variant="secondary" size="sm"
           onClick={() => setShowSettings(!showSettings)}
-          aria-label="Similar items settings"
+          aria-label={t('catalog.similarItems.similarItemsSettings')}
         >
           <Settings className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
         </Button>
@@ -186,7 +197,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
                     ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
                     : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown dark:text-lsc-orange-light'
                 )}>
-                  {similarItem.status === 'available' ? 'Available' : similarItem.status.replace('_', ' ')}
+                  {similarItem.status === 'available' ? t('catalog.available') : similarItem.status.replace('_', ' ')}
                 </span>
               </div>
             </div>
