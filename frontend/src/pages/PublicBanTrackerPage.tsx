@@ -94,7 +94,6 @@ interface BanStatsRaw {
 }
 
 function normalizeStats(raw: BanStatsRaw): BanStats {
-  const { t } = useTranslation()
   return {
     total_reports: raw.total_reports ?? 0,
     total_states: raw.total_states ?? 0,
@@ -280,6 +279,7 @@ function StateMap({
   selectedState: string
   onStateClick: (state: string) => void
 }): React.ReactElement {
+  const { t } = useTranslation()
   const [hoveredState, setHoveredState] = useState<string | null>(null)
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
 
@@ -478,6 +478,7 @@ function FilterBar({
   onClearFilters: () => void
   hasActiveFilters: boolean
 }): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4 mb-6">
       <div className="flex items-center gap-2 mb-3">
@@ -581,6 +582,7 @@ function FilterBar({
 }
 
 function ReportCard({ report }: { report: BanReport }): React.ReactElement {
+  const { t } = useTranslation()
   const badge = getBanTypeBadge(report.ban_type)
   const icon = getBanTypeIcon(report.ban_type)
 
@@ -737,6 +739,7 @@ function CatalogMatchesSection({
 }: {
   reports: BanReport[]
 }): React.ReactElement | null {
+  const { t } = useTranslation()
   const matched = reports.filter((r) => r.has_in_catalog)
   if (matched.length === 0) return null
 
@@ -849,6 +852,7 @@ function MostChallengedSection({
 }: {
   books: MostBannedBook[]
 }): React.ReactElement | null {
+  const { t } = useTranslation()
   if (books.length === 0) return null
 
   const getRankStyle = (rank: number): string => {
