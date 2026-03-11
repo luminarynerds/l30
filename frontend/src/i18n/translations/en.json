@@ -922,6 +922,7 @@
     "yearTo": "Year To",
     "formatSubtitles": {
       "books": "20 titles",
+      "ebooks": "read",
       "audiobooks": "listen",
       "movies": "watch",
       "games": "play",
@@ -930,6 +931,7 @@
     },
     "formatChipLabels": {
       "book": "Books",
+      "ebook": "Ebooks",
       "audiobook": "Audiobooks",
       "dvd": "Movies",
       "game": "Games",

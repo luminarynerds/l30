@@ -1,9 +1,12 @@
-/** Hardcoded format facets matching actual catalog data (25 items). */
+/** Hardcoded format facets matching actual catalog data (33 items). */
 export const FORMAT_FACETS = [
   { value: 'book', count: 20 },
+  { value: 'ebook', count: 8 },
   { value: 'audiobook', count: 2 },
   { value: 'dvd', count: 2 },
   { value: 'game', count: 1 },
+  { value: 'kit', count: 4 },
+  { value: 'equipment', count: 4 },
 ]
 
 export const READING_TIME_BRACKETS = [
@@ -27,6 +30,9 @@ export const TOPIC_FILTERS = [
   { value: 'lgbtq', label: 'LGBTQ+', match: ['LGBTQ+'] },
   { value: 'neurodiversity', label: 'Neurodiversity', match: ['Neurodiversity', 'Autism', 'ADHD'] },
   { value: 'ya', label: 'Young Adult', match: ['YA', 'Middle Grade'] },
+  { value: 'stem', label: 'STEM & Science', match: ['STEM', 'Astronomy', 'Science', 'Energy'] },
+  { value: 'health', label: 'Health & Wellness', match: ['Health', 'Wellness', 'Medical'] },
+  { value: 'home', label: 'Home & Garden', match: ['Home', 'Gardening', 'Baking', 'Cooking', 'Kitchen', 'Sustainability'] },
 ] as const
 
 export function itemMatchesTopic(subjects: string | null, topicValue: string): boolean {
