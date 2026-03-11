@@ -20,7 +20,8 @@ from datetime import date, datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock, patch, PropertyMock
 
 from app.models.unified_compliance_audit import (
-    AccessType, ComplianceIncident, ComplianceReport, ComplianceRequirement,
+    AccessType, ComplianceIncident, ComplianceReport,
+    UnifiedComplianceRequirement as ComplianceRequirement,
     ComplianceViolation, DataCategory, ImmutableAuditEntry, IncidentCategory,
     IncidentSeverity, IncidentStatus, RegulationType, ReportStatus, ReportType,
     RequirementStatus, RetentionAction, RetentionPolicyRule, StaffAccessLog,

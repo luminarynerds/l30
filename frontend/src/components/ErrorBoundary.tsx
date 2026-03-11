@@ -1,6 +1,5 @@
 import { Component, ReactNode } from 'react'
 import { RefreshCw, Home, Info, Shield, BookOpen } from 'lucide-react'
-import { useTranslation } from '@/i18n'
 
 interface Props {
   children: ReactNode
@@ -19,10 +18,9 @@ interface State {
  * - Reassurance about data safety
  * - Common causes explanation
  */
-// Functional wrapper to provide translation hook to class component
+// ErrorBoundary renders outside I18nProvider when the provider itself crashes,
+// so we can't use useTranslation(). Use plain English strings instead.
 function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Error | null; onReset: () => void; onRefresh: () => void }) {
-  const { t } = useTranslation()
-
   return (
     <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8 max-w-2xl w-full">
@@ -44,7 +42,7 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
           <div className="flex items-start gap-3">
             <Shield className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <h2 className="font-semibold text-green-900 dark:text-green-100 mb-1">{t('components.errorBoundary.yourDataIsSafe')}</h2>
+              <h2 className="font-semibold text-green-900 dark:text-green-100 mb-1">Your data is safe</h2>
               <p className="text-sm text-green-800 dark:text-green-200">
                 Any information you've entered has been saved. You won't lose your work.
               </p>
@@ -69,7 +67,7 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
               <strong>Go back home</strong> - Return to the homepage and navigate to where you were.
             </li>
             <li className="pl-2">
-              <strong>{t('components.errorBoundary.clearYourBrowserCache')}</strong> - Sometimes old data causes conflicts. Try clearing your cache and cookies.
+              <strong>Clear your browser cache</strong> - Sometimes old data causes conflicts. Try clearing your cache and cookies.
             </li>
             <li className="pl-2">
               <strong>Contact us</strong> - If the problem continues, please email{' '}
@@ -87,10 +85,10 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4 mb-6">
           <h2 className="font-semibold text-earth-900 dark:text-earth-200 mb-2">Common causes:</h2>
           <ul className="text-sm text-earth-800 dark:text-lsc-orange-light/80 space-y-1 list-disc list-inside">
-            <li>{t('components.errorBoundary.yourInternetConnectionWasInterrupted')}</li>
-            <li>{t('components.errorBoundary.thePageTookTooLong')}</li>
-            <li>{t('components.errorBoundary.yourBrowserNeedsToBe')}</li>
-            <li>{t('components.errorBoundary.aTemporaryServerIssue')}</li>
+            <li>Your internet connection was interrupted</li>
+            <li>The page took too long to load</li>
+            <li>Your browser needs to be updated</li>
+            <li>A temporary server issue occurred</li>
           </ul>
         </div>
 
@@ -111,15 +109,15 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
           <button
             onClick={onReset}
             className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
-            aria-label={t('components.errorBoundary.tryAgainToRecoverFrom')}
+            aria-label="Try again to recover from the error"
           >
             <RefreshCw className="w-5 h-5" aria-hidden="true" />
             Try Again
           </button>
           <button
             onClick={onRefresh}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-brown hover:bg-lsc-brown/90 text-white rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-brown"
-            aria-label={t('components.errorBoundary.refreshTheEntirePage')}
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-earth-600 hover:bg-earth-700 dark:bg-earth-500 dark:hover:bg-earth-400 text-white dark:text-earth-950 rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-earth-500"
+            aria-label="Refresh the entire page"
           >
             <RefreshCw className="w-5 h-5" aria-hidden="true" />
             Refresh Page
@@ -127,7 +125,7 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
           <button
             onClick={() => { window.location.href = '/' }}
             className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-lsc-brown text-lsc-brown dark:text-lsc-orange-light dark:border-lsc-orange-light hover:bg-lsc-brown/5 dark:hover:bg-lsc-orange/10 rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-brown"
-            aria-label={t('components.errorBoundary.returnToHomePage')}
+            aria-label="Return to home page"
           >
             <Home className="w-5 h-5" aria-hidden="true" />
             Go Home

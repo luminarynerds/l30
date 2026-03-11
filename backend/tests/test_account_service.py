@@ -20,7 +20,7 @@ from app.models.patron_account import (
     PatronTransaction,
     TransactionType,
     TransactionStatus,
-    PaymentMethod,
+    AccountPaymentMethod as PaymentMethod,
 )
 from app.services import account_service
 
