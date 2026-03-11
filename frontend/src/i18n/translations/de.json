@@ -964,7 +964,143 @@
     "unableToLoad": "Unable to load search results right now.",
     "viewDetails": "View details",
     "yearFrom": "Year From",
-    "yearTo": "Year To"
+    "yearTo": "Jahr bis",
+    "formatSubtitles": {
+      "books": "20 Titel",
+      "audiobooks": "hören",
+      "movies": "ansehen",
+      "games": "spielen",
+      "kits": "ausleihen",
+      "equipment": "ausleihen"
+    },
+    "formatChipLabels": {
+      "book": "Bücher",
+      "audiobook": "Hörbücher",
+      "dvd": "Filme",
+      "game": "Spiele",
+      "kit": "Sets",
+      "equipment": "Ausrüstung"
+    },
+    "browseByFormat": "Nach Format durchsuchen",
+    "filterGroups": {
+      "availability": "Verfügbarkeit",
+      "format": "Format",
+      "readingTime": "Lesezeit",
+      "accessSensory": "Zugang & Sensorik",
+      "topic": "Thema"
+    },
+    "filterOptions": {
+      "allItems": "Alle Artikel",
+      "availableNow": "Jetzt verfügbar",
+      "under2Hours": "Unter 2 Stunden",
+      "2to4Hours": "2–4 Stunden",
+      "over4Hours": "4+ Stunden",
+      "hasAudio": "Hat Audioversion",
+      "visualGraphic": "Visuell / Grafik",
+      "shortGentle": "Kurz & sanft (unter 200 Seiten)",
+      "fiction": "Belletristik",
+      "nonfiction": "Sachbuch",
+      "sciFi": "Science-Fiction",
+      "memoir": "Memoiren",
+      "poetry": "Lyrik",
+      "lgbtq": "LGBTQ+",
+      "neurodiversity": "Neurodiversität",
+      "youngAdult": "Jugendbuch",
+      "stemScience": "MINT & Wissenschaft",
+      "healthWellness": "Gesundheit & Wohlbefinden",
+      "homeGarden": "Haus & Garten"
+    },
+    "advisor": {
+      "notSureWhatToRead": "Nicht sicher, was du lesen sollst?",
+      "letsFindSomething": "Lass uns etwas für dich finden",
+      "close": "Schließen",
+      "howMuchTime": "Wie viel Zeit hast du?",
+      "timeShort": "Wenig (unter 3 Stunden)",
+      "timeMedium": "Etwas Zeit (3-6 Stunden)",
+      "timeLong": "Viel Zeit (6+ Stunden)",
+      "timeAny": "Keine Präferenz",
+      "whatMood": "In welcher Stimmung bist du?",
+      "moodCalm": "Ruhig & sanft",
+      "moodIntense": "Fesselnd & intensiv",
+      "moodHopeful": "Hoffnungsvoll & aufbauend",
+      "moodFunny": "Lustig & überraschend",
+      "moodAny": "Überrasch mich",
+      "howEnjoy": "Wie möchtest du es genießen?",
+      "formatBook": "Ein Buch lesen",
+      "formatAudio": "Hören",
+      "formatVisual": "Ansehen oder spielen",
+      "formatAny": "Jedes Format",
+      "picksForYou": "Hier sind einige Vorschläge für dich:",
+      "noExactMatches": "Keine genauen Treffer — probiere andere Auswahl!",
+      "startOver": "Neu beginnen",
+      "tryAgain": "Nochmal versuchen"
+    },
+    "shelves": {
+      "quickAndGentle": "Schnell & sanft",
+      "storiesToGetLostIn": "Geschichten zum Eintauchen",
+      "learnSomethingNew": "Etwas Neues lernen",
+      "seeYourselfHere": "Finde dich hier wieder"
+    },
+    "shelf": {
+      "available": "Verfügbar",
+      "checkedOut": "Ausgeliehen",
+      "scrollLeft": "{title} nach links scrollen",
+      "scrollRight": "{title} nach rechts scrollen"
+    },
+    "landing": {
+      "moreToExplore": "Mehr entdecken",
+      "everythingAvailable": "Alles verfügbar",
+      "ebooksAndAudiobooks": "E-Books & Hörbücher",
+      "ebooksDesc": "Digitale Titel jederzeit von zu Hause ausleihen",
+      "readingPrograms": "Leseprogramme",
+      "readingProgramsDesc": "Challenges und Leselisten für alle Altersgruppen",
+      "localAuthors": "Lokale Autoren",
+      "localAuthorsDesc": "Entdecke Schriftsteller aus unserer Gemeinde",
+      "eventsAndPrograms": "Veranstaltungen & Programme",
+      "eventsDesc": "Workshops, Vorlesestunden und Gemeinschaftsveranstaltungen",
+      "learningAndClasses": "Lernen & Kurse",
+      "learningDesc": "Deutsch als Fremdsprache, Computerkenntnisse und lebenslanges Lernen",
+      "makerspace": "Makerspace",
+      "makerspaceDesc": "3D-Drucker, Lasercutter und kreative Werkzeuge"
+    },
+    "banner": {
+      "quietModeText": "Überwältigt? Probiere den <strong>Ruhemodus</strong> für eine ruhigere Erfahrung.",
+      "enable": "Aktivieren",
+      "dismiss": "Ruhemodus-Vorschlag verwerfen"
+    },
+    "results": {
+      "showingOf": "Zeige {showing} von {total}",
+      "viewAllResults": "Alle {total} Ergebnisse anzeigen",
+      "backToTop": "Nach oben",
+      "didYouMean": "Meintest du",
+      "exploreByType": "Du kannst auch nach Typ durchsuchen:"
+    },
+    "sort": {
+      "relevance": "Relevanz",
+      "titleAZ": "Titel (A-Z)",
+      "titleZA": "Titel (Z-A)",
+      "authorAZ": "Autor (A-Z)",
+      "authorZA": "Autor (Z-A)",
+      "yearNewest": "Jahr (Neueste)",
+      "yearOldest": "Jahr (Älteste)"
+    },
+    "similarItems": {
+      "showSimilarItems": "Ähnliche Artikel anzeigen",
+      "similarItemsSettings": "Einstellungen für ähnliche Artikel",
+      "numberOfItems": "Anzahl der anzuzeigenden Artikel",
+      "matchingStrategy": "Abgleichstrategie",
+      "hideSimilarItems": "Bereich ähnliche Artikel ausblenden",
+      "noSimilarItems": "Derzeit keine ähnlichen Artikel gefunden.",
+      "foundSimilar": "{count} ähnliche Artikel gefunden",
+      "strategyMixed": "Gemischt (Empfohlen)",
+      "strategyMixedDesc": "Versuche Themen, dann Autor, dann Typ",
+      "strategySubject": "Nach Thema",
+      "strategySubjectDesc": "Nur nach Themen-Tags abgleichen",
+      "strategyAuthor": "Nach Autor",
+      "strategyAuthorDesc": "Nur nach gleichem Autor abgleichen",
+      "strategyType": "Nach Typ",
+      "strategyTypeDesc": "Nur nach Artikeltyp abgleichen"
+    }
   },
   "catalogItem": {
     "backToCatalog": "Back to Catalog",
@@ -1281,7 +1417,7 @@
         "q": "Do you offer interlibrary loan?"
       },
       "libraryCard": {
-        "a": "Visit us with proof of address (utility bill, lease, or government ID) and a photo ID. Cards are free for all Library 2030 residents. Non-residents can purchase a card for $50/year. You can also start the process online through our Account page.",
+        "a": "Visit us with proof of address (utility bill, lease, or government ID) and a photo ID. Cards are free for all Little Schitt Creek residents. Non-residents can purchase a card for $50/year. You can also start the process online through our Account page.",
         "q": "How do I get a library card?"
       },
       "loanPeriods": {
@@ -1313,7 +1449,7 @@
     "faqTitle": "Frequently Asked Questions",
     "friSat": "Friday - Saturday",
     "fromHighway": "From Highway 7: Take Exit 42 toward Little Schitt Creek. Continue on County Road 15 for 3 km, then turn left onto Main Street. The library is 200 meters on your right.",
-    "fromHighwayText": "Take Exit 42 toward Library 2030. Continue on County Road 15 for 3 km, then turn left onto Main Street. The library is 200 meters on your right.",
+    "fromHighwayText": "Take Exit 42 toward Little Schitt Creek. Continue on County Road 15 for 3 km, then turn left onto Main Street. The library is 200 meters on your right.",
     "gettingHere": "Getting Here",
     "holidays": "Holidays",
     "holidaysNote": "Closed on statutory holidays. Check our Events page for special hours.",
@@ -1781,7 +1917,7 @@
     "collapseSectionsDesc": "Keep footer sections collapsed until you expand them",
     "contact": "Contact",
     "contactUs": "Contact Us",
-    "copyright": "© 2026 Library 2030 Regionalbibliothek",
+    "copyright": "© 2026 Little Schitt Creek Regional Library Regionalbibliothek",
     "days": {
       "friday": "Friday",
       "monday": "Monday",
@@ -1890,8 +2026,8 @@
     "essentialsMode": "Calm",
     "fullMode": "Enhanced",
     "languageSelector": "Select language",
-    "libraryFullName": "Library 2030 Regionalbibliothek",
-    "libraryName": "Library 2030",
+    "libraryFullName": "Little Schitt Creek Regional Library Regionalbibliothek",
+    "libraryName": "Little Schitt Creek Regional Library",
     "librarySubtitle": "Regionalbibliothek",
     "switchToDarkMode": "Switch to dark mode",
     "switchToEssentialsMode": "Switch to calm mode",
@@ -2442,7 +2578,7 @@
       "staffTraining": "Staff training on privacy and confidentiality"
     },
     "headerDescription": "Little Schitt Creek Library is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
-    "headerText": "Library 2030, Somewhere North is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
+    "headerText": "Little Schitt Creek, Somewhere North is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
     "howWeUse": "How We Use Your Information",
     "howWeUseItems": {
       "complyLegal": "To comply with legal requirements",
@@ -2542,7 +2678,7 @@
   },
   "terms": {
     "accountTermination": "Account Termination",
-    "agreementText1": "These Terms of Service govern your use of the Library 2030's physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.",
+    "agreementText1": "These Terms of Service govern your use of the Little Schitt Creek Regional Library's physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.",
     "agreementText2": "If you do not agree with any part of these terms, please contact us to discuss your concerns or refrain from using our services.",
     "agreementToTerms": "Agreement to Terms",
     "borrow1": "Standard loan period is 21 days for books and 7 days for high-demand items",
@@ -2551,7 +2687,7 @@
     "borrow4": "You are responsible for replacement costs for lost or damaged materials",
     "borrow5": "Accounts with fines over $10.00 will have borrowing privileges suspended",
     "borrowingPolicies": "Borrowing Policies and Fines",
-    "card1": "Library cards are free for residents of the Library 2030 service area",
+    "card1": "Library cards are free for residents of the Little Schitt Creek service area",
     "card2": "Your library card is for your personal use only and may not be shared with others",
     "card3": "You are responsible for all materials checked out using your card",
     "card4": "Report lost or stolen cards immediately to prevent unauthorized use",
@@ -2573,7 +2709,7 @@
     "conduct3": "Children under 10 must be accompanied by a responsible adult or guardian",
     "conduct4": "Handle library materials and property with care",
     "conduct5": "Food and covered beverages are permitted; please clean up after yourself",
-    "headerText": "Welcome to Library 2030, Somewhere North. By using our services, facilities, and resources, you agree to these terms and conditions.",
+    "headerText": "Welcome to Little Schitt Creek, Somewhere North. By using our services, facilities, and resources, you agree to these terms and conditions.",
     "intellectualProperty": "Intellectual Property",
     "ip1": "Use materials for personal, non-commercial purposes",
     "ip2": "Share links to our website and resources",
@@ -2585,7 +2721,7 @@
     "liability2": "The accuracy, completeness, or currency of information in our collection",
     "liability3": "Security of personal property left unattended on library premises",
     "liability4": "Content accessed through external links or third-party databases",
-    "liabilityIntro": "Library 2030 provides services and resources in good faith but cannot guarantee:",
+    "liabilityIntro": "Little Schitt Creek Regional Library provides services and resources in good faith but cannot guarantee:",
     "liabilityLimit": "The library shall not be liable for any indirect, incidental, or consequential damages arising from your use of our services. Our total liability is limited to the amount of any fees you have paid to the library.",
     "libraryCardUsage": "Library Card Usage",
     "limitationOfLiability": "Limitation of Liability",

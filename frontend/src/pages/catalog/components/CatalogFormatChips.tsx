@@ -1,11 +1,14 @@
-import { BookOpen, Headphones, Film, Gamepad2 } from 'lucide-react'
+import { BookOpen, Headphones, Film, Gamepad2, Wrench, Package } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
+import { useTranslation } from '@/i18n/I18nContext'
 
 const FORMATS = [
-  { type: 'book', label: 'Books', subtitle: '20 titles', icon: BookOpen },
-  { type: 'audiobook', label: 'Audiobooks', subtitle: 'listen', icon: Headphones },
-  { type: 'dvd', label: 'Movies', subtitle: 'watch', icon: Film },
-  { type: 'game', label: 'Games', subtitle: 'play', icon: Gamepad2 },
+  { type: 'book', subtitleKey: 'books', icon: BookOpen },
+  { type: 'audiobook', subtitleKey: 'audiobooks', icon: Headphones },
+  { type: 'dvd', subtitleKey: 'movies', icon: Film },
+  { type: 'game', subtitleKey: 'games', icon: Gamepad2 },
+  { type: 'kit', subtitleKey: 'kits', icon: Package },
+  { type: 'equipment', subtitleKey: 'equipment', icon: Wrench },
 ] as const
 
 interface CatalogFormatChipsProps {
@@ -14,10 +17,14 @@ interface CatalogFormatChipsProps {
 }
 
 export default function CatalogFormatChips({ activeFormat, onSelect }: CatalogFormatChipsProps) {
+  const { t } = useTranslation()
+
   return (
-    <div className="flex flex-wrap gap-2 mb-6" role="group" aria-label="Browse by format">
-      {FORMATS.map(({ type, label, subtitle, icon: Icon }) => {
+    <div className="flex flex-wrap gap-2 mb-6" role="group" aria-label={t('catalog.browseByFormat')}>
+      {FORMATS.map(({ type, subtitleKey, icon: Icon }) => {
         const isActive = activeFormat === type
+        const label = t(`catalog.formatChipLabels.${type}`)
+        const subtitle = t(`catalog.formatSubtitles.${subtitleKey}`)
         return (
           <button
             key={type}

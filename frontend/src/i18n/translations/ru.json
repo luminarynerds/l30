@@ -964,7 +964,143 @@
     "unableToLoad": "Unable to load search results right now.",
     "viewDetails": "View details",
     "yearFrom": "Year From",
-    "yearTo": "Year To"
+    "yearTo": "Год до",
+    "formatSubtitles": {
+      "books": "20 наименований",
+      "audiobooks": "слушать",
+      "movies": "смотреть",
+      "games": "играть",
+      "kits": "взять",
+      "equipment": "взять"
+    },
+    "formatChipLabels": {
+      "book": "Книги",
+      "audiobook": "Аудиокниги",
+      "dvd": "Фильмы",
+      "game": "Игры",
+      "kit": "Наборы",
+      "equipment": "Оборудование"
+    },
+    "browseByFormat": "Просмотр по формату",
+    "filterGroups": {
+      "availability": "Доступность",
+      "format": "Формат",
+      "readingTime": "Время чтения",
+      "accessSensory": "Доступ и сенсорное",
+      "topic": "Тема"
+    },
+    "filterOptions": {
+      "allItems": "Все материалы",
+      "availableNow": "Доступно сейчас",
+      "under2Hours": "Менее 2 часов",
+      "2to4Hours": "2–4 часа",
+      "over4Hours": "4+ часов",
+      "hasAudio": "Есть аудиоверсия",
+      "visualGraphic": "Визуальное / графическое",
+      "shortGentle": "Короткое и спокойное (до 200 страниц)",
+      "fiction": "Художественная литература",
+      "nonfiction": "Нон-фикшн",
+      "sciFi": "Научная фантастика",
+      "memoir": "Мемуары",
+      "poetry": "Поэзия",
+      "lgbtq": "ЛГБТК+",
+      "neurodiversity": "Нейроразнообразие",
+      "youngAdult": "Для подростков",
+      "stemScience": "STEM и наука",
+      "healthWellness": "Здоровье и благополучие",
+      "homeGarden": "Дом и сад"
+    },
+    "advisor": {
+      "notSureWhatToRead": "Не знаете, что почитать?",
+      "letsFindSomething": "Давайте найдём что-нибудь для вас",
+      "close": "Закрыть",
+      "howMuchTime": "Сколько у вас времени?",
+      "timeShort": "Немного (менее 3 часов)",
+      "timeMedium": "Некоторое время (3-6 часов)",
+      "timeLong": "Много времени (6+ часов)",
+      "timeAny": "Без предпочтений",
+      "whatMood": "Какое у вас настроение?",
+      "moodCalm": "Спокойное и нежное",
+      "moodIntense": "Захватывающее и интенсивное",
+      "moodHopeful": "Обнадёживающее и вдохновляющее",
+      "moodFunny": "Весёлое и удивительное",
+      "moodAny": "Удивите меня",
+      "howEnjoy": "Как вы хотите наслаждаться?",
+      "formatBook": "Прочитать книгу",
+      "formatAudio": "Послушать",
+      "formatVisual": "Посмотреть или поиграть",
+      "formatAny": "Любой формат",
+      "picksForYou": "Вот несколько рекомендаций для вас:",
+      "noExactMatches": "Точных совпадений нет — попробуйте другие варианты!",
+      "startOver": "Начать заново",
+      "tryAgain": "Попробовать снова"
+    },
+    "shelves": {
+      "quickAndGentle": "Быстрое и нежное",
+      "storiesToGetLostIn": "Истории, в которых можно затеряться",
+      "learnSomethingNew": "Узнать что-то новое",
+      "seeYourselfHere": "Найдите себя здесь"
+    },
+    "shelf": {
+      "available": "Доступно",
+      "checkedOut": "Выдано",
+      "scrollLeft": "Прокрутить {title} влево",
+      "scrollRight": "Прокрутить {title} вправо"
+    },
+    "landing": {
+      "moreToExplore": "Больше для изучения",
+      "everythingAvailable": "Всё доступное",
+      "ebooksAndAudiobooks": "Электронные книги и аудиокниги",
+      "ebooksDesc": "Берите цифровые книги из дома в любое время",
+      "readingPrograms": "Программы чтения",
+      "readingProgramsDesc": "Задания и списки чтения для всех возрастов",
+      "localAuthors": "Местные авторы",
+      "localAuthorsDesc": "Откройте писателей из нашего сообщества",
+      "eventsAndPrograms": "Мероприятия и программы",
+      "eventsDesc": "Мастер-классы, часы чтения и общественные мероприятия",
+      "learningAndClasses": "Обучение и занятия",
+      "learningDesc": "Русский как иностранный, компьютерные навыки и непрерывное обучение",
+      "makerspace": "Мастерская",
+      "makerspaceDesc": "3D-принтеры, лазерные резаки и творческие инструменты"
+    },
+    "banner": {
+      "quietModeText": "Чувствуете перегрузку? Попробуйте <strong>Тихий режим</strong> для более спокойного опыта.",
+      "enable": "Включить",
+      "dismiss": "Отклонить предложение тихого режима"
+    },
+    "results": {
+      "showingOf": "Показано {showing} из {total}",
+      "viewAllResults": "Показать все {total} результатов",
+      "backToTop": "Наверх",
+      "didYouMean": "Вы имели в виду",
+      "exploreByType": "Вы также можете искать по типу:"
+    },
+    "sort": {
+      "relevance": "Релевантность",
+      "titleAZ": "Название (А-Я)",
+      "titleZA": "Название (Я-А)",
+      "authorAZ": "Автор (А-Я)",
+      "authorZA": "Автор (Я-А)",
+      "yearNewest": "Год (новейшие)",
+      "yearOldest": "Год (старейшие)"
+    },
+    "similarItems": {
+      "showSimilarItems": "Показать похожие материалы",
+      "similarItemsSettings": "Настройки похожих материалов",
+      "numberOfItems": "Количество материалов для показа",
+      "matchingStrategy": "Стратегия подбора",
+      "hideSimilarItems": "Скрыть раздел похожих материалов",
+      "noSimilarItems": "Похожие материалы не найдены.",
+      "foundSimilar": "Найдено {count} похожих материалов",
+      "strategyMixed": "Смешанная (Рекомендуется)",
+      "strategyMixedDesc": "Сначала по темам, затем по автору, затем по типу",
+      "strategySubject": "По теме",
+      "strategySubjectDesc": "Подбор только по тегам темы",
+      "strategyAuthor": "По автору",
+      "strategyAuthorDesc": "Подбор только по тому же автору",
+      "strategyType": "По типу",
+      "strategyTypeDesc": "Подбор только по типу материала"
+    }
   },
   "catalogItem": {
     "backToCatalog": "Back to Catalog",
@@ -1281,7 +1417,7 @@
         "q": "Do you offer interlibrary loan?"
       },
       "libraryCard": {
-        "a": "Visit us with proof of address (utility bill, lease, or government ID) and a photo ID. Cards are free for all Library 2030 residents. Non-residents can purchase a card for $50/year. You can also start the process online through our Account page.",
+        "a": "Visit us with proof of address (utility bill, lease, or government ID) and a photo ID. Cards are free for all Little Schitt Creek residents. Non-residents can purchase a card for $50/year. You can also start the process online through our Account page.",
         "q": "How do I get a library card?"
       },
       "loanPeriods": {
@@ -1313,7 +1449,7 @@
     "faqTitle": "Frequently Asked Questions",
     "friSat": "Friday - Saturday",
     "fromHighway": "From Highway 7: Take Exit 42 toward Little Schitt Creek. Continue on County Road 15 for 3 km, then turn left onto Main Street. The library is 200 meters on your right.",
-    "fromHighwayText": "Take Exit 42 toward Library 2030. Continue on County Road 15 for 3 km, then turn left onto Main Street. The library is 200 meters on your right.",
+    "fromHighwayText": "Take Exit 42 toward Little Schitt Creek. Continue on County Road 15 for 3 km, then turn left onto Main Street. The library is 200 meters on your right.",
     "gettingHere": "Getting Here",
     "holidays": "Holidays",
     "holidaysNote": "Closed on statutory holidays. Check our Events page for special hours.",
@@ -1781,7 +1917,7 @@
     "collapseSectionsDesc": "Keep footer sections collapsed until you expand them",
     "contact": "Contact",
     "contactUs": "Contact Us",
-    "copyright": "© 2026 Региональная библиотека Library 2030",
+    "copyright": "© 2026 Региональная библиотека Little Schitt Creek Regional Library",
     "days": {
       "friday": "Friday",
       "monday": "Monday",
@@ -1890,8 +2026,8 @@
     "essentialsMode": "Calm",
     "fullMode": "Enhanced",
     "languageSelector": "Select language",
-    "libraryFullName": "Региональная библиотека Library 2030",
-    "libraryName": "Library 2030",
+    "libraryFullName": "Региональная библиотека Little Schitt Creek Regional Library",
+    "libraryName": "Little Schitt Creek Regional Library",
     "librarySubtitle": "Региональная библиотека",
     "switchToDarkMode": "Switch to dark mode",
     "switchToEssentialsMode": "Switch to calm mode",
@@ -2442,7 +2578,7 @@
       "staffTraining": "Staff training on privacy and confidentiality"
     },
     "headerDescription": "Little Schitt Creek Library is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
-    "headerText": "Library 2030, Somewhere North is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
+    "headerText": "Little Schitt Creek, Somewhere North is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
     "howWeUse": "How We Use Your Information",
     "howWeUseItems": {
       "complyLegal": "To comply with legal requirements",
@@ -2542,7 +2678,7 @@
   },
   "terms": {
     "accountTermination": "Account Termination",
-    "agreementText1": "These Terms of Service govern your use of the Library 2030's physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.",
+    "agreementText1": "These Terms of Service govern your use of the Little Schitt Creek Regional Library's physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.",
     "agreementText2": "If you do not agree with any part of these terms, please contact us to discuss your concerns or refrain from using our services.",
     "agreementToTerms": "Agreement to Terms",
     "borrow1": "Standard loan period is 21 days for books and 7 days for high-demand items",
@@ -2551,7 +2687,7 @@
     "borrow4": "You are responsible for replacement costs for lost or damaged materials",
     "borrow5": "Accounts with fines over $10.00 will have borrowing privileges suspended",
     "borrowingPolicies": "Borrowing Policies and Fines",
-    "card1": "Library cards are free for residents of the Library 2030 service area",
+    "card1": "Library cards are free for residents of the Little Schitt Creek service area",
     "card2": "Your library card is for your personal use only and may not be shared with others",
     "card3": "You are responsible for all materials checked out using your card",
     "card4": "Report lost or stolen cards immediately to prevent unauthorized use",
@@ -2573,7 +2709,7 @@
     "conduct3": "Children under 10 must be accompanied by a responsible adult or guardian",
     "conduct4": "Handle library materials and property with care",
     "conduct5": "Food and covered beverages are permitted; please clean up after yourself",
-    "headerText": "Welcome to Library 2030, Somewhere North. By using our services, facilities, and resources, you agree to these terms and conditions.",
+    "headerText": "Welcome to Little Schitt Creek, Somewhere North. By using our services, facilities, and resources, you agree to these terms and conditions.",
     "intellectualProperty": "Intellectual Property",
     "ip1": "Use materials for personal, non-commercial purposes",
     "ip2": "Share links to our website and resources",
@@ -2585,7 +2721,7 @@
     "liability2": "The accuracy, completeness, or currency of information in our collection",
     "liability3": "Security of personal property left unattended on library premises",
     "liability4": "Content accessed through external links or third-party databases",
-    "liabilityIntro": "Library 2030 provides services and resources in good faith but cannot guarantee:",
+    "liabilityIntro": "Little Schitt Creek Regional Library provides services and resources in good faith but cannot guarantee:",
     "liabilityLimit": "The library shall not be liable for any indirect, incidental, or consequential damages arising from your use of our services. Our total liability is limited to the amount of any fees you have paid to the library.",
     "libraryCardUsage": "Library Card Usage",
     "limitationOfLiability": "Limitation of Liability",

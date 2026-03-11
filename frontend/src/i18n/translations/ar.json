@@ -964,7 +964,143 @@
     "unableToLoad": "Unable to load search results right now.",
     "viewDetails": "View details",
     "yearFrom": "Year From",
-    "yearTo": "Year To"
+    "yearTo": "السنة إلى",
+    "formatSubtitles": {
+      "books": "20 عنوانًا",
+      "audiobooks": "استمع",
+      "movies": "شاهد",
+      "games": "العب",
+      "kits": "استعِر",
+      "equipment": "استعِر"
+    },
+    "formatChipLabels": {
+      "book": "كتب",
+      "audiobook": "كتب صوتية",
+      "dvd": "أفلام",
+      "game": "ألعاب",
+      "kit": "أطقم",
+      "equipment": "معدات"
+    },
+    "browseByFormat": "تصفح حسب التنسيق",
+    "filterGroups": {
+      "availability": "التوفر",
+      "format": "التنسيق",
+      "readingTime": "وقت القراءة",
+      "accessSensory": "الوصول والحسي",
+      "topic": "الموضوع"
+    },
+    "filterOptions": {
+      "allItems": "جميع العناصر",
+      "availableNow": "متاح الآن",
+      "under2Hours": "أقل من ساعتين",
+      "2to4Hours": "2–4 ساعات",
+      "over4Hours": "4+ ساعات",
+      "hasAudio": "يوجد نسخة صوتية",
+      "visualGraphic": "بصري / رسومي",
+      "shortGentle": "قصير ولطيف (أقل من 200 صفحة)",
+      "fiction": "خيال",
+      "nonfiction": "واقعي",
+      "sciFi": "خيال علمي",
+      "memoir": "مذكرات",
+      "poetry": "شعر",
+      "lgbtq": "LGBTQ+",
+      "neurodiversity": "التنوع العصبي",
+      "youngAdult": "شباب بالغون",
+      "stemScience": "العلوم والتكنولوجيا",
+      "healthWellness": "الصحة والعافية",
+      "homeGarden": "المنزل والحديقة"
+    },
+    "advisor": {
+      "notSureWhatToRead": "لست متأكدًا ماذا تقرأ؟",
+      "letsFindSomething": "لنجد لك شيئًا",
+      "close": "إغلاق",
+      "howMuchTime": "كم من الوقت لديك؟",
+      "timeShort": "قليل (أقل من 3 ساعات)",
+      "timeMedium": "بعض الوقت (3-6 ساعات)",
+      "timeLong": "وقت كثير (6+ ساعات)",
+      "timeAny": "لا تفضيل",
+      "whatMood": "ما هو مزاجك؟",
+      "moodCalm": "هادئ ولطيف",
+      "moodIntense": "مشوق ومكثف",
+      "moodHopeful": "مفعم بالأمل وملهم",
+      "moodFunny": "ممتع ومفاجئ",
+      "moodAny": "فاجئني",
+      "howEnjoy": "كيف تريد الاستمتاع به؟",
+      "formatBook": "اقرأ كتابًا",
+      "formatAudio": "استمع",
+      "formatVisual": "شاهد أو العب",
+      "formatAny": "أي تنسيق",
+      "picksForYou": "إليك بعض الاختيارات لك:",
+      "noExactMatches": "لا توجد تطابقات دقيقة — جرّب خيارات مختلفة!",
+      "startOver": "ابدأ من جديد",
+      "tryAgain": "حاول مرة أخرى"
+    },
+    "shelves": {
+      "quickAndGentle": "سريع ولطيف",
+      "storiesToGetLostIn": "قصص للانغماس فيها",
+      "learnSomethingNew": "تعلم شيئًا جديدًا",
+      "seeYourselfHere": "اعثر على نفسك هنا"
+    },
+    "shelf": {
+      "available": "متاح",
+      "checkedOut": "مُعار",
+      "scrollLeft": "تمرير {title} لليسار",
+      "scrollRight": "تمرير {title} لليمين"
+    },
+    "landing": {
+      "moreToExplore": "المزيد للاستكشاف",
+      "everythingAvailable": "كل شيء متاح",
+      "ebooksAndAudiobooks": "كتب إلكترونية وكتب صوتية",
+      "ebooksDesc": "استعر عناوين رقمية من المنزل في أي وقت",
+      "readingPrograms": "برامج القراءة",
+      "readingProgramsDesc": "تحديات وقوائم قراءة لجميع الأعمار",
+      "localAuthors": "مؤلفون محليون",
+      "localAuthorsDesc": "اكتشف كتّابًا من مجتمعنا",
+      "eventsAndPrograms": "فعاليات وبرامج",
+      "eventsDesc": "ورش عمل وأوقات قصص وفعاليات مجتمعية",
+      "learningAndClasses": "التعلم والدروس",
+      "learningDesc": "تعليم اللغة الإنجليزية ومهارات الحاسوب والتعلم مدى الحياة",
+      "makerspace": "مساحة الصنع",
+      "makerspaceDesc": "طابعات ثلاثية الأبعاد وقاطعات ليزر وأدوات إبداعية"
+    },
+    "banner": {
+      "quietModeText": "هل تشعر بالإرهاق؟ جرّب <strong>الوضع الهادئ</strong> لتجربة أكثر هدوءًا.",
+      "enable": "تفعيل",
+      "dismiss": "تجاهل اقتراح الوضع الهادئ"
+    },
+    "results": {
+      "showingOf": "عرض {showing} من {total}",
+      "viewAllResults": "عرض جميع النتائج ({total})",
+      "backToTop": "العودة للأعلى",
+      "didYouMean": "هل تقصد",
+      "exploreByType": "يمكنك أيضًا التصفح حسب النوع:"
+    },
+    "sort": {
+      "relevance": "الصلة",
+      "titleAZ": "العنوان (أ-ي)",
+      "titleZA": "العنوان (ي-أ)",
+      "authorAZ": "المؤلف (أ-ي)",
+      "authorZA": "المؤلف (ي-أ)",
+      "yearNewest": "السنة (الأحدث)",
+      "yearOldest": "السنة (الأقدم)"
+    },
+    "similarItems": {
+      "showSimilarItems": "عرض عناصر مشابهة",
+      "similarItemsSettings": "إعدادات العناصر المشابهة",
+      "numberOfItems": "عدد العناصر للعرض",
+      "matchingStrategy": "استراتيجية المطابقة",
+      "hideSimilarItems": "إخفاء قسم العناصر المشابهة",
+      "noSimilarItems": "لم يتم العثور على عناصر مشابهة حاليًا.",
+      "foundSimilar": "تم العثور على {count} عناصر مشابهة",
+      "strategyMixed": "مختلط (موصى به)",
+      "strategyMixedDesc": "جرّب المواضيع ثم المؤلف ثم النوع",
+      "strategySubject": "حسب الموضوع",
+      "strategySubjectDesc": "المطابقة حسب علامات الموضوع فقط",
+      "strategyAuthor": "حسب المؤلف",
+      "strategyAuthorDesc": "المطابقة حسب نفس المؤلف فقط",
+      "strategyType": "حسب النوع",
+      "strategyTypeDesc": "المطابقة حسب نوع العنصر فقط"
+    }
   },
   "catalogItem": {
     "backToCatalog": "Back to Catalog",
@@ -1281,7 +1417,7 @@
         "q": "Do you offer interlibrary loan?"
       },
       "libraryCard": {
-        "a": "Visit us with proof of address (utility bill, lease, or government ID) and a photo ID. Cards are free for all Library 2030 residents. Non-residents can purchase a card for $50/year. You can also start the process online through our Account page.",
+        "a": "Visit us with proof of address (utility bill, lease, or government ID) and a photo ID. Cards are free for all Little Schitt Creek residents. Non-residents can purchase a card for $50/year. You can also start the process online through our Account page.",
         "q": "How do I get a library card?"
       },
       "loanPeriods": {
@@ -1313,7 +1449,7 @@
     "faqTitle": "Frequently Asked Questions",
     "friSat": "Friday - Saturday",
     "fromHighway": "From Highway 7: Take Exit 42 toward Little Schitt Creek. Continue on County Road 15 for 3 km, then turn left onto Main Street. The library is 200 meters on your right.",
-    "fromHighwayText": "Take Exit 42 toward Library 2030. Continue on County Road 15 for 3 km, then turn left onto Main Street. The library is 200 meters on your right.",
+    "fromHighwayText": "Take Exit 42 toward Little Schitt Creek. Continue on County Road 15 for 3 km, then turn left onto Main Street. The library is 200 meters on your right.",
     "gettingHere": "Getting Here",
     "holidays": "Holidays",
     "holidaysNote": "Closed on statutory holidays. Check our Events page for special hours.",
@@ -1781,7 +1917,7 @@
     "collapseSectionsDesc": "Keep footer sections collapsed until you expand them",
     "contact": "Contact",
     "contactUs": "Contact Us",
-    "copyright": "© 2026 مكتبة Library 2030 الإقليمية",
+    "copyright": "© 2026 مكتبة Little Schitt Creek Regional Library الإقليمية",
     "days": {
       "friday": "Friday",
       "monday": "Monday",
@@ -1890,8 +2026,8 @@
     "essentialsMode": "Calm",
     "fullMode": "Enhanced",
     "languageSelector": "Select language",
-    "libraryFullName": "مكتبة Library 2030 الإقليمية",
-    "libraryName": "Library 2030",
+    "libraryFullName": "مكتبة Little Schitt Creek Regional Library الإقليمية",
+    "libraryName": "Little Schitt Creek Regional Library",
     "librarySubtitle": "المكتبة الإقليمية",
     "switchToDarkMode": "Switch to dark mode",
     "switchToEssentialsMode": "Switch to calm mode",
@@ -2442,7 +2578,7 @@
       "staffTraining": "Staff training on privacy and confidentiality"
     },
     "headerDescription": "Little Schitt Creek Library is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
-    "headerText": "Library 2030, Somewhere North is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
+    "headerText": "Little Schitt Creek, Somewhere North is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
     "howWeUse": "How We Use Your Information",
     "howWeUseItems": {
       "complyLegal": "To comply with legal requirements",
@@ -2542,7 +2678,7 @@
   },
   "terms": {
     "accountTermination": "Account Termination",
-    "agreementText1": "These Terms of Service govern your use of the Library 2030's physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.",
+    "agreementText1": "These Terms of Service govern your use of the Little Schitt Creek Regional Library's physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.",
     "agreementText2": "If you do not agree with any part of these terms, please contact us to discuss your concerns or refrain from using our services.",
     "agreementToTerms": "Agreement to Terms",
     "borrow1": "Standard loan period is 21 days for books and 7 days for high-demand items",
@@ -2551,7 +2687,7 @@
     "borrow4": "You are responsible for replacement costs for lost or damaged materials",
     "borrow5": "Accounts with fines over $10.00 will have borrowing privileges suspended",
     "borrowingPolicies": "Borrowing Policies and Fines",
-    "card1": "Library cards are free for residents of the Library 2030 service area",
+    "card1": "Library cards are free for residents of the Little Schitt Creek service area",
     "card2": "Your library card is for your personal use only and may not be shared with others",
     "card3": "You are responsible for all materials checked out using your card",
     "card4": "Report lost or stolen cards immediately to prevent unauthorized use",
@@ -2573,7 +2709,7 @@
     "conduct3": "Children under 10 must be accompanied by a responsible adult or guardian",
     "conduct4": "Handle library materials and property with care",
     "conduct5": "Food and covered beverages are permitted; please clean up after yourself",
-    "headerText": "Welcome to Library 2030, Somewhere North. By using our services, facilities, and resources, you agree to these terms and conditions.",
+    "headerText": "Welcome to Little Schitt Creek, Somewhere North. By using our services, facilities, and resources, you agree to these terms and conditions.",
     "intellectualProperty": "Intellectual Property",
     "ip1": "Use materials for personal, non-commercial purposes",
     "ip2": "Share links to our website and resources",
@@ -2585,7 +2721,7 @@
     "liability2": "The accuracy, completeness, or currency of information in our collection",
     "liability3": "Security of personal property left unattended on library premises",
     "liability4": "Content accessed through external links or third-party databases",
-    "liabilityIntro": "Library 2030 provides services and resources in good faith but cannot guarantee:",
+    "liabilityIntro": "Little Schitt Creek Regional Library provides services and resources in good faith but cannot guarantee:",
     "liabilityLimit": "The library shall not be liable for any indirect, incidental, or consequential damages arising from your use of our services. Our total liability is limited to the amount of any fees you have paid to the library.",
     "libraryCardUsage": "Library Card Usage",
     "limitationOfLiability": "Limitation of Liability",
