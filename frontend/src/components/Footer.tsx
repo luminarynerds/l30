@@ -117,7 +117,7 @@ export default function Footer() {
           {/* Top row: branding + status */}
           <div className="flex flex-wrap items-start justify-between gap-6 mb-10">
             <div>
-              <span className="text-white font-semibold text-base tracking-tight">Library 2030</span>
+              <span className="text-white font-semibold text-base tracking-tight">Little Schitt Creek Regional Library</span>
               <div className="flex items-center gap-2 mt-2">
                 <span
                   className={`inline-flex items-center gap-1.5 text-xs font-mono ${
@@ -206,7 +206,7 @@ export default function Footer() {
       {/* Back to Top */}
       <button
         onClick={scrollToTop}
-        className={`fixed bottom-20 right-4 p-2.5 bg-[#111111] text-white border border-[#333330] hover:border-[#A86060] z-30 transition-all duration-200 ${
+        className={`fixed bottom-20 right-4 p-2.5 rounded-lg bg-lsc-white dark:bg-[#111111] text-lsc-dark dark:text-white border border-lsc-border dark:border-[#333330] hover:border-lsc-orange dark:hover:border-[#A86060] shadow-md z-30 transition-all duration-200 ${
           showBackToTop
             ? 'opacity-100 translate-y-0'
             : 'opacity-0 translate-y-4 pointer-events-none'
