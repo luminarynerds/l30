@@ -20,6 +20,7 @@ import type {
   UpdateSetting,
 } from '../types/accessibility.types';
 import { DEFAULT_SETTINGS } from '../config/defaults.config';
+import { useTranslation } from '@/i18n';
 import {
   useSettingsPersistence,
   loadSettingsFromStorage,

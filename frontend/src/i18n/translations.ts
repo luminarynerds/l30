@@ -48,7 +48,7 @@ const translations: Record<Language, TranslationObject> = {
  * Get a nested value from an object using dot notation
  */
 function getNestedValue(obj: unknown, path: string): unknown {
-  return path.split('.').reduce((current, key) => current?.[key], obj)
+  return path.split('.').reduce((current: any, key) => current?.[key], obj)
 }
 
 /**
@@ -64,9 +64,10 @@ function parseICUMessage(message: string, params: Record<string, unknown> = {}):
 
   if (pluralMatch) {
     const [fullMatch, variable, cases] = pluralMatch
-    const count = params[variable]
+    if (!variable || !cases) return message
+    const count = params[variable!]
 
-    if (count !== undefined) {
+    if (count != null) {
       // Parse plural cases with better brace matching
       const parsedCases: Array<{ type: 'exact' | 'keyword', value: string | number, text: string }> = []
       let i = 0
@@ -144,7 +145,7 @@ function parseICUMessage(message: string, params: Record<string, unknown> = {}):
 
   // Handle simple variables
   Object.entries(params).forEach(([key, value]) => {
-    message = message.replaceAll("{" + key + "}", String(value))
+    message = message.split("{" + key + "}").join(String(value))
   })
 
   return message
