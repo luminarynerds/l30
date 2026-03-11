@@ -23,8 +23,10 @@ import { getStaffBios, type StaffBio } from '@/api/community-api'
 import { listBranches, type Branch } from '@/api/branch-api'
 import { getPublicStats, type BookChallengeStats } from '@/api/book-challenges-api'
 import { fetchApi } from '@/lib/api-client'
+import { useMemo } from 'react'
 import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 
 interface TimelineEvent {
   year: string;
@@ -36,34 +38,6 @@ interface LibraryNumbers {
   total_items: number;
   total_cardholders: number;
 }
-
-const timelineEvents: TimelineEvent[] = [
-  {
-    year: '1952',
-    title: 'Founded',
-    description: t('about.opensInADonatedStorefront'),
-  },
-  {
-    year: '1985',
-    title: 'New Home',
-    description: t('about.movesIntoOurCurrentBuilding'),
-  },
-  {
-    year: '1997',
-    title: 'First Computers',
-    description: 'Public internet access arrives. Patrons line up to explore this "world wide web" thing.',
-  },
-  {
-    year: '2020',
-    title: 'Pandemic Pivot',
-    description: t('about.curbsidePickupVirtualStoryTimes'),
-  },
-  {
-    year: '2026',
-    title: 'The Platform',
-    description: t('about.toolLendingLegalClinicsWorkforce'),
-  },
-];
 
 const STAFF_COLORS = [
   'bg-lsc-orange',
@@ -77,7 +51,6 @@ const STAFF_COLORS = [
 ];
 
 function getInitials(name: string): string {
-  const { t } = useTranslation()
   const parts = name.trim().split(/\s+/);
   if (parts.length === 1) return (parts[0]?.[0] || '').toUpperCase();
   return ((parts[0]?.[0] || '') + (parts[parts.length - 1]?.[0] || '')).toUpperCase();
@@ -97,7 +70,38 @@ function formatAddress(branch: Branch): string {
 }
 
 export default function AboutPage(): React.ReactElement {
+  const { t } = useTranslation()
+  const { isFeatureEnabled } = useOrganizationFeatures()
   usePageTitle('About the Library')
+
+  const timelineEvents: TimelineEvent[] = useMemo(() => [
+    {
+      year: '1952',
+      title: 'Founded',
+      description: t('about.opensInADonatedStorefront'),
+    },
+    {
+      year: '1985',
+      title: 'New Home',
+      description: t('about.movesIntoOurCurrentBuilding'),
+    },
+    {
+      year: '1997',
+      title: 'First Computers',
+      description: 'Public internet access arrives. Patrons line up to explore this "world wide web" thing.',
+    },
+    {
+      year: '2020',
+      title: 'Pandemic Pivot',
+      description: t('about.curbsidePickupVirtualStoryTimes'),
+    },
+    {
+      year: '2026',
+      title: 'The Platform',
+      description: t('about.toolLendingLegalClinicsWorkforce'),
+    },
+  ], [t]);
+
   const { data: staffBios, isLoading: staffLoading } = useQuery({
     queryKey: ['staffBios'],
     queryFn: getStaffBios,
@@ -154,10 +158,10 @@ export default function AboutPage(): React.ReactElement {
                 </h2>
               </div>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                In 1952, a group of book lovers pooled their personal collections and opened in a donated storefront with 500 books. Seventy years later, we've become something they never imagined — a place where you can borrow a laptop, consult a lawyer, fix your bike, learn to weld, get your taxes done, print a resume, record a podcast, and yes, still check out a book. But we never lost the spirit of that first lending library: figure it out, make it work, help everyone.
+                What started as a small collection in a single room has grown into something far bigger than shelves and books. Today, the library is a place where you can borrow a laptop, get homework help, attend a workshop, print a resume, and yes — still check out a book. The core mission hasn't changed: make knowledge accessible to everyone, no card required for the door.
               </p>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
-                Today we're a living room for democracy, a launchpad for people building new lives, a quiet refuge for minds that work differently, and a workshop where teenagers discover what they're capable of. We're also honest about what we're still figuring out.
+                We're a community hub, a quiet study space, a launchpad for people building new skills, and a safe place for anyone who needs one. We're also honest about what we're still figuring out — and we'd rather try something new than stay comfortable.
               </p>
             </div>
             <div className="space-y-4">
@@ -195,7 +199,8 @@ export default function AboutPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Why We're Leaving OverDrive */}
+      {/* Why We Own Our Digital Collection — only shown when indie platform is enabled */}
+      {isFeatureEnabled('indie_platform_enabled') && (
       <section className="py-16 bg-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-5xl">
           <div className="flex items-center gap-3 mb-6">
@@ -235,7 +240,7 @@ export default function AboutPage(): React.ReactElement {
                 When you borrow a physical book, we buy it once and lend it until it falls apart. Simple. When you borrow an ebook through OverDrive, we're renting access under terms set by publishers who charge libraries 3-5x the consumer price. Some publishers won't sell to libraries at all, or they embargo new releases for months. Hoopla's pay-per-use model looks simpler, but costs add up fast and we have zero control over the catalog.
               </p>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
-                Worse, these platforms control the relationship between our library and our patrons. The reading data, the recommendations, the interface: all of it belongs to a corporation, not to us and not to you. When OverDrive was acquired by KKR (a private equity firm), that made the stakes even clearer. Our patrons' reading habits shouldn't be a line item on a leveraged buyout spreadsheet.
+                These platforms also control the relationship between our library and our patrons. The reading data, the recommendations, the interface — all managed by a vendor, not by us. As ownership of these platforms has changed hands, the stakes have only gotten clearer. We believe your reading habits should stay between you and your library.
               </p>
             </div>
             <div className="space-y-4">
@@ -300,6 +305,7 @@ export default function AboutPage(): React.ReactElement {
           </p>
         </div>
       </section>
+      )}
 
       {/* Why We Built Our Own AI */}
       <section className="py-16 bg-lsc-cream dark:bg-lsc-dark">

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { API_BASE } from '@/api/types'
 import { capitalizeFirst } from '@/utils/helpers';
@@ -36,51 +36,6 @@ interface Subject {
   topicKeyword: string
 }
 
-const subjects: Subject[] = [
-  {
-    id: 'math',
-    name: 'Math',
-    description: t('youthHomeworkHelp.algebraGeometryCalculusAndMore'),
-    icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
-    topicKeyword: 'Math',
-  },
-  {
-    id: 'english',
-    name: 'English',
-    description: t('youthHomeworkHelp.literatureWritingGrammarAndComprehension'),
-    icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
-    topicKeyword: 'Writing',
-  },
-  {
-    id: 'science',
-    name: 'Science',
-    description: t('youthHomeworkHelp.biologyChemistryPhysicsAndEarth'),
-    icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
-    topicKeyword: 'Science',
-  },
-  {
-    id: 'history',
-    name: 'History',
-    description: t('youthHomeworkHelp.worldHistoryCivicsAndSocial'),
-    icon: <Clock aria-hidden="true" className="w-6 h-6" />,
-    topicKeyword: 'History',
-  },
-  {
-    id: 'languages',
-    name: 'Languages',
-    description: t('youthHomeworkHelp.spanishFrenchChineseAndMore'),
-    icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
-    topicKeyword: 'Languages',
-  },
-  {
-    id: 'arts',
-    name: 'Arts',
-    description: t('youthHomeworkHelp.visualArtsMusicAndCreative'),
-    icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
-    topicKeyword: 'Arts',
-  },
-]
-
 function getDifficultyColor(difficulty: string): string {
   switch (difficulty) {
     case 'beginner':
@@ -111,6 +66,50 @@ function getResourceTypeIcon(type: string): React.ReactNode {
 
 export default function YouthHomeworkHelpPage(): React.ReactElement {
   const { t } = useTranslation()
+  const subjects: Subject[] = useMemo(() => [
+    {
+      id: 'math',
+      name: 'Math',
+      description: t('youthHomeworkHelp.algebraGeometryCalculusAndMore'),
+      icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
+      topicKeyword: 'Math',
+    },
+    {
+      id: 'english',
+      name: 'English',
+      description: t('youthHomeworkHelp.literatureWritingGrammarAndComprehension'),
+      icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
+      topicKeyword: 'Writing',
+    },
+    {
+      id: 'science',
+      name: 'Science',
+      description: t('youthHomeworkHelp.biologyChemistryPhysicsAndEarth'),
+      icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
+      topicKeyword: 'Science',
+    },
+    {
+      id: 'history',
+      name: 'History',
+      description: t('youthHomeworkHelp.worldHistoryCivicsAndSocial'),
+      icon: <Clock aria-hidden="true" className="w-6 h-6" />,
+      topicKeyword: 'History',
+    },
+    {
+      id: 'languages',
+      name: 'Languages',
+      description: t('youthHomeworkHelp.spanishFrenchChineseAndMore'),
+      icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
+      topicKeyword: 'Languages',
+    },
+    {
+      id: 'arts',
+      name: 'Arts',
+      description: t('youthHomeworkHelp.visualArtsMusicAndCreative'),
+      icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
+      topicKeyword: 'Arts',
+    },
+  ], [t])
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [sortBy, setSortBy] = useState<'beginner' | 'intermediate' | 'advanced' | ''>('')

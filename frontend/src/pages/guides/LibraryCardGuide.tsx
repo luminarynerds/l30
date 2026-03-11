@@ -1,7 +1,8 @@
+import { useMemo } from 'react'
 import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
 import { useTranslation } from '@/i18n'
 
-const steps: WalkthroughStep[] = [
+const _buildSteps = (t: (key: string) => string): WalkthroughStep[] => [
   {
     id: 'intro',
     title: t('libraryCardGuide.getYourLibraryCard'),
@@ -272,6 +273,7 @@ Welcome to your library! We're glad you're here.`,
 
 export default function LibraryCardGuide(): React.ReactElement {
   const { t } = useTranslation()
+  const steps = useMemo(() => _buildSteps(t), [t])
   return (
     <GuidedWalkthrough
       guideId="library-card"

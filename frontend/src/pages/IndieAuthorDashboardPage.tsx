@@ -21,6 +21,9 @@ import {
   Award,
   Coffee,
   Headphones,
+  Printer,
+  Package,
+  ShieldCheck,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
@@ -464,6 +467,27 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
             >
               <Eye className="w-6 h-6 text-lsc-orange mx-auto mb-2" />
               <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('indieAuthorDashboard.analytics')}</p>
+            </Link>
+            <Link
+              to="/indie/pod/config"
+              className="p-4 rounded-lg bg-lsc-cream dark:bg-earth-700 hover:border-lsc-orange border border-transparent transition-colors text-center"
+            >
+              <Printer className="w-6 h-6 text-lsc-orange mx-auto mb-2" />
+              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('nav.podConfig', 'Print on Demand')}</p>
+            </Link>
+            <Link
+              to="/indie/pod/orders"
+              className="p-4 rounded-lg bg-lsc-cream dark:bg-earth-700 hover:border-lsc-orange border border-transparent transition-colors text-center"
+            >
+              <Package className="w-6 h-6 text-lsc-orange mx-auto mb-2" />
+              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('nav.podOrders', 'My Print Orders')}</p>
+            </Link>
+            <Link
+              to="/indie/verification"
+              className="p-4 rounded-lg bg-lsc-cream dark:bg-earth-700 hover:border-lsc-orange border border-transparent transition-colors text-center"
+            >
+              <ShieldCheck className="w-6 h-6 text-lsc-orange mx-auto mb-2" />
+              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('nav.verification', 'Verification')}</p>
             </Link>
           </div>
         </div>
