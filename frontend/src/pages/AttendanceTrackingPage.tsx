@@ -160,6 +160,7 @@ export default function AttendanceTrackingPage() {
 // ============================================================================
 
 function DashboardTab() {
+  const { t } = useTranslation();
   const { data: dashboard, isLoading } = useQuery<AttendanceDashboard>({
     queryKey: ['attendance-dashboard'],
     queryFn: getAttendanceDashboard,
@@ -826,6 +827,7 @@ function CheckInTab({
 // ============================================================================
 
 function TrendsTab() {
+  const { t } = useTranslation();
   const { data: roi, isLoading } = useQuery<ROIReport>({
     queryKey: ['attendance-roi'],
     queryFn: () => getROIReport(),

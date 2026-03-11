@@ -117,6 +117,7 @@ function BadgeCard({ badge }: { badge: Achievement }) {
 }
 
 function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () => void; token: string | null }) {
+  const { t } = useTranslation();
   const [dateFrom, setDateFrom] = useState("")
   const [dateTo, setDateTo] = useState("")
   const [teacherName, setTeacherName] = useState("")

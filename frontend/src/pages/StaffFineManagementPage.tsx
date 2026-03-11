@@ -82,6 +82,7 @@ function formatDate(iso: string): string {
 // ============ Active Fines Tab ============
 
 function ActiveFinesTab({ token }: { token: string }) {
+  const { t } = useTranslation();
   const [fines, setFines] = useState<Fine[]>([])
   const [loading, setLoading] = useState(true)
   const [statusFilter, setStatusFilter] = useState<string>("")
@@ -292,6 +293,7 @@ function ActiveFinesTab({ token }: { token: string }) {
 function PaymentModal({ fine, token, onClose, onSuccess }: {
   fine: Fine; token: string; onClose: () => void; onSuccess: () => void
 }) {
+  const { t } = useTranslation()
   const [amount, setAmount] = useState(String((fine.balance / 100).toFixed(2)))
   const [method, setMethod] = useState<PaymentMethod>("cash")
   const [submitting, setSubmitting] = useState(false)
@@ -385,6 +387,7 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
 function WaiveModal({ fine, token, onClose, onSuccess }: {
   fine: Fine; token: string; onClose: () => void; onSuccess: () => void
 }) {
+  const { t } = useTranslation()
   const [reason, setReason] = useState("")
   const [submitting, setSubmitting] = useState(false)
 
@@ -473,6 +476,7 @@ function PaymentPlansTab({ token }: { token: string }) {
 }
 
 function PatronPlanSearch({ token }: { token: string }) {
+  const { t } = useTranslation();
   const [patronId, setPatronId] = useState("")
   const [plan, setPlan] = useState<PaymentPlan | null>(null)
   const [loading, setLoading] = useState(false)
@@ -571,6 +575,7 @@ function PatronPlanSearch({ token }: { token: string }) {
 // ============ Pending Checks Tab ============
 
 function PendingChecksTab({ token }: { token: string }) {
+  const { t } = useTranslation();
   const [checks, setChecks] = useState<PendingCheck[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -683,6 +688,7 @@ function PendingChecksTab({ token }: { token: string }) {
 // ============ Analytics Tab ============
 
 function AnalyticsTab({ token }: { token: string }) {
+  const { t } = useTranslation();
   const [analytics, setAnalytics] = useState<FineAnalytics | null>(null)
   const [loading, setLoading] = useState(true)
 

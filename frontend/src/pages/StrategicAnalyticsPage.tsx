@@ -296,6 +296,7 @@ function StatusDonutChart({ data }: { data: Record<string, number> }) {
 
 // Line Chart Placeholder for Progress Over Time
 function ProgressLineChart({ data }: { data: { date: string; progress: number }[] }) {
+  const { t } = useTranslation();
   if (data.length === 0) {
     return (
       <div className="flex items-center justify-center h-48 bg-lsc-cream/50 dark:bg-lsc-brown/50 rounded-lg">
@@ -366,6 +367,7 @@ function ProgressLineChart({ data }: { data: { date: string; progress: number }[
 
 // At-Risk Goals Table
 function AtRiskGoalsTable({ goals }: { goals: StrategicGoal[] }) {
+  const { t } = useTranslation();
   if (goals.length === 0) {
     return (
       <div className="text-center py-8">
@@ -450,6 +452,7 @@ function AtRiskGoalsTable({ goals }: { goals: StrategicGoal[] }) {
 
 // Upcoming Deadlines Table
 function UpcomingDeadlinesTable({ goals }: { goals: StrategicGoal[] }) {
+  const { t } = useTranslation();
   if (goals.length === 0) {
     return (
       <div className="text-center py-8">

@@ -85,6 +85,7 @@ function ReviewCard({ audiobook, onAction }: {
   audiobook: AudiobookReview
   onAction: (action: 'approve' | 'reject' | 'revision') => void
 }) {
+  const { t } = useTranslation()
   const [isPlaying, setIsPlaying] = useState(false)
   const [showActions, setShowActions] = useState(false)
   const [rejectionReason, setRejectionReason] = useState('')

@@ -556,6 +556,7 @@ interface CostEntryFormProps {
 }
 
 function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): React.ReactElement {
+  const { t } = useTranslation();
   const queryClient = useQueryClient()
   const [formData, setFormData] = useState({
     format_type: entry?.format_type || '',
@@ -849,6 +850,7 @@ interface CategoriesTabProps {
 }
 
 function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
+  const { t } = useTranslation();
   const queryClient = useQueryClient()
   const [editingCategory, setEditingCategory] = useState<MaterialCostCategory | null>(null)
   const [showCreateForm, setShowCreateForm] = useState(false)

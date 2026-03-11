@@ -273,6 +273,7 @@ interface ScheduleFormModalProps {
 }
 
 function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModalProps) {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
