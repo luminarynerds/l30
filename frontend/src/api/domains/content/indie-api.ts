@@ -1781,3 +1781,50 @@ export async function get1099Status(taxYear?: number): Promise<Tax1099Status> {
     throw error
   }
 }
+
+// ==================== Patron Type & Buy Now (Task 9) ====================
+
+export type PatronType = 'resident_cardholder' | 'out_of_county_subscriber' | 'authenticated_visitor' | 'anonymous'
+
+export interface PatronTypeInfo {
+  patron_type: PatronType
+  is_resident: boolean | null
+}
+
+export interface BuyNowStatus {
+  show_buy_now: boolean
+  price: number
+  active_holds: number
+  total_copies: number
+}
+
+export async function getPatronType(): Promise<PatronTypeInfo> {
+  return fetchApi<PatronTypeInfo>('/indie/patron-type')
+}
+
+export async function getBuyNowStatus(ebookId: number): Promise<BuyNowStatus> {
+  return fetchApi<BuyNowStatus>(`/indie/ebook/${ebookId}/buy-now-status`)
+}
+
+export async function purchaseDigitalAccess(
+  ebookId: number,
+  utmSource?: string,
+  utmMedium?: string,
+  utmCampaign?: string,
+): Promise<{
+  order_number: string
+  card_number: string | null
+  collectible_card_serial: string | null
+  amount: number
+  status: string
+}> {
+  const params = new URLSearchParams({ ebook_id: String(ebookId) })
+  if (utmSource) params.set('utm_source', utmSource)
+  if (utmMedium) params.set('utm_medium', utmMedium)
+  if (utmCampaign) params.set('utm_campaign', utmCampaign)
+  const token = getAccessToken()
+  return fetchApi(`/indie/digital-access/purchase?${params}`, {
+    method: 'POST',
+    ...(token ? { token } : {}),
+  })
+}

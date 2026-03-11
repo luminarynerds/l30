@@ -27,6 +27,7 @@ const IndiePodConfigPage = lazy(() => import('../pages/IndiePodConfigPage'))
 const IndiePodOrdersPage = lazy(() => import('../pages/IndiePodOrdersPage'))
 const IndieVerificationPage = lazy(() => import('../pages/IndieVerificationPage'))
 const DmcaNoticePage = lazy(() => import('../pages/DmcaNoticePage'))
+const IndieMyCardsPage = lazy(() => import('../pages/IndieMyCardsPage'))
 
 export default function IndieRoutes(): React.ReactElement {
   return (
@@ -55,10 +56,12 @@ export default function IndieRoutes(): React.ReactElement {
       <Route path="audiobooks/:id" element={<IndieAudiobookDetailPage />} />
       <Route path="vault" element={<Navigate to="/indie/vault/subscribe" replace />} />
       <Route path="vault/subscribe" element={<IndieVaultSubscriptionPage />} />
+<<<<<<< HEAD
       <Route path="pod/config" element={<RequireAuth><IndiePodConfigPage /></RequireAuth>} />
       <Route path="pod/orders" element={<RequireAuth><IndiePodOrdersPage /></RequireAuth>} />
       <Route path="verification" element={<RequireAuth><IndieVerificationPage /></RequireAuth>} />
       <Route path="dmca" element={<DmcaNoticePage />} />
+      <Route path="my-cards" element={<RequireAuth><IndieMyCardsPage /></RequireAuth>} />
     </Routes>
   )
 }

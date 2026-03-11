@@ -4372,7 +4372,18 @@
     "step4Desc": "Your book goes live. Tell your mom. She'll be so proud."
   },
   "indieBookDetail": {
-    "linkCopiedToClipboard": "Link copied to clipboard!"
+    "linkCopiedToClipboard": "Link copied to clipboard!",
+    "availableNow": "Available Now",
+    "allCopiesOut": "All copies out",
+    "copies": "copies",
+    "borrowFor": "Borrow for {days} days",
+    "placeHold": "Place Hold",
+    "supportTheAuthor": "Support the Author — ${price}",
+    "buyNow": "Buy Now — ${price}",
+    "subscribeForAccess": "Subscribe for ongoing access",
+    "signInToBorrow": "Sign in to Borrow",
+    "borrowSuccess": "Successfully borrowed!",
+    "holdSuccess": "Added to waitlist!"
   },
   "indieBookForm": {
     "suitableForAllAges": "Suitable for all ages",
@@ -7115,6 +7126,7 @@
       }
     }
   },
+<<<<<<< HEAD
   "pod": {
     "title": "Print on Demand",
     "subtitle": "Manage print editions of your books via Lulu",
@@ -7279,5 +7291,15 @@
     "confirmOverride": "Confirm Override",
     "violations": "Violations",
     "noViolations": "No accessibility violations found"
+  },
+  "indieCollectibleCard": {
+    "signed": "Signed",
+    "printCard": "Print Card"
+  },
+  "indieMyCards": {
+    "title": "My Card Collection",
+    "subtitle": "{count} cards in your collection",
+    "noCards": "No Cards Yet",
+    "noCardsDesc": "When you purchase an indie ebook, you'll receive a collectible card as a keepsake."
   }
 }

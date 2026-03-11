@@ -254,6 +254,17 @@ async def register(
     await db.commit()
     await db.refresh(user)
 
+    # Auto-detect residency if zip code is available
+    if user.zip_code:
+        try:
+            from app.services.patron_type_service import detect_residency
+            is_resident = await detect_residency(db, zip_code=user.zip_code, state=user.state)
+            if is_resident is not None:
+                user.is_resident = is_resident
+                await db.commit()
+        except Exception as e:
+            logger.warning(f"Residency detection failed for user {user.id}: {e}")
+
     # Send the plain token to user via email (they need this to verify)
     try:
         await send_verification_email(user.email, verification_token, user.first_name)
