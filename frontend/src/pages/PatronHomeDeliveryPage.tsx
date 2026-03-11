@@ -150,9 +150,9 @@ export default function PatronHomeDeliveryPage(): React.ReactElement {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const [activeTab, setActiveTab] = useState<TabId>(() => {
-    const t = searchParams.get('tab')
-    return (t && ['apply', 'enrollment', 'deliveries', 'preferences', 'requests'].includes(t))
-      ? t as TabId
+    const tab = searchParams.get('tab')
+    return (tab && ['apply', 'enrollment', 'deliveries', 'preferences', 'requests'].includes(tab))
+      ? tab as TabId
       : 'apply'
   })
 
@@ -192,9 +192,9 @@ export default function PatronHomeDeliveryPage(): React.ReactElement {
 
   // Sync URL param on external navigation
   useEffect(() => {
-    const t = searchParams.get('tab')
-    if (t && ['apply', 'enrollment', 'deliveries', 'preferences', 'requests'].includes(t)) {
-      setActiveTab(t as TabId)
+    const tab = searchParams.get('tab')
+    if (tab && ['apply', 'enrollment', 'deliveries', 'preferences', 'requests'].includes(tab)) {
+      setActiveTab(tab as TabId)
     }
   }, [searchParams])
 
@@ -319,6 +319,7 @@ function ApplyTab({
   isEnrolled: boolean
   onGoToEnrollment: () => void
 }) {
+  const { t } = useTranslation()
   const latestApp = applications.length > 0 ? applications[0] : null
   const canApply = !latestApp || latestApp.status === 'denied' || latestApp.status === 'withdrawn'
 
@@ -373,6 +374,7 @@ function ApplicationStatus({
   application: HomeDeliveryApplication
   onGoToEnrollment: () => void
 }) {
+  const { t } = useTranslation()
   const s = application.status as HomeDeliveryApplicationStatus
   return (
     <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
@@ -432,6 +434,7 @@ function ApplicationStatus({
 }
 
 function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryApplication) => void }) {
+  const { t } = useTranslation()
   const [reason, setReason] = useState('')
   const [address, setAddress] = useState('')
   const [phone, setPhone] = useState('')
@@ -576,6 +579,7 @@ function EnrollmentTab({
   enrollment: HomeDeliveryEnrollment
   onEnrollmentUpdated: (e: HomeDeliveryEnrollment) => void
 }) {
+  const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [instructions, setInstructions] = useState(enrollment.delivery_instructions || '')
@@ -827,6 +831,7 @@ function EnrollmentTab({
 // ---------------------------------------------------------------------------
 
 function DeliveriesTab() {
+  const { t } = useTranslation()
   const [upcoming, setUpcoming] = useState<UpcomingDeliveriesInfo | null>(null)
   const [pastDeliveries, setPastDeliveries] = useState<Delivery[]>([])
   const [loading, setLoading] = useState(true)
@@ -1034,6 +1039,7 @@ function FeedbackForm({
   onSubmitted: () => void
   onCancel: () => void
 }) {
+  const { t } = useTranslation()
   const [rating, setRating] = useState(0)
   const [comments, setComments] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -1103,6 +1109,7 @@ function FeedbackForm({
 // ---------------------------------------------------------------------------
 
 function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) {
+  const { t } = useTranslation()
   const prefs = enrollment.reading_preferences
   const [selectedGenres, setSelectedGenres] = useState<string[]>(prefs?.preferred_genres || [])
   const [excludedGenres, setExcludedGenres] = useState<string[]>(prefs?.excluded_genres || [])
@@ -1333,6 +1340,7 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
 // ---------------------------------------------------------------------------
 
 function RequestsTab() {
+  const { t } = useTranslation()
   const [requests, setRequests] = useState<HomeDeliveryItemRequest[]>([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
@@ -1452,6 +1460,7 @@ function ItemRequestForm({
   onSubmitted: (req: HomeDeliveryItemRequest) => void
   onCancel: () => void
 }) {
+  const { t } = useTranslation()
   const [requestType, setRequestType] = useState<HomeDeliveryItemRequest['request_type']>('specific_title')
   const [details, setDetails] = useState('')
   const [priority, setPriority] = useState<'low' | 'medium' | 'high'>('medium')
