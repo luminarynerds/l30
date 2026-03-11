@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import {
   Users,
   Heart,
@@ -60,32 +60,31 @@ const mockMentors: MentorApplication[] = [
   },
 ]
 
-const mockHourLogs: HourLog[] = [
-  {
-    id: '1',
-    date: '2024-02-15',
-    hours: 2,
-    description: t('youthTeenMentors.mentoredMayaOnPythonLoops'),
-    status: 'approved',
-  },
-  {
-    id: '2',
-    date: '2024-02-13',
-    hours: 1.5,
-    description: t('youthTeenMentors.helpedWithArduinoProjectSetup'),
-    status: 'approved',
-  },
-  {
-    id: '3',
-    date: '2024-02-10',
-    hours: 3,
-    description: t('youthTeenMentors.conductedWebDevelopmentWorkshopFor'),
-    status: 'pending',
-  },
-]
-
 export default function YouthTeenMentorsPage(): React.ReactElement {
   const { t } = useTranslation()
+  const mockHourLogs: HourLog[] = useMemo(() => [
+    {
+      id: '1',
+      date: '2024-02-15',
+      hours: 2,
+      description: t('youthTeenMentors.mentoredMayaOnPythonLoops'),
+      status: 'approved',
+    },
+    {
+      id: '2',
+      date: '2024-02-13',
+      hours: 1.5,
+      description: t('youthTeenMentors.helpedWithArduinoProjectSetup'),
+      status: 'approved',
+    },
+    {
+      id: '3',
+      date: '2024-02-10',
+      hours: 3,
+      description: t('youthTeenMentors.conductedWebDevelopmentWorkshopFor'),
+      status: 'pending',
+    },
+  ], [t])
   const [activeTab, setActiveTab] = useState<'browse' | 'apply' | 'logs'>('browse')
   const [showApplicationForm, setShowApplicationForm] = useState(false)
   const [formData, setFormData] = useState({

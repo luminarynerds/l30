@@ -51,7 +51,7 @@ function QuietModeBanner({ onEnable, onDismiss }: { onEnable: () => void; onDism
     <div className="flex items-center gap-3 px-4 py-3 mb-4 rounded-xl bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700" role="status">
       <VolumeX className="w-5 h-5 text-lsc-orange flex-shrink-0" aria-hidden="true" />
       <p className="text-sm text-lsc-dark dark:text-lsc-cream flex-1">
-        {t('catalog.banner.quietModeText')}
+        Feeling overwhelmed? Try <strong className="font-semibold">Quiet Mode</strong> for a calmer experience.
       </p>
       <button
         onClick={onEnable}

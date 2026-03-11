@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Heart,
@@ -28,89 +29,89 @@ interface DonationTier {
   icon: React.ReactNode
 }
 
-const donationTiers: DonationTier[] = [
-  {
-    name: 'Friend',
-    amount: '$25',
-    description: t('donate.perfectForShowingYourSupport'),
-    benefits: [
-      'Recognition on our donor wall',
-      'Quarterly newsletter',
-    ],
-    icon: <Heart className="w-6 h-6" />,
-  },
-  {
-    name: 'Supporter',
-    amount: '$50',
-    description: t('donate.helpUsExpandOurCollection'),
-    benefits: [
-      'All Friend benefits',
-      'Invitation to donor appreciation events',
-      'Early access to program registration',
-    ],
-    icon: <BookOpen className="w-6 h-6" />,
-  },
-  {
-    name: 'Patron',
-    amount: '$100',
-    description: t('donate.makeAMeaningfulImpact'),
-    benefits: [
-      'All Supporter benefits',
-      'Name on a bookplate in a new book',
-      'Private library tour',
-    ],
-    icon: <Gift className="w-6 h-6" />,
-  },
-  {
-    name: 'Benefactor',
-    amount: '$250+',
-    description: 'Transform our community',
-    benefits: [
-      'All Patron benefits',
-      'Recognition at annual gala',
-      'Meet with library director',
-      'Input on collection development',
-    ],
-    icon: <HandHeart className="w-6 h-6" />,
-  },
-]
-
 interface ImpactArea {
   title: string
   description: string
   icon: React.ReactNode
 }
 
-const impactAreas: ImpactArea[] = [
-  {
-    title: t('donate.indieVaultAccessCards'),
-    description: t('donate.fundAccessCardsThatLet'),
-    icon: <Feather className="w-6 h-6" />,
-  },
-  {
-    title: 'Children\'s Programs',
-    description: t('donate.fundStorytimeSessionsSummerReading'),
-    icon: <Baby className="w-6 h-6" />,
-  },
-  {
-    title: 'Technology Access',
-    description: t('donate.supportPublicComputerAccessWifi'),
-    icon: <Laptop className="w-6 h-6" />,
-  },
-  {
-    title: 'Collection Expansion',
-    description: t('donate.helpUsAddNewBooks'),
-    icon: <BookOpen className="w-6 h-6" />,
-  },
-  {
-    title: 'Community Events',
-    description: t('donate.enableAuthorVisitsWorkshopsBook'),
-    icon: <Users className="w-6 h-6" />,
-  },
-]
-
 export default function DonatePage(): React.ReactElement {
   const { t } = useTranslation()
+
+  const donationTiers: DonationTier[] = useMemo(() => [
+    {
+      name: 'Friend',
+      amount: '$25',
+      description: t('donate.perfectForShowingYourSupport'),
+      benefits: [
+        'Recognition on our donor wall',
+        'Quarterly newsletter',
+      ],
+      icon: <Heart className="w-6 h-6" />,
+    },
+    {
+      name: 'Supporter',
+      amount: '$50',
+      description: t('donate.helpUsExpandOurCollection'),
+      benefits: [
+        'All Friend benefits',
+        'Invitation to donor appreciation events',
+        'Early access to program registration',
+      ],
+      icon: <BookOpen className="w-6 h-6" />,
+    },
+    {
+      name: 'Patron',
+      amount: '$100',
+      description: t('donate.makeAMeaningfulImpact'),
+      benefits: [
+        'All Supporter benefits',
+        'Name on a bookplate in a new book',
+        'Private library tour',
+      ],
+      icon: <Gift className="w-6 h-6" />,
+    },
+    {
+      name: 'Benefactor',
+      amount: '$250+',
+      description: 'Transform our community',
+      benefits: [
+        'All Patron benefits',
+        'Recognition at annual gala',
+        'Meet with library director',
+        'Input on collection development',
+      ],
+      icon: <HandHeart className="w-6 h-6" />,
+    },
+  ], [t])
+
+  const impactAreas: ImpactArea[] = useMemo(() => [
+    {
+      title: t('donate.indieVaultAccessCards'),
+      description: t('donate.fundAccessCardsThatLet'),
+      icon: <Feather className="w-6 h-6" />,
+    },
+    {
+      title: 'Children\'s Programs',
+      description: t('donate.fundStorytimeSessionsSummerReading'),
+      icon: <Baby className="w-6 h-6" />,
+    },
+    {
+      title: 'Technology Access',
+      description: t('donate.supportPublicComputerAccessWifi'),
+      icon: <Laptop className="w-6 h-6" />,
+    },
+    {
+      title: 'Collection Expansion',
+      description: t('donate.helpUsAddNewBooks'),
+      icon: <BookOpen className="w-6 h-6" />,
+    },
+    {
+      title: 'Community Events',
+      description: t('donate.enableAuthorVisitsWorkshopsBook'),
+      icon: <Users className="w-6 h-6" />,
+    },
+  ], [t])
   return (
     <StandardPageLayout
       title="Support Your Library"
@@ -277,6 +278,24 @@ export default function DonatePage(): React.ReactElement {
           Other Ways to Give
         </h2>
         <div className="grid md:grid-cols-2 gap-6">
+          <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-5">
+            <div className="flex items-center gap-3 mb-3">
+              <Heart aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Memorial & Honor Gifts</h3>
+            </div>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              Celebrate a loved one with a gift in their name. We'll place a bookplate in a new book and notify the honoree or family. A meaningful way to support the library while honoring someone special.
+            </p>
+          </div>
+          <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-5">
+            <div className="flex items-center gap-3 mb-3">
+              <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Fund-a-Book</h3>
+            </div>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              Sponsor a specific book for the collection — $25-50 adds a new title with a bookplate in your name. Great for birthdays, retirements, or just because you think everyone should read it.
+            </p>
+          </div>
           <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-5">
             <div className="flex items-center gap-3 mb-3">
               <Banknote aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />

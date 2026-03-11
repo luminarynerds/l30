@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   Leaf,
@@ -43,26 +43,7 @@ interface StrainTypeInfo {
   effects: string[]
 }
 
-const strainTypeInfos: StrainTypeInfo[] = [
-  {
-    id: 'indica',
-    name: 'Indica',
-    description: t('seedLibrary.knownForRelaxingCalmingEffects'),
-    effects: ['Relaxation', 'Sleep Aid', 'Pain Relief', 'Appetite Stimulation'],
-  },
-  {
-    id: 'sativa',
-    name: 'Sativa',
-    description: t('seedLibrary.knownForUpliftingEnergizingEffects'),
-    effects: ['Energy', 'Creativity', 'Focus', 'Mood Enhancement'],
-  },
-  {
-    id: 'hybrid',
-    name: 'Hybrid',
-    description: t('seedLibrary.aCombinationOfIndicaAnd'),
-    effects: ['Balanced Effects', 'Customizable Experience', 'Variety of Options'],
-  },
-]
+// strainTypeInfos moved inside SeedLibraryContent component
 
 const faqs: FAQ[] = [
   {
@@ -341,6 +322,29 @@ function StrainCard({ strain }: { strain: CannabisStrainSummary }): React.ReactE
 }
 
 function SeedLibraryContent(): React.ReactElement {
+  const { t } = useTranslation()
+
+  const strainTypeInfos: StrainTypeInfo[] = useMemo(() => [
+    {
+      id: 'indica',
+      name: 'Indica',
+      description: t('seedLibrary.knownForRelaxingCalmingEffects'),
+      effects: ['Relaxation', 'Sleep Aid', 'Pain Relief', 'Appetite Stimulation'],
+    },
+    {
+      id: 'sativa',
+      name: 'Sativa',
+      description: t('seedLibrary.knownForUpliftingEnergizingEffects'),
+      effects: ['Energy', 'Creativity', 'Focus', 'Mood Enhancement'],
+    },
+    {
+      id: 'hybrid',
+      name: 'Hybrid',
+      description: t('seedLibrary.aCombinationOfIndicaAnd'),
+      effects: ['Balanced Effects', 'Customizable Experience', 'Variety of Options'],
+    },
+  ], [t])
+
   const [searchParams, setSearchParams] = useSearchParams()
   const [expandedStrains, setExpandedStrains] = useState<Set<string>>(new Set())
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '')

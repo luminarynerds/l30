@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import api from '@/api/client';
@@ -37,99 +37,100 @@ interface LimitConfig {
   examples: string[];
 }
 
-const systemLimitsConfigs: Record<string, LimitConfig> = {
-  coppa_age_threshold: {
-    key: 'coppa_age_threshold',
-    label: 'COPPA Age Threshold',
-    currentValue: 13,
-    minValue: 13,
-    maxValue: 18,
-    unit: 'years',
-    impact: 'Determines the age at which users require parental consent. This is set by U.S. federal law (COPPA) and should not be changed.',
-    examples: [
-      'Users under this age require parental consent forms',
-      'Account creation flow changes based on this threshold',
-      'Data collection policies differ for users below this age'
-    ]
-  },
-  age_transition_threshold: {
-    key: 'age_transition_threshold',
-    label: 'Age Transition Threshold',
-    currentValue: 18,
-    minValue: 13,
-    maxValue: 25,
-    unit: 'years',
-    impact: 'Age at which juvenile accounts transition to adult accounts. Triggers material availability changes and policy updates.',
-    examples: [
-      'Juvenile patron automatically transitions to adult account',
-      'Access to mature materials becomes available',
-      'Circulation limits may increase to adult limits'
-    ]
-  },
-  quiz_passing_threshold: {
-    key: 'quiz_passing_threshold',
-    label: 'Quiz Passing Threshold',
-    currentValue: 70,
-    minValue: 50,
-    maxValue: 100,
-    unit: '%',
-    impact: 'Minimum percentage score required to pass learning quizzes and complete courses. Affects badge and achievement unlocking.',
-    examples: [
-      'User must score >= 70% to receive completion certificate',
-      'Affects patron achievement tracking',
-      'Low scores trigger optional retakes for learning paths'
-    ]
-  },
-  card_expiration_grace_period_days: {
-    key: 'card_expiration_grace_period_days',
-    label: t('admin.adminSystemLimits.cardExpirationGracePeriod'),
-    currentValue: 30,
-    minValue: 0,
-    maxValue: 180,
-    unit: 'days',
-    impact: 'Number of days after card expiration during which patrons can still use their library card.',
-    examples: [
-      'Card expires but patron has 30 days to renew and continue using services',
-      'No fines or holds placed during grace period',
-      'Services disabled if card expires AND grace period elapses'
-    ]
-  },
-  inactive_account_threshold_days: {
-    key: 'inactive_account_threshold_days',
-    label: 'Inactive Account Threshold',
-    currentValue: 365,
-    minValue: 90,
-    maxValue: 1825,
-    unit: 'days',
-    impact: 'Time of inactivity (no logins, checkouts, or account updates) before account is marked for cleanup. Affects data retention policies.',
-    examples: [
-      'Accounts with no activity in 365 days flagged in admin reports',
-      'Patron receives warning email before account is archived',
-      'Historical circulation data retained per compliance policies'
-    ]
-  },
-  claims_returned_review_period_days: {
-    key: 'claims_returned_review_period_days',
-    label: t('admin.adminSystemLimits.claimsReturnedReviewPeriod'),
-    currentValue: 14,
-    minValue: 3,
-    maxValue: 90,
-    unit: 'days',
-    impact: 'Time window for staff to review and investigate patron claims of item returns before marking item as lost.',
-    examples: [
-      'Patron claims they returned an item - staff has 14 days to verify',
-      'Automated system checks for returned items within this period',
-      'Items marked lost only after review period ends with no return confirmation'
-    ]
-  }
-};
-
 interface ExpandedSections {
   [key: string]: boolean;
 }
 
 export default function AdminSystemLimitsPage() {
   const { t } = useTranslation()
+
+  const systemLimitsConfigs: Record<string, LimitConfig> = useMemo(() => ({
+    coppa_age_threshold: {
+      key: 'coppa_age_threshold',
+      label: 'COPPA Age Threshold',
+      currentValue: 13,
+      minValue: 13,
+      maxValue: 18,
+      unit: 'years',
+      impact: 'Determines the age at which users require parental consent. This is set by U.S. federal law (COPPA) and should not be changed.',
+      examples: [
+        'Users under this age require parental consent forms',
+        'Account creation flow changes based on this threshold',
+        'Data collection policies differ for users below this age'
+      ]
+    },
+    age_transition_threshold: {
+      key: 'age_transition_threshold',
+      label: 'Age Transition Threshold',
+      currentValue: 18,
+      minValue: 13,
+      maxValue: 25,
+      unit: 'years',
+      impact: 'Age at which juvenile accounts transition to adult accounts. Triggers material availability changes and policy updates.',
+      examples: [
+        'Juvenile patron automatically transitions to adult account',
+        'Access to mature materials becomes available',
+        'Circulation limits may increase to adult limits'
+      ]
+    },
+    quiz_passing_threshold: {
+      key: 'quiz_passing_threshold',
+      label: 'Quiz Passing Threshold',
+      currentValue: 70,
+      minValue: 50,
+      maxValue: 100,
+      unit: '%',
+      impact: 'Minimum percentage score required to pass learning quizzes and complete courses. Affects badge and achievement unlocking.',
+      examples: [
+        'User must score >= 70% to receive completion certificate',
+        'Affects patron achievement tracking',
+        'Low scores trigger optional retakes for learning paths'
+      ]
+    },
+    card_expiration_grace_period_days: {
+      key: 'card_expiration_grace_period_days',
+      label: t('admin.adminSystemLimits.cardExpirationGracePeriod'),
+      currentValue: 30,
+      minValue: 0,
+      maxValue: 180,
+      unit: 'days',
+      impact: 'Number of days after card expiration during which patrons can still use their library card.',
+      examples: [
+        'Card expires but patron has 30 days to renew and continue using services',
+        'No fines or holds placed during grace period',
+        'Services disabled if card expires AND grace period elapses'
+      ]
+    },
+    inactive_account_threshold_days: {
+      key: 'inactive_account_threshold_days',
+      label: 'Inactive Account Threshold',
+      currentValue: 365,
+      minValue: 90,
+      maxValue: 1825,
+      unit: 'days',
+      impact: 'Time of inactivity (no logins, checkouts, or account updates) before account is marked for cleanup. Affects data retention policies.',
+      examples: [
+        'Accounts with no activity in 365 days flagged in admin reports',
+        'Patron receives warning email before account is archived',
+        'Historical circulation data retained per compliance policies'
+      ]
+    },
+    claims_returned_review_period_days: {
+      key: 'claims_returned_review_period_days',
+      label: t('admin.adminSystemLimits.claimsReturnedReviewPeriod'),
+      currentValue: 14,
+      minValue: 3,
+      maxValue: 90,
+      unit: 'days',
+      impact: 'Time window for staff to review and investigate patron claims of item returns before marking item as lost.',
+      examples: [
+        'Patron claims they returned an item - staff has 14 days to verify',
+        'Automated system checks for returned items within this period',
+        'Items marked lost only after review period ends with no return confirmation'
+      ]
+    }
+  }), [t]);
+
   const { user } = useAuth();
   const navigate = useNavigate();
 

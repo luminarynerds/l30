@@ -1,7 +1,8 @@
+import { useMemo } from 'react'
 import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
 import { useTranslation } from '@/i18n'
 
-const steps: WalkthroughStep[] = [
+const _buildSteps = (t: (key: string) => string): WalkthroughStep[] => [
   {
     id: 'intro',
     title: t('wirelessPrintingGuide.gettingStartedWithWirelessPrinting'),
@@ -149,6 +150,7 @@ Come back anytime if you need help!`,
 
 export default function WirelessPrintingGuide(): React.ReactElement {
   const { t } = useTranslation()
+  const steps = useMemo(() => _buildSteps(t), [t])
   return (
     <GuidedWalkthrough
       guideId="wireless-printing"

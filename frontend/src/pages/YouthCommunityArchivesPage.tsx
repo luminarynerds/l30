@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import {
   Archive,
   Plus,
@@ -39,81 +39,6 @@ interface ArchiveResource {
   link: string
 }
 
-const mockSubmissions: Submission[] = [
-  {
-    id: '1',
-    title: t('youthCommunityArchives.localHistoricalPhotosSMain'),
-    description: t('youthCommunityArchives.collectionOfVintagePhotographsShowing'),
-    type: 'photo',
-    submittedDate: '2024-02-10',
-    status: 'approved',
-    category: 'History',
-  },
-  {
-    id: '2',
-    title: t('youthCommunityArchives.interviewWithCommunityFounder'),
-    description: t('youthCommunityArchives.recordedOralHistoryInterviewDiscussing'),
-    type: 'audio',
-    submittedDate: '2024-02-08',
-    status: 'approved',
-    category: 'Oral History',
-  },
-  {
-    id: '3',
-    title: 'Family Tree Documentation',
-    description: t('youthCommunityArchives.digitizedFamilyTreeRecordsAnd'),
-    type: 'document',
-    submittedDate: '2024-02-12',
-    status: 'pending',
-    category: 'Genealogy',
-  },
-]
-
-const genealogyResources: ArchiveResource[] = [
-  {
-    id: 'ancestory',
-    title: t('youthCommunityArchives.ancestryComLibraryAccess'),
-    description: t('youthCommunityArchives.freeAccessToGenealogyDatabases'),
-    type: 'Database',
-    link: '#',
-  },
-  {
-    id: 'familysearch',
-    title: 'FamilySearch.org',
-    description: t('youthCommunityArchives.freeGenealogyResearchToolWith'),
-    type: 'Online Tool',
-    link: '#',
-  },
-  {
-    id: 'newspapers',
-    title: 'Historical Newspapers Collection',
-    description: t('youthCommunityArchives.searchDigitizedNewspapersFromLocal'),
-    type: 'Collection',
-    link: '#',
-  },
-  {
-    id: 'census',
-    title: 'Census Records Archive',
-    description: t('youthCommunityArchives.accessToHistoricalUS'),
-    type: 'Database',
-    link: '#',
-  },
-  {
-    id: 'vital-records',
-    title: 'Vital Records Guide',
-    description: t('youthCommunityArchives.guideToFindingBirthMarriage'),
-    type: 'Guide',
-    link: '#',
-  },
-  {
-    id: 'local-history',
-    title: t('youthCommunityArchives.localHistoryRoomMaterials'),
-    description: t('youthCommunityArchives.physicalAndDigitalMaterialsIn'),
-    type: 'Collection',
-    link: '#',
-  },
-]
-
 function getTypeIcon(type: Submission['type'] | string): React.ReactNode {
   switch (type) {
     case 'document':
@@ -144,8 +69,81 @@ function getStatusColor(status: Submission['status']): string {
 
 export default function YouthCommunityArchivesPage(): React.ReactElement {
   const { t } = useTranslation()
+  const initialSubmissions: Submission[] = useMemo(() => [
+    {
+      id: '1',
+      title: t('youthCommunityArchives.localHistoricalPhotosSMain'),
+      description: t('youthCommunityArchives.collectionOfVintagePhotographsShowing'),
+      type: 'photo',
+      submittedDate: '2024-02-10',
+      status: 'approved',
+      category: 'History',
+    },
+    {
+      id: '2',
+      title: t('youthCommunityArchives.interviewWithCommunityFounder'),
+      description: t('youthCommunityArchives.recordedOralHistoryInterviewDiscussing'),
+      type: 'audio',
+      submittedDate: '2024-02-08',
+      status: 'approved',
+      category: 'Oral History',
+    },
+    {
+      id: '3',
+      title: 'Family Tree Documentation',
+      description: t('youthCommunityArchives.digitizedFamilyTreeRecordsAnd'),
+      type: 'document',
+      submittedDate: '2024-02-12',
+      status: 'pending',
+      category: 'Genealogy',
+    },
+  ], [t])
+  const genealogyResources: ArchiveResource[] = useMemo(() => [
+    {
+      id: 'ancestory',
+      title: t('youthCommunityArchives.ancestryComLibraryAccess'),
+      description: t('youthCommunityArchives.freeAccessToGenealogyDatabases'),
+      type: 'Database',
+      link: '#',
+    },
+    {
+      id: 'familysearch',
+      title: 'FamilySearch.org',
+      description: t('youthCommunityArchives.freeGenealogyResearchToolWith'),
+      type: 'Online Tool',
+      link: '#',
+    },
+    {
+      id: 'newspapers',
+      title: 'Historical Newspapers Collection',
+      description: t('youthCommunityArchives.searchDigitizedNewspapersFromLocal'),
+      type: 'Collection',
+      link: '#',
+    },
+    {
+      id: 'census',
+      title: 'Census Records Archive',
+      description: t('youthCommunityArchives.accessToHistoricalUS'),
+      type: 'Database',
+      link: '#',
+    },
+    {
+      id: 'vital-records',
+      title: 'Vital Records Guide',
+      description: t('youthCommunityArchives.guideToFindingBirthMarriage'),
+      type: 'Guide',
+      link: '#',
+    },
+    {
+      id: 'local-history',
+      title: t('youthCommunityArchives.localHistoryRoomMaterials'),
+      description: t('youthCommunityArchives.physicalAndDigitalMaterialsIn'),
+      type: 'Collection',
+      link: '#',
+    },
+  ], [t])
   const [activeTab, setActiveTab] = useState<'browse' | 'submit' | 'genealogy'>('browse')
-  const [submissions, setSubmissions] = useState(mockSubmissions)
+  const [submissions, setSubmissions] = useState(initialSubmissions)
   const [showSubmissionForm, setShowSubmissionForm] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [formData, setFormData] = useState({

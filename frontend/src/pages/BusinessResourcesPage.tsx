@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   Building2,
@@ -99,261 +99,229 @@ const quickAccessSections: QuickAccessSection[] = [
   },
 ]
 
-// Research Databases
-const researchDatabases: ResourceCard[] = [
-  {
-    title: 'Reference USA',
-    description: t('businessResources.comprehensiveDatabaseOfUS'),
-    icon: <Database aria-hidden="true" className="w-6 h-6" />,
-    features: ['Company profiles', 'Consumer data', 'Industry reports', 'Executive contacts'],
-    access: 'library-card',
-    url: '#',
-  },
-  {
-    title: 'Business Source Complete',
-    description: 'World\'s largest full-text business database with scholarly journals, trade publications, market research reports, and SWOT analyses.',
-    icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
-    features: ['Full-text articles', 'Case studies', 'SWOT analyses', 'Country reports'],
-    access: 'library-card',
-    url: '#',
-  },
-  {
-    title: 'SBDC Resources',
-    description: t('businessResources.smallBusinessDevelopmentCenterResources'),
-    icon: <Lightbulb aria-hidden="true" className="w-6 h-6" />,
-    features: ['Business plan templates', 'Financial tools', 'Startup guides', 'Mentorship info'],
-    access: 'free',
-    url: '#',
-  },
-  {
-    title: 'IBISWorld Industry Reports',
-    description: t('businessResources.detailedIndustryAnalysisReportsCovering'),
-    icon: <TrendingUp aria-hidden="true" className="w-6 h-6" />,
-    features: ['Industry analysis', 'Market trends', 'Competitive landscape', 'Forecasts'],
-    access: 'in-library',
-    url: '#',
-  },
-  {
-    title: 'Mergent Online',
-    description: t('businessResources.globalBusinessAndFinancialInformation'),
-    icon: <Building2 className="w-6 h-6" />,
-    features: ['Company financials', 'Annual reports', 'Bond data', 'Global coverage'],
-    access: 'library-card',
-    url: '#',
-  },
-  {
-    title: 'Demographics Now',
-    description: t('businessResources.locationBasedDemographicDataConsumer'),
-    icon: <MapPin aria-hidden="true" className="w-6 h-6" />,
-    features: ['Demographic data', 'Consumer spending', 'Market segments', 'Site selection'],
-    access: 'in-library',
-    url: '#',
-  },
-]
-
-// Career Services
-const careerServices: ResourceCard[] = [
-  {
-    title: 'Resume Writing Assistance',
-    description: t('businessResources.getPersonalizedHelpCraftingA'),
-    icon: <FileText aria-hidden="true" className="w-6 h-6" />,
-    features: ['One-on-one consultations', 'Template library', 'ATS optimization tips', 'Cover letter help'],
-    access: 'free',
-  },
-  {
-    title: 'Job Search Databases',
-    description: t('businessResources.accessPremiumJobBoardsAnd'),
-    icon: <Briefcase aria-hidden="true" className="w-6 h-6" />,
-    features: ['Indeed access', 'LinkedIn Premium trials', 'Indeed Hire', 'Government job boards'],
-    access: 'in-library',
-    url: '#',
-  },
-  {
-    title: 'Interview Preparation',
-    description: t('businessResources.practiceMakesPerfectUseOur'),
-    icon: <Users aria-hidden="true" className="w-6 h-6" />,
-    features: ['Mock interview guides', 'Industry-specific questions', 'Video practice room', 'Feedback sessions'],
-    access: 'free',
-  },
-  {
-    title: 'Career Counseling',
-    description: t('businessResources.scheduleASessionWithOur'),
-    icon: <Target aria-hidden="true" className="w-6 h-6" />,
-    features: ['Career assessment', 'Skill gap analysis', 'Job market insights', 'Networking tips'],
-    access: 'free',
-  },
-  {
-    title: 'Professional Attire Closet',
-    description: t('businessResources.needProfessionalClothingForAn'),
-    icon: <Award aria-hidden="true" className="w-6 h-6" />,
-    features: ['Business suits', 'Dress shirts', 'Accessories', 'All sizes available'],
-    access: 'free',
-  },
-]
-
-// Small Business Support
-const smallBusinessSupport: ResourceCard[] = [
-  {
-    title: 'Business Plan Templates',
-    description: t('businessResources.comprehensiveBusinessPlanTemplatesAnd'),
-    icon: <FileText aria-hidden="true" className="w-6 h-6" />,
-    features: ['Multiple formats', 'Financial projections', 'Marketing sections', 'Executive summary guides'],
-    access: 'free',
-    url: '#',
-  },
-  {
-    title: 'Market Research Tools',
-    description: t('businessResources.accessToolsAndDatabasesTo'),
-    icon: <TrendingUp aria-hidden="true" className="w-6 h-6" />,
-    features: ['Competitor analysis', 'Market sizing', 'Customer demographics', 'Industry trends'],
-    access: 'library-card',
-  },
-  {
-    title: 'Business Licensing Guide',
-    description: t('businessResources.navigateTheLicensingProcessWith'),
-    icon: <Scale aria-hidden="true" className="w-6 h-6" />,
-    features: ['License checklist', 'Permit requirements', 'Registration links', 'Fee schedules'],
-    access: 'free',
-    url: '#',
-  },
-  {
-    title: 'SCORE Mentorship',
-    description: t('businessResources.connectWithExperiencedBusinessMentors'),
-    icon: <Users2 className="w-6 h-6" />,
-    features: ['One-on-one mentoring', 'Industry experts', 'Ongoing support', 'Workshop access'],
-    access: 'free',
-    url: 'https://www.score.org',
-  },
-  {
-    title: 'Funding Resources',
-    description: t('businessResources.exploreFundingOptionsIncludingGrants'),
-    icon: <DollarSign aria-hidden="true" className="w-6 h-6" />,
-    features: ['Grant databases', 'SBA loan info', 'Microloan programs', 'Investor guides'],
-    access: 'free',
-  },
-  {
-    title: 'Marketing Toolkit',
-    description: t('businessResources.freeMarketingResourcesIncludingSocial'),
-    icon: <Megaphone aria-hidden="true" className="w-6 h-6" />,
-    features: ['Social media guides', 'Email templates', 'Branding basics', 'Marketing calendar'],
-    access: 'free',
-    url: '#',
-  },
-]
-
-// Business Financial Tools (personal finance moved to Community Resources)
-const financialLiteracy: ResourceCard[] = [
-  {
-    title: 'Tax Preparation Resources',
-    description: t('businessResources.freeTaxPreparationAssistanceThrough'),
-    icon: <Calculator aria-hidden="true" className="w-6 h-6" />,
-    features: ['VITA assistance', 'Tax software access', 'Deduction guides', 'Self-employment help'],
-    access: 'free',
-  },
-  {
-    title: 'Small Business Accounting',
-    description: t('businessResources.resourcesForSmallBusinessFinancial'),
-    icon: <Settings aria-hidden="true" className="w-6 h-6" />,
-    features: ['Bookkeeping guides', 'QuickBooks training', 'Invoice templates', 'Cash flow tools'],
-    access: 'free',
-  },
-]
-
-// Meeting Rooms & Technology
-const facilities = [
-  {
-    name: 'Conference Room A',
-    capacity: '12 people',
-    equipment: ['75" Display', 'Video conferencing', 'Whiteboard', 'Phone'],
-    hourlyRate: 'Free (2hr max)',
-    features: 'Ideal for team meetings, presentations, and client consultations.',
-  },
-  {
-    name: 'Conference Room B',
-    capacity: '8 people',
-    equipment: ['55" Display', 'Whiteboard', 'Speakerphone'],
-    hourlyRate: 'Free (2hr max)',
-    features: 'Perfect for small group meetings and interviews.',
-  },
-  {
-    name: 'Private Study Room',
-    capacity: '4 people',
-    equipment: ['Monitor hookup', 'Power outlets'],
-    hourlyRate: 'Free (2hr max)',
-    features: 'Quiet space for focused work or small discussions.',
-  },
-  {
-    name: 'Business Computer Lab',
-    capacity: '10 workstations',
-    equipment: ['High-speed internet', 'Microsoft Office', 'Adobe Suite', 'Business software'],
-    hourlyRate: 'Free',
-    features: 'Dedicated computers with business software for job searching, business planning, and document creation.',
-  },
-]
-
-const technology = [
-  {
-    name: 'Printing & Copying',
-    description: t('businessResources.blackWhiteAndColorPrinting'),
-    pricing: 'B&W: $0.10/page | Color: $0.25/page',
-    icon: <Printer aria-hidden="true" className="w-5 h-5" />,
-  },
-  {
-    name: 'Scanning',
-    description: t('businessResources.scanDocumentsToEmailUsb'),
-    pricing: 'Free',
-    icon: <Monitor aria-hidden="true" className="w-5 h-5" />,
-  },
-  {
-    name: 'Fax Services',
-    description: t('businessResources.sendAndReceiveFaxesCover'),
-    pricing: 'Local: $1 | Long distance: $2 | Incoming: $0.50/page',
-    icon: <Phone aria-hidden="true" className="w-5 h-5" />,
-  },
-  {
-    name: 'Notary Services',
-    description: t('businessResources.notaryPublicAvailableByAppointment'),
-    pricing: 'Free for basic notarization',
-    icon: <FileText aria-hidden="true" className="w-5 h-5" />,
-  },
-]
-
-const localPartners = [
-  {
-    name: 'Little Schitt Creek Chamber of Commerce',
-    description: t('businessResources.localBusinessNetworkingAdvocacyAnd'),
-    address: '456 Commerce Way',
-    phone: '(555) 123-2345',
-    services: ['Networking events', 'Business directory', 'Advocacy'],
-  },
-  {
-    name: 'Small Business Development Center',
-    description: t('businessResources.freeBusinessCounselingWorkshopsAnd'),
-    address: '789 Enterprise Blvd',
-    phone: '(555) 123-3456',
-    services: ['Free counseling', 'Workshops', 'Loan assistance'],
-  },
-  {
-    name: 'Economic Development Office',
-    description: t('businessResources.grantsIncentivesAndBusinessAttraction'),
-    address: '123 Main Street, Suite 200',
-    phone: '(555) 123-4568',
-    services: ['Grant programs', 'Tax incentives', 'Site selection'],
-  },
-  {
-    name: 'Workforce Development Board',
-    description: t('businessResources.employmentServicesTrainingProgramsAnd'),
-    address: '300 Employment Circle',
-    phone: '(555) 123-5678',
-    services: ['Job training', 'Hiring programs', 'Skill assessments'],
-  },
-]
-
 // Workshops are now fetched dynamically from the events API
 
 
 export default function BusinessResourcesPage(): React.ReactElement {
   const { t } = useTranslation()
+
+  // Research Databases
+  const researchDatabases: ResourceCard[] = useMemo(() => [
+    {
+      title: 'Reference USA',
+      description: t('businessResources.comprehensiveDatabaseOfUS'),
+      icon: <Database aria-hidden="true" className="w-6 h-6" />,
+      features: ['Company profiles', 'Consumer data', 'Industry reports', 'Executive contacts'],
+      access: 'library-card',
+      url: '#',
+    },
+    {
+      title: 'Business Source Complete',
+      description: 'World\'s largest full-text business database with scholarly journals, trade publications, market research reports, and SWOT analyses.',
+      icon: <BookOpen aria-hidden="true" className="w-6 h-6" />,
+      features: ['Full-text articles', 'Case studies', 'SWOT analyses', 'Country reports'],
+      access: 'library-card',
+      url: '#',
+    },
+    {
+      title: 'SBDC Resources',
+      description: t('businessResources.smallBusinessDevelopmentCenterResources'),
+      icon: <Lightbulb aria-hidden="true" className="w-6 h-6" />,
+      features: ['Business plan templates', 'Financial tools', 'Startup guides', 'Mentorship info'],
+      access: 'free',
+      url: '#',
+    },
+    {
+      title: 'IBISWorld Industry Reports',
+      description: t('businessResources.detailedIndustryAnalysisReportsCovering'),
+      icon: <TrendingUp aria-hidden="true" className="w-6 h-6" />,
+      features: ['Industry analysis', 'Market trends', 'Competitive landscape', 'Forecasts'],
+      access: 'in-library',
+      url: '#',
+    },
+    {
+      title: 'Mergent Online',
+      description: t('businessResources.globalBusinessAndFinancialInformation'),
+      icon: <Building2 className="w-6 h-6" />,
+      features: ['Company financials', 'Annual reports', 'Bond data', 'Global coverage'],
+      access: 'library-card',
+      url: '#',
+    },
+    {
+      title: 'Demographics Now',
+      description: t('businessResources.locationBasedDemographicDataConsumer'),
+      icon: <MapPin aria-hidden="true" className="w-6 h-6" />,
+      features: ['Demographic data', 'Consumer spending', 'Market segments', 'Site selection'],
+      access: 'in-library',
+      url: '#',
+    },
+  ], [t])
+
+  // Career Services
+  const careerServices: ResourceCard[] = useMemo(() => [
+    {
+      title: 'Resume Writing Assistance',
+      description: t('businessResources.getPersonalizedHelpCraftingA'),
+      icon: <FileText aria-hidden="true" className="w-6 h-6" />,
+      features: ['One-on-one consultations', 'Template library', 'ATS optimization tips', 'Cover letter help'],
+      access: 'free',
+    },
+    {
+      title: 'Job Search Databases',
+      description: t('businessResources.accessPremiumJobBoardsAnd'),
+      icon: <Briefcase aria-hidden="true" className="w-6 h-6" />,
+      features: ['Indeed access', 'LinkedIn Premium trials', 'Indeed Hire', 'Government job boards'],
+      access: 'in-library',
+      url: '#',
+    },
+    {
+      title: 'Interview Preparation',
+      description: t('businessResources.practiceMakesPerfectUseOur'),
+      icon: <Users aria-hidden="true" className="w-6 h-6" />,
+      features: ['Mock interview guides', 'Industry-specific questions', 'Video practice room', 'Feedback sessions'],
+      access: 'free',
+    },
+    {
+      title: 'Career Counseling',
+      description: t('businessResources.scheduleASessionWithOur'),
+      icon: <Target aria-hidden="true" className="w-6 h-6" />,
+      features: ['Career assessment', 'Skill gap analysis', 'Job market insights', 'Networking tips'],
+      access: 'free',
+    },
+    {
+      title: 'Professional Attire Closet',
+      description: t('businessResources.needProfessionalClothingForAn'),
+      icon: <Award aria-hidden="true" className="w-6 h-6" />,
+      features: ['Business suits', 'Dress shirts', 'Accessories', 'All sizes available'],
+      access: 'free',
+    },
+  ], [t])
+
+  // Small Business Support
+  const smallBusinessSupport: ResourceCard[] = useMemo(() => [
+    {
+      title: 'Business Plan Templates',
+      description: t('businessResources.comprehensiveBusinessPlanTemplatesAnd'),
+      icon: <FileText aria-hidden="true" className="w-6 h-6" />,
+      features: ['Multiple formats', 'Financial projections', 'Marketing sections', 'Executive summary guides'],
+      access: 'free',
+      url: '#',
+    },
+    {
+      title: 'Market Research Tools',
+      description: t('businessResources.accessToolsAndDatabasesTo'),
+      icon: <TrendingUp aria-hidden="true" className="w-6 h-6" />,
+      features: ['Competitor analysis', 'Market sizing', 'Customer demographics', 'Industry trends'],
+      access: 'library-card',
+    },
+    {
+      title: 'Business Licensing Guide',
+      description: t('businessResources.navigateTheLicensingProcessWith'),
+      icon: <Scale aria-hidden="true" className="w-6 h-6" />,
+      features: ['License checklist', 'Permit requirements', 'Registration links', 'Fee schedules'],
+      access: 'free',
+      url: '#',
+    },
+    {
+      title: 'SCORE Mentorship',
+      description: t('businessResources.connectWithExperiencedBusinessMentors'),
+      icon: <Users2 className="w-6 h-6" />,
+      features: ['One-on-one mentoring', 'Industry experts', 'Ongoing support', 'Workshop access'],
+      access: 'free',
+      url: 'https://www.score.org',
+    },
+    {
+      title: 'Funding Resources',
+      description: t('businessResources.exploreFundingOptionsIncludingGrants'),
+      icon: <DollarSign aria-hidden="true" className="w-6 h-6" />,
+      features: ['Grant databases', 'SBA loan info', 'Microloan programs', 'Investor guides'],
+      access: 'free',
+    },
+    {
+      title: 'Marketing Toolkit',
+      description: t('businessResources.freeMarketingResourcesIncludingSocial'),
+      icon: <Megaphone aria-hidden="true" className="w-6 h-6" />,
+      features: ['Social media guides', 'Email templates', 'Branding basics', 'Marketing calendar'],
+      access: 'free',
+      url: '#',
+    },
+  ], [t])
+
+  // Business Financial Tools (personal finance moved to Community Resources)
+  const financialLiteracy: ResourceCard[] = useMemo(() => [
+    {
+      title: 'Tax Preparation Resources',
+      description: t('businessResources.freeTaxPreparationAssistanceThrough'),
+      icon: <Calculator aria-hidden="true" className="w-6 h-6" />,
+      features: ['VITA assistance', 'Tax software access', 'Deduction guides', 'Self-employment help'],
+      access: 'free',
+    },
+    {
+      title: 'Small Business Accounting',
+      description: t('businessResources.resourcesForSmallBusinessFinancial'),
+      icon: <Settings aria-hidden="true" className="w-6 h-6" />,
+      features: ['Bookkeeping guides', 'QuickBooks training', 'Invoice templates', 'Cash flow tools'],
+      access: 'free',
+    },
+  ], [t])
+
+  const technology = useMemo(() => [
+    {
+      name: 'Printing & Copying',
+      description: t('businessResources.blackWhiteAndColorPrinting'),
+      pricing: 'B&W: $0.10/page | Color: $0.25/page',
+      icon: <Printer aria-hidden="true" className="w-5 h-5" />,
+    },
+    {
+      name: 'Scanning',
+      description: t('businessResources.scanDocumentsToEmailUsb'),
+      pricing: 'Free',
+      icon: <Monitor aria-hidden="true" className="w-5 h-5" />,
+    },
+    {
+      name: 'Fax Services',
+      description: t('businessResources.sendAndReceiveFaxesCover'),
+      pricing: 'Local: $1 | Long distance: $2 | Incoming: $0.50/page',
+      icon: <Phone aria-hidden="true" className="w-5 h-5" />,
+    },
+    {
+      name: 'Notary Services',
+      description: t('businessResources.notaryPublicAvailableByAppointment'),
+      pricing: 'Free for basic notarization',
+      icon: <FileText aria-hidden="true" className="w-5 h-5" />,
+    },
+  ], [t])
+
+  const localPartners = useMemo(() => [
+    {
+      name: 'Little Schitt Creek Chamber of Commerce',
+      description: t('businessResources.localBusinessNetworkingAdvocacyAnd'),
+      address: '456 Commerce Way',
+      phone: '(555) 123-2345',
+      services: ['Networking events', 'Business directory', 'Advocacy'],
+    },
+    {
+      name: 'Small Business Development Center',
+      description: t('businessResources.freeBusinessCounselingWorkshopsAnd'),
+      address: '789 Enterprise Blvd',
+      phone: '(555) 123-3456',
+      services: ['Free counseling', 'Workshops', 'Loan assistance'],
+    },
+    {
+      name: 'Economic Development Office',
+      description: t('businessResources.grantsIncentivesAndBusinessAttraction'),
+      address: '123 Main Street, Suite 200',
+      phone: '(555) 123-4568',
+      services: ['Grant programs', 'Tax incentives', 'Site selection'],
+    },
+    {
+      name: 'Workforce Development Board',
+      description: t('businessResources.employmentServicesTrainingProgramsAnd'),
+      address: '300 Employment Circle',
+      phone: '(555) 123-5678',
+      services: ['Job training', 'Hiring programs', 'Skill assessments'],
+    },
+  ], [t])
 
   function getAccessBadge(access: 'free' | 'library-card' | 'in-library') {
     switch (access) {

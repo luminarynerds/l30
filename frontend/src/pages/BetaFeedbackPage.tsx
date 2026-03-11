@@ -1,19 +1,19 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { MessageSquare, Bug, Lightbulb, HelpCircle, Heart, Send, CheckCircle } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
 
-const FEEDBACK_TYPES = [
-  { value: 'BUG', label: 'Bug Report', icon: Bug, description: t('betaFeedback.somethingIsBrokenOrNot') },
-  { value: 'SUGGESTION', label: 'Suggestion', icon: Lightbulb, description: t('betaFeedback.anIdeaToMakeThings') },
-  { value: 'CONFUSION', label: 'Confusing', icon: HelpCircle, description: t('betaFeedback.somethingWasHardToUnderstand') },
-  { value: 'PRAISE', label: 'Something Great', icon: Heart, description: t('betaFeedback.somethingYouReallyLiked') },
-  { value: 'OTHER', label: 'Other', icon: MessageSquare, description: t('betaFeedback.anythingElseOnYourMind') },
-]
-
 export default function BetaFeedbackPage() {
   const { t } = useTranslation()
+
+  const FEEDBACK_TYPES = useMemo(() => [
+    { value: 'BUG', label: 'Bug Report', icon: Bug, description: t('betaFeedback.somethingIsBrokenOrNot') },
+    { value: 'SUGGESTION', label: 'Suggestion', icon: Lightbulb, description: t('betaFeedback.anIdeaToMakeThings') },
+    { value: 'CONFUSION', label: 'Confusing', icon: HelpCircle, description: t('betaFeedback.somethingWasHardToUnderstand') },
+    { value: 'PRAISE', label: 'Something Great', icon: Heart, description: t('betaFeedback.somethingYouReallyLiked') },
+    { value: 'OTHER', label: 'Other', icon: MessageSquare, description: t('betaFeedback.anythingElseOnYourMind') },
+  ], [t])
   const [type, setType] = useState('')
   const [subject, setSubject] = useState('')
   const [description, setDescription] = useState('')
