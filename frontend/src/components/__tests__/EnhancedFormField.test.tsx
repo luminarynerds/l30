@@ -5,8 +5,9 @@
  * character counters, and password strength indicators
  */
 
+import React from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render } from "@testing-library/react"
+import { render, fireEvent } from "@testing-library/react"
 import { screen, waitFor } from "@testing-library/react"
 import userEvent from '@testing-library/user-event'
 import { axe } from 'jest-axe'
@@ -126,31 +127,54 @@ describe('EnhancedFormField Component', () => {
   })
 
   describe('Success State', () => {
-    it('shows checkmark icon when validation passes', () => {
+    it('shows checkmark icon when validation passes', async () => {
       const validationFn = (val: string) => val.length < 3 ? 'Too short' : null
+      const onChange = vi.fn()
+      const user = userEvent.setup()
 
-      render(
+      const { rerender } = render(
         <EnhancedFormField
           {...defaultProps}
-          value="Valid input"
+          value=""
+          onChange={onChange}
           validateOnChange
           validationFn={validationFn}
           showSuccessState
+          debounceMs={0}
         />
       )
 
-      // Success state shown when no error and value present
-      expect(screen.getByText('Valid input')).toBeInTheDocument()
+      // Simulate typing by dispatching change event with the full value
+      const input = screen.getByRole('textbox')
+      fireEvent.change(input, { target: { value: 'Valid' } })
+
+      // Rerender with updated value so showSuccess condition (value.length > 0) is met
+      rerender(
+        <EnhancedFormField
+          {...defaultProps}
+          value="Valid"
+          onChange={onChange}
+          validateOnChange
+          validationFn={validationFn}
+          showSuccessState
+          debounceMs={0}
+        />
+      )
+
+      // Success checkmark renders sr-only text
+      await waitFor(() => {
+        expect(screen.getByText('Valid input')).toBeInTheDocument()
+      })
     })
 
     it('applies success border styles', async () => {
       const validationFn = vi.fn(() => null)
       const onChange = vi.fn()
-      const user = userEvent.setup()
 
-      render(
+      const { rerender } = render(
         <EnhancedFormField
           {...defaultProps}
+          value=""
           onChange={onChange}
           validateOnChange
           validationFn={validationFn}
@@ -160,10 +184,23 @@ describe('EnhancedFormField Component', () => {
       )
 
       const input = screen.getByRole('textbox')
-      await user.type(input, 'valid')
+      fireEvent.change(input, { target: { value: 'valid' } })
+
+      // Rerender with updated value prop
+      rerender(
+        <EnhancedFormField
+          {...defaultProps}
+          value="valid"
+          onChange={onChange}
+          validateOnChange
+          validationFn={validationFn}
+          showSuccessState
+          debounceMs={0}
+        />
+      )
 
       await waitFor(() => {
-        expect(input).toHaveClass('border-green-500')
+        expect(screen.getByRole('textbox')).toHaveClass('border-green-500')
       })
     })
 
@@ -270,27 +307,34 @@ describe('EnhancedFormField Component', () => {
     it('clears previous validation on new input', async () => {
       const validationFn = (val: string) =>
         val.length < 3 ? 'Too short' : null
-      const onChange = vi.fn()
-      const user = userEvent.setup()
 
-      render(
-        <EnhancedFormField
-          {...defaultProps}
-          onChange={onChange}
-          validateOnChange
-          validationFn={validationFn}
-          debounceMs={50}
-        />
-      )
+      // Use a stateful wrapper so the controlled value actually updates
+      function Wrapper() {
+        const [value, setValue] = React.useState('')
+        return (
+          <EnhancedFormField
+            {...defaultProps}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            validateOnChange
+            validationFn={validationFn}
+            debounceMs={0}
+          />
+        )
+      }
+
+      render(<Wrapper />)
 
       const input = screen.getByRole('textbox')
-      await user.type(input, 'ab')
+      // Type short value - triggers validation error
+      fireEvent.change(input, { target: { value: 'ab' } })
 
       await waitFor(() => {
         expect(screen.getByText('Too short')).toBeInTheDocument()
       })
 
-      await user.type(input, 'cdef')
+      // Type longer value - should clear the error
+      fireEvent.change(input, { target: { value: 'abcdef' } })
 
       await waitFor(() => {
         expect(screen.queryByText('Too short')).not.toBeInTheDocument()
@@ -379,7 +423,7 @@ describe('EnhancedFormField Component', () => {
         />
       )
 
-      const counter = screen.getByText(/4 \/ 50/).parentElement
+      const counter = screen.getByText(/4 \/ 50/)
       expect(counter).toHaveAttribute('aria-live', 'polite')
     })
 
@@ -491,7 +535,7 @@ describe('EnhancedFormField Component', () => {
         />
       )
 
-      expect(screen.getByText(/Try using uppercase, lowercase, numbers/)).toBeInTheDocument()
+      expect(screen.getByText(/Mix in some uppercase letters, numbers/)).toBeInTheDocument()
     })
 
     it('does not show strength for empty password', () => {
@@ -738,7 +782,7 @@ describe('EnhancedFormField Component', () => {
     it('accepts autoFocus attribute', () => {
       render(<EnhancedFormField {...defaultProps} autoFocus />)
 
-      expect(screen.getByRole('textbox')).toHaveAttribute('autoFocus')
+      expect(document.activeElement).toBe(screen.getByRole('textbox'))
     })
   })
 

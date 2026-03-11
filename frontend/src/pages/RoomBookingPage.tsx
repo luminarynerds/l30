@@ -34,6 +34,7 @@ function formatSlotTime(isoString: string) {
 }
 
 export default function RoomBookingPage() {
+  const { t } = useTranslation()
   const { rooms, loading: roomsLoading, error: roomsError, fetchRooms } = useRoomBookings()
 
   const [selectedRoom, setSelectedRoom] = useState<number | null>(null)
