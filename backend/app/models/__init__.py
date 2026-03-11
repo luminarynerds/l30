@@ -958,7 +958,16 @@ from .cash_drawer import (
     TransactionDirection, TransactionCategory,
 )
 
+# Demo Sandbox
+from .demo_tenant import DemoTenant, LibrarySize
+
 # Group C — Cross-file dependencies (sip2 already registered above)
+from .watermark_record import WatermarkRecord
+from .pod_order import PodOrder, PodTitleConfig, PodOrderStatus
+from .dmca import DmcaNotice, DmcaCounterNotice, DmcaStrike, DmcaAuditLog, DmcaNoticeStatus
+from .identity_evidence import AuthorIdentityEvidence, EvidenceType, EvidenceStatus
+from .download_event import DownloadEvent, DownloadAnomaly, AnomalyType, AnomalyStatus
+
 from .book_drop import (
     BookDrop, SIP2Device, CheckInSession, CheckInResult,
     CheckInStatistic, CheckInException,

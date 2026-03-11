@@ -144,6 +144,9 @@ class IndieAuthor(Base):
     # Trust Level (increases with successful publications)
     trust_level = Column(Integer, default=0, nullable=False)  # 0=new, 1=established, 2=trusted
 
+    # Identity Verification Level (0=unverified, 1=identity, 2=payment-ready, 3=trusted)
+    verification_level = Column(Integer, default=0, nullable=False)
+
     # Tax Compliance
     tax_id_type = Column(String(20), nullable=True)  # 'ssn', 'ein', 'itin', 'foreign'
     tax_id_hash = Column(String(64), nullable=True)  # SHA256 hash of tax ID
@@ -234,6 +237,11 @@ class IndieEbook(Base):
     ai_review_notes = Column(JSON, nullable=True)  # Detailed AI analysis
     ai_reviewed_at = Column(DateTime(timezone=True), nullable=True)
     ai_flagged_issues = Column(JSON, default=list)  # List of issues found
+
+    # Accessibility (parallel to AI review)
+    accessibility_score = Column(Float, nullable=True)  # 0-100
+    accessibility_reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    accessibility_metadata = Column(JSON, nullable=True)
 
     # Staff Review
     staff_reviewer_id = Column(Integer, ForeignKey("users.id"), nullable=True)
