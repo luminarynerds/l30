@@ -16,7 +16,6 @@ interface CertificateViewProps {
 
 
 const configuredApiBaseUrl = import.meta.env.VITE_PUBLIC_API_BASE_URL || import.meta.env.VITE_API_BASE || `${API_BASE}`;
-  const { t } = useTranslation()
 
 const getPublicApiBaseUrl = (): string => {
   if (configuredApiBaseUrl.startsWith('http://') || configuredApiBaseUrl.startsWith('https://')) {
@@ -31,6 +30,7 @@ const getPublicApiBaseUrl = (): string => {
 };
 
 export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, userName }) => {
+  const { t } = useTranslation()
   const [certificate, setCertificate] = useState<CertificateResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);

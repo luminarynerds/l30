@@ -22,7 +22,6 @@ const STATES = [
 
 const currentYear = new Date().getFullYear()
 const FISCAL_YEARS = Array.from({ length: 10 }, (_, i) => currentYear - i)
-  const { t } = useTranslation()
 
 export default function AnnualReportsPage(): React.ReactElement {
   const { t } = useTranslation()

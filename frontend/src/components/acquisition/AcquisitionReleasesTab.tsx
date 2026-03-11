@@ -19,7 +19,6 @@ import toast from "react-hot-toast"
 import { useTranslation } from '@/i18n'
 
 const RELEASES_API = `${API_BASE}/releases`
-  const { t } = useTranslation()
 
 interface ReleaseBook {
   id: string
@@ -92,6 +91,7 @@ const daysUntil = (dateStr: string | null): number | null => {
 }
 
 export default function AcquisitionReleasesTab({ token, vendors, funds, onCreatePO, onSwitchToOrders, formatMoney }: Props) {
+  const { t } = useTranslation()
   const [releases, setReleases] = useState<LibrarianRelease[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)

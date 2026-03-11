@@ -38,7 +38,6 @@ interface DayGroup {
 // Utility to format date for grouping
 const formatDateKey = (date: Date): string =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-    const { t } = useTranslation()
 
 const isSameDay = (date1: Date, date2: Date): boolean =>
   date1.getFullYear() === date2.getFullYear() &&
@@ -398,6 +397,7 @@ const EventAgendaView = React.memo(function EventAgendaView({
   daysToShow = 30,
   showPastEvents = false,
 }: EventAgendaViewProps) {
+  const { t } = useTranslation()
   const [collapsedDays, setCollapsedDays] = useState<Set<string>>(new Set())
 
   // Group events by day
