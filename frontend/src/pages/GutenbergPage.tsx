@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useTranslation } from '@/i18n'
 import { Link } from 'react-router-dom'
 
@@ -40,51 +40,6 @@ interface FAQ {
   question: string
   answer: string
 }
-
-const genres: Genre[] = [
-  {
-    id: 'fiction',
-    name: 'Fiction & Literature',
-    icon: BookOpen,
-    description: 'Classic novels, short stories, and literary masterpieces.',
-    sampleTitles: ['Pride and Prejudice', 'A Tale of Two Cities', 'The Adventures of Huckleberry Finn'],
-  },
-  {
-    id: 'poetry',
-    name: 'Poetry & Drama',
-    icon: Feather,
-    description: 'Timeless poetry collections and plays.',
-    sampleTitles: ['The Complete Works of Shakespeare', 'Leaves of Grass', 'The Raven and Other Poems'],
-  },
-  {
-    id: 'history',
-    name: 'History & Biography',
-    icon: ScrollText,
-    description: 'Historical accounts, memoirs, and biographies.',
-    sampleTitles: ['The Autobiography of Benjamin Franklin', 'The History of the Decline and Fall of the Roman Empire'],
-  },
-  {
-    id: 'philosophy',
-    name: 'Philosophy & Religion',
-    icon: Sparkles,
-    description: 'Works of philosophy, religious texts, and ethical treatises.',
-    sampleTitles: ['Meditations by Marcus Aurelius', 'The Republic by Plato', 'Beyond Good and Evil'],
-  },
-  {
-    id: 'science',
-    name: 'Science & Nature',
-    icon: Globe,
-    description: 'Scientific writings, natural history, and exploration.',
-    sampleTitles: ['On the Origin of Species', 'The Voyage of the Beagle', 'Principia Mathematica'],
-  },
-  {
-    id: 'children',
-    name: 'Children\'s Literature',
-    icon: Heart,
-    description: 'Classic children\'s books, fairy tales, and adventures for young readers.',
-    sampleTitles: ['Alice\'s Adventures in Wonderland', 'Peter Pan', 'The Wonderful Wizard of Oz'],
-  },
-]
 
 const faqs: FAQ[] = [
   {
@@ -183,6 +138,51 @@ function GenreCard({ genre, expanded, onToggle }: {
 export default function GutenbergPage(): React.ReactElement {
   const { t } = useTranslation()
   const [expandedGenres, setExpandedGenres] = useState<Set<string>>(new Set())
+
+  const genres: Genre[] = useMemo(() => [
+    {
+      id: 'fiction',
+      name: 'Fiction & Literature',
+      icon: BookOpen,
+      description: 'Classic novels, short stories, and literary masterpieces.',
+      sampleTitles: ['Pride and Prejudice', 'A Tale of Two Cities', 'The Adventures of Huckleberry Finn'],
+    },
+    {
+      id: 'poetry',
+      name: 'Poetry & Drama',
+      icon: Feather,
+      description: 'Timeless poetry collections and plays.',
+      sampleTitles: ['The Complete Works of Shakespeare', 'Leaves of Grass', 'The Raven and Other Poems'],
+    },
+    {
+      id: 'history',
+      name: 'History & Biography',
+      icon: ScrollText,
+      description: 'Historical accounts, memoirs, and biographies.',
+      sampleTitles: ['The Autobiography of Benjamin Franklin', 'The History of the Decline and Fall of the Roman Empire'],
+    },
+    {
+      id: 'philosophy',
+      name: 'Philosophy & Religion',
+      icon: Sparkles,
+      description: 'Works of philosophy, religious texts, and ethical treatises.',
+      sampleTitles: ['Meditations by Marcus Aurelius', 'The Republic by Plato', 'Beyond Good and Evil'],
+    },
+    {
+      id: 'science',
+      name: 'Science & Nature',
+      icon: Globe,
+      description: 'Scientific writings, natural history, and exploration.',
+      sampleTitles: ['On the Origin of Species', 'The Voyage of the Beagle', 'Principia Mathematica'],
+    },
+    {
+      id: 'children',
+      name: 'Children\'s Literature',
+      icon: Heart,
+      description: 'Classic children\'s books, fairy tales, and adventures for young readers.',
+      sampleTitles: ['Alice\'s Adventures in Wonderland', 'Peter Pan', 'The Wonderful Wizard of Oz'],
+    },
+  ], [t])
   const [searchQuery, setSearchQuery] = useState('')
 
   const toggleGenre = (id: string): void => {

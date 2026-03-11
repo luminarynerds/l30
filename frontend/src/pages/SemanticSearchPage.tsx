@@ -58,49 +58,6 @@ interface SearchModeConfig {
   activeColor: string
 }
 
-const SEARCH_MODES: SearchModeConfig[] = [
-  {
-    id: 'hybrid',
-    label: 'Hybrid',
-    description: 'AI + keyword. Best for most searches.',
-    icon: Zap,
-    color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
-    activeColor: 'bg-indigo-600 text-white',
-  },
-  {
-    id: 'semantic',
-    label: 'AI Search',
-    description: 'Natural language. Describe what you want.',
-    icon: Sparkles,
-    color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
-    activeColor: 'bg-purple-600 text-white',
-  },
-  {
-    id: 'cross-collection',
-    label: 'Cross-Collection',
-    description: 'Search local, Palace, & Gutenberg together.',
-    icon: Globe,
-    color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
-    activeColor: 'bg-emerald-600 text-white',
-  },
-  {
-    id: 'hidden-gems',
-    label: 'Hidden Gems',
-    description: 'Discover underrated, overlooked books.',
-    icon: Gem,
-    color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
-    activeColor: 'bg-amber-600 text-white',
-  },
-  {
-    id: 'similar-authors',
-    label: 'Similar Authors',
-    description: 'Find authors like your favorites.',
-    icon: Users,
-    color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
-    activeColor: 'bg-rose-600 text-white',
-  },
-]
-
 const SOURCE_CONFIG: Record<string, { label: string; color: string }> = {
   local: { label: 'Catalog', color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' },
   gutenberg: { label: 'Gutenberg', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' },
@@ -704,6 +661,49 @@ export default function SemanticSearchPage() {
   const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
   const [mode, setMode] = useState<SearchMode>('hybrid')
+
+  const SEARCH_MODES: SearchModeConfig[] = useMemo(() => [
+    {
+      id: 'hybrid',
+      label: 'Hybrid',
+      description: 'AI + keyword. Best for most searches.',
+      icon: Zap,
+      color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
+      activeColor: 'bg-indigo-600 text-white',
+    },
+    {
+      id: 'semantic',
+      label: 'AI Search',
+      description: 'Natural language. Describe what you want.',
+      icon: Sparkles,
+      color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
+      activeColor: 'bg-purple-600 text-white',
+    },
+    {
+      id: 'cross-collection',
+      label: 'Cross-Collection',
+      description: 'Search local, Palace, & Gutenberg together.',
+      icon: Globe,
+      color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
+      activeColor: 'bg-emerald-600 text-white',
+    },
+    {
+      id: 'hidden-gems',
+      label: 'Hidden Gems',
+      description: 'Discover underrated, overlooked books.',
+      icon: Gem,
+      color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
+      activeColor: 'bg-amber-600 text-white',
+    },
+    {
+      id: 'similar-authors',
+      label: 'Similar Authors',
+      description: 'Find authors like your favorites.',
+      icon: Users,
+      color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
+      activeColor: 'bg-rose-600 text-white',
+    },
+  ], [t])
   const [query, setQuery] = useState('')
   const [authorQuery, setAuthorQuery] = useState('')
   const [gemSubject, setGemSubject] = useState('')
