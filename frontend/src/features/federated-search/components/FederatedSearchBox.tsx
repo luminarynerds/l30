@@ -17,7 +17,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { Search, X, ChevronDown, Clock, TrendingUp } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
-import * as api from '../api/federatedSearchApi'
+import * as api from '../services/federatedSearchApi'
 import { useRecentSearches } from '@/hooks/useRecentSearches'
 import { SuggestionsSkeleton } from './SuggestionsSkeleton'
 import type { SearchSource } from '../types/federated-search.types'

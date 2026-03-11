@@ -60,6 +60,9 @@ const eventTypeLabels: Record<LifecycleEventType, string> = {
   location_changed: 'Location Changed',
   transferred: 'Transferred',
   note_added: 'Note Added',
+  selected: 'Selected',
+  selection_approved: 'Selection Approved',
+  patron_requested: 'Patron Requested',
   other: 'Other',
 }
 
@@ -89,6 +92,9 @@ const eventTypeColors: Record<LifecycleEventType, string> = {
   location_changed: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100',
   transferred: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100',
   note_added: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100',
+  selected: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300',
+  selection_approved: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
+  patron_requested: 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300',
   other: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100',
 }
 
@@ -118,6 +124,9 @@ const eventTypeIcons: Record<LifecycleEventType, LucideIcon> = {
   location_changed: MapPin,
   transferred: ArrowLeftRight,
   note_added: Pin,
+  selected: Check,
+  selection_approved: CheckCircle,
+  patron_requested: Bookmark,
   other: FileQuestion,
 }
 

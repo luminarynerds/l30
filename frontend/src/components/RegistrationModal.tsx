@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { X, Loader2, CheckCircle } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
-import { registerForEvent, type Event, type RegistrationCreate, type Registration } from '@/services/api'
+import { registerForEvent } from '@/api/events-api'
+import type { Event, RegistrationCreate, Registration } from '@/services/api'
 
 interface RegistrationModalProps {
   event: Event
@@ -21,7 +22,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
   const [registrationStatus, setRegistrationStatus] = useState<string>('')
 
   const mutation = useMutation({
-    mutationFn: (data: RegistrationCreate) => registerForEvent(event.id, data, token || undefined),
+    mutationFn: (data: RegistrationCreate) => registerForEvent(event.id, data),
     onSuccess: (data: Registration) => {
       setRegistrationStatus(data.status)
       setSuccess(true)

@@ -29,7 +29,6 @@ const CATEGORY_COLORS: Record<string, string> = {
 }
 
 function getColorForCategory(category?: string): string {
-  const { t } = useTranslation()
   if (!category) return CATEGORY_COLORS.default
   const key = category.toLowerCase()
   return CATEGORY_COLORS[key] || CATEGORY_COLORS.default
@@ -38,7 +37,7 @@ function getColorForCategory(category?: string): string {
 const defaultBooks: Book[] = [
   {
     id: 'ocean',
-    title: t('components.bookCarousel.theOceanAtNight'),
+    title: 'The Ocean at Night',
     author: 'A. Author',
     category: 'Novel',
     color: 'bg-lsc-orange/90',

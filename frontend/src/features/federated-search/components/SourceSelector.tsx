@@ -8,7 +8,7 @@
 import React, { useState, useEffect } from 'react'
 import { Check, AlertCircle, Zap } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
-import * as api from '../api/federatedSearchApi'
+import * as api from '../services/federatedSearchApi'
 import type { SearchSource, SearchSourceConfig } from '../types/federated-search.types'
 
 // ==================== Types ====================
