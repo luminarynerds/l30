@@ -36,7 +36,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   const highlights = [
     { icon: IdCard, label: t('home.hero.highlights.getCard'), link: '/card-application' },
     { icon: DoorOpen, label: t('home.hero.highlights.bookSpace'), link: '/rooms' },
-    { icon: Wifi, label: t('home.hero.highlights.borrowHotspot'), link: '/tech' },
+    { icon: Wifi, label: t('home.hero.highlights.borrowHotspot'), link: '/catalog?q=hotspot' },
     { icon: Printer, label: t('home.hero.highlights.printScan'), link: '/guides/wireless-printing' },
   ]
 
