@@ -5,6 +5,7 @@ import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   getItemCopyLifecycle,
   getCatalogItemLifecycle,
+  searchItemsForLifecycle,
   createLifecycleEvent,
   filterEventsByStage,
   getCurrentStage,
@@ -17,6 +18,7 @@ import {
   LifecycleEventType,
   LifecycleStage,
   LifecycleEventCreate,
+  LifecycleSearchResult,
 } from "../api/lifecycle-api"
 import {
   Loader2,
@@ -86,8 +88,9 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
   const [isLoading, setIsLoading] = useState(false)
 
   // Search state
-  const [searchType, setSearchType] = useState<"copy" | "item">("copy")
+  const [searchType, setSearchType] = useState<"keyword" | "copy" | "item">("keyword")
   const [searchId, setSearchId] = useState("")
+  const [searchResults, setSearchResults] = useState<LifecycleSearchResult[]>([])
 
   // Data state
   const [timelines, setTimelines] = useState<LifecycleTimeline[]>([])
@@ -112,32 +115,36 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
   // Search handler
   const handleSearch = useCallback(async () => {
     if (!token || !searchId.trim()) {
-      toast.error(t('staffLifecycleManagement.pleaseEnterAnIdTo'))
-      return
-    }
-
-    const id = parseInt(searchId.trim())
-    if (isNaN(id)) {
-      toast.error(t('staffLifecycleManagement.pleaseEnterAValidNumeric'))
+      toast.error("Please enter a search term")
       return
     }
 
     setIsLoading(true)
+    setSearchResults([])
     try {
-      if (searchType === "copy") {
-        const timeline = await getItemCopyLifecycle(token, id)
-        setTimelines([timeline])
-        setSelectedTimeline(timeline)
-      } else {
-        const itemTimelines = await getCatalogItemLifecycle(token, id)
-        setTimelines(itemTimelines)
-        if (itemTimelines.length > 0) {
-          setSelectedTimeline(itemTimelines[0])
-        } else {
-          setSelectedTimeline(null)
+      if (searchType === "keyword") {
+        const results = await searchItemsForLifecycle(token, searchId.trim())
+        setSearchResults(results)
+        if (results.length === 0) {
+          toast("No items found")
         }
+      } else {
+        const id = parseInt(searchId.trim())
+        if (isNaN(id)) {
+          toast.error("Please enter a valid numeric ID")
+          return
+        }
+        if (searchType === "copy") {
+          const timeline = await getItemCopyLifecycle(token, id)
+          setTimelines([timeline])
+          setSelectedTimeline(timeline)
+        } else {
+          const itemTimelines = await getCatalogItemLifecycle(token, id)
+          setTimelines(itemTimelines)
+          setSelectedTimeline(itemTimelines.length > 0 ? itemTimelines[0] : null)
+        }
+        setViewMode("timeline")
       }
-      setViewMode("timeline")
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Search failed")
       setTimelines([])
@@ -146,6 +153,23 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
       setIsLoading(false)
     }
   }, [token, searchId, searchType])
+
+  // Load lifecycle for a search result
+  const handleSelectResult = useCallback(async (result: LifecycleSearchResult) => {
+    if (!token) return
+    setIsLoading(true)
+    try {
+      const timeline = await getItemCopyLifecycle(token, result.copy_id)
+      setTimelines([timeline])
+      setSelectedTimeline(timeline)
+      setSearchResults([])
+      setViewMode("timeline")
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Failed to load lifecycle")
+    } finally {
+      setIsLoading(false)
+    }
+  }, [token])
 
   // Add event handler
   const handleAddEvent = async () => {
@@ -206,17 +230,8 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Lifecycle Management">
-          {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                Item Lifecycle Management
-              </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-                Track and manage items through their complete lifecycle
-              </p>
-            </div>
+    <StaffLayout title="Lifecycle Management" subtitle="Track and manage items through their complete lifecycle">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-end gap-4">
             <div className="flex items-center gap-3">
               {selectedTimeline && (
                 <button
@@ -249,26 +264,19 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
             </h2>
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="flex gap-2">
-                <button
-                  onClick={() => setSearchType("copy")}
-                  className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                    searchType === "copy"
-                      ? "bg-lsc-orange text-white"
-                      : "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/50"
-                  }`}
-                >
-                  By Copy ID
-                </button>
-                <button
-                  onClick={() => setSearchType("item")}
-                  className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                    searchType === "item"
-                      ? "bg-lsc-orange text-white"
-                      : "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/50"
-                  }`}
-                >
-                  By Catalog Item ID
-                </button>
+                {(["keyword", "copy", "item"] as const).map((type) => (
+                  <button
+                    key={type}
+                    onClick={() => { setSearchType(type); setSearchResults([]); setSearchId("") }}
+                    className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+                      searchType === type
+                        ? "bg-lsc-orange text-white"
+                        : "bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/50"
+                    }`}
+                  >
+                    {type === "keyword" ? "By Title / Barcode" : type === "copy" ? "By Copy ID" : "By Catalog Item ID"}
+                  </button>
+                ))}
               </div>
               <div className="flex-1 flex gap-2">
                 <div className="relative flex-1">
@@ -278,7 +286,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
                     value={searchId}
                     onChange={(e) => setSearchId(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                    placeholder={searchType === "copy" ? "Enter item copy ID..." : "Enter catalog item ID..."}
+                    placeholder={searchType === "keyword" ? "Search by title, author, barcode, ISBN, or call number..." : searchType === "copy" ? "Enter item copy ID..." : "Enter catalog item ID..."}
                     className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
@@ -296,6 +304,33 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
                 </button>
               </div>
             </div>
+
+            {/* Keyword Search Results */}
+            {searchResults.length > 0 && (
+              <div className="mt-4 border border-lsc-border dark:border-earth-700 rounded-xl divide-y divide-lsc-border dark:divide-earth-700 max-h-80 overflow-y-auto">
+                {searchResults.map((result) => (
+                  <button
+                    key={result.copy_id}
+                    onClick={() => handleSelectResult(result)}
+                    className="w-full text-left p-3 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 transition-colors flex items-center gap-4"
+                  >
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{result.title}</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">{result.author}</p>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                      {result.barcode && <span className="font-mono">{result.barcode}</span>}
+                      {result.call_number && <span>{result.call_number}</span>}
+                      {result.condition && (
+                        <span className="px-2 py-0.5 text-xs rounded bg-lsc-cream dark:bg-lsc-brown/50">{result.condition}</span>
+                      )}
+                      <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">Copy #{result.copy_id}</span>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-lsc-orange shrink-0" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Filters Section */}

@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { getEvents, createEvent, updateEvent, deleteEvent, type Event, type EventCreate } from '../api/api'
-import { getEventCategories, getEventAudiences } from '@/api/events-api'
+import { getEvents, createEvent, updateEvent, deleteEvent, getEventCategories, getEventAudiences, type Event, type EventCreate } from '@/api/events-api'
 import EventForm, { type EventFormData } from '../components/EventForm'
 import { Shield, Plus, Edit2, Trash2, Calendar, MapPin, Users, X, Loader2, Search } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -34,11 +33,11 @@ export default function EventManagementPage(): React.ReactElement {
   const { data: eventsData, isLoading } = useQuery({
     queryKey: ['admin-events', filterMode, searchQuery],
     queryFn: () => {
-      const filters: unknown = { per_page: 100 }
+      const filters: Record<string, unknown> = { per_page: 100 }
       if (filterMode === 'upcoming') filters.upcoming = true
       else if (filterMode === 'past') filters.upcoming = false
       if (searchQuery) filters.search = searchQuery
-      return getEvents(filters)
+      return getEvents(filters as import('@/api/events-api').EventFilters)
     },
   })
 

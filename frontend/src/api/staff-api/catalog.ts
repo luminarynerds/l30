@@ -17,6 +17,10 @@ export interface CatalogItemCreate {
   location?: string
   barcode?: string
   status?: string
+  edition?: string
+  series_name?: string
+  series_number?: string
+  is_large_print?: boolean
 
   // Multimedia fields - DVD/Blu-ray/Video
   director?: string

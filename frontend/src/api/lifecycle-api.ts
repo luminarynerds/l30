@@ -146,7 +146,32 @@ export const LIFECYCLE_EVENT_LABELS: Record<LifecycleEventType, string> = {
   other: 'Other',
 }
 
+export interface LifecycleSearchResult {
+  copy_id: number
+  barcode: string | null
+  condition: string | null
+  catalog_item_id: number
+  title: string
+  author: string | null
+  isbn: string | null
+  call_number: string | null
+}
+
 // ==================== Lifecycle Functions ====================
+
+/**
+ * Search items by title, author, barcode, ISBN, or call number
+ */
+export async function searchItemsForLifecycle(token: string, query: string): Promise<LifecycleSearchResult[]> {
+  try {
+    return await fetchApi<LifecycleSearchResult[]>(`/lifecycle/search?q=${encodeURIComponent(query)}`, { token })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Search failed')
+    }
+    throw error
+  }
+}
 
 /**
  * Get complete lifecycle timeline for a specific item copy

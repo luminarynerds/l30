@@ -17,6 +17,35 @@ interface FormData {
   location: string
   barcode: string
   status: string
+  // Additional book fields
+  edition: string
+  page_count: string
+  series_name: string
+  series_number: string
+  is_large_print: boolean
+  cover_url: string
+  // Multimedia - DVD/Blu-ray
+  director: string
+  actors: string
+  runtime_minutes: string
+  media_format: string
+  content_rating: string
+  disc_count: string
+  studio: string
+  // Multimedia - CD/Vinyl
+  artist: string
+  track_count: string
+  music_genre: string
+  // Multimedia - Games
+  platform: string
+  player_count: string
+  game_genre: string
+  // Equipment/Kits
+  brand: string
+  model_number: string
+  dimensions: string
+  material: string
+  kit_contents: string
 }
 
 interface StaffCatalogingFormProps {
@@ -347,6 +376,212 @@ export default function StaffCatalogingForm({
               </div>
             </div>
           </ProgressiveDisclosure>
+
+          {/* Edition & Series Info */}
+          <ProgressiveDisclosure
+            title="Edition & Series"
+            description="Edition, page count, series, large print"
+            defaultExpanded={false}
+            priority="tertiary"
+          >
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Edition</label>
+                  <input type="text" name="edition" value={formData.edition} onChange={onChange}
+                    className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    placeholder="e.g., 2nd, Revised" maxLength={255} />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Page Count</label>
+                  <input type="number" name="page_count" value={formData.page_count} onChange={onChange}
+                    className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    placeholder="320" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Series Name</label>
+                  <input type="text" name="series_name" value={formData.series_name} onChange={onChange}
+                    className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    placeholder="e.g., Harry Potter" maxLength={255} />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Series Number</label>
+                  <input type="text" name="series_number" value={formData.series_number} onChange={onChange}
+                    className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    placeholder="e.g., 3" maxLength={50} />
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <input type="checkbox" id="is-large-print" name="is_large_print"
+                  checked={formData.is_large_print || false}
+                  onChange={onChange}
+                  className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange" />
+                <label htmlFor="is-large-print" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">Large Print Edition</label>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Cover URL</label>
+                <input type="url" name="cover_url" value={formData.cover_url} onChange={onChange}
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                  placeholder="https://..." maxLength={2048} />
+              </div>
+            </div>
+          </ProgressiveDisclosure>
+
+          {/* Multimedia Fields - conditionally shown based on item_type */}
+          {['dvd', 'cd', 'audiobook'].includes(formData.item_type) && (
+            <ProgressiveDisclosure
+              title="Video / Audio Details"
+              description="Director, actors, runtime, format"
+              defaultExpanded={true}
+              priority="secondary"
+            >
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {['dvd'].includes(formData.item_type) && (
+                    <>
+                      <div>
+                        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Director</label>
+                        <input type="text" name="director" value={formData.director} onChange={onChange}
+                          className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange" maxLength={255} />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Actors</label>
+                        <input type="text" name="actors" value={formData.actors} onChange={onChange}
+                          className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                          placeholder="Comma-separated" maxLength={1000} />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Studio</label>
+                        <input type="text" name="studio" value={formData.studio} onChange={onChange}
+                          className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange" maxLength={255} />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Disc Count</label>
+                        <input type="number" name="disc_count" value={formData.disc_count} onChange={onChange}
+                          className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange" />
+                      </div>
+                    </>
+                  )}
+                  <div>
+                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Runtime (minutes)</label>
+                    <input type="number" name="runtime_minutes" value={formData.runtime_minutes} onChange={onChange}
+                      className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Media Format</label>
+                    <input type="text" name="media_format" value={formData.media_format} onChange={onChange}
+                      className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                      placeholder="e.g., Blu-ray, DVD, CD" maxLength={100} />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Content Rating</label>
+                    <input type="text" name="content_rating" value={formData.content_rating} onChange={onChange}
+                      className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                      placeholder="e.g., PG-13, R, G" maxLength={20} />
+                  </div>
+                </div>
+              </div>
+            </ProgressiveDisclosure>
+          )}
+
+          {['cd'].includes(formData.item_type) && (
+            <ProgressiveDisclosure
+              title="Music Details"
+              description="Artist, tracks, genre"
+              defaultExpanded={true}
+              priority="secondary"
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Artist</label>
+                  <input type="text" name="artist" value={formData.artist} onChange={onChange}
+                    className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange" maxLength={255} />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Track Count</label>
+                  <input type="number" name="track_count" value={formData.track_count} onChange={onChange}
+                    className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Music Genre</label>
+                  <input type="text" name="music_genre" value={formData.music_genre} onChange={onChange}
+                    className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    placeholder="e.g., Rock, Classical, Jazz" maxLength={100} />
+                </div>
+              </div>
+            </ProgressiveDisclosure>
+          )}
+
+          {formData.item_type === 'game' && (
+            <ProgressiveDisclosure
+              title="Game Details"
+              description="Platform, players, genre"
+              defaultExpanded={true}
+              priority="secondary"
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Platform</label>
+                  <input type="text" name="platform" value={formData.platform} onChange={onChange}
+                    className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    placeholder="e.g., PS5, Xbox, Board Game" maxLength={100} />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Player Count</label>
+                  <input type="text" name="player_count" value={formData.player_count} onChange={onChange}
+                    className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    placeholder="e.g., 1-4, 2-8" maxLength={50} />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Game Genre</label>
+                  <input type="text" name="game_genre" value={formData.game_genre} onChange={onChange}
+                    className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    placeholder="e.g., Strategy, RPG" maxLength={100} />
+                </div>
+              </div>
+            </ProgressiveDisclosure>
+          )}
+
+          {formData.item_type === 'other' && (
+            <ProgressiveDisclosure
+              title="Equipment / Kit Details"
+              description="Brand, model, dimensions, contents"
+              defaultExpanded={true}
+              priority="secondary"
+            >
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Brand</label>
+                    <input type="text" name="brand" value={formData.brand} onChange={onChange}
+                      className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange" maxLength={255} />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Model Number</label>
+                    <input type="text" name="model_number" value={formData.model_number} onChange={onChange}
+                      className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange" maxLength={100} />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Dimensions</label>
+                    <input type="text" name="dimensions" value={formData.dimensions} onChange={onChange}
+                      className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                      placeholder="e.g., 12x8x4 inches" maxLength={100} />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Material</label>
+                    <input type="text" name="material" value={formData.material} onChange={onChange}
+                      className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange" maxLength={255} />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Kit Contents</label>
+                  <textarea name="kit_contents" value={formData.kit_contents} onChange={onChange} rows={3}
+                    className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    placeholder="List of items included in the kit..." maxLength={2000} />
+                </div>
+              </div>
+            </ProgressiveDisclosure>
+          )}
 
           {/* Image Upload - only visible when editing an existing item */}
           {isEditing && editingItemId && token && onImagesChanged && (
