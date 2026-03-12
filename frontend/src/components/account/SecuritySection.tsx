@@ -272,7 +272,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                 className="flex items-center gap-2 px-4 py-2 bg-lsc-orange/50 text-white rounded-xl cursor-not-allowed"
               >
                 <ShieldCheck className="w-5 h-5" />
-                Enable 2FA (Coming Soon)
+                Two-Factor Authentication
               </button>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                 Two-factor authentication will be available in an upcoming update.

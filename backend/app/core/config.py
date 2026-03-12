@@ -5,9 +5,9 @@ from functools import lru_cache
 
 class Settings(BaseSettings):
     # App
-    app_name: str = "LSC Library"
+    app_name: str = "L30 Library"
     debug: bool = Field(default=False, alias="DEBUG")
-    frontend_url: str = Field(default="https://littleschitt.com", alias="FRONTEND_URL")
+    frontend_url: str = Field(default="https://librarians.cloud", alias="FRONTEND_URL")
     environment: str = Field(default="development", alias="ENVIRONMENT")
     app_version: str = Field(default="0.1.0", alias="APP_VERSION")
 
@@ -143,7 +143,7 @@ class Settings(BaseSettings):
 
     # OpenTelemetry Distributed Tracing
     otel_enabled: bool = Field(default=False, alias="OTEL_ENABLED")
-    otel_service_name: str = Field(default="lsc-library", alias="OTEL_SERVICE_NAME")
+    otel_service_name: str = Field(default="l30-library", alias="OTEL_SERVICE_NAME")
     otel_exporter_otlp_endpoint: str = Field(default="http://localhost:4317", alias="OTEL_EXPORTER_OTLP_ENDPOINT")
     otel_exporter_otlp_protocol: str = Field(default="grpc", alias="OTEL_EXPORTER_OTLP_PROTOCOL")
     otel_traces_sample_rate: float = Field(default=1.0, alias="OTEL_TRACES_SAMPLE_RATE")

@@ -11,7 +11,6 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   AlertTriangle,
@@ -532,12 +531,9 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
               View and manage detected compliance violations. Run a scan to detect new violations.
             </p>
-            <Link
-              to="/staff/admin/unified-compliance/violations"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
-            >
+            <span className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange/60 text-white rounded-lg">
               View All Violations <ChevronRight className="w-4 h-4" />
-            </Link>
+            </span>
           </div>
         )}
 
@@ -555,12 +551,9 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                 </span>
               )}
             </p>
-            <Link
-              to="/staff/admin/unified-compliance/incidents"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
-            >
+            <span className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange/60 text-white rounded-lg">
               View All Incidents <ChevronRight className="w-4 h-4" />
-            </Link>
+            </span>
           </div>
         )}
 
@@ -575,18 +568,12 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
               Verify chain integrity to detect any unauthorized modifications.
             </p>
             <div className="flex gap-3">
-              <Link
-                to="/staff/admin/unified-compliance/audit-trail"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
-              >
+              <span className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange/60 text-white rounded-lg">
                 Browse Audit Trail <ChevronRight className="w-4 h-4" />
-              </Link>
-              <Link
-                to="/staff/admin/unified-compliance/staff-access"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
-              >
+              </span>
+              <span className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600/60 text-white rounded-lg">
                 <Users className="w-4 h-4" /> Staff Access Logs
-              </Link>
+              </span>
             </div>
           </div>
         )}
@@ -601,12 +588,9 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
               Generate reports for regulators and board: CIPA E-Rate, law enforcement transparency,
               board executive summary, staff access review, incident/violation summaries, and more.
             </p>
-            <Link
-              to="/staff/admin/unified-compliance/reports"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
-            >
+            <span className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange/60 text-white rounded-lg">
               View & Generate Reports <ChevronRight className="w-4 h-4" />
-            </Link>
+            </span>
           </div>
         )}
       </div>

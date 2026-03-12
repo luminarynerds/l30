@@ -476,26 +476,18 @@ function DashboardTab({
           <QuickActionCard
             icon={Plus}
             label="Add Strain"
-            href="#"
-            onClick={() => {}}
           />
           <QuickActionCard
             icon={Shield}
             label="Review Queue"
-            href="#"
-            onClick={() => {}}
           />
           <QuickActionCard
             icon={BookOpen}
             label="Add Education"
-            href="#"
-            onClick={() => {}}
           />
           <QuickActionCard
             icon={Calendar}
             label="Create Event"
-            href="#"
-            onClick={() => {}}
           />
         </div>
       </div>
@@ -536,23 +528,17 @@ function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.Rea
 interface QuickActionCardProps {
   icon: React.ElementType
   label: string
-  href: string
-  onClick: () => void
 }
 
 function QuickActionCard({
   icon: Icon,
   label,
-  onClick,
 }: QuickActionCardProps): React.ReactElement {
   return (
-    <button
-      onClick={onClick}
-      className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl text-center hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors group"
-    >
-      <Icon className="h-6 w-6 mx-auto mb-2 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-green-600 dark:group-hover:text-green-400" />
+    <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl text-center">
+      <Icon className="h-6 w-6 mx-auto mb-2 text-lsc-dark/70 dark:text-lsc-cream/70" />
       <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{label}</span>
-    </button>
+    </div>
   )
 }
 

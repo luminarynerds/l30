@@ -97,7 +97,7 @@ class StandardEbooksClient:
             self._client = httpx.AsyncClient(
                 timeout=self.timeout,
                 headers={
-                    "User-Agent": "LSC-Library/1.0 (Library System Catalog Integration)",
+                    "User-Agent": "L30-Library/1.0 (Library System Catalog Integration)",
                 },
             )
         return self._client

@@ -60,7 +60,7 @@ export const FocusTimeWidget: React.FC = () => {
           <Button
             size="sm"
             variant="outline"
-            onClick={() => navigate('/staff/focus-time')}
+            onClick={() => navigate('/staff')}
             className="w-full"
           >
             Schedule Focus Time <ArrowRight className="w-4 h-4 ml-2" />
@@ -157,7 +157,7 @@ export const FocusTimeWidget: React.FC = () => {
         <Button
           size="sm"
           variant="outline"
-          onClick={() => navigate('/staff/focus-time')}
+          onClick={() => navigate('/staff')}
           className="w-full"
         >
           Manage Focus Time <ArrowRight className="w-4 h-4 ml-2" />

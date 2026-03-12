@@ -63,7 +63,7 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
     mutationFn: updateMyAuthorProfile,
     onSuccess: () => {
       toast.success('Profile updated successfully!')
-      navigate('/indie/author/dashboard')
+      navigate('/indie/dashboard')
     },
     onError: (error: Error) => {
       toast.error(error.message || 'Failed to update profile')
@@ -103,7 +103,7 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
           {error ? 'Error loading profile' : 'You need to register as an author first.'}
         </p>
-        <Button onClick={() => navigate('/indie/author/dashboard')}>
+        <Button onClick={() => navigate('/indie/dashboard')}>
           Back to Dashboard
         </Button>
       </div>
@@ -179,7 +179,7 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
       {/* Header */}
       <div className="flex items-center gap-4">
         <button
-          onClick={() => navigate('/indie/author/dashboard')}
+          onClick={() => navigate('/indie/dashboard')}
           className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-800 rounded-lg transition-colors"
           aria-label="Back to dashboard"
         >
@@ -390,7 +390,7 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
           <Button
             type="button"
             variant="secondary"
-            onClick={() => navigate('/indie/author/dashboard')}
+            onClick={() => navigate('/indie/dashboard')}
             disabled={updateMutation.isPending}
             className="flex-1"
           >

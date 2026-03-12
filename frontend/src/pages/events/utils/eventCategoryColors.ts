@@ -78,11 +78,11 @@ const categoryColors: Record<string, CategoryColorConfig> = {
     headerBgDark: 'dark:from-teal-800 dark:to-cyan-900',
   },
   'Author visits': {
-    bg: 'bg-indigo-100 dark:bg-indigo-900/30',
-    text: 'text-indigo-700 dark:text-indigo-300',
-    border: 'border-indigo-300 dark:border-indigo-700',
-    headerBg: 'from-indigo-600 to-indigo-700',
-    headerBgDark: 'dark:from-indigo-800 dark:to-indigo-900',
+    bg: 'bg-fuchsia-100 dark:bg-fuchsia-900/30',
+    text: 'text-fuchsia-700 dark:text-fuchsia-300',
+    border: 'border-fuchsia-300 dark:border-fuchsia-700',
+    headerBg: 'from-fuchsia-500 to-fuchsia-600',
+    headerBgDark: 'dark:from-fuchsia-700 dark:to-fuchsia-800',
   },
   'Movie screenings': {
     bg: 'bg-violet-100 dark:bg-violet-900/30',

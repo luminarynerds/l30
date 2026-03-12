@@ -520,7 +520,7 @@ app.include_router(strategic_templates.router, prefix="/api/v1")
 @app.on_event("startup")
 async def startup_event():
     """Log application startup."""
-    logger.info("LSC Library API starting up", extra={
+    logger.info("L30 Library API starting up", extra={
         "version": settings.app_version,
         "environment": settings.environment,
         "debug": settings.debug,
@@ -530,13 +530,13 @@ async def startup_event():
 @app.on_event("shutdown")
 async def shutdown_event():
     """Log application shutdown."""
-    logger.info("LSC Library API shutting down")
+    logger.info("L30 Library API shutting down")
 
 
 @app.get("/health")
 async def health_check():
     """Basic health check endpoint (no logging)."""
-    return {"status": "healthy", "service": "lsc-library"}
+    return {"status": "healthy", "service": "l30-library"}
 
 
 @app.get("/api/v1/health")
