@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { BookOpen, Clock, Download, RotateCcw, Loader2, ExternalLink } from 'lucide-react'
@@ -15,6 +14,7 @@ interface ActiveBorrow {
   author_pen_name: string
   borrowed_at: string
   due_at: string
+  access_token: string
   status: string
   download_count: number
   max_downloads: number
@@ -120,7 +120,7 @@ export default function IndieMyBorrowsPage() {
                 <div className="flex flex-col gap-2 shrink-0">
                   {b.download_count < b.max_downloads && (
                     <a
-                      href={`${API_BASE}/indie/lending/download/${b.id}`}
+                      href={`${API_BASE}/indie/lending/download/${b.access_token}`}
                       className="flex items-center gap-1 px-3 py-1.5 text-xs bg-lsc-blue text-white rounded-lg hover:bg-lsc-blue/90"
                     >
                       <Download className="h-3 w-3" /> Download

@@ -18,7 +18,6 @@ from sqlalchemy.orm import selectinload
 
 from datetime import datetime, timedelta, timezone as tz
 
-from ....core.config import get_settings
 from ....core.database import get_db
 from ....models.user import User, UserRole
 from ....models.indie_author import (
@@ -30,12 +29,8 @@ from ....schemas.indie_author import (
     ReturnRequest, WaitlistResponse, ReviewDeleteRequest, ReviewRestoreRequest
 )
 from ....services.indie_ebook_service import get_file_service, get_lending_service
-from ....services.metislib_client import get_metislib_client
-from ....services.metislib_errors import (
-    MetisLibError, MetisLibUnavailable, MetisLibNotFound, MetisLibValidationError
-)
-from ....utils.patron_hash import generate_patron_hash
 from ....utils.range_response import create_range_response
+from ....utils.ebook_checkout_log import log_ebook_event
 from ..auth import get_current_user
 from .error_codes import error_detail
 
@@ -70,68 +65,37 @@ async def borrow_ebook(
     db: AsyncSession = Depends(get_db)
 ):
     """Borrow an ebook from the indie catalog."""
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        patron_hash = generate_patron_hash(current_user.id)
-        try:
-            metis_result = await client.checkout(borrow_request.ebook_id, patron_hash)
-            # Get ebook title from MetisLib catalog
-            ebook_title = ""
-            try:
-                ebook_data = await client.get_ebook(borrow_request.ebook_id)
-                ebook_title = ebook_data.get("title", "")
-            except Exception:
-                pass
-            now = datetime.now(tz.utc)
-            return BorrowResponse(
-                id=metis_result.get("access_id", 0),
-                ebook_id=borrow_request.ebook_id,
-                ebook_title=ebook_title,
-                borrowed_at=now,
-                due_at=now + timedelta(days=21),
-                access_token=str(metis_result.get("access_id", "")),
-                download_url=metis_result.get("download_url", ""),
-                status=BorrowStatus.ACTIVE,
-            )
-        except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
-        except MetisLibValidationError as e:
-            raise HTTPException(status_code=400, detail=str(e))
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-    else:
-        result = await db.execute(
-            select(IndieEbook)
-            .options(selectinload(IndieEbook.author))
-            .where(
-                IndieEbook.id == borrow_request.ebook_id,
-                IndieEbook.submission_status == EbookSubmissionStatus.APPROVED
-            )
+    result = await db.execute(
+        select(IndieEbook)
+        .options(selectinload(IndieEbook.author))
+        .where(
+            IndieEbook.id == borrow_request.ebook_id,
+            IndieEbook.submission_status == EbookSubmissionStatus.APPROVED
         )
-        ebook = result.scalar_one_or_none()
-        if not ebook:
-            raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
+    )
+    ebook = result.scalar_one_or_none()
+    if not ebook:
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
 
-        lending_service = get_lending_service()
+    lending_service = get_lending_service()
 
-        try:
-            borrow = await lending_service.borrow_ebook(ebook, current_user.id, db)
-        except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+    try:
+        borrow = await lending_service.borrow_ebook(ebook, current_user.id, db)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-        return BorrowResponse(
-            id=borrow.id,
-            ebook_id=ebook.id,
-            ebook_title=ebook.title,
-            borrowed_at=borrow.borrowed_at,
-            due_at=borrow.due_at,
-            access_token=borrow.access_token,
-            download_url=f"/api/v1/indie/download/{borrow.access_token}",
-            status=borrow.status
-        )
+    await log_ebook_event(db, current_user.id, "indie", "borrow", ebook.title, ebook.author.pen_name, source_ref_id=borrow.id)
+
+    return BorrowResponse(
+        id=borrow.id,
+        ebook_id=ebook.id,
+        ebook_title=ebook.title,
+        borrowed_at=borrow.borrowed_at,
+        due_at=borrow.due_at,
+        access_token=borrow.access_token,
+        download_url=f"/api/v1/indie/download/{borrow.access_token}",
+        status=borrow.status
+    )
 
 
 @router.get("/borrows/active", response_model=list[ActiveBorrowResponse])
@@ -140,66 +104,35 @@ async def get_active_borrows(
     db: AsyncSession = Depends(get_db)
 ):
     """Get user's active ebook borrows."""
-    settings = get_settings()
-    if settings.metislib_enabled:
-        # MetisLib doesn't have a "list active borrows" endpoint,
-        # so return borrows tracked locally in our DB
-        result = await db.execute(
-            select(IndieEbookBorrow)
-            .options(
-                selectinload(IndieEbookBorrow.ebook).selectinload(IndieEbook.author)
-            )
-            .where(
-                IndieEbookBorrow.user_id == current_user.id,
-                IndieEbookBorrow.status == BorrowStatus.ACTIVE
-            )
-            .order_by(IndieEbookBorrow.due_at.asc())
+    result = await db.execute(
+        select(IndieEbookBorrow)
+        .options(
+            selectinload(IndieEbookBorrow.ebook).selectinload(IndieEbook.author)
         )
-        borrows = result.scalars().all()
-        return [
-            ActiveBorrowResponse(
-                id=b.id,
-                ebook_id=b.ebook.id,
-                ebook_title=b.ebook.title,
-                ebook_cover_url=b.ebook.cover_url,
-                author_pen_name=b.ebook.author.pen_name,
-                borrowed_at=b.borrowed_at,
-                due_at=b.due_at,
-                status=b.status,
-                download_count=b.download_count,
-                max_downloads=b.max_downloads
-            )
-            for b in borrows
-        ]
-    else:
-        result = await db.execute(
-            select(IndieEbookBorrow)
-            .options(
-                selectinload(IndieEbookBorrow.ebook).selectinload(IndieEbook.author)
-            )
-            .where(
-                IndieEbookBorrow.user_id == current_user.id,
-                IndieEbookBorrow.status == BorrowStatus.ACTIVE
-            )
-            .order_by(IndieEbookBorrow.due_at.asc())
+        .where(
+            IndieEbookBorrow.user_id == current_user.id,
+            IndieEbookBorrow.status == BorrowStatus.ACTIVE
         )
-        borrows = result.scalars().all()
+        .order_by(IndieEbookBorrow.due_at.asc())
+    )
+    borrows = result.scalars().all()
 
-        return [
-            ActiveBorrowResponse(
-                id=b.id,
-                ebook_id=b.ebook.id,
-                ebook_title=b.ebook.title,
-                ebook_cover_url=b.ebook.cover_url,
-                author_pen_name=b.ebook.author.pen_name,
-                borrowed_at=b.borrowed_at,
-                due_at=b.due_at,
-                status=b.status,
-                download_count=b.download_count,
-                max_downloads=b.max_downloads
-            )
-            for b in borrows
-        ]
+    return [
+        ActiveBorrowResponse(
+            id=b.id,
+            ebook_id=b.ebook.id,
+            ebook_title=b.ebook.title,
+            ebook_cover_url=b.ebook.cover_url,
+            author_pen_name=b.ebook.author.pen_name,
+            borrowed_at=b.borrowed_at,
+            due_at=b.due_at,
+            access_token=b.access_token,
+            status=b.status,
+            download_count=b.download_count,
+            max_downloads=b.max_downloads
+        )
+        for b in borrows
+    ]
 
 
 @router.post("/borrows/{borrow_id}/return", response_model=ActiveBorrowResponse)
@@ -210,75 +143,42 @@ async def return_ebook(
     db: AsyncSession = Depends(get_db)
 ):
     """Return a borrowed ebook."""
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        patron_hash = generate_patron_hash(current_user.id)
-        try:
-            await client.return_ebook(borrow_id, patron_hash, rating=return_data.rating)
-        except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail=error_detail("BORROW_NOT_FOUND"))
-        except MetisLibValidationError as e:
-            raise HTTPException(status_code=400, detail=str(e))
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-        # Also update local borrow record if it exists
-        result = await db.execute(
-            select(IndieEbookBorrow)
-            .options(selectinload(IndieEbookBorrow.ebook).selectinload(IndieEbook.author))
-            .where(IndieEbookBorrow.id == borrow_id, IndieEbookBorrow.user_id == current_user.id)
+    result = await db.execute(
+        select(IndieEbookBorrow)
+        .options(
+            selectinload(IndieEbookBorrow.ebook).selectinload(IndieEbook.author)
         )
-        borrow = result.scalar_one_or_none()
-        if borrow:
-            borrow.status = BorrowStatus.RETURNED
-            borrow.returned_at = datetime.now(tz.utc)
-            if return_data.rating:
-                borrow.rating = return_data.rating
-            await db.commit()
-            await db.refresh(borrow)
-            return ActiveBorrowResponse(
-                id=borrow.id, ebook_id=borrow.ebook.id, ebook_title=borrow.ebook.title,
-                ebook_cover_url=borrow.ebook.cover_url, author_pen_name=borrow.ebook.author.pen_name,
-                borrowed_at=borrow.borrowed_at, due_at=borrow.due_at, status=borrow.status,
-                download_count=borrow.download_count, max_downloads=borrow.max_downloads
-            )
-        return {"status": "returned", "id": borrow_id}
-    else:
-        result = await db.execute(
-            select(IndieEbookBorrow)
-            .options(
-                selectinload(IndieEbookBorrow.ebook).selectinload(IndieEbook.author)
-            )
-            .where(
-                IndieEbookBorrow.id == borrow_id,
-                IndieEbookBorrow.user_id == current_user.id
-            )
+        .where(
+            IndieEbookBorrow.id == borrow_id,
+            IndieEbookBorrow.user_id == current_user.id
         )
-        borrow = result.scalar_one_or_none()
-        if not borrow:
-            raise HTTPException(status_code=404, detail=error_detail("BORROW_NOT_FOUND"))
+    )
+    borrow = result.scalar_one_or_none()
+    if not borrow:
+        raise HTTPException(status_code=404, detail=error_detail("BORROW_NOT_FOUND"))
 
-        lending_service = get_lending_service()
+    lending_service = get_lending_service()
 
-        try:
-            borrow = await lending_service.return_ebook(borrow, return_data.rating, db)
-        except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+    try:
+        borrow = await lending_service.return_ebook(borrow, return_data.rating, db)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-        return ActiveBorrowResponse(
-            id=borrow.id,
-            ebook_id=borrow.ebook.id,
-            ebook_title=borrow.ebook.title,
-            ebook_cover_url=borrow.ebook.cover_url,
-            author_pen_name=borrow.ebook.author.pen_name,
-            borrowed_at=borrow.borrowed_at,
-            due_at=borrow.due_at,
-            status=borrow.status,
-            download_count=borrow.download_count,
-            max_downloads=borrow.max_downloads
-        )
+    await log_ebook_event(db, current_user.id, "indie", "return", borrow.ebook.title, borrow.ebook.author.pen_name, source_ref_id=borrow.id)
+
+    return ActiveBorrowResponse(
+        id=borrow.id,
+        ebook_id=borrow.ebook.id,
+        ebook_title=borrow.ebook.title,
+        ebook_cover_url=borrow.ebook.cover_url,
+        author_pen_name=borrow.ebook.author.pen_name,
+        borrowed_at=borrow.borrowed_at,
+        due_at=borrow.due_at,
+        access_token=borrow.access_token,
+        status=borrow.status,
+        download_count=borrow.download_count,
+        max_downloads=borrow.max_downloads
+    )
 
 
 # ============================================================================
@@ -293,68 +193,39 @@ async def join_waitlist(
     db: AsyncSession = Depends(get_db)
 ):
     """Join waitlist for an ebook that's fully borrowed."""
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        patron_hash = generate_patron_hash(current_user.id)
-        try:
-            metis_result = await client.place_hold(ebook_id, patron_hash)
-            # Get ebook title
-            ebook_title = ""
-            try:
-                ebook_data = await client.get_ebook(ebook_id)
-                ebook_title = ebook_data.get("title", "")
-            except Exception:
-                pass
-            return WaitlistResponse(
-                ebook_id=ebook_id,
-                ebook_title=ebook_title,
-                position=metis_result.get("position", 1),
-                estimated_wait_days=metis_result.get("position", 1) * 14,
-                created_at=datetime.now(tz.utc),
-            )
-        except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
-        except MetisLibValidationError as e:
-            raise HTTPException(status_code=400, detail=str(e))
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-    else:
-        result = await db.execute(
-            select(IndieEbook).where(
-                IndieEbook.id == ebook_id,
-                IndieEbook.submission_status == EbookSubmissionStatus.APPROVED
-            )
+    result = await db.execute(
+        select(IndieEbook).where(
+            IndieEbook.id == ebook_id,
+            IndieEbook.submission_status == EbookSubmissionStatus.APPROVED
         )
-        ebook = result.scalar_one_or_none()
-        if not ebook:
-            raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
+    )
+    ebook = result.scalar_one_or_none()
+    if not ebook:
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
 
-        # Check if already on waitlist
-        existing = await db.execute(
-            select(IndieEbookWaitlist).where(
-                IndieEbookWaitlist.ebook_id == ebook_id,
-                IndieEbookWaitlist.user_id == current_user.id
-            )
+    # Check if already on waitlist
+    existing = await db.execute(
+        select(IndieEbookWaitlist).where(
+            IndieEbookWaitlist.ebook_id == ebook_id,
+            IndieEbookWaitlist.user_id == current_user.id
         )
-        if existing.scalar_one_or_none():
-            raise HTTPException(status_code=400, detail=error_detail("ALREADY_ON_WAITLIST"))
+    )
+    if existing.scalar_one_or_none():
+        raise HTTPException(status_code=400, detail=error_detail("ALREADY_ON_WAITLIST"))
 
-        lending_service = get_lending_service()
-        entry = await lending_service.join_waitlist(ebook_id, current_user.id, db)
+    lending_service = get_lending_service()
+    entry = await lending_service.join_waitlist(ebook_id, current_user.id, db)
 
-        # Estimate wait time based on average borrow duration
-        estimated_days = entry.position * ebook.borrow_duration_days // ebook.total_copies
+    # Estimate wait time based on average borrow duration
+    estimated_days = entry.position * ebook.borrow_duration_days // ebook.total_copies
 
-        return WaitlistResponse(
-            ebook_id=ebook_id,
-            ebook_title=ebook.title,
-            position=entry.position,
-            estimated_wait_days=estimated_days,
-            created_at=entry.created_at
-        )
+    return WaitlistResponse(
+        ebook_id=ebook_id,
+        ebook_title=ebook.title,
+        position=entry.position,
+        estimated_wait_days=estimated_days,
+        created_at=entry.created_at
+    )
 
 
 # ============================================================================
@@ -382,72 +253,59 @@ async def download_ebook(
     - 304 Not Modified: If ETag matches (cache hit)
     - 416 Range Not Satisfiable: Invalid range requested
     """
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        patron_hash = generate_patron_hash(current_user.id)
-        try:
-            # access_token is used as the access_id for MetisLib
-            return await client.get_download_url(int(access_token), patron_hash)
-        except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail=error_detail("INVALID_ACCESS_TOKEN"))
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
-        except (ValueError, MetisLibError) as e:
-            raise HTTPException(status_code=502, detail=str(e))
-    else:
-        result = await db.execute(
-            select(IndieEbookBorrow)
-            .options(selectinload(IndieEbookBorrow.ebook))
-            .where(IndieEbookBorrow.access_token == access_token)
-        )
-        borrow = result.scalar_one_or_none()
+    result = await db.execute(
+        select(IndieEbookBorrow)
+        .options(selectinload(IndieEbookBorrow.ebook))
+        .where(IndieEbookBorrow.access_token == access_token)
+    )
+    borrow = result.scalar_one_or_none()
 
-        if not borrow:
-            raise HTTPException(status_code=404, detail=error_detail("INVALID_ACCESS_TOKEN"))
+    if not borrow:
+        raise HTTPException(status_code=404, detail=error_detail("INVALID_ACCESS_TOKEN"))
 
-        if not borrow.is_active():
-            raise HTTPException(status_code=403, detail=error_detail("BORROW_EXPIRED"))
+    if not borrow.is_active():
+        raise HTTPException(status_code=403, detail=error_detail("BORROW_EXPIRED"))
 
-        if borrow.download_count >= borrow.max_downloads:
-            raise HTTPException(status_code=403, detail=error_detail("DOWNLOAD_LIMIT_REACHED"))
+    if borrow.download_count >= borrow.max_downloads:
+        raise HTTPException(status_code=403, detail=error_detail("DOWNLOAD_LIMIT_REACHED"))
 
-        ebook = borrow.ebook
-        if not ebook.file_path:
-            raise HTTPException(status_code=404, detail=error_detail("FILE_NOT_FOUND"))
+    ebook = borrow.ebook
+    if not ebook.file_path:
+        raise HTTPException(status_code=404, detail=error_detail("FILE_NOT_FOUND"))
 
-        file_service = get_file_service()
-        file_path = file_service.get_file_path(ebook.file_path)
+    file_service = get_file_service()
+    file_path = file_service.get_file_path(ebook.file_path)
 
-        if not file_path:
-            raise HTTPException(status_code=404, detail=error_detail("FILE_NOT_ON_SERVER"))
+    if not file_path:
+        raise HTTPException(status_code=404, detail=error_detail("FILE_NOT_ON_SERVER"))
 
-        # Only increment download count on initial request (not range requests)
-        range_header = request.headers.get("range")
-        if not range_header:
-            borrow.download_count += 1
-            await db.commit()
+    # Only increment download count on initial request (not range requests)
+    range_header = request.headers.get("range")
+    if not range_header:
+        borrow.download_count += 1
+        await log_ebook_event(db, current_user.id, "indie", "download", ebook.title, source_ref_id=borrow.id)
+        await db.commit()
 
-        # Determine content type
-        content_types = {
-            EbookFormat.PDF: "application/pdf",
-            EbookFormat.EPUB: "application/epub+zip",
-            EbookFormat.MOBI: "application/x-mobipocket-ebook",
-            EbookFormat.AZW3: "application/vnd.amazon.ebook",
-        }
-        content_type = content_types.get(ebook.file_format, "application/octet-stream")
+    # Determine content type
+    content_types = {
+        EbookFormat.PDF: "application/pdf",
+        EbookFormat.EPUB: "application/epub+zip",
+        EbookFormat.MOBI: "application/x-mobipocket-ebook",
+        EbookFormat.AZW3: "application/vnd.amazon.ebook",
+    }
+    content_type = content_types.get(ebook.file_format, "application/octet-stream")
 
-        # Safe filename
-        safe_filename = f"{ebook.title.replace('/', '_')}.{ebook.file_format.value}"
+    # Safe filename
+    safe_filename = f"{ebook.title.replace('/', '_')}.{ebook.file_format.value}"
 
-        # Return range-aware response with streaming support
-        return await create_range_response(
-            request=request,
-            file_path=str(file_path),
-            media_type=content_type,
-            filename=safe_filename,
-            include_etag=True
-        )
+    # Return range-aware response with streaming support
+    return await create_range_response(
+        request=request,
+        file_path=str(file_path),
+        media_type=content_type,
+        filename=safe_filename,
+        include_etag=True
+    )
 
 
 # ============================================================================

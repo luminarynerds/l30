@@ -33,11 +33,7 @@ import {
   type ContentRating,
 } from '@/api/indie-api'
 
-const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
-  general: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  teen: { label: '13+', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
-  mature: { label: '18+', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
-}
+import { getRatingInfo } from '@/utils/content-ratings'
 
 const GENRES = [
   'Fiction',
@@ -64,7 +60,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
 }): React.ReactElement {
   const { user } = useAuth()
   const isAvailable = ebook.available_copies > 0
-  const ratingInfo = CONTENT_RATING_LABELS[ebook.content_rating] ?? { label: 'Unrated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' }
+  const ratingInfo = getRatingInfo(ebook.content_rating)
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow">

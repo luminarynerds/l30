@@ -1,11 +1,15 @@
 """Mock MetisLib backend for demo/development without external API."""
 import logging
+from datetime import datetime, timedelta, timezone
 
 logger = logging.getLogger(__name__)
 
 
 class MetisLibMockClient:
     """Mock MetisLib client returning realistic ebook catalog data."""
+
+    _active_borrows: dict[str, list[dict]] = {}
+    _next_access_id: int = 2000
 
     # Simplified mock data for 14 indie ebooks
     MOCK_EBOOKS = [
@@ -180,28 +184,54 @@ class MetisLibMockClient:
         }
 
     async def checkout(self, ebook_id: int, patron_hash: str) -> dict:
-        """Borrow an ebook."""
+        """Borrow an ebook and track it in-memory."""
         ebook = await self.get_ebook(ebook_id)
-        return {
-            "access_id": 1001,
+        MetisLibMockClient._next_access_id += 1
+        access_id = MetisLibMockClient._next_access_id
+        expires = (datetime.now(timezone.utc) + timedelta(days=21)).isoformat()
+        record = {
+            "access_id": access_id,
             "ebook_id": ebook_id,
+            "title": ebook["title"],
+            "author_name": ebook["author_name"],
+            "cover_url": ebook.get("cover_url"),
+            "format": ebook.get("format", "epub"),
             "status": "active",
-            "expires_at": "2026-04-09T00:00:00Z",
+            "expires_at": expires,
             "download_url": f"https://metislib.local/download/{ebook_id}",
         }
+        MetisLibMockClient._active_borrows.setdefault(patron_hash, []).append(record)
+        return record
 
     async def get_patron_checkouts(self, patron_hash: str) -> list[dict]:
-        """Get user's current checkouts."""
+        """Get user's current checkouts from session tracking."""
+        borrows = MetisLibMockClient._active_borrows.get(patron_hash, [])
+        active = [b for b in borrows if b["status"] == "active"]
+        if active:
+            return active
+        # Fallback demo checkout when no session borrows exist
         return [
             {
                 "access_id": 1001,
                 "ebook_id": 1,
                 "title": "The Moss Grows Back",
                 "author_name": "Sage Holloway",
+                "cover_url": None,
+                "format": "pdf",
                 "status": "active",
                 "expires_at": "2026-04-09T00:00:00Z",
+                "download_url": "https://metislib.local/download/1",
             }
         ]
+
+    async def return_ebook(self, access_id: int, patron_hash: str, rating: int | None = None) -> dict:
+        """Return an ebook and remove from session tracking."""
+        borrows = MetisLibMockClient._active_borrows.get(patron_hash, [])
+        for b in borrows:
+            if b["access_id"] == access_id:
+                b["status"] = "returned"
+                return {"access_id": access_id, "status": "returned", "rating": rating}
+        return {"access_id": access_id, "status": "returned", "rating": rating}
 
     async def place_hold(self, ebook_id: int, patron_hash: str) -> dict:
         """Place a hold on an ebook."""

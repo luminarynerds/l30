@@ -45,11 +45,7 @@ import {
 import { useTranslation } from '@/i18n'
 import EbookActionPanel from '@/components/indie/EbookActionPanel'
 
-const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
-  general: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  teen: { label: '13+', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
-  mature: { label: '18+', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
-}
+import { getRatingInfo } from '@/utils/content-ratings'
 
 function StarRating({ rating }: { rating: number }): React.ReactElement {
   const { t } = useTranslation()
@@ -69,7 +65,7 @@ function StarRating({ rating }: { rating: number }): React.ReactElement {
 }
 
 function RecommendationCard({ book }: { book: BookCard }): React.ReactElement {
-  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating] ?? { label: 'Unrated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' }
+  const ratingInfo = getRatingInfo(book.content_rating)
   return (
     <Link
       to={`/indie/book/${book.slug}`}
@@ -239,7 +235,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
     )
   }
 
-  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating] ?? { label: 'Unrated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' }
+  const ratingInfo = getRatingInfo(book.content_rating)
   const isAvailable = book.available_copies > 0
 
   return (
