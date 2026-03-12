@@ -244,7 +244,7 @@ def ebook_to_card(ebook: IndieEbook) -> BookCardResponse:
 # Book Detail Page
 # ============================================================================
 
-@router.get("/book/{slug}", response_model=BookDetailResponse)
+@router.get("/book/{slug}")
 async def get_book_detail(
     slug: str,
     db: AsyncSession = Depends(get_db)
@@ -302,7 +302,7 @@ async def get_book_detail(
     )
 
 
-@router.get("/book/{slug}/recommendations", response_model=List[BookCardResponse])
+@router.get("/book/{slug}/recommendations")
 async def get_book_recommendations(
     slug: str,
     limit: int = Query(6, ge=1, le=20),
