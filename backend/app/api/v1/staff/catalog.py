@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
@@ -148,6 +149,11 @@ async def staff_create_catalog_item(
     db.add(item)
     await db.commit()
     await db.refresh(item)
+    # Eagerly load images relationship for response serialization
+    result = await db.execute(
+        select(CatalogItem).where(CatalogItem.id == item.id).options(selectinload(CatalogItem.images))
+    )
+    item = result.scalar_one()
     return item
 
 
@@ -158,7 +164,12 @@ async def staff_get_catalog_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Get a catalog item by ID (staff only)."""
-    item = await get_or_404(db, CatalogItem, item_id, "Item not found")
+    result = await db.execute(
+        select(CatalogItem).where(CatalogItem.id == item_id).options(selectinload(CatalogItem.images))
+    )
+    item = result.scalar_one_or_none()
+    if not item:
+        raise HTTPException(status_code=404, detail="Item not found")
     return item
 
 
@@ -178,6 +189,10 @@ async def staff_update_catalog_item(
 
     await db.commit()
     await db.refresh(item)
+    result = await db.execute(
+        select(CatalogItem).where(CatalogItem.id == item.id).options(selectinload(CatalogItem.images))
+    )
+    item = result.scalar_one()
     return item
 
 
@@ -284,6 +299,10 @@ async def enhance_catalog_item_from_google_books(
     # Save updates
     await db.commit()
     await db.refresh(enhanced_item)
+    result = await db.execute(
+        select(CatalogItem).where(CatalogItem.id == enhanced_item.id).options(selectinload(CatalogItem.images))
+    )
+    enhanced_item = result.scalar_one()
 
     return enhanced_item
 

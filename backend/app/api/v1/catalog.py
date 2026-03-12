@@ -1005,6 +1005,144 @@ async def get_catalog_item_by_id(
     return response_data
 
 
+@router.get("/advanced-search", response_model=dict)
+async def get_advanced_search_options(
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get available options and documentation for advanced catalog search.
+
+    Returns supported fields, operators, and example queries.
+    """
+    return {
+        "supported_fields": ["title", "author", "artist", "director", "subject", "isbn", "publisher", "brand", "platform"],
+        "supported_operators": ["AND", "OR", "NOT"],
+        "filters": {
+            "item_type": "book|dvd|audiobook|magazine|digital",
+            "status": "available|checked_out|on_order",
+            "publication_year_min": "integer",
+            "publication_year_max": "integer",
+            "location": "string"
+        },
+        "pagination": {
+            "page": "integer (minimum 1)",
+            "per_page": "integer (1-100, default 20)"
+        },
+        "example_request": {
+            "queries": [
+                {"field": "title", "value": "python", "operator": "AND"},
+                {"field": "author", "value": "guido", "operator": "OR"}
+            ],
+            "filters": {
+                "item_type": "book",
+                "status": "available"
+            }
+        }
+    }
+
+
+@router.get("/special/new-arrivals", response_model=CatalogNewArrivalsResponse)
+@limiter.limit("60/minute")
+async def get_new_arrivals(
+    request: Request,
+    days: int = Query(30, ge=1, le=90, description="Days back to look"),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    page: int = Query(1, ge=1),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get items added in the last N days, sorted by newest first"""
+    from datetime import datetime, timedelta, timezone
+
+    cutoff_date = datetime.now(timezone.utc) - timedelta(days=days)
+
+    count_query = select(func.count(CatalogItem.id)).where(
+        CatalogItem.created_at >= cutoff_date
+    )
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    offset = (page - 1) * per_page
+    query = (
+        select(CatalogItem)
+        .options(selectinload(CatalogItem.images))
+        .where(CatalogItem.created_at >= cutoff_date)
+        .order_by(CatalogItem.created_at.desc())
+        .offset(offset)
+        .limit(per_page)
+    )
+
+    result = await db.execute(query)
+    items = result.scalars().all()
+
+    return {
+        "items": [CatalogItemResponse.model_validate(item) for item in items],
+        "total": total,
+        "page": page,
+        "per_page": per_page,
+        "pages": (total + per_page - 1) // per_page,
+        "days": days,
+    }
+
+
+@router.get("/export/marc", response_class=Response)
+@limiter.limit("10/minute")
+async def export_catalog_marc_batch(
+    request: Request,
+    format: str = Query("binary", description="Export format: binary or marcxml"),
+    item_type: ItemType | None = Query(None, description="Filter by item type"),
+    status: ItemStatus | None = Query(None, description="Filter by status"),
+    location: str | None = Query(None, description="Filter by location"),
+    limit: int = Query(100, ge=1, le=1000, description="Max items to export"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Export catalog items as batch MARC21 records."""
+    query = select(CatalogItem).order_by(CatalogItem.id)
+    if item_type:
+        query = query.where(CatalogItem.item_type == item_type)
+    if status:
+        query = query.where(CatalogItem.status == status)
+    if location:
+        location_escaped = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
+    query = query.limit(limit)
+    result = await db.execute(query)
+    items = result.scalars().all()
+    if not items:
+        raise HTTPException(status_code=404, detail="No items found matching criteria")
+    try:
+        if format == "binary":
+            records = [catalog_marc_service.create_marc_record(item) for item in items]
+            marc_data = catalog_marc_service.export_marc21_batch(records)
+            return Response(
+                content=marc_data,
+                media_type="application/marc",
+                headers={"Content-Disposition": f"attachment; filename=LSC-catalog-export-{len(items)}-records.mrc"},
+            )
+        elif format == "marcxml":
+            records = [catalog_marc_service.create_marc_record(item) for item in items]
+            marc_xml = catalog_marc_service.export_marcxml_batch(records)
+            return Response(
+                content=marc_xml,
+                media_type="application/xml",
+                headers={"Content-Disposition": f"attachment; filename=LSC-catalog-export-{len(items)}-records.xml"},
+            )
+        else:
+            raise HTTPException(status_code=400, detail="Invalid format. Use 'binary' or 'marcxml'")
+    except Exception:
+        logger.exception("Failed to export batch MARC")
+        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
+
+
+@router.get("/bulk-update")
+async def get_bulk_update_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get status of /bulk-update operation."""
+    return {"status": "pending", "processed": 0, "total": 0}
+
+
 @router.get("/{item_id}", response_model=CatalogItemResponse)
 @limiter.limit("120/minute")
 async def get_catalog_item(
@@ -1103,42 +1241,6 @@ async def delete_catalog_item(
 
     # Invalidate catalog search cache since item was removed
     await invalidate_catalog_cache()
-
-
-@router.get("/advanced-search", response_model=dict)
-async def get_advanced_search_options(
-    db: AsyncSession = Depends(get_db),
-):
-    """
-    Get available options and documentation for advanced catalog search.
-
-    Returns supported fields, operators, and example queries.
-    """
-    return {
-        "supported_fields": ["title", "author", "artist", "director", "subject", "isbn", "publisher", "brand", "platform"],
-        "supported_operators": ["AND", "OR", "NOT"],
-        "filters": {
-            "item_type": "book|dvd|audiobook|magazine|digital",
-            "status": "available|checked_out|on_order",
-            "publication_year_min": "integer",
-            "publication_year_max": "integer",
-            "location": "string"
-        },
-        "pagination": {
-            "page": "integer (minimum 1)",
-            "per_page": "integer (1-100, default 20)"
-        },
-        "example_request": {
-            "queries": [
-                {"field": "title", "value": "python", "operator": "AND"},
-                {"field": "author", "value": "guido", "operator": "OR"}
-            ],
-            "filters": {
-                "item_type": "book",
-                "status": "available"
-            }
-        }
-    }
 
 
 @router.post("/advanced-search", response_model=CatalogAdvancedSearchResponse)
@@ -1417,48 +1519,6 @@ async def simple_advanced_search(
     }
 
 
-@router.get("/special/new-arrivals", response_model=CatalogNewArrivalsResponse)
-@limiter.limit("60/minute")
-async def get_new_arrivals(
-    request: Request,
-    days: int = Query(30, ge=1, le=90, description="Days back to look"),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
-    page: int = Query(1, ge=1),
-    db: AsyncSession = Depends(get_db),
-):
-    """Get items added in the last N days, sorted by newest first"""
-    from datetime import datetime, timedelta, timezone
-
-    cutoff_date = datetime.now(timezone.utc) - timedelta(days=days)
-
-    count_query = select(func.count(CatalogItem.id)).where(
-        CatalogItem.created_at >= cutoff_date
-    )
-    total_result = await db.execute(count_query)
-    total = total_result.scalar() or 0
-
-    offset = (page - 1) * per_page
-    query = (
-        select(CatalogItem)
-        .where(CatalogItem.created_at >= cutoff_date)
-        .order_by(CatalogItem.created_at.desc())
-        .offset(offset)
-        .limit(per_page)
-    )
-
-    result = await db.execute(query)
-    items = result.scalars().all()
-
-    return {
-        "items": [CatalogItemResponse.model_validate(item) for item in items],
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-        "pages": (total + per_page - 1) // per_page,
-        "days": days,
-    }
-
-
 @router.get("/{item_id}/marc", response_class=Response)
 @limiter.limit("30/minute")
 async def export_item_marc(
@@ -1520,76 +1580,6 @@ async def export_item_marc(
         raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 
 
-@router.get("/export/marc", response_class=Response)
-@limiter.limit("10/minute")
-async def export_catalog_marc_batch(
-    request: Request,
-    format: str = Query("binary", description="Export format: binary or marcxml"),
-    item_type: ItemType | None = Query(None, description="Filter by item type"),
-    status: ItemStatus | None = Query(None, description="Filter by status"),
-    location: str | None = Query(None, description="Filter by location"),
-    limit: int = Query(100, ge=1, le=1000, description="Max items to export"),
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
-):
-    """
-    Export catalog items as batch MARC21 records.
-
-    Staff-only endpoint for bulk exporting catalog records for ILS integration.
-
-    Supports filtering by type, status, and location.
-    Maximum 1000 records per export.
-    """
-    query = select(CatalogItem).order_by(CatalogItem.id)
-
-    # Apply filters
-    if item_type:
-        query = query.where(CatalogItem.item_type == item_type)
-    if status:
-        query = query.where(CatalogItem.status == status)
-    if location:
-        location_escaped = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
-
-    query = query.limit(limit)
-
-    result = await db.execute(query)
-    items = result.scalars().all()
-
-    if not items:
-        raise HTTPException(status_code=404, detail="No items found matching criteria")
-
-    try:
-        if format == "binary":
-            records = [catalog_marc_service.create_marc_record(item) for item in items]
-            marc_data = catalog_marc_service.export_marc21_batch(records)
-            return Response(
-                content=marc_data,
-                media_type="application/marc",
-                headers={
-                    "Content-Disposition": f"attachment; filename=LSC-catalog-export-{len(items)}-records.mrc"
-                },
-            )
-        elif format == "marcxml":
-            records = [catalog_marc_service.create_marc_record(item) for item in items]
-            marc_xml = catalog_marc_service.export_marcxml_batch(records)
-            return Response(
-                content=marc_xml,
-                media_type="application/xml",
-                headers={
-                    "Content-Disposition": f"attachment; filename=LSC-catalog-export-{len(items)}-records.xml"
-                },
-            )
-        else:
-            raise HTTPException(
-                status_code=400,
-                detail="Invalid format. Use 'binary' or 'marcxml'",
-            )
-    except Exception:
-        logger.exception("Failed to export batch MARC")
-        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
-
-
 @router.get("/{item_id}/fetch-cover", response_model=CatalogItemResponse)
 @limiter.limit("30/minute")
 @router.post("/{item_id}/fetch-cover", response_model=CatalogItemResponse)
@@ -1624,13 +1614,16 @@ async def fetch_cover_for_item(
     if cover_url:
         item.cover_url = cover_url
         await db.commit()
-        await db.refresh(item)
         await invalidate_catalog_cache()
         logger.info(f"Updated cover for catalog item {item_id}: {cover_url}")
     else:
         logger.info(f"No cover found for catalog item {item_id}")
 
-    return item
+    # Re-fetch with eager loading for response serialization
+    result = await db.execute(
+        select(CatalogItem).where(CatalogItem.id == item_id).options(selectinload(CatalogItem.images))
+    )
+    return result.scalar_one()
 
 
 @router.post("/covers/populate", response_model=CoverPopulateResponse)
@@ -1760,17 +1753,6 @@ async def get_cover_stats(
         "with_isbn_no_cover": with_isbn_no_cover,
         "coverage_percent": round(coverage_percent, 1),
     }
-
-
-@router.get("/bulk-update")
-async def get_bulk_update_status(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get status of /bulk-update operation."""
-    return {"status": "pending", "processed": 0, "total": 0}
-
-
 
 
 # ============================================================================

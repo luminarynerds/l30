@@ -5,7 +5,7 @@ Discreet panic alert system for staff safety.
 """
 
 from datetime import datetime
-from typing import Optional
+from typing import Any, Optional
 
 from pydantic import BaseModel, Field
 
@@ -53,6 +53,11 @@ class PanicAlertResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class PanicAlertDetailedResponse(PanicAlertResponse):
+    """Detailed panic alert response with responder info."""
+    responders: list[Any] = []
 
 
 class PanicAlertListResponse(BaseModel):

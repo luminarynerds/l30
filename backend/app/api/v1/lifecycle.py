@@ -1,7 +1,7 @@
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
@@ -48,6 +48,60 @@ async def create_lifecycle_event(
     db.add(event)
     await db.flush()
     return event
+
+
+@router.get("/search")
+async def search_items_for_lifecycle(
+    q: str = Query(..., min_length=1, description="Search by title, author, or barcode"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Search catalog items and copies by title, author, or barcode.
+    Returns matching items with their copy info for lifecycle lookup.
+    """
+    await require_staff(current_user)
+    term = f"%{q.strip()}%"
+
+    result = await db.execute(
+        select(
+            ItemCopy.id.label("copy_id"),
+            ItemCopy.barcode,
+            ItemCopy.condition,
+            CatalogItem.id.label("catalog_item_id"),
+            CatalogItem.title,
+            CatalogItem.author,
+            CatalogItem.isbn,
+            CatalogItem.call_number,
+        )
+        .join(CatalogItem, CatalogItem.id == ItemCopy.catalog_item_id)
+        .where(
+            or_(
+                CatalogItem.title.ilike(term),
+                CatalogItem.author.ilike(term),
+                CatalogItem.isbn.ilike(term),
+                CatalogItem.call_number.ilike(term),
+                ItemCopy.barcode.ilike(term),
+            )
+        )
+        .order_by(CatalogItem.title)
+        .limit(50)
+    )
+    rows = result.all()
+
+    return [
+        {
+            "copy_id": row.copy_id,
+            "barcode": row.barcode,
+            "condition": row.condition,
+            "catalog_item_id": row.catalog_item_id,
+            "title": row.title,
+            "author": row.author,
+            "isbn": row.isbn,
+            "call_number": row.call_number,
+        }
+        for row in rows
+    ]
 
 
 @router.get("/item-copy/{copy_id}", response_model=LifecycleTimelineResponse)

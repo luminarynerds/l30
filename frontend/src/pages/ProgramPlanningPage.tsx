@@ -200,6 +200,7 @@ function TemplateLibraryTab({
   showCopyFromProgramModal: boolean
   setShowCopyFromProgramModal: (v: boolean) => void
 }) {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
 
   const { data: templates, isLoading } = useQuery({

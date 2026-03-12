@@ -60,6 +60,7 @@ const ITEM_STATUSES = [
 interface FormData {
   title: string; author: string; isbn: string; item_type: string; publication_year: string; publisher: string;
   description: string; subjects: string; location: string; barcode: string; status: string; cover_url: string;
+  edition: string; page_count: string; series_name: string; series_number: string; is_large_print: boolean;
   director: string; actors: string; runtime_minutes: string; media_format: string; content_rating: string;
   disc_count: string; studio: string;
   artist: string; track_count: string; music_genre: string;
@@ -70,6 +71,7 @@ interface FormData {
 const emptyForm: FormData = {
   title: "", author: "", isbn: "", item_type: "book", publication_year: "", publisher: "",
   description: "", subjects: "", location: "", barcode: "", status: "available", cover_url: "",
+  edition: "", page_count: "", series_name: "", series_number: "", is_large_print: false,
   director: "", actors: "", runtime_minutes: "", media_format: "", content_rating: "",
   disc_count: "", studio: "",
   artist: "", track_count: "", music_genre: "",
@@ -336,6 +338,11 @@ export default function StaffCatalogingPage(): React.ReactElement {
       publication_year: item.publication_year?.toString() || "", publisher: item.publisher || "",
       description: item.description || "", subjects: item.subjects || "", location: item.location || "",
       barcode: item.barcode || "", status: item.status || "available", cover_url: item.cover_url || "",
+      edition: (item as Record<string, unknown>).edition as string || "",
+      page_count: (item as Record<string, unknown>).page_count ? String((item as Record<string, unknown>).page_count) : "",
+      series_name: (item as Record<string, unknown>).series_name as string || "",
+      series_number: (item as Record<string, unknown>).series_number as string || "",
+      is_large_print: !!(item as Record<string, unknown>).is_large_print,
       director: item.director || "", actors: item.actors || "", runtime_minutes: item.runtime_minutes?.toString() || "",
       media_format: item.media_format || "", content_rating: item.content_rating || "",
       disc_count: item.disc_count?.toString() || "", studio: item.studio || "",
@@ -366,7 +373,9 @@ export default function StaffCatalogingPage(): React.ReactElement {
   }
 
   const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target
+    const target = e.target
+    const { name } = target
+    const value = target instanceof HTMLInputElement && target.type === 'checkbox' ? target.checked : target.value
     setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
@@ -407,6 +416,11 @@ export default function StaffCatalogingPage(): React.ReactElement {
       if (formData.barcode.trim()) payload.barcode = formData.barcode.trim()
       if (formData.status) payload.status = formData.status
       if (formData.cover_url.trim()) payload.cover_url = formData.cover_url.trim()
+      if (formData.edition.trim()) payload.edition = formData.edition.trim()
+      if (formData.page_count) payload.page_count = parseInt(formData.page_count)
+      if (formData.series_name.trim()) payload.series_name = formData.series_name.trim()
+      if (formData.series_number.trim()) payload.series_number = formData.series_number.trim()
+      if (formData.is_large_print) payload.is_large_print = true
       if (formData.director.trim()) payload.director = formData.director.trim()
       if (formData.actors.trim()) payload.actors = formData.actors.trim()
       if (formData.runtime_minutes) payload.runtime_minutes = parseInt(formData.runtime_minutes)
@@ -531,13 +545,8 @@ export default function StaffCatalogingPage(): React.ReactElement {
   if (!user || user.role === "PATRON") return <></>
 
   return (
-    <StaffLayout title="Catalog Management">
-          {/* Header */}
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Catalog Management</h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Add, edit, and manage library items</p>
-            </div>
+    <StaffLayout title="Catalog Management" subtitle="Add, edit, and manage library items">
+          <div className="flex items-center justify-end">
             <button onClick={openAddForm} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors">
               <Plus aria-hidden="true" className="w-4 h-4" />Add Item
             </button>
