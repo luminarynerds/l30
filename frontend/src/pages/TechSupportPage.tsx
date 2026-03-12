@@ -193,7 +193,7 @@ export default function TechSupportPage(): React.ReactElement {
             links: [
               { name: 'Connect to Library WiFi', url: '#' },
               { name: 'Troubleshoot Connection Issues', url: '#' },
-              { name: 'WiFi Hotspot Info', url: '#' },
+              { name: 'WiFi Hotspot Info', url: '/catalog?q=hotspot' },
             ],
           },
           {
