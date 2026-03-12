@@ -170,29 +170,18 @@ async def list_cards(
     Returns a paginated list of cards sorted by issue date descending.
     Only active cards are included; expired or revoked cards are excluded.
     """
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        patron_hash = generate_patron_hash(current_user.id)
-        try:
-            return await client.get_patron_cards(patron_hash, page=page, per_page=page_size)
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-    else:
-        service = get_digital_access_service()
-        try:
-            cards, total = await service.get_user_cards(db, current_user.id, page, page_size)
-        except ValueError as e:
-            raise HTTPException(status_code=http_status.HTTP_400_BAD_REQUEST, detail=str(e))
+    service = get_digital_access_service()
+    try:
+        cards, total = await service.get_user_cards(db, current_user.id, page, page_size)
+    except ValueError as e:
+        raise HTTPException(status_code=http_status.HTTP_400_BAD_REQUEST, detail=str(e))
 
-        return CardListResponse(
-            items=[CardResponse.model_validate(c) for c in cards],
-            page=page,
-            page_size=page_size,
-            total=total,
-        )
+    return CardListResponse(
+        items=[CardResponse.model_validate(c) for c in cards],
+        page=page,
+        page_size=page_size,
+        total=total,
+    )
 
 
 @router.get("/cards/{card_id}", response_model=CardResponse)

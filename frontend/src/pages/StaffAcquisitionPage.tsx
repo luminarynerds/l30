@@ -13,7 +13,6 @@ import { API_BASE as API_ROOT } from '@/api/types'
 import { useTranslation } from '@/i18n'
 
 const API_BASE = `${API_ROOT}/acquisition`
-  const { t } = useTranslation()
 const RELEASES_API = `${API_BASE}/releases`
 
 interface Fund { id: number; code: string; name: string; fiscal_year: number; allocated_amount: number; encumbered_amount: number; spent_amount: number; available_amount: number; status: string }
@@ -381,8 +380,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
   if (!user || user.role === "PATRON") return <></>
 
   return (
-    <StaffLayout title="Acquisitions">
-          <div><h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Acquisitions</h1><p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffAcquisition.manageFundsVendorsAndPurchase')}</p></div>
+    <StaffLayout title="Acquisitions" subtitle={t('staffAcquisition.manageFundsVendorsAndPurchase')}>
           <WorkflowNextStep
             currentStage="Acquisition"
             nextStage="Cataloging"

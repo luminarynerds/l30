@@ -52,7 +52,12 @@ async def get_public_documents(
     )
     if document_type:
         query = query.where(BoardDocument.document_type == document_type)
-    query = query.order_by(BoardDocument.published_date.desc()).limit(limit)
+    query = (
+        query
+        .options(selectinload(BoardDocument.created_by), selectinload(BoardDocument.published_by))
+        .order_by(BoardDocument.published_date.desc())
+        .limit(limit)
+    )
 
     result = await db.execute(query)
     return result.scalars().all()

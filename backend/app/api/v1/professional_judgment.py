@@ -19,8 +19,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...models.professional_judgment import (
-    Committee,
-    CommitteeMember,
+    StaffCommittee as Committee,
+    StaffCommitteeMember as CommitteeMember,
     ExpertiseRecognition,
     MembershipStatus,
     PolicyFeedback,

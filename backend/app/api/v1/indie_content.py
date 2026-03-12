@@ -43,7 +43,7 @@ from .auth import get_current_user
 from ...services.indie_ebook_service import get_file_service
 from ...services.virus_scanner import get_virus_scanner, ScanResult
 from ...core.file_validation import validate_file_type, validate_file_size
-from .._core.indie_common import (
+from ._core.indie_common import (
     get_author_profile, get_author_ebook, check_duplicate_title,
     log_author_action, log_ebook_action
 )
