@@ -181,7 +181,6 @@ class MetisLibMockClient:
 
     async def checkout(self, ebook_id: int, patron_hash: str) -> dict:
         """Borrow an ebook."""
-        ebook = await self.get_ebook(ebook_id)
         return {
             "access_id": 1001,
             "ebook_id": ebook_id,

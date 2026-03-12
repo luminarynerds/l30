@@ -102,6 +102,9 @@ async def borrow_ebook(
             raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
         except MetisLibError as e:
             raise HTTPException(status_code=502, detail=str(e))
+        except Exception as e:
+            logger.error(f"Unexpected error during MetisLib checkout for ebook {borrow_request.ebook_id}: {e}", exc_info=True)
+            raise HTTPException(status_code=502, detail="Ebook checkout failed")
     else:
         result = await db.execute(
             select(IndieEbook)
