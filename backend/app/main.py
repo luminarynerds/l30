@@ -22,7 +22,7 @@ from .api.v1.indie import (
     accessibility as indie_accessibility,
 )
 from .api.v1 import (
-    acquisition_external, acquisition_selection, acquisition_vendors, admin, admin_analytics,
+    acquisition_external, acquisition_po, acquisition_selection, acquisition_vendors, admin, admin_analytics,
     annual_reports, api_status, audiobooks, audit_logs, audit_reversal,
     bibframe_catalog, book_challenges, book_clubs, book_clubs_patron, branches,
     cipa_compliance, comic_cataloging, content_flags, database_subscriptions, delivery_requests,
@@ -57,11 +57,80 @@ from .api.v1 import (
     staff_lost_damaged, unified_reports, workflows,
 )
 from .api.v1 import demo
+from .api.v1.staff import catalog as staff_catalog
 from .api.v1.staff import dashboard as staff_dashboard
 from .api.v1.staff import picks as staff_picks
 from .api.v1.staff import patron_operations as staff_patron_operations
 from .api.v1.staff import safety as staff_safety
 from .api.v1.staff import medical_emergency_alerts as staff_medical_alerts
+from .api.v1.staff import rooms as staff_rooms
+
+# --- Batch 4: Previously unregistered top-level modules ---
+from .api.v1 import (
+    beta_feedback, board_committees, board_meeting_prep, board_motions,
+    cache_dashboard, cannabis_strains, collectible_cards, digital_access,
+    edi, emergency_routing, fair_scheduling, faq_chatbot,
+    feedbooks, found_items, free_ebooks, gutenberg,
+    health as health_router_mod, import_routes, indie_content, indie_engagement,
+    indie_marc, indie_recommendations, indie_review, indie_royalties,
+    indie_stripe_connect, intelligent_scheduling, journey_analytics, joy_capture,
+    law_enforcement, lcsh, library_documents, librivox,
+    link_health, literacy_learners, literacy_matching, literacy_outcomes,
+    literacy_tutors, manga_cataloging, manybooks, meta_tags,
+    migration_wizard, open_library, overdrive_webhooks, partner_collaboration,
+    patron_boundaries, patron_claims_returned, patron_ws, perfectionism_antidotes,
+    professional_judgment, publishers, rubrics, scheduler_admin,
+    standard_ebooks, strategic_admin, strategic_board,
+    strategic_goals, strategic_milestones, strategic_plans,
+    task_batching, teen_volunteer, undo_operations, work_relationships,
+)
+from .api.v1 import print as print_router_mod
+
+# --- Batch 4: Previously unregistered sub-package modules ---
+from .api.v1.board import (
+    action_items as board_action_items, attendance as board_attendance,
+    committees as board_sub_committees, documents as board_documents,
+    meetings as board_meetings, members as board_members,
+    minutes as board_minutes, motions as board_sub_motions,
+    notices as board_notices, pdf_exports as board_pdf_exports,
+    reports as board_reports, voting as board_voting,
+)
+from .api.v1.indie import (
+    analytics as indie_sub_analytics, audiobooks as indie_audiobooks,
+    content as indie_sub_content, ebooks as indie_ebooks,
+    engagement as indie_sub_engagement, marc as indie_sub_marc,
+    recommendations as indie_sub_recommendations, review as indie_sub_review,
+    vault as indie_vault,
+)
+from .api.v1.legal import (
+    calculators as legal_calculators, clinics as legal_clinics,
+    collections as legal_collections, compliance as legal_compliance,
+    courts as legal_courts, documents as legal_documents,
+    emergency as legal_emergency, forms as legal_forms,
+    glossary as legal_glossary, guides as legal_guides,
+    packets as legal_packets, providers as legal_providers,
+    reporting as legal_reporting, reviews as legal_reviews,
+    wizard as legal_wizard,
+)
+from .api.v1.staff import (
+    collection_alerts as staff_collection_alerts, directory as staff_directory,
+    error_recovery as staff_error_recovery, knowledge as staff_knowledge,
+    medical_emergency_alerts as staff_medical_emergency_alerts,
+    outreach as staff_outreach, patrons_account as staff_patrons_account,
+    reports as staff_reports, staff_search as staff_staff_search,
+    training as staff_training_sub,
+)
+from .api.v1.staff_lost_damaged import (
+    claims_returned as sld_claims_returned, damaged_items as sld_damaged_items,
+    item_issues_unified as sld_item_issues_unified, lost_items as sld_lost_items,
+    reports as sld_reports,
+)
+from .api.v1.strategic import (
+    analytics as strategic_sub_analytics, attachments as strategic_attachments,
+    collaboration as strategic_collaboration, goals as strategic_sub_goals,
+    milestones as strategic_sub_milestones, plans as strategic_sub_plans,
+    templates as strategic_templates,
+)
 
 # Initialize logging and monitoring
 setup_logging()
@@ -110,11 +179,17 @@ app.include_router(catalog.router, prefix="/api/v1")
 app.include_router(events.router, prefix="/api/v1")
 app.include_router(circulation.router, prefix="/api/v1")
 app.include_router(learning.router, prefix="/api/v1")
+app.include_router(staff_catalog.router, prefix="/api/v1")
+app.include_router(staff_rooms.router, prefix="/api/v1")
 app.include_router(staff.router, prefix="/api/v1")
 app.include_router(reading_minutes.router, prefix="/api/v1")
 app.include_router(cohorts.router, prefix="/api/v1")
 app.include_router(board.router, prefix="/api/v1")
 app.include_router(acquisition.router, prefix="/api/v1")
+app.include_router(acquisition.po.router, prefix="/api/v1")
+app.include_router(acquisition.selection.router, prefix="/api/v1")
+app.include_router(acquisition.external.router, prefix="/api/v1")
+app.include_router(acquisition.vendors.router, prefix="/api/v1")
 app.include_router(inventory.router, prefix="/api/v1")
 app.include_router(reports.router, prefix="/api/v1")
 app.include_router(training.router, prefix="/api/v1")
@@ -149,6 +224,7 @@ app.include_router(library_agents.router, prefix="/api/v1")
 
 # Newly registered routers
 app.include_router(acquisition_external.router, prefix="/api/v1")
+app.include_router(acquisition_po.router, prefix="/api/v1")
 app.include_router(acquisition_selection.router, prefix="/api/v1")
 app.include_router(acquisition_vendors.router, prefix="/api/v1")
 app.include_router(admin.router, prefix="/api/v1")
@@ -307,6 +383,138 @@ app.include_router(workflows.router, prefix="/api/v1")
 
 # Demo sandbox
 app.include_router(demo.router, prefix="/api/v1")
+
+# --- Batch 4: Previously unregistered top-level routers ---
+app.include_router(beta_feedback.router, prefix="/api/v1")
+app.include_router(board_committees.router, prefix="/api/v1")
+app.include_router(board_meeting_prep.router, prefix="/api/v1")
+app.include_router(board_motions.router, prefix="/api/v1")
+app.include_router(cache_dashboard.router, prefix="/api/v1")
+app.include_router(cannabis_strains.router, prefix="/api/v1")
+app.include_router(collectible_cards.router, prefix="/api/v1")
+app.include_router(digital_access.router, prefix="/api/v1")
+app.include_router(edi.router, prefix="/api/v1")
+app.include_router(emergency_routing.router, prefix="/api/v1")
+app.include_router(fair_scheduling.router, prefix="/api/v1")
+app.include_router(faq_chatbot.router, prefix="/api/v1")
+app.include_router(feedbooks.router, prefix="/api/v1")
+app.include_router(found_items.router, prefix="/api/v1")
+app.include_router(free_ebooks.router, prefix="/api/v1")
+app.include_router(gutenberg.router, prefix="/api/v1")
+app.include_router(health_router_mod.router, prefix="/api/v1")
+app.include_router(import_routes.router, prefix="/api/v1")
+app.include_router(indie_content.router, prefix="/api/v1")
+app.include_router(indie_stripe_connect.router, prefix="/api/v1")
+app.include_router(indie_engagement.router, prefix="/api/v1")
+app.include_router(indie_marc.router, prefix="/api/v1")
+app.include_router(indie_recommendations.router, prefix="/api/v1")
+app.include_router(indie_review.router, prefix="/api/v1")
+app.include_router(indie_royalties.router, prefix="/api/v1")
+app.include_router(intelligent_scheduling.router, prefix="/api/v1")
+app.include_router(journey_analytics.router, prefix="/api/v1")
+app.include_router(joy_capture.router, prefix="/api/v1")
+app.include_router(law_enforcement.router, prefix="/api/v1")
+app.include_router(lcsh.router, prefix="/api/v1")
+app.include_router(library_documents.router, prefix="/api/v1")
+app.include_router(librivox.router, prefix="/api/v1")
+app.include_router(link_health.router, prefix="/api/v1")
+app.include_router(literacy_learners.router, prefix="/api/v1")
+app.include_router(literacy_matching.router, prefix="/api/v1")
+app.include_router(literacy_outcomes.router, prefix="/api/v1")
+app.include_router(literacy_tutors.router, prefix="/api/v1")
+app.include_router(manga_cataloging.router, prefix="/api/v1")
+app.include_router(manybooks.router, prefix="/api/v1")
+app.include_router(meta_tags.router, prefix="/api/v1")
+app.include_router(migration_wizard.router, prefix="/api/v1")
+app.include_router(open_library.router, prefix="/api/v1")
+app.include_router(overdrive_webhooks.router, prefix="/api/v1")
+app.include_router(partner_collaboration.router, prefix="/api/v1")
+app.include_router(patron_boundaries.router, prefix="/api/v1")
+app.include_router(patron_claims_returned.router, prefix="/api/v1")
+app.include_router(patron_ws.router, prefix="/api/v1")
+app.include_router(perfectionism_antidotes.router, prefix="/api/v1")
+app.include_router(print_router_mod.router, prefix="/api/v1")
+app.include_router(professional_judgment.router, prefix="/api/v1")
+app.include_router(publishers.router, prefix="/api/v1")
+app.include_router(rubrics.router, prefix="/api/v1")
+app.include_router(scheduler_admin.router, prefix="/api/v1")
+# staff_panic_alerts skipped — needs PanicAlertAcknowledge + other missing schemas
+app.include_router(standard_ebooks.router, prefix="/api/v1")
+app.include_router(strategic_admin.router, prefix="/api/v1")
+app.include_router(strategic_board.router, prefix="/api/v1")
+app.include_router(strategic_goals.router, prefix="/api/v1")
+app.include_router(strategic_milestones.router, prefix="/api/v1")
+app.include_router(strategic_plans.router, prefix="/api/v1")
+app.include_router(task_batching.router, prefix="/api/v1")
+app.include_router(teen_volunteer.router, prefix="/api/v1")
+app.include_router(undo_operations.router, prefix="/api/v1")
+app.include_router(work_relationships.router, prefix="/api/v1")
+
+# --- Batch 4: Previously unregistered sub-package routers ---
+# Board
+app.include_router(board_action_items.router, prefix="/api/v1")
+app.include_router(board_attendance.router, prefix="/api/v1")
+app.include_router(board_sub_committees.router, prefix="/api/v1")
+app.include_router(board_documents.router, prefix="/api/v1")
+app.include_router(board_meetings.router, prefix="/api/v1")
+app.include_router(board_members.router, prefix="/api/v1")
+app.include_router(board_minutes.router, prefix="/api/v1")
+app.include_router(board_sub_motions.router, prefix="/api/v1")
+app.include_router(board_notices.router, prefix="/api/v1")
+app.include_router(board_pdf_exports.router, prefix="/api/v1")
+app.include_router(board_reports.router, prefix="/api/v1")
+app.include_router(board_voting.router, prefix="/api/v1")
+# Indie
+app.include_router(indie_sub_analytics.router, prefix="/api/v1")
+app.include_router(indie_audiobooks.router, prefix="/api/v1")
+app.include_router(indie_sub_content.router, prefix="/api/v1")
+app.include_router(indie_ebooks.router, prefix="/api/v1")
+app.include_router(indie_sub_engagement.router, prefix="/api/v1")
+app.include_router(indie_sub_marc.router, prefix="/api/v1")
+app.include_router(indie_sub_recommendations.router, prefix="/api/v1")
+app.include_router(indie_sub_review.router, prefix="/api/v1")
+app.include_router(indie_vault.router, prefix="/api/v1")
+# Legal
+app.include_router(legal_calculators.router, prefix="/api/v1")
+app.include_router(legal_clinics.router, prefix="/api/v1")
+app.include_router(legal_collections.router, prefix="/api/v1")
+app.include_router(legal_compliance.router, prefix="/api/v1")
+app.include_router(legal_courts.router, prefix="/api/v1")
+app.include_router(legal_documents.router, prefix="/api/v1")
+app.include_router(legal_emergency.router, prefix="/api/v1")
+app.include_router(legal_forms.router, prefix="/api/v1")
+app.include_router(legal_glossary.router, prefix="/api/v1")
+app.include_router(legal_guides.router, prefix="/api/v1")
+app.include_router(legal_packets.router, prefix="/api/v1")
+app.include_router(legal_providers.router, prefix="/api/v1")
+app.include_router(legal_reporting.router, prefix="/api/v1")
+app.include_router(legal_reviews.router, prefix="/api/v1")
+app.include_router(legal_wizard.router, prefix="/api/v1")
+# Staff
+app.include_router(staff_collection_alerts.router, prefix="/api/v1")
+app.include_router(staff_directory.router, prefix="/api/v1")
+app.include_router(staff_error_recovery.router, prefix="/api/v1")
+app.include_router(staff_knowledge.router, prefix="/api/v1")
+app.include_router(staff_medical_emergency_alerts.router, prefix="/api/v1")
+app.include_router(staff_outreach.router, prefix="/api/v1")
+app.include_router(staff_patrons_account.router, prefix="/api/v1")
+app.include_router(staff_reports.router, prefix="/api/v1")
+app.include_router(staff_staff_search.router, prefix="/api/v1")
+app.include_router(staff_training_sub.router, prefix="/api/v1")
+# Staff Lost/Damaged
+app.include_router(sld_claims_returned.router, prefix="/api/v1")
+app.include_router(sld_damaged_items.router, prefix="/api/v1")
+app.include_router(sld_item_issues_unified.router, prefix="/api/v1")
+app.include_router(sld_lost_items.router, prefix="/api/v1")
+app.include_router(sld_reports.router, prefix="/api/v1")
+# Strategic
+app.include_router(strategic_sub_analytics.router, prefix="/api/v1")
+app.include_router(strategic_attachments.router, prefix="/api/v1")
+app.include_router(strategic_collaboration.router, prefix="/api/v1")
+app.include_router(strategic_sub_goals.router, prefix="/api/v1")
+app.include_router(strategic_sub_milestones.router, prefix="/api/v1")
+app.include_router(strategic_sub_plans.router, prefix="/api/v1")
+app.include_router(strategic_templates.router, prefix="/api/v1")
 
 
 @app.on_event("startup")

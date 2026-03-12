@@ -135,6 +135,8 @@ async def fetch_google_books_cover(
                     cover_url = cover_url.replace("&edge=curl", "")
                     return cover_url
 
+    except httpx.HTTPStatusError as e:
+        logger.debug(f"Google Books API error {e.response.status_code} for {isbn or title}")
     except httpx.TimeoutException:
         logger.debug(f"Timeout fetching Google Books cover for {isbn or title}")
     except httpx.RequestError as e:

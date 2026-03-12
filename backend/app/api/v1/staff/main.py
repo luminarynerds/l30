@@ -696,7 +696,7 @@ async def list_staff(
     )
 
 
-@router.get("/{staff_id}", response_model=UserResponse)
+@router.get("/{staff_id:int}", response_model=UserResponse)
 async def get_staff_member(
     staff_id: int,
     staff_user: User = Depends(require_staff),

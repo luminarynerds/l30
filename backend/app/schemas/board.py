@@ -323,8 +323,8 @@ class BoardDocumentResponse(BoardDocumentBase):
     status: str
     published_date: Optional[datetime] = None
     published_by_id: Optional[int] = None
-    view_count: int = 0
-    download_count: int = 0
+    view_count: int | None = 0
+    download_count: int | None = 0
     created_at: datetime
     updated_at: Optional[datetime] = None
 

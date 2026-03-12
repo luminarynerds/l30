@@ -50,7 +50,7 @@ from app.services.found_item_service import (
     FoundItemService,
     StorageLocationService,
 )
-from app.services.storage_service import get_storage_backend
+from app.services.storage_service import get_storage
 from app.api.v1.auth import get_current_user
 from app.api.v1.dependencies import require_staff, require_patron
 

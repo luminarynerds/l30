@@ -5,7 +5,8 @@ Monitor and manage background jobs.
 from fastapi import APIRouter, Depends, HTTPException
 from typing import List, Dict, Any
 
-from ..auth import get_current_user, require_admin
+from .auth import get_current_user
+from .dependencies import require_admin
 from ...models.user import User
 from ...core.scheduler import get_scheduler, get_job
 
@@ -29,18 +30,19 @@ async def list_scheduler_jobs(
     scheduler = get_scheduler()
     jobs = scheduler.get_jobs()
 
-    return [
-        {
+    result = []
+    for job in jobs:
+        next_run = getattr(job, 'next_run_time', None)
+        result.append({
             "id": job.id,
             "name": job.name,
             "func": job.func_ref if hasattr(job, 'func_ref') else str(job.func),
             "trigger": str(job.trigger),
-            "next_run_time": job.next_run_time.isoformat() if job.next_run_time else None,
-            "args": job.args,
-            "kwargs": job.kwargs,
-        }
-        for job in jobs
-    ]
+            "next_run_time": next_run.isoformat() if next_run else None,
+            "args": getattr(job, 'args', []),
+            "kwargs": getattr(job, 'kwargs', {}),
+        })
+    return result
 
 
 @router.post("/jobs/{job_id}/run", response_model=Dict[str, Any])

@@ -314,7 +314,7 @@ class POFacadeService:
             setattr(po, field, value)
 
         await self.db.commit()
-        await self.db.refresh(po)
+        await self.db.refresh(po, attribute_names=["items"])
         return PurchaseOrderResponse.model_validate(po)
 
     async def delete_purchase_order(
@@ -567,7 +567,7 @@ class POFacadeService:
 
         po.status = PurchaseOrderStatus.PENDING_APPROVAL
         await self.db.commit()
-        await self.db.refresh(po)
+        await self.db.refresh(po, attribute_names=["items"])
 
         # Notify directors via callback if provided
         if notify_directors_callback:
@@ -619,7 +619,7 @@ class POFacadeService:
         po.approved_at = datetime.now(timezone.utc)
 
         await self.db.commit()
-        await self.db.refresh(po)
+        await self.db.refresh(po, attribute_names=["items"])
 
         # Notify creator via callback if provided
         if notify_creator_callback:
@@ -684,7 +684,7 @@ class POFacadeService:
         po.rejection_notes = sanitized_notes
 
         await self.db.commit()
-        await self.db.refresh(po)
+        await self.db.refresh(po, attribute_names=["items"])
 
         # Notify creator via callback if provided
         if notify_creator_callback:
@@ -751,7 +751,7 @@ class POFacadeService:
         po.status = PurchaseOrderStatus.SUBMITTED
 
         await self.db.commit()
-        await self.db.refresh(po)
+        await self.db.refresh(po, attribute_names=["items"])
         return PurchaseOrderResponse.model_validate(po)
 
     # =========================================================================
@@ -918,7 +918,7 @@ class POFacadeService:
                 po.actual_delivery = date.today()
 
             await self.db.commit()
-            await self.db.refresh(po)
+            await self.db.refresh(po, attribute_names=["items"])
             return PurchaseOrderResponse.model_validate(po)
         except (ValueError, TypeError, KeyError, AttributeError) as e:
             await self.db.rollback()
