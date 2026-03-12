@@ -22,10 +22,12 @@ import {
 import {
   User, LogIn, UserPlus, LogOut, Book, Clock, DollarSign,
   Loader2, RefreshCw, AlertCircle, Settings, Bell, Shield, History,
-  Calendar, ChevronRight, Eye, EyeOff, Heart, List, Trash2, MapPin,
+  Calendar, ChevronRight, Eye, EyeOff, Heart, List, Trash2, MapPin, CreditCard, BookMarked,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { Link } from 'react-router-dom'
 import { useTranslation } from '@/i18n'
+import { fetchApi } from '@/lib/api-client'
 
 type AuthMode = 'login' | 'register'
 type AccountTab = 'overview' | 'checkouts' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security'
@@ -55,6 +57,8 @@ export default function AccountPage(): React.ReactElement {
   const [cancellingId, setCancellingId] = useState<number | null>(null)
   const [removingFavId, setRemovingFavId] = useState<number | null>(null)
   const [deletingListId, setDeletingListId] = useState<number | null>(null)
+
+  const [subscription, setSubscription] = useState<{ tier: string; status: string; expires_at: string; can_borrow: boolean } | null>(null)
 
   const [formData, setFormData] = useState({ email: '', password: '', first_name: '', last_name: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -153,6 +157,10 @@ export default function AccountPage(): React.ReactElement {
       fetchHolds()
       fetchFines()
       fetchEvents()
+      // Fetch subscription status (non-blocking)
+      fetchApi<{ tier: string; status: string; expires_at: string; can_borrow: boolean }>('/ebook-access-cards/my-card')
+        .then(setSubscription)
+        .catch(() => {}) // 404 = no subscription, ignore
     }
   }, [isAuthenticated, token, fetchCheckouts, fetchHolds, fetchFines, fetchEvents])
 
@@ -452,6 +460,52 @@ export default function AccountPage(): React.ReactElement {
                       </div>
                       <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">${Number(finesSummary.total_outstanding ?? 0).toFixed(2)}</p>
                     </div>
+                  </div>
+
+                  {/* Quick links + Subscription */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <Link
+                      to="/my-books"
+                      className="flex items-center gap-4 p-4 bg-lsc-orange/5 dark:bg-lsc-orange/10 rounded-2xl border border-lsc-orange/20 hover:border-lsc-orange/40 transition-colors"
+                    >
+                      <BookMarked className="w-8 h-8 text-lsc-orange flex-shrink-0" />
+                      <div>
+                        <p className="font-semibold text-lsc-dark dark:text-lsc-cream">My Books</p>
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">View all borrowed ebooks</p>
+                      </div>
+                      <ChevronRight className="w-5 h-5 text-lsc-orange/50 ml-auto" />
+                    </Link>
+
+                    {subscription ? (
+                      <Link
+                        to="/indie/vault/my-subscription"
+                        className="flex items-center gap-4 p-4 bg-green-50 dark:bg-green-900/10 rounded-2xl border border-green-200 dark:border-green-800/30 hover:border-green-300 dark:hover:border-green-700/50 transition-colors"
+                      >
+                        <CreditCard className="w-8 h-8 text-green-600 dark:text-green-400 flex-shrink-0" />
+                        <div>
+                          <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                            {subscription.tier.charAt(0).toUpperCase() + subscription.tier.slice(1)} Subscription
+                          </p>
+                          <p className="text-sm text-green-600 dark:text-green-400">
+                            {subscription.status === 'active' ? 'Active' : subscription.status === 'cancelled' ? 'Cancelled' : 'Expired'}
+                            {subscription.status === 'active' && ` · Expires ${new Date(subscription.expires_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`}
+                          </p>
+                        </div>
+                        <ChevronRight className="w-5 h-5 text-green-500/50 ml-auto" />
+                      </Link>
+                    ) : (
+                      <Link
+                        to="/indie/vault/subscribe"
+                        className="flex items-center gap-4 p-4 bg-earth-50 dark:bg-earth-800/50 rounded-2xl border border-earth-200 dark:border-earth-700 hover:border-lsc-orange/40 transition-colors"
+                      >
+                        <CreditCard className="w-8 h-8 text-earth-400 dark:text-earth-500 flex-shrink-0" />
+                        <div>
+                          <p className="font-semibold text-lsc-dark dark:text-lsc-cream">Ebook Subscription</p>
+                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Get unlimited indie ebook access</p>
+                        </div>
+                        <ChevronRight className="w-5 h-5 text-earth-400/50 ml-auto" />
+                      </Link>
+                    )}
                   </div>
 
                   <div className="space-y-6">

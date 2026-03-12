@@ -4,20 +4,22 @@
  */
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   BookOpen,
   Loader2,
   Clock,
   Download,
+  RotateCcw,
   Library,
   ArrowLeft,
 } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
-import { getMyMetisLibCheckouts, type MetisLibCheckout } from '@/api/domains/catalog/metislib-api'
+import { getMyMetisLibCheckouts, returnMetisLibEbook, type MetisLibCheckout } from '@/api/domains/catalog/metislib-api'
 
-function CheckoutCard({ checkout }: { checkout: MetisLibCheckout }): React.ReactElement {
+function CheckoutCard({ checkout, onReturn, isReturning }: { checkout: MetisLibCheckout; onReturn: (accessId: number) => void; isReturning: boolean }): React.ReactElement {
   const [coverFailed, setCoverFailed] = useState(false)
   const daysLeft = checkout.expires_at
     ? Math.max(0, Math.ceil((new Date(checkout.expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
@@ -67,7 +69,7 @@ function CheckoutCard({ checkout }: { checkout: MetisLibCheckout }): React.React
       </div>
 
       {/* Actions */}
-      <div className="flex items-center">
+      <div className="flex flex-col gap-2 items-end">
         {checkout.download_url && (
           <a
             href={checkout.download_url}
@@ -77,6 +79,13 @@ function CheckoutCard({ checkout }: { checkout: MetisLibCheckout }): React.React
             Read
           </a>
         )}
+        <button
+          onClick={() => onReturn(checkout.access_id)}
+          disabled={isReturning}
+          className="flex items-center gap-1 px-3 py-1.5 text-xs border border-earth-300 dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-750 text-earth-600 dark:text-earth-400"
+        >
+          <RotateCcw className="w-3 h-3" /> Return
+        </button>
       </div>
     </div>
   )
@@ -84,11 +93,23 @@ function CheckoutCard({ checkout }: { checkout: MetisLibCheckout }): React.React
 
 export default function MyEbooksPage(): React.ReactElement {
   const { user } = useAuth()
+  const queryClient = useQueryClient()
 
   const { data: checkouts, isLoading, error } = useQuery({
     queryKey: ['metislib-checkouts'],
     queryFn: getMyMetisLibCheckouts,
     enabled: !!user,
+  })
+
+  const returnMutation = useMutation({
+    mutationFn: (accessId: number) => returnMetisLibEbook(accessId),
+    onSuccess: () => {
+      toast.success('Ebook returned')
+      queryClient.invalidateQueries({ queryKey: ['metislib-checkouts'] })
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to return ebook')
+    },
   })
 
   if (!user) {
@@ -154,7 +175,12 @@ export default function MyEbooksPage(): React.ReactElement {
       {checkouts && checkouts.length > 0 && (
         <div className="space-y-3">
           {checkouts.map((checkout) => (
-            <CheckoutCard key={checkout.access_id} checkout={checkout} />
+            <CheckoutCard
+              key={checkout.access_id}
+              checkout={checkout}
+              onReturn={(id) => returnMutation.mutate(id)}
+              isReturning={returnMutation.isPending}
+            />
           ))}
         </div>
       )}

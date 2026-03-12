@@ -15,24 +15,26 @@ Revenue model: $20 fixed price
 
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from starlette import status as http_status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+from datetime import datetime, timezone
 
-from ....core.config import get_settings
 from ....core.database import get_db
 from ....models.user import User, UserRole
+from ....models.digital_access import DigitalAccessCard, CardStatus
+from ....models.indie_author import IndieEbook, EbookFormat
 from ....schemas.digital_access import (
     OrderCreate, OrderResponse, OrderListResponse,
     CardResponse, CardListResponse,
     RevenueResponse, OrderApproveResponse
 )
 from ....services.digital_access_service import get_digital_access_service
-from ....services.metislib_client import get_metislib_client
-from ....services.metislib_errors import (
-    MetisLibError, MetisLibUnavailable, MetisLibNotFound, MetisLibValidationError
-)
-from ....utils.patron_hash import generate_patron_hash
+from ....services.indie_ebook_service import get_file_service
+from ....utils.range_response import create_range_response
+from ....utils.ebook_checkout_log import log_ebook_event
 from ..auth import get_current_user
 from .error_codes import error_detail
 
@@ -71,28 +73,13 @@ async def create_order(
     already hold an active access card for it. The order is created with
     PENDING status and awaits payment or manual approval.
     """
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        patron_hash = generate_patron_hash(current_user.id)
-        try:
-            return await client.create_vault_order(body.ebook_id, patron_hash)
-        except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
-        except MetisLibValidationError as e:
-            raise HTTPException(status_code=http_status.HTTP_400_BAD_REQUEST, detail=str(e))
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-    else:
-        service = get_digital_access_service()
-        try:
-            order = await service.create_order(db, current_user.id, body.ebook_id)
-        except ValueError as e:
-            raise HTTPException(status_code=http_status.HTTP_400_BAD_REQUEST, detail=str(e))
+    service = get_digital_access_service()
+    try:
+        order = await service.create_order(db, current_user.id, body.ebook_id)
+    except ValueError as e:
+        raise HTTPException(status_code=http_status.HTTP_400_BAD_REQUEST, detail=str(e))
 
-        return OrderResponse.model_validate(order)
+    return OrderResponse.model_validate(order)
 
 
 @router.get("/orders", response_model=OrderListResponse)
@@ -107,29 +94,18 @@ async def list_orders(
     Returns a paginated list of orders sorted by creation date descending.
     Each order includes its associated card if one has been issued.
     """
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        patron_hash = generate_patron_hash(current_user.id)
-        try:
-            return await client.get_patron_orders(patron_hash, page=page, per_page=page_size)
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-    else:
-        service = get_digital_access_service()
-        try:
-            orders, total = await service.get_user_orders(db, current_user.id, page, page_size)
-        except ValueError as e:
-            raise HTTPException(status_code=http_status.HTTP_400_BAD_REQUEST, detail=str(e))
+    service = get_digital_access_service()
+    try:
+        orders, total = await service.get_user_orders(db, current_user.id, page, page_size)
+    except ValueError as e:
+        raise HTTPException(status_code=http_status.HTTP_400_BAD_REQUEST, detail=str(e))
 
-        return OrderListResponse(
-            items=[OrderResponse.model_validate(o) for o in orders],
-            page=page,
-            page_size=page_size,
-            total=total,
-        )
+    return OrderListResponse(
+        items=[OrderResponse.model_validate(o) for o in orders],
+        page=page,
+        page_size=page_size,
+        total=total,
+    )
 
 
 @router.get("/orders/{order_id}", response_model=OrderResponse)
@@ -176,8 +152,15 @@ async def list_cards(
     except ValueError as e:
         raise HTTPException(status_code=http_status.HTTP_400_BAD_REQUEST, detail=str(e))
 
+    card_responses = []
+    for c in cards:
+        resp = CardResponse.model_validate(c)
+        if c.ebook:
+            resp.ebook_title = c.ebook.title
+        card_responses.append(resp)
+
     return CardListResponse(
-        items=[CardResponse.model_validate(c) for c in cards],
+        items=card_responses,
         page=page,
         page_size=page_size,
         total=total,
@@ -206,6 +189,80 @@ async def get_card_detail(
     return CardResponse.model_validate(card)
 
 
+@router.get("/cards/{card_id}/download")
+async def download_vault_ebook(
+    card_id: int,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Download an ebook using a digital access card.
+
+    No download limits or expiration -- the patron owns perpetual access.
+    Updates last_accessed_at and access_count on each download.
+    """
+    # Fetch card with ebook eagerly loaded, scoped to current user
+    result = await db.execute(
+        select(DigitalAccessCard)
+        .options(selectinload(DigitalAccessCard.ebook))
+        .where(
+            DigitalAccessCard.id == card_id,
+            DigitalAccessCard.user_id == current_user.id,
+        )
+    )
+    card = result.scalar_one_or_none()
+
+    if not card:
+        raise HTTPException(
+            status_code=http_status.HTTP_404_NOT_FOUND,
+            detail=error_detail("CARD_NOT_FOUND")
+        )
+
+    if card.status != CardStatus.ACTIVE:
+        raise HTTPException(
+            status_code=http_status.HTTP_403_FORBIDDEN,
+            detail=error_detail("CARD_NOT_ACTIVE")
+        )
+
+    ebook = card.ebook
+    if not ebook or not ebook.file_path:
+        raise HTTPException(
+            status_code=http_status.HTTP_404_NOT_FOUND,
+            detail=error_detail("FILE_NOT_FOUND")
+        )
+
+    file_service = get_file_service()
+    file_path = file_service.get_file_path(ebook.file_path)
+    if not file_path:
+        raise HTTPException(
+            status_code=http_status.HTTP_404_NOT_FOUND,
+            detail=error_detail("FILE_NOT_ON_SERVER")
+        )
+
+    # Update access tracking
+    card.last_accessed_at = datetime.now(timezone.utc)
+    card.access_count += 1
+    await db.commit()
+
+    # Determine content type
+    content_types = {
+        EbookFormat.PDF: "application/pdf",
+        EbookFormat.EPUB: "application/epub+zip",
+        EbookFormat.MOBI: "application/x-mobipocket-ebook",
+        EbookFormat.AZW3: "application/vnd.amazon.ebook",
+    }
+    content_type = content_types.get(ebook.file_format, "application/octet-stream")
+    safe_filename = f"{ebook.title.replace('/', '_')}.{ebook.file_format.value}"
+
+    return await create_range_response(
+        request=request,
+        file_path=str(file_path),
+        media_type=content_type,
+        filename=safe_filename,
+        include_etag=True
+    )
+
+
 # ============================================================================
 # Test / Demo Endpoint
 # ============================================================================
@@ -228,6 +285,15 @@ async def test_approve_order(
         order = await service.approve_order(db, order_id, current_user.id)
     except ValueError as e:
         raise HTTPException(status_code=http_status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+    # Log the vault purchase event
+    ebook_title = ""
+    if order.ebook:
+        ebook_title = order.ebook.title
+    else:
+        ebook_row = await db.execute(select(IndieEbook.title).where(IndieEbook.id == order.ebook_id))
+        ebook_title = ebook_row.scalar_one_or_none() or ""
+    await log_ebook_event(db, current_user.id, "vault", "purchase", ebook_title, source_ref_id=order.id)
 
     if not order.card:
         logger.error(

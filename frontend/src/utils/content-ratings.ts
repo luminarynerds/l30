@@ -1,0 +1,34 @@
+/**
+ * Shared content rating mapping — backend values to display labels + colors.
+ *
+ * Backend enum (ContentRating): g, pg, pg13, r, nc17, e, e10, t, m
+ * Frontend consumes these via the `content_rating` field on ebook responses.
+ */
+import type { ContentRating } from '@/api/domains/content/indie-api'
+
+interface RatingInfo {
+  label: string
+  color: string
+}
+
+export const CONTENT_RATING_MAP: Record<ContentRating, RatingInfo> = {
+  g:    { label: 'All Ages',  color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
+  e:    { label: 'Everyone',  color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
+  e10:  { label: '10+',       color: 'bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-200' },
+  pg:   { label: 'PG',        color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' },
+  pg13: { label: 'PG-13',     color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
+  t:    { label: 'Teen',      color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
+  r:    { label: 'R',         color: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-200' },
+  m:    { label: 'Mature',    color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
+  nc17: { label: 'NC-17',     color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
+}
+
+export const UNRATED: RatingInfo = {
+  label: 'Unrated',
+  color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300',
+}
+
+export function getRatingInfo(rating: string | undefined | null): RatingInfo {
+  if (!rating) return UNRATED
+  return CONTENT_RATING_MAP[rating as ContentRating] ?? UNRATED
+}

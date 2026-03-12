@@ -644,6 +644,7 @@ class ActiveBorrowResponse(BaseModel):
     author_pen_name: str
     borrowed_at: datetime
     due_at: datetime
+    access_token: str
     status: BorrowStatus
     download_count: int
     max_downloads: int

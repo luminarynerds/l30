@@ -7,8 +7,10 @@ import logging
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.config import get_settings
+from ...core.database import get_db
 from ...models.user import User
 from ...services.metislib_client import get_metislib_client
 from ...services.metislib_errors import (
@@ -16,6 +18,7 @@ from ...services.metislib_errors import (
     MetisLibAuthError, MetisLibValidationError
 )
 from ...utils.patron_hash import generate_patron_hash
+from ...utils.ebook_checkout_log import log_ebook_event
 from ..v1.auth import get_current_user, get_current_user_optional
 
 logger = logging.getLogger(__name__)
@@ -139,12 +142,17 @@ async def get_ebook_detail(ebook_id: int):
 async def borrow_ebook(
     ebook_id: int,
     current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
 ):
     """Borrow an ebook from the shared catalog."""
     client = _require_metislib()
     patron_hash = generate_patron_hash(current_user.id)
     try:
-        return await client.checkout(ebook_id, patron_hash)
+        result = await client.checkout(ebook_id, patron_hash)
+        title = result.get("title", "") if isinstance(result, dict) else ""
+        await log_ebook_event(db, current_user.id, "metislib", "borrow", title)
+        await db.commit()
+        return result
     except MetisLibNotFound:
         raise HTTPException(status_code=404, detail="Ebook not found")
     except MetisLibUnavailable:
@@ -181,12 +189,17 @@ async def place_hold_on_ebook(
 async def get_download_url(
     ebook_id: int,
     current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
 ):
     """Get download URL for an active checkout."""
     client = _require_metislib()
     patron_hash = generate_patron_hash(current_user.id)
     try:
-        return await client.get_download_url(ebook_id, patron_hash)
+        result = await client.get_download_url(ebook_id, patron_hash)
+        title = result.get("title", "") if isinstance(result, dict) else ""
+        await log_ebook_event(db, current_user.id, "metislib", "download", title)
+        await db.commit()
+        return result
     except MetisLibNotFound:
         raise HTTPException(status_code=404, detail="Checkout not found")
     except MetisLibUnavailable:
@@ -201,12 +214,17 @@ async def return_ebook(
     access_id: int,
     rating: Optional[int] = Query(None, ge=1, le=5),
     current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
 ):
     """Return an ebook and optionally leave a rating."""
     client = _require_metislib()
     patron_hash = generate_patron_hash(current_user.id)
     try:
-        return await client.return_ebook(access_id, patron_hash, rating=rating)
+        result = await client.return_ebook(access_id, patron_hash, rating=rating)
+        title = result.get("title", "") if isinstance(result, dict) else ""
+        await log_ebook_event(db, current_user.id, "metislib", "return", title)
+        await db.commit()
+        return result
     except MetisLibNotFound:
         raise HTTPException(status_code=404, detail="Checkout not found")
     except MetisLibUnavailable:

@@ -25,6 +25,7 @@ class CardResponse(BaseModel):
     order_id: int
     user_id: int
     ebook_id: int
+    ebook_title: Optional[str] = None
     status: CardStatus
     issued_at: datetime
     expires_at: Optional[datetime] = None

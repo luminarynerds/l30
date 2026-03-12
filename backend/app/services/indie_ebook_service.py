@@ -29,6 +29,8 @@ from ..models.indie_author import (
     AuthorVerificationStatus, EbookSubmissionStatus, EbookFormat,
     ReviewDecision, ReviewType, BorrowStatus
 )
+from ..models.ebook_access_card import EbookAccessCard, EbookCardStatus
+from ..models.user import User
 from ..schemas.indie_author import AIReviewResult
 from .ollama_service import get_ollama_service, OllamaError
 from .recommendation_service import get_recommendation_service
@@ -989,6 +991,28 @@ class IndieLendingService:
         if existing.scalar_one_or_none():
             raise ValueError("You have already borrowed this ebook")
 
+        # --- Subscription enforcement (out-of-county patrons) ---
+        card_result = await db.execute(
+            select(EbookAccessCard).where(
+                EbookAccessCard.user_id == user_id,
+                EbookAccessCard.status == EbookCardStatus.ACTIVE,
+            )
+        )
+        card = card_result.scalar_one_or_none()
+
+        if card:
+            now = datetime.now(timezone.utc)
+            if card.month_reset_at and (card.month_reset_at.month != now.month or card.month_reset_at.year != now.year):
+                card.borrows_this_month = 0
+                card.month_reset_at = now
+            if not card.can_borrow:
+                raise ValueError("Monthly borrow limit reached for your subscription tier")
+        else:
+            user_result = await db.execute(select(User).where(User.id == user_id))
+            user_obj = user_result.scalar_one_or_none()
+            if user_obj and hasattr(user_obj, 'is_resident') and not user_obj.is_resident:
+                raise ValueError("Out-of-county patrons require an active ebook subscription to borrow")
+
         # Create borrow record
         borrow = IndieEbookBorrow(
             ebook_id=ebook.id,
@@ -1010,6 +1034,12 @@ class IndieLendingService:
         db.add(borrow)
         await db.commit()
         await db.refresh(borrow)
+
+        # Increment subscription counter if card exists
+        if card:
+            card.borrows_this_month += 1
+            card.total_borrows += 1
+            await db.commit()
 
         await self._invalidate_indie_caches(ebook.id)
 
