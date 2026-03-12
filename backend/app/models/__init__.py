@@ -48,6 +48,7 @@ from .patron_account import (
 )
 from .permission import Permission, RolePermission, RoleSettings
 from .emergency_operations import OfflineMode, OfflineModeStatus, PaperBackupForm
+from .ebook_checkout_log import EbookCheckoutLog
 from .weeding import WeedingCandidate, WeedingRule
 from .lifecycle import ItemLifecycleEvent
 from .program import Program, ProgramRegistration, ProgramType, ProgramAudience, ProgramStatus, RegistrationStatus

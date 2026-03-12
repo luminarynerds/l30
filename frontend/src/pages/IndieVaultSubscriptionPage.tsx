@@ -2,9 +2,9 @@
  * Indie Vault Subscription Purchase
  * Purchase flow for ebook access cards
  */
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   CreditCard,
   CheckCircle,
@@ -155,10 +155,36 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
   const { user } = useAuth()
   const [selectedTier, setSelectedTier] = useState<string>('standard')
 
-  // Debug: Log component mount
-  useEffect(() => {
-    console.log('IndieVaultSubscriptionPage mounted', { user })
-  }, [user])
+  // Fetch tier pricing from backend, fall back to hardcoded TIERS
+  const { data: backendTiers } = useQuery<Array<{
+    tier: string
+    display_name: string
+    annual_fee: number
+    max_concurrent_borrows: number
+    max_monthly_borrows: number
+  }>>({
+    queryKey: ['ebook-access-card-tiers'],
+    queryFn: async () => {
+      const { fetchApi } = await import('@/lib/api-client')
+      return fetchApi('/ebook-access-cards/tiers')
+    },
+    staleTime: 300_000,
+  })
+
+  const tiers: SubscriptionTier[] = backendTiers
+    ? backendTiers.map((bt) => {
+        const fallback = TIERS.find((t) => t.id === bt.tier)
+        return {
+          id: bt.tier,
+          name: bt.display_name,
+          price: bt.annual_fee,
+          monthly_borrow_limit: bt.max_monthly_borrows >= 999 ? -1 : bt.max_monthly_borrows,
+          concurrent_borrow_limit: bt.max_concurrent_borrows,
+          featureKeys: fallback?.featureKeys ?? ['accessToIndieCatalog'],
+          popular: fallback?.popular ?? false,
+        }
+      })
+    : TIERS
 
   const purchaseMutation = useMutation({
     mutationFn: async (tierId: string) => {
@@ -170,14 +196,14 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
     },
     onSuccess: () => {
       toast.success(t('indieVaultSubscription.subscriptionCreatedCheckYourEmail'))
-      navigate('/indie/vault/cards')
+      navigate('/indie/vault/my-subscription')
     },
     onError: () => {
       toast.error(t('indieVaultSubscription.failedToCreateSubscriptionPlease'))
     },
   })
 
-  const selectedPlan = TIERS.find((t) => t.id === selectedTier)
+  const selectedPlan = tiers.find((t) => t.id === selectedTier)
 
   if (!user) {
     return (
@@ -243,7 +269,7 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
 
       {/* Tier Selection */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {TIERS.map((tier) => (
+        {tiers.map((tier) => (
           <TierCard
             key={tier.id}
             tier={tier}
