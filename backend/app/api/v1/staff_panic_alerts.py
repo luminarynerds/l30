@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...core.rate_limit import limiter
-from ...models.panic_alert import AlertType, AlertStatus
+from ...models.panic_alert import PanicAlertStatus as AlertStatus, PanicAlertSource as AlertType
 from ...models.user import User, UserRole
 from ...schemas.panic_alert import (
     PanicAlertCreate, PanicAlertUpdate, PanicAlertResponse,

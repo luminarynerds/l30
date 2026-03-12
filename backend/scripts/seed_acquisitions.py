@@ -66,34 +66,34 @@ async def seed_funds(session: AsyncSession) -> list[Fund]:
 
     funds_data = [
         {
-            "code": "ACQF-2024-GEN",
-            "name": "General Acquisition Fund 2024",
+            "code": "ACQF-2026-GEN",
+            "name": "General Acquisition Fund 2026",
             "description": "General budget for book and media acquisitions",
-            "fiscal_year": 2024,
+            "fiscal_year": 2026,
             "allocated_amount": Decimal("10000.00"),
             "status": FundStatus.ACTIVE,
         },
         {
-            "code": "ACQF-2024-REF",
-            "name": "Reference Materials Fund 2024",
+            "code": "ACQF-2026-REF",
+            "name": "Reference Materials Fund 2026",
             "description": "Reference materials, databases, and encyclopedias",
-            "fiscal_year": 2024,
+            "fiscal_year": 2026,
             "allocated_amount": Decimal("5000.00"),
             "status": FundStatus.ACTIVE,
         },
         {
-            "code": "ACQF-2024-DIGIT",
-            "name": "Digital Resources Fund 2024",
+            "code": "ACQF-2026-DIGIT",
+            "name": "Digital Resources Fund 2026",
             "description": "eBooks, audiobooks, and digital media",
-            "fiscal_year": 2024,
+            "fiscal_year": 2026,
             "allocated_amount": Decimal("3000.00"),
             "status": FundStatus.ACTIVE,
         },
         {
-            "code": "ACQF-2024-SPEC",
-            "name": "Special Collections Fund 2024",
+            "code": "ACQF-2026-SPEC",
+            "name": "Special Collections Fund 2026",
             "description": "Rare books and special collection acquisitions",
-            "fiscal_year": 2024,
+            "fiscal_year": 2026,
             "allocated_amount": Decimal("2000.00"),
             "status": FundStatus.ACTIVE,
         },
@@ -131,21 +131,12 @@ async def seed_vendors(session: AsyncSession) -> list[Vendor]:
             "is_active": True,
         },
         {
-            "name": "Baker & Taylor Books",
-            "contact_name": "Sarah Johnson",
-            "email": "procurement@bakertaylor.com",
-            "phone": "+1-555-0200",
-            "address": "456 Distribution Drive, Library Hub, ON 67890",
-            "account_number": "BT-LSC-001",
-            "is_active": True,
-        },
-        {
             "name": "Ingram Book Company",
             "contact_name": "Michael Chen",
             "email": "libraries@ingrambook.com",
             "phone": "+1-555-0300",
             "address": "789 Warehouse Lane, Logistics City, QC 54321",
-            "account_number": "INGRAM-LSC-2024",
+            "account_number": "INGRAM-LSC-2026",
             "is_active": True,
         },
         {
@@ -211,7 +202,7 @@ async def seed_vendor_edi_profiles(session: AsyncSession, vendors: list[Vendor])
             "is_enabled": True,
             "edi_standard": EDIStandard.X12,
             "sender_id": "LSC",
-            "receiver_id": "BT",
+            "receiver_id": "INGRAM",
             "transport_protocol": TransportProtocol.AS2,
             "supports_orders": True,
             "supports_ordrsp": True,
@@ -267,7 +258,7 @@ async def seed_purchase_orders(session: AsyncSession, funds: list[Fund], vendors
 
     # PO 1: Active/Approved - waiting for delivery
     po1 = PurchaseOrder(
-        po_number="PO-2024-001",
+        po_number="PO-2026-001",
         vendor_id=vendors[0].id,
         fund_id=funds[0].id,
         order_date=date.today() - timedelta(days=15),
@@ -284,7 +275,7 @@ async def seed_purchase_orders(session: AsyncSession, funds: list[Fund], vendors
 
     # PO 2: Partially Received
     po2 = PurchaseOrder(
-        po_number="PO-2024-002",
+        po_number="PO-2026-002",
         vendor_id=vendors[1].id,
         fund_id=funds[1].id,
         order_date=date.today() - timedelta(days=30),
@@ -302,7 +293,7 @@ async def seed_purchase_orders(session: AsyncSession, funds: list[Fund], vendors
 
     # PO 3: Fully Received
     po3 = PurchaseOrder(
-        po_number="PO-2024-003",
+        po_number="PO-2026-003",
         vendor_id=vendors[2].id,
         fund_id=funds[2].id,
         order_date=date.today() - timedelta(days=45),
@@ -320,7 +311,7 @@ async def seed_purchase_orders(session: AsyncSession, funds: list[Fund], vendors
 
     # PO 4: Draft - still being prepared
     po4 = PurchaseOrder(
-        po_number="PO-2024-004",
+        po_number="PO-2026-004",
         vendor_id=vendors[3].id,
         fund_id=funds[3].id,
         order_date=date.today() - timedelta(days=3),
@@ -334,7 +325,7 @@ async def seed_purchase_orders(session: AsyncSession, funds: list[Fund], vendors
 
     # PO 5: Pending Approval
     po5 = PurchaseOrder(
-        po_number="PO-2024-005",
+        po_number="PO-2026-005",
         vendor_id=vendors[4].id,
         fund_id=funds[0].id,
         order_date=date.today() - timedelta(days=5),
@@ -544,7 +535,7 @@ async def seed_edi_invoices(session: AsyncSession, pos: list[PurchaseOrder]) -> 
         inv1 = EDIInvoice(
             purchase_order_id=pos[1].id,
             vendor_id=pos[1].vendor_id,
-            invoice_number="INV-QBS-2024-001234",
+            invoice_number="INV-QBS-2026-001234",
             invoice_date=datetime.now() - timedelta(days=4),
             due_date=datetime.now() + timedelta(days=26),
             subtotal=Decimal("1500.00"),
@@ -567,7 +558,7 @@ async def seed_edi_invoices(session: AsyncSession, pos: list[PurchaseOrder]) -> 
         inv2 = EDIInvoice(
             purchase_order_id=pos[2].id,
             vendor_id=pos[2].vendor_id,
-            invoice_number="INV-INGR-2024-005678",
+            invoice_number="INV-INGR-2026-005678",
             invoice_date=datetime.now() - timedelta(days=19),
             due_date=datetime.now() - timedelta(days=5),  # Already due
             subtotal=Decimal("1950.00"),
@@ -606,7 +597,7 @@ async def seed_edi_shipment_notices(session: AsyncSession, pos: list[PurchaseOrd
         ship1 = EDIShipmentNotice(
             purchase_order_id=pos[1].id,
             vendor_id=pos[1].vendor_id,
-            shipment_number="SHIP-BT-2024-98765",
+            shipment_number="SHIP-BT-2026-98765",
             ship_date=datetime.now() - timedelta(days=8),
             expected_delivery_date=datetime.now() - timedelta(days=5),
             carrier_name="FedEx",
@@ -626,7 +617,7 @@ async def seed_edi_shipment_notices(session: AsyncSession, pos: list[PurchaseOrd
         ship2 = EDIShipmentNotice(
             purchase_order_id=pos[2].id,
             vendor_id=pos[2].vendor_id,
-            shipment_number="SHIP-INGR-2024-45321",
+            shipment_number="SHIP-INGR-2026-45321",
             ship_date=datetime.now() - timedelta(days=21),
             expected_delivery_date=datetime.now() - timedelta(days=20),
             carrier_name="UPS",

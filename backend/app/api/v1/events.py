@@ -237,22 +237,28 @@ async def get_my_registrations(
 ):
     """Get current user's event registrations."""
     result = await db.execute(
-        select(EventRegistration)
+        select(
+            EventRegistration.id,
+            EventRegistration.event_id,
+            EventRegistration.status,
+            Event.title,
+            Event.start_time,
+        )
         .join(Event, Event.id == EventRegistration.event_id)
-        .where(EventRegistration.user_id == current_user.id)
+        .where(EventRegistration.patron_email == current_user.email)
         .where(EventRegistration.status != RegistrationStatus.CANCELLED.value)
-        .order_by(Event.start_date.desc())
+        .order_by(Event.start_time.desc())
     )
-    registrations = result.scalars().all()
+    rows = result.all()
     return [
         {
-            "id": r.id,
-            "event_id": r.event_id,
-            "event_title": r.event.title if r.event else "Unknown Event",
-            "event_date": r.event.start_date.isoformat() if r.event and r.event.start_date else None,
-            "status": r.status,
+            "id": row.id,
+            "event_id": row.event_id,
+            "event_title": row.title or "Unknown Event",
+            "event_date": row.start_time.isoformat() if row.start_time else None,
+            "status": row.status,
         }
-        for r in registrations
+        for row in rows
     ]
 
 
