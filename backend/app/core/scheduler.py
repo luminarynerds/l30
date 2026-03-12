@@ -15,10 +15,29 @@ from ..services.ebook_card_tasks import (
     expire_and_notify_cards,
     send_monthly_digest,
 )
+from ..core.database import AsyncSessionLocal
 
 logger = logging.getLogger(__name__)
 
 scheduler: AsyncIOScheduler = None
+
+
+async def _run_with_db(func):
+    """Wrap a task function so it gets its own DB session."""
+    async with AsyncSessionLocal() as db:
+        await func(db)
+
+
+async def _reset_monthly_borrows():
+    await _run_with_db(reset_monthly_borrows)
+
+
+async def _expire_and_notify_cards():
+    await _run_with_db(expire_and_notify_cards)
+
+
+async def _send_monthly_digest():
+    await _run_with_db(send_monthly_digest)
 
 
 def init_scheduler() -> AsyncIOScheduler:
@@ -29,7 +48,7 @@ def init_scheduler() -> AsyncIOScheduler:
 
     # Reset monthly borrow counters at 00:00 UTC on the 1st of each month
     scheduler.add_job(
-        reset_monthly_borrows,
+        _reset_monthly_borrows,
         CronTrigger(day=1, hour=0, minute=0),
         id="reset_monthly_borrows",
         name="Reset Monthly Borrow Counters",
@@ -38,7 +57,7 @@ def init_scheduler() -> AsyncIOScheduler:
 
     # Check for expired cards and send reminders daily at 08:00 UTC
     scheduler.add_job(
-        expire_and_notify_cards,
+        _expire_and_notify_cards,
         CronTrigger(hour=8, minute=0),
         id="expire_and_notify_cards",
         name="Expire Cards and Send Reminders",
@@ -47,7 +66,7 @@ def init_scheduler() -> AsyncIOScheduler:
 
     # Send monthly digest on the 1st at 10:00 UTC
     scheduler.add_job(
-        send_monthly_digest,
+        _send_monthly_digest,
         CronTrigger(day=1, hour=10, minute=0),
         id="send_monthly_digest",
         name="Send Monthly Reading Digest",

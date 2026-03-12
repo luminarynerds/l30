@@ -824,7 +824,7 @@ export default function CatalogPage(): React.ReactElement {
               item={item}
               source={item.source}
               simplifiedView={effectiveSimplifiedView}
-              quietMode={true}
+              quietMode={effectiveQuietMode}
               showImages={effectiveShowImages}
               isSpeaking={speakingItemId === item.id}
               onSpeak={(text) => handleSpeak(text, item.id)}
@@ -870,7 +870,7 @@ export default function CatalogPage(): React.ReactElement {
                     item={item}
                     source={item.source}
                     simplifiedView={effectiveSimplifiedView}
-                    quietMode={false}
+                    quietMode={effectiveQuietMode}
                     showImages={effectiveShowImages}
                     isSpeaking={speakingItemId === item.id}
                     onSpeak={(text) => handleSpeak(text, item.id)}
@@ -892,7 +892,7 @@ export default function CatalogPage(): React.ReactElement {
               item={item}
               source={item.source}
               simplifiedView={effectiveSimplifiedView}
-              quietMode={false}
+              quietMode={effectiveQuietMode}
               showImages={effectiveShowImages}
               isSpeaking={speakingItemId === item.id}
               onSpeak={(text) => handleSpeak(text, item.id)}

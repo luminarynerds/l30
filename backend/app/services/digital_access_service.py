@@ -245,7 +245,11 @@ class DigitalAccessService:
         offset = (page - 1) * page_size
         result = await db.execute(
             select(DigitalAccessCard)
-            .options(selectinload(DigitalAccessCard.ebook))
+            .options(
+                selectinload(DigitalAccessCard.ebook),
+                selectinload(DigitalAccessCard.order),
+                selectinload(DigitalAccessCard.user)
+            )
             .where(
                 DigitalAccessCard.user_id == user_id,
                 DigitalAccessCard.status == CardStatus.ACTIVE

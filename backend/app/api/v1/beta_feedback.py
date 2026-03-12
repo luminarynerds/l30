@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
 from ...models.beta_feedback import BetaFeedback, FeedbackType, FeedbackStatus, FeedbackPriority
@@ -81,7 +82,7 @@ async def list_feedback(
     if current_user.role.value not in ("SUPER_ADMIN", "ADMIN", "STAFF"):
         raise HTTPException(status_code=403, detail="Staff access required")
 
-    query = select(BetaFeedback).order_by(BetaFeedback.created_at.desc())
+    query = select(BetaFeedback).options(selectinload(BetaFeedback.submitted_by)).order_by(BetaFeedback.created_at.desc())
     if type_filter:
         query = query.where(BetaFeedback.type == type_filter)
     if status_filter:
