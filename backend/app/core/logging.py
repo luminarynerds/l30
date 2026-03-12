@@ -29,7 +29,7 @@ def setup_logging() -> None:
         "formatters": {
             "json": {
                 "()": jsonlogger.JsonFormatter,
-                "format": "%(timestamp)s %(level)s %(name)s %(message)s %(exc_info)s",
+                "format": "%(timestamp)s %(levelname)s %(name)s %(message)s %(exc_info)s",
                 "timestamp": True,
             },
             "text": {

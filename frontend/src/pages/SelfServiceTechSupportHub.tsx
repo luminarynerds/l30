@@ -297,11 +297,6 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
                     <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl text-lsc-orange dark:text-lsc-orange-light group-hover:scale-110 transition-transform">
                       {guide.icon}
                     </div>
-                    {guide.isComingSoon && (
-                      <span className="px-2 py-1 text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
-                        Coming Soon
-                      </span>
-                    )}
                   </div>
 
                   <h3 className="text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">{guide.title}</h3>
@@ -321,11 +316,7 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
                     </div>
                   </div>
 
-                  {guide.isComingSoon ? (
-                    <span className="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-medium bg-lsc-border text-lsc-dark/50 dark:bg-earth-700 dark:text-lsc-cream/70 cursor-not-allowed">
-                      Coming Soon
-                    </span>
-                  ) : (
+                  {(
                     <Link
                       to={guide.route}
                       className="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-medium transition-colors bg-lsc-orange hover:bg-lsc-orange/90 text-white"

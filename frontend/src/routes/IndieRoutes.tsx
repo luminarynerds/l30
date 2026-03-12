@@ -56,7 +56,6 @@ export default function IndieRoutes(): React.ReactElement {
       <Route path="audiobooks/:id" element={<IndieAudiobookDetailPage />} />
       <Route path="vault" element={<Navigate to="/indie/vault/subscribe" replace />} />
       <Route path="vault/subscribe" element={<IndieVaultSubscriptionPage />} />
-<<<<<<< HEAD
       <Route path="pod/config" element={<RequireAuth><IndiePodConfigPage /></RequireAuth>} />
       <Route path="pod/orders" element={<RequireAuth><IndiePodOrdersPage /></RequireAuth>} />
       <Route path="verification" element={<RequireAuth><IndieVerificationPage /></RequireAuth>} />

@@ -61,7 +61,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
     onSuccess: (data) => {
       toast.success('Onboarding created successfully');
       onSuccess?.();
-      navigate(`/staff-onboarding/${data.id}`);
+      navigate('/staff');
     },
     onError: (error: ApiError) => {
       toast.error(error.response?.data?.detail || 'Failed to create onboarding');
@@ -216,7 +216,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
             <Button
               type="button"
               variant="outline"
-              onClick={() => navigate('/staff-onboarding')}
+              onClick={() => navigate('/staff')}
             >
               Cancel
             </Button>
