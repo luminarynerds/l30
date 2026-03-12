@@ -135,7 +135,7 @@ export default function LoginPage(): React.ReactElement {
               </p>
               {from !== '/account' && (
                 <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
-                  You'll be returned to your previous page after signing in.
+                  {t('auth.returnToPreviousPage')}
                 </p>
               )}
             </div>

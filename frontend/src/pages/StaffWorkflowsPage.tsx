@@ -442,6 +442,7 @@ export default function StaffWorkflowsPage() {
   const queryClient = useQueryClient()
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [tab, setTab] = useState<'workflows' | 'templates'>('workflows')
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
 
   // Fetch all workflows
   const { data: wfData, isLoading } = useQuery({
@@ -606,17 +607,31 @@ export default function StaffWorkflowsPage() {
 
                 {/* Delete button */}
                 <div className="mt-6 pt-4 border-t border-earth-200 dark:border-earth-700">
-                  <button
-                    onClick={() => {
-                      if (confirm('Delete this workflow? This cannot be undone.')) {
-                        deleteMutation.mutate(selectedWorkflow.id)
-                      }
-                    }}
-                    className="text-xs text-red-500 hover:text-red-700 dark:text-red-300 dark:hover:text-red-400 flex items-center gap-1"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    Delete workflow
-                  </button>
+                  {confirmDeleteId === selectedWorkflow.id ? (
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-red-600 dark:text-red-400">Delete this workflow?</span>
+                      <button
+                        onClick={() => { deleteMutation.mutate(selectedWorkflow.id); setConfirmDeleteId(null) }}
+                        className="text-xs px-2 py-1 bg-red-600 text-white rounded hover:bg-red-700"
+                      >
+                        Yes, delete
+                      </button>
+                      <button
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="text-xs px-2 py-1 bg-earth-200 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded hover:bg-earth-300 dark:hover:bg-earth-600"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => setConfirmDeleteId(selectedWorkflow.id)}
+                      className="text-xs text-red-500 hover:text-red-700 dark:text-red-300 dark:hover:text-red-400 flex items-center gap-1"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Delete workflow
+                    </button>
+                  )}
                 </div>
               </div>
             ) : (

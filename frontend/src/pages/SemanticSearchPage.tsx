@@ -1375,7 +1375,7 @@ export default function SemanticSearchPage() {
       <div className="mt-12 pt-6 border-t border-earth-100 dark:border-earth-800">
         <div className="flex items-center justify-between">
           <p className="text-xs text-earth-500 dark:text-earth-300">
-            Powered by pgvector semantic embeddings (text-embedding-3-small)
+            AI-powered search
           </p>
           <Link
             to="/staff/admin/semantic-search"

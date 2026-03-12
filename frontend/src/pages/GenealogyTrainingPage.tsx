@@ -142,7 +142,7 @@ function CourseCard({
               </div>
             ) : (
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                Course modules coming soon.
+                No modules available at this time.
               </p>
             )}
           </div>

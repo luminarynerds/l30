@@ -93,7 +93,7 @@ export default function AdminMigrationWizardPage() {
             </div>
           ) : !history || history.items.length === 0 ? (
             <div className="p-6 text-center text-gray-500 dark:text-gray-400">
-              No migrations yet. Start your first migration to get began!
+              No migrations yet. Start your first migration to get started!
             </div>
           ) : (
             <div className="overflow-x-auto">

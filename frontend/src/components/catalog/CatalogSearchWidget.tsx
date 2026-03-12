@@ -227,9 +227,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
             .then((data) => {
               availabilityData[item.id] = data
             })
-            .catch((err) => {
-              // Log error instead of silently failing
-              console.warn(`Failed to fetch availability for item ${item.id}:`, err)
+            .catch(() => {
               // Set a default unavailable state if fetch fails
               availabilityData[item.id] = {
                 item_id: item.id,
@@ -243,9 +241,8 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
         await Promise.all(promises)
         setAvailability(availabilityData)
-      } catch (err) {
-        // Log error for debugging - don't block UI if availability fails
-        console.error('Failed to fetch availability batch:', err)
+      } catch {
+        // Availability fetch failed — don't block UI
       }
     }, [])
 
@@ -341,12 +338,10 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
         const date = new Date(dateString)
         // Validate the date is valid
         if (isNaN(date.getTime())) {
-          console.warn(`Invalid date string: ${dateString}`)
           return null
         }
         return date.toLocaleDateString()
       } catch {
-        console.warn(`Failed to parse date: ${dateString}`)
         return null
       }
     }
