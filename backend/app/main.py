@@ -96,7 +96,8 @@ from .api.v1.board import (
     reports as board_reports, voting as board_voting,
 )
 from .api.v1.indie import (
-    analytics as indie_sub_analytics, audiobooks as indie_audiobooks,
+    analytics as indie_sub_analytics, application as indie_application,
+    audiobooks as indie_audiobooks,
     content as indie_sub_content, ebooks as indie_ebooks,
     engagement as indie_sub_engagement, marc as indie_sub_marc,
     recommendations as indie_sub_recommendations, review as indie_sub_review,
@@ -465,6 +466,7 @@ app.include_router(board_pdf_exports.router, prefix="/api/v1")
 app.include_router(board_reports.router, prefix="/api/v1")
 app.include_router(board_voting.router, prefix="/api/v1")
 # Indie
+app.include_router(indie_application.router, prefix="/api/v1")
 app.include_router(indie_sub_analytics.router, prefix="/api/v1")
 app.include_router(indie_audiobooks.router, prefix="/api/v1")
 app.include_router(indie_sub_content.router, prefix="/api/v1")

@@ -1,5 +1,6 @@
 # Indie API sub-routers
-from . import (accessibility, analytics, audiobooks, authors, catalog, content,
+from . import (accessibility, analytics, application, audiobooks, authors,
+               catalog, content,
                discovery, discovery_collections, discovery_search, dmca,
                downloads, ebooks, engagement, lending, marc, pod,
                reading_lists, recommendations, review, verification,
@@ -8,6 +9,7 @@ from . import (accessibility, analytics, audiobooks, authors, catalog, content,
 __all__ = [
     "accessibility",
     "analytics",
+    "application",
     "audiobooks",
     "authors",
     "catalog",
