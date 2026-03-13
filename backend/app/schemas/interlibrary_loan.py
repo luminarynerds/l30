@@ -106,7 +106,7 @@ class PartnerLibraryResponse(BaseModel):
 
 class ILLRequestCreate(BaseModel):
     """Patron-facing request: 'We don't have it, want us to get it?'"""
-    title: str = Field(..., max_length=500)
+    title: str = Field(..., min_length=1, max_length=500)
     author: str | None = None
     isbn: str | None = None
     issn: str | None = None
@@ -125,7 +125,7 @@ class ILLRequestStaffCreate(BaseModel):
     request_type: ILLRequestType = ILLRequestType.borrow
     partner_library_id: int | None = None
     catalog_item_id: int | None = None
-    title: str = Field(..., max_length=500)
+    title: str = Field(..., min_length=1, max_length=500)
     author: str | None = None
     isbn: str | None = None
     issn: str | None = None
