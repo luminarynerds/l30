@@ -45,28 +45,28 @@ export default function AdditionalToggles({
       label: labels.highContrast,
       checked: highContrast,
       onChange: onHighContrastChange,
-      description: undefined as string | undefined
+      description: "Increases color contrast for better readability"
     },
     {
       id: "reduce-motion-toggle",
       label: labels.reduceMotion,
       checked: reduceMotion,
       onChange: onReduceMotionChange,
-      description: undefined as string | undefined
+      description: "Minimizes animations and transitions"
     },
     {
       id: "reading-guide-toggle",
       label: labels.readingGuide,
       checked: readingGuide,
       onChange: onReadingGuideChange,
-      description: undefined as string | undefined
+      description: "Highlights the line you are reading"
     },
     {
       id: "focus-mode-toggle",
       label: labels.focusMode,
       checked: focusMode,
       onChange: onFocusModeChange,
-      description: undefined as string | undefined
+      description: "Dims surrounding content to reduce distractions"
     },
     {
       id: "dyslexia-font-toggle",

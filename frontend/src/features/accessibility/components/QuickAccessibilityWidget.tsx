@@ -180,7 +180,7 @@ export function QuickAccessibilityWidget({
         <div
           className={`
             bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-earth-200 dark:border-earth-700
-            w-80 overflow-hidden transition-all
+            w-[min(20rem,calc(100vw-2rem))] overflow-hidden transition-all
             ${isMinimized ? 'h-14' : ''}
           `}
           role="dialog"
@@ -236,6 +236,7 @@ export function QuickAccessibilityWidget({
 
               <QuickToggle
                 label="High Contrast"
+                description="Increases contrast for better readability"
                 icon={<Eye className="w-4 h-4" />}
                 isActive={settings.highContrast}
                 onClick={() => updateSetting('highContrast', !settings.highContrast)}
@@ -243,7 +244,7 @@ export function QuickAccessibilityWidget({
 
               <QuickToggle
                 label="Large Text"
-                description={settings.fontSize}
+                description={`Currently: ${settings.fontSize}`}
                 icon={<Type className="w-4 h-4" />}
                 isActive={settings.fontSize !== 'normal'}
                 onClick={() =>
@@ -256,6 +257,7 @@ export function QuickAccessibilityWidget({
 
               <QuickToggle
                 label="Dyslexia Font"
+                description="Uses OpenDyslexic for easier reading"
                 icon={<BookOpen className="w-4 h-4" />}
                 isActive={settings.dyslexiaFont}
                 onClick={() => updateSetting('dyslexiaFont', !settings.dyslexiaFont)}
@@ -263,6 +265,7 @@ export function QuickAccessibilityWidget({
 
               <QuickToggle
                 label="Focus Mode"
+                description="Dims surrounding content to reduce distractions"
                 icon={<Focus className="w-4 h-4" />}
                 isActive={settings.focusMode}
                 onClick={() => updateSetting('focusMode', !settings.focusMode)}
@@ -270,6 +273,7 @@ export function QuickAccessibilityWidget({
 
               <QuickToggle
                 label="Reduce Motion"
+                description="Minimizes animations and transitions"
                 icon={<Sparkles className="w-4 h-4" />}
                 isActive={settings.reduceMotion}
                 onClick={() => updateSetting('reduceMotion', !settings.reduceMotion)}
@@ -277,6 +281,7 @@ export function QuickAccessibilityWidget({
 
               <QuickToggle
                 label="Reading Guide"
+                description="Highlights the line you are reading"
                 icon={<BookOpen className="w-4 h-4" />}
                 isActive={settings.lineFocusGuide}
                 onClick={() =>
@@ -286,6 +291,7 @@ export function QuickAccessibilityWidget({
 
               <QuickToggle
                 label="Voice Control"
+                description="Navigate using voice commands"
                 icon={<Volume2 className="w-4 h-4" />}
                 isActive={settings.voiceControlEnabled}
                 onClick={() =>
