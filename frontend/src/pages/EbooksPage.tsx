@@ -16,11 +16,14 @@ import {
   Globe,
   Feather,
   ArrowRight,
+  Filter,
+  Star,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import {
   browseMetisLibEbooks,
   getMetisLibPopular,
+  getMetisLibFeatured,
   type MetisLibEbook,
 } from '@/api/domains/catalog/metislib-api'
 import { useTranslation } from '@/i18n'
@@ -117,6 +120,8 @@ export default function EbooksPage(): React.ReactElement {
   const [debouncedQuery, setDebouncedQuery] = useState('')
   const [page, setPage] = useState(1)
   const [debounceTimer, setDebounceTimer] = useState<ReturnType<typeof setTimeout> | null>(null)
+  const [sourceType, setSourceType] = useState<'open_access' | 'indie' | undefined>(undefined)
+  const [sortBy, setSortBy] = useState<string>('default')
 
   const handleSearch = (value: string) => {
     setSearchQuery(value)
@@ -127,19 +132,37 @@ export default function EbooksPage(): React.ReactElement {
     }, 400))
   }
 
+  const handleSourceType = (value: 'open_access' | 'indie' | undefined) => {
+    setSourceType(value)
+    setPage(1)
+  }
+
   const { data: popular } = useQuery({
     queryKey: ['metislib-popular'],
     queryFn: () => getMetisLibPopular(12),
   })
 
+  const { data: featured } = useQuery({
+    queryKey: ['metislib-featured'],
+    queryFn: () => getMetisLibFeatured(),
+  })
+
   const { data: catalog, isLoading } = useQuery({
-    queryKey: ['metislib-ebooks', debouncedQuery, page],
+    queryKey: ['metislib-ebooks', debouncedQuery, page, sourceType],
     queryFn: () => browseMetisLibEbooks({
       q: debouncedQuery || undefined,
+      source_type: sourceType,
       page,
       per_page: 24,
     }),
   })
+
+  const sortedItems = (() => {
+    if (!catalog?.items) return []
+    if (sortBy === 'title_asc') return [...catalog.items].sort((a, b) => a.title.localeCompare(b.title))
+    if (sortBy === 'title_desc') return [...catalog.items].sort((a, b) => b.title.localeCompare(a.title))
+    return catalog.items
+  })()
 
   const totalPages = catalog?.pages ?? 1
 
@@ -176,6 +199,55 @@ export default function EbooksPage(): React.ReactElement {
         </div>
       </div>
 
+      {/* Filter Bar */}
+      <div className="max-w-2xl mx-auto mb-10 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Filter className="w-4 h-4 text-earth-400 dark:text-white/40 flex-shrink-0" />
+          {([
+            { label: 'All', value: undefined },
+            { label: 'Public Domain', value: 'open_access' as const },
+            { label: 'Indie', value: 'indie' as const },
+          ]).map((opt) => (
+            <button
+              key={opt.label}
+              onClick={() => handleSourceType(opt.value)}
+              className={clsx(
+                'px-3.5 py-1.5 rounded-full text-sm font-medium transition-all duration-200',
+                sourceType === opt.value
+                  ? 'bg-lsc-orange/20 border border-lsc-orange text-lsc-orange'
+                  : 'bg-white/5 border border-white/10 text-earth-500 dark:text-white/50 hover:bg-white/10 hover:border-white/20'
+              )}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+          className={clsx(
+            'px-3 py-1.5 rounded-xl text-sm',
+            'bg-white/5 border border-white/10',
+            'text-earth-600 dark:text-white/60',
+            'focus:ring-2 focus:ring-lsc-orange/50 focus:border-lsc-orange outline-none',
+            'transition-all duration-200 cursor-pointer'
+          )}
+        >
+          <option value="default">Default</option>
+          <option value="title_asc">Title A-Z</option>
+          <option value="title_desc">Title Z-A</option>
+        </select>
+      </div>
+
+      {/* Featured Section */}
+      {!debouncedQuery && featured && featured.items && featured.items.length > 0 && (
+        <HorizontalScroll title="Featured" icon={Star} subtitle="Editor's picks">
+          {featured.items.map((ebook) => (
+            <EbookCard key={`feat-${ebook.id}`} ebook={ebook} size="large" />
+          ))}
+        </HorizontalScroll>
+      )}
+
       {/* Popular Section */}
       {!debouncedQuery && popular && popular.items && popular.items.length > 0 && (
         <HorizontalScroll title="Trending Now" icon={TrendingUp} subtitle={t('ebooks.mostAccessedThisMonth')}>
@@ -209,15 +281,15 @@ export default function EbooksPage(): React.ReactElement {
           </div>
         )}
 
-        {catalog && catalog.items.length > 0 && (
+        {sortedItems.length > 0 && (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {catalog.items.map((ebook) => (
+            {sortedItems.map((ebook) => (
               <EbookCard key={`cat-${ebook.entry_type}-${ebook.id}`} ebook={ebook} />
             ))}
           </div>
         )}
 
-        {catalog && catalog.items.length === 0 && (
+        {catalog && sortedItems.length === 0 && (
           <div className="text-center py-20">
             <BookOpen className="w-12 h-12 text-earth-300 dark:text-white/10 mx-auto mb-4" />
             <h3 className="font-serif text-lg text-lsc-dark dark:text-white/80 mb-1">No results</h3>

@@ -50,6 +50,7 @@ from .indie import review as indie_review
 # Staff modules
 from .staff import catalog as staff_catalog
 from .staff import collection_alerts as staff_collection_alerts
+from .staff import ebook_curation as staff_ebook_curation
 # from .staff import dashboard as staff_dashboard  # DISABLED: module not found
 from .staff import error_recovery as staff_error_recovery
 from .staff import knowledge as staff_knowledge
