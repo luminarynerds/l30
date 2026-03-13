@@ -35,14 +35,13 @@ class CirculationReportBuilder(ReportBuilder):
         start = filters.start_date
         end = filters.end_date
 
-        checkouts_q, returns_q, active_q, overdue_q, holds_q, popular_q = await asyncio.gather(
-            self._count_checkouts(start, end),
-            self._count_returns(start, end),
-            self._count_active(),
-            self._get_overdue_items(),
-            self._get_hold_metrics(start, end),
-            self._get_popular_items(start, end),
-        )
+        # Run sequentially — shared DB session cannot handle concurrent ops
+        checkouts_q = await self._count_checkouts(start, end)
+        returns_q = await self._count_returns(start, end)
+        active_q = await self._count_active()
+        overdue_q = await self._get_overdue_items()
+        holds_q = await self._get_hold_metrics(start, end)
+        popular_q = await self._get_popular_items(start, end)
 
         return {
             "checkouts": checkouts_q,

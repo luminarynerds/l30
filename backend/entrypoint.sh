@@ -98,5 +98,6 @@ echo "🚀 Starting application..."
 exec gunicorn -w "${WORKERS:-4}" -k uvicorn.workers.UvicornWorker \
     -b 0.0.0.0:8000 \
     --timeout 120 --graceful-timeout 30 --keep-alive 5 \
+    --worker-tmp-dir /tmp \
     --access-logfile - --error-logfile - --log-level info \
     app.main:app

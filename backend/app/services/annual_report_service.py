@@ -92,32 +92,17 @@ class AnnualReportService:
             fiscal_start = date(fiscal_year - 1, 7, 1)
             fiscal_end = date(fiscal_year, 6, 30)
 
-            # Collect all data in parallel for performance
-            report_data = await asyncio.gather(
-                self._get_circulation_data(fiscal_start, fiscal_end),
-                self._get_patron_data(fiscal_start, fiscal_end),
-                self._get_collection_data(fiscal_start, fiscal_end),
-                self._get_program_data(fiscal_start, fiscal_end),
-                self._get_facility_data(),
-                self._get_technology_data(fiscal_start, fiscal_end),
-                self._get_financial_data(fiscal_start, fiscal_end),
-                self._get_staff_data(),
-                self._get_visitor_data(fiscal_start, fiscal_end),
-                self._get_prior_year_data(fiscal_year - 2),
-            )
-
-            (
-                circulation_data,
-                patron_data,
-                collection_data,
-                program_data,
-                facility_data,
-                technology_data,
-                financial_data,
-                staff_data,
-                visitor_data,
-                prior_year_data,
-            ) = report_data
+            # Run sequentially — shared DB session cannot handle concurrent ops
+            circulation_data = await self._get_circulation_data(fiscal_start, fiscal_end)
+            patron_data = await self._get_patron_data(fiscal_start, fiscal_end)
+            collection_data = await self._get_collection_data(fiscal_start, fiscal_end)
+            program_data = await self._get_program_data(fiscal_start, fiscal_end)
+            facility_data = await self._get_facility_data()
+            technology_data = await self._get_technology_data(fiscal_start, fiscal_end)
+            financial_data = await self._get_financial_data(fiscal_start, fiscal_end)
+            staff_data = await self._get_staff_data()
+            visitor_data = await self._get_visitor_data(fiscal_start, fiscal_end)
+            prior_year_data = await self._get_prior_year_data(fiscal_year - 2)
 
             # Merge all data
             report_dict = {

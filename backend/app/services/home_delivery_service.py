@@ -1091,7 +1091,7 @@ class HomeDeliveryReportService:
                 "recognition_level": volunteer.recognition_level,
                 "assigned_patrons": patron_count.scalar() or 0,
                 "average_rating": round(avg_rating, 2) if avg_rating else None,
-                "joined_date": volunteer.created_at.date() if volunteer.created_at else None
+                "joined_date": volunteer.approved_at.date() if volunteer.approved_at else None
             })
 
         return reports

@@ -44,21 +44,13 @@ class ComplianceReportBuilder(ReportBuilder):
         fiscal_start = datetime(fy - 1, 7, 1, tzinfo=timezone.utc)
         fiscal_end = datetime(fy, 6, 30, 23, 59, 59, tzinfo=timezone.utc)
 
-        (
-            circulation,
-            patrons,
-            collection,
-            programs,
-            financial,
-            prior_year,
-        ) = await asyncio.gather(
-            self._get_circulation(fiscal_start, fiscal_end),
-            self._get_patrons(fiscal_start, fiscal_end),
-            self._get_collection(fiscal_start, fiscal_end),
-            self._get_programs(fiscal_start, fiscal_end),
-            self._get_financial(fiscal_start, fiscal_end),
-            self._get_prior_year(fy - 1),
-        )
+        # Run sequentially — shared DB session cannot handle concurrent ops
+        circulation = await self._get_circulation(fiscal_start, fiscal_end)
+        patrons = await self._get_patrons(fiscal_start, fiscal_end)
+        collection = await self._get_collection(fiscal_start, fiscal_end)
+        programs = await self._get_programs(fiscal_start, fiscal_end)
+        financial = await self._get_financial(fiscal_start, fiscal_end)
+        prior_year = await self._get_prior_year(fy - 1)
 
         return {
             "fiscal_year": fy,
@@ -219,8 +211,8 @@ class ComplianceReportBuilder(ReportBuilder):
         total = (await self.db.execute(programs_q)).scalar() or 0
 
         attendance_q = select(func.count(EventRegistration.id)).where(and_(
-            EventRegistration.created_at >= start,
-            EventRegistration.created_at <= end,
+            EventRegistration.registered_at >= start,
+            EventRegistration.registered_at <= end,
         ))
         attendance = (await self.db.execute(attendance_q)).scalar() or 0
 
@@ -244,7 +236,7 @@ class ComplianceReportBuilder(ReportBuilder):
     async def _get_prior_year(self, fiscal_year: int) -> Dict[str, Any]:
         q = select(AnnualReport).where(
             AnnualReport.fiscal_year == fiscal_year
-        ).order_by(desc(AnnualReport.created_at)).limit(1)
+        ).order_by(desc(AnnualReport.generated_at)).limit(1)
 
         report = (await self.db.execute(q)).scalar()
         if report:

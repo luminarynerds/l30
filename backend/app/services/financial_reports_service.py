@@ -20,7 +20,7 @@ from decimal import Decimal
 from collections import OrderedDict
 from typing import Any, Dict, List, Optional, Tuple
 
-from sqlalchemy import and_, func, or_, select, extract
+from sqlalchemy import Date, and_, cast, func, or_, select, extract
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
@@ -184,7 +184,7 @@ class FinancialReportsService:
         async def compute_summary() -> Dict[str, Any]:
             # Query paid fines by type
             fine_query = select(
-                FineType,
+                Fine.fine_type,
                 func.count(Fine.id).label("count"),
                 func.sum(Fine.amount_paid).label("total"),
             ).where(
@@ -193,7 +193,7 @@ class FinancialReportsService:
                     Fine.paid_at >= start_date,
                     Fine.paid_at <= end_date,
                 )
-            ).group_by(FineType)
+            ).group_by(Fine.fine_type)
 
             result = await self.db.execute(fine_query)
             fine_data = result.all()
@@ -276,8 +276,9 @@ class FinancialReportsService:
             start_date = end_date - timedelta(days=days)
 
             # Daily fine collection trend
+            paid_date = cast(Fine.paid_at, Date)
             daily_query = select(
-                extract("date", Fine.paid_at).label("date"),
+                paid_date.label("date"),
                 func.count(Fine.id).label("count"),
                 func.sum(Fine.amount_paid).label("total"),
             ).where(
@@ -286,16 +287,15 @@ class FinancialReportsService:
                     Fine.paid_at >= start_date,
                     Fine.paid_at <= end_date,
                 )
-            ).group_by(extract("date", Fine.paid_at)).order_by(
-                extract("date", Fine.paid_at)
-            )
+            ).group_by(paid_date).order_by(paid_date)
 
             result = await self.db.execute(daily_query)
             daily_data = result.all()
 
             # Get outstanding balance trend (daily snapshot)
+            created_date = cast(Fine.created_at, Date)
             outstanding_query = select(
-                extract("date", Fine.created_at).label("date"),
+                created_date.label("date"),
                 func.sum(Fine.amount - Fine.amount_paid).label("balance"),
             ).where(
                 and_(
@@ -303,9 +303,7 @@ class FinancialReportsService:
                     Fine.created_at >= start_date,
                     Fine.created_at <= end_date,
                 )
-            ).group_by(extract("date", Fine.created_at)).order_by(
-                extract("date", Fine.created_at)
-            )
+            ).group_by(created_date).order_by(created_date)
 
             result = await self.db.execute(outstanding_query)
             outstanding_data = result.all()
@@ -361,7 +359,7 @@ class FinancialReportsService:
         async def compute_payment_methods() -> Dict[str, Any]:
             # Query payment methods
             query = select(
-                PaymentMethod,
+                FinePaymentHistory.payment_method,
                 func.count(FinePaymentHistory.id).label("count"),
                 func.sum(FinePaymentHistory.amount).label("total"),
             ).where(
@@ -369,7 +367,7 @@ class FinancialReportsService:
                     FinePaymentHistory.created_at >= start_date,
                     FinePaymentHistory.created_at <= end_date,
                 )
-            ).group_by(PaymentMethod)
+            ).group_by(FinePaymentHistory.payment_method)
 
             result = await self.db.execute(query)
             data = result.all()

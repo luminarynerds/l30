@@ -41,14 +41,13 @@ class FinancialReportBuilder(ReportBuilder):
         start = filters.start_date
         end = filters.end_date
 
-        revenue, trends, payment_methods, waived, outstanding, budget = await asyncio.gather(
-            self._query_revenue(start, end),
-            self._query_fine_trends(start, end),
-            self._query_payment_methods(start, end),
-            self._query_waived_fines(start, end),
-            self._query_outstanding_balances(),
-            self._query_budget_vs_actual(filters.fiscal_year or end.year),
-        )
+        # Run sequentially — shared DB session cannot handle concurrent ops
+        revenue = await self._query_revenue(start, end)
+        trends = await self._query_fine_trends(start, end)
+        payment_methods = await self._query_payment_methods(start, end)
+        waived = await self._query_waived_fines(start, end)
+        outstanding = await self._query_outstanding_balances()
+        budget = await self._query_budget_vs_actual(filters.fiscal_year or end.year)
 
         return {
             "revenue": revenue,
