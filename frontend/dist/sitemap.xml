@@ -3,7 +3,7 @@
   <!-- Homepage -->
   <url>
     <loc>https://littleschitt.com/</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
@@ -11,19 +11,19 @@
   <!-- Main Sections - Catalog & Events (daily updates) -->
   <url>
     <loc>https://littleschitt.com/catalog</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/events</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/releases</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
@@ -31,25 +31,25 @@
   <!-- Programs & Reading -->
   <url>
     <loc>https://littleschitt.com/programs</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/reading-challenge</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/read-to-reduce</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/public-reading-lists</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -57,31 +57,31 @@
   <!-- Digital Resources -->
   <url>
     <loc>https://littleschitt.com/digital</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/streaming</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/databases</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/gutenberg</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/ai</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -89,79 +89,79 @@
   <!-- Learning Pages -->
   <url>
     <loc>https://littleschitt.com/learn</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/learn/catalog</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/learn/achievements</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/learn/analytics</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/learn/labs</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/learn/labs/ai-said-what</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/learn/labs/who-wrote-this</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/learn/labs/fix-this-prompt</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/learn/labs/real-or-fake</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/learning-paths</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/rubrics</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/certificates</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/certificates/verify</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -169,7 +169,7 @@
   <!-- Branches & Locations -->
   <url>
     <loc>https://littleschitt.com/branches</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -177,25 +177,25 @@
   <!-- About Pages -->
   <url>
     <loc>https://littleschitt.com/about</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/about/our-story</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/about/library</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/strategic-plan</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -203,31 +203,31 @@
   <!-- Board Pages -->
   <url>
     <loc>https://littleschitt.com/board</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/board/members</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/board/meetings</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/board/documents</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/board/minutes</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -235,25 +235,25 @@
   <!-- Indie Author Pages (Public) -->
   <url>
     <loc>https://littleschitt.com/indie</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/indie/discover</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/indie/feed</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/indie/author/register</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -261,37 +261,37 @@
   <!-- Community & Resources -->
   <url>
     <loc>https://littleschitt.com/community</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/business</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/legal</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/makerspace</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/seed-library</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/announcements</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>
   </url>
@@ -299,37 +299,37 @@
   <!-- Help & Support -->
   <url>
     <loc>https://littleschitt.com/contact</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/faq</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/help</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/tech</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/ask-librarian</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/accessibility</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -337,13 +337,13 @@
   <!-- Legal & Policy Pages -->
   <url>
     <loc>https://littleschitt.com/privacy</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://littleschitt.com/terms</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -351,7 +351,7 @@
   <!-- Status Page -->
   <url>
     <loc>https://littleschitt.com/status</loc>
-    <lastmod>2026-02-02</lastmod>
+    <lastmod>2026-03-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>
   </url>

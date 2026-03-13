@@ -77,7 +77,6 @@ interface DateRange {
 }
 
 function formatCurrency(amount: number): string {
-  const { t } = useTranslation()
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
@@ -145,6 +144,7 @@ function CirculationTab({
   token: string
   dateRange: DateRange
 }) {
+  const { t } = useTranslation()
   const [data, setData] = useState<CirculationTrendData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const chartColors = useChartColors()
@@ -340,6 +340,7 @@ function PopularItemsTab({
   token: string
   dateRange: DateRange
 }) {
+  const { t } = useTranslation()
   const [data, setData] = useState<PopularItemData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [viewMode, setViewMode] = useState<"checkouts" | "holds">("checkouts")
@@ -516,6 +517,7 @@ function FinesTab({
   token: string
   dateRange: DateRange
 }) {
+  const { t } = useTranslation()
   const [summary, setSummary] = useState<FinesSummaryData | null>(null)
   const [aging, setAging] = useState<FineAgingData | null>(null)
   const [payments, setPayments] = useState<PaymentMethodData | null>(null)
@@ -775,6 +777,7 @@ function PatronsTab({
   token: string
   dateRange: DateRange
 }) {
+  const { t } = useTranslation()
   const [data, setData] = useState<PatronStatsData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const chartColors = useChartColors()
@@ -957,6 +960,7 @@ function CollectionTab({
   token: string
   dateRange: DateRange
 }) {
+  const { t } = useTranslation()
   const [data, setData] = useState<CollectionUsageData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const chartColors = useChartColors()
