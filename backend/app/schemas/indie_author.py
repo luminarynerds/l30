@@ -13,7 +13,8 @@ from datetime import datetime
 from typing import Optional
 from ..models.indie_author import (
     AuthorVerificationStatus, EbookSubmissionStatus, EbookFormat,
-    ContentRating, ReviewDecision, ReviewType, BorrowStatus
+    ContentRating, ReviewDecision, ReviewType, BorrowStatus,
+    AuthorApplicationStatus, ApplicationRejectionType
 )
 
 
@@ -370,6 +371,12 @@ class IndieAuthorResponse(IndieAuthorBase):
     approved_books: int
     total_borrows: int
     trust_level: int
+    application_status: Optional[str] = None
+    author_statement: Optional[str] = None
+    review_call_status: Optional[str] = None
+    review_call_scheduled_at: Optional[datetime] = None
+    readiness_checklist: Optional[dict] = None
+    deferral_notes: Optional[str] = None
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
@@ -404,6 +411,140 @@ class IndieAuthorVerificationRequest(BaseModel):
         if v not in [AuthorVerificationStatus.VERIFIED, AuthorVerificationStatus.REJECTED]:
             raise ValueError('Decision must be either verified or rejected')
         return v
+
+
+# ============================================================================
+# Author Application Gate Schemas
+# ============================================================================
+
+READINESS_CHECKLIST_ITEMS = [
+    "has_cover_art",
+    "has_back_blurb",
+    "has_toc",
+    "formatting_ok",
+    "content_policy_ok",
+    "not_plagiarized",
+    "is_complete",
+]
+
+CHECKLIST_LABELS = {
+    "has_cover_art": "Book has cover art",
+    "has_back_blurb": "Book has a back page blurb or description",
+    "has_toc": "Book has a table of contents or chapter structure",
+    "formatting_ok": "Formatting is clean and readable (margins, fonts, chapters)",
+    "content_policy_ok": "Content complies with library content policy",
+    "not_plagiarized": "Work is original (not plagiarized or public domain repackaging)",
+    "is_complete": "Manuscript is complete (not a partial draft)",
+}
+
+
+class AuthorApplicationSubmit(BaseModel):
+    """Schema for submitting an author application"""
+    pen_name: str = Field(..., min_length=2, max_length=255)
+    author_statement: str = Field(..., min_length=300, max_length=5000,
+        description="Tell us about yourself and what you write. For librarian review only, not public.")
+    manuscript_title: str = Field(..., min_length=1, max_length=500)
+    agreement_accepted: bool = Field(..., description="Must accept author agreement")
+
+    @field_validator('agreement_accepted')
+    @classmethod
+    def must_accept_agreement(cls, v: bool) -> bool:
+        if not v:
+            raise ValueError('You must accept the author agreement to apply')
+        return v
+
+
+class AuthorApplicationResubmit(BaseModel):
+    """Schema for resubmitting after deferral"""
+    author_statement: Optional[str] = Field(None, min_length=300, max_length=5000,
+        description="Updated statement (optional)")
+    manuscript_title: Optional[str] = Field(None, min_length=1, max_length=500)
+
+
+class StaffScheduleCallRequest(BaseModel):
+    """Staff schedules a review call with the applicant"""
+    scheduled_at: datetime = Field(..., description="When the call is scheduled")
+    meeting_url: str = Field(..., min_length=1, max_length=500,
+        description="Video/phone call link (Zoom, Meet, etc.)")
+
+
+class StaffApplicationReviewRequest(BaseModel):
+    """Staff submits final decision after reviewing application + call"""
+    checklist: dict = Field(..., description="Publish-readiness checklist results")
+    decision: str = Field(..., pattern=r"^(approved|deferred|rejected)$")
+    notes: Optional[str] = Field(None, max_length=5000,
+        description="Notes for author (shown on deferral) or internal (on rejection)")
+    rejection_type: Optional[str] = Field(None, pattern=r"^(content_violation|suspected_fraud)$")
+
+    @field_validator('checklist')
+    @classmethod
+    def validate_checklist(cls, v: dict) -> dict:
+        for key in READINESS_CHECKLIST_ITEMS:
+            if key not in v:
+                raise ValueError(f'Missing checklist item: {key}')
+            if not isinstance(v[key], bool):
+                raise ValueError(f'Checklist item {key} must be true or false')
+        return v
+
+    @field_validator('rejection_type')
+    @classmethod
+    def rejection_needs_type(cls, v: Optional[str], info) -> Optional[str]:
+        if info.data.get('decision') == 'rejected' and not v:
+            raise ValueError('Rejection type is required when rejecting')
+        return v
+
+
+class StaffCallNotesRequest(BaseModel):
+    """Staff records notes after the review call"""
+    notes: str = Field(..., min_length=1, max_length=5000)
+
+
+class AuthorApplicationResponse(BaseModel):
+    """Full application state returned to the author"""
+    id: int
+    pen_name: str
+    application_status: Optional[str] = None
+    author_statement: Optional[str] = None
+    manuscript_title: Optional[str] = None
+    manuscript_page_count: Optional[int] = None
+    manuscript_word_count: Optional[int] = None
+    review_call_status: Optional[str] = None
+    review_call_scheduled_at: Optional[datetime] = None
+    review_call_meeting_url: Optional[str] = None
+    readiness_checklist: Optional[dict] = None
+    deferral_notes: Optional[str] = None
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class StaffApplicationQueueItem(BaseModel):
+    """Application in the staff review queue"""
+    author_id: int
+    pen_name: str
+    patron_name: str  # real name from user record
+    author_statement: str
+    manuscript_title: Optional[str] = None
+    manuscript_page_count: Optional[int] = None
+    manuscript_word_count: Optional[int] = None
+    manuscript_format: Optional[str] = None
+    application_status: str
+    review_call_status: Optional[str] = None
+    review_call_scheduled_at: Optional[datetime] = None
+    review_call_notes: Optional[str] = None
+    readiness_checklist: Optional[dict] = None
+    submitted_at: Optional[datetime] = None
+    days_waiting: int = 0
+
+
+class StaffApplicationQueueResponse(BaseModel):
+    """Paginated application queue"""
+    items: list[StaffApplicationQueueItem]
+    total: int
+    page: int
+    per_page: int
 
 
 # ============================================================================
