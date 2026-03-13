@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../contexts/AuthContext'
 import {
@@ -49,6 +49,7 @@ import {
   type ReciprocallLendingDashboard,
   type DueRemindersResponse,
 } from '../api/interlibrary-loan-api'
+import { listBranches, type Branch } from '../api/branch-api'
 import { useTranslation } from '@/i18n'
 
 // ==================== Status Styles ====================
@@ -75,7 +76,7 @@ function StatusBadge({ status }: { status: ILLRequestStatus }) {
   const { t } = useTranslation()
   const label = status.replace(/_/g, ' ')
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${STATUS_COLORS[status] || 'bg-earth-100 text-earth-800 dark:text-earth-100'}`}>
+    <span role="status" className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${STATUS_COLORS[status] || 'bg-earth-100 text-earth-800 dark:text-earth-100'}`}>
       {label}
     </span>
   )
@@ -83,7 +84,8 @@ function StatusBadge({ status }: { status: ILLRequestStatus }) {
 
 function formatDate(d: string | null): string {
   if (!d) return '--'
-  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  const safe = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d + 'T12:00:00' : d
+  return new Date(safe).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 // ==================== Patron: Request Form ====================
@@ -96,6 +98,12 @@ function NewRequestForm({ token, onClose }: { token: string; onClose: () => void
   const [isbn, setIsbn] = useState('')
   const [notes, setNotes] = useState('')
   const [neededBy, setNeededBy] = useState('')
+  const [pickupBranchId, setPickupBranchId] = useState<number | ''>('')
+  const [branches, setBranches] = useState<Branch[]>([])
+
+  useEffect(() => {
+    listBranches({ active_only: true }).then(setBranches).catch(() => {})
+  }, [])
 
   const { data: searchResults, isFetching: isSearching } = useQuery({
     queryKey: ['ill-partner-search', title, author, isbn],
@@ -112,6 +120,7 @@ function NewRequestForm({ token, onClose }: { token: string; onClose: () => void
         isbn: isbn || undefined,
         patron_notes: notes || undefined,
         needed_by: neededBy || undefined,
+        pickup_branch_id: pickupBranchId || undefined,
       }),
     onSuccess: () => {
       toast.success(t('interlibraryLoan.interlibraryLoanRequestSubmitted'))
@@ -178,6 +187,19 @@ function NewRequestForm({ token, onClose }: { token: string; onClose: () => void
             onChange={(e) => setNeededBy(e.target.value)}
             className="w-full rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Pickup Branch</label>
+          <select
+            value={pickupBranchId}
+            onChange={(e) => setPickupBranchId(e.target.value ? Number(e.target.value) : '')}
+            className="w-full rounded-md border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          >
+            <option value="">Select a branch (optional)</option>
+            {branches.map((b) => (
+              <option key={b.id} value={b.id}>{b.name}</option>
+            ))}
+          </select>
         </div>
         <div>
           <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Notes</label>
@@ -269,7 +291,7 @@ function PatronRequestCard({
       <div className="flex items-start justify-between">
         <div className="flex-1 min-w-0">
           <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-100 truncate">
-            {request.title}
+            {request.title || 'Untitled Request'}
           </h4>
           {request.author && (
             <p className="text-xs text-earth-500 dark:text-earth-300 mt-0.5">{request.author}</p>
@@ -283,7 +305,7 @@ function PatronRequestCard({
           <Clock className="w-3 h-3" />
           Requested {formatDate(request.created_at)}
         </span>
-        {request.due_date && (
+        {request.due_date && !['completed', 'cancelled', 'lost'].includes(request.status) && (
           <span className="flex items-center gap-1">
             <AlertCircle className="w-3 h-3" />
             Due {formatDate(request.due_date)}
@@ -588,7 +610,7 @@ type Tab = 'my-requests' | 'staff-requests' | 'partners' | 'reports'
 
 export default function InterlibraryLoanPage() {
   const { token, user } = useAuth()
-  const isStaff = user && ['staff', 'admin', 'super_admin', 'director'].includes(user.role)
+  const isStaff = user && ['STAFF', 'ADMIN', 'SUPER_ADMIN', 'DIRECTOR'].includes(user.role)
   const [activeTab, setActiveTab] = useState<Tab>(isStaff ? 'staff-requests' : 'my-requests')
   const [showNewForm, setShowNewForm] = useState(false)
   const [statusFilter, setStatusFilter] = useState<string>('')
@@ -686,7 +708,7 @@ export default function InterlibraryLoanPage() {
 
       {/* Tabs */}
       <div className="border-b border-earth-200 dark:border-earth-700 mb-6">
-        <nav className="flex gap-6 -mb-px">
+        <nav aria-label="Interlibrary loan sections" className="flex gap-6 -mb-px">
           {tabs.map((tab) => (
             <button
               key={tab.id}

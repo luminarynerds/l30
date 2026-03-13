@@ -19,7 +19,9 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any
 
+from fastapi import HTTPException
 from sqlalchemy import and_, case, func, or_, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
 
@@ -61,6 +63,25 @@ STATUS_LABELS: dict[ILLRequestStatus, str] = {
 }
 
 
+VALID_TRANSITIONS = {
+    'pending': ['searching', 'cancelled'],
+    'searching': ['located', 'not_found', 'cancelled'],
+    'located': ['submitted', 'cancelled'],
+    'submitted': ['approved', 'denied', 'cancelled'],
+    'approved': ['in_transit'],
+    'denied': ['searching'],
+    'not_found': ['searching'],
+    'in_transit': ['received'],
+    'received': ['checked_out'],
+    'checked_out': ['returned', 'lost'],
+    'returned': ['return_in_transit'],
+    'return_in_transit': ['completed'],
+    'completed': [],
+    'cancelled': [],
+    'lost': [],
+}
+
+
 class InterlibraryLoanService:
     """Core service for all ILL operations."""
 
@@ -74,9 +95,13 @@ class InterlibraryLoanService:
     async def create_partner_library(self, **kwargs) -> PartnerLibrary:
         """Create a new partner library."""
         partner = PartnerLibrary(**kwargs)
-        self.db.add(partner)
-        await self.db.flush()
-        await self.db.refresh(partner)
+        try:
+            self.db.add(partner)
+            await self.db.flush()
+            await self.db.refresh(partner)
+        except IntegrityError:
+            await self.db.rollback()
+            raise HTTPException(status_code=409, detail="Partner library with this code already exists")
         return partner
 
     async def update_partner_library(
@@ -222,12 +247,22 @@ class InterlibraryLoanService:
             return None
 
         old_status = ill_request.status
+        new_status = updates.get("status")
+
+        # Validate status transition
+        if new_status and new_status != old_status:
+            current_status = old_status.value if hasattr(old_status, 'value') else str(old_status)
+            new_status_str = new_status.value if hasattr(new_status, 'value') else str(new_status)
+            allowed = VALID_TRANSITIONS.get(current_status, [])
+            if new_status_str not in allowed:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Cannot transition from '{current_status}' to '{new_status_str}'. Allowed transitions: {allowed}"
+                )
 
         for key, value in updates.items():
             if value is not None:
                 setattr(ill_request, key, value)
-
-        new_status = updates.get("status")
 
         # Auto-set date fields based on status changes
         now = datetime.now(timezone.utc)
