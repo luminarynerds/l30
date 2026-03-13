@@ -323,6 +323,20 @@ class LostItemWorkflowService:
 
         await self.db.commit()
 
+        # Re-fetch lost record with relationships to avoid MissingGreenlet
+        # on lazy-load when serializing the response
+        refetch_result = await self.db.execute(
+            select(LostItemRecord)
+            .options(
+                selectinload(LostItemRecord.patron),
+                selectinload(LostItemRecord.catalog_item),
+                selectinload(LostItemRecord.item_copy),
+                selectinload(LostItemRecord.fine),
+            )
+            .where(LostItemRecord.id == lost_record.id)
+        )
+        lost_record = refetch_result.scalar_one_or_none() or lost_record
+
         return LostItemWorkflowResult(
             success=True,
             lost_item_record=lost_record,

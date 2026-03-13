@@ -1192,10 +1192,13 @@ async def create_catalog_item(
     db.add(item)
     try:
         await db.commit()
-        await db.refresh(item)
+        # Re-fetch with images eagerly loaded to avoid MissingGreenlet
+        item = await _get_catalog_item_with_images(db, item.id)
 
         # Invalidate catalog search cache since results may have changed
         await invalidate_catalog_cache()
+    except HTTPException:
+        raise
     except Exception:
         await db.rollback()
         logger.exception("Failed to create catalog item")
@@ -1212,14 +1215,15 @@ async def update_catalog_item(
     current_user: User = Depends(require_staff_role),
 ):
     """Update a catalog item. Requires staff or admin role."""
-    item = await get_or_404(db, CatalogItem, item_id, "Item not found")
+    item = await _get_catalog_item_with_images(db, item_id)
 
     update_data = item_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(item, field, value)
 
     await db.commit()
-    await db.refresh(item)
+    # Re-fetch with images eagerly loaded to avoid MissingGreenlet
+    item = await _get_catalog_item_with_images(db, item_id)
 
     # Invalidate catalog search cache since item data may have changed
     await invalidate_catalog_cache()

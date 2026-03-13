@@ -306,6 +306,20 @@ class DamagedItemWorkflowService:
 
         await self.db.commit()
 
+        # Re-fetch damage record with relationships to avoid MissingGreenlet
+        # on lazy-load when serializing the response
+        refetch_result = await self.db.execute(
+            select(DamagedItemRecord)
+            .options(
+                selectinload(DamagedItemRecord.patron),
+                selectinload(DamagedItemRecord.catalog_item),
+                selectinload(DamagedItemRecord.item_copy),
+                selectinload(DamagedItemRecord.fine),
+            )
+            .where(DamagedItemRecord.id == damage_record.id)
+        )
+        damage_record = refetch_result.scalar_one_or_none() or damage_record
+
         return DamagedItemWorkflowResult(
             success=True,
             damaged_item_record=damage_record,
