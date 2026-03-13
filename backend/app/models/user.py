@@ -197,6 +197,22 @@ class User(Base):
     # Notification frequency: 'instant', 'daily', 'weekly', 'never'
     notification_frequency = Column(String(20), default='instant', nullable=False)
 
+    # Two-Factor Authentication (TOTP)
+    totp_secret = Column(Text, nullable=True)  # AES-256 encrypted TOTP secret
+    totp_enabled = Column(Boolean, default=False, nullable=False)
+    totp_confirmed_at = Column(DateTime(timezone=True), nullable=True)
+    recovery_codes = Column(Text, nullable=True)  # JSON array of bcrypt-hashed codes
+
+    # Recovery email
+    recovery_email = Column(String(254), nullable=True)
+    recovery_email_verified = Column(Boolean, default=False, nullable=False)
+    recovery_email_token = Column(String(255), nullable=True)
+    recovery_email_token_expires = Column(DateTime(timezone=True), nullable=True)
+
+    # Security alert preferences
+    security_alert_new_login = Column(Boolean, default=True, nullable=False)
+    security_alert_changes = Column(Boolean, default=True, nullable=False)
+
     # Onboarding tracking
     onboarding_completed_at = Column(DateTime(timezone=True), nullable=True)
     onboarding_version = Column(String(20), nullable=True, default='1.0')
