@@ -51,7 +51,7 @@ async def create_focus_block(
     # Get settings to check if approval is required
     result = await db.execute(
         select(FocusTimeSettings).where(
-            FocusTimeSettings.organization_id == current_user.organization_id
+            FocusTimeSettings.organization_id == (current_user.home_library_system_id or 1)
         )
     )
     settings = result.scalar_one_or_none()
@@ -60,7 +60,7 @@ async def create_focus_block(
 
     # Create focus block
     focus_block = FocusTimeBlock(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         user_id=current_user.id,
         start_time=start_time,
         end_time=end_time,
@@ -275,7 +275,7 @@ async def get_pending_approvals(
     query = select(FocusTimeApproval).join(FocusTimeBlock).where(
         and_(
             FocusTimeApproval.status == ApprovalStatus.PENDING,
-            FocusTimeBlock.organization_id == current_user.organization_id,
+            FocusTimeBlock.organization_id == (current_user.home_library_system_id or 1),
         )
     )
 
@@ -489,7 +489,7 @@ async def get_settings(
     """Get focus time settings for the organization"""
     result = await db.execute(
         select(FocusTimeSettings).where(
-            FocusTimeSettings.organization_id == current_user.organization_id
+            FocusTimeSettings.organization_id == (current_user.home_library_system_id or 1)
         )
     )
     settings = result.scalar_one_or_none()

@@ -40,7 +40,7 @@ async def get_compliance_dashboard(
     """
     dashboard = await ComplianceService.get_compliance_dashboard(
         db=db,
-        organization_id=current_user.organization_id
+        organization_id=(current_user.home_library_system_id or 1)
     )
     return {
         "status": "success",
@@ -62,7 +62,7 @@ async def get_compliance_alerts(
     Optionally filter by alert type. Returns paginated results.
     """
     query = select(ComplianceDeadlineAlert).where(
-        ComplianceDeadlineAlert.organization_id == current_user.organization_id
+        ComplianceDeadlineAlert.organization_id == (current_user.home_library_system_id or 1)
     )
 
     if alert_type:
@@ -71,7 +71,7 @@ async def get_compliance_alerts(
     # Get total count
     count_result = await db.execute(
         select(func.count(ComplianceDeadlineAlert.id)).where(
-            ComplianceDeadlineAlert.organization_id == current_user.organization_id
+            ComplianceDeadlineAlert.organization_id == (current_user.home_library_system_id or 1)
         )
     )
     total = count_result.scalar()
@@ -104,7 +104,7 @@ async def get_ada_compliance(
 ):
     """Get current ADA accessibility compliance status."""
     result = await db.execute(
-        select(ADACompliance).where(ADACompliance.organization_id == current_user.organization_id)
+        select(ADACompliance).where(ADACompliance.organization_id == (current_user.home_library_system_id or 1))
     )
     ada = result.scalar_one_or_none()
 
@@ -129,12 +129,12 @@ async def update_ada_compliance(
 ):
     """Update ADA accessibility compliance status."""
     result = await db.execute(
-        select(ADACompliance).where(ADACompliance.organization_id == current_user.organization_id)
+        select(ADACompliance).where(ADACompliance.organization_id == (current_user.home_library_system_id or 1))
     )
     ada = result.scalar_one_or_none()
 
     if not ada:
-        ada = ADACompliance(organization_id=current_user.organization_id)
+        ada = ADACompliance(organization_id=(current_user.home_library_system_id or 1))
         db.add(ada)
 
     # Update fields
@@ -163,7 +163,7 @@ async def get_cipa_compliance(
 ):
     """Get current CIPA compliance status."""
     result = await db.execute(
-        select(CIPACompliance).where(CIPACompliance.organization_id == current_user.organization_id)
+        select(CIPACompliance).where(CIPACompliance.organization_id == (current_user.home_library_system_id or 1))
     )
     cipa = result.scalar_one_or_none()
 
@@ -188,12 +188,12 @@ async def update_cipa_compliance(
 ):
     """Update CIPA compliance status."""
     result = await db.execute(
-        select(CIPACompliance).where(CIPACompliance.organization_id == current_user.organization_id)
+        select(CIPACompliance).where(CIPACompliance.organization_id == (current_user.home_library_system_id or 1))
     )
     cipa = result.scalar_one_or_none()
 
     if not cipa:
-        cipa = CIPACompliance(organization_id=current_user.organization_id)
+        cipa = CIPACompliance(organization_id=(current_user.home_library_system_id or 1))
         db.add(cipa)
 
     for key, value in data.items():
@@ -221,7 +221,7 @@ async def get_coppa_compliance(
 ):
     """Get current COPPA compliance status."""
     result = await db.execute(
-        select(COPPACompliance).where(COPPACompliance.organization_id == current_user.organization_id)
+        select(COPPACompliance).where(COPPACompliance.organization_id == (current_user.home_library_system_id or 1))
     )
     coppa = result.scalar_one_or_none()
 
@@ -246,12 +246,12 @@ async def update_coppa_compliance(
 ):
     """Update COPPA compliance status."""
     result = await db.execute(
-        select(COPPACompliance).where(COPPACompliance.organization_id == current_user.organization_id)
+        select(COPPACompliance).where(COPPACompliance.organization_id == (current_user.home_library_system_id or 1))
     )
     coppa = result.scalar_one_or_none()
 
     if not coppa:
-        coppa = COPPACompliance(organization_id=current_user.organization_id)
+        coppa = COPPACompliance(organization_id=(current_user.home_library_system_id or 1))
         db.add(coppa)
 
     for key, value in data.items():
@@ -279,7 +279,7 @@ async def get_pci_compliance(
 ):
     """Get current PCI DSS compliance status."""
     result = await db.execute(
-        select(PCICompliance).where(PCICompliance.organization_id == current_user.organization_id)
+        select(PCICompliance).where(PCICompliance.organization_id == (current_user.home_library_system_id or 1))
     )
     pci = result.scalar_one_or_none()
 
@@ -304,12 +304,12 @@ async def update_pci_compliance(
 ):
     """Update PCI DSS compliance status."""
     result = await db.execute(
-        select(PCICompliance).where(PCICompliance.organization_id == current_user.organization_id)
+        select(PCICompliance).where(PCICompliance.organization_id == (current_user.home_library_system_id or 1))
     )
     pci = result.scalar_one_or_none()
 
     if not pci:
-        pci = PCICompliance(organization_id=current_user.organization_id)
+        pci = PCICompliance(organization_id=(current_user.home_library_system_id or 1))
         db.add(pci)
 
     for key, value in data.items():
@@ -339,12 +339,12 @@ async def list_insurance_policies(
 ):
     """Get list of insurance policies."""
     query = select(InsurancePolicy).where(
-        InsurancePolicy.organization_id == current_user.organization_id
+        InsurancePolicy.organization_id == (current_user.home_library_system_id or 1)
     )
 
     count_result = await db.execute(
         select(func.count(InsurancePolicy.id)).where(
-            InsurancePolicy.organization_id == current_user.organization_id
+            InsurancePolicy.organization_id == (current_user.home_library_system_id or 1)
         )
     )
     total = count_result.scalar()
@@ -373,7 +373,7 @@ async def create_insurance_policy(
 ):
     """Create a new insurance policy."""
     policy = InsurancePolicy(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         **data
     )
     db.add(policy)
@@ -398,7 +398,7 @@ async def get_insurance_policy(
         select(InsurancePolicy).where(
             and_(
                 InsurancePolicy.id == policy_id,
-                InsurancePolicy.organization_id == current_user.organization_id
+                InsurancePolicy.organization_id == (current_user.home_library_system_id or 1)
             )
         )
     )
@@ -430,7 +430,7 @@ async def update_insurance_policy(
         select(InsurancePolicy).where(
             and_(
                 InsurancePolicy.id == policy_id,
-                InsurancePolicy.organization_id == current_user.organization_id
+                InsurancePolicy.organization_id == (current_user.home_library_system_id or 1)
             )
         )
     )
@@ -469,12 +469,12 @@ async def list_safety_inspections(
 ):
     """Get list of safety inspections."""
     query = select(SafetyInspection).where(
-        SafetyInspection.organization_id == current_user.organization_id
+        SafetyInspection.organization_id == (current_user.home_library_system_id or 1)
     )
 
     count_result = await db.execute(
         select(func.count(SafetyInspection.id)).where(
-            SafetyInspection.organization_id == current_user.organization_id
+            SafetyInspection.organization_id == (current_user.home_library_system_id or 1)
         )
     )
     total = count_result.scalar()
@@ -503,7 +503,7 @@ async def create_safety_inspection(
 ):
     """Create a new safety inspection."""
     inspection = SafetyInspection(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         **data
     )
     db.add(inspection)
@@ -531,7 +531,7 @@ async def list_staff_certifications(
 ):
     """Get list of staff certifications."""
     query = select(StaffCertification).where(
-        StaffCertification.organization_id == current_user.organization_id
+        StaffCertification.organization_id == (current_user.home_library_system_id or 1)
     )
 
     if user_id:
@@ -539,7 +539,7 @@ async def list_staff_certifications(
 
     count_result = await db.execute(
         select(func.count(StaffCertification.id)).where(
-            StaffCertification.organization_id == current_user.organization_id
+            StaffCertification.organization_id == (current_user.home_library_system_id or 1)
         )
     )
     total = count_result.scalar()
@@ -568,7 +568,7 @@ async def create_staff_certification(
 ):
     """Create a new staff certification record."""
     cert = StaffCertification(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         **data
     )
     db.add(cert)
@@ -595,7 +595,7 @@ async def get_expiring_certifications(
     """Get staff certifications expiring within specified days."""
     certs = await ComplianceService.check_staff_certifications_expiring(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         days_until=days_until
     )
 
@@ -622,12 +622,12 @@ async def list_policy_reviews(
 ):
     """Get list of policies requiring review."""
     query = select(PolicyReview).where(
-        PolicyReview.organization_id == current_user.organization_id
+        PolicyReview.organization_id == (current_user.home_library_system_id or 1)
     )
 
     count_result = await db.execute(
         select(func.count(PolicyReview.id)).where(
-            PolicyReview.organization_id == current_user.organization_id
+            PolicyReview.organization_id == (current_user.home_library_system_id or 1)
         )
     )
     total = count_result.scalar()
@@ -656,7 +656,7 @@ async def create_policy_review(
 ):
     """Create a new policy review schedule."""
     policy = PolicyReview(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         **data
     )
     db.add(policy)
@@ -683,7 +683,7 @@ async def get_audit_checklist(
     """Get audit readiness checklist for a specific audit type."""
     checklist = await ComplianceService.get_audit_readiness_summary(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         audit_type=audit_type
     )
 
@@ -708,7 +708,7 @@ async def create_audit_checklist(
 ):
     """Create a new audit readiness checklist."""
     checklist = AuditReadinessChecklist(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         checklist_created_date=date.today(),
         checklist_last_updated_date=date.today(),
         **data
@@ -762,12 +762,12 @@ async def list_incidents(
 ):
     """Get list of liability incidents."""
     query = select(LiabilityIncident).where(
-        LiabilityIncident.organization_id == current_user.organization_id
+        LiabilityIncident.organization_id == (current_user.home_library_system_id or 1)
     )
 
     count_result = await db.execute(
         select(func.count(LiabilityIncident.id)).where(
-            LiabilityIncident.organization_id == current_user.organization_id
+            LiabilityIncident.organization_id == (current_user.home_library_system_id or 1)
         )
     )
     total = count_result.scalar()
@@ -797,7 +797,7 @@ async def create_liability_incident(
     """Create a new liability incident record."""
     incident = await ComplianceService.create_liability_incident(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         **data
     )
 

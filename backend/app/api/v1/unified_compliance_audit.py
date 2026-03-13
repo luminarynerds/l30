@@ -154,7 +154,7 @@ async def get_compliance_officer_dashboard(
     """
     dashboard = await UnifiedComplianceService.get_officer_dashboard(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
     )
     return {"status": "success", "data": dashboard}
 
@@ -177,7 +177,7 @@ async def list_requirements(
     """List compliance requirements with filtering."""
     query = select(UnifiedComplianceRequirement).where(
         and_(
-            UnifiedComplianceRequirement.organization_id == current_user.organization_id,
+            UnifiedComplianceRequirement.organization_id == (current_user.home_library_system_id or 1),
             UnifiedComplianceRequirement.is_active == is_active,
         )
     )
@@ -251,7 +251,7 @@ async def create_requirement(
     ver_method = VerificationMethod(data.verification_method) if data.verification_method else None
 
     req = UnifiedComplianceRequirement(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         regulation_type=reg_type,
         regulation_citation=data.regulation_citation,
         regulation_url=data.regulation_url,
@@ -272,7 +272,7 @@ async def create_requirement(
 
     await UnifiedComplianceService.create_audit_entry(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         actor_id=current_user.id,
         actor_role=current_user.role.value,
         actor_email=current_user.email,
@@ -299,7 +299,7 @@ async def update_requirement(
         select(UnifiedComplianceRequirement).where(
             and_(
                 UnifiedComplianceRequirement.id == requirement_id,
-                UnifiedComplianceRequirement.organization_id == current_user.organization_id,
+                UnifiedComplianceRequirement.organization_id == (current_user.home_library_system_id or 1),
             )
         )
     )
@@ -320,7 +320,7 @@ async def update_requirement(
 
     await UnifiedComplianceService.create_audit_entry(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         actor_id=current_user.id,
         actor_role=current_user.role.value,
         actor_email=current_user.email,
@@ -348,7 +348,7 @@ async def verify_requirement(
         select(UnifiedComplianceRequirement).where(
             and_(
                 UnifiedComplianceRequirement.id == requirement_id,
-                UnifiedComplianceRequirement.organization_id == current_user.organization_id,
+                UnifiedComplianceRequirement.organization_id == (current_user.home_library_system_id or 1),
             )
         )
     )
@@ -366,7 +366,7 @@ async def verify_requirement(
 
     await UnifiedComplianceService.create_audit_entry(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         actor_id=current_user.id,
         actor_role=current_user.role.value,
         actor_email=current_user.email,
@@ -413,7 +413,7 @@ async def query_audit_trail(
     Provides who accessed what, when, and why.
     """
     query = select(ImmutableAuditEntry).where(
-        ImmutableAuditEntry.organization_id == current_user.organization_id
+        ImmutableAuditEntry.organization_id == (current_user.home_library_system_id or 1)
     )
 
     if actor_id:
@@ -494,7 +494,7 @@ async def verify_audit_integrity(
     """
     result = await UnifiedComplianceService.verify_audit_chain_integrity(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         start_sequence=start_sequence,
         end_sequence=end_sequence,
     )
@@ -518,12 +518,12 @@ async def run_compliance_scan(
     """
     scan_result = await UnifiedComplianceService.run_compliance_scan(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
     )
 
     await UnifiedComplianceService.create_audit_entry(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         actor_id=current_user.id,
         actor_role=current_user.role.value,
         actor_email=current_user.email,
@@ -554,7 +554,7 @@ async def list_violations(
 ):
     """List compliance violations with filtering."""
     query = select(ComplianceViolation).where(
-        ComplianceViolation.organization_id == current_user.organization_id
+        ComplianceViolation.organization_id == (current_user.home_library_system_id or 1)
     )
     if severity:
         query = query.where(ComplianceViolation.severity == severity)
@@ -618,7 +618,7 @@ async def update_violation(
         select(ComplianceViolation).where(
             and_(
                 ComplianceViolation.id == violation_id,
-                ComplianceViolation.organization_id == current_user.organization_id,
+                ComplianceViolation.organization_id == (current_user.home_library_system_id or 1),
             )
         )
     )
@@ -639,7 +639,7 @@ async def update_violation(
 
     await UnifiedComplianceService.create_audit_entry(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         actor_id=current_user.id,
         actor_role=current_user.role.value,
         actor_email=current_user.email,
@@ -669,7 +669,7 @@ async def list_retention_rules(
     """List data retention policy rules."""
     query = select(RetentionPolicyRule).where(
         and_(
-            RetentionPolicyRule.organization_id == current_user.organization_id,
+            RetentionPolicyRule.organization_id == (current_user.home_library_system_id or 1),
             RetentionPolicyRule.is_active == is_active,
         )
     )
@@ -711,7 +711,7 @@ async def create_retention_rule(
 ):
     """Create a new data retention policy rule."""
     rule = RetentionPolicyRule(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         rule_name=data.rule_name,
         rule_description=data.rule_description,
         data_category=DataCategory(data.data_category),
@@ -732,7 +732,7 @@ async def create_retention_rule(
 
     await UnifiedComplianceService.create_audit_entry(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         actor_id=current_user.id,
         actor_role=current_user.role.value,
         actor_email=current_user.email,
@@ -755,12 +755,12 @@ async def enforce_retention_policies(
     """Execute all due retention policies."""
     result = await UnifiedComplianceService.enforce_retention_policies(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
     )
 
     await UnifiedComplianceService.create_audit_entry(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         actor_id=current_user.id,
         actor_role=current_user.role.value,
         actor_email=current_user.email,
@@ -794,7 +794,7 @@ async def query_staff_access_logs(
 ):
     """Query staff data access logs."""
     query = select(StaffAccessLog).where(
-        StaffAccessLog.organization_id == current_user.organization_id
+        StaffAccessLog.organization_id == (current_user.home_library_system_id or 1)
     )
 
     if staff_id:
@@ -870,7 +870,7 @@ async def get_staff_access_summary(
     """Get aggregated staff access summary for compliance review."""
     summary = await UnifiedComplianceService.get_staff_access_summary(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         staff_id=staff_id,
         start_date=start_date,
         end_date=end_date,
@@ -894,7 +894,7 @@ async def list_incidents(
 ):
     """List compliance incidents."""
     query = select(ComplianceIncident).where(
-        ComplianceIncident.organization_id == current_user.organization_id
+        ComplianceIncident.organization_id == (current_user.home_library_system_id or 1)
     )
     if severity:
         query = query.where(ComplianceIncident.severity == severity)
@@ -956,7 +956,7 @@ async def create_incident(
     """Create a new compliance incident report."""
     incident = await UnifiedComplianceService.create_incident(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         reported_by_id=current_user.id,
         category=IncidentCategory(data.category),
         severity=IncidentSeverity(data.severity),
@@ -973,7 +973,7 @@ async def create_incident(
 
     await UnifiedComplianceService.create_audit_entry(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         actor_id=current_user.id,
         actor_role=current_user.role.value,
         actor_email=current_user.email,
@@ -1013,7 +1013,7 @@ async def update_incident_status(
 
     await UnifiedComplianceService.create_audit_entry(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         actor_id=current_user.id,
         actor_role=current_user.role.value,
         actor_email=current_user.email,
@@ -1043,7 +1043,7 @@ async def list_reports(
 ):
     """List generated compliance reports."""
     query = select(ComplianceReport).where(
-        ComplianceReport.organization_id == current_user.organization_id
+        ComplianceReport.organization_id == (current_user.home_library_system_id or 1)
     )
     if report_type:
         query = query.where(ComplianceReport.report_type == report_type)
@@ -1106,7 +1106,7 @@ async def generate_report(
     """
     report = await UnifiedComplianceService.generate_report(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         report_type=ReportType(data.report_type),
         period_start=data.period_start,
         period_end=data.period_end,
@@ -1115,7 +1115,7 @@ async def generate_report(
 
     await UnifiedComplianceService.create_audit_entry(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         actor_id=current_user.id,
         actor_role=current_user.role.value,
         actor_email=current_user.email,
@@ -1149,7 +1149,7 @@ async def get_report_detail(
         select(ComplianceReport).where(
             and_(
                 ComplianceReport.id == report_id,
-                ComplianceReport.organization_id == current_user.organization_id,
+                ComplianceReport.organization_id == (current_user.home_library_system_id or 1),
             )
         )
     )

@@ -28,7 +28,7 @@ async def log_bright_spot(
     current_user: User = Depends(require_staff),
 ):
     spot = BrightSpot(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         user_id=current_user.id,
         description=description,
         moment_type=JoyMomentType.BRIGHT_SPOT,
@@ -49,7 +49,7 @@ async def log_thank_you(
     current_user: User = Depends(require_staff),
 ):
     thank_you = PatronThankYou(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         staff_id=current_user.id,
         patron_name=patron_name,
         message=message,
@@ -68,7 +68,7 @@ async def add_joy_jar_entry(
     current_user: User = Depends(require_staff),
 ):
     entry = JoyJarEntry(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         user_id=None if is_anonymous else current_user.id,
         entry_text=entry_text,
         is_anonymous=is_anonymous,
@@ -88,7 +88,7 @@ async def share_funny_moment(
     current_user: User = Depends(require_staff),
 ):
     moment = BrightSpot(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         user_id=current_user.id,
         description=description,
         moment_type=JoyMomentType.FUNNY_MOMENT,
@@ -111,7 +111,7 @@ async def save_kid_drawing(
     current_user: User = Depends(require_staff),
 ):
     drawing = BrightSpot(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         user_id=current_user.id,
         description=description,
         moment_type=JoyMomentType.KID_DRAWING,
@@ -133,7 +133,7 @@ async def archive_community_love_letter(
     current_user: User = Depends(require_staff),
 ):
     letter = BrightSpot(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         user_id=current_user.id,
         description=message,
         moment_type=JoyMomentType.COMMUNITY_LOVE_LETTER,
@@ -156,7 +156,7 @@ async def add_memory_book_entry(
     current_user: User = Depends(require_staff),
 ):
     entry = BrightSpot(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         user_id=current_user.id,
         description=memory,
         moment_type=JoyMomentType.STAFF_MEMORY,
@@ -175,7 +175,7 @@ async def get_bright_spots(
     current_user: User = Depends(require_staff),
 ):
     result = await db.execute(
-        select(BrightSpot).where(BrightSpot.organization_id == current_user.organization_id).order_by(BrightSpot.created_at.desc()).limit(20)
+        select(BrightSpot).where(BrightSpot.organization_id == (current_user.home_library_system_id or 1)).order_by(BrightSpot.created_at.desc()).limit(20)
     )
     spots = result.scalars().all()
     return {
@@ -203,7 +203,7 @@ async def get_favorite_moment_anniversaries(
     today = date.today()
     result = await db.execute(
         select(BrightSpot)
-        .where(BrightSpot.organization_id == current_user.organization_id)
+        .where(BrightSpot.organization_id == (current_user.home_library_system_id or 1))
         .where(BrightSpot.is_featured.is_(True))
         .where(extract("month", BrightSpot.created_at) == today.month)
         .where(extract("day", BrightSpot.created_at) == today.day)
@@ -232,14 +232,14 @@ async def get_end_of_year_joy_review(
     current_user: User = Depends(require_staff),
 ):
     base_query = select(BrightSpot).where(
-        BrightSpot.organization_id == current_user.organization_id,
+        BrightSpot.organization_id == (current_user.home_library_system_id or 1),
         extract("year", BrightSpot.created_at) == year,
     )
     total_result = await db.execute(select(func.count()).select_from(base_query.subquery()))
     by_type_result = await db.execute(
         select(BrightSpot.moment_type, func.count(BrightSpot.id))
         .where(
-            BrightSpot.organization_id == current_user.organization_id,
+            BrightSpot.organization_id == (current_user.home_library_system_id or 1),
             extract("year", BrightSpot.created_at) == year,
         )
         .group_by(BrightSpot.moment_type)
@@ -248,7 +248,7 @@ async def get_end_of_year_joy_review(
     by_mood_result = await db.execute(
         select(BrightSpot.mood, func.count(BrightSpot.id))
         .where(
-            BrightSpot.organization_id == current_user.organization_id,
+            BrightSpot.organization_id == (current_user.home_library_system_id or 1),
             extract("year", BrightSpot.created_at) == year,
         )
         .group_by(BrightSpot.mood)
@@ -257,7 +257,7 @@ async def get_end_of_year_joy_review(
     featured_result = await db.execute(
         select(BrightSpot)
         .where(
-            BrightSpot.organization_id == current_user.organization_id,
+            BrightSpot.organization_id == (current_user.home_library_system_id or 1),
             extract("year", BrightSpot.created_at) == year,
             BrightSpot.is_featured.is_(True),
         )

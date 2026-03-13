@@ -5,9 +5,8 @@
  */
 
 import { fetchApi } from '@/lib/api-client';
-import { API_BASE } from '@/api/types'
 
-const BASE = `${API_BASE}/unified-compliance`;
+const BASE = `/unified-compliance`;
 
 // ============================================================================
 // Utilities
@@ -227,7 +226,10 @@ export interface ScanResult {
 // ============================================================================
 
 export async function getDashboard(): Promise<OfficerDashboard> {
-  return fetchApi(`${BASE}/dashboard`);
+  const res = await fetchApi<{ status: string; data: OfficerDashboard } | OfficerDashboard>(`${BASE}/dashboard`);
+  // Backend wraps response in {status, data} envelope
+  if ('data' in res && 'status' in res) return (res as { data: OfficerDashboard }).data;
+  return res as OfficerDashboard;
 }
 
 // Requirements
