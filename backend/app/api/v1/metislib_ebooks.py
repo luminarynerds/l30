@@ -43,14 +43,16 @@ async def browse_ebooks(
     source_type: Optional[str] = Query(None, pattern="^(open_access|indie)$"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
+    limit: Optional[int] = Query(None, ge=1, le=100),
 ):
     """Browse the shared ebook catalog from MetisLib."""
+    effective_limit = limit if limit is not None and per_page == 20 else per_page
     client = _require_metislib()
     filters = {}
     if source_type:
         filters["source_type"] = source_type
     try:
-        return await client.search_catalog(query=q, filters=filters, page=page, per_page=per_page)
+        return await client.search_catalog(query=q, filters=filters, page=page, per_page=effective_limit)
     except MetisLibUnavailable:
         raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
     except MetisLibError as e:
