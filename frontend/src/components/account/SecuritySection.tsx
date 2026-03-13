@@ -61,8 +61,8 @@ function calculatePasswordStrength(password: string): { score: number; label: st
     { label: 'Strong', color: 'bg-green-500' },
   ]
 
-  const level = levels[normalizedScore] ?? levels[0]
-  return { score: normalizedScore, label: level.label, color: level.color }
+  const level = levels[normalizedScore] || levels[0]!
+  return { score: normalizedScore, label: level!.label, color: level!.color }
 }
 
 export const SecuritySection: React.FC<SecuritySectionProps> = ({
