@@ -700,9 +700,11 @@ def register_community_outreach_routers(app: FastAPI) -> None:
 def register_staff_extended_routers(app: FastAPI) -> None:
     """Register staff sub-routers not covered by staff/main.py aggregator."""
     staff_collection_alerts = _lazy_import('app.api.v1.staff.collection_alerts')
+    staff_ebook_curation = _lazy_import('app.api.v1.staff.ebook_curation')
     staff_medical_emergency = _lazy_import('app.api.v1.staff.medical_emergency_alerts')
     staff_message_board = _lazy_import('app.api.v1.staff_message_board')
     app.include_router(staff_collection_alerts.router, prefix="/api/v1")
+    app.include_router(staff_ebook_curation.router, prefix="/api/v1")
     app.include_router(staff_medical_emergency.router, prefix="/api/v1")
     app.include_router(staff_message_board.router, prefix="/api/v1")
 

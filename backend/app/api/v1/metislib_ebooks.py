@@ -2,15 +2,25 @@
 
 Exposes MetisLib's shared ebook collection (public domain + indie)
 to LSC patrons via /api/v1/ebooks/* endpoints.
+
+Featured ebooks and collections are curated locally (L30 database)
+with metadata hydrated from MetisLib at display time.
 """
+import asyncio
 import logging
+from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from ...core.config import get_settings
 from ...core.database import get_db
+from ...models.ebook_curation import (
+    EbookFeatured, EbookCollection, EbookCollectionItem, CollectionStatus
+)
 from ...models.user import User
 from ...services.metislib_client import get_metislib_client
 from ...services.metislib_errors import (
@@ -61,16 +71,41 @@ async def browse_ebooks(
 
 
 @router.get("/featured")
-async def get_featured_ebooks():
-    """Get featured ebooks."""
+async def get_featured_ebooks(db: AsyncSession = Depends(get_db)):
+    """Get locally curated featured ebooks, hydrated from MetisLib."""
+    now = datetime.now(timezone.utc)
+    stmt = (
+        select(EbookFeatured)
+        .where(
+            (EbookFeatured.featured_from.is_(None)) | (EbookFeatured.featured_from <= now)
+        )
+        .where(
+            (EbookFeatured.featured_until.is_(None)) | (EbookFeatured.featured_until >= now)
+        )
+        .order_by(EbookFeatured.display_order)
+    )
+    result = await db.execute(stmt)
+    featured_rows = result.scalars().all()
+
+    if not featured_rows:
+        return {"items": [], "total": 0, "page": 1, "pages": 1}
+
     client = _require_metislib()
-    try:
-        return await client.get_featured()
-    except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
-    except MetisLibError as e:
-        logger.error(f"MetisLib featured error: {e}")
-        raise HTTPException(status_code=502, detail="Error fetching featured ebooks")
+
+    async def _fetch_one(row: EbookFeatured) -> Optional[dict]:
+        try:
+            ebook = await client.get_ebook(row.metislib_ebook_id)
+            if row.theme_title:
+                ebook["theme_title"] = row.theme_title
+            return ebook
+        except (MetisLibNotFound, MetisLibUnavailable, MetisLibError) as e:
+            logger.warning(f"Skipping featured ebook {row.metislib_ebook_id}: {e}")
+            return None
+
+    fetched = await asyncio.gather(*[_fetch_one(r) for r in featured_rows])
+    items = [e for e in fetched if e is not None]
+
+    return {"items": items, "total": len(items), "page": 1, "pages": 1}
 
 
 @router.get("/popular")
@@ -89,16 +124,45 @@ async def get_popular_ebooks(
 
 
 @router.get("/collections")
-async def get_ebook_collections():
-    """Get curated ebook collections."""
+async def get_ebook_collections(db: AsyncSession = Depends(get_db)):
+    """Get locally curated ebook collections, hydrated from MetisLib."""
+    stmt = (
+        select(EbookCollection)
+        .where(EbookCollection.status == CollectionStatus.PUBLISHED)
+        .options(selectinload(EbookCollection.items))
+        .order_by(EbookCollection.display_order)
+    )
+    result = await db.execute(stmt)
+    collections = result.scalars().unique().all()
+
+    if not collections:
+        return {"items": [], "total": 0}
+
     client = _require_metislib()
-    try:
-        return await client.get_collections()
-    except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
-    except MetisLibError as e:
-        logger.error(f"MetisLib collections error: {e}")
-        raise HTTPException(status_code=502, detail="Error fetching collections")
+
+    async def _fetch_ebook(ebook_id: int) -> Optional[dict]:
+        try:
+            return await client.get_ebook(ebook_id)
+        except (MetisLibNotFound, MetisLibUnavailable, MetisLibError) as e:
+            logger.warning(f"Skipping collection ebook {ebook_id}: {e}")
+            return None
+
+    output = []
+    for coll in collections:
+        item_ids = [item.metislib_ebook_id for item in coll.items]
+        if item_ids:
+            fetched = await asyncio.gather(*[_fetch_ebook(eid) for eid in item_ids])
+            ebooks = [e for e in fetched if e is not None]
+        else:
+            ebooks = []
+        output.append({
+            "id": coll.id,
+            "title": coll.title,
+            "description": coll.description,
+            "ebooks": ebooks,
+        })
+
+    return {"items": output, "total": len(output)}
 
 
 # ============================================================================
