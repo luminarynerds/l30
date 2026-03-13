@@ -379,6 +379,20 @@ class ClaimsReturnedService:
 
         await self.db.commit()
 
+        # Re-fetch dispute with relationships to avoid MissingGreenlet
+        # on lazy-load when serializing the response
+        refetch_result = await self.db.execute(
+            select(ClaimsReturnedDispute)
+            .options(
+                selectinload(ClaimsReturnedDispute.patron),
+                selectinload(ClaimsReturnedDispute.item_copy).selectinload(ItemCopy.catalog_item),
+                selectinload(ClaimsReturnedDispute.checkout).selectinload(Checkout.item),
+                selectinload(ClaimsReturnedDispute.reviewed_by),
+            )
+            .where(ClaimsReturnedDispute.id == dispute.id)
+        )
+        dispute = refetch_result.scalar_one_or_none() or dispute
+
         return ClaimsReturnedResult(
             success=True,
             dispute=dispute,

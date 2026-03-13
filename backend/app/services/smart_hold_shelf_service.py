@@ -421,22 +421,16 @@ async def generate_hold_shelf_slip_data(
 
     Includes patron info, item info, shelf slot, QR code, and expiration.
     """
-    # Ensure relationships loaded
-    if not hold.user:
-        user_result = await db.execute(
-            select(User).where(User.id == hold.user_id)
-        )
-        user = user_result.scalar_one_or_none()
-    else:
-        user = hold.user
+    # Always query explicitly to avoid sync lazy-load in async context
+    user_result = await db.execute(
+        select(User).where(User.id == hold.user_id)
+    )
+    user = user_result.scalar_one_or_none()
 
-    if not hold.item:
-        item_result = await db.execute(
-            select(CatalogItem).where(CatalogItem.id == hold.item_id)
-        )
-        item = item_result.scalar_one_or_none()
-    else:
-        item = hold.item
+    item_result = await db.execute(
+        select(CatalogItem).where(CatalogItem.id == hold.item_id)
+    )
+    item = item_result.scalar_one_or_none()
 
     # Get pickup location name
     pickup_name = None

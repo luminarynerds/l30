@@ -112,6 +112,12 @@ async def validate_reservation_rules(
     errors = []
     now = datetime.now(timezone.utc)
 
+    # Ensure start_time and end_time are timezone-aware
+    if start_time.tzinfo is None:
+        start_time = start_time.replace(tzinfo=timezone.utc)
+    if end_time.tzinfo is None:
+        end_time = end_time.replace(tzinfo=timezone.utc)
+
     # Check if room is active
     if not room.is_active:
         errors.append("This room is not available for reservations")
@@ -229,7 +235,8 @@ async def create_reservation(
         contact_name=contact_name or (f"{patron.first_name} {patron.last_name}" if patron else None),
         contact_email=contact_email or (patron.email if patron else None),
         contact_phone=contact_phone,
-        is_recurring=is_recurring,
+        is_recurring=is_recurring or False,
+        is_staff_override=False,
         recurrence_pattern=RecurrencePattern(recurrence_pattern) if recurrence_pattern else None,
         recurrence_end_date=recurrence_end_date,
     )
