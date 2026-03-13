@@ -26,6 +26,23 @@ class AuthorVerificationStatus(str, Enum):
     SUSPENDED = "suspended"
 
 
+class AuthorApplicationStatus(str, Enum):
+    """Status of the author application process"""
+    SUBMITTED = "submitted"
+    CALL_SCHEDULED = "call_scheduled"
+    CALL_COMPLETED = "call_completed"
+    APPROVED = "approved"
+    DEFERRED = "deferred"
+    REJECTED = "rejected"
+    RESUBMITTED = "resubmitted"
+
+
+class ApplicationRejectionType(str, Enum):
+    """Rejection reasons — only for hard rejections, not deferrals"""
+    CONTENT_VIOLATION = "content_violation"
+    SUSPECTED_FRAUD = "suspected_fraud"
+
+
 class EbookSubmissionStatus(str, Enum):
     """Status of ebook submission in review pipeline"""
     DRAFT = "draft"
@@ -135,6 +152,41 @@ class IndieAuthor(Base):
     agreement_accepted_at = Column(DateTime(timezone=True), nullable=True)
     agreement_version = Column(String(20), nullable=True)  # e.g., "1.0"
 
+    # Application Gate
+    application_status = Column(
+        SQLEnum(AuthorApplicationStatus, name="authorapplicationstatus", create_type=False,
+                values_callable=lambda x: [e.value for e in x]),
+        default=AuthorApplicationStatus.SUBMITTED,
+        nullable=True,
+        index=True
+    )
+    author_statement = Column(Text, nullable=True)  # 300+ chars, staff eyes only
+
+    # Application Manuscript (watermarked review copy, separate from post-approval submissions)
+    application_manuscript_path = Column(String(500), nullable=True)
+    application_manuscript_hash = Column(String(64), nullable=True)
+    application_manuscript_format = Column(String(10), nullable=True)  # pdf, epub
+    application_manuscript_title = Column(String(500), nullable=True)
+    application_manuscript_page_count = Column(Integer, nullable=True)
+    application_manuscript_word_count = Column(Integer, nullable=True)
+
+    # Review Call
+    review_call_status = Column(String(20), nullable=True)  # not_scheduled, scheduled, completed, no_show
+    review_call_scheduled_at = Column(DateTime(timezone=True), nullable=True)
+    review_call_meeting_url = Column(String(500), nullable=True)
+    review_call_notes = Column(Text, nullable=True)  # Staff notes after call, internal only
+    review_call_completed_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Publish-Readiness Checklist (staff fills out)
+    readiness_checklist = Column(JSON, nullable=True)
+    # Format: {"has_cover_art": true, "has_back_blurb": false, "formatting_ok": true, ...}
+
+    # Deferral / Rejection
+    deferral_notes = Column(Text, nullable=True)  # Staff message to author explaining what needs work
+    rejection_type = Column(String(30), nullable=True)  # content_violation, suspected_fraud
+    application_decided_at = Column(DateTime(timezone=True), nullable=True)
+    application_decided_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+
     # Stats (denormalized for performance)
     total_submissions = Column(Integer, default=0, nullable=False)
     approved_books = Column(Integer, default=0, nullable=False)
@@ -167,6 +219,7 @@ class IndieAuthor(Base):
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="indie_author_profile")
     verified_by = relationship("User", foreign_keys=[verified_by_id])
+    application_decided_by = relationship("User", foreign_keys=[application_decided_by_id])
     ebooks = relationship("IndieEbook", back_populates="author", cascade="all, delete-orphan")
 
     # Analytics relationships (from indie_analytics module)
