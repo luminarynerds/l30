@@ -40,7 +40,7 @@ class EquipmentResponse(EquipmentBase):
     id: int
     total_quantity: int
     is_active: bool
-    created_at: datetime
+    created_at: datetime | None = None
 
     class Config:
         from_attributes = True
@@ -223,7 +223,7 @@ class ReservationBase(BaseModel):
 class ReservationCreate(ReservationBase):
     """Schema for creating a reservation."""
     # Recurring reservation fields (optional)
-    is_recurring: bool = False
+    is_recurring: bool | None = False
     recurrence_pattern: str | None = None  # daily, weekly, biweekly, monthly
     recurrence_end_date: datetime | None = None
 
@@ -302,7 +302,7 @@ class ReservationResponse(BaseModel):
     contact_name: str | None
     contact_email: str | None
     contact_phone: str | None
-    is_recurring: bool
+    is_recurring: bool | None = False
     recurrence_pattern: str | None
     recurrence_end_date: datetime | None
     parent_reservation_id: int | None
@@ -313,7 +313,12 @@ class ReservationResponse(BaseModel):
     cancelled_at: datetime | None
     cancelled_by: int | None
     cancellation_reason: str | None
-    is_staff_override: bool
+    is_staff_override: bool | None = False
+
+    @field_validator("is_recurring", "is_staff_override", mode="before")
+    @classmethod
+    def coerce_none_to_false(cls, v: Any) -> bool:
+        return bool(v) if v is not None else False
     confirmation_sent_at: datetime | None
     reminder_sent_at: datetime | None
     created_at: datetime
