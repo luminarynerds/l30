@@ -91,6 +91,7 @@ const StaffPrintManagementPage = lazy(() => import('../pages/StaffPrintManagemen
 const StaffDmcaReviewPage = lazy(() => import('../pages/StaffDmcaReviewPage'))
 const StaffVerificationReviewPage = lazy(() => import('../pages/StaffVerificationReviewPage'))
 const StaffDownloadMonitorPage = lazy(() => import('../pages/StaffDownloadMonitorPage'))
+const StaffAuthorApplicationsPage = lazy(() => import('../pages/StaffAuthorApplicationsPage'))
 
 // ─── Admin page imports (moved from AdminRoutes) ───
 const AdminDashboardPage = lazy(() => import('../pages/AdminDashboardPage'))
@@ -213,6 +214,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="indie-dmca" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffDmcaReviewPage /></Auth></RequireFeature>} />
       <Route path="indie-verification" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffVerificationReviewPage /></Auth></RequireFeature>} />
       <Route path="indie-downloads" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffDownloadMonitorPage /></Auth></RequireFeature>} />
+      <Route path="author-applications" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffAuthorApplicationsPage /></Auth></RequireFeature>} />
       <Route path="makerspace" element={<RequireFeature feature="makerspace_enabled"><Auth><StaffMakerspacePage /></Auth></RequireFeature>} />
       <Route path="lost-damaged" element={<Auth><StaffLostDamagedPage /></Auth>} />
       <Route path="picks" element={<Auth><StaffPicksPage /></Auth>} />
