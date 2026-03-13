@@ -234,8 +234,11 @@ class MetisLibClient:
         )
 
     async def get_patron_checkouts(self, patron_hash: str) -> list[dict]:
-        data = await self._request("GET", "/access", patron_hash=patron_hash, params={"active": True})
-        return data if isinstance(data, list) else data.get("items", [])
+        try:
+            data = await self._request("GET", "/access", patron_hash=patron_hash, params={"active": True})
+            return data if isinstance(data, list) else data.get("items", [])
+        except MetisLibNotFound:
+            return []
 
     # ---- Holds ----
 

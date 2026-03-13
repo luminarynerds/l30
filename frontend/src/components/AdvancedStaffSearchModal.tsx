@@ -13,7 +13,7 @@
  * - Sub-5-second search performance
  */
 
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { Search, Mic, X, Filter, Loader2, AlertCircle } from 'lucide-react';
 import { staffSearchService } from '../services/staff-search-service';
 import type { StaffSearchResponse, StaffSearchResult } from '../api/staff-search-api';
@@ -38,9 +38,11 @@ export function AdvancedStaffSearchModal({
   const [isLoading, setIsLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedIndex, setSelectedIndex] = useState(-1);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const resultsListRef = useRef<HTMLDivElement>(null);
 
   // Load recent searches on mount
   useEffect(() => {
@@ -57,6 +59,35 @@ export function AdvancedStaffSearchModal({
       searchInputRef.current.focus();
     }
   }, [isOpen]);
+
+  // Filter results by type (memoized, must be above keyboard handler that references it)
+  const filteredResults = useMemo(() =>
+    results
+      ? {
+          ...results,
+          results:
+            selectedType === 'all'
+              ? results.results
+              : results.results.filter(r => r.entity_type === selectedType),
+        }
+      : null,
+    [results, selectedType]
+  );
+
+  // Reset selected index when results change
+  useEffect(() => {
+    setSelectedIndex(-1);
+  }, [results, selectedType]);
+
+  // Scroll selected result into view
+  useEffect(() => {
+    if (selectedIndex >= 0 && resultsListRef.current) {
+      const item = resultsListRef.current.querySelector(`[data-result-index="${selectedIndex}"]`);
+      if (item) {
+        item.scrollIntoView({ block: 'nearest' });
+      }
+    }
+  }, [selectedIndex]);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -77,19 +108,31 @@ export function AdvancedStaffSearchModal({
 
       // Arrow keys for navigation
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!filteredResults || filteredResults.results.length === 0) return;
         e.preventDefault();
-        // TODO: Implement result navigation
+        const count = filteredResults.results.length;
+        setSelectedIndex(prev => {
+          if (e.key === 'ArrowDown') {
+            return prev < count - 1 ? prev + 1 : 0;
+          } else {
+            return prev > 0 ? prev - 1 : count - 1;
+          }
+        });
       }
 
       // Enter to select
       if (e.key === 'Enter') {
-        // TODO: Implement selection
+        const selected = filteredResults?.results[selectedIndex];
+        if (selected?.url) {
+          e.preventDefault();
+          window.location.href = selected.url;
+        }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, filteredResults, selectedIndex]);
 
   // Close when clicking outside
   useEffect(() => {
@@ -195,17 +238,6 @@ export function AdvancedStaffSearchModal({
     setQuery(search);
   };
 
-  // Filter results by type
-  const filteredResults = results
-    ? {
-        ...results,
-        results:
-          selectedType === 'all'
-            ? results.results
-            : results.results.filter(r => r.entity_type === selectedType),
-      }
-    : null;
-
   if (!isOpen) {
     return null;
   }
@@ -229,6 +261,8 @@ export function AdvancedStaffSearchModal({
               type="text"
               placeholder={t('components.advancedStaffSearch.searchPatronsItemsCheckoutsEvents')}
               aria-label={t('components.advancedStaffSearch.searchPatronsItemsCheckoutsEvents2')}
+              aria-controls="search-results-listbox"
+              aria-activedescendant={selectedIndex >= 0 ? `search-result-${selectedIndex}` : undefined}
               value={query}
               onChange={e => setQuery(e.target.value)}
               className="flex-1 bg-transparent outline-none text-lg dark:text-earth-50"
@@ -281,7 +315,7 @@ export function AdvancedStaffSearchModal({
         {/* Results or Recent Searches */}
         <div className="max-h-96 overflow-y-auto">
           {filteredResults && filteredResults.results.length > 0 ? (
-            <div className="divide-y divide-gray-200">
+            <div ref={resultsListRef} className="divide-y divide-gray-200" role="listbox" id="search-results-listbox">
               {/* Suggestions */}
               {filteredResults.suggestions && filteredResults.suggestions.length > 0 && (
                 <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 border-b border-yellow-200 dark:border-yellow-800">
@@ -307,7 +341,7 @@ export function AdvancedStaffSearchModal({
 
               {/* Results */}
               {filteredResults.results.map((result, idx) => (
-                <SearchResultItem key={idx} result={result} />
+                <SearchResultItem key={idx} result={result} index={idx} isSelected={idx === selectedIndex} />
               ))}
 
               {/* Pagination */}
@@ -380,9 +414,11 @@ export function AdvancedStaffSearchModal({
 
 interface SearchResultItemProps {
   result: StaffSearchResult;
+  index: number;
+  isSelected: boolean;
 }
 
-function SearchResultItem({ result }: SearchResultItemProps) {
+function SearchResultItem({ result, index, isSelected }: SearchResultItemProps) {
   const getIcon = (type: string) => {
     switch (type) {
       case 'patron':
@@ -400,8 +436,16 @@ function SearchResultItem({ result }: SearchResultItemProps) {
 
   return (
     <a
+      id={`search-result-${index}`}
+      data-result-index={index}
       href={result.url || '#'}
-      className="flex items-start gap-3 px-4 py-3 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors cursor-pointer"
+      role="option"
+      aria-selected={isSelected}
+      className={`flex items-start gap-3 px-4 py-3 transition-colors cursor-pointer ${
+        isSelected
+          ? 'bg-earth-100 dark:bg-earth-700'
+          : 'hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800'
+      }`}
     >
       <span className="text-lg">{getIcon(result.entity_type)}</span>
       <div className="flex-1 min-w-0">

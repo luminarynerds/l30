@@ -20,7 +20,7 @@ class NavigationItem(BaseModel):
     roles: list[str] = []  # Empty = all roles, otherwise restricted to listed roles
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "id": "staff_circulation",
                 "label": "Circulation",
@@ -41,7 +41,7 @@ class NavigationSection(BaseModel):
     items: list[NavigationItem]
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "id": "staff_operations",
                 "label": "Staff Operations",
@@ -58,7 +58,7 @@ class NavigationResponse(BaseModel):
     canAccessStaff: bool
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "sections": [],
                 "role": "STAFF",
