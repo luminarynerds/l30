@@ -1,0 +1,208 @@
+/**
+ * Two-Factor Authentication Verify Page
+ *
+ * Shown after login when 2FA is required.
+ * User enters TOTP code or recovery code to complete sign-in.
+ */
+import { useState } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
+import { Shield, Loader2, Key } from 'lucide-react'
+import { useAuth } from '../contexts/AuthContext'
+import { verify2FALogin, verify2FARecovery } from '@/api/account-security-api'
+import { useTranslation } from '@/i18n'
+import { usePageTitle } from '@/hooks/usePageTitle'
+
+interface LocationState {
+  pendingToken?: string
+  from?: string
+}
+
+export default function TwoFactorVerifyPage(): React.ReactElement {
+  usePageTitle('Two-Factor Authentication')
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { completeLogin } = useAuth()
+  const { t } = useTranslation()
+
+  const state = location.state as LocationState | null
+  const pendingToken = state?.pendingToken || ''
+  const from = state?.from || '/account'
+
+  const [code, setCode] = useState('')
+  const [recoveryCode, setRecoveryCode] = useState('')
+  const [showRecovery, setShowRecovery] = useState(false)
+  const [trustDevice, setTrustDevice] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  // Redirect if no pending token
+  if (!pendingToken) {
+    navigate('/login', { replace: true })
+    return <></> as React.ReactElement
+  }
+
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+
+    try {
+      const response = await verify2FALogin(pendingToken, code, trustDevice)
+      await completeLogin(response.access_token)
+      navigate(from, { replace: true })
+    } catch (err: any) {
+      setError(err?.message || 'Invalid code. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleRecovery = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+
+    try {
+      const response = await verify2FARecovery(pendingToken, recoveryCode)
+      await completeLogin(response.access_token)
+      navigate(from, { replace: true })
+    } catch (err: any) {
+      setError(err?.message || 'Invalid recovery code.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 mb-4">
+            <Shield className="w-8 h-8 text-lsc-orange" />
+          </div>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            {t('auth.2fa.title', 'Two-Factor Authentication')}
+          </h1>
+          <p className="text-lsc-dark/70 dark:text-earth-300">
+            {t('auth.2fa.subtitle', 'Enter the code from your authenticator app to continue.')}
+          </p>
+        </div>
+
+        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
+          {!showRecovery ? (
+            <form onSubmit={handleVerify} className="space-y-6">
+              <div>
+                <label htmlFor="totp-code" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Authentication Code
+                </label>
+                <input
+                  id="totp-code"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={code}
+                  onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
+                  className="w-full px-4 py-3 text-2xl text-center font-mono tracking-[0.5em] border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                  placeholder="000000"
+                  autoFocus
+                  required
+                />
+              </div>
+
+              <label className="flex items-center gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={trustDevice}
+                  onChange={e => setTrustDevice(e.target.checked)}
+                  className="w-4 h-4 rounded border-sage/30 text-lsc-orange focus:ring-lsc-orange"
+                />
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  {t('auth.2fa.trustDevice', "Don't ask again on this device for 30 days")}
+                </span>
+              </label>
+
+              {error && (
+                <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-500 rounded-lg" role="alert">
+                  <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading || code.length !== 6}
+                className="w-full py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+              >
+                {loading ? (
+                  <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
+                ) : (
+                  t('auth.2fa.verify', 'Verify')
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => { setShowRecovery(true); setError('') }}
+                className="w-full text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+              >
+                <Key className="w-4 h-4 inline mr-1" />
+                {t('auth.2fa.useRecoveryCode', 'Use a recovery code instead')}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleRecovery} className="space-y-6">
+              <div>
+                <label htmlFor="recovery-code" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Recovery Code
+                </label>
+                <input
+                  id="recovery-code"
+                  type="text"
+                  value={recoveryCode}
+                  onChange={e => setRecoveryCode(e.target.value.toUpperCase())}
+                  className="w-full px-4 py-3 text-lg text-center font-mono tracking-wider border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                  placeholder="XXXX-XXXX"
+                  autoFocus
+                  required
+                />
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+                  Enter one of the recovery codes you saved when setting up 2FA.
+                </p>
+              </div>
+
+              {error && (
+                <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-500 rounded-lg" role="alert">
+                  <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading || !recoveryCode.trim()}
+                className="w-full py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+              >
+                {loading ? (
+                  <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
+                ) : (
+                  'Use Recovery Code'
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => { setShowRecovery(false); setError('') }}
+                className="w-full text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+              >
+                Back to authenticator code
+              </button>
+            </form>
+          )}
+        </div>
+
+        <p className="text-center mt-6 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <a href="/login" className="text-lsc-orange hover:underline">Back to sign in</a>
+        </p>
+      </div>
+    </div>
+  )
+}

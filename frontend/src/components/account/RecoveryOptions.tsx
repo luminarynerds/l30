@@ -1,0 +1,230 @@
+/**
+ * Recovery Options Component
+ *
+ * Manages:
+ * - Recovery email (set, verify, remove)
+ * - Recovery codes count + regenerate
+ */
+import React, { useState } from 'react'
+import { LifeBuoy, Mail, Key, Loader2, Trash2 } from 'lucide-react'
+import { useTranslation } from '@/i18n'
+import {
+  setRecoveryEmail,
+  removeRecoveryEmail,
+  regenerateRecoveryCodes,
+} from '@/api/account-security-api'
+
+interface RecoveryOptionsProps {
+  totpEnabled: boolean
+  recoveryEmailSet: boolean
+  recoveryEmailVerified: boolean
+  recoveryCodesRemaining: number
+  onStatusChange: () => void
+}
+
+export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
+  totpEnabled,
+  recoveryEmailSet,
+  recoveryEmailVerified,
+  recoveryCodesRemaining,
+  onStatusChange,
+}) => {
+  const { t } = useTranslation()
+  const [email, setEmail] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+
+  // Regenerate form
+  const [showRegenerate, setShowRegenerate] = useState(false)
+  const [regenPassword, setRegenPassword] = useState('')
+  const [regenCode, setRegenCode] = useState('')
+  const [newCodes, setNewCodes] = useState<string[]>([])
+
+  const handleSetEmail = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+    setSuccess('')
+    try {
+      const res = await setRecoveryEmail(email)
+      setSuccess(res.message)
+      setEmail('')
+      onStatusChange()
+    } catch (err: any) {
+      setError(err?.message || 'Failed to set recovery email.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleRemoveEmail = async () => {
+    setLoading(true)
+    setError('')
+    try {
+      await removeRecoveryEmail()
+      onStatusChange()
+    } catch (err: any) {
+      setError(err?.message || 'Failed to remove recovery email.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleRegenerate = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+    try {
+      const res = await regenerateRecoveryCodes(regenPassword, regenCode)
+      setNewCodes(res.recovery_codes)
+      setRegenPassword('')
+      setRegenCode('')
+      onStatusChange()
+    } catch (err: any) {
+      setError(err?.message || 'Failed to regenerate codes.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
+      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <LifeBuoy className="w-5 h-5" />
+        {t('account.security.recovery.title', 'Recovery Options')}
+      </h3>
+
+      {/* Recovery Email */}
+      <div className="mb-4 p-4 bg-white dark:bg-lsc-brown rounded-xl">
+        <div className="flex items-center gap-2 mb-2">
+          <Mail className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Recovery Email</span>
+        </div>
+
+        {recoveryEmailSet ? (
+          <div className="flex items-center justify-between">
+            <div>
+              <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${
+                recoveryEmailVerified
+                  ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                  : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+              }`}>
+                {recoveryEmailVerified ? 'Verified' : 'Pending verification'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleRemoveEmail}
+              disabled={loading}
+              className="text-sm text-red-600 dark:text-red-400 hover:underline flex items-center gap-1"
+            >
+              <Trash2 className="w-3 h-3" />
+              Remove
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={handleSetEmail} className="flex gap-2">
+            <input
+              type="email"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              placeholder="backup@example.com"
+              className="flex-1 px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              required
+            />
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+            >
+              {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : 'Add'}
+            </button>
+          </form>
+        )}
+      </div>
+
+      {/* Recovery Codes */}
+      {totpEnabled && (
+        <div className="p-4 bg-white dark:bg-lsc-brown rounded-xl">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <Key className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Recovery Codes</span>
+            </div>
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              {recoveryCodesRemaining} of 8 remaining
+            </span>
+          </div>
+
+          {newCodes.length > 0 ? (
+            <div>
+              <div className="grid grid-cols-2 gap-1 mb-3">
+                {newCodes.map((code, i) => (
+                  <code key={i} className="px-2 py-1 text-xs font-mono text-center bg-cream dark:bg-earth-800 rounded text-lsc-dark dark:text-lsc-cream">
+                    {code}
+                  </code>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setNewCodes([])}
+                className="text-xs text-lsc-orange hover:underline"
+              >
+                Done — I've saved these codes
+              </button>
+            </div>
+          ) : showRegenerate ? (
+            <form onSubmit={handleRegenerate} className="space-y-3 mt-2">
+              <input
+                type="password"
+                value={regenPassword}
+                onChange={e => setRegenPassword(e.target.value)}
+                placeholder="Current password"
+                className="w-full px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                required
+              />
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                value={regenCode}
+                onChange={e => setRegenCode(e.target.value.replace(/\D/g, ''))}
+                placeholder="6-digit 2FA code"
+                className="w-full px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono"
+                required
+              />
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg disabled:opacity-50"
+                >
+                  {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : 'Regenerate'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowRegenerate(false)}
+                  className="px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowRegenerate(true)}
+              className="text-sm text-lsc-orange hover:underline mt-1"
+            >
+              Regenerate codes
+            </button>
+          )}
+        </div>
+      )}
+
+      {error && <p className="mt-3 text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>}
+      {success && <p className="mt-3 text-sm text-green-600 dark:text-green-400" role="status">{success}</p>}
+    </div>
+  )
+}

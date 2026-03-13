@@ -34,6 +34,11 @@ export interface SessionEvent {
   metadata?: Record<string, unknown>
 }
 
+interface TwoFactorRequired {
+  requires_2fa: true
+  pending_token: string
+}
+
 interface AuthContextType {
   user: User | null
   token: string | null
@@ -41,8 +46,9 @@ interface AuthContextType {
   isAuthenticated: boolean
   sessionExpired: boolean
   sessionStartTime: Date | null
-  login: (credential: string, secret: string) => Promise<void>
+  login: (credential: string, secret: string) => Promise<TwoFactorRequired | void>
   loginWithMagicLink: (token: string) => Promise<void>
+  completeLogin: (accessToken: string) => Promise<void>
   register: (data: RegisterData) => Promise<User>
   logout: () => Promise<void>
   updateProfile: (data: UpdateProfileData) => Promise<void>
@@ -412,17 +418,22 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const login = async (credential: string, secret: string) => {
+  const login = async (credential: string, secret: string): Promise<TwoFactorRequired | void> => {
     // Determine if credential is email or card number based on format
     const isCardLogin = /^LSC\d{6}$/i.test(credential)
 
     const response = isCardLogin
-      ? await apiLogin(credential, secret) // This will be handled by backend as card login
-      : await apiLogin(credential, secret) // Standard email login
+      ? await apiLogin(credential, secret)
+      : await apiLogin(credential, secret)
+
+    // Check if 2FA is required
+    if (response.requires_2fa && response.pending_token) {
+      return { requires_2fa: true, pending_token: response.pending_token } as TwoFactorRequired
+    }
 
     // Access token stored in memory only (refresh token is in httpOnly cookie)
     setToken(response.access_token)
-    setAccessToken(response.access_token) // Update token store for API helpers
+    setAccessToken(response.access_token)
 
     const userData = await getMe(response.access_token)
     setUser(userData)
@@ -438,6 +449,24 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     })
 
     // Start refresh timer
+    startRefreshTimer()
+  }
+
+  const completeLogin = async (accessToken: string) => {
+    setToken(accessToken)
+    setAccessToken(accessToken)
+
+    const userData = await getMe(accessToken)
+    setUser(userData)
+
+    const startTime = new Date()
+    setSessionStartTime(startTime)
+
+    logSessionEvent('session_start', userData.id, {
+      loginMethod: '2fa',
+      startedAt: startTime.toISOString(),
+    })
+
     startRefreshTimer()
   }
 
@@ -513,6 +542,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
         sessionStartTime,
         login,
         loginWithMagicLink,
+        completeLogin,
         register,
         logout,
         updateProfile,
