@@ -552,7 +552,7 @@ function RecentActivityFeed({ updates }: { updates: ProgressUpdate[] }) {
 export default function StrategicAnalyticsPage() {
   const { t } = useTranslation()
   const { user } = useAuth();
-  const isAdmin = user && ["ADMIN", "SUPER_ADMIN"].includes(user.role);
+  const isAdmin = user && ["ADMIN", "SUPER_ADMIN", "DIRECTOR", "STAFF"].includes(user.role);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -698,6 +698,31 @@ export default function StrategicAnalyticsPage() {
                 className="inline-flex items-center gap-2 px-6 py-3 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown"
               >
                 Manage Plans
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Empty state - no strategic plan configured
+  if (!analytics || (analytics.total_goals === 0 && !analytics.plan_period)) {
+    return (
+      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-12 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12">
+            <Target className="w-16 h-16 mx-auto text-lsc-border dark:text-earth-600 mb-4" />
+            <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">No Strategic Plan Configured</h1>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 max-w-md mx-auto">
+              Strategic analytics will appear here once a strategic plan has been created and goals have been added.
+            </p>
+            <div className="flex justify-center gap-4 mt-6">
+              <Link
+                to="/staff"
+                className="inline-flex items-center gap-2 px-6 py-3 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown"
+              >
+                Back to Dashboard
               </Link>
             </div>
           </div>

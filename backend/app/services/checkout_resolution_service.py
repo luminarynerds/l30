@@ -369,6 +369,7 @@ class CheckoutResolutionService:
         )
         self.session.add(new_checkout)
         new_item.status = ItemStatus.checked_out
+        new_item.total_checkouts = (new_item.total_checkouts or 0) + 1
 
         await self.session.commit()
         await self.session.refresh(new_checkout)

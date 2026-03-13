@@ -1132,6 +1132,14 @@ class ImportService:
             returned_at=return_date,
         )
         db.add(checkout)
+
+        # Increment total_checkouts on the catalog item
+        await db.execute(
+            update(CatalogItem)
+            .where(CatalogItem.id == item_row.catalog_item_id)
+            .values(total_checkouts=func.coalesce(CatalogItem.total_checkouts, 0) + 1)
+        )
+
         await db.flush()
         return checkout.id, "checkouts"
 

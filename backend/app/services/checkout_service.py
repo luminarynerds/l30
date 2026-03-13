@@ -240,6 +240,7 @@ async def create_checkout(
         )
         db.add(checkout)
         item.status = ItemStatus.checked_out
+        item.total_checkouts = (item.total_checkouts or 0) + 1
 
         await db.flush()
 
