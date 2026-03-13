@@ -184,21 +184,45 @@
 
 /* ===============================================
    MUTED COLORS
-   Desaturated, calm color palette
+   Calm color palette using L/30 design tokens
+   Uses CSS variable overrides instead of filter hacks
    =============================================== */
 
 .muted-colors {
-  filter: saturate(0.5) brightness(1.02);
+  --bg-cream: #22202A;
+  --text-dark: #E0DCE4;
+  --accent-orange: #B89898;
+  --accent-orange-light: #C8AAAA;
+  --card-white: #282434;
+  --border-light: #353040;
+  --text-muted: #908C98;
+  --text-muted-light: #7A7684;
+  --ai-blue: #8AADA5;
+  --foundation-green: #8AADA5;
+  --text-heading: #E0DCE4;
+  --border-medium: #403B4A;
+  --border-subtle: #353040;
+  --focus-ring-color: #B89898;
+}
+
+.muted-colors.light {
+  --bg-cream: #F8F6F8;
+  --text-dark: #3A3540;
+  --accent-orange: #A07070;
+  --accent-orange-light: #B08888;
+  --card-white: #FFFFFF;
+  --border-light: #E8E4EC;
+  --text-muted: #807880;
+  --text-muted-light: #988E98;
+  --text-heading: #3A3540;
+  --border-medium: #D0CCD4;
+  --border-subtle: #E8E4EC;
+  --focus-ring-color: #A07070;
 }
 
 .muted-colors img,
 .muted-colors video {
-  filter: saturate(0.6);
-}
-
-/* Preserve essential UI colors in muted mode */
-.muted-colors .btn-primary {
-  filter: saturate(0.8);
+  filter: saturate(0.75);
 }
 
 .muted-colors *:focus-visible {
@@ -401,11 +425,42 @@
 
 /* ===============================================
    QUIET MODE
-   Minimal visual stimulation
+   Minimal visual stimulation — L/30 design system
+   Uses CSS variable overrides for a cohesive calm feel
    =============================================== */
 
 .quiet-mode {
-  filter: saturate(0.4);
+  --bg-cream: #201E28;
+  --text-dark: #D8D4DC;
+  --accent-orange: #A88888;
+  --accent-orange-light: #B89898;
+  --card-white: #262230;
+  --border-light: #322E3A;
+  --text-muted: #888490;
+  --text-muted-light: #787480;
+  --ai-blue: #80A8A0;
+  --foundation-green: #80A8A0;
+  --text-heading: #D8D4DC;
+  --border-medium: #3A3642;
+  --border-subtle: #322E3A;
+  --focus-ring-color: #A88888;
+  --shadow-soft: 0 1px 0 0 rgba(0, 0, 0, 0.1);
+}
+
+.quiet-mode.light {
+  --bg-cream: #FAF8FA;
+  --text-dark: #484050;
+  --accent-orange: #987070;
+  --accent-orange-light: #A88080;
+  --card-white: #FEFEFE;
+  --border-light: #ECE8F0;
+  --text-muted: #888088;
+  --text-muted-light: #A09098;
+  --text-heading: #484050;
+  --border-medium: #D8D4DC;
+  --border-subtle: #ECE8F0;
+  --focus-ring-color: #987070;
+  --shadow-soft: 0 1px 0 0 rgba(0, 0, 0, 0.06);
 }
 
 .quiet-mode .animate-pulse,
@@ -426,9 +481,29 @@
   animation: none !important;
 }
 
-/* Quiet mode lite - keeps functional animations */
+/* Quiet mode: soften gradients and glows */
+.quiet-mode .text-gradient-warm {
+  background: linear-gradient(135deg, #A88888 0%, #B89898 40%, #80A8A0 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.quiet-mode .card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.16);
+}
+
+.quiet-mode .l30-separator {
+  opacity: 0.12;
+}
+
+/* Quiet mode lite — keeps functional animations, gentler palette */
 .quiet-mode-lite {
-  filter: saturate(0.7);
+  --accent-orange: #B88888;
+  --accent-orange-light: #C89898;
+  --text-muted: #948C98;
+  --text-muted-light: #847C88;
 }
 
 .quiet-mode-lite .decorative-animation {
