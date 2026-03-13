@@ -18,6 +18,7 @@ import clsx from 'clsx'
 
 import { useAuth } from '../contexts/AuthContext'
 import { fetchApi } from '../lib/api-client'
+import { getAccessToken } from '@/utils/tokenStore'
 import { useTranslation } from '@/i18n'
 
 // ==================== Types ====================
@@ -399,12 +400,22 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
   const handleExport = useCallback(
     async (reportType: string) => {
       try {
-        const response = await fetchApi<Response>(
-          `/financial/reports/export/${reportType}?format=csv&start_date=${format(
+        const token = getAccessToken()
+        const response = await fetch(
+          `/api/v1/financial/reports/export/${reportType}?format=csv&start_date=${format(
             startDate,
             'yyyy-MM-dd'
-          )}&end_date=${format(endDate, 'yyyy-MM-dd')}`
+          )}&end_date=${format(endDate, 'yyyy-MM-dd')}`,
+          {
+            headers: {
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+          }
         )
+
+        if (!response.ok) {
+          throw new Error(`Export failed: ${response.statusText}`)
+        }
 
         const blob = await response.blob()
         const url = window.URL.createObjectURL(blob)

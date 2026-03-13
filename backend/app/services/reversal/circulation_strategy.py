@@ -97,6 +97,9 @@ class CirculationReversalStrategy:
         checkout.status = CheckoutStatus.returned
         checkout.returned_at = now
         item.status = ItemStatus.available
+        # Decrement total_checkouts since this was an accidental checkout
+        if item.total_checkouts and item.total_checkouts > 0:
+            item.total_checkouts -= 1
 
         audit_log = AuditLog(
             admin_id=performer.id,

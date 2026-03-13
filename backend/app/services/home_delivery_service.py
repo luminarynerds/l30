@@ -13,7 +13,7 @@ import math
 from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
-from sqlalchemy import and_, func, select
+from sqlalchemy import and_, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
 
@@ -634,6 +634,13 @@ class DeliveryService:
                 )
                 db.add(checkout)
                 await db.flush()
+
+                # Increment total_checkouts on the catalog item
+                await db.execute(
+                    update(CatalogItem)
+                    .where(CatalogItem.id == item.item_id)
+                    .values(total_checkouts=func.coalesce(CatalogItem.total_checkouts, 0) + 1)
+                )
 
                 # Link to delivery item
                 item.checkout_id = checkout.id
