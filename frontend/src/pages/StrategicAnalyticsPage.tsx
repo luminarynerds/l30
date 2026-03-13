@@ -51,10 +51,7 @@ interface ProgressUpdate {
 }
 
 interface StrategicAnalytics {
-  plan_id: number;
-  plan_title: string;
-  period_start: string;
-  period_end: string;
+  plan_period: string;
   overall_progress: number;
   goals_completed: number;
   goals_at_risk: number;
@@ -62,11 +59,10 @@ interface StrategicAnalytics {
   goals_on_track: number;
   goals_not_started: number;
   total_goals: number;
-  upcoming_deadlines: number;
+  upcoming_deadlines_count: number;
   goals_by_status: Record<string, number>;
   goals_by_department: Record<string, number>;
   goals_by_category: Record<string, number>;
-  progress_over_time: { date: string; progress: number }[];
   at_risk_goals: StrategicGoal[];
   upcoming_deadline_goals: StrategicGoal[];
   recent_updates: ProgressUpdate[];
@@ -572,7 +568,42 @@ export default function StrategicAnalyticsPage() {
         api.get(`${API_BASE}/strategic/analytics${dateRange !== "all" ? `?range=${dateRange}` : ""}`),
         api.get(`${API_BASE}/strategic/plans/active`).catch(() => null),
       ]);
-      setAnalytics(analyticsRes);
+      // Transform API response to match component expectations
+      const raw = analyticsRes as Record<string, unknown>;
+      const statusData = (raw.goals_by_status || {}) as Record<string, number>;
+      const deptArray = (raw.goals_by_department || []) as { department: string; count: number }[];
+      const catArray = (raw.goals_by_category || []) as { category: string; count: number }[];
+      const deptRecord: Record<string, number> = {};
+      deptArray.forEach((d) => { deptRecord[d.department || "Unassigned"] = d.count; });
+      const catRecord: Record<string, number> = {};
+      catArray.forEach((c) => { catRecord[c.category || "Uncategorized"] = c.count; });
+      const deadlines = (raw.upcoming_deadlines || []) as StrategicGoal[];
+      const updates = (raw.recent_progress_updates || []) as { goal_id: number; goal_title: string; progress: number; note?: string; updated_by?: string; updated_at: string }[];
+      setAnalytics({
+        plan_period: (raw.plan_period as string) || "",
+        overall_progress: (raw.overall_progress as number) || 0,
+        goals_completed: statusData.completed || 0,
+        goals_at_risk: statusData.at_risk || 0,
+        goals_delayed: statusData.delayed || 0,
+        goals_on_track: statusData.on_track || 0,
+        goals_not_started: statusData.not_started || 0,
+        total_goals: (raw.total_goals as number) || 0,
+        upcoming_deadlines_count: deadlines.length,
+        goals_by_status: statusData,
+        goals_by_department: deptRecord,
+        goals_by_category: catRecord,
+        at_risk_goals: (raw.at_risk_goals || []) as StrategicGoal[],
+        upcoming_deadline_goals: deadlines,
+        recent_updates: updates.map((u) => ({
+          id: u.goal_id,
+          goal_id: u.goal_id,
+          goal_title: u.goal_title,
+          progress: u.progress,
+          note: u.note,
+          updated_by_name: u.updated_by || "System",
+          created_at: u.updated_at,
+        })),
+      });
       setActivePlan(planRes);
     } catch (err: unknown) {
       console.error("Failed to load analytics:", err);
@@ -686,7 +717,7 @@ export default function StrategicAnalyticsPage() {
               Strategic Analytics
             </h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-              {analytics.plan_title} ({new Date(analytics.period_start).getFullYear()} - {new Date(analytics.period_end).getFullYear()})
+              Strategic Plan {analytics.plan_period}
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -743,7 +774,7 @@ export default function StrategicAnalyticsPage() {
 
           <SummaryCard
             title="Upcoming Deadlines"
-            value={analytics.upcoming_deadlines}
+            value={analytics.upcoming_deadlines_count}
             icon={Clock}
             color="blue"
             subtitle="Next 30 days"
@@ -758,7 +789,7 @@ export default function StrategicAnalyticsPage() {
               <TrendingUp className="w-5 h-5 text-lsc-orange" />
               Progress Over Time
             </h2>
-            <ProgressLineChart data={analytics.progress_over_time} />
+            <ProgressLineChart data={[]} />
           </div>
 
           {/* Goals by Status */}

@@ -81,7 +81,7 @@ async def create_patron_boundary(
 ):
     """Create a new patron boundary (staff only)"""
     boundary = PatronBoundary(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         patron_id=patron_id,
         boundary_type=boundary_type,
         title=title,
@@ -121,7 +121,7 @@ async def list_patron_boundaries(
 ):
     """List patron boundaries with filtering (staff only)"""
     query = select(PatronBoundary).where(
-        PatronBoundary.organization_id == current_user.organization_id
+        PatronBoundary.organization_id == (current_user.home_library_system_id or 1)
     )
 
     if not include_deleted:
@@ -184,7 +184,7 @@ async def log_out_of_scope_request(
     related_count = len(prev_requests.scalars().all())
 
     request = OutOfScopeRequest(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         patron_id=patron_id,
         staff_member_id=current_user.id,
         request_description=request_description,
@@ -228,7 +228,7 @@ async def log_unreasonable_demand(
 ):
     """Log an unreasonable demand with evidence and impact tracking (staff only)"""
     log = UnreasonableDemandLog(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         patron_id=patron_id,
         staff_member_id=current_user.id,
         demand_description=demand_description,
@@ -273,7 +273,7 @@ async def escalate_boundary(
 
     escalation = BoundaryEscalation(
         boundary_id=boundary_id,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         from_level=from_level,
         to_level=to_level,
         reason=reason,
@@ -307,7 +307,7 @@ async def get_boundary_analytics(
     """Get analytics and pattern analysis for boundaries (director only)"""
     # This would be restricted to director role in production
     query = select(PatronBoundary).where(
-        PatronBoundary.organization_id == current_user.organization_id
+        PatronBoundary.organization_id == (current_user.home_library_system_id or 1)
     )
 
     if start_date:

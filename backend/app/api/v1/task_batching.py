@@ -32,7 +32,7 @@ async def get_batch_suggestions(
     """
     suggestions = await TaskBatchingService.get_active_suggestions(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         batch_type=batch_type,
     )
 
@@ -82,7 +82,7 @@ async def refresh_batch_suggestions(
     """
     suggestions = await TaskBatchingService.analyze_and_generate_suggestions(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         staff_id=current_user.id,
     )
 
@@ -115,7 +115,7 @@ async def get_today_priorities(
     """Get today's most-important priorities with conflict guidance."""
     snapshot = await TaskBatchingService.get_daily_priority_snapshot(
         db=db,
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         limit=limit,
     )
 

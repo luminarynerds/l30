@@ -71,7 +71,7 @@ async def create_shift_session(
 ):
     """Create a new end-of-shift checklist session"""
     session = ShiftChecklistSession(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         staff_id=current_user.id,
         shift_date=utc_now(),
     )
@@ -229,7 +229,7 @@ async def log_daily_win(
     session = result.scalars().first()
 
     win = DailyWin(
-        organization_id=current_user.organization_id,
+        organization_id=(current_user.home_library_system_id or 1),
         staff_id=current_user.id,
         session_id=session.id if session else None,
         win_description=request.description,
