@@ -57,13 +57,11 @@ class DashboardMetricsService:
         cache_key = make_cache_key("dashboard:metrics:complete")
 
         async def _compute():
-            # Fetch all metrics in parallel
-            circulation, holds, overdue_count, health = await asyncio.gather(
-                self._get_circulation_snapshot_uncached(),
-                self._get_holds_queue_status_uncached(),
-                self._get_overdue_count_uncached(),
-                self._calculate_collection_health_uncached(),
-            )
+            # Run sequentially — shared DB session cannot handle concurrent ops
+            circulation = await self._get_circulation_snapshot_uncached()
+            holds = await self._get_holds_queue_status_uncached()
+            overdue_count = await self._get_overdue_count_uncached()
+            health = await self._calculate_collection_health_uncached()
 
             return DashboardMetricsResponse(
                 circulation_snapshot=circulation,
@@ -92,32 +90,25 @@ class DashboardMetricsService:
         """Calculate circulation metrics from database."""
         today = self.now.date()
 
-        # Get all counts in parallel
-        results = await asyncio.gather(
-            self.db.execute(text("SELECT COUNT(*) FROM checkouts WHERE status = 'active'")),
-            self.db.execute(text("SELECT COUNT(*) FROM checkouts WHERE status = 'returned'")),
-            self.db.execute(text("SELECT COUNT(*) FROM checkouts WHERE status = 'overdue'")),
-            self.db.execute(
-                text(
-                    "SELECT COUNT(*) FROM checkouts WHERE status = 'active' AND DATE(checked_out_at) = :today"
-                ),
-                {"today": today},
-            ),
-            self.db.execute(
-                text(
-                    "SELECT COUNT(*) FROM checkouts WHERE status = 'returned' AND DATE(returned_at) = :today"
-                ),
-                {"today": today},
-            ),
-            self.db.execute(text("SELECT COUNT(*) FROM holds WHERE status = 'pending'")),
+        # Run sequentially — shared DB session cannot handle concurrent ops
+        r0 = await self.db.execute(text("SELECT COUNT(*) FROM checkouts WHERE status = 'active'"))
+        active_checkouts = r0.scalar() or 0
+        r1 = await self.db.execute(text("SELECT COUNT(*) FROM checkouts WHERE status = 'returned'"))
+        returned_checkouts = r1.scalar() or 0
+        r2 = await self.db.execute(text("SELECT COUNT(*) FROM checkouts WHERE status = 'overdue'"))
+        overdue_checkouts = r2.scalar() or 0
+        r3 = await self.db.execute(
+            text("SELECT COUNT(*) FROM checkouts WHERE status = 'active' AND DATE(checked_out_at) = :today"),
+            {"today": today},
         )
-
-        active_checkouts = results[0].scalar() or 0
-        returned_checkouts = results[1].scalar() or 0
-        overdue_checkouts = results[2].scalar() or 0
-        checked_out_today = results[3].scalar() or 0
-        returned_today = results[4].scalar() or 0
-        active_holds = results[5].scalar() or 0
+        checked_out_today = r3.scalar() or 0
+        r4 = await self.db.execute(
+            text("SELECT COUNT(*) FROM checkouts WHERE status = 'returned' AND DATE(returned_at) = :today"),
+            {"today": today},
+        )
+        returned_today = r4.scalar() or 0
+        r5 = await self.db.execute(text("SELECT COUNT(*) FROM holds WHERE status = 'pending'"))
+        active_holds = r5.scalar() or 0
 
         # Calculate circulation rate (checkouts per active item)
         total_items = await self.db.execute(text("SELECT COUNT(*) FROM catalog_items"))
@@ -228,34 +219,24 @@ class DashboardMetricsService:
         """Calculate hold queue metrics from database."""
         thirty_days_ago = self.now - timedelta(days=30)
 
-        results = await asyncio.gather(
-            self.db.execute(text("SELECT COUNT(*) FROM holds WHERE status = 'pending'")),
-            self.db.execute(
-                text("SELECT COUNT(*) FROM holds WHERE status = 'ready_for_pickup'")
-            ),
-            self.db.execute(
-                text(
-                    "SELECT COUNT(*) FROM holds WHERE status = 'pending' AND hold_date < :threshold"
-                ),
-                {"threshold": thirty_days_ago},
-            ),
-            self.db.execute(
-                text(
-                    "SELECT AVG(EXTRACT(DAY FROM (NOW() - hold_date))) FROM holds WHERE status = 'pending'"
-                )
-            ),
-            self.db.execute(
-                text(
-                    "SELECT MAX(EXTRACT(DAY FROM (NOW() - hold_date))) FROM holds WHERE status = 'pending'"
-                )
-            ),
+        # Run sequentially — shared DB session cannot handle concurrent ops
+        r0 = await self.db.execute(text("SELECT COUNT(*) FROM holds WHERE status = 'pending'"))
+        total_pending = r0.scalar() or 0
+        r1 = await self.db.execute(text("SELECT COUNT(*) FROM holds WHERE status = 'ready_for_pickup'"))
+        ready_for_pickup = r1.scalar() or 0
+        r2 = await self.db.execute(
+            text("SELECT COUNT(*) FROM holds WHERE status = 'pending' AND hold_date < :threshold"),
+            {"threshold": thirty_days_ago},
         )
-
-        total_pending = results[0].scalar() or 0
-        ready_for_pickup = results[1].scalar() or 0
-        expiring_soon = results[2].scalar() or 0
-        avg_wait_days = float(results[3].scalar() or 0)
-        max_wait_days = float(results[4].scalar() or 0)
+        expiring_soon = r2.scalar() or 0
+        r3 = await self.db.execute(
+            text("SELECT AVG(EXTRACT(DAY FROM (NOW() - hold_date))) FROM holds WHERE status = 'pending'")
+        )
+        avg_wait_days = float(r3.scalar() or 0)
+        r4 = await self.db.execute(
+            text("SELECT MAX(EXTRACT(DAY FROM (NOW() - hold_date))) FROM holds WHERE status = 'pending'")
+        )
+        max_wait_days = float(r4.scalar() or 0)
 
         # Alert if queue is long (10+ items or any item waiting 14+ days)
         has_alert = total_pending >= 10 or max_wait_days >= 14
@@ -408,38 +389,30 @@ class DashboardMetricsService:
         ninety_days_ago = self.now - timedelta(days=90)
         thirty_days_ago = self.now - timedelta(days=30)
 
-        results = await asyncio.gather(
-            self.db.execute(text("SELECT COUNT(*) FROM catalog_items")),
-            self.db.execute(
-                text(
-                    """SELECT COUNT(DISTINCT COALESCE(c.item_id, ic.catalog_item_id))
-                    FROM checkouts c
-                    LEFT JOIN item_copies ic ON c.item_copy_id = ic.id
-                    WHERE c.checked_out_at > :start"""
-                ),
-                {"start": ninety_days_ago},
+        # Run sequentially — shared DB session cannot handle concurrent ops
+        r0 = await self.db.execute(text("SELECT COUNT(*) FROM catalog_items"))
+        total_items = r0.scalar() or 1
+        r1 = await self.db.execute(
+            text(
+                """SELECT COUNT(DISTINCT COALESCE(c.item_id, ic.catalog_item_id))
+                FROM checkouts c
+                LEFT JOIN item_copies ic ON c.item_copy_id = ic.id
+                WHERE c.checked_out_at > :start"""
             ),
-            self.db.execute(
-                text(
-                    "SELECT COUNT(*) FROM checkouts WHERE status = 'active' AND checked_out_at > :start"
-                ),
-                {"start": thirty_days_ago},
-            ),
-            self.db.execute(
-                text("SELECT COUNT(*) FROM checkouts WHERE status = 'overdue'")
-            ),
-            self.db.execute(
-                text(
-                    "SELECT COUNT(*) FROM catalog_items WHERE condition_status IN ('damaged', 'lost')"
-                )
-            ),
+            {"start": ninety_days_ago},
         )
-
-        total_items = results[0].scalar() or 1
-        items_in_circulation_90d = results[1].scalar() or 0
-        active_checkouts_30d = results[2].scalar() or 0
-        overdue_count = results[3].scalar() or 0
-        damaged_lost_count = results[4].scalar() or 0
+        items_in_circulation_90d = r1.scalar() or 0
+        r2 = await self.db.execute(
+            text("SELECT COUNT(*) FROM checkouts WHERE status = 'active' AND checked_out_at > :start"),
+            {"start": thirty_days_ago},
+        )
+        active_checkouts_30d = r2.scalar() or 0
+        r3 = await self.db.execute(text("SELECT COUNT(*) FROM checkouts WHERE status = 'overdue'"))
+        overdue_count = r3.scalar() or 0
+        r4 = await self.db.execute(
+            text("SELECT COUNT(*) FROM catalog_items WHERE condition_status IN ('damaged', 'lost')")
+        )
+        damaged_lost_count = r4.scalar() or 0
 
         # Calculate component scores (0-100)
         # Availability: what % of collection is usable (not damaged/lost)

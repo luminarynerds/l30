@@ -849,16 +849,15 @@ class UsageStatisticsService:
 
         Returns all statistics summaries for a given period.
         """
-        # Run all summaries in parallel
-        circulation, collection, patrons, programs, computer, reference, visits = await asyncio.gather(
-            self.get_circulation_summary(period_start, period_end, period_type, branch_location),
-            self.get_collection_summary(period_end, branch_location),
-            self.get_patron_summary(period_start, period_end, period_type, branch_location),
-            self.get_program_summary(period_start, period_end, period_type, branch_location),
-            self.get_computer_usage_summary(period_start, period_end, period_type, branch_location),
-            self.get_reference_summary(period_start, period_end, period_type, branch_location),
-            self.get_visit_summary(period_start, period_end, period_type, branch_location),
-        )
+        # Run summaries sequentially — they share a single DB session which
+        # cannot handle concurrent operations (IllegalStateChangeError).
+        circulation = await self.get_circulation_summary(period_start, period_end, period_type, branch_location)
+        collection = await self.get_collection_summary(period_end, branch_location)
+        patrons = await self.get_patron_summary(period_start, period_end, period_type, branch_location)
+        programs = await self.get_program_summary(period_start, period_end, period_type, branch_location)
+        computer = await self.get_computer_usage_summary(period_start, period_end, period_type, branch_location)
+        reference = await self.get_reference_summary(period_start, period_end, period_type, branch_location)
+        visits = await self.get_visit_summary(period_start, period_end, period_type, branch_location)
 
         return UsageStatisticsDashboard(
             circulation=circulation,

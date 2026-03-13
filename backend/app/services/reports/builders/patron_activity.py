@@ -30,19 +30,12 @@ class PatronActivityReportBuilder(ReportBuilder):
         start = filters.start_date
         end = filters.end_date
 
-        (
-            new_patrons,
-            active_patrons,
-            top_borrowers,
-            fine_stats,
-            demographics,
-        ) = await asyncio.gather(
-            self._count_new_patrons(start, end),
-            self._count_active_patrons(start, end),
-            self._get_top_borrowers(start, end),
-            self._get_patron_fine_stats(start, end),
-            self._get_demographics(),
-        )
+        # Run sequentially — shared DB session cannot handle concurrent ops
+        new_patrons = await self._count_new_patrons(start, end)
+        active_patrons = await self._count_active_patrons(start, end)
+        top_borrowers = await self._get_top_borrowers(start, end)
+        fine_stats = await self._get_patron_fine_stats(start, end)
+        demographics = await self._get_demographics()
 
         return {
             "new_patrons": new_patrons,

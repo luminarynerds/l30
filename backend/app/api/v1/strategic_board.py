@@ -5,7 +5,7 @@ Handles board reports, analytics dashboards, and strategic plan metrics.
 Provides comprehensive views for board meetings and leadership review.
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -312,7 +312,7 @@ async def get_analytics(
         is_completed = status_str.lower() in ("completed", "goalstatus.completed")
         days_remaining = None
         if g.target_date and not is_completed:
-            days_remaining = (g.target_date.replace(tzinfo=None) - now).days
+            days_remaining = ((g.target_date if g.target_date.tzinfo else g.target_date.replace(tzinfo=timezone.utc)) - now).days
             if 0 <= days_remaining <= 30:
                 upcoming_deadlines.append(
                     UpcomingDeadline(
@@ -488,7 +488,7 @@ async def get_board_report(
         elif str(g.status) in ["delayed", "GoalStatus.DELAYED"]:
             areas_of_concern.append(f"Delayed: {g.title} - {g.progress}% complete")
         elif g.target_date and str(g.status) not in ["completed", "GoalStatus.COMPLETED"]:
-            days_remaining = (g.target_date.replace(tzinfo=None) - now).days
+            days_remaining = ((g.target_date if g.target_date.tzinfo else g.target_date.replace(tzinfo=timezone.utc)) - now).days
             if days_remaining < 0:
                 areas_of_concern.append(
                     f"Overdue: {g.title} - {g.progress}% complete, {abs(days_remaining)} days overdue"

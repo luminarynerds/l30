@@ -763,7 +763,7 @@ async def list_reports(
     if status:
         query = query.where(StatisticalReport.status == status)
 
-    query = query.order_by(StatisticalReport.created_at.desc()).limit(limit)
+    query = query.order_by(StatisticalReport.generated_at.desc()).limit(limit)
 
     result = await db.execute(query)
     return result.scalars().all()

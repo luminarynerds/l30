@@ -294,7 +294,7 @@ async def register(
 
 
 @router.post("/login", response_model=TokenWithCookie)
-@limiter.limit("5/minute")
+@limiter.limit("10/minute")
 async def login(
     request: Request,
     response: Response,
@@ -994,7 +994,7 @@ async def verify_magic_link(
 
 
 @router.post("/verify-email", response_model=MessageResponse)
-@limiter.limit("5/minute")
+@limiter.limit("10/minute")
 async def verify_email(
     request: Request, verify_request: VerifyEmailRequest, db: AsyncSession = Depends(get_db)
 ):
@@ -1024,7 +1024,7 @@ async def verify_email(
 
 
 @router.post("/resend-verification", response_model=MessageResponse)
-@limiter.limit("5/minute")
+@limiter.limit("10/minute")
 async def resend_verification(
     request: Request,
     resend_request: ResendVerificationRequest,
@@ -1168,7 +1168,7 @@ async def revoke_all_other_sessions(
 
 
 @router.post("/check-duplicate", response_model=MessageResponse)
-@limiter.limit("5/minute")
+@limiter.limit("10/minute")
 async def check_duplicate(
     request: Request,
     db: AsyncSession = Depends(get_db),
@@ -1237,7 +1237,7 @@ async def get_address_suggestions(
 
 
 @router.post("/registration-preferences", response_model=MessageResponse)
-@limiter.limit("5/minute")
+@limiter.limit("10/minute")
 async def save_registration_preferences(
     request: Request,
     current_user: User = Depends(get_current_user),
@@ -1298,7 +1298,7 @@ async def save_registration_preferences(
 
 
 @router.post("/change-password", response_model=MessageResponse)
-@limiter.limit("5/minute")
+@limiter.limit("10/minute")
 async def change_password(
     request: Request,
     change_request: ChangePasswordRequest,

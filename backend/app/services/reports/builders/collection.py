@@ -31,19 +31,12 @@ class CollectionReportBuilder(ReportBuilder):
         start = filters.start_date
         end = filters.end_date
 
-        (
-            totals,
-            by_format,
-            additions,
-            lost_damaged,
-            turnover,
-        ) = await asyncio.gather(
-            self._get_totals(),
-            self._get_by_format(),
-            self._get_additions(start, end),
-            self._get_lost_damaged(start, end),
-            self._get_turnover(start, end),
-        )
+        # Run sequentially — shared DB session cannot handle concurrent ops
+        totals = await self._get_totals()
+        by_format = await self._get_by_format()
+        additions = await self._get_additions(start, end)
+        lost_damaged = await self._get_lost_damaged(start, end)
+        turnover = await self._get_turnover(start, end)
 
         return {
             "totals": totals,
@@ -98,15 +91,12 @@ class CollectionReportBuilder(ReportBuilder):
         titles_q = select(func.count(func.distinct(CatalogItem.id)))
         titles = (await self.db.execute(titles_q)).scalar() or 0
 
-        available_q = select(func.count(ItemCopy.id)).where(
-            ItemCopy.checkout_status == "available"
-        )
-        available = (await self.db.execute(available_q)).scalar() or 0
-
-        checked_out_q = select(func.count(ItemCopy.id)).where(
-            ItemCopy.checkout_status == "checked_out"
+        # Derive checked-out count from active checkouts
+        checked_out_q = select(func.count(func.distinct(Checkout.item_copy_id))).where(
+            Checkout.returned_at.is_(None)
         )
         checked_out = (await self.db.execute(checked_out_q)).scalar() or 0
+        available = max(total - checked_out, 0)
 
         return {
             "total_items": total,

@@ -583,7 +583,7 @@ class DocumentReviewCycle(Base):
 
     # Status
     status = Column(
-        SQLEnum(ReviewStatus, name="reviewstatus", create_type=False),
+        SQLEnum(ReviewStatus, name="doc_reviewstatus", create_type=False),
         default=ReviewStatus.pending,
         nullable=False,
         index=True

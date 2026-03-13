@@ -67,16 +67,12 @@ class BoardReportService:
         logger.info(f"Generating board report: {start_date.date()} to {end_date.date()}")
 
         try:
-            # Parallel data collection for performance
-            report_data = await asyncio.gather(
-                self._get_circulation_metrics(start_date, end_date),
-                self._get_financial_metrics(start_date, end_date),
-                self._get_patron_metrics(start_date, end_date),
-                self._get_collection_metrics(start_date, end_date),
-                self._get_holds_metrics(start_date, end_date),
-            )
-
-            circulation_data, financial_data, patron_data, collection_data, holds_data = report_data
+            # Run sequentially — shared DB session cannot handle concurrent ops
+            circulation_data = await self._get_circulation_metrics(start_date, end_date)
+            financial_data = await self._get_financial_metrics(start_date, end_date)
+            patron_data = await self._get_patron_metrics(start_date, end_date)
+            collection_data = await self._get_collection_metrics(start_date, end_date)
+            holds_data = await self._get_holds_metrics(start_date, end_date)
 
             report = {
                 "period": {
@@ -97,13 +93,10 @@ class BoardReportService:
                 comparison_start = start_date - timedelta(days=comparison_period_days)
                 comparison_end = start_date
 
-                comparison_data = await asyncio.gather(
-                    self._get_circulation_metrics(comparison_start, comparison_end),
-                    self._get_financial_metrics(comparison_start, comparison_end),
-                    self._get_patron_metrics(comparison_start, comparison_end),
-                )
-
-                circulation_comp, financial_comp, patron_comp = comparison_data
+                # Run sequentially — shared DB session cannot handle concurrent ops
+                circulation_comp = await self._get_circulation_metrics(comparison_start, comparison_end)
+                financial_comp = await self._get_financial_metrics(comparison_start, comparison_end)
+                patron_comp = await self._get_patron_metrics(comparison_start, comparison_end)
 
                 report["comparison"] = {
                     "period": {
