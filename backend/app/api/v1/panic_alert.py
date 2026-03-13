@@ -227,16 +227,28 @@ async def get_my_notification_preferences(
     """
     Get notification preferences for the current user.
 
-    Returns user's panic alert notification preferences, or 404 if not set.
+    Returns user's panic alert notification preferences, or creates default preferences if not set.
     """
     prefs = await PanicAlertService.get_notification_preferences(
         session=db, user_id=current_user.id
     )
     if prefs is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="No notification preferences found for this user",
+        # Create and return default preferences for first-time users
+        default_preferences = PanicAlertNotificationPreferencesCreate(
+            receive_panic_alerts=True,
+            notify_via_email=False,
+            notify_via_sms=False,
+            notify_via_in_app=True,
+            notify_for_all_branches=True,
+            branch_ids=None,
+            sound_enabled=False,
+            vibration_enabled=True,
         )
+        prefs = await PanicAlertService.set_notification_preferences(
+            session=db, user_id=current_user.id, preferences=default_preferences
+        )
+        await db.commit()
+        await db.refresh(prefs)
     return prefs
 
 

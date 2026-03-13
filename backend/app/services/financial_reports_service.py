@@ -275,12 +275,36 @@ class FinancialReportsService:
             end_date = datetime.now(timezone.utc)
             start_date = end_date - timedelta(days=days)
 
+            # Get total collected in period (from FinePaymentHistory for accuracy)
+            collected_query = select(func.sum(FinePaymentHistory.amount)).where(
+                FinePaymentHistory.created_at >= start_date,
+                FinePaymentHistory.created_at <= end_date,
+            )
+            result = await self.db.execute(collected_query)
+            total_collected = result.scalar() or Decimal("0")
+
+            # Get total outstanding (all unpaid/partial, regardless of date)
+            outstanding_query = select(
+                func.sum(Fine.amount - Fine.amount_paid)
+            ).where(
+                Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
+            )
+            result = await self.db.execute(outstanding_query)
+            total_outstanding = result.scalar() or Decimal("0")
+
+            # Calculate collection rate
+            total_assessed = total_collected + total_outstanding
+            if total_assessed > 0:
+                collection_rate = float(total_collected) / float(total_assessed)
+            else:
+                collection_rate = 0.0
+
             # Daily fine collection trend
             paid_date = cast(Fine.paid_at, Date)
             daily_query = select(
                 paid_date.label("date"),
                 func.count(Fine.id).label("count"),
-                func.sum(Fine.amount_paid).label("total"),
+                func.sum(Fine.amount_paid).label("collected"),
             ).where(
                 and_(
                     Fine.status.in_([FineStatus.paid, FineStatus.partial]),
@@ -292,38 +316,42 @@ class FinancialReportsService:
             result = await self.db.execute(daily_query)
             daily_data = result.all()
 
-            # Get outstanding balance trend (daily snapshot)
-            created_date = cast(Fine.created_at, Date)
-            outstanding_query = select(
-                created_date.label("date"),
-                func.sum(Fine.amount - Fine.amount_paid).label("balance"),
-            ).where(
-                and_(
-                    Fine.status.in_([FineStatus.unpaid, FineStatus.partial]),
-                    Fine.created_at >= start_date,
-                    Fine.created_at <= end_date,
+            # Get daily outstanding balance (for each day, sum of unpaid balances on fines created by that date)
+            daily_outstanding_data = []
+            for rec_date, _, _ in daily_data:
+                outstanding_on_date = select(
+                    func.sum(Fine.amount - Fine.amount_paid)
+                ).where(
+                    and_(
+                        Fine.status.in_([FineStatus.unpaid, FineStatus.partial]),
+                        Fine.created_at <= rec_date,
+                    )
                 )
-            ).group_by(created_date).order_by(created_date)
+                result = await self.db.execute(outstanding_on_date)
+                outstanding_balance = result.scalar() or Decimal("0")
+                daily_outstanding_data.append((rec_date, outstanding_balance))
 
-            result = await self.db.execute(outstanding_query)
-            outstanding_data = result.all()
+            # Build daily_data array combining collected and outstanding
+            daily_combined = []
+            for rec_date, count, collected in daily_data:
+                # Find outstanding for this date
+                outstanding = Decimal("0")
+                for o_date, o_balance in daily_outstanding_data:
+                    if o_date == rec_date:
+                        outstanding = o_balance
+                        break
+
+                daily_combined.append({
+                    "date": str(rec_date),
+                    "collected": float(collected or Decimal("0")),
+                    "outstanding": float(outstanding),
+                })
 
             return {
-                "daily_collection": [
-                    {
-                        "date": str(rec_date),
-                        "fines_collected_count": count,
-                        "fines_collected_amount": float(total or Decimal("0")),
-                    }
-                    for rec_date, count, total in daily_data
-                ],
-                "outstanding_balance": [
-                    {
-                        "date": str(rec_date),
-                        "balance": float(balance or Decimal("0")),
-                    }
-                    for rec_date, balance in outstanding_data
-                ],
+                "daily_data": daily_combined,
+                "total_collected": float(total_collected),
+                "total_outstanding": float(total_outstanding),
+                "collection_rate": collection_rate,
                 "period_days": days,
             }
 
@@ -517,76 +545,65 @@ class FinancialReportsService:
         """
         now = datetime.now(timezone.utc)
 
-        # Get unpaid/partial fines
-        query = select(Fine).where(
+        # Get total outstanding balance
+        total_query = select(
+            func.sum(Fine.amount - Fine.amount_paid)
+        ).where(
+            Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
+        )
+        result = await self.db.execute(total_query)
+        total_outstanding = result.scalar() or Decimal("0")
+
+        # Get unpaid/partial fines with patron info (ordered by balance DESC for delinquent accounts)
+        query = select(Fine, User).join(User, Fine.user_id == User.id).where(
             and_(
                 Fine.status.in_([FineStatus.unpaid, FineStatus.partial]),
                 (Fine.amount - Fine.amount_paid) >= minimum_balance,
             )
-        ).order_by(Fine.created_at).limit(limit).offset(offset)
+        ).order_by((Fine.amount - Fine.amount_paid).desc()).limit(limit).offset(offset)
 
         result = await self.db.execute(query)
-        fines = result.scalars().all()
+        rows = result.all()
 
-        # Categorize by age
-        current = []
-        days_31_60 = []
-        days_61_90 = []
-        days_90_plus = []
+        # Categorize by age and build delinquent accounts list
+        by_age = {
+            "0-30 days": Decimal("0"),
+            "31-60 days": Decimal("0"),
+            "61-90 days": Decimal("0"),
+            "90+ days": Decimal("0"),
+        }
 
-        for fine in fines:
+        delinquent_accounts = []
+
+        for fine, user in rows:
             balance = fine.amount - fine.amount_paid
             days_old = (now - fine.created_at).days
 
-            fine_data = {
-                "id": fine.id,
-                "patron_id": fine.user_id,
-                "fine_type": fine.fine_type.value,
-                "original_amount": float(fine.amount),
-                "amount_paid": float(fine.amount_paid),
-                "balance": float(balance),
-                "created_at": fine.created_at.isoformat(),
-                "days_outstanding": days_old,
-            }
-
+            # Categorize by age for by_age report
             if days_old <= 30:
-                current.append(fine_data)
+                by_age["0-30 days"] += balance
             elif days_old <= 60:
-                days_31_60.append(fine_data)
+                by_age["31-60 days"] += balance
             elif days_old <= 90:
-                days_61_90.append(fine_data)
+                by_age["61-90 days"] += balance
             else:
-                days_90_plus.append(fine_data)
+                by_age["90+ days"] += balance
 
-        # Calculate totals for each category
-        def calc_totals(fines_list):
-            total = sum(Decimal(str(f["balance"])) for f in fines_list)
-            return {"count": len(fines_list), "total": float(total)}
+            # Add to delinquent accounts (top accounts by balance)
+            delinquent_accounts.append({
+                "patron_id": fine.user_id,
+                "patron_name": user.full_name,
+                "balance": float(balance),
+                "days_overdue": days_old,
+            })
+
+        # Convert decimal values to float in by_age
+        by_age_float = {k: float(v) for k, v in by_age.items()}
 
         return {
-            "aging_report": {
-                "current_0_30_days": {
-                    "fines": current,
-                    "summary": calc_totals(current),
-                },
-                "days_31_60": {
-                    "fines": days_31_60,
-                    "summary": calc_totals(days_31_60),
-                },
-                "days_61_90": {
-                    "fines": days_61_90,
-                    "summary": calc_totals(days_61_90),
-                },
-                "days_90_plus": {
-                    "fines": days_90_plus,
-                    "summary": calc_totals(days_90_plus),
-                },
-            },
-            "pagination": {
-                "limit": limit,
-                "offset": offset,
-                "total": len(fines),
-            },
+            "total_outstanding": float(total_outstanding),
+            "by_age": by_age_float,
+            "delinquent_accounts": delinquent_accounts,
         }
 
     async def get_budget_vs_actual(

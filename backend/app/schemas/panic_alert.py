@@ -107,9 +107,6 @@ class PanicAlertNotificationPreferencesResponse(BaseModel):
     sound_enabled: bool
     vibration_enabled: bool
 
-    created_at: datetime
-    updated_at: Optional[datetime]
-
     class Config:
         from_attributes = True
 
