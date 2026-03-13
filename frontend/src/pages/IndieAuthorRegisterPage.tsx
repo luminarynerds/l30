@@ -497,7 +497,7 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
             { title: 'Apply', desc: 'Tell us about yourself and upload your completed book.' },
             { title: 'We Review', desc: 'A librarian reads your statement and reviews your manuscript.' },
             { title: 'Quick Call', desc: "We'll schedule a brief call to meet you and chat about your book." },
-            { title: 'You're In', desc: 'Once approved, submit your books through your author dashboard.' },
+            { title: "You're In", desc: 'Once approved, submit your books through your author dashboard.' },
           ].map((step, i) => (
             <li key={i} className="flex items-start gap-3">
               <span className="flex-shrink-0 w-6 h-6 bg-lsc-orange text-white rounded-full flex items-center justify-center text-sm font-medium">

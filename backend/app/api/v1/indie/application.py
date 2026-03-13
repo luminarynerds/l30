@@ -140,7 +140,7 @@ async def _watermark_and_save(
     else:
         watermarked = await watermark_service.watermark_pdf(file_bytes, watermark_id)
 
-    file_hash = hashlib.sha256(watermarked).hexdigest()
+    file_hash = hashlib.sha256(file_bytes).hexdigest()
     random_hex = secrets.token_hex(8)
     filename = f"application_{user_id}_{random_hex}{ext}"
     applications_dir = _get_applications_dir()
@@ -273,6 +273,14 @@ async def resubmit_application(
         raise HTTPException(
             status_code=400,
             detail="Resubmission is only allowed when your application has been deferred",
+        )
+
+    # Require at least one field to change
+    has_new_manuscript = manuscript is not None and manuscript.filename
+    if manuscript_title is None and author_statement is None and not has_new_manuscript:
+        raise HTTPException(
+            status_code=400,
+            detail="Resubmission must include at least one change (statement, title, or manuscript)",
         )
 
     # Update optional fields
@@ -512,6 +520,12 @@ async def record_call_notes(
     if not author:
         raise HTTPException(status_code=404, detail="Author application not found")
 
+    if author.application_status != AuthorApplicationStatus.CALL_SCHEDULED:
+        raise HTTPException(
+            status_code=400,
+            detail="Call notes can only be recorded for scheduled calls",
+        )
+
     author.review_call_status = "completed"
     author.review_call_notes = body.notes
     author.review_call_completed_at = datetime.now(timezone.utc)
@@ -543,8 +557,16 @@ async def mark_no_show(
     if not author:
         raise HTTPException(status_code=404, detail="Author application not found")
 
+    if author.application_status != AuthorApplicationStatus.CALL_SCHEDULED:
+        raise HTTPException(
+            status_code=400,
+            detail="No-show can only be marked for scheduled calls",
+        )
+
     author.review_call_status = "no_show"
     author.application_status = AuthorApplicationStatus.SUBMITTED
+    author.review_call_scheduled_at = None
+    author.review_call_meeting_url = None
 
     await db.commit()
     await db.refresh(author)
@@ -578,6 +600,22 @@ async def decide_application(
     author = result.scalar_one_or_none()
     if not author:
         raise HTTPException(status_code=404, detail="Author application not found")
+
+    if author.application_status not in [
+        AuthorApplicationStatus.CALL_COMPLETED,
+        AuthorApplicationStatus.SUBMITTED,
+        AuthorApplicationStatus.RESUBMITTED,
+    ]:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot decide application in '{author.application_status.value}' status",
+        )
+
+    # Enforce checklist rules server-side
+    if body.decision == "approved" and not all(body.checklist.values()):
+        raise HTTPException(status_code=400, detail="All checklist items must pass to approve")
+    if body.decision == "deferred" and all(body.checklist.values()):
+        raise HTTPException(status_code=400, detail="At least one checklist item must fail to defer")
 
     now = datetime.now(timezone.utc)
     author.readiness_checklist = body.checklist
