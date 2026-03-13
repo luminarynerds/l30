@@ -7,6 +7,7 @@ import hashlib
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.cache import get_cached, make_cache_key, set_cached
 from app.core.database import get_db
 from app.models.user import User
 from app.schemas.strategic import (
@@ -213,5 +214,12 @@ async def get_unread_notification_count(
     Uses composite index on (user_id, is_read) for fast queries.
     Result is cached for 10 seconds to reduce database load.
     """
+    cache_key = make_cache_key("notifications:unread-count", user_id=current_user.id)
+    cached_result = await get_cached(cache_key)
+    if cached_result is not None:
+        return UnreadCountResponse(**cached_result)
+
     count = await svc.get_unread_notification_count(current_user.id, db)
-    return UnreadCountResponse(unread_count=count)
+    response = UnreadCountResponse(unread_count=count)
+    await set_cached(cache_key, response.model_dump(), ttl_seconds=10)
+    return response
