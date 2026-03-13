@@ -7,7 +7,6 @@
  */
 import React from 'react'
 import { Shield, Check, ChevronRight } from 'lucide-react'
-import { useTranslation } from '@/i18n'
 import type { SecurityOverview } from '@/api/account-security-api'
 
 interface SecurityChecklistProps {
@@ -19,7 +18,6 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
   overview,
   onScrollTo,
 }) => {
-  const { t } = useTranslation()
 
   const items = [
     {
@@ -42,8 +40,6 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
     },
   ]
 
-  const completedCount = items.filter(i => i.done).length
-
   return (
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
       <div className="flex items-center gap-3 mb-4">
@@ -52,10 +48,10 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
         </div>
         <div>
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
-            {t('account.security.checklist.title', 'Account Security')}
+            {'Account Security'}
           </h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            {t('account.security.checklist.subtitle', 'Here are some ways to protect your account')}
+            {'Here are some ways to protect your account'}
           </p>
         </div>
       </div>
