@@ -47,27 +47,21 @@ class RevenueSummaryResponse(BaseModel):
 # ==================== Fine Trends Schemas ====================
 
 
-class DailyCollectionDataPoint(BaseModel):
-    """Daily fine collection data point."""
+class DailyDataPoint(BaseModel):
+    """Daily combined collection and outstanding data point."""
     date: str = Field(..., description="Date (YYYY-MM-DD)")
-    fines_collected_count: int = Field(..., description="Number of fines collected")
-    fines_collected_amount: float = Field(..., description="Total amount collected")
-
-
-class OutstandingBalanceDataPoint(BaseModel):
-    """Outstanding balance data point."""
-    date: str = Field(..., description="Date (YYYY-MM-DD)")
-    balance: float = Field(..., description="Total outstanding balance")
+    collected: float = Field(..., description="Amount collected on this date")
+    outstanding: float = Field(..., description="Outstanding balance as of this date")
 
 
 class FineTrendsResponse(BaseModel):
     """Response for fine trends report."""
-    daily_collection: List[DailyCollectionDataPoint] = Field(
-        ..., description="Daily fine collection trend"
+    daily_data: List[DailyDataPoint] = Field(
+        ..., description="Daily collection and outstanding data"
     )
-    outstanding_balance: List[OutstandingBalanceDataPoint] = Field(
-        ..., description="Outstanding balance trend"
-    )
+    total_collected: float = Field(..., description="Total collected in period")
+    total_outstanding: float = Field(..., description="Total outstanding balance")
+    collection_rate: float = Field(..., description="Collection rate (0-1)")
     period_days: int = Field(..., description="Number of days analyzed")
 
 
@@ -128,44 +122,21 @@ class WaivedFinesResponse(BaseModel):
 # ==================== Outstanding Balances Schemas ====================
 
 
-class OutstandingFineDetail(BaseModel):
-    """Details for an outstanding fine."""
-    id: int = Field(..., description="Fine ID")
+class DelinquentAccount(BaseModel):
+    """Details for a delinquent account."""
     patron_id: Optional[int] = Field(None, description="Patron ID")
-    fine_type: str = Field(..., description="Type of fine")
-    original_amount: float = Field(..., description="Original fine amount")
-    amount_paid: float = Field(..., description="Amount paid so far")
+    patron_name: Optional[str] = Field(None, description="Patron name")
     balance: float = Field(..., description="Remaining balance")
-    created_at: str = Field(..., description="Date fine was created")
-    days_outstanding: int = Field(..., description="Days since fine created")
-
-
-class AgingCategorySummary(BaseModel):
-    """Summary for an aging category."""
-    count: int = Field(..., description="Number of fines in category")
-    total: float = Field(..., description="Total balance in category")
-
-
-class AgingCategory(BaseModel):
-    """Aging category with fines and summary."""
-    fines: List[OutstandingFineDetail] = Field(..., description="Fines in this category")
-    summary: AgingCategorySummary = Field(..., description="Category summary")
-
-
-class AgingReport(BaseModel):
-    """Aging report breakdown."""
-    current_0_30_days: AgingCategory = Field(
-        ..., description="Fines 0-30 days old"
-    )
-    days_31_60: AgingCategory = Field(..., description="Fines 31-60 days old")
-    days_61_90: AgingCategory = Field(..., description="Fines 61-90 days old")
-    days_90_plus: AgingCategory = Field(..., description="Fines 90+ days old")
+    days_overdue: int = Field(..., description="Days since fine created")
 
 
 class OutstandingBalancesResponse(BaseModel):
     """Response for outstanding balances report."""
-    aging_report: AgingReport = Field(..., description="Aging breakdown")
-    pagination: PaginationInfo = Field(..., description="Pagination info")
+    total_outstanding: float = Field(..., description="Total outstanding balance")
+    by_age: Dict[str, float] = Field(..., description="Outstanding balance by age category")
+    delinquent_accounts: List[DelinquentAccount] = Field(
+        ..., description="Top delinquent accounts by balance"
+    )
 
 
 # ==================== Budget vs Actual Schemas ====================

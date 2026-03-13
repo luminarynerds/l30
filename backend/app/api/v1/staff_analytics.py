@@ -935,10 +935,15 @@ async def get_collection_usage(
     # Turnover rate
     turnover_rate = (total_checkouts / total_copies) if total_copies > 0 else 0.0
 
-    # Items never circulated (total_checkouts == 0)
+    # Items never circulated (no checkout records in database)
+    items_with_checkouts = (
+        select(distinct(Checkout.item_id).label("item_id"))
+        .where(Checkout.item_id.isnot(None))
+        .scalar_subquery()
+    )
     never_circ_result = await db.execute(
         select(func.count(CatalogItem.id)).where(
-            CatalogItem.total_checkouts == 0,
+            ~CatalogItem.id.in_(items_with_checkouts)
         )
     )
     never_circulated = never_circ_result.scalar() or 0

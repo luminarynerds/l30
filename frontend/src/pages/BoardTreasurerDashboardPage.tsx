@@ -321,13 +321,12 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
       format(endDate, 'yyyy-MM-dd'),
     ],
     queryFn: async () => {
-      const res = await fetchApi<Response>(
+      return fetchApi<RevenueSummaryData>(
         `/financial/reports/revenue-summary?start_date=${format(
           startDate,
           'yyyy-MM-dd'
         )}&end_date=${format(endDate, 'yyyy-MM-dd')}`
       )
-      return res.json() as Promise<RevenueSummaryData>
     },
     staleTime: 5 * 60 * 1000,
   })
@@ -339,8 +338,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
       format(endDate, 'yyyy-MM-dd'),
     ],
     queryFn: async () => {
-      const res = await fetchApi<Response>('/financial/reports/fine-trends?days=90')
-      return res.json() as Promise<FineTrendsData>
+      return fetchApi<FineTrendsData>('/financial/reports/fine-trends?days=90')
     },
     staleTime: 5 * 60 * 1000,
   })
@@ -352,13 +350,12 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
       format(endDate, 'yyyy-MM-dd'),
     ],
     queryFn: async () => {
-      const res = await fetchApi<Response>(
+      return fetchApi<PaymentMethodsData>(
         `/financial/reports/payment-methods?start_date=${format(
           startDate,
           'yyyy-MM-dd'
         )}&end_date=${format(endDate, 'yyyy-MM-dd')}`
       )
-      return res.json() as Promise<PaymentMethodsData>
     },
     staleTime: 5 * 60 * 1000,
   })
@@ -366,10 +363,9 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
   const { data: outstandingBalances, isLoading: balancesLoading } = useQuery({
     queryKey: ['board-outstanding-balances'],
     queryFn: async () => {
-      const res = await fetchApi<Response>(
+      return fetchApi<OutstandingBalancesData>(
         '/financial/reports/outstanding-balances?minimum_balance=0.01'
       )
-      return res.json() as Promise<OutstandingBalancesData>
     },
     staleTime: 5 * 60 * 1000,
   })
@@ -377,8 +373,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
   const { data: budgetVsActual, isLoading: budgetLoading } = useQuery({
     queryKey: ['board-budget-vs-actual'],
     queryFn: async () => {
-      const res = await fetchApi<Response>('/financial/reports/budget-vs-actual')
-      return res.json() as Promise<BudgetVsActualData>
+      return fetchApi<BudgetVsActualData>('/financial/reports/budget-vs-actual')
     },
     staleTime: 5 * 60 * 1000,
   })
@@ -386,8 +381,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
   const { data: funds, isLoading: fundsLoading } = useQuery({
     queryKey: ['board-funds'],
     queryFn: async () => {
-      const res = await fetchApi<Response>('/financial/board/funds')
-      return res.json() as Promise<any>
+      return fetchApi<any>('/financial/board/funds')
     },
     staleTime: 10 * 60 * 1000,
   })
@@ -395,8 +389,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
   const { data: acquisitionSpending, isLoading: acquisitionLoading } = useQuery({
     queryKey: ['board-acquisition-spending'],
     queryFn: async () => {
-      const res = await fetchApi<Response>(`/financial/board/acquisition-spending?year=${new Date().getFullYear()}`)
-      return res.json() as Promise<any>
+      return fetchApi<any>(`/financial/board/acquisition-spending?year=${new Date().getFullYear()}`)
     },
     staleTime: 10 * 60 * 1000,
   })
@@ -546,11 +539,14 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
           headers={['Type', 'Amount', 'Count']}
           rows={
             revenueSummary?.by_type
-              ? Object.entries(revenueSummary.by_type).map(([type, amount]) => ({
-                  Type: type,
-                  Amount: hideSensitiveData ? '••••••' : (amount as number),
-                  Count: revenueSummary.count,
-                }))
+              ? Object.entries(revenueSummary.by_type).map(([type, data]) => {
+                  const item = data as unknown as { count: number; total: number }
+                  return {
+                    Type: type,
+                    Amount: hideSensitiveData ? '••••••' : (item?.total ?? data),
+                    Count: item?.count ?? 0,
+                  }
+                })
               : []
           }
           loading={revenueLoading}
@@ -562,13 +558,18 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
           title="Payment Methods Breakdown"
           headers={['Method', 'Count', 'Amount', 'Percentage']}
           rows={
-            paymentMethods?.methods
-              ? paymentMethods.methods.map((method) => ({
-                  Method: method.method,
-                  Count: method.count,
-                  Amount: hideSensitiveData ? '••••••' : method.amount,
-                  Percentage: formatPercentage(method.percentage / 100),
-                }))
+            paymentMethods
+              ? Object.entries(
+                  (paymentMethods as unknown as { payment_methods?: Record<string, { count: number; total: number; percentage: number }> }).payment_methods ?? paymentMethods.methods ?? {}
+                ).map(([name, data]) => {
+                  const item = typeof data === 'object' ? data : { count: 0, total: 0, percentage: 0 }
+                  return {
+                    Method: name,
+                    Count: item.count ?? 0,
+                    Amount: hideSensitiveData ? '••••••' : (item.total ?? (item as any).amount ?? 0),
+                    Percentage: formatPercentage((item.percentage ?? 0) / 100),
+                  }
+                })
               : []
           }
           loading={paymentLoading}
@@ -704,13 +705,13 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
                 <div>
                   <p className="text-sm text-earth-600 dark:text-earth-300">Total Budget</p>
                   <p className="text-2xl font-bold text-green-600">
-                    {formatCurrency(budgetVsActual.total_budget)}
+                    {formatCurrency(budgetVsActual.total_budget ?? 0)}
                   </p>
                 </div>
                 <div>
                   <p className="text-sm text-earth-600 dark:text-earth-300">Total Actual</p>
                   <p className="text-2xl font-bold text-green-600">
-                    {formatCurrency(budgetVsActual.total_actual)}
+                    {formatCurrency(budgetVsActual.total_actual ?? 0)}
                   </p>
                 </div>
               </>
