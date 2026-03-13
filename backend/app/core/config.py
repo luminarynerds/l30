@@ -205,6 +205,11 @@ class Settings(BaseSettings):
     dmca_agent_email: str = Field(default="", alias="DMCA_AGENT_EMAIL")
     dmca_strike_threshold: int = Field(default=3, alias="DMCA_STRIKE_THRESHOLD")
 
+    # PII Encryption
+    pii_encryption_enabled: bool = Field(default=False, alias="PII_ENCRYPTION_ENABLED")
+    pii_encryption_key: str = Field(default="", alias="PII_ENCRYPTION_KEY")
+    pii_encryption_key_previous: str = Field(default="", alias="PII_ENCRYPTION_KEY_PREVIOUS")
+
     # Identity Verification
     evidence_encryption_key: str = Field(default="", alias="EVIDENCE_ENCRYPTION_KEY")
 

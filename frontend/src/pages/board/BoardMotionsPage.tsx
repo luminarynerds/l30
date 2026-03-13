@@ -108,6 +108,7 @@ const StatusIcon = ({ status }: { status: string }) => {
 };
 
 export default function BoardMotionsPage() {
+  const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams();
   const [motions, setMotions] = useState<BoardMotion[]>([]);
   const [meetings, setMeetings] = useState<BoardMeeting[]>([]);
