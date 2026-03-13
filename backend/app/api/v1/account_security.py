@@ -251,18 +251,16 @@ async def verify_2fa_login(
     consume_2fa_pending_token(request.pending_token)
 
     access_token = create_access_token(
-        data={"sub": str(user.id), "email": user.email, "role": user.role.value}
+        subject=user.id, email=user.email, role=user.role.value, staff_role=user.staff_role
     )
-    refresh_token = create_refresh_token(
-        data={"sub": str(user.id), "type": "refresh"}
-    )
+    refresh_token = create_refresh_token()
 
     db.add(RefreshToken(
         user_id=user.id,
         token=refresh_token,
         device_info=req.headers.get("user-agent", "")[:255],
         ip_address=req.client.host if req.client else None,
-        expires_at=datetime.now(timezone.utc) + get_refresh_token_expiry(),
+        expires_at=get_refresh_token_expiry(),
     ))
 
     # Handle trusted device
@@ -361,18 +359,16 @@ async def verify_2fa_recovery(
     consume_2fa_pending_token(request.pending_token)
 
     access_token = create_access_token(
-        data={"sub": str(user.id), "email": user.email, "role": user.role.value}
+        subject=user.id, email=user.email, role=user.role.value, staff_role=user.staff_role
     )
-    refresh_token = create_refresh_token(
-        data={"sub": str(user.id), "type": "refresh"}
-    )
+    refresh_token = create_refresh_token()
 
     db.add(RefreshToken(
         user_id=user.id,
         token=refresh_token,
         device_info=req.headers.get("user-agent", "")[:255],
         ip_address=req.client.host if req.client else None,
-        expires_at=datetime.now(timezone.utc) + get_refresh_token_expiry(),
+        expires_at=get_refresh_token_expiry(),
     ))
 
     remaining = sum(1 for c in hashed_codes if c)
