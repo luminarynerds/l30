@@ -5,7 +5,6 @@
  */
 import React, { useState } from 'react'
 import { Bell } from 'lucide-react'
-import { useTranslation } from '@/i18n'
 import { updateSecurityAlertPreferences } from '@/api/account-security-api'
 
 interface SecurityAlertsProps {
@@ -19,7 +18,6 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
   alertChanges,
   onStatusChange,
 }) => {
-  const { t } = useTranslation()
   const [newLogin, setNewLogin] = useState(alertNewLogin)
   const [changes, setChanges] = useState(alertChanges)
   const [saving, setSaving] = useState(false)
@@ -50,10 +48,10 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
         <Bell className="w-5 h-5" />
-        {t('account.security.alerts.title', 'Security Alerts')}
+        {'Security Alerts'}
       </h3>
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-        {t('account.security.alerts.description', 'Get notified about important security events on your account.')}
+        {'Get notified about important security events on your account.'}
       </p>
 
       <div className="space-y-3">

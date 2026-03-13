@@ -7,7 +7,6 @@
  */
 import React, { useState } from 'react'
 import { LifeBuoy, Mail, Key, Loader2, Trash2 } from 'lucide-react'
-import { useTranslation } from '@/i18n'
 import {
   setRecoveryEmail,
   removeRecoveryEmail,
@@ -29,7 +28,6 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
   recoveryCodesRemaining,
   onStatusChange,
 }) => {
-  const { t } = useTranslation()
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -92,7 +90,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
         <LifeBuoy className="w-5 h-5" />
-        {t('account.security.recovery.title', 'Recovery Options')}
+        {'Recovery Options'}
       </h3>
 
       {/* Recovery Email */}

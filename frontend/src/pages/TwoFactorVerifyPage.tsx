@@ -9,7 +9,6 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { Shield, Loader2, Key } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { verify2FALogin, verify2FARecovery } from '@/api/account-security-api'
-import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
 interface LocationState {
@@ -22,7 +21,6 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
   const navigate = useNavigate()
   const location = useLocation()
   const { completeLogin } = useAuth()
-  const { t } = useTranslation()
 
   const state = location.state as LocationState | null
   const pendingToken = state?.pendingToken || ''
@@ -81,10 +79,10 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
             <Shield className="w-8 h-8 text-lsc-orange" />
           </div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-            {t('auth.2fa.title', 'Two-Factor Authentication')}
+            {'Two-Factor Authentication'}
           </h1>
           <p className="text-lsc-dark/70 dark:text-earth-300">
-            {t('auth.2fa.subtitle', 'Enter the code from your authenticator app to continue.')}
+            {'Enter the code from your authenticator app to continue.'}
           </p>
         </div>
 
@@ -118,7 +116,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                   className="w-4 h-4 rounded border-sage/30 text-lsc-orange focus:ring-lsc-orange"
                 />
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  {t('auth.2fa.trustDevice', "Don't ask again on this device for 30 days")}
+                  {"Don't ask again on this device for 30 days"}
                 </span>
               </label>
 
@@ -136,7 +134,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                 {loading ? (
                   <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
                 ) : (
-                  t('auth.2fa.verify', 'Verify')
+                  'Verify'
                 )}
               </button>
 
@@ -146,7 +144,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                 className="w-full text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               >
                 <Key className="w-4 h-4 inline mr-1" />
-                {t('auth.2fa.useRecoveryCode', 'Use a recovery code instead')}
+                {'Use a recovery code instead'}
               </button>
             </form>
           ) : (

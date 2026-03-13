@@ -6,7 +6,6 @@
  */
 import React, { useState, useEffect } from 'react'
 import { History, Loader2, ChevronDown, CheckCircle2, XCircle, AlertTriangle, ArrowRightLeft } from 'lucide-react'
-import { useTranslation } from '@/i18n'
 import { getSecurityActivity, type SecurityActivityItem } from '@/api/account-security-api'
 
 function timeAgo(dateStr: string): string {
@@ -29,7 +28,6 @@ const statusConfig = {
 }
 
 export const SecurityActivity: React.FC = () => {
-  const { t } = useTranslation()
   const [items, setItems] = useState<SecurityActivityItem[]>([])
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -64,7 +62,7 @@ export const SecurityActivity: React.FC = () => {
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
         <History className="w-5 h-5" />
-        {t('account.security.activity.title', 'Recent Activity')}
+        {'Recent Activity'}
       </h3>
 
       {loading ? (

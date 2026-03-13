@@ -16,7 +16,6 @@ import {
   Check,
   AlertTriangle,
 } from 'lucide-react'
-import { useTranslation } from '@/i18n'
 import {
   setup2FA,
   confirm2FA,
@@ -39,7 +38,6 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
   recoveryCodesRemaining,
   onStatusChange,
 }) => {
-  const { t } = useTranslation()
   const [step, setStep] = useState<SetupStep>('idle')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -111,12 +109,12 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <ShieldCheck className="w-5 h-5 text-green-600 dark:text-green-400" />
-          {t('account.security.2fa.title', 'Two-Factor Authentication')}
+          {'Two-Factor Authentication'}
         </h3>
 
         <div className="p-4 bg-white dark:bg-lsc-brown rounded-xl border-l-4 border-green-500">
           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
-            {t('account.security.2fa.active', 'Two-factor authentication is active')}
+            {'Two-factor authentication is active'}
           </p>
           {confirmedAt && (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -342,10 +340,10 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
         <Shield className="w-5 h-5" />
-        {t('account.security.2fa.title', 'Two-Factor Authentication')}
+        {'Two-Factor Authentication'}
       </h3>
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-        {t('account.security.2fa.description', 'Add an extra layer of security to your account by requiring a verification code in addition to your password.')}
+        {'Add an extra layer of security to your account by requiring a verification code in addition to your password.'}
       </p>
 
       <div className="p-4 bg-white dark:bg-lsc-brown rounded-xl border border-sage/20 dark:border-earth-700">
