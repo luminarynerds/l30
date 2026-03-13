@@ -1828,3 +1828,168 @@ export async function purchaseDigitalAccess(
     ...(token ? { token } : {}),
   })
 }
+
+
+// ==================== Application Gate ====================
+
+export type AuthorApplicationStatus =
+  | 'submitted' | 'call_scheduled' | 'call_completed'
+  | 'approved' | 'deferred' | 'rejected' | 'resubmitted'
+
+export interface AuthorApplication {
+  id: number
+  pen_name: string
+  application_status: AuthorApplicationStatus | null
+  author_statement: string | null
+  manuscript_title: string | null
+  manuscript_page_count: number | null
+  manuscript_word_count: number | null
+  review_call_status: string | null
+  review_call_scheduled_at: string | null
+  review_call_meeting_url: string | null
+  readiness_checklist: Record<string, boolean> | null
+  deferral_notes: string | null
+  created_at: string | null
+  updated_at: string | null
+}
+
+export const CHECKLIST_LABELS: Record<string, string> = {
+  has_cover_art: 'Book has cover art',
+  has_back_blurb: 'Book has a back page blurb or description',
+  has_toc: 'Book has a table of contents or chapter structure',
+  formatting_ok: 'Formatting is clean and readable',
+  content_policy_ok: 'Content complies with library content policy',
+  not_plagiarized: 'Work is original',
+  is_complete: 'Manuscript is complete',
+}
+
+export async function submitApplication(data: {
+  pen_name: string
+  author_statement: string
+  manuscript_title: string
+  agreement_accepted: boolean
+  manuscript: File
+}): Promise<AuthorApplication> {
+  const token = getAccessToken()
+  const form = new FormData()
+  form.append('pen_name', data.pen_name)
+  form.append('author_statement', data.author_statement)
+  form.append('manuscript_title', data.manuscript_title)
+  form.append('agreement_accepted', String(data.agreement_accepted))
+  form.append('manuscript', data.manuscript)
+
+  const res = await fetch('/api/v1/indie/application/submit', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Submission failed' }))
+    throw new Error(err.detail || 'Submission failed')
+  }
+  return res.json()
+}
+
+export async function getMyApplicationStatus(): Promise<AuthorApplication> {
+  return fetchApi('/api/v1/indie/application/my-status', {
+    headers: { Authorization: `Bearer ${getAccessToken()}` },
+  })
+}
+
+export async function resubmitApplication(data: {
+  author_statement?: string
+  manuscript_title?: string
+  manuscript?: File
+}): Promise<AuthorApplication> {
+  const token = getAccessToken()
+  const form = new FormData()
+  if (data.author_statement) form.append('author_statement', data.author_statement)
+  if (data.manuscript_title) form.append('manuscript_title', data.manuscript_title)
+  if (data.manuscript) form.append('manuscript', data.manuscript)
+
+  const res = await fetch('/api/v1/indie/application/resubmit', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Resubmission failed' }))
+    throw new Error(err.detail || 'Resubmission failed')
+  }
+  return res.json()
+}
+
+
+// ==================== Staff Application Review ====================
+
+export interface StaffApplicationQueueItem {
+  author_id: number
+  pen_name: string
+  patron_name: string
+  author_statement: string
+  manuscript_title: string | null
+  manuscript_page_count: number | null
+  manuscript_word_count: number | null
+  manuscript_format: string | null
+  application_status: string
+  review_call_status: string | null
+  review_call_scheduled_at: string | null
+  review_call_notes: string | null
+  readiness_checklist: Record<string, boolean> | null
+  submitted_at: string | null
+  days_waiting: number
+}
+
+export async function getApplicationQueue(page = 1, perPage = 20): Promise<{
+  items: StaffApplicationQueueItem[]
+  total: number
+  page: number
+  per_page: number
+}> {
+  return fetchApi(`/api/v1/indie/application/queue?page=${page}&per_page=${perPage}`, {
+    headers: { Authorization: `Bearer ${getAccessToken()}` },
+  })
+}
+
+export async function scheduleReviewCall(authorId: number, data: {
+  scheduled_at: string
+  meeting_url: string
+}): Promise<void> {
+  return fetchApi(`/api/v1/indie/application/${authorId}/schedule-call`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${getAccessToken()}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+}
+
+export async function recordCallNotes(authorId: number, notes: string): Promise<void> {
+  return fetchApi(`/api/v1/indie/application/${authorId}/call-notes`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${getAccessToken()}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ notes }),
+  })
+}
+
+export async function markNoShow(authorId: number): Promise<void> {
+  return fetchApi(`/api/v1/indie/application/${authorId}/no-show`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${getAccessToken()}` },
+  })
+}
+
+export async function decideApplication(authorId: number, data: {
+  checklist: Record<string, boolean>
+  decision: 'approved' | 'deferred' | 'rejected'
+  notes?: string
+  rejection_type?: 'content_violation' | 'suspected_fraud'
+}): Promise<void> {
+  return fetchApi(`/api/v1/indie/application/${authorId}/decide`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${getAccessToken()}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+}
+
+export function getManuscriptDownloadUrl(authorId: number): string {
+  return `/api/v1/indie/application/${authorId}/manuscript`
+}
