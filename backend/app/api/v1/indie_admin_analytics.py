@@ -115,7 +115,7 @@ async def get_analytics_dashboard(
     # Top authors by earnings
     top_authors_q = await db.execute(
         select(IndieAuthor.id, IndieAuthor.pen_name)
-        .order_by(IndieAuthor.created_at.desc())
+        .order_by(IndieAuthor.id.desc())
         .limit(10)
     )
     top_authors = []
