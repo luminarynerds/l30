@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { Eye, EyeOff, Loader2, CreditCard, Mail, AlertCircle } from 'lucide-react'
+import { Eye, EyeOff, Loader2, CreditCard, Mail, AlertCircle, Shield } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { requestMagicLink } from '../api/api'
 import { validateEmail, validateEmailLogin, validateCardLogin } from '../utils/authValidation'
@@ -93,11 +93,22 @@ export default function LoginPage(): React.ReactElement {
     setIsLoading(true)
 
     try {
+      let result
       if (loginMethod === 'email') {
-        await login(formData.email, formData.password)
+        result = await login(formData.email, formData.password)
       } else {
-        await login(formData.card, formData.pin)
+        result = await login(formData.card, formData.pin)
       }
+
+      // Check if 2FA is required
+      if (result && result.requires_2fa) {
+        navigate('/2fa-verify', {
+          state: { pendingToken: result.pending_token, from },
+          replace: true,
+        })
+        return
+      }
+
       // Clear session expired state and navigate to intended destination
       clearSessionExpired()
       navigate(from, { replace: true })
@@ -379,8 +390,19 @@ export default function LoginPage(): React.ReactElement {
           </form>
         </div>
 
+        {/* Security trust line */}
+        <div className="flex items-center justify-center gap-2 mt-4 text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+          <Shield className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+          <p>
+            {t('auth.securityNotice', 'Your account is protected with encryption and two-factor authentication.')}{' '}
+            <a href="/privacy" className="text-lsc-orange dark:text-lsc-orange-light hover:underline focus:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded">
+              {t('auth.learnMore', 'Learn more')}
+            </a>
+          </p>
+        </div>
+
         {/* Footer */}
-        <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p className="text-center mt-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           {t('auth.needHelp')} <a href="/contact" className="hover:underline focus:underline text-lsc-orange dark:text-lsc-orange-light focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded">{t('auth.contactUs')}</a>
         </p>
       </div>
