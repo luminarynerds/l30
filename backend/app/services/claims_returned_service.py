@@ -648,7 +648,7 @@ class ClaimsReturnedService:
         query = select(ClaimsReturnedDispute).options(
             selectinload(ClaimsReturnedDispute.patron),
             selectinload(ClaimsReturnedDispute.item_copy).selectinload(ItemCopy.catalog_item),
-            selectinload(ClaimsReturnedDispute.checkout),
+            selectinload(ClaimsReturnedDispute.checkout).selectinload(Checkout.item),
             selectinload(ClaimsReturnedDispute.reviewed_by)
         )
 

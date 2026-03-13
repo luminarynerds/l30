@@ -20,6 +20,10 @@ RUN chmod +x /usr/local/bin/run-nginx.sh
 # Copy static pages (Valentine's page)
 COPY ./public/sandbox/valentines.html /usr/share/nginx/html/openletter.html
 
+# Copy alt and nextgen frontends (placeholder pages)
+COPY ./public/alt/ /usr/share/nginx/alt/
+COPY ./public/nextgen/ /usr/share/nginx/nextgen/
+
 # Create directories with proper permissions
 RUN mkdir -p /var/cache/nginx /var/log/nginx /var/run /etc/nginx/conf.d /etc/nginx/optional-conf && \
     chown -R nginx:nginx /var/cache/nginx /var/log/nginx /etc/nginx /var/run /usr/share/nginx/html && \
