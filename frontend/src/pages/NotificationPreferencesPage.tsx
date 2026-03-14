@@ -1,11 +1,45 @@
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Bell, Mail, Smartphone, Monitor, Moon, Clock,
-  ArrowLeft, ChevronDown, ChevronRight, Save, Info, Eye
+  ArrowLeft, ChevronDown, ChevronRight, Save, Info, Eye, Loader2
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '@/i18n'
+import { fetchApi } from '@/lib/api-client'
+import toast from 'react-hot-toast'
+
+// --- API response types ---
+
+interface ChannelPreference {
+  notification_type: string
+  label: string
+  description: string | null
+  channel_email: boolean
+  channel_in_app: boolean
+  channel_sms: boolean
+  is_digest: boolean
+}
+
+interface DigestConfig {
+  enabled: boolean
+  frequency: string
+  preferred_time: string | null
+  preferred_day: number | null
+}
+
+interface QuietHoursConfig {
+  enabled: boolean
+  start_time: string | null
+  end_time: string | null
+  days: number[]
+}
+
+interface FullNotificationSettings {
+  preferences: ChannelPreference[]
+  digest: DigestConfig
+  quiet_hours: QuietHoursConfig
+}
 
 interface NotificationType {
   id: string
@@ -34,6 +68,24 @@ const DEFAULT_NOTIFICATION_TYPES: NotificationType[] = [
 
 const CATEGORIES = ['Circulation', 'Events', 'Programs', 'Discovery', 'Community', 'System']
 
+const getCategoryForType = (type: string): string => {
+  const categoryMap: Record<string, string> = {
+    checkout_receipt: 'Circulation',
+    due_date_reminder: 'Circulation',
+    overdue_notice: 'Circulation',
+    hold_ready: 'Circulation',
+    hold_expiring: 'Circulation',
+    hold_cancelled: 'Circulation',
+    fine_notice: 'Circulation',
+    event_reminder: 'Events',
+    reading_program: 'Programs',
+    new_arrivals: 'Discovery',
+    book_club: 'Community',
+    system_announcement: 'System',
+  }
+  return categoryMap[type] || 'System'
+}
+
 export default function NotificationPreferencesPage(): React.ReactElement {
   const { t } = useTranslation()
   const { isAuthenticated } = useAuth()
@@ -45,6 +97,91 @@ export default function NotificationPreferencesPage(): React.ReactElement {
   const [quietStart, setQuietStart] = useState('22:00')
   const [quietEnd, setQuietEnd] = useState('08:00')
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set(['Circulation']))
+  const [loading, setLoading] = useState(false)
+  const [saving, setSaving] = useState(false)
+
+  const loadSettings = useCallback(async () => {
+    setLoading(true)
+    try {
+      const settings = await fetchApi<FullNotificationSettings>('/notifications/preferences')
+      if (settings.preferences?.length) {
+        setPreferences(settings.preferences.map(p => ({
+          id: p.notification_type,
+          label: p.label,
+          description: p.description || '',
+          category: getCategoryForType(p.notification_type),
+          channelEmail: p.channel_email,
+          channelInApp: p.channel_in_app,
+          channelSms: p.channel_sms,
+          isDigest: p.is_digest,
+        })))
+      }
+      if (settings.digest) {
+        setDigestEnabled(settings.digest.enabled)
+        setDigestFrequency(settings.digest.frequency as 'daily' | 'weekly')
+        setDigestTime(settings.digest.preferred_time || '09:00')
+      }
+      if (settings.quiet_hours) {
+        setQuietHoursEnabled(settings.quiet_hours.enabled)
+        setQuietStart(settings.quiet_hours.start_time || '22:00')
+        setQuietEnd(settings.quiet_hours.end_time || '08:00')
+      }
+    } catch (err) {
+      console.error('Failed to load notification settings:', err)
+      toast.error('Failed to load notification preferences')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!isAuthenticated) return
+    loadSettings()
+  }, [isAuthenticated, loadSettings])
+
+  const handleSave = async () => {
+    setSaving(true)
+    try {
+      await fetchApi('/notifications/preferences', {
+        method: 'PUT',
+        body: {
+          preferences: preferences.map(p => ({
+            notification_type: p.id,
+            label: p.label,
+            description: p.description,
+            channel_email: p.channelEmail,
+            channel_in_app: p.channelInApp,
+            channel_sms: p.channelSms,
+            is_digest: p.isDigest,
+          }))
+        }
+      })
+      await fetchApi('/notifications/digest-config', {
+        method: 'PUT',
+        body: {
+          enabled: digestEnabled,
+          frequency: digestFrequency,
+          preferred_time: digestTime,
+          preferred_day: digestFrequency === 'weekly' ? 0 : null,
+        }
+      })
+      await fetchApi('/notifications/quiet-hours', {
+        method: 'PUT',
+        body: {
+          enabled: quietHoursEnabled,
+          start_time: quietStart,
+          end_time: quietEnd,
+          days: [0, 1, 2, 3, 4, 5, 6],
+        }
+      })
+      toast.success('Notification preferences saved')
+    } catch (err) {
+      toast.error('Failed to save preferences')
+      console.error(err)
+    } finally {
+      setSaving(false)
+    }
+  }
 
   if (!isAuthenticated) {
     return (
@@ -52,6 +189,24 @@ export default function NotificationPreferencesPage(): React.ReactElement {
         <Bell className="w-12 h-12 text-lsc-orange/30 mx-auto mb-4" />
         <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('notificationPreferences.signInToManageNotifications')}</h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('notificationPreferences.controlHowYouReceiveUpdates')}</p>
+      </div>
+    )
+  }
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <Link
+          to="/account"
+          className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to Account
+        </Link>
+        <div className="flex flex-col items-center justify-center py-20">
+          <Loader2 className="w-8 h-8 text-lsc-orange animate-spin mb-4" />
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Loading notification preferences...</p>
+        </div>
       </div>
     )
   }
@@ -111,6 +266,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
       <div className="space-y-3">
         {CATEGORIES.map(category => {
           const categoryPrefs = preferences.filter(p => p.category === category)
+          if (categoryPrefs.length === 0) return null
           const isExpanded = expandedCategories.has(category)
 
           return (
@@ -274,12 +430,20 @@ export default function NotificationPreferencesPage(): React.ReactElement {
         )}
       </div>
 
-      {/* Info Note */}
-      <div className="flex items-start gap-3 p-4 bg-lsc-orange/5 dark:bg-lsc-orange/10 rounded-xl border border-lsc-orange/20">
-        <Info className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-0.5" />
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-          Your preferences are saved automatically. Changes take effect immediately for in-app notifications and within the next scheduled delivery for email and SMS.
-        </p>
+      {/* Save Button & Info Note */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 bg-lsc-orange/5 dark:bg-lsc-orange/10 rounded-xl border border-lsc-orange/20">
+        <div className="flex items-start gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+          <Info className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-0.5" />
+          <span>Changes take effect immediately for in-app notifications and within the next scheduled delivery for email and SMS.</span>
+        </div>
+        <button
+          onClick={handleSave}
+          disabled={saving}
+          className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex-shrink-0"
+        >
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+          {saving ? 'Saving...' : 'Save Preferences'}
+        </button>
       </div>
     </div>
   )

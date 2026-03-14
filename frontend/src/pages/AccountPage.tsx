@@ -28,6 +28,8 @@ import toast from 'react-hot-toast'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '@/i18n'
 import { fetchApi } from '@/lib/api-client'
+import { NotificationsSection } from '../components/account/NotificationsSection'
+import { getNotificationPreferences, updateNotificationPreferences, NotificationPreferences } from '@/api/notifications-api'
 
 type AuthMode = 'login' | 'register'
 type AccountTab = 'overview' | 'checkouts' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security'
@@ -59,6 +61,10 @@ export default function AccountPage(): React.ReactElement {
   const [deletingListId, setDeletingListId] = useState<number | null>(null)
 
   const [subscription, setSubscription] = useState<{ tier: string; status: string; expires_at: string; can_borrow: boolean } | null>(null)
+
+  const [notifPrefs, setNotifPrefs] = useState<NotificationPreferences | null>(null)
+  const [notifLoading, setNotifLoading] = useState(false)
+  const [notifSaving, setNotifSaving] = useState(false)
 
   const [formData, setFormData] = useState({ email: '', password: '', first_name: '', last_name: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -151,6 +157,19 @@ export default function AccountPage(): React.ReactElement {
     }
   }, [token])
 
+  const loadNotificationPrefs = useCallback(async () => {
+    if (!token) return
+    setNotifLoading(true)
+    try {
+      const prefs = await getNotificationPreferences(token)
+      setNotifPrefs(prefs)
+    } catch (err) {
+      console.error('Failed to load notification preferences:', err)
+    } finally {
+      setNotifLoading(false)
+    }
+  }, [token])
+
   useEffect(() => {
     if (isAuthenticated && token) {
       fetchCheckouts()
@@ -175,6 +194,26 @@ export default function AccountPage(): React.ReactElement {
       fetchLists()
     }
   }, [isAuthenticated, token, activeTab, fetchLists])
+
+  useEffect(() => {
+    if (activeTab === 'notifications' && isAuthenticated && !notifPrefs) {
+      loadNotificationPrefs()
+    }
+  }, [activeTab, isAuthenticated, notifPrefs, loadNotificationPrefs])
+
+  const handleNotifUpdate = async (field: string, value: boolean | number) => {
+    if (!token) return
+    setNotifSaving(true)
+    try {
+      const result = await updateNotificationPreferences(token, { [field]: value })
+      setNotifPrefs(result.preferences)
+      toast.success('Preference updated')
+    } catch (err) {
+      toast.error('Failed to update preference')
+    } finally {
+      setNotifSaving(false)
+    }
+  }
 
   const handleRenew = async (checkoutId: number) => {
     if (!token) return
@@ -1020,15 +1059,12 @@ export default function AccountPage(): React.ReactElement {
               )}
 
               {activeTab === 'notifications' && (
-                <div>
-                  <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Notification Preferences</h2>
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">{t('account.manageHowYouReceiveUpdates')}</p>
-                  <div className="space-y-3">
-                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{t('account.notificationSettingsWillBeAvailable')}</p>
-                    </div>
-                  </div>
-                </div>
+                <NotificationsSection
+                  preferences={notifPrefs}
+                  loading={notifLoading}
+                  saving={notifSaving}
+                  onUpdate={handleNotifUpdate}
+                />
               )}
 
               {activeTab === 'security' && (
