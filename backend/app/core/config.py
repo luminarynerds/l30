@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     # Email (SendGrid)
     sendgrid_api_key: str = Field(default="", alias="SENDGRID_API_KEY")
     from_email: str = Field(default="noreply@littleschitt.com", alias="FROM_EMAIL")
+    email_daily_send_cap: int = Field(default=500, alias="EMAIL_DAILY_SEND_CAP")
 
     # Monitoring & Logging
     sentry_dsn: str = Field(default="", alias="SENTRY_DSN")
