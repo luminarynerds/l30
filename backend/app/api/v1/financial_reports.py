@@ -209,6 +209,22 @@ async def get_waived_fines(
 
         service = FinancialReportsService(db)
         data = await service.get_waived_fines(start, end, limit, offset)
+
+        # Check for test/automated waivers that may skew totals
+        fines_data = data.get("fines", [])
+        test_waivers = [
+            f for f in fines_data
+            if f.get("notes") and (
+                "test" in f["notes"].lower() or "automated" in f["notes"].lower()
+            )
+        ]
+        warnings = []
+        if test_waivers:
+            warnings.append(
+                f"{len(test_waivers)} fines appear to be from automated testing and may skew totals."
+            )
+
+        data["warnings"] = warnings
         return WaivedFinesResponse(**data)
     except ValueError as e:
         logger.warning(f"Invalid date format: {e}")
@@ -600,6 +616,31 @@ async def get_financial_health(
     try:
         service = FinancialReportsService(db)
         data = await service.get_financial_health_metrics()
+
+        # Build contextual recommendations based on health indicators
+        recommendations = []
+        health_score = data.get("overall_health_score", 0)
+        if health_score < 50:
+            recommendations.append(
+                "Collection effectiveness is below 50%. Consider reviewing fine policies or implementing payment plans."
+            )
+
+        delinquency_data = data.get("delinquency_status", {})
+        accounts_90_plus = delinquency_data.get("accounts_90_plus_days", 0)
+        if accounts_90_plus > 0:
+            recommendations.append(
+                f"{accounts_90_plus} accounts are 90+ days delinquent. Consider sending to collections or writing off."
+            )
+
+        cash_flow = data.get("cash_flow_status", {})
+        collected_total = cash_flow.get("collected", 0)
+        outstanding_total = cash_flow.get("outstanding", 0)
+        if outstanding_total > collected_total and collected_total > 0:
+            recommendations.append(
+                "Outstanding balance exceeds collected amount. Review collection procedures."
+            )
+
+        data["recommendations"] = recommendations
         return data
     except Exception as e:
         logger.error(f"Error getting financial health: {e}")

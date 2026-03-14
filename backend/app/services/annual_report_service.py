@@ -22,6 +22,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy import and_, func, select, extract, desc
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from ..models.annual_report import (
     AnnualReport,
@@ -91,6 +92,12 @@ class AnnualReportService:
             # Determine fiscal year dates (standard July-June)
             fiscal_start = date(fiscal_year - 1, 7, 1)
             fiscal_end = date(fiscal_year, 6, 30)
+
+            # For current/future fiscal years, cap end date at today
+            # so partial-year data is still captured
+            today = date.today()
+            if fiscal_end > today:
+                fiscal_end = today
 
             # Run sequentially — shared DB session cannot handle concurrent ops
             circulation_data = await self._get_circulation_data(fiscal_start, fiscal_end)
@@ -166,12 +173,16 @@ class AnnualReportService:
     async def _get_circulation_data(self, start_date: date, end_date: date) -> Dict[str, Any]:
         """Aggregate circulation statistics for the fiscal year."""
         try:
-            # Get all checkouts in period
-            checkouts_query = select(Checkout).where(
-                and_(
-                    Checkout.created_at >= datetime.combine(start_date, datetime.min.time()),
-                    Checkout.created_at <= datetime.combine(end_date, datetime.max.time()),
+            # Get all checkouts in period (eagerly load item_copy -> catalog_item for type breakdown)
+            checkouts_query = (
+                select(Checkout)
+                .where(
+                    and_(
+                        Checkout.checked_out_at >= datetime.combine(start_date, datetime.min.time()),
+                        Checkout.checked_out_at <= datetime.combine(end_date, datetime.max.time()),
+                    )
                 )
+                .options(selectinload(Checkout.item_copy).selectinload(ItemCopy.catalog_item))
             )
             result = await self.db.execute(checkouts_query)
             checkouts = result.scalars().all()
@@ -189,7 +200,7 @@ class AnnualReportService:
             # Calculate totals
             total_checkouts = len(checkouts)
             total_renewals = sum(1 for c in checkouts if c.renewal_count and c.renewal_count > 0)
-            total_returns = len([c for c in checkouts if c.status == CheckoutStatus.RETURNED])
+            total_returns = len([c for c in checkouts if c.status == CheckoutStatus.returned])
 
             # Checkouts by item type
             checkouts_by_type = {}
@@ -200,7 +211,7 @@ class AnnualReportService:
 
             # Holds statistics
             total_holds_placed = len(holds)
-            total_holds_filled = len([h for h in holds if h.status == HoldStatus.FULFILLED])
+            total_holds_filled = len([h for h in holds if h.status == HoldStatus.fulfilled])
 
             # Collection turnover rate (checkouts / items owned)
             count_query = select(func.count(ItemCopy.id))
@@ -234,10 +245,10 @@ class AnnualReportService:
             total_patrons = result.scalar() or 0
 
             # Active patrons (had checkouts in period)
-            active_query = select(func.count(func.distinct(Checkout.patron_id))).where(
+            active_query = select(func.count(func.distinct(Checkout.user_id))).where(
                 and_(
-                    Checkout.created_at >= datetime.combine(start_date, datetime.min.time()),
-                    Checkout.created_at <= datetime.combine(end_date, datetime.max.time()),
+                    Checkout.checked_out_at >= datetime.combine(start_date, datetime.min.time()),
+                    Checkout.checked_out_at <= datetime.combine(end_date, datetime.max.time()),
                 )
             )
             result = await self.db.execute(active_query)
