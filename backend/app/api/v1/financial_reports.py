@@ -320,19 +320,20 @@ async def export_report(
 
     **Rate limit**: 5 requests/minute
     """
-    try:
-        valid_reports = [
-            "revenue_summary",
-            "payment_methods",
-            "outstanding_balances",
-            "fine_trends",
-        ]
+    valid_reports = [
+        "revenue_summary",
+        "payment_methods",
+        "outstanding_balances",
+        "fine_trends",
+    ]
 
-        if report_type not in valid_reports:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Invalid report type. Valid options: {', '.join(valid_reports)}",
-            )
+    if report_type not in valid_reports:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid report type. Valid options: {', '.join(valid_reports)}",
+        )
+
+    try:
 
         start = None
         end = None

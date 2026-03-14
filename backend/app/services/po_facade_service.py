@@ -825,7 +825,16 @@ class POFacadeService:
                 if not po_item:
                     continue
 
-                po_item.received_quantity = (po_item.received_quantity or 0) + qty
+                new_received = (po_item.received_quantity or 0) + qty
+                if new_received > (po_item.quantity or 0):
+                    raise ValidationError(
+                        code=ErrorCode.VALIDATION_FAILED,
+                        message=f"Cannot receive {qty} of '{po_item.title}': "
+                                f"would exceed ordered quantity "
+                                f"({po_item.received_quantity or 0} already received of {po_item.quantity} ordered)"
+                    )
+
+                po_item.received_quantity = new_received
                 received_value += Decimal(str(qty)) * po_item.unit_price
 
                 # Find or create catalog item

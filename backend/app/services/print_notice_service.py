@@ -832,7 +832,7 @@ class PrintNoticeService:
         offset: int = 0,
     ) -> list[PrintNoticeBatch]:
         """List batches with optional filtering"""
-        query = select(PrintNoticeBatch).order_by(PrintNoticeBatch.created_at.desc())
+        query = select(PrintNoticeBatch).order_by(PrintNoticeBatch.opened_at.desc())
 
         if status:
             query = query.where(PrintNoticeBatch.status == status)
@@ -852,7 +852,7 @@ class PrintNoticeService:
         offset: int = 0,
     ) -> list[PrintNotice]:
         """List notices with optional filtering"""
-        query = select(PrintNotice).order_by(PrintNotice.created_at.desc())
+        query = select(PrintNotice).order_by(PrintNotice.id.desc())
 
         if patron_id:
             query = query.where(PrintNotice.patron_id == patron_id)
@@ -875,7 +875,7 @@ class PrintNoticeService:
         offset: int = 0,
     ) -> list[PrintNoticeHistory]:
         """Get notice history for a patron or all patrons"""
-        query = select(PrintNoticeHistory).order_by(PrintNoticeHistory.created_at.desc())
+        query = select(PrintNoticeHistory).order_by(PrintNoticeHistory.mailed_at.desc())
 
         if patron_id:
             query = query.where(PrintNoticeHistory.patron_id == patron_id)

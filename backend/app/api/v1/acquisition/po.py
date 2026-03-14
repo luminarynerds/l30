@@ -17,13 +17,16 @@ from io import BytesIO
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response, status
 from fastapi.responses import StreamingResponse
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
 from ....core.email import send_email
 from ....core.error_codes import ErrorCode
 from ....core.exceptions import APIError, InternalServerError
+from ....models.acquisition import PurchaseOrder
 from ....models.user import User, UserRole
 from ....schemas.acquisition import (
     POItemCreate, POItemResponse, POItemUpdate,
@@ -672,11 +675,25 @@ async def download_purchase_order_pdf(
     try:
 
         facade = POFacadeService(db)
-        po = await facade.get_purchase_order(po_id, current_user)
+        facade._require_staff(current_user)
+
+        # Load ORM object with relationships for PDF generation
+        result = await db.execute(
+            select(PurchaseOrder)
+            .where(PurchaseOrder.id == po_id)
+            .options(
+                selectinload(PurchaseOrder.items),
+                selectinload(PurchaseOrder.vendor),
+                selectinload(PurchaseOrder.fund),
+            )
+        )
+        po = result.scalar_one_or_none()
+        if not po:
+            raise HTTPException(status_code=404, detail="Purchase order not found")
 
         # Authorization check: creator or director
         if (
-            current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]
+            current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
             and po.created_by_id != current_user.id
         ):
             raise HTTPException(
@@ -712,11 +729,25 @@ async def email_purchase_order_to_vendor(
     try:
 
         facade = POFacadeService(db)
-        po = await facade.get_purchase_order(po_id, current_user)
+        facade._require_staff(current_user)
+
+        # Load ORM object with relationships for PDF and email
+        result = await db.execute(
+            select(PurchaseOrder)
+            .where(PurchaseOrder.id == po_id)
+            .options(
+                selectinload(PurchaseOrder.items),
+                selectinload(PurchaseOrder.vendor),
+                selectinload(PurchaseOrder.fund),
+            )
+        )
+        po = result.scalar_one_or_none()
+        if not po:
+            raise HTTPException(status_code=404, detail="Purchase order not found")
 
         # Authorization check: creator or director
         if (
-            current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]
+            current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
             and po.created_by_id != current_user.id
         ):
             raise HTTPException(

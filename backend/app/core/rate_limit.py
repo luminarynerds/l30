@@ -26,4 +26,5 @@ limiter = Limiter(
     key_func=get_remote_address,
     storage_uri=_storage_uri,
     strategy="fixed-window",
+    enabled=False,  # Temporarily disabled
 )

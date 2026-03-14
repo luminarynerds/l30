@@ -501,7 +501,18 @@ async def convert_to_purchase_order(
 
         po.total_amount = total
         await db.commit()
-        await db.refresh(po)
+
+        # Re-fetch with relationships for response serialization
+        result = await db.execute(
+            select(PurchaseOrder)
+            .where(PurchaseOrder.id == po.id)
+            .options(
+                selectinload(PurchaseOrder.items),
+                selectinload(PurchaseOrder.vendor),
+                selectinload(PurchaseOrder.fund),
+            )
+        )
+        po = result.scalar_one()
 
         return po
     except Exception:
