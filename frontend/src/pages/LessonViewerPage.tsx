@@ -96,7 +96,6 @@ interface VideoContent {
 const BOOKMARKS_KEY = 'lsc_lesson_bookmarks';
 
 const getBookmarksFromStorage = (): number[] => {
-  const { t } = useTranslation()
   try {
     const stored = localStorage.getItem(BOOKMARKS_KEY);
     return stored ? JSON.parse(stored) : [];
@@ -105,8 +104,7 @@ const getBookmarksFromStorage = (): number[] => {
 
 const getBookmarks = async (): Promise<number[]> => {
   try {
-    const res = await fetch(`${API_BASE}/learning/my-bookmarks`);
-    if (res.ok) return await res.json();
+    return await api.get<number[]>(`${API_BASE}/learning/my-bookmarks`);
   } catch {}
   return getBookmarksFromStorage();
 };
@@ -122,9 +120,9 @@ const toggleBookmark = async (lessonId: number): Promise<boolean> => {
   localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks));
   try {
     if (index === -1) {
-      await fetch(`${API_BASE}/learning/lessons/${lessonId}/bookmark`, { method: 'POST' });
+      await api.post(`${API_BASE}/learning/lessons/${lessonId}/bookmark`);
     } else {
-      await fetch(`${API_BASE}/learning/lessons/${lessonId}/bookmark`, { method: 'DELETE' });
+      await api.delete(`${API_BASE}/learning/lessons/${lessonId}/bookmark`);
     }
   } catch {}
   return index === -1; // returns true if added, false if removed

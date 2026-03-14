@@ -124,7 +124,13 @@ export async function forgotPassword(email: string): Promise<MessageResponse> {
     })
   } catch (error: unknown) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to send reset email')
+      const detail = error.detail
+      const message = typeof detail === 'string'
+        ? detail
+        : Array.isArray(detail)
+          ? detail.map((d: { msg?: string }) => d.msg || String(d)).join('; ')
+          : 'Failed to send reset email'
+      throw new Error(message)
     }
     throw error
   }

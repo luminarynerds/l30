@@ -42,10 +42,17 @@ export async function apiClient<T = any>(path: string, options: RequestOptions =
   })
 
   if (!res.ok) {
-    let detail = res.statusText
+    let detail: string = res.statusText
     try {
       const errorBody = await res.json()
-      detail = errorBody.detail || detail
+      const rawDetail = errorBody.detail
+      if (typeof rawDetail === 'string') {
+        detail = rawDetail
+      } else if (Array.isArray(rawDetail)) {
+        detail = rawDetail.map((d: { msg?: string }) => d.msg || JSON.stringify(d)).join('; ')
+      } else if (rawDetail) {
+        detail = String(rawDetail)
+      }
     } catch { /* ignore parse errors */ }
     const err = new Error(detail) as any
     err.status = res.status
