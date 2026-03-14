@@ -111,6 +111,7 @@ const ResetPasswordPage = lazy(() => import('../pages/ResetPasswordPage'))
 const VerifyEmailPage = lazy(() => import('../pages/VerifyEmailPage'))
 const MagicLinkVerifyPage = lazy(() => import('../pages/MagicLinkVerifyPage'))
 const LoginPage = lazy(() => import('../pages/LoginPage'))
+const TwoFactorVerifyPage = lazy(() => import('../pages/TwoFactorVerifyPage'))
 const RegisterPage = lazy(() => import('../pages/RegisterPage'))
 const OnboardingWelcomePage = lazy(() => import('../pages/onboarding/WelcomePage'))
 const OnboardingPreferencesPage = lazy(() => import('../pages/onboarding/PreferencesPage'))
@@ -125,6 +126,7 @@ const BetaInvitePage = lazy(() => import("../pages/BetaInvitePage"))
 export const publicAuthRoutes: React.ReactElement = (
   <>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/2fa-verify" element={<TwoFactorVerifyPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />

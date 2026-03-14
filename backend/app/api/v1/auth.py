@@ -437,6 +437,95 @@ async def login(
     # Update last login timestamp
     user.last_login = datetime.now(timezone.utc)
 
+    # --- 2FA Check ---
+    if user.totp_enabled:
+        # Check if device is trusted (skip 2FA)
+        from ...core.totp import compute_device_hash
+        from ...core.security import create_2fa_pending_token
+        from ...schemas.account_security import TwoFactorLoginResponse
+        from ...models.known_device import KnownDevice
+
+        ua = request.headers.get("User-Agent", "")
+        ip = request.client.host if request.client else ""
+        device_hash = compute_device_hash(ua, ip)
+
+        trusted_device = await db.execute(
+            select(KnownDevice).where(
+                KnownDevice.user_id == user.id,
+                KnownDevice.device_hash == device_hash,
+                KnownDevice.trusted_until > datetime.now(timezone.utc),
+            )
+        )
+        trusted = trusted_device.scalar_one_or_none()
+
+        if not trusted:
+            # Not trusted — require 2FA
+            await db.commit()  # save the reset of failed_login_attempts
+            pending_token = create_2fa_pending_token(user.id)
+            return TwoFactorLoginResponse(pending_token=pending_token)
+        else:
+            trusted.last_seen_at = datetime.now(timezone.utc)
+
+    # --- Known Device Detection + Audit ---
+    from ...core.totp import compute_device_hash, parse_user_agent
+    from ...models.known_device import KnownDevice
+    from ...models.audit_log import AuditLog, AuditAction
+
+    ua = request.headers.get("User-Agent", "")
+    ip = request.client.host if request.client else ""
+    device_hash = compute_device_hash(ua, ip)
+
+    existing_device = await db.execute(
+        select(KnownDevice).where(
+            KnownDevice.user_id == user.id,
+            KnownDevice.device_hash == device_hash,
+        )
+    )
+    known = existing_device.scalar_one_or_none()
+
+    if known:
+        known.last_seen_at = datetime.now(timezone.utc)
+    else:
+        # New device
+        friendly = parse_user_agent(ua)
+        db.add(KnownDevice(
+            user_id=user.id,
+            device_hash=device_hash,
+            friendly_name=friendly,
+            ip_address=ip,
+        ))
+        db.add(AuditLog(
+            admin_id=user.id,
+            target_user_id=user.id,
+            action=AuditAction.NEW_DEVICE_DETECTED,
+            details={"device": friendly, "ip": ip},
+            ip_address=ip,
+            user_agent=ua[:255],
+        ))
+
+        # Send security alert email if enabled
+        if user.security_alert_new_login and user.notice_preference.value != "NONE":
+            try:
+                from ...core.email import send_security_alert_new_login
+                await send_security_alert_new_login(
+                    to_email=user.email,
+                    first_name=user.first_name,
+                    device=friendly,
+                    ip_address=ip,
+                    timestamp=datetime.now(timezone.utc).strftime("%B %d, %Y at %I:%M %p UTC"),
+                )
+            except Exception as e:
+                logger.warning(f"Failed to send new login alert: {e}")
+
+    # Audit log successful login
+    db.add(AuditLog(
+        admin_id=user.id,
+        target_user_id=user.id,
+        action=AuditAction.LOGIN_SUCCESS,
+        ip_address=ip,
+        user_agent=ua[:255],
+    ))
+
     # Create tokens
     access_token = create_access_token(
         subject=user.id,

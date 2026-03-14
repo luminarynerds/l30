@@ -1,8 +1,8 @@
 /**
  * Security Tab
- * Displays password change form and active sessions
+ * 7-section security hub: Checklist, 2FA, Password, Recovery, Alerts, Activity, Sessions
  */
-import React, { useState } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import {
   Loader2,
   Key,
@@ -11,14 +11,17 @@ import {
   Smartphone,
   RefreshCw,
   Monitor,
-  Shield,
-  ShieldCheck,
-  ShieldOff,
   LogOut,
 } from 'lucide-react'
 import { Session } from '../../api/api'
 import ConfirmDialog from '../ConfirmDialog'
 import { useTranslation } from '@/i18n'
+import { getSecurityOverview, type SecurityOverview } from '@/api/account-security-api'
+import { SecurityChecklist } from './SecurityChecklist'
+import { TwoFactorSetup } from './TwoFactorSetup'
+import { RecoveryOptions } from './RecoveryOptions'
+import { SecurityAlerts } from './SecurityAlerts'
+import { SecurityActivity } from './SecurityActivity'
 
 interface SecuritySectionProps {
   sessions: Session[]
@@ -58,7 +61,8 @@ function calculatePasswordStrength(password: string): { score: number; label: st
     { label: 'Strong', color: 'bg-green-500' },
   ]
 
-  return { score: normalizedScore, ...levels[normalizedScore] }
+  const level = levels[normalizedScore] || levels[0]!
+  return { score: normalizedScore, label: level!.label, color: level!.color }
 }
 
 export const SecuritySection: React.FC<SecuritySectionProps> = ({
@@ -85,6 +89,27 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
   const [confirmRevokeAll, setConfirmRevokeAll] = useState(false)
   const sessionToRevoke = sessions.find((s) => s.id === confirmRevokeSessionId)
 
+  // Security overview state
+  const [overview, setOverview] = useState<SecurityOverview | null>(null)
+  const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({})
+
+  const fetchOverview = useCallback(async () => {
+    try {
+      const data = await getSecurityOverview()
+      setOverview(data)
+    } catch {
+      // Non-critical — sections still work independently
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchOverview()
+  }, [fetchOverview])
+
+  const handleScrollTo = (section: string) => {
+    sectionRefs.current[section]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   const handlePasswordSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     onChangePassword(
@@ -107,14 +132,28 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
       </p>
 
       <div className="space-y-6">
-        {/* Change Password Section */}
+        {/* 1. Security Checklist */}
+        {overview && (
+          <SecurityChecklist overview={overview} onScrollTo={handleScrollTo} />
+        )}
+
+        {/* 2. Two-Factor Authentication */}
+        <div ref={el => { sectionRefs.current['2fa'] = el }}>
+          <TwoFactorSetup
+            enabled={overview?.totp_enabled ?? false}
+            confirmedAt={overview?.totp_confirmed_at ?? null}
+            recoveryCodesRemaining={overview?.recovery_codes_remaining ?? 0}
+            onStatusChange={fetchOverview}
+          />
+        </div>
+
+        {/* 3. Change Password */}
         <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <Key className="w-5 h-5" />
             Change Password
           </h3>
           <form onSubmit={handlePasswordSubmit} className="space-y-4">
-            {/* Current Password */}
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Current Password
@@ -134,16 +173,11 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 >
-                  {showCurrentPassword ? (
-                    <EyeOff className="w-5 h-5" />
-                  ) : (
-                    <Eye className="w-5 h-5" />
-                  )}
+                  {showCurrentPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
             </div>
 
-            {/* New Password */}
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 New Password
@@ -166,7 +200,6 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   {showNewPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
-              {/* Password Strength Indicator */}
               {passwordData.newPassword && (
                 <div className="mt-2">
                   <div className="flex items-center gap-2 mb-1">
@@ -192,7 +225,6 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
               )}
             </div>
 
-            {/* Confirm Password */}
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Confirm New Password
@@ -212,11 +244,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 >
-                  {showConfirmPassword ? (
-                    <EyeOff className="w-5 h-5" />
-                  ) : (
-                    <Eye className="w-5 h-5" />
-                  )}
+                  {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
             </div>
@@ -241,47 +269,30 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
           </form>
         </div>
 
-        {/* Two-Factor Authentication Section */}
-        <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <Shield className="w-5 h-5" />
-            Two-Factor Authentication
-          </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-            Add an extra layer of security to your account by requiring a verification code in addition to your password.
-          </p>
-
-          <div className="p-4 bg-white dark:bg-lsc-brown rounded-xl border border-sage/20 dark:border-earth-700">
-            <div className="flex items-start gap-4">
-              <div className="p-2 rounded-full bg-amber-100 dark:bg-amber-900/30">
-                <ShieldOff className="w-6 h-6 text-amber-600 dark:text-amber-400" />
-              </div>
-              <div className="flex-1">
-                <p className="font-medium text-lsc-dark dark:text-lsc-cream">
-                  Two-factor authentication is not enabled
-                </p>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-                  Protect your account with an authenticator app like Google Authenticator or Authy.
-                </p>
-              </div>
-            </div>
-            <div className="mt-4 pt-4 border-t border-sage/20 dark:border-earth-700">
-              <button
-                type="button"
-                disabled
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange/50 text-white rounded-xl cursor-not-allowed"
-              >
-                <ShieldCheck className="w-5 h-5" />
-                Two-Factor Authentication
-              </button>
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
-                Two-factor authentication will be available in an upcoming update.
-              </p>
-            </div>
-          </div>
+        {/* 4. Recovery Options */}
+        <div ref={el => { sectionRefs.current['recovery'] = el }}>
+          <RecoveryOptions
+            totpEnabled={overview?.totp_enabled ?? false}
+            recoveryEmailSet={overview?.recovery_email_set ?? false}
+            recoveryEmailVerified={overview?.recovery_email_verified ?? false}
+            recoveryCodesRemaining={overview?.recovery_codes_remaining ?? 0}
+            onStatusChange={fetchOverview}
+          />
         </div>
 
-        {/* Active Sessions Section */}
+        {/* 5. Security Alerts */}
+        <div ref={el => { sectionRefs.current['alerts'] = el }}>
+          <SecurityAlerts
+            alertNewLogin={overview?.security_alert_new_login ?? true}
+            alertChanges={overview?.security_alert_changes ?? true}
+            onStatusChange={fetchOverview}
+          />
+        </div>
+
+        {/* 6. Recent Activity */}
+        <SecurityActivity />
+
+        {/* 7. Active Sessions */}
         <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
