@@ -57,7 +57,6 @@ const RECENTLY_VIEWED_KEY = 'lsc_recently_viewed_courses';
 const LAST_LESSON_KEY = 'lsc_last_lesson';
 
 const getRecentlyViewedFromStorage = (): RecentlyViewedCourse[] => {
-  const { t } = useTranslation()
   try {
     const stored = localStorage.getItem(RECENTLY_VIEWED_KEY);
     return stored ? JSON.parse(stored) : [];
@@ -66,8 +65,7 @@ const getRecentlyViewedFromStorage = (): RecentlyViewedCourse[] => {
 
 export const getRecentlyViewed = async (): Promise<RecentlyViewedCourse[]> => {
   try {
-    const res = await fetch(`${API_BASE}/learning/my-recent-courses`);
-    if (res.ok) return await res.json();
+    return await api.get<RecentlyViewedCourse[]>(`${API_BASE}/learning/my-recent-courses`);
   } catch {}
   return getRecentlyViewedFromStorage();
 };
@@ -77,7 +75,7 @@ export const addToRecentlyViewed = async (course: { id: number; title: string })
   const recent = getRecentlyViewedFromStorage().filter(c => c.id !== course.id);
   recent.unshift({ id: course.id, title: course.title, viewedAt: new Date().toISOString() });
   localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(recent.slice(0, 5)));
-  try { await fetch(`${API_BASE}/learning/courses/${course.id}/view`, { method: 'POST' }); } catch {}
+  try { await api.post(`${API_BASE}/learning/courses/${course.id}/view`); } catch {}
 };
 
 // Last lesson tracking for quick resume
@@ -91,11 +89,7 @@ export const getLastLesson = async (): Promise<LastLesson | null> => {
 export const setLastLesson = async (lesson: LastLesson) => {
   localStorage.setItem(LAST_LESSON_KEY, JSON.stringify(lesson));
   try {
-    await fetch(`${API_BASE}/learning/lessons/${lesson.lessonId}/position`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ position: lesson.position || 0 }),
-    });
+    await api.put(`${API_BASE}/learning/lessons/${lesson.lessonId}/position`, { position: lesson.position || 0 });
   } catch {}
 };
 

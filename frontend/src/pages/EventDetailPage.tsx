@@ -1,29 +1,19 @@
+import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { fetchApi } from '@/lib/api-client'
 import type { Event } from '@/api/events-api'
 import EventDetailModal from '@/components/EventDetailModal'
-import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import RegistrationModal from '@/components/RegistrationModal'
 
 async function getEventById(eventId: number): Promise<Event> {
-  const { t } = useTranslation()
   return fetchApi<Event>(`/events/${eventId}`)
 }
 
 export default function EventDetailPage() {
-  const { t } = useTranslation()
   const { eventId } = useParams<{ eventId: string }>()
   const navigate = useNavigate()
-
-  const handleRegister = async (evt: Event) => {
-    try {
-      await fetchApi(`/events/${evt.id}/register`, { method: 'POST' })
-      toast.success(t('eventDetail.successfullyRegisteredForThisEvent'))
-    } catch {
-      toast.error(t('eventDetail.couldNotRegisterPleaseTry'))
-    }
-  }
+  const [showRegistration, setShowRegistration] = useState(false)
 
   const {
     data: event,
@@ -60,11 +50,19 @@ export default function EventDetailPage() {
   }
 
   return (
-    <EventDetailModal
-      event={event}
-      onClose={() => navigate('/events')}
-      onRegister={handleRegister}
-      onEventClick={(clickedEvent) => navigate(`/events/detail/${clickedEvent.id}`)}
-    />
+    <>
+      <EventDetailModal
+        event={event}
+        onClose={() => navigate('/events')}
+        onRegister={() => setShowRegistration(true)}
+        onEventClick={(clickedEvent) => navigate(`/events/detail/${clickedEvent.id}`)}
+      />
+      {showRegistration && (
+        <RegistrationModal
+          event={event}
+          onClose={() => setShowRegistration(false)}
+        />
+      )}
+    </>
   )
 }
