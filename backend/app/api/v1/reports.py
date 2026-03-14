@@ -79,12 +79,26 @@ async def get_daily_stats(
     )
     overdue_count = overdue_result.scalar() or 0
 
+    # Build data quality warnings
+    data_quality = []
+    if overdue_count > 0:
+        data_quality.append(f"{overdue_count} overdue items need attention.")
+
+    # Get total collection size for ratio check
+    collection_result = await db.execute(select(func.count(ItemCopy.id)))
+    total_copies = collection_result.scalar() or 0
+    if total_copies > 0 and active_checkouts > total_copies * 0.8:
+        data_quality.append(
+            f"Active checkouts ({active_checkouts}) exceed 80% of collection size ({total_copies}). Verify data accuracy."
+        )
+
     data = {
         "date": date.today().isoformat(),
         "checkouts_today": checkouts_today,
         "returns_today": returns_today,
         "active_checkouts": active_checkouts,
         "overdue_count": overdue_count,
+        "data_quality": data_quality,
     }
 
     if format:

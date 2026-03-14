@@ -117,6 +117,7 @@ class WaivedFinesResponse(BaseModel):
     summary: WaivedFinesSummary = Field(..., description="Summary statistics")
     pagination: PaginationInfo = Field(..., description="Pagination info")
     period: PeriodRange = Field(..., description="Report period")
+    warnings: List[str] = Field(default_factory=list, description="Data quality warnings")
 
 
 # ==================== Outstanding Balances Schemas ====================
