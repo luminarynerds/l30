@@ -2,12 +2,13 @@ import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../../../utils/tokenStore'
 import { API_BASE } from '@/api/types'
 
-// Types
+// Types — aligned with backend schemas (reading.py)
 export interface ReadingBalance {
-  total_minutes: number
-  redeemed_minutes: number
-  available_minutes: number
-  fine_reduction_value: number
+  minutes_owed: number
+  minutes_logged: number
+  minutes_pending: number
+  balance: number
+  pending_logs: number
 }
 
 export interface ReadingLog {
@@ -23,42 +24,39 @@ export interface ReadingLog {
 }
 
 export interface ReadingStats {
-  total_minutes: number
-  total_books: number
-  current_streak: number
+  streak: number
   longest_streak: number
-  avg_minutes_per_day: number
-  favorite_genres: string[]
-  reading_by_month: { month: string; minutes: number }[]
+  xp: number
+  level: number
+  xp_to_next_level: number
+  total_approved_minutes: number
+  total_submissions: number
+  unique_books: number
+  notes_written: number
+  last_log_date: string | null
 }
 
 export interface ReadingAchievement {
   id: number
+  slug: string
   name: string
   description: string
   icon: string
-  badge_type: 'bronze' | 'silver' | 'gold' | 'platinum'
-  requirement_type: string
-  requirement_value: number
+  xp: number
+  earned: boolean
   earned_at: string | null
-  progress: number
-  progress_percentage: number
 }
 
 export interface CommunityReadingData {
-  total_community_minutes: number
-  total_readers: number
-  active_readers_today: number
-  community_goal: number
-  community_progress: number
-  recent_milestones: { user_name: string; milestone: string; achieved_at: string }[]
+  monthly_minutes: number
+  total_minutes: number
+  active_readers_this_month: number
+  message: string
 }
 
 export interface LeaderboardEntry {
   rank: number
-  user_id: number
-  user_name: string
-  avatar_url: string | null
+  display_name: string
   minutes_read: number
   books_completed: number
   achievements_count: number

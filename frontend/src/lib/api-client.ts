@@ -33,6 +33,7 @@ export async function apiClient<T = any>(path: string, options: RequestOptions =
   const token = explicitToken || getAccessToken()
   const res = await fetch(url, {
     method,
+    credentials: 'include', // Required so httpOnly refresh token cookie is sent on /auth/refresh and /auth/logout
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),

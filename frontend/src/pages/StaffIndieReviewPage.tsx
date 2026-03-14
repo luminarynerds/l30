@@ -160,11 +160,19 @@ function ReviewDetailPanel({ ebookId, onClose }: {
   const [decision, setDecision] = useState<'approve' | 'reject' | 'needs_revision' | 'escalate' | ''>('')
   const [notes, setNotes] = useState('')
   const [rejectionReason, setRejectionReason] = useState('')
+  const [ratingOverride, setRatingOverride] = useState<ContentRating | ''>('')
 
   const { data: ebook, isLoading } = useQuery({
     queryKey: ['review-ebook', ebookId],
     queryFn: () => getEbookForReview(ebookId),
   })
+
+  // Initialize the rating override from the ebook's current rating
+  useEffect(() => {
+    if (ebook?.content_rating) {
+      setRatingOverride(ebook.content_rating as ContentRating)
+    }
+  }, [ebook?.content_rating])
 
   const reviewMutation = useMutation({
     mutationFn: () => {
@@ -173,6 +181,10 @@ function ReviewDetailPanel({ ebookId, onClose }: {
       }
       if (notes) data.notes = notes
       if (decision === 'reject' && rejectionReason) data.rejection_reason = rejectionReason
+      // Include content rating override if staff changed it from the author's original
+      if (ratingOverride && ratingOverride !== ebook?.content_rating) {
+        data.content_rating_override = ratingOverride as ContentRating
+      }
       return submitStaffReview(ebookId, data)
     },
     onSuccess: () => {
@@ -348,6 +360,28 @@ function ReviewDetailPanel({ ebookId, onClose }: {
               <AlertTriangle className="w-4 h-4" />
               Escalate
             </button>
+          </div>
+
+          {/* Content Rating Override */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              Content Rating
+              {ratingOverride && ebook?.content_rating && ratingOverride !== ebook.content_rating && (
+                <span className="ml-2 text-xs text-amber-600 dark:text-amber-400 font-normal">
+                  (overriding author's "{CONTENT_RATING_LABELS[ebook.content_rating as ContentRating] || ebook.content_rating}")
+                </span>
+              )}
+            </label>
+            <select
+              value={ratingOverride}
+              onChange={(e) => setRatingOverride(e.target.value as ContentRating | '')}
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+            >
+              <option value="">-- No rating --</option>
+              {(Object.keys(CONTENT_RATING_LABELS) as ContentRating[]).map((key) => (
+                <option key={key} value={key}>{CONTENT_RATING_LABELS[key]}</option>
+              ))}
+            </select>
           </div>
 
           {/* Notes */}

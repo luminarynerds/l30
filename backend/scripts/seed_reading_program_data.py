@@ -50,13 +50,13 @@ def get_comprehensive_programs():
         # ========== ACTIVE PROGRAMS ==========
         # Active Summer Reading Program - Kids
         {
-            "name": "Active Summer Reading Challenge 2026 - Kids",
+            "name": f"Active Summer Reading Challenge {current_year - 1}-{current_year} - Kids",
             "description": "Active summer reading program for children ages 0-12. Read 20 books or 1,000 minutes to complete!",
             "program_type": "summer",
             "age_group": "Children",
             "target_age_min": 0,
             "target_age_max": 12,
-            "start_date": date(current_year, 6, 1),
+            "start_date": date(current_year - 1, 6, 1),
             "end_date": date(current_year, 8, 15),
             "reading_goal_type": "books",
             "reading_goal_value": 20,
@@ -87,13 +87,13 @@ def get_comprehensive_programs():
         },
         # Active Summer Reading Program - Teens
         {
-            "name": "Active Summer Reading Challenge 2026 - Teens",
+            "name": f"Active Summer Reading Challenge {current_year - 1}-{current_year} - Teens",
             "description": "Level up your summer with books! Track your reading for teens ages 13-18. Goal: 10 books or 2,000 minutes.",
             "program_type": "summer",
             "age_group": "Teens",
             "target_age_min": 13,
             "target_age_max": 18,
-            "start_date": date(current_year, 6, 1),
+            "start_date": date(current_year - 1, 6, 1),
             "end_date": date(current_year, 8, 15),
             "reading_goal_type": "books",
             "reading_goal_value": 10,
@@ -124,13 +124,13 @@ def get_comprehensive_programs():
         },
         # Active Summer Reading Program - Adults
         {
-            "name": "Active Summer Reading Challenge 2026 - Adults",
+            "name": f"Active Summer Reading Challenge {current_year - 1}-{current_year} - Adults",
             "description": "Rediscover the joy of reading this summer! Join our adult summer reading program. Goal: 5 books.",
             "program_type": "summer",
             "age_group": "Adults",
             "target_age_min": 18,
             "target_age_max": None,
-            "start_date": date(current_year, 6, 1),
+            "start_date": date(current_year - 1, 6, 1),
             "end_date": date(current_year, 8, 15),
             "reading_goal_type": "books",
             "reading_goal_value": 5,

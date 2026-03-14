@@ -707,6 +707,9 @@ class StaffReviewRequest(BaseModel):
     decision: ReviewDecision
     notes: Optional[str] = Field(None, max_length=5000)
     rejection_reason: Optional[str] = Field(None, max_length=2000)
+    content_rating_override: Optional[ContentRating] = Field(
+        None, description="Staff override for the author-assigned content rating"
+    )
 
     @field_validator('rejection_reason')
     @classmethod

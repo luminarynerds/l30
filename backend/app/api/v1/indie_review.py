@@ -155,6 +155,14 @@ async def submit_staff_review(
     )
     db.add(review_record)
 
+    # Apply content rating override if provided
+    if review.content_rating_override is not None:
+        ebook.content_rating = review.content_rating_override
+        logger.info(
+            f"Staff content rating override: ebook={ebook_id}, "
+            f"new_rating={review.content_rating_override.value}, reviewer={staff_user.id}"
+        )
+
     # Update ebook based on decision
     ebook.staff_reviewer_id = staff_user.id
     ebook.staff_review_notes = review.notes

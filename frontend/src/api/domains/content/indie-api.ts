@@ -647,6 +647,7 @@ export async function submitStaffReview(ebookId: number, data: {
   decision: 'approve' | 'reject' | 'needs_revision' | 'escalate'
   notes?: string
   rejection_reason?: string
+  content_rating_override?: ContentRating
 }): Promise<IndieEbook> {
   const token = getAccessToken()
   try {
