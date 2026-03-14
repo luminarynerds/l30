@@ -23,6 +23,7 @@ import {
   type TwoFactorSetupResponse,
 } from '@/api/account-security-api'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
+import { useTranslation } from '@/i18n'
 
 interface TwoFactorSetupProps {
   enabled: boolean
@@ -40,7 +41,8 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
   onStatusChange,
 }) => {
   const { simplifiedView, quietMode, focusMode } = useNeurodivergentUX()
-  const twoFALabel = simplifiedView ? 'Extra login security (2FA)' : 'Two-Factor Authentication'
+  const { t } = useTranslation()
+  const twoFALabel = simplifiedView ? 'Extra login security (2FA)' : t('accountSecurity.twoFactor.title')
   const [step, setStep] = useState<SetupStep>('idle')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -117,7 +119,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
 
         <div className={`p-4 bg-white dark:bg-lsc-brown rounded-xl border-l-4 ${quietMode ? 'border-gray-400' : 'border-green-500'}`}>
           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
-            {simplifiedView ? 'Extra login security is active' : 'Two-factor authentication is active'}
+            {simplifiedView ? 'Extra login security is active' : t('accountSecurity.twoFactor.active')}
           </p>
           {confirmedAt && (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -130,12 +132,12 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
               <AlertTriangle className="w-4 h-4 text-amber-500" />
             ) : null}
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-              {recoveryCodesRemaining} of 8 {simplifiedView ? 'backup login codes' : 'recovery codes'} remaining
+              {simplifiedView ? `${recoveryCodesRemaining} of 8 backup login codes remaining` : t('accountSecurity.twoFactor.recoveryCodesRemaining', { count: recoveryCodesRemaining })}
             </span>
           </div>
           {recoveryCodesRemaining <= 2 && (
             <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-              {simplifiedView ? 'Consider regenerating your backup codes below.' : 'Consider regenerating your recovery codes in the Recovery Options section below.'}
+              {simplifiedView ? 'Consider regenerating your backup codes below.' : t('accountSecurity.twoFactor.regenerateHint')}
             </p>
           )}
         </div>
@@ -145,7 +147,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
           onClick={() => setStep('disabling')}
           className="mt-4 text-sm text-red-600 dark:text-red-400 hover:underline"
         >
-          {simplifiedView ? 'Disable extra login security' : 'Disable two-factor authentication'}
+          {simplifiedView ? 'Disable extra login security' : t('accountSecurity.twoFactor.disable')}
         </button>
 
         {error && (
@@ -161,15 +163,15 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Shield className="w-5 h-5" />
-          Disable Two-Factor Authentication
+          {t('accountSecurity.twoFactor.disableTitle')}
         </h3>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          Enter your password and a code from your authenticator app to disable 2FA.
+          {t('accountSecurity.twoFactor.disableDesc')}
         </p>
         <form onSubmit={handleDisable} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Password
+              {t('accountSecurity.twoFactor.password')}
             </label>
             <input
               type="password"
@@ -181,7 +183,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
           </div>
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Authentication Code
+              {t('accountSecurity.twoFactor.authCode')}
             </label>
             <input
               type="text"
@@ -203,14 +205,14 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
               className="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
             >
               {loading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
-              Disable 2FA
+              {t('accountSecurity.twoFactor.disable2FA')}
             </button>
             <button
               type="button"
               onClick={() => { setStep('idle'); setError('') }}
               className="px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-sage/10 transition-colors"
             >
-              Cancel
+              {t('accountSecurity.twoFactor.cancel')}
             </button>
           </div>
         </form>
@@ -224,14 +226,14 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <ShieldCheck className="w-5 h-5 text-green-600" />
-          Two-Factor Authentication Enabled
+          {t('accountSecurity.twoFactor.enabled')}
         </h3>
         <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-400 rounded-xl mb-4">
           <p className="font-medium text-amber-800 dark:text-amber-200">
-            Save your recovery codes
+            {t('accountSecurity.twoFactor.saveRecoveryCodes')}
           </p>
           <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
-            These codes can be used to sign in if you lose access to your authenticator app. Each code can only be used once.
+            {t('accountSecurity.twoFactor.saveRecoveryCodesDesc')}
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2 mb-4">
@@ -251,7 +253,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
             className="flex items-center gap-2 px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-sage/10 transition-colors"
           >
             {copiedCodes ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
-            {copiedCodes ? 'Copied' : 'Copy'}
+            {copiedCodes ? t('accountSecurity.twoFactor.copied') : t('accountSecurity.twoFactor.copy')}
           </button>
         </div>
         <button
@@ -259,7 +261,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
           onClick={() => { setStep('idle'); setRecoveryCodes([]) }}
           className="mt-4 w-full bg-lsc-orange text-white py-2 rounded-xl hover:bg-lsc-orange/90 transition-colors"
         >
-          I've saved my codes
+          {t('accountSecurity.twoFactor.savedCodes')}
         </button>
       </div>
     )
@@ -271,10 +273,10 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Shield className="w-5 h-5" />
-          Set Up Two-Factor Authentication
+          {t('accountSecurity.twoFactor.setupTitle')}
         </h3>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.), then enter the 6-digit code below.
+          {t('accountSecurity.twoFactor.setupDesc')}
         </p>
 
         <div className="flex justify-center mb-4">
@@ -290,7 +292,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
 
         <details className="mb-4">
           <summary className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream">
-            Can't scan? Enter this key manually
+            {t('accountSecurity.twoFactor.cantScan')}
           </summary>
           <code className="block mt-2 p-3 bg-white dark:bg-lsc-brown rounded-lg text-center font-mono text-sm break-all text-lsc-dark dark:text-lsc-cream">
             {setupData.secret}
@@ -300,7 +302,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
         <form onSubmit={handleConfirm} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Enter the 6-digit code from your app
+              {t('accountSecurity.twoFactor.enterCode')}
             </label>
             <input
               type="text"
@@ -323,14 +325,14 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
               className="flex-1 bg-lsc-orange text-white py-2 rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {loading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
-              Verify & Enable
+              {t('accountSecurity.twoFactor.verifyEnable')}
             </button>
             <button
               type="button"
               onClick={() => { setStep('idle'); setSetupData(null); setCode(''); setError('') }}
               className="px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-sage/10 transition-colors"
             >
-              Cancel
+              {t('accountSecurity.twoFactor.cancel')}
             </button>
           </div>
         </form>
@@ -348,7 +350,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
         {simplifiedView
           ? 'Add extra security by requiring a code from your phone when you sign in.'
-          : 'Add an extra layer of security to your account by requiring a verification code in addition to your password.'}
+          : t('accountSecurity.twoFactor.description')}
       </p>
 
       <div className="p-4 bg-white dark:bg-lsc-brown rounded-xl border border-sage/20 dark:border-earth-700">
@@ -360,10 +362,10 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
           )}
           <div className="flex-1">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream">
-              {simplifiedView ? 'Extra login security is not enabled' : 'Two-factor authentication is not enabled'}
+              {simplifiedView ? 'Extra login security is not enabled' : t('accountSecurity.twoFactor.notEnabled')}
             </p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-              Protect your account with an authenticator app like Google Authenticator or Authy.
+              {t('accountSecurity.twoFactor.protectAccount')}
             </p>
           </div>
         </div>
@@ -379,7 +381,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
             ) : (
               <ShieldCheck className="w-5 h-5" />
             )}
-            {simplifiedView ? 'Enable extra login security' : 'Enable Two-Factor Authentication'}
+            {simplifiedView ? 'Enable extra login security' : t('accountSecurity.twoFactor.enable')}
           </button>
         </div>
       </div>

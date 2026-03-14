@@ -135,6 +135,7 @@ class SecurityOverview(BaseModel):
     security_alert_changes: bool = True
     active_sessions_count: int = 0
     known_devices_count: int = 0
+    has_stripe_connected: bool = False  # Placeholder for Stripe Connect integration
 
 
 # --- Known Devices ---

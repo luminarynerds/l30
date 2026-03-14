@@ -8,6 +8,7 @@
 import React, { useState } from 'react'
 import { LifeBuoy, Mail, Key, Loader2, Trash2 } from 'lucide-react'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
+import { useTranslation } from '@/i18n'
 import {
   setRecoveryEmail,
   removeRecoveryEmail,
@@ -30,6 +31,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
   onStatusChange,
 }) => {
   const { simplifiedView, focusMode } = useNeurodivergentUX()
+  const { t } = useTranslation()
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -92,14 +94,14 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
         {!focusMode && <LifeBuoy className="w-5 h-5" />}
-        {simplifiedView ? 'Backup options' : 'Recovery Options'}
+        {simplifiedView ? 'Backup options' : t('accountSecurity.recovery.title')}
       </h3>
 
       {/* Recovery Email */}
       <div className="mb-4 p-4 bg-white dark:bg-lsc-brown rounded-xl">
         <div className="flex items-center gap-2 mb-2">
           <Mail className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Recovery Email</span>
+          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('accountSecurity.recovery.recoveryEmail')}</span>
         </div>
 
         {recoveryEmailSet ? (
@@ -110,7 +112,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
                   ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
                   : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
               }`}>
-                {recoveryEmailVerified ? 'Verified' : 'Pending verification'}
+                {recoveryEmailVerified ? t('accountSecurity.recovery.verified') : t('accountSecurity.recovery.pendingVerification')}
               </span>
             </div>
             <button
@@ -120,7 +122,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
               className="text-sm text-red-600 dark:text-red-400 hover:underline flex items-center gap-1"
             >
               <Trash2 className="w-3 h-3" />
-              Remove
+              {t('accountSecurity.recovery.remove')}
             </button>
           </div>
         ) : (
@@ -138,7 +140,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
               disabled={loading}
               className="px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
             >
-              {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : 'Add'}
+              {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : t('accountSecurity.recovery.add')}
             </button>
           </form>
         )}
@@ -150,10 +152,10 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <Key className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{simplifiedView ? 'Backup login codes' : 'Recovery Codes'}</span>
+              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{simplifiedView ? 'Backup login codes' : t('accountSecurity.recovery.recoveryCodes')}</span>
             </div>
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-              {recoveryCodesRemaining} of 8 remaining
+              {t('accountSecurity.recovery.remaining', { count: recoveryCodesRemaining })}
             </span>
           </div>
 
@@ -171,7 +173,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
                 onClick={() => setNewCodes([])}
                 className="text-xs text-lsc-orange hover:underline"
               >
-                Done — I've saved these codes
+                {t('accountSecurity.recovery.doneSaved')}
               </button>
             </div>
           ) : showRegenerate ? (
@@ -180,7 +182,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
                 type="password"
                 value={regenPassword}
                 onChange={e => setRegenPassword(e.target.value)}
-                placeholder="Current password"
+                placeholder={t('accountSecurity.recovery.currentPassword')}
                 className="w-full px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
                 required
               />
@@ -190,7 +192,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
                 maxLength={6}
                 value={regenCode}
                 onChange={e => setRegenCode(e.target.value.replace(/\D/g, ''))}
-                placeholder="6-digit 2FA code"
+                placeholder={t('accountSecurity.recovery.twoFACode')}
                 className="w-full px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono"
                 required
               />
@@ -200,14 +202,14 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
                   disabled={loading}
                   className="px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg disabled:opacity-50"
                 >
-                  {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : 'Regenerate'}
+                  {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : t('accountSecurity.recovery.regenerate')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowRegenerate(false)}
                   className="px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                 >
-                  Cancel
+                  {t('accountSecurity.twoFactor.cancel')}
                 </button>
               </div>
             </form>
@@ -217,7 +219,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
               onClick={() => setShowRegenerate(true)}
               className="text-sm text-lsc-orange hover:underline mt-1"
             >
-              Regenerate codes
+              {t('accountSecurity.recovery.regenerate')}
             </button>
           )}
         </div>

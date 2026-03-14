@@ -7,6 +7,7 @@ import React, { useState } from 'react'
 import { Bell } from 'lucide-react'
 import { updateSecurityAlertPreferences } from '@/api/account-security-api'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
+import { useTranslation } from '@/i18n'
 
 interface SecurityAlertsProps {
   alertNewLogin: boolean
@@ -20,6 +21,7 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
   onStatusChange,
 }) => {
   const { simplifiedView, focusMode } = useNeurodivergentUX()
+  const { t } = useTranslation()
   const [newLogin, setNewLogin] = useState(alertNewLogin)
   const [changes, setChanges] = useState(alertChanges)
   const [saving, setSaving] = useState(false)
@@ -50,20 +52,20 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
         {!focusMode && <Bell className="w-5 h-5" />}
-        {simplifiedView ? 'Email notifications' : 'Security Alerts'}
+        {simplifiedView ? 'Email notifications' : t('accountSecurity.alerts.title')}
       </h3>
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-        {'Get notified about important security events on your account.'}
+        {t('accountSecurity.alerts.description')}
       </p>
 
       <div className="space-y-3">
         <label className="flex items-center justify-between p-3 bg-white dark:bg-lsc-brown rounded-xl cursor-pointer">
           <div>
             <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-              New sign-in alerts
+              {t('accountSecurity.alerts.newSignIn')}
             </p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-              Email me when a new device signs into my account
+              {t('accountSecurity.alerts.newSignInDesc')}
             </p>
           </div>
           <button
@@ -87,10 +89,10 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
         <label className="flex items-center justify-between p-3 bg-white dark:bg-lsc-brown rounded-xl cursor-pointer">
           <div>
             <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-              Security change alerts
+              {t('accountSecurity.alerts.securityChange')}
             </p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-              Email me when security settings are changed (password, 2FA, recovery)
+              {t('accountSecurity.alerts.securityChangeDesc')}
             </p>
           </div>
           <button

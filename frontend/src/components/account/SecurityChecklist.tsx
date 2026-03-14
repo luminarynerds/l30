@@ -9,6 +9,7 @@ import React from 'react'
 import { Shield, Check, ChevronRight } from 'lucide-react'
 import type { SecurityOverview } from '@/api/account-security-api'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
+import { useTranslation } from '@/i18n'
 
 interface SecurityChecklistProps {
   overview: SecurityOverview
@@ -20,27 +21,28 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
   onScrollTo,
 }) => {
   const { simplifiedView, quietMode, focusMode } = useNeurodivergentUX()
+  const { t } = useTranslation()
 
   // Hidden in Essentials Mode
   if (simplifiedView) return null
 
   const items = [
     {
-      label: 'Two-factor authentication',
+      label: t('accountSecurity.checklist.twoFactor'),
       done: overview.totp_enabled,
-      action: 'Enable 2FA',
+      action: t('accountSecurity.checklist.enable2FA'),
       section: '2fa',
     },
     {
-      label: 'Recovery email',
+      label: t('accountSecurity.checklist.recoveryEmail'),
       done: overview.recovery_email_set && overview.recovery_email_verified,
-      action: overview.recovery_email_set ? 'Verify email' : 'Add recovery email',
+      action: overview.recovery_email_set ? t('accountSecurity.checklist.verifyEmail') : t('accountSecurity.checklist.addRecoveryEmail'),
       section: 'recovery',
     },
     {
-      label: 'Security alerts',
+      label: t('accountSecurity.checklist.securityAlerts'),
       done: overview.security_alert_new_login && overview.security_alert_changes,
-      action: 'Review alerts',
+      action: t('accountSecurity.checklist.reviewAlerts'),
       section: 'alerts',
     },
   ]
@@ -53,10 +55,10 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
         </div>
         <div>
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
-            {'Account Security'}
+            {t('accountSecurity.checklist.title')}
           </h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            {'Here are some ways to protect your account'}
+            {t('accountSecurity.checklist.subtitle')}
           </p>
         </div>
       </div>

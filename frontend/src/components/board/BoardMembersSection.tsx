@@ -271,7 +271,9 @@ export default function BoardMembersSection({
                       </div>
                     </td>
                     <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
-                      {new Date(member.joined_date).toLocaleDateString()}
+                      {member.joined_date && !isNaN(new Date(member.joined_date).getTime())
+                        ? new Date(member.joined_date).toLocaleDateString()
+                        : '—'}
                     </td>
                     {isAdmin && (
                       <td className="px-6 py-4 text-right">

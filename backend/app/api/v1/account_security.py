@@ -323,6 +323,10 @@ async def verify_2fa_login(
                 trusted_until=datetime.now(timezone.utc) + timedelta(days=30),
             ))
 
+        # Invalidate known-device cache (trust status changed)
+        from .auth import _invalidate_known_device_cache
+        await _invalidate_known_device_cache(user.id, device_hash)
+
     db.add(AuditLog(
         admin_id=user.id,
         target_user_id=user.id,
@@ -779,4 +783,5 @@ async def get_security_overview(
         security_alert_changes=current_user.security_alert_changes,
         active_sessions_count=active_sessions,
         known_devices_count=known_devices,
+        has_stripe_connected=False,  # Placeholder until Stripe Connect is integrated
     )

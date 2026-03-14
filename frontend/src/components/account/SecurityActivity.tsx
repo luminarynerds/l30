@@ -8,6 +8,7 @@ import React, { useState, useEffect } from 'react'
 import { History, Loader2, ChevronDown, CheckCircle2, XCircle, AlertTriangle, ArrowRightLeft } from 'lucide-react'
 import { getSecurityActivity, type SecurityActivityItem } from '@/api/account-security-api'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
+import { useTranslation } from '@/i18n'
 
 function timeAgo(dateStr: string): string {
   const date = new Date(dateStr)
@@ -37,6 +38,7 @@ const statusConfigMuted = {
 
 export const SecurityActivity: React.FC = () => {
   const { simplifiedView, quietMode, focusMode } = useNeurodivergentUX()
+  const { t } = useTranslation()
   const [items, setItems] = useState<SecurityActivityItem[]>([])
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -71,7 +73,7 @@ export const SecurityActivity: React.FC = () => {
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
         {!focusMode && <History className="w-5 h-5" />}
-        {simplifiedView ? 'Recent logins' : 'Recent Activity'}
+        {simplifiedView ? 'Recent logins' : t('accountSecurity.activity.title')}
       </h3>
 
       {loading ? (
@@ -80,7 +82,7 @@ export const SecurityActivity: React.FC = () => {
         </div>
       ) : items.length === 0 ? (
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-6">
-          No security activity yet
+          {t('accountSecurity.activity.noActivity')}
         </p>
       ) : (
         <div className="space-y-2">
@@ -123,7 +125,7 @@ export const SecurityActivity: React.FC = () => {
               ) : (
                 <>
                   <ChevronDown className="w-4 h-4" />
-                  Show more
+                  {t('accountSecurity.activity.showMore')}
                 </>
               )}
             </button>

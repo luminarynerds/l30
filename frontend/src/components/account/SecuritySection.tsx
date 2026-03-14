@@ -24,6 +24,7 @@ import ConfirmDialog from '../ConfirmDialog'
 import { useTranslation } from '@/i18n'
 import { getSecurityOverview, type SecurityOverview } from '@/api/account-security-api'
 import { SecurityChecklist } from './SecurityChecklist'
+import { FinancialSecurityBanner } from './FinancialSecurityBanner'
 import { TwoFactorSetup } from './TwoFactorSetup'
 import { RecoveryOptions } from './RecoveryOptions'
 import { SecurityAlerts } from './SecurityAlerts'
@@ -233,6 +234,15 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
         {/* 1. Security Checklist */}
         {overview && (
           <SecurityChecklist overview={overview} onScrollTo={handleScrollTo} />
+        )}
+
+        {/* 1b. Financial Security Banner (Stripe Connect 2FA nudge) */}
+        {overview && (
+          <FinancialSecurityBanner
+            hasStripeConnected={overview.has_stripe_connected}
+            totpEnabled={overview.totp_enabled}
+            onScrollTo2FA={() => handleScrollTo('2fa')}
+          />
         )}
 
         {/* 2. Two-Factor Authentication */}
