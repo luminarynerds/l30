@@ -642,3 +642,129 @@ def verify_magic_link_token(plain_token: str, hashed_token: str) -> bool:
 def get_magic_link_token_expiry() -> datetime:
     """Get the expiry datetime for a magic link token (15 minutes)."""
     return datetime.now(timezone.utc) + timedelta(minutes=15)
+
+
+# ─── 2FA Pending Tokens ─────────────────────────────────────────────────────
+# Stored in Redis with 5-minute TTL. Contains user_id for token issuance after 2FA.
+
+_TWO_FA_PENDING_PREFIX = "2fa_pending:"
+_TWO_FA_PENDING_TTL = 300  # 5 minutes
+_TWO_FA_ATTEMPTS_PREFIX = "2fa_attempts:"
+
+# In-memory fallback for 2FA pending tokens (maps key -> (value, expiry_time))
+_2fa_memory_cache: dict[str, tuple[str, float]] = {}
+
+
+def create_2fa_pending_token(user_id: int) -> str:
+    """Create a short-lived pending token for 2FA verification."""
+    token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+
+    redis_client = get_redis_client()
+    if redis_client:
+        try:
+            redis_client.setex(
+                f"{_TWO_FA_PENDING_PREFIX}{token_hash}",
+                _TWO_FA_PENDING_TTL,
+                str(user_id),
+            )
+            redis_client.setex(
+                f"{_TWO_FA_ATTEMPTS_PREFIX}{token_hash}",
+                _TWO_FA_PENDING_TTL,
+                "0",
+            )
+            return token
+        except Exception as e:
+            logger.warning(f"Redis error storing 2FA pending token: {e}")
+
+    # Fallback to in-memory
+    _2fa_memory_cache[f"{_TWO_FA_PENDING_PREFIX}{token_hash}"] = (
+        str(user_id),
+        time.time() + _TWO_FA_PENDING_TTL,
+    )
+    _2fa_memory_cache[f"{_TWO_FA_ATTEMPTS_PREFIX}{token_hash}"] = (
+        "0",
+        time.time() + _TWO_FA_PENDING_TTL,
+    )
+    return token
+
+
+def verify_2fa_pending_token(token: str) -> int | None:
+    """Verify a 2FA pending token. Returns user_id or None if invalid/expired."""
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    key = f"{_TWO_FA_PENDING_PREFIX}{token_hash}"
+
+    redis_client = get_redis_client()
+    if redis_client:
+        try:
+            from .totp import MAX_2FA_ATTEMPTS
+            attempts = redis_client.get(f"{_TWO_FA_ATTEMPTS_PREFIX}{token_hash}")
+            if attempts and int(attempts) >= MAX_2FA_ATTEMPTS:
+                redis_client.delete(key)
+                redis_client.delete(f"{_TWO_FA_ATTEMPTS_PREFIX}{token_hash}")
+                return None
+
+            user_id = redis_client.get(key)
+            if user_id:
+                return int(user_id)
+            return None
+        except Exception as e:
+            logger.warning(f"Redis error verifying 2FA pending token: {e}")
+
+    # Fallback to memory
+    if key in _2fa_memory_cache:
+        value, expiry = _2fa_memory_cache[key]
+        if time.time() < expiry:
+            return int(value)
+        del _2fa_memory_cache[key]
+
+    return None
+
+
+def increment_2fa_attempts(token: str) -> int:
+    """Increment and return attempt count for a 2FA pending token."""
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    attempts_key = f"{_TWO_FA_ATTEMPTS_PREFIX}{token_hash}"
+
+    redis_client = get_redis_client()
+    if redis_client:
+        try:
+            return int(redis_client.incr(attempts_key))
+        except Exception:
+            pass
+
+    # Fallback
+    if attempts_key in _2fa_memory_cache:
+        val, exp = _2fa_memory_cache[attempts_key]
+        new_val = str(int(val) + 1)
+        _2fa_memory_cache[attempts_key] = (new_val, exp)
+        return int(new_val)
+    return 0
+
+
+def consume_2fa_pending_token(token: str) -> int | None:
+    """Verify and consume (delete) a 2FA pending token. Returns user_id or None."""
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    key = f"{_TWO_FA_PENDING_PREFIX}{token_hash}"
+    attempts_key = f"{_TWO_FA_ATTEMPTS_PREFIX}{token_hash}"
+
+    redis_client = get_redis_client()
+    if redis_client:
+        try:
+            user_id = redis_client.get(key)
+            if user_id:
+                redis_client.delete(key)
+                redis_client.delete(attempts_key)
+                return int(user_id)
+            return None
+        except Exception as e:
+            logger.warning(f"Redis error consuming 2FA pending token: {e}")
+
+    # Fallback
+    if key in _2fa_memory_cache:
+        value, expiry = _2fa_memory_cache.pop(key)
+        _2fa_memory_cache.pop(attempts_key, None)
+        if time.time() < expiry:
+            return int(value)
+
+    return None

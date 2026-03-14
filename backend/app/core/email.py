@@ -1166,3 +1166,96 @@ def handle_bounce(email: str, reason: str) -> None:
         "Email bounce recorded",
         extra={"email": email, "reason": reason},
     )
+
+
+# --- Security Alert Emails ---
+
+
+async def send_security_alert_new_login(
+    to_email: str,
+    first_name: str,
+    device: str,
+    ip_address: str,
+    timestamp: str,
+) -> bool:
+    """Send alert for new device login."""
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">New sign-in to your account</h2>
+        <p style="color: {COLORS['body']};">Hi {first_name},</p>
+        <p style="color: {COLORS['body']};">We noticed a new sign-in to your library account:</p>
+        <div style="background-color: {COLORS['border']}; padding: 16px; border-radius: 8px; margin: 16px 0;">
+            <p style="margin: 4px 0; color: {COLORS['body']};"><strong>Device:</strong> {device}</p>
+            <p style="margin: 4px 0; color: {COLORS['body']};"><strong>IP Address:</strong> {ip_address}</p>
+            <p style="margin: 4px 0; color: {COLORS['body']};"><strong>Time:</strong> {timestamp}</p>
+        </div>
+        <p style="color: {COLORS['body']};">If this was you, no action is needed.</p>
+        <p style="color: {COLORS['body']};"><strong>If this wasn't you</strong>, change your password immediately and review your active sessions in Account &gt; Security.</p>
+    </div>
+    """
+    return await send_email(to_email, "New sign-in to your library account", html)
+
+
+async def send_security_alert_failed_attempts(
+    to_email: str,
+    first_name: str,
+    attempt_count: int,
+    ip_address: str,
+) -> bool:
+    """Send alert for multiple failed login attempts."""
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Failed sign-in attempts on your account</h2>
+        <p style="color: {COLORS['body']};">Hi {first_name},</p>
+        <p style="color: {COLORS['body']};">We detected {attempt_count} failed sign-in attempts on your account from IP address {ip_address}.</p>
+        <p style="color: {COLORS['body']};">If this was you, you can reset your password. If not, your account is safe — the attempts did not succeed.</p>
+        <p style="color: {COLORS['body']};">You can review your security settings in Account &gt; Security.</p>
+    </div>
+    """
+    return await send_email(to_email, "Failed sign-in attempts on your account", html)
+
+
+async def send_security_alert_change(
+    to_email: str,
+    first_name: str,
+    change_type: str,
+    device: str,
+    ip_address: str,
+) -> bool:
+    """Send alert for security setting changes (password, 2FA, recovery)."""
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Security change on your account</h2>
+        <p style="color: {COLORS['body']};">Hi {first_name},</p>
+        <p style="color: {COLORS['body']};">A security change was made to your library account:</p>
+        <div style="background-color: {COLORS['border']}; padding: 16px; border-radius: 8px; margin: 16px 0;">
+            <p style="margin: 4px 0; color: {COLORS['body']};"><strong>Change:</strong> {change_type}</p>
+            <p style="margin: 4px 0; color: {COLORS['body']};"><strong>Device:</strong> {device}</p>
+            <p style="margin: 4px 0; color: {COLORS['body']};"><strong>IP Address:</strong> {ip_address}</p>
+        </div>
+        <p style="color: {COLORS['body']};">If you made this change, no action is needed.</p>
+        <p style="color: {COLORS['body']};"><strong>If you didn't make this change</strong>, contact library staff immediately.</p>
+    </div>
+    """
+    return await send_email(to_email, f"Security change: {change_type}", html)
+
+
+async def send_recovery_email_verification(
+    to_email: str,
+    first_name: str,
+    verification_url: str,
+) -> bool:
+    """Send verification email for recovery email address."""
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Verify your recovery email</h2>
+        <p style="color: {COLORS['body']};">Hi {first_name},</p>
+        <p style="color: {COLORS['body']};">You added this email as a recovery email for your library account. Please verify it:</p>
+        <p style="margin: 24px 0; text-align: center;">
+            <a href="{verification_url}" style="background: {COLORS['button']}; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">Verify Recovery Email</a>
+        </p>
+        <p style="color: {COLORS['text_light']};">This link expires in 24 hours.</p>
+        <p style="color: {COLORS['text_light']};">If you didn't request this, you can safely ignore this email.</p>
+    </div>
+    """
+    return await send_email(to_email, "Verify your recovery email", html)

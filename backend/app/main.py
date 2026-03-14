@@ -15,6 +15,7 @@ from .api.v1 import reading, favorites, lifecycle, reading_programs
 from .api.v1 import ai_tools, knowledge_base, announcements, community, organization_features, learning_paths
 from .api.v1 import metislib_ebooks, site_search
 from .api.v1 import rooms, system_status, panic_alert, library_agents
+from .api.v1 import account_security
 from .api.v1.indie import catalog as indie_catalog, lending as indie_lending, authors as indie_authors
 from .api.v1.indie import (
     watermark as indie_watermark, pod as indie_pod, dmca as indie_dmca,
@@ -176,6 +177,7 @@ app.add_middleware(
 
 # Routers
 app.include_router(auth.router, prefix="/api/v1")
+app.include_router(account_security.router, prefix="/api/v1")
 app.include_router(catalog.router, prefix="/api/v1")
 app.include_router(events.router, prefix="/api/v1")
 app.include_router(circulation.router, prefix="/api/v1")
