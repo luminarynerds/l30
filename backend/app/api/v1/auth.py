@@ -559,6 +559,21 @@ async def login(
     # Set refresh token as httpOnly cookie (XSS protection)
     set_refresh_token_cookie(response, refresh_token_str)
 
+    # --- 2FA Enforcement for admin roles ---
+    ADMIN_ROLES = {UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR}
+    requires_2fa_setup = (
+        user.role in ADMIN_ROLES and not user.totp_enabled
+    )
+
+    if requires_2fa_setup:
+        set_refresh_token_cookie(response, refresh_token_str)
+        return {
+            "access_token": access_token,
+            "token_type": "bearer",
+            "requires_2fa_setup": True,
+            "setup_dismissals_remaining": max(0, 3 - user.totp_setup_dismissals),
+        }
+
     # Return only access token in body (refresh token is in cookie)
     return TokenWithCookie(access_token=access_token)
 

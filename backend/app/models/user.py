@@ -202,6 +202,7 @@ class User(Base):
     totp_enabled = Column(Boolean, default=False, nullable=False)
     totp_confirmed_at = Column(DateTime(timezone=True), nullable=True)
     recovery_codes = Column(Text, nullable=True)  # JSON array of bcrypt-hashed codes
+    totp_setup_dismissals = Column(Integer, default=0, server_default='0', nullable=False)  # 2FA setup prompt dismissal count
 
     # Recovery email
     recovery_email = Column(String(254), nullable=True)

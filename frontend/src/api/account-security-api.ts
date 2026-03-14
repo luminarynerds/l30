@@ -5,6 +5,7 @@ import { fetchApi } from '@/lib/api-client'
 export interface TwoFactorSetupResponse {
   qr_uri: string
   secret: string
+  qr_image: string
   message: string
 }
 

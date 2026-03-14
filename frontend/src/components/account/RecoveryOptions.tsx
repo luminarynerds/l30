@@ -7,6 +7,7 @@
  */
 import React, { useState } from 'react'
 import { LifeBuoy, Mail, Key, Loader2, Trash2 } from 'lucide-react'
+import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
 import {
   setRecoveryEmail,
   removeRecoveryEmail,
@@ -28,6 +29,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
   recoveryCodesRemaining,
   onStatusChange,
 }) => {
+  const { simplifiedView, focusMode } = useNeurodivergentUX()
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -89,8 +91,8 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
   return (
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-        <LifeBuoy className="w-5 h-5" />
-        {'Recovery Options'}
+        {!focusMode && <LifeBuoy className="w-5 h-5" />}
+        {simplifiedView ? 'Backup options' : 'Recovery Options'}
       </h3>
 
       {/* Recovery Email */}
@@ -148,7 +150,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <Key className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Recovery Codes</span>
+              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{simplifiedView ? 'Backup login codes' : 'Recovery Codes'}</span>
             </div>
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               {recoveryCodesRemaining} of 8 remaining

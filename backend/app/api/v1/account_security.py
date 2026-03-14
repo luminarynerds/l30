@@ -11,9 +11,13 @@ Handles:
 - Security overview/checklist
 """
 
+import base64
+import io
 import json
 import logging
 from datetime import datetime, timedelta, timezone
+
+import qrcode
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import JSONResponse
@@ -92,7 +96,14 @@ async def setup_2fa(
     current_user.totp_enabled = False
     await db.commit()
 
-    return TwoFactorSetupResponse(qr_uri=uri, secret=secret)
+    # Generate QR code image server-side
+    qr = qrcode.make(uri)
+    buffer = io.BytesIO()
+    qr.save(buffer, format="PNG")
+    qr_base64 = base64.b64encode(buffer.getvalue()).decode()
+    qr_image = f"data:image/png;base64,{qr_base64}"
+
+    return TwoFactorSetupResponse(qr_uri=uri, secret=secret, qr_image=qr_image)
 
 
 @router.post("/2fa/confirm", response_model=TwoFactorConfirmResponse)
@@ -188,6 +199,28 @@ async def disable_2fa(
     logger.info(f"2FA disabled for user {current_user.id}")
 
     return {"message": "Two-factor authentication has been disabled."}
+
+
+@router.post("/2fa/dismiss-setup")
+async def dismiss_2fa_setup(
+    req: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Dismiss 2FA setup prompt — increments dismissal counter."""
+    if current_user.totp_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Two-factor authentication is already enabled.",
+        )
+
+    current_user.totp_setup_dismissals += 1
+    await db.commit()
+
+    return {
+        "dismissals_used": current_user.totp_setup_dismissals,
+        "dismissals_remaining": max(0, 3 - current_user.totp_setup_dismissals),
+    }
 
 
 # ─── 2FA Login Verification ─────────────────────────────────────────────────

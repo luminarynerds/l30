@@ -8,6 +8,7 @@
 import React from 'react'
 import { Shield, Check, ChevronRight } from 'lucide-react'
 import type { SecurityOverview } from '@/api/account-security-api'
+import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
 
 interface SecurityChecklistProps {
   overview: SecurityOverview
@@ -18,6 +19,10 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
   overview,
   onScrollTo,
 }) => {
+  const { simplifiedView, quietMode, focusMode } = useNeurodivergentUX()
+
+  // Hidden in Essentials Mode
+  if (simplifiedView) return null
 
   const items = [
     {

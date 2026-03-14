@@ -10,6 +10,7 @@ import { Shield, Loader2, Key } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { verify2FALogin, verify2FARecovery } from '@/api/account-security-api'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
 
 interface LocationState {
   pendingToken?: string
@@ -17,7 +18,8 @@ interface LocationState {
 }
 
 export default function TwoFactorVerifyPage(): React.ReactElement {
-  usePageTitle('Two-Factor Authentication')
+  const { simplifiedView } = useNeurodivergentUX()
+  usePageTitle(simplifiedView ? 'Extra login security' : 'Two-Factor Authentication')
   const navigate = useNavigate()
   const location = useLocation()
   const { completeLogin } = useAuth()
@@ -79,10 +81,12 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
             <Shield className="w-8 h-8 text-lsc-orange" />
           </div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-            {'Two-Factor Authentication'}
+            {simplifiedView ? 'Please confirm it\'s you' : 'Two-Factor Authentication'}
           </h1>
           <p className="text-lsc-dark/70 dark:text-earth-300">
-            {'Enter the code from your authenticator app to continue.'}
+            {simplifiedView
+              ? 'Enter the code from your phone app to continue.'
+              : 'Enter the code from your authenticator app to continue.'}
           </p>
         </div>
 
@@ -144,7 +148,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                 className="w-full text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               >
                 <Key className="w-4 h-4 inline mr-1" />
-                {'Use a recovery code instead'}
+                {simplifiedView ? 'Use a backup code instead' : 'Use a recovery code instead'}
               </button>
             </form>
           ) : (
