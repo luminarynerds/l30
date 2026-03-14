@@ -32,6 +32,7 @@ export default function AdminIndieContentPage() {
   const [statusFilter, setStatusFilter] = useState('')
   const [reviewingId, setReviewingId] = useState<number | null>(null)
   const [reviewNotes, setReviewNotes] = useState('')
+  const [ratingOverride, setRatingOverride] = useState('')
 
   const { data: stats } = useQuery<ContentStats>({
     queryKey: ['indie-content-stats'],
@@ -51,12 +52,13 @@ export default function AdminIndieContentPage() {
   })
 
   const reviewMutation = useMutation({
-    mutationFn: ({ id, decision, notes }: { id: number; decision: string; notes?: string }) =>
-      api.post(`${API_BASE}/indie/admin/content/${id}/review`, { decision, notes }),
+    mutationFn: ({ id, decision, notes, content_rating_override }: { id: number; decision: string; notes?: string; content_rating_override?: string }) =>
+      api.post(`${API_BASE}/indie/admin/content/${id}/review`, { decision, notes, ...(content_rating_override ? { content_rating_override } : {}) }),
     onSuccess: (_, { decision }) => {
       toast.success(`Content ${decision === 'approve' ? 'approved' : decision === 'reject' ? 'rejected' : 'flagged for revision'}`)
       setReviewingId(null)
       setReviewNotes('')
+      setRatingOverride('')
       queryClient.invalidateQueries({ queryKey: ['indie-admin-content'] })
       queryClient.invalidateQueries({ queryKey: ['indie-content-stats'] })
     },
@@ -155,6 +157,27 @@ export default function AdminIndieContentPage() {
                   <div className="flex gap-1 shrink-0">
                     {reviewingId === item.id ? (
                       <div className="flex flex-col gap-2">
+                        <select
+                          value={ratingOverride}
+                          onChange={(e) => setRatingOverride(e.target.value)}
+                          className="text-sm rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-2 py-1 w-48 text-earth-900 dark:text-earth-100"
+                        >
+                          <option value="">No rating</option>
+                          <option value="g">G - General</option>
+                          <option value="pg">PG - Parental Guidance</option>
+                          <option value="pg13">PG-13</option>
+                          <option value="t">Teen (13+)</option>
+                          <option value="r">R - Restricted (17+)</option>
+                          <option value="m">Mature (18+)</option>
+                          <option value="nc17">NC-17 - Adults Only</option>
+                          <option value="e">Everyone</option>
+                          <option value="e10">Everyone 10+</option>
+                        </select>
+                        {ratingOverride && item.content_rating && ratingOverride !== item.content_rating && (
+                          <span className="text-xs text-amber-600 dark:text-amber-400">
+                            Overriding author's "{item.content_rating.toUpperCase()}"
+                          </span>
+                        )}
                         <textarea
                           value={reviewNotes} onChange={(e) => setReviewNotes(e.target.value)}
                           placeholder="Notes (optional)"
@@ -162,18 +185,18 @@ export default function AdminIndieContentPage() {
                           rows={2}
                         />
                         <div className="flex gap-1">
-                          <button onClick={() => reviewMutation.mutate({ id: item.id, decision: 'approve', notes: reviewNotes })}
+                          <button onClick={() => reviewMutation.mutate({ id: item.id, decision: 'approve', notes: reviewNotes, content_rating_override: ratingOverride || undefined })}
                             className="px-2 py-1 text-xs bg-sage-500 text-white rounded hover:bg-sage-600">Approve</button>
-                          <button onClick={() => reviewMutation.mutate({ id: item.id, decision: 'reject', notes: reviewNotes })}
+                          <button onClick={() => reviewMutation.mutate({ id: item.id, decision: 'reject', notes: reviewNotes, content_rating_override: ratingOverride || undefined })}
                             className="px-2 py-1 text-xs bg-red-500 text-white rounded hover:bg-red-600">Reject</button>
-                          <button onClick={() => reviewMutation.mutate({ id: item.id, decision: 'needs_revision', notes: reviewNotes })}
+                          <button onClick={() => reviewMutation.mutate({ id: item.id, decision: 'needs_revision', notes: reviewNotes, content_rating_override: ratingOverride || undefined })}
                             className="px-2 py-1 text-xs bg-amber-500 text-white rounded hover:bg-amber-600">Revise</button>
-                          <button onClick={() => { setReviewingId(null); setReviewNotes('') }}
+                          <button onClick={() => { setReviewingId(null); setReviewNotes(''); setRatingOverride('') }}
                             className="px-2 py-1 text-xs border border-earth-300 dark:border-earth-600 rounded">Cancel</button>
                         </div>
                       </div>
                     ) : (
-                      <button onClick={() => setReviewingId(item.id)}
+                      <button onClick={() => { setReviewingId(item.id); setRatingOverride(item.content_rating || '') }}
                         className="flex items-center gap-1 px-3 py-1.5 text-xs bg-lsc-blue text-white rounded hover:bg-lsc-blue/90">
                         <Eye className="h-3 w-3" /> Review
                       </button>

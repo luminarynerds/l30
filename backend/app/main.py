@@ -9,6 +9,7 @@ from .core.exceptions import APIError
 from .core.rate_limit import limiter
 from .core.logging import setup_logging, get_logger
 from .core.monitoring import setup_sentry
+from .services.schedulers.main import init_scheduler
 from .middleware.logging_middleware import RequestLoggingMiddleware
 from .api.v1 import auth, catalog, releases, events, circulation, learning, staff, reading_minutes, cohorts, board, acquisition, inventory, reports, training, ai_settings, strategic
 from .api.v1 import reading, favorites, lifecycle, reading_programs
@@ -529,6 +530,10 @@ async def startup_event():
         "environment": settings.environment,
         "debug": settings.debug,
     })
+    try:
+        init_scheduler()
+    except Exception as e:
+        logger.error(f"Failed to start scheduler: {e}")
 
 
 @app.on_event("shutdown")

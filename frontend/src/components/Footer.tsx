@@ -96,7 +96,7 @@ export default function Footer() {
     { to: '/terms', label: t('footer.terms') },
     { to: '/accessibility', label: t('footer.accessibility') },
     { to: '/status', label: t('footer.status') },
-    { to: '/indie/dmca', label: t('nav.dmcaNotice', 'DMCA Notice') },
+    { to: '/indie/dmca', label: t('footer.dmcaNotice') },
   ]
 
   const socialLinks = [

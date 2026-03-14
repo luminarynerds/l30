@@ -181,7 +181,7 @@ function getStatusConfig(level: SystemStatusLevel): { border: string; bg: string
     major_outage: { border: 'border-red-400', bg: 'bg-red-50 dark:bg-red-900/20', dot: 'bg-red-600', text: 'text-red-900', subtext: 'text-red-700 dark:text-red-300', label: 'Major Outage' },
     maintenance: { border: 'border-earth-300 dark:border-earth-600', bg: 'bg-earth-50 dark:bg-earth-800/20', dot: 'bg-earth-500', text: 'text-earth-800', subtext: 'text-lsc-orange dark:text-lsc-orange-light', label: 'Scheduled Maintenance' },
   }
-  return configs[level]
+  return configs[level] ?? configs.operational
 }
 
 // ---------------------------------------------------------------------------
@@ -206,6 +206,7 @@ function ActiveIssuesSection({
   isStaff: boolean
   token: string
 }) {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [resolvingId, setResolvingId] = useState<number | null>(null)
   const [notes, setNotes] = useState('')
@@ -306,35 +307,38 @@ function ActiveIssuesSection({
 // Degradation Info
 // ---------------------------------------------------------------------------
 
-function DegradationSection({ degradation }: { degradation: { degraded_features: string[]; available_features: string[]; alternatives: Record<string, string> } }) {
+function DegradationSection({ degradation }: { degradation: { degraded_features?: string[] | null; available_features?: string[] | null; alternatives?: Record<string, string> | null } }) {
   const { t } = useTranslation();
+  const availableFeatures = degradation.available_features ?? []
+  const degradedFeatures = degradation.degraded_features ?? []
+  const alternatives = degradation.alternatives ?? {}
   return (
     <section>
       <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-3">{t('systemStatus.whatSWorkingWhatS')}</h2>
       <div className="grid md:grid-cols-2 gap-4">
-        {degradation.available_features.length > 0 && (
+        {availableFeatures.length > 0 && (
           <div className="border rounded-lg p-4 bg-green-50 dark:bg-green-900/20">
             <h3 className="font-medium text-green-800 dark:text-green-300 flex items-center gap-2">
               <CheckCircle className="w-4 h-4" aria-hidden="true" /> Working
             </h3>
             <ul className="mt-2 space-y-1 text-sm text-green-700 dark:text-green-300">
-              {degradation.available_features.map((f) => (
+              {availableFeatures.map((f) => (
                 <li key={f}>{f}</li>
               ))}
             </ul>
           </div>
         )}
-        {degradation.degraded_features.length > 0 && (
+        {degradedFeatures.length > 0 && (
           <div className="border rounded-lg p-4 bg-orange-50 dark:bg-orange-900/20">
             <h3 className="font-medium text-orange-800 dark:text-orange-300 flex items-center gap-2">
               <AlertTriangle className="w-4 h-4" aria-hidden="true" /> Affected
             </h3>
             <ul className="mt-2 space-y-1 text-sm text-orange-700 dark:text-orange-300">
-              {degradation.degraded_features.map((f) => (
+              {degradedFeatures.map((f) => (
                 <li key={f}>
                   {f}
-                  {degradation.alternatives[f] && (
-                    <span className="text-orange-600"> - Alternative: {degradation.alternatives[f]}</span>
+                  {alternatives[f] && (
+                    <span className="text-orange-600"> - Alternative: {alternatives[f]}</span>
                   )}
                 </li>
               ))}
@@ -557,8 +561,8 @@ function WebSocketHealthSection() {
         </div>
       )}
       <p className="text-xs text-earth-500 dark:text-earth-300 mt-2">
-        Total messages sent: {data.total_messages_sent.toLocaleString()} |
-        Total connections accepted: {data.total_connections_accepted.toLocaleString()}
+        Total messages sent: {(data.total_messages_sent ?? 0).toLocaleString()} |
+        Total connections accepted: {(data.total_connections_accepted ?? 0).toLocaleString()}
       </p>
     </section>
   )
@@ -575,6 +579,7 @@ function OfflineModeSection({
   token: string
   offlineStatus: { offline_mode_active: boolean; session_id?: number; started_at?: string; reason?: string } | undefined
 }) {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [reason, setReason] = useState('')
 

@@ -1,6 +1,8 @@
 import { lazy } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import RequireAuth from '../components/RequireAuth'
+import { useAuth } from '../contexts/AuthContext'
 
 const IndieCatalogPage = lazy(() => import('../pages/IndieCatalogPage'))
 const IndieDiscoverPage = lazy(() => import('../pages/IndieDiscoverPage'))
@@ -30,6 +32,48 @@ const IndieVerificationPage = lazy(() => import('../pages/IndieVerificationPage'
 const DmcaNoticePage = lazy(() => import('../pages/DmcaNoticePage'))
 const IndieMyCardsPage = lazy(() => import('../pages/IndieMyCardsPage'))
 
+/**
+ * Redirects /indie/vault to either the subscription management page (active subscribers)
+ * or the subscribe page (everyone else).
+ */
+function VaultRedirect(): React.ReactElement {
+  const { user } = useAuth()
+
+  const { data: card, isLoading } = useQuery<{
+    status: string
+    tier: string
+    expires_at: string
+    can_borrow: boolean
+  }>({
+    queryKey: ['ebook-access-card', 'my-card'],
+    queryFn: async () => {
+      const { fetchApi } = await import('@/lib/api-client')
+      return fetchApi('/ebook-access-cards/my-card')
+    },
+    enabled: !!user,
+    retry: false,
+    staleTime: 60_000,
+  })
+
+  // Not logged in — go to subscribe page
+  if (!user) {
+    return <Navigate to="/indie/vault/subscribe" replace />
+  }
+
+  // Still loading subscription status — show nothing briefly
+  if (isLoading) {
+    return <div className="flex justify-center py-12"><div className="animate-spin w-8 h-8 border-4 border-lsc-orange border-t-transparent rounded-full" /></div>
+  }
+
+  // Active subscription — go to management page
+  if (card && card.status === 'active') {
+    return <Navigate to="/indie/vault/my-subscription" replace />
+  }
+
+  // No subscription or inactive — go to subscribe page
+  return <Navigate to="/indie/vault/subscribe" replace />
+}
+
 export default function IndieRoutes(): React.ReactElement {
   return (
     <Routes>
@@ -55,7 +99,7 @@ export default function IndieRoutes(): React.ReactElement {
       <Route path="audiobooks/upload" element={<RequireAuth><IndieAudiobookFormPage /></RequireAuth>} />
       <Route path="audiobooks/new" element={<RequireAuth><IndieAudiobookFormPage /></RequireAuth>} />
       <Route path="audiobooks/:id" element={<IndieAudiobookDetailPage />} />
-      <Route path="vault" element={<Navigate to="/indie/vault/subscribe" replace />} />
+      <Route path="vault" element={<VaultRedirect />} />
       <Route path="vault/subscribe" element={<IndieVaultSubscriptionPage />} />
       <Route path="vault/my-subscription" element={<RequireAuth><IndieMySubscriptionPage /></RequireAuth>} />
       <Route path="pod/config" element={<RequireAuth><IndiePodConfigPage /></RequireAuth>} />

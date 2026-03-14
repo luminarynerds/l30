@@ -11,7 +11,6 @@ import {
   Star,
   Flame,
   Target,
-  ChevronRight,
   Loader2,
   Calendar,
 } from 'lucide-react'
@@ -101,16 +100,6 @@ export default function ReadingGamificationPage(): React.ReactElement {
     })
   }
 
-  const getBadgeColor = (type: string) => {
-    const colors: Record<string, string> = {
-      bronze: 'bg-amber-700 text-amber-100',
-      silver: 'bg-earth-400 text-earth-900 dark:text-earth-50',
-      gold: 'bg-yellow-500 text-yellow-900 dark:text-yellow-200',
-      platinum: 'bg-purple-400 text-purple-900 dark:text-purple-200',
-    }
-    return colors[type] || colors.bronze
-  }
-
   const isLoading = loadingBalance || loadingStats || loadingAchievements || loadingCommunity || loadingLeaderboard
 
   return (
@@ -131,17 +120,17 @@ export default function ReadingGamificationPage(): React.ReactElement {
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-6">
                 <div className="text-center">
-                  <p className="text-orange-200 text-sm">Total Minutes</p>
-                  <p className="text-3xl font-bold">{balance.total_minutes.toLocaleString()}</p>
+                  <p className="text-orange-200 text-sm">Minutes Logged</p>
+                  <p className="text-3xl font-bold">{balance?.minutes_logged?.toLocaleString() ?? 0}</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-orange-200 text-sm">Available</p>
-                  <p className="text-3xl font-bold">{balance.available_minutes.toLocaleString()}</p>
+                  <p className="text-orange-200 text-sm">Balance Owed</p>
+                  <p className="text-3xl font-bold">{balance?.balance?.toLocaleString() ?? 0}</p>
                 </div>
-                {balance.fine_reduction_value > 0 && (
+                {(balance?.pending_logs ?? 0) > 0 && (
                   <div className="text-center">
-                    <p className="text-orange-200 text-sm">Fine Credit</p>
-                    <p className="text-3xl font-bold">${balance.fine_reduction_value.toFixed(2)}</p>
+                    <p className="text-orange-200 text-sm">Pending Logs</p>
+                    <p className="text-3xl font-bold">{balance?.pending_logs ?? 0}</p>
                   </div>
                 )}
               </div>
@@ -197,7 +186,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                       </div>
                       <div>
                         <p className="text-sm text-earth-600 dark:text-earth-300">Total Minutes</p>
-                        <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{stats.total_minutes.toLocaleString()}</p>
+                        <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{(stats?.total_approved_minutes ?? 0).toLocaleString()}</p>
                       </div>
                     </div>
                   </div>
@@ -208,7 +197,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                       </div>
                       <div>
                         <p className="text-sm text-earth-600 dark:text-earth-300">Books Read</p>
-                        <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{stats.total_books}</p>
+                        <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{stats?.unique_books ?? 0}</p>
                       </div>
                     </div>
                   </div>
@@ -219,7 +208,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                       </div>
                       <div>
                         <p className="text-sm text-earth-600 dark:text-earth-300">Current Streak</p>
-                        <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{stats.current_streak} days</p>
+                        <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{stats?.streak ?? 0} days</p>
                       </div>
                     </div>
                   </div>
@@ -229,50 +218,54 @@ export default function ReadingGamificationPage(): React.ReactElement {
                         <Target className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                       </div>
                       <div>
-                        <p className="text-sm text-earth-600 dark:text-earth-300">Avg/Day</p>
-                        <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{stats.avg_minutes_per_day.toFixed(0)} min</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300">XP / Level</p>
+                        <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{stats?.xp ?? 0} XP (Lv {stats?.level ?? 1})</p>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Monthly Progress */}
+                {/* XP Progress to Next Level */}
                 <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6">
                   <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4 flex items-center gap-2">
-                    <Calendar className="w-5 h-5 text-lsc-orange" />
-                    Reading by Month
+                    <Star className="w-5 h-5 text-lsc-orange" />
+                    Level {stats?.level ?? 1} Progress
                   </h3>
-                  <div className="space-y-3">
-                    {stats.reading_by_month?.slice(-6).map((month) => (
-                      <div key={month.month} className="flex items-center gap-4">
-                        <span className="w-20 text-sm text-earth-600 dark:text-earth-300">{month.month}</span>
-                        <div className="flex-1 bg-earth-200 dark:bg-earth-700 rounded-full h-4">
-                          <div
-                            className="bg-lsc-orange h-4 rounded-full"
-                            style={{ width: `${Math.min(100, (month.minutes / Math.max(...stats.reading_by_month.map(m => m.minutes))) * 100)}%` }}
-                          />
-                        </div>
-                        <span className="w-20 text-right text-sm font-medium text-earth-900 dark:text-earth-100">
-                          {month.minutes.toLocaleString()} min
-                        </span>
-                      </div>
-                    ))}
+                  <div className="mb-2">
+                    <div className="flex items-center justify-between text-sm mb-1">
+                      <span className="text-earth-600 dark:text-earth-300">
+                        {stats?.xp ?? 0} / {(stats?.xp ?? 0) + (stats?.xp_to_next_level ?? 100)} XP
+                      </span>
+                      <span className="font-medium text-earth-900 dark:text-earth-100">
+                        {stats?.xp_to_next_level != null && (stats.xp ?? 0) + stats.xp_to_next_level > 0
+                          ? (((stats.xp ?? 0) / ((stats.xp ?? 0) + stats.xp_to_next_level)) * 100).toFixed(0)
+                          : 0}%
+                      </span>
+                    </div>
+                    <div className="bg-earth-200 dark:bg-earth-700 rounded-full h-4">
+                      <div
+                        className="bg-gradient-to-r from-lsc-orange to-orange-500 h-4 rounded-full transition-all"
+                        style={{ width: `${stats?.xp_to_next_level != null && (stats.xp ?? 0) + stats.xp_to_next_level > 0 ? Math.min(100, ((stats.xp ?? 0) / ((stats.xp ?? 0) + stats.xp_to_next_level)) * 100) : 0}%` }}
+                      />
+                    </div>
                   </div>
                 </div>
 
-                {/* Favorite Genres */}
-                {stats.favorite_genres && stats.favorite_genres.length > 0 && (
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6">
-                    <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4">Favorite Genres</h3>
-                    <div className="flex flex-wrap gap-2">
-                      {stats.favorite_genres.map((genre) => (
-                        <span key={genre} className="px-3 py-1 bg-lsc-orange/20 text-lsc-orange rounded-full text-sm">
-                          {genre}
-                        </span>
-                      ))}
-                    </div>
+                {/* Additional Stats */}
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5 text-center">
+                    <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">{stats?.longest_streak ?? 0}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">Longest Streak (days)</p>
                   </div>
-                )}
+                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5 text-center">
+                    <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">{stats?.total_submissions ?? 0}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">Total Submissions</p>
+                  </div>
+                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5 text-center">
+                    <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">{stats?.notes_written ?? 0}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">Notes Written</p>
+                  </div>
+                </div>
               </div>
             ) : (
               <div className="text-center py-12">
@@ -308,8 +301,8 @@ export default function ReadingGamificationPage(): React.ReactElement {
               <div className="divide-y divide-earth-200 dark:divide-earth-700">
                 {leaderboard?.map((entry, index) => (
                   <div
-                    key={entry.user_id}
-                    className={`p-4 flex items-center gap-4 ${entry.user_id === user?.id ? 'bg-lsc-orange/10' : ''}`}
+                    key={`${entry.rank}-${entry.display_name}`}
+                    className="p-4 flex items-center gap-4"
                   >
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
                       index === 0 ? 'bg-yellow-500 text-yellow-900 dark:text-yellow-200' :
@@ -320,14 +313,14 @@ export default function ReadingGamificationPage(): React.ReactElement {
                       {entry.rank}
                     </div>
                     <div className="flex-1">
-                      <p className="font-medium text-earth-900 dark:text-earth-100">{entry.user_name}</p>
+                      <p className="font-medium text-earth-900 dark:text-earth-100">{entry?.display_name ?? 'Reader'}</p>
                       <div className="flex items-center gap-3 text-sm text-earth-600 dark:text-earth-300">
-                        <span>{entry.books_completed} books</span>
-                        <span>{entry.achievements_count} badges</span>
+                        <span>{entry?.books_completed ?? 0} books</span>
+                        <span>{entry?.achievements_count ?? 0} badges</span>
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-lg font-bold text-lsc-orange">{entry.minutes_read.toLocaleString()}</p>
+                      <p className="text-lg font-bold text-lsc-orange">{(entry?.minutes_read ?? 0).toLocaleString()}</p>
                       <p className="text-xs text-earth-600 dark:text-earth-300">minutes</p>
                     </div>
                   </div>
@@ -350,39 +343,29 @@ export default function ReadingGamificationPage(): React.ReactElement {
                   <div
                     key={achievement.id}
                     className={`bg-white dark:bg-earth-800 rounded-lg shadow-sm border p-5 ${
-                      achievement.earned_at
+                      achievement?.earned
                         ? 'border-lsc-orange'
                         : 'border-earth-200 dark:border-earth-700 opacity-60'
                     }`}
                   >
                     <div className="flex items-start gap-4">
                       <div className={`w-14 h-14 rounded-full flex items-center justify-center ${
-                        achievement.earned_at ? getBadgeColor(achievement.badge_type) : 'bg-earth-200 dark:bg-earth-700'
+                        achievement?.earned ? 'bg-lsc-orange text-white' : 'bg-earth-200 dark:bg-earth-700'
                       }`}>
-                        <Medal className={`w-7 h-7 ${achievement.earned_at ? '' : 'text-earth-500 dark:text-earth-300'}`} />
+                        <Medal className={`w-7 h-7 ${achievement?.earned ? '' : 'text-earth-500 dark:text-earth-300'}`} />
                       </div>
                       <div className="flex-1">
-                        <h4 className="font-semibold text-earth-900 dark:text-earth-100">{achievement.name}</h4>
-                        <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{achievement.description}</p>
-                        {achievement.earned_at ? (
+                        <h4 className="font-semibold text-earth-900 dark:text-earth-100">{achievement?.name}</h4>
+                        <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{achievement?.description}</p>
+                        <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">{achievement?.xp ?? 0} XP</p>
+                        {achievement?.earned && achievement?.earned_at ? (
                           <p className="text-xs text-green-600 dark:text-green-400 mt-2 flex items-center gap-1">
                             <Star className="w-3 h-3" />
                             Earned {new Date(achievement.earned_at).toLocaleDateString()}
                           </p>
-                        ) : (
-                          <div className="mt-3">
-                            <div className="flex items-center justify-between text-xs text-earth-600 dark:text-earth-300 mb-1">
-                              <span>Progress</span>
-                              <span>{achievement.progress_percentage}%</span>
-                            </div>
-                            <div className="bg-earth-200 dark:bg-earth-700 rounded-full h-2">
-                              <div
-                                className="bg-lsc-orange h-2 rounded-full"
-                                style={{ width: `${achievement.progress_percentage}%` }}
-                              />
-                            </div>
-                          </div>
-                        )}
+                        ) : !achievement?.earned ? (
+                          <p className="text-xs text-earth-500 dark:text-earth-400 mt-2">Not yet earned</p>
+                        ) : null}
                       </div>
                     </div>
                   </div>
@@ -401,26 +384,12 @@ export default function ReadingGamificationPage(): React.ReactElement {
               </div>
             ) : community ? (
               <div className="space-y-6">
-                {/* Community Goal Progress */}
-                <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6">
-                  <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4">Community Reading Goal</h3>
-                  <div className="mb-4">
-                    <div className="flex items-center justify-between text-sm mb-2">
-                      <span className="text-earth-600 dark:text-earth-300">
-                        {community.community_progress.toLocaleString()} / {community.community_goal.toLocaleString()} minutes
-                      </span>
-                      <span className="font-medium text-earth-900 dark:text-earth-100">
-                        {((community.community_progress / community.community_goal) * 100).toFixed(1)}%
-                      </span>
-                    </div>
-                    <div className="bg-earth-200 dark:bg-earth-700 rounded-full h-4">
-                      <div
-                        className="bg-gradient-to-r from-lsc-orange to-orange-500 h-4 rounded-full transition-all"
-                        style={{ width: `${Math.min(100, (community.community_progress / community.community_goal) * 100)}%` }}
-                      />
-                    </div>
+                {/* Community Message */}
+                {community?.message && (
+                  <div className="bg-gradient-to-r from-lsc-orange to-orange-600 rounded-xl p-6 text-white text-center">
+                    <p className="text-xl font-semibold">{community.message}</p>
                   </div>
-                </div>
+                )}
 
                 {/* Community Stats */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -428,48 +397,24 @@ export default function ReadingGamificationPage(): React.ReactElement {
                     <div className="w-12 h-12 rounded-full bg-earth-100 dark:bg-earth-800/30 mx-auto mb-3 flex items-center justify-center">
                       <Clock className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
                     </div>
-                    <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">{community.total_community_minutes.toLocaleString()}</p>
+                    <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">{(community?.total_minutes ?? 0).toLocaleString()}</p>
                     <p className="text-sm text-earth-600 dark:text-earth-300">Total Minutes Read</p>
                   </div>
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5 text-center">
                     <div className="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/30 mx-auto mb-3 flex items-center justify-center">
-                      <Users className="w-6 h-6 text-green-600 dark:text-green-400" />
+                      <Calendar className="w-6 h-6 text-green-600 dark:text-green-400" />
                     </div>
-                    <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">{community.total_readers}</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">Total Readers</p>
+                    <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">{(community?.monthly_minutes ?? 0).toLocaleString()}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">Minutes This Month</p>
                   </div>
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5 text-center">
                     <div className="w-12 h-12 rounded-full bg-orange-100 dark:bg-orange-900/30 mx-auto mb-3 flex items-center justify-center">
-                      <Flame className="w-6 h-6 text-orange-600 dark:text-orange-400" />
+                      <Users className="w-6 h-6 text-orange-600 dark:text-orange-400" />
                     </div>
-                    <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">{community.active_readers_today}</p>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">Active Today</p>
+                    <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">{community?.active_readers_this_month ?? 0}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">Active Readers This Month</p>
                   </div>
                 </div>
-
-                {/* Recent Milestones */}
-                {community.recent_milestones && community.recent_milestones.length > 0 && (
-                  <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6">
-                    <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4 flex items-center gap-2">
-                      <Star className="w-5 h-5 text-lsc-orange" />
-                      Recent Achievements
-                    </h3>
-                    <div className="space-y-3">
-                      {community.recent_milestones.map((milestone, index) => (
-                        <div key={index} className="flex items-center justify-between p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
-                          <div className="flex items-center gap-3">
-                            <Award className="w-5 h-5 text-lsc-orange" />
-                            <div>
-                              <p className="font-medium text-earth-900 dark:text-earth-100">{milestone.user_name}</p>
-                              <p className="text-sm text-earth-600 dark:text-earth-300">{milestone.milestone}</p>
-                            </div>
-                          </div>
-                          <span className="text-xs text-earth-500 dark:text-earth-300">{new Date(milestone.achieved_at).toLocaleDateString()}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
             ) : null}
           </>

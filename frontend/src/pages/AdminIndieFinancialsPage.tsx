@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { DollarSign, CreditCard, ArrowUpRight, Loader2, Send, Download, FileText, Printer } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { StaffLayout } from '../components/staff/StaffLayout';
+import ConfirmDialog from '@/components/ConfirmDialog'
 import api from '@/api/client'
 import { API_BASE } from '@/api/types'
 
@@ -48,6 +49,7 @@ async function downloadExport(endpoint: string, filename: string) {
 export default function AdminIndieFinancialsPage() {
   const queryClient = useQueryClient()
   const [txPage, setTxPage] = useState(1)
+  const [showPayoutConfirm, setShowPayoutConfirm] = useState(false)
 
   const { data: stats, isLoading: statsLoading } = useQuery<FinancialStats>({
     queryKey: ['indie-financial-stats'],
@@ -118,7 +120,7 @@ export default function AdminIndieFinancialsPage() {
             <DollarSign className="h-6 w-6" /> Indie Financials
           </h1>
           <button
-            onClick={() => batchPayoutMutation.mutate()}
+            onClick={() => setShowPayoutConfirm(true)}
             disabled={batchPayoutMutation.isPending || !queue?.queue.length}
             className="flex items-center gap-2 px-4 py-2 bg-sage-600 text-white rounded-md hover:bg-sage-700 disabled:opacity-50 text-sm"
           >
@@ -249,6 +251,21 @@ export default function AdminIndieFinancialsPage() {
           )}
       </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={showPayoutConfirm}
+        title="Run Batch Payout?"
+        message="This will process payouts to all eligible authors. This action cannot be undone."
+        confirmText="Confirm Payout"
+        cancelText="Cancel"
+        confirmVariant="warning"
+        loading={batchPayoutMutation.isPending}
+        onConfirm={() => {
+          batchPayoutMutation.mutate()
+          setShowPayoutConfirm(false)
+        }}
+        onCancel={() => setShowPayoutConfirm(false)}
+      />
     </StaffLayout>
   )
 }

@@ -62,6 +62,7 @@ class ContentStatsResponse(BaseModel):
 class ReviewAction(BaseModel):
     decision: str  # approve, reject, needs_revision
     notes: Optional[str] = None
+    content_rating_override: Optional[str] = None  # Staff override for content rating
 
 
 def _require_admin(user: User):
@@ -161,8 +162,22 @@ async def review_content(
     if not new_status:
         raise HTTPException(status_code=400, detail="Invalid decision")
 
+    # Apply content rating override if provided
+    if action.content_rating_override:
+        try:
+            ebook.content_rating = ContentRating(action.content_rating_override)
+            logger.info(
+                "Admin content rating override: ebook=%s, new_rating=%s, reviewer=%s",
+                ebook_id, action.content_rating_override, current_user.id,
+            )
+        except ValueError:
+            raise HTTPException(status_code=400, detail=f"Invalid content rating: {action.content_rating_override}")
+
     ebook.submission_status = new_status
     await db.commit()
     action_map = {"approve": "INDIE_CONTENT_APPROVED", "reject": "INDIE_CONTENT_REJECTED", "needs_revision": "INDIE_CONTENT_REVISION_REQUESTED"}
-    await log_indie_action(db, current_user.id, action_map.get(action.decision, "INDIE_CONTENT_APPROVED"), "indie_ebook", ebook_id, {"decision": action.decision, "title": ebook.title})
+    details = {"decision": action.decision, "title": ebook.title}
+    if action.content_rating_override:
+        details["content_rating_override"] = action.content_rating_override
+    await log_indie_action(db, current_user.id, action_map.get(action.decision, "INDIE_CONTENT_APPROVED"), "indie_ebook", ebook_id, details)
     return {"status": action.decision, "ebook_id": ebook_id}

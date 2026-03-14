@@ -17,13 +17,13 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
 
-from sqlalchemy import and_, func, select, extract
+from sqlalchemy import and_, case, func, select, extract
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.board.report import BoardReport, BoardReportTemplate, BoardReportSchedule
-from ..models.circulation import Checkout, Hold
+from ..models.circulation import Checkout, Hold, HoldStatus
 from ..models.fine import Fine, FineStatus
-from ..models.user import User
+from ..models.user import User, UserRole
 from ..models.catalog import CatalogItem
 from ..models.inventory import ItemCopy
 from .financial_reports_service import FinancialReportsService
@@ -124,7 +124,7 @@ class BoardReportService:
         query = select(
             func.count(Checkout.id).label("total_checkouts"),
             func.sum(
-                func.case(
+                case(
                     (Checkout.returned_at.isnot(None), 1),
                     else_=0
                 )
@@ -206,7 +206,7 @@ class BoardReportService:
             and_(
                 User.created_at >= start_date,
                 User.created_at <= end_date,
-                User.user_type == "patron",
+                User.role == UserRole.PATRON,
             )
         )
 
@@ -250,19 +250,20 @@ class BoardReportService:
         result = await self.db.execute(total_items_query)
         total_items = result.scalar() or 0
 
-        # Checked out items
-        checked_out_query = select(func.count(ItemCopy.id)).where(
-            ItemCopy.checkout_status == "checked_out"
+        # Checked out items (have an active/overdue checkout with no return)
+        checked_out_query = select(
+            func.count(func.distinct(Checkout.item_copy_id))
+        ).where(
+            and_(
+                Checkout.returned_at.is_(None),
+                Checkout.status.in_(["active", "overdue"]),
+            )
         )
         result = await self.db.execute(checked_out_query)
         checked_out_items = result.scalar() or 0
 
-        # Available items
-        available_query = select(func.count(ItemCopy.id)).where(
-            ItemCopy.checkout_status == "available"
-        )
-        result = await self.db.execute(available_query)
-        available_items = result.scalar() or 0
+        # Available items = total minus checked out
+        available_items = total_items - checked_out_items
 
         # Total titles
         titles_query = select(func.count(func.distinct(CatalogItem.id)))
@@ -297,7 +298,7 @@ class BoardReportService:
         # Active holds
         active_holds_query = select(func.count(Hold.id)).where(
             and_(
-                Hold.status == "active",
+                Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
                 Hold.created_at <= end_date,
             )
         )

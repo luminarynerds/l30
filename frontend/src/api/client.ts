@@ -29,7 +29,7 @@ const api = {
       const qs = searchParams.toString()
       if (qs) finalUrl += (url.includes('?') ? '&' : '?') + qs
     }
-    const res = await fetch(finalUrl, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+    const res = await fetch(finalUrl, { credentials: 'include', headers: token ? { Authorization: `Bearer ${token}` } : {} })
     if (!res.ok) {
       const err = await res.json().catch(() => ({ detail: 'Request failed' }))
       throw { status: res.status, message: err.detail || 'Request failed' }
@@ -40,6 +40,7 @@ const api = {
     const token = getAccessToken()
     const res = await fetch(url, {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: data ? JSON.stringify(data) : null,
     })
@@ -53,6 +54,7 @@ const api = {
     const token = getAccessToken()
     const res = await fetch(url, {
       method: 'PUT',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify(data),
     })
@@ -66,6 +68,7 @@ const api = {
     const token = getAccessToken()
     const res = await fetch(url, {
       method: 'PATCH',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify(data),
     })
@@ -79,6 +82,7 @@ const api = {
     const token = getAccessToken()
     const res = await fetch(url, {
       method: "DELETE",
+      credentials: 'include',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     })
     if (!res.ok) {

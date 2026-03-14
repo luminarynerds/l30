@@ -55,16 +55,18 @@ async def verify_reading_programs():
         print("\n📚 ACTIVE PROGRAMS")
         print("-" * 80)
 
+        from datetime import date
+        current_year = date.today().year
         active_programs = {
-            "Active Summer Reading Challenge 2026 - Kids": {
+            f"Active Summer Reading Challenge {current_year - 1}-{current_year} - Kids": {
                 "type": "summer",
                 "target_age": "Children (0-12)",
             },
-            "Active Summer Reading Challenge 2026 - Teens": {
+            f"Active Summer Reading Challenge {current_year - 1}-{current_year} - Teens": {
                 "type": "summer",
                 "target_age": "Teens (13-18)",
             },
-            "Active Summer Reading Challenge 2026 - Adults": {
+            f"Active Summer Reading Challenge {current_year - 1}-{current_year} - Adults": {
                 "type": "summer",
                 "target_age": "Adults (18+)",
             },
