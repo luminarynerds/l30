@@ -49,6 +49,7 @@ dependencies = [
     "opentelemetry-instrumentation-redis>=0.41b0",
     "opentelemetry-instrumentation-httpx>=0.41b0",
     "opentelemetry-exporter-otlp>=1.20.0",
+    "pyotp>=2.9.0",
 ]
 
 [project.optional-dependencies]
