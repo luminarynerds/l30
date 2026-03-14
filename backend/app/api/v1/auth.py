@@ -40,6 +40,58 @@ from ...schemas.patron import PatronResponse
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+# ---------------------------------------------------------------------------
+# Known Device Redis Cache Helpers
+# ---------------------------------------------------------------------------
+KNOWN_DEVICE_CACHE_TTL = 3600  # 1 hour
+
+
+def _known_device_cache_key(user_id: int, device_hash: str) -> str:
+    """Build Redis key for a known device lookup."""
+    return f"known_device:{user_id}:{device_hash}"
+
+
+async def _get_known_device_cached(user_id: int, device_hash: str) -> Optional[dict]:
+    """Check Redis for a cached known device record.
+
+    Returns the cached dict on hit, or None on miss / Redis error.
+    """
+    from ...core.cache import get_cached
+    try:
+        return await get_cached(_known_device_cache_key(user_id, device_hash))
+    except Exception:
+        return None
+
+
+async def _set_known_device_cached(
+    user_id: int, device_hash: str, device_data: dict
+) -> None:
+    """Write a known device record into Redis (fire-and-forget on error)."""
+    from ...core.cache import set_cached
+    try:
+        await set_cached(
+            _known_device_cache_key(user_id, device_hash),
+            device_data,
+            ttl_seconds=KNOWN_DEVICE_CACHE_TTL,
+        )
+    except Exception:
+        pass  # Redis down — no-op, DB remains source of truth
+
+
+async def _invalidate_known_device_cache(
+    user_id: int, device_hash: str
+) -> None:
+    """Delete a single known-device cache entry."""
+    from ...core.cache import get_redis
+    try:
+        client = await get_redis()
+        if client:
+            await client.delete(_known_device_cache_key(user_id, device_hash))
+    except Exception:
+        pass
+
+
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 settings = get_settings()
 
@@ -449,14 +501,41 @@ async def login(
         ip = request.client.host if request.client else ""
         device_hash = compute_device_hash(ua, ip)
 
-        trusted_device = await db.execute(
-            select(KnownDevice).where(
-                KnownDevice.user_id == user.id,
-                KnownDevice.device_hash == device_hash,
-                KnownDevice.trusted_until > datetime.now(timezone.utc),
+        # Check Redis cache first for trusted device status
+        cached = await _get_known_device_cached(user.id, device_hash)
+        trusted = None
+        if cached and cached.get("trusted_until"):
+            from dateutil.parser import isoparse
+            try:
+                trusted_until = isoparse(cached["trusted_until"])
+                if trusted_until > datetime.now(timezone.utc):
+                    # Cache hit: device is trusted — still need DB object to update last_seen
+                    trusted_device = await db.execute(
+                        select(KnownDevice).where(
+                            KnownDevice.user_id == user.id,
+                            KnownDevice.device_hash == device_hash,
+                        )
+                    )
+                    trusted = trusted_device.scalar_one_or_none()
+            except (ValueError, TypeError):
+                pass  # malformed cache entry — fall through to DB
+
+        if trusted is None:
+            # Cache miss or stale — query DB with trusted_until filter
+            trusted_device = await db.execute(
+                select(KnownDevice).where(
+                    KnownDevice.user_id == user.id,
+                    KnownDevice.device_hash == device_hash,
+                    KnownDevice.trusted_until > datetime.now(timezone.utc),
+                )
             )
-        )
-        trusted = trusted_device.scalar_one_or_none()
+            trusted = trusted_device.scalar_one_or_none()
+            # Populate cache regardless of result
+            if trusted:
+                await _set_known_device_cached(user.id, device_hash, {
+                    "id": trusted.id,
+                    "trusted_until": trusted.trusted_until.isoformat() if trusted.trusted_until else None,
+                })
 
         if not trusted:
             # Not trusted — require 2FA
@@ -475,18 +554,42 @@ async def login(
     ip = request.client.host if request.client else ""
     device_hash = compute_device_hash(ua, ip)
 
-    existing_device = await db.execute(
-        select(KnownDevice).where(
-            KnownDevice.user_id == user.id,
-            KnownDevice.device_hash == device_hash,
-        )
-    )
-    known = existing_device.scalar_one_or_none()
+    # Check Redis cache first to avoid DB query on repeat logins
+    cached_device = await _get_known_device_cached(user.id, device_hash)
+    is_known = False
 
-    if known:
-        known.last_seen_at = datetime.now(timezone.utc)
+    if cached_device:
+        # Cache hit — device is known; update last_seen via lightweight UPDATE
+        from sqlalchemy import update
+        await db.execute(
+            update(KnownDevice)
+            .where(
+                KnownDevice.user_id == user.id,
+                KnownDevice.device_hash == device_hash,
+            )
+            .values(last_seen_at=datetime.now(timezone.utc))
+        )
+        is_known = True
     else:
-        # New device
+        # Cache miss — query DB
+        existing_device = await db.execute(
+            select(KnownDevice).where(
+                KnownDevice.user_id == user.id,
+                KnownDevice.device_hash == device_hash,
+            )
+        )
+        known = existing_device.scalar_one_or_none()
+        if known:
+            known.last_seen_at = datetime.now(timezone.utc)
+            is_known = True
+            # Populate cache on DB hit
+            await _set_known_device_cached(user.id, device_hash, {
+                "id": known.id,
+                "trusted_until": known.trusted_until.isoformat() if known.trusted_until else None,
+            })
+
+    if not is_known:
+        # New device — add to DB and invalidate cache
         friendly = parse_user_agent(ua)
         db.add(KnownDevice(
             user_id=user.id,
@@ -494,6 +597,7 @@ async def login(
             friendly_name=friendly,
             ip_address=ip,
         ))
+        await _invalidate_known_device_cache(user.id, device_hash)
         db.add(AuditLog(
             admin_id=user.id,
             target_user_id=user.id,

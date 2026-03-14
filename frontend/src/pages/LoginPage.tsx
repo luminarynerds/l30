@@ -394,9 +394,9 @@ export default function LoginPage(): React.ReactElement {
         <div className="flex items-center justify-center gap-2 mt-4 text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
           <Shield className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
           <p>
-            {'Your account is protected with encryption and two-factor authentication.'}{' '}
+            {t('accountSecurity.loginTrustLine')}{' '}
             <a href="/privacy" className="text-lsc-orange dark:text-lsc-orange-light hover:underline focus:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded">
-              {'Learn more'}
+              {t('accountSecurity.learnMore')}
             </a>
           </p>
         </div>

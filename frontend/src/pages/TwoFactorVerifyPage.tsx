@@ -11,6 +11,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { verify2FALogin, verify2FARecovery } from '@/api/account-security-api'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
+import { useTranslation } from '@/i18n'
 
 interface LocationState {
   pendingToken?: string
@@ -19,7 +20,8 @@ interface LocationState {
 
 export default function TwoFactorVerifyPage(): React.ReactElement {
   const { simplifiedView } = useNeurodivergentUX()
-  usePageTitle(simplifiedView ? 'Extra login security' : 'Two-Factor Authentication')
+  const { t } = useTranslation()
+  usePageTitle(simplifiedView ? 'Extra login security' : t('accountSecurity.verify.title'))
   const navigate = useNavigate()
   const location = useLocation()
   const { completeLogin } = useAuth()
@@ -81,12 +83,12 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
             <Shield className="w-8 h-8 text-lsc-orange" />
           </div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-            {simplifiedView ? 'Please confirm it\'s you' : 'Two-Factor Authentication'}
+            {simplifiedView ? 'Please confirm it\'s you' : t('accountSecurity.verify.title')}
           </h1>
           <p className="text-lsc-dark/70 dark:text-earth-300">
             {simplifiedView
               ? 'Enter the code from your phone app to continue.'
-              : 'Enter the code from your authenticator app to continue.'}
+              : t('accountSecurity.verify.subtitle')}
           </p>
         </div>
 
@@ -95,7 +97,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
             <form onSubmit={handleVerify} className="space-y-6">
               <div>
                 <label htmlFor="totp-code" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Authentication Code
+                  {t('accountSecurity.verify.authCode')}
                 </label>
                 <input
                   id="totp-code"
@@ -120,7 +122,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                   className="w-4 h-4 rounded border-sage/30 text-lsc-orange focus:ring-lsc-orange"
                 />
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  {"Don't ask again on this device for 30 days"}
+                  {t('accountSecurity.verify.trustDevice')}
                 </span>
               </label>
 
@@ -138,7 +140,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                 {loading ? (
                   <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
                 ) : (
-                  'Verify'
+                  t('accountSecurity.verify.verify')
                 )}
               </button>
 
@@ -148,14 +150,14 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                 className="w-full text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               >
                 <Key className="w-4 h-4 inline mr-1" />
-                {simplifiedView ? 'Use a backup code instead' : 'Use a recovery code instead'}
+                {simplifiedView ? 'Use a backup code instead' : t('accountSecurity.verify.useRecovery')}
               </button>
             </form>
           ) : (
             <form onSubmit={handleRecovery} className="space-y-6">
               <div>
                 <label htmlFor="recovery-code" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Recovery Code
+                  {t('accountSecurity.verify.recoveryCode')}
                 </label>
                 <input
                   id="recovery-code"
@@ -168,7 +170,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                   required
                 />
                 <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
-                  Enter one of the recovery codes you saved when setting up 2FA.
+                  {t('accountSecurity.verify.recoveryCodeHint')}
                 </p>
               </div>
 
@@ -186,7 +188,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                 {loading ? (
                   <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
                 ) : (
-                  'Use Recovery Code'
+                  t('accountSecurity.verify.useRecoveryCode')
                 )}
               </button>
 
@@ -195,14 +197,14 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                 onClick={() => { setShowRecovery(false); setError('') }}
                 className="w-full text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
               >
-                Back to authenticator code
+                {t('accountSecurity.verify.backToAuth')}
               </button>
             </form>
           )}
         </div>
 
         <p className="text-center mt-6 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
-          <a href="/login" className="text-lsc-orange hover:underline">Back to sign in</a>
+          <a href="/login" className="text-lsc-orange hover:underline">{t('accountSecurity.verify.backToSignIn')}</a>
         </p>
       </div>
     </div>
