@@ -155,16 +155,25 @@ export default function ProgramCard({
         )}
 
         {/* Action button */}
-        {!isRegistered && program.is_active && (
-          <Button variant="primary"
-            onClick={(e) => {
-              e.stopPropagation()
-              onRegister(program)
-            }}
-          >
-            Join Program
-          </Button>
-        )}
+        {!isRegistered && program.is_active && (() => {
+          const now = new Date()
+          const start = new Date(program.start_date)
+          const hasStarted = now >= start
+          return hasStarted ? (
+            <Button variant="primary"
+              onClick={(e) => {
+                e.stopPropagation()
+                onRegister(program)
+              }}
+            >
+              Join Program
+            </Button>
+          ) : (
+            <div className="px-3 py-2 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs font-medium rounded-lg text-center">
+              Registration opens {start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+            </div>
+          )
+        })()}
       </div>
     </div>
   )

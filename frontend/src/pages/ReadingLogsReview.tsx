@@ -52,6 +52,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
   const [reviewingId, setReviewingId] = useState<number | null>(null)
   const [rejectionReason, setRejectionReason] = useState("")
   const [showRejectModal, setShowRejectModal] = useState<number | null>(null)
+  const [hasMore, setHasMore] = useState(false)
 
   const fetchData = useCallback(async () => {
     if (!token) return
@@ -73,6 +74,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
         }).catch(() => ({ items: [] })),
       ])
       setLogs(logsRes)
+      setHasMore(Array.isArray(logsRes) && logsRes.length >= 50)
       setStats(statsRes)
       setPrograms(programsRes.items || [])
     } catch (_err) {
@@ -233,6 +235,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                 </div>
 
                 {logs.length > 0 ? (
+                  <>
                   <div className="divide-y divide-lsc-border dark:divide-earth-700">
                     {logs.map((log) => (
                       <div key={log.id} className="p-4 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
@@ -295,6 +298,12 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                       </div>
                     ))}
                   </div>
+                  {hasMore && (
+                    <div className="p-3 text-center text-sm text-lsc-dark/60 dark:text-lsc-cream/60 border-t border-lsc-border dark:border-earth-700">
+                      Showing first 50 pending logs
+                    </div>
+                  )}
+                  </>
                 ) : (
                   <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
                     <CheckCircle aria-hidden="true" className="w-12 h-12 mx-auto mb-2 text-lsc-orange" />

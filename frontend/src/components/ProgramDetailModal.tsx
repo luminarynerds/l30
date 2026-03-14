@@ -156,14 +156,23 @@ export default function ProgramDetailModal({
             >
               Close
             </button>
-            {!isRegistered && program.is_active && (
-              <button
-                onClick={() => onRegister(program)}
-                className="flex-1 px-4 py-3 min-h-[48px] bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl shadow-md hover:shadow-lg active:shadow-sm transition-all font-semibold touch-manipulation"
-              >
-                Join Program
-              </button>
-            )}
+            {!isRegistered && program.is_active && (() => {
+              const now = new Date()
+              const start = new Date(program.start_date)
+              const hasStarted = now >= start
+              return hasStarted ? (
+                <button
+                  onClick={() => onRegister(program)}
+                  className="flex-1 px-4 py-3 min-h-[48px] bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl shadow-md hover:shadow-lg active:shadow-sm transition-all font-semibold touch-manipulation"
+                >
+                  Join Program
+                </button>
+              ) : (
+                <div className="flex-1 px-4 py-3 min-h-[48px] bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-xl text-center font-medium flex items-center justify-center">
+                  Registration opens {start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                </div>
+              )
+            })()}
           </div>
         </div>
       </div>

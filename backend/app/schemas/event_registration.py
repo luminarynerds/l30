@@ -25,7 +25,6 @@ class RegistrationCreate(BaseModel):
 class RegistrationResponse(BaseModel):
     id: int
     event_id: int
-    user_id: int | None
     patron_name: str
     patron_email: str
     patron_phone: str | None

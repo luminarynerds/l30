@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import FocusTrap from 'focus-trap-react'
 import { X, Calendar, MapPin, Users, Download, UserPlus, Timer, Star, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight, ExternalLink, ChevronDown } from 'lucide-react'
 import { getRelatedEvents, type Event } from '@/api/api'
-import { getCategoryColorClasses, getCategoryHeaderGradient } from '@/pages/events/utils/eventCategoryColors'
+import { getCategoryColorClasses, getCategoryHeaderGradient, getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
 import { useTranslation } from '@/i18n/I18nContext'
 import EventReviewForm from './EventReviewForm'
 import ShareButton from './ShareButton'
@@ -313,7 +313,7 @@ function RelatedEventsSection({
                 </span>
                 {relatedEvent.category && (
                   <span className={`px-1.5 py-0.5 rounded text-[10px] ${getCategoryColorClasses(relatedEvent.category)}`}>
-                    {relatedEvent.category}
+                    {getCategoryDisplayName(relatedEvent.category)}
                   </span>
                 )}
               </div>
@@ -463,7 +463,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                 <div className="flex flex-wrap gap-2">
                   {event.category && (
                     <span className="text-xs px-3 py-1 rounded-full font-medium bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream backdrop-blur-sm">
-                      {event.category}
+                      {getCategoryDisplayName(event.category)}
                     </span>
                   )}
                   {event.audience && (
@@ -513,7 +513,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                   <div className="flex flex-wrap gap-2">
                     {event.category && (
                       <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full font-medium">
-                        {event.category}
+                        {getCategoryDisplayName(event.category)}
                       </span>
                     )}
                     {event.audience && (
