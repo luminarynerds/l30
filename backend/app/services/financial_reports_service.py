@@ -709,23 +709,28 @@ class FinancialReportsService:
             writer.writerow(["Total Collected", "", data["total_collected"], "100%"])
 
         elif report_type == "outstanding_balances":
-            data = await self.get_outstanding_balances(limit=10000, use_cache=False)
+            data = await self.get_outstanding_balances(limit=10000)
             writer.writerow(["Outstanding Balances Report"])
+            writer.writerow([f"Total Outstanding: ${data.get('total_outstanding', 0):.2f}"])
             writer.writerow([])
 
-            for category, category_data in data["aging_report"].items():
-                writer.writerow([category.replace("_", " ").title()])
-                writer.writerow(["Fine ID", "Patron ID", "Type", "Balance", "Days Outstanding"])
-                for fine in category_data["fines"]:
-                    writer.writerow([
-                        fine["id"],
-                        fine["patron_id"],
-                        fine["fine_type"],
-                        fine["balance"],
-                        fine["days_outstanding"],
-                    ])
-                writer.writerow([f"Subtotal: {category_data['summary']['count']} fines, ${category_data['summary']['total']}"])
-                writer.writerow([])
+            # Aging breakdown
+            writer.writerow(["Aging Breakdown"])
+            writer.writerow(["Period", "Amount"])
+            for period, amount in data.get("by_age", {}).items():
+                writer.writerow([period, f"${amount:.2f}"])
+            writer.writerow([])
+
+            # Delinquent accounts
+            writer.writerow(["Delinquent Accounts"])
+            writer.writerow(["Patron ID", "Patron Name", "Balance", "Days Overdue"])
+            for account in data.get("delinquent_accounts", []):
+                writer.writerow([
+                    account["patron_id"],
+                    account["patron_name"],
+                    f"${account['balance']:.2f}",
+                    account["days_overdue"],
+                ])
 
         return output.getvalue()
 
@@ -942,7 +947,7 @@ class FinancialReportsService:
             # Get current financial data
             await self.get_revenue_summary(None, None, use_cache=True)
             trends = await self.get_fine_trends(90, use_cache=True)
-            balances = await self.get_outstanding_balances(Decimal("0.01"), use_cache=False)
+            balances = await self.get_outstanding_balances(Decimal("0.01"))
 
             total_collected = trends.get("total_collected", 0)
             total_outstanding = trends.get("total_outstanding", 0)
@@ -1029,7 +1034,7 @@ class FinancialReportsService:
                 "revenue_summary": await self.get_revenue_summary(None, None, use_cache=False),
                 "fine_trends": await self.get_fine_trends(90, use_cache=False),
                 "payment_methods": await self.get_payment_methods(None, None, use_cache=False),
-                "outstanding_balances": await self.get_outstanding_balances(Decimal("0.01"), use_cache=False),
+                "outstanding_balances": await self.get_outstanding_balances(Decimal("0.01")),
                 "budget_vs_actual": await self.get_budget_vs_actual(year, use_cache=False),
                 "financial_health": await self.get_financial_health_metrics(),
             }
