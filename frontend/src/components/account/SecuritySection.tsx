@@ -2,7 +2,7 @@
  * Security Tab
  * 7-section security hub: Checklist, 2FA, Password, Recovery, Alerts, Activity, Sessions
  */
-import React, { useState, useEffect, useCallback, useRef } from 'react'
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import {
   Loader2,
   Key,
@@ -12,6 +12,12 @@ import {
   RefreshCw,
   Monitor,
   LogOut,
+  ChevronDown,
+  ChevronUp,
+  Shield,
+  LifeBuoy,
+  Bell,
+  History,
 } from 'lucide-react'
 import { Session } from '../../api/api'
 import ConfirmDialog from '../ConfirmDialog'
@@ -65,6 +71,60 @@ function calculatePasswordStrength(password: string): { score: number; label: st
   return { score: normalizedScore, label: level!.label, color: level!.color }
 }
 
+// Collapsible section wrapper with status indicators
+type SectionStatus = 'active' | 'attention' | 'info'
+
+interface CollapsibleSectionProps {
+  id: string
+  title: string
+  icon?: React.ReactNode
+  status: SectionStatus
+  collapsed: boolean
+  onToggle: () => void
+  children: React.ReactNode
+}
+
+const statusBorder = {
+  active: 'border-l-4 border-l-green-500',
+  attention: 'border-l-4 border-l-amber-500',
+  info: '',
+}
+
+const statusBadge = {
+  active: <span className="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300">Active</span>,
+  attention: <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300">Not set up</span>,
+  info: null,
+}
+
+const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
+  id, title, icon, status, collapsed, onToggle, children,
+}) => (
+  <div className={`bg-cream dark:bg-earth-800 rounded-xl overflow-hidden ${statusBorder[status]}`}>
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={!collapsed}
+      aria-controls={`section-${id}`}
+      className="w-full flex items-center justify-between p-6 text-left"
+    >
+      <div className="flex items-center gap-3">
+        {icon}
+        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
+        {statusBadge[status]}
+      </div>
+      {collapsed ? <ChevronDown className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" /> : <ChevronUp className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />}
+    </button>
+    <div
+      id={`section-${id}`}
+      className={`motion-safe:transition-all motion-safe:duration-300 overflow-hidden ${collapsed ? 'max-h-0 opacity-0' : 'max-h-[2000px] opacity-100'}`}
+    >
+      <div className="px-6 pb-6">
+        {children}
+      </div>
+    </div>
+  </div>
+)
+
 export const SecuritySection: React.FC<SecuritySectionProps> = ({
   sessions,
   sessionsLoading,
@@ -93,6 +153,41 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
   const [overview, setOverview] = useState<SecurityOverview | null>(null)
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({})
 
+  // Collapsible section state
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({})
+  const [initializedCollapse, setInitializedCollapse] = useState(false)
+
+  const sectionStatuses = useMemo((): Record<string, SectionStatus> => {
+    if (!overview) return {}
+    return {
+      '2fa': overview.totp_enabled ? 'active' : 'attention',
+      password: 'active',
+      recovery: overview.recovery_email_set && overview.recovery_email_verified ? 'active' : 'attention',
+      alerts: overview.security_alert_new_login && overview.security_alert_changes ? 'active' : 'attention',
+      activity: 'info',
+      sessions: 'info',
+    }
+  }, [overview])
+
+  // Initialize collapse state when overview loads — expand sections needing attention
+  useEffect(() => {
+    if (overview && !initializedCollapse) {
+      setCollapsedSections({
+        '2fa': overview.totp_enabled,
+        password: true,
+        recovery: overview.recovery_email_set && overview.recovery_email_verified,
+        alerts: overview.security_alert_new_login && overview.security_alert_changes,
+        activity: true,
+        sessions: true,
+      })
+      setInitializedCollapse(true)
+    }
+  }, [overview, initializedCollapse])
+
+  const toggleSection = (section: string) => {
+    setCollapsedSections(prev => ({ ...prev, [section]: !prev[section] }))
+  }
+
   const fetchOverview = useCallback(async () => {
     try {
       const data = await getSecurityOverview()
@@ -107,7 +202,10 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
   }, [fetchOverview])
 
   const handleScrollTo = (section: string) => {
-    sectionRefs.current[section]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    setCollapsedSections(prev => ({ ...prev, [section]: false }))
+    setTimeout(() => {
+      sectionRefs.current[section]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 50)
   }
 
   const handlePasswordSubmit = (e: React.FormEvent) => {
@@ -139,20 +237,32 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
 
         {/* 2. Two-Factor Authentication */}
         <div ref={el => { sectionRefs.current['2fa'] = el }}>
-          <TwoFactorSetup
-            enabled={overview?.totp_enabled ?? false}
-            confirmedAt={overview?.totp_confirmed_at ?? null}
-            recoveryCodesRemaining={overview?.recovery_codes_remaining ?? 0}
-            onStatusChange={fetchOverview}
-          />
+          <CollapsibleSection
+            id="2fa"
+            title="Two-Factor Authentication"
+            icon={<Shield className="w-5 h-5" />}
+            status={sectionStatuses['2fa'] || 'attention'}
+            collapsed={collapsedSections['2fa'] ?? false}
+            onToggle={() => toggleSection('2fa')}
+          >
+            <TwoFactorSetup
+              enabled={overview?.totp_enabled ?? false}
+              confirmedAt={overview?.totp_confirmed_at ?? null}
+              recoveryCodesRemaining={overview?.recovery_codes_remaining ?? 0}
+              onStatusChange={fetchOverview}
+            />
+          </CollapsibleSection>
         </div>
 
         {/* 3. Change Password */}
-        <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <Key className="w-5 h-5" />
-            Change Password
-          </h3>
+        <CollapsibleSection
+          id="password"
+          title="Change Password"
+          icon={<Key className="w-5 h-5" />}
+          status={sectionStatuses['password'] || 'active'}
+          collapsed={collapsedSections['password'] ?? true}
+          onToggle={() => toggleSection('password')}
+        >
           <form onSubmit={handlePasswordSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
@@ -267,38 +377,68 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
               )}
             </button>
           </form>
-        </div>
+        </CollapsibleSection>
 
         {/* 4. Recovery Options */}
         <div ref={el => { sectionRefs.current['recovery'] = el }}>
-          <RecoveryOptions
-            totpEnabled={overview?.totp_enabled ?? false}
-            recoveryEmailSet={overview?.recovery_email_set ?? false}
-            recoveryEmailVerified={overview?.recovery_email_verified ?? false}
-            recoveryCodesRemaining={overview?.recovery_codes_remaining ?? 0}
-            onStatusChange={fetchOverview}
-          />
+          <CollapsibleSection
+            id="recovery"
+            title="Recovery Options"
+            icon={<LifeBuoy className="w-5 h-5" />}
+            status={sectionStatuses['recovery'] || 'attention'}
+            collapsed={collapsedSections['recovery'] ?? false}
+            onToggle={() => toggleSection('recovery')}
+          >
+            <RecoveryOptions
+              totpEnabled={overview?.totp_enabled ?? false}
+              recoveryEmailSet={overview?.recovery_email_set ?? false}
+              recoveryEmailVerified={overview?.recovery_email_verified ?? false}
+              recoveryCodesRemaining={overview?.recovery_codes_remaining ?? 0}
+              onStatusChange={fetchOverview}
+            />
+          </CollapsibleSection>
         </div>
 
         {/* 5. Security Alerts */}
         <div ref={el => { sectionRefs.current['alerts'] = el }}>
-          <SecurityAlerts
-            alertNewLogin={overview?.security_alert_new_login ?? true}
-            alertChanges={overview?.security_alert_changes ?? true}
-            onStatusChange={fetchOverview}
-          />
+          <CollapsibleSection
+            id="alerts"
+            title="Security Alerts"
+            icon={<Bell className="w-5 h-5" />}
+            status={sectionStatuses['alerts'] || 'attention'}
+            collapsed={collapsedSections['alerts'] ?? false}
+            onToggle={() => toggleSection('alerts')}
+          >
+            <SecurityAlerts
+              alertNewLogin={overview?.security_alert_new_login ?? true}
+              alertChanges={overview?.security_alert_changes ?? true}
+              onStatusChange={fetchOverview}
+            />
+          </CollapsibleSection>
         </div>
 
         {/* 6. Recent Activity */}
-        <SecurityActivity />
+        <CollapsibleSection
+          id="activity"
+          title="Recent Activity"
+          icon={<History className="w-5 h-5" />}
+          status="info"
+          collapsed={collapsedSections['activity'] ?? true}
+          onToggle={() => toggleSection('activity')}
+        >
+          <SecurityActivity />
+        </CollapsibleSection>
 
         {/* 7. Active Sessions */}
-        <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
+        <CollapsibleSection
+          id="sessions"
+          title="Active Sessions"
+          icon={<Smartphone className="w-5 h-5" />}
+          status="info"
+          collapsed={collapsedSections['sessions'] ?? true}
+          onToggle={() => toggleSection('sessions')}
+        >
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-              <Smartphone className="w-5 h-5" />
-              Active Sessions
-            </h3>
             <div className="flex items-center gap-2">
               <button
                 onClick={onSessionRefresh}
@@ -400,7 +540,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
               ))}
             </div>
           )}
-        </div>
+        </CollapsibleSection>
       </div>
 
       <ConfirmDialog

@@ -12,6 +12,7 @@ class TwoFactorSetupResponse(BaseModel):
     """Response when initiating 2FA setup."""
     qr_uri: str
     secret: str
+    qr_image: str
     message: str = "Scan the QR code with your authenticator app, then confirm with a code."
 
 

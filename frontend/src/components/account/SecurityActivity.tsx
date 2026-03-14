@@ -7,6 +7,7 @@
 import React, { useState, useEffect } from 'react'
 import { History, Loader2, ChevronDown, CheckCircle2, XCircle, AlertTriangle, ArrowRightLeft } from 'lucide-react'
 import { getSecurityActivity, type SecurityActivityItem } from '@/api/account-security-api'
+import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
 
 function timeAgo(dateStr: string): string {
   const date = new Date(dateStr)
@@ -20,14 +21,22 @@ function timeAgo(dateStr: string): string {
   return date.toLocaleDateString()
 }
 
-const statusConfig = {
+const statusConfigNormal = {
   success: { icon: CheckCircle2, color: 'text-green-600 dark:text-green-400', bg: 'bg-green-50 dark:bg-green-900/20' },
   failed: { icon: XCircle, color: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-900/20' },
   blocked: { icon: AlertTriangle, color: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-900/20' },
   change: { icon: ArrowRightLeft, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-900/20' },
 }
 
+const statusConfigMuted = {
+  success: { icon: CheckCircle2, color: 'text-gray-600 dark:text-gray-400', bg: 'bg-gray-50 dark:bg-gray-800/30' },
+  failed: { icon: XCircle, color: 'text-gray-700 dark:text-gray-300', bg: 'bg-gray-50 dark:bg-gray-800/30' },
+  blocked: { icon: AlertTriangle, color: 'text-gray-700 dark:text-gray-300', bg: 'bg-gray-50 dark:bg-gray-800/30' },
+  change: { icon: ArrowRightLeft, color: 'text-gray-600 dark:text-gray-400', bg: 'bg-gray-50 dark:bg-gray-800/30' },
+}
+
 export const SecurityActivity: React.FC = () => {
+  const { simplifiedView, quietMode, focusMode } = useNeurodivergentUX()
   const [items, setItems] = useState<SecurityActivityItem[]>([])
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -61,8 +70,8 @@ export const SecurityActivity: React.FC = () => {
   return (
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-        <History className="w-5 h-5" />
-        {'Recent Activity'}
+        {!focusMode && <History className="w-5 h-5" />}
+        {simplifiedView ? 'Recent logins' : 'Recent Activity'}
       </h3>
 
       {loading ? (
@@ -76,6 +85,7 @@ export const SecurityActivity: React.FC = () => {
       ) : (
         <div className="space-y-2">
           {items.map((item, i) => {
+            const statusConfig = quietMode ? statusConfigMuted : statusConfigNormal
             const config = statusConfig[item.status] || statusConfig.change
             const Icon = config.icon
 

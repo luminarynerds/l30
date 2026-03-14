@@ -80,7 +80,7 @@ class POFacadeService:
 
     def _require_staff(self, user: User) -> None:
         """Verify user is staff or higher."""
-        if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
             raise ForbiddenError(
                 code=ErrorCode.STAFF_ONLY,
                 message="Staff access required"
@@ -88,7 +88,7 @@ class POFacadeService:
 
     def _require_director(self, user: User) -> None:
         """Verify user is director (admin or super admin)."""
-        if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+        if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
             raise ForbiddenError(
                 code=ErrorCode.ADMIN_ONLY,
                 message="Director access required for approvals"
@@ -97,7 +97,7 @@ class POFacadeService:
     def _require_owner_or_director(self, user: User, po_created_by_id: int) -> None:
         """Verify user is PO creator or director."""
         if (
-            user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]
+            user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
             and user.id != po_created_by_id
         ):
             raise ForbiddenError(

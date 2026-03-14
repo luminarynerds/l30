@@ -22,6 +22,7 @@ import {
   disable2FA,
   type TwoFactorSetupResponse,
 } from '@/api/account-security-api'
+import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
 
 interface TwoFactorSetupProps {
   enabled: boolean
@@ -38,6 +39,8 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
   recoveryCodesRemaining,
   onStatusChange,
 }) => {
+  const { simplifiedView, quietMode, focusMode } = useNeurodivergentUX()
+  const twoFALabel = simplifiedView ? 'Extra login security (2FA)' : 'Two-Factor Authentication'
   const [step, setStep] = useState<SetupStep>('idle')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -108,13 +111,13 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
     return (
       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
         <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-green-600 dark:text-green-400" />
-          {'Two-Factor Authentication'}
+          {!focusMode && <ShieldCheck className={`w-5 h-5 ${quietMode ? 'text-gray-600 dark:text-gray-400' : 'text-green-600 dark:text-green-400'}`} />}
+          {twoFALabel}
         </h3>
 
-        <div className="p-4 bg-white dark:bg-lsc-brown rounded-xl border-l-4 border-green-500">
+        <div className={`p-4 bg-white dark:bg-lsc-brown rounded-xl border-l-4 ${quietMode ? 'border-gray-400' : 'border-green-500'}`}>
           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
-            {'Two-factor authentication is active'}
+            {simplifiedView ? 'Extra login security is active' : 'Two-factor authentication is active'}
           </p>
           {confirmedAt && (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -127,12 +130,12 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
               <AlertTriangle className="w-4 h-4 text-amber-500" />
             ) : null}
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-              {recoveryCodesRemaining} of 8 recovery codes remaining
+              {recoveryCodesRemaining} of 8 {simplifiedView ? 'backup login codes' : 'recovery codes'} remaining
             </span>
           </div>
           {recoveryCodesRemaining <= 2 && (
             <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-              Consider regenerating your recovery codes in the Recovery Options section below.
+              {simplifiedView ? 'Consider regenerating your backup codes below.' : 'Consider regenerating your recovery codes in the Recovery Options section below.'}
             </p>
           )}
         </div>
@@ -142,7 +145,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
           onClick={() => setStep('disabling')}
           className="mt-4 text-sm text-red-600 dark:text-red-400 hover:underline"
         >
-          Disable two-factor authentication
+          {simplifiedView ? 'Disable extra login security' : 'Disable two-factor authentication'}
         </button>
 
         {error && (
@@ -277,7 +280,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
         <div className="flex justify-center mb-4">
           <div className="p-4 bg-white rounded-xl">
             <img
-              src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(setupData.qr_uri)}`}
+              src={setupData.qr_image}
               alt="Scan this QR code with your authenticator app"
               width={200}
               height={200}
@@ -339,21 +342,25 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
   return (
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-        <Shield className="w-5 h-5" />
-        {'Two-Factor Authentication'}
+        {!focusMode && <Shield className="w-5 h-5" />}
+        {twoFALabel}
       </h3>
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-        {'Add an extra layer of security to your account by requiring a verification code in addition to your password.'}
+        {simplifiedView
+          ? 'Add extra security by requiring a code from your phone when you sign in.'
+          : 'Add an extra layer of security to your account by requiring a verification code in addition to your password.'}
       </p>
 
       <div className="p-4 bg-white dark:bg-lsc-brown rounded-xl border border-sage/20 dark:border-earth-700">
         <div className="flex items-start gap-4">
-          <div className="p-2 rounded-full bg-amber-100 dark:bg-amber-900/30">
-            <ShieldOff className="w-6 h-6 text-amber-600 dark:text-amber-400" />
-          </div>
+          {!focusMode && (
+            <div className={`p-2 rounded-full ${quietMode ? 'bg-gray-100 dark:bg-gray-800' : 'bg-amber-100 dark:bg-amber-900/30'}`}>
+              <ShieldOff className={`w-6 h-6 ${quietMode ? 'text-gray-600 dark:text-gray-400' : 'text-amber-600 dark:text-amber-400'}`} />
+            </div>
+          )}
           <div className="flex-1">
             <p className="font-medium text-lsc-dark dark:text-lsc-cream">
-              Two-factor authentication is not enabled
+              {simplifiedView ? 'Extra login security is not enabled' : 'Two-factor authentication is not enabled'}
             </p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
               Protect your account with an authenticator app like Google Authenticator or Authy.
@@ -372,7 +379,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
             ) : (
               <ShieldCheck className="w-5 h-5" />
             )}
-            Enable Two-Factor Authentication
+            {simplifiedView ? 'Enable extra login security' : 'Enable Two-Factor Authentication'}
           </button>
         </div>
       </div>

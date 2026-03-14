@@ -289,7 +289,7 @@ async def health_check() -> Dict[str, Any]:
     """
     return {
         "status": "ok",
-        "service": "lsc-library",
+        "service": "l30-library",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "version": settings.app_version,
     }
@@ -304,7 +304,7 @@ async def liveness_check() -> Dict[str, Any]:
     """
     return {
         "status": "alive",
-        "service": "lsc-library",
+        "service": "l30-library",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -331,7 +331,7 @@ async def readiness_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
 
     response = {
         "status": "ready" if overall == "healthy" else overall,
-        "service": "lsc-library",
+        "service": "l30-library",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "checks": checks,
     }
@@ -361,7 +361,7 @@ async def startup_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
 
         return {
             "status": "started",
-            "service": "lsc-library",
+            "service": "l30-library",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "database": "connected",
             "scheduler": scheduler_info.get("status", "unknown"),
@@ -418,7 +418,7 @@ async def detailed_health_check(db: AsyncSession = Depends(get_db)) -> Dict[str,
 
     return {
         "status": overall,
-        "service": "lsc-library",
+        "service": "l30-library",
         "version": settings.app_version,
         "environment": settings.environment,
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -524,7 +524,7 @@ async def health_dashboard(
 
     return {
         "status": overall,
-        "service": "lsc-library",
+        "service": "l30-library",
         "version": settings.app_version,
         "environment": settings.environment,
         "timestamp": datetime.now(timezone.utc).isoformat(),
