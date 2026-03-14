@@ -293,7 +293,7 @@ async def register(
     return user
 
 
-@router.post("/login", response_model=TokenWithCookie)
+@router.post("/login", response_model=None)
 @limiter.limit("10/minute")
 async def login(
     request: Request,
