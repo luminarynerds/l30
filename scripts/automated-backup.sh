@@ -3,7 +3,7 @@
 # Runs via cron to create daily backups with 30-day retention
 #
 # Usage: Add to crontab:
-#   0 2 * * * /opt/lsc/scripts/automated-backup.sh >> /opt/lsc/backups/backup.log 2>&1
+#   0 2 * * * /opt/l30/scripts/automated-backup.sh >> /opt/l30/backups/backup.log 2>&1
 #
 # Optional environment variables:
 #   BACKUP_S3_BUCKET    - S3 bucket name for off-site replication
@@ -11,10 +11,10 @@
 
 set -euo pipefail
 
-BACKUP_DIR="/opt/lsc/backups/daily"
+BACKUP_DIR="/opt/l30/backups/daily"
 RETENTION_DAYS=30
 TIMESTAMP=$(date +%Y%m%d-%H%M%S)
-BACKUP_FILE="${BACKUP_DIR}/lsc_backup_${TIMESTAMP}.sql.gz"
+BACKUP_FILE="${BACKUP_DIR}/l30_backup_${TIMESTAMP}.sql.gz"
 
 mkdir -p "$BACKUP_DIR"
 
@@ -48,8 +48,8 @@ fi
 # ---------------------------------------------------------------------------
 # Dump database via Docker, compress with gzip
 # ---------------------------------------------------------------------------
-if docker compose -f /opt/lsc/docker-compose.prod.yml exec -T database \
-    pg_dump -U lsc --clean --if-exists --no-owner lsc_library 2>/dev/null \
+if docker compose -f /opt/l30/docker-compose.prod.yml exec -T database \
+    pg_dump -U l30 --clean --if-exists --no-owner l30_library 2>/dev/null \
     | gzip > "$BACKUP_FILE"; then
 
     SIZE=$(du -h "$BACKUP_FILE" | cut -f1)
@@ -95,13 +95,13 @@ fi
 # ---------------------------------------------------------------------------
 # Cleanup old backups (keep last RETENTION_DAYS days)
 # ---------------------------------------------------------------------------
-DELETED=$(find "$BACKUP_DIR" -name "lsc_backup_*.sql.gz" -mtime +${RETENTION_DAYS} -delete -print | wc -l)
+DELETED=$(find "$BACKUP_DIR" -name "l30_backup_*.sql.gz" -mtime +${RETENTION_DAYS} -delete -print | wc -l)
 if [ "$DELETED" -gt 0 ]; then
     echo "[$(date)] Cleaned up $DELETED backup(s) older than ${RETENTION_DAYS} days"
 fi
 
 # Show backup inventory
-TOTAL=$(find "$BACKUP_DIR" -name "lsc_backup_*.sql.gz" | wc -l)
+TOTAL=$(find "$BACKUP_DIR" -name "l30_backup_*.sql.gz" | wc -l)
 TOTAL_SIZE=$(du -sh "$BACKUP_DIR" 2>/dev/null | cut -f1)
 echo "[$(date)] Backup inventory: $TOTAL backups, total size: $TOTAL_SIZE"
 echo "[$(date)] Backup complete."
