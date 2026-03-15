@@ -117,3 +117,6 @@ route_analysis_*.json
 *report*.json
 deploy-staging.sh
 frontend/src/api/generated/schema.d.ts
+
+# Database files
+*.db
