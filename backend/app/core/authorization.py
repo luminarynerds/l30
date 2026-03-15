@@ -106,7 +106,7 @@ async def load_permissions_cache(db: AsyncSession) -> None:
     for role, perms in temp_permissions.items():
         _permissions_cache[role] = (perms, now)
 
-    logger.debug(f"Loaded permissions cache for {len(temp_permissions)} roles")
+    logger.debug("Loaded permissions cache for %s roles", len(temp_permissions))
 
 
 async def load_role_settings_cache(db: AsyncSession) -> None:
@@ -118,7 +118,7 @@ async def load_role_settings_cache(db: AsyncSession) -> None:
     for settings in result.scalars().all():
         _role_settings_cache[settings.role] = (settings, now)
 
-    logger.debug(f"Loaded role settings cache for {len(_role_settings_cache)} roles")
+    logger.debug("Loaded role settings cache for %s roles", len(_role_settings_cache))
 
 
 # =============================================================================
@@ -139,7 +139,7 @@ async def get_user_permissions(user: User, db: AsyncSession) -> set[str]:
         perms, cached_time = _permissions_cache[user.role]
         if _is_cache_valid(cached_time):
             _permission_cache_hits += 1
-            logger.debug(f"Permission cache HIT for role {user.role}")
+            logger.debug("Permission cache HIT for role %s", user.role)
             return perms
 
     # Cache miss or expired - acquire lock to prevent stampede
@@ -149,12 +149,12 @@ async def get_user_permissions(user: User, db: AsyncSession) -> set[str]:
             perms, cached_time = _permissions_cache[user.role]
             if _is_cache_valid(cached_time):
                 _permission_cache_hits += 1
-                logger.debug(f"Permission cache HIT (after lock) for role {user.role}")
+                logger.debug("Permission cache HIT (after lock) for role %s", user.role)
                 return perms
 
         # Cache miss or expired - reload cache
         _permission_cache_misses += 1
-        logger.debug(f"Permission cache MISS for role {user.role}")
+        logger.debug("Permission cache MISS for role %s", user.role)
         await load_permissions_cache(db)
 
     # Return permissions (may be empty set if role has no permissions)
@@ -273,7 +273,7 @@ async def get_role_settings(role: UserRole, db: AsyncSession) -> RoleSettings | 
     if role in _role_settings_cache:
         settings, cached_time = _role_settings_cache[role]
         if _is_cache_valid(cached_time):
-            logger.debug(f"Role settings cache HIT for role {role}")
+            logger.debug("Role settings cache HIT for role %s", role)
             return settings
 
     # Cache miss or expired - acquire lock to prevent stampede
@@ -282,11 +282,11 @@ async def get_role_settings(role: UserRole, db: AsyncSession) -> RoleSettings | 
         if role in _role_settings_cache:
             settings, cached_time = _role_settings_cache[role]
             if _is_cache_valid(cached_time):
-                logger.debug(f"Role settings cache HIT (after lock) for role {role}")
+                logger.debug("Role settings cache HIT (after lock) for role %s", role)
                 return settings
 
         # Cache miss or expired - reload cache
-        logger.debug(f"Role settings cache MISS for role {role}")
+        logger.debug("Role settings cache MISS for role %s", role)
         await load_role_settings_cache(db)
 
     # Return settings (may be None if role has no settings)

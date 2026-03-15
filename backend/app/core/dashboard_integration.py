@@ -20,9 +20,9 @@ async def on_checkout_created(checkout_id: int) -> None:
             data={"checkout_id": checkout_id},
             category="circulation",
         )
-        logger.debug(f"Dashboard cache invalidated for checkout {checkout_id}")
+        logger.debug("Dashboard cache invalidated for checkout %s", checkout_id)
     except Exception as e:
-        logger.warning(f"Failed to invalidate dashboard on checkout: {e}")
+        logger.warning("Failed to invalidate dashboard on checkout: %s", e)
 
 
 async def on_item_returned(checkout_id: int) -> None:
@@ -37,9 +37,9 @@ async def on_item_returned(checkout_id: int) -> None:
             data={"checkout_id": checkout_id},
             category="circulation",
         )
-        logger.debug(f"Dashboard cache invalidated for return {checkout_id}")
+        logger.debug("Dashboard cache invalidated for return %s", checkout_id)
     except Exception as e:
-        logger.warning(f"Failed to invalidate dashboard on return: {e}")
+        logger.warning("Failed to invalidate dashboard on return: %s", e)
 
 
 async def on_hold_created(hold_id: int) -> None:
@@ -54,9 +54,9 @@ async def on_hold_created(hold_id: int) -> None:
             data={"hold_id": hold_id},
             category="holds",
         )
-        logger.debug(f"Dashboard cache invalidated for hold {hold_id}")
+        logger.debug("Dashboard cache invalidated for hold %s", hold_id)
     except Exception as e:
-        logger.warning(f"Failed to invalidate dashboard on hold: {e}")
+        logger.warning("Failed to invalidate dashboard on hold: %s", e)
 
 
 async def on_fine_created(fine_id: int) -> None:
@@ -71,6 +71,6 @@ async def on_fine_created(fine_id: int) -> None:
             data={"fine_id": fine_id},
             category="fines",
         )
-        logger.debug(f"Dashboard cache invalidated for fine {fine_id}")
+        logger.debug("Dashboard cache invalidated for fine %s", fine_id)
     except Exception as e:
-        logger.warning(f"Failed to invalidate dashboard on fine: {e}")
+        logger.warning("Failed to invalidate dashboard on fine: %s", e)

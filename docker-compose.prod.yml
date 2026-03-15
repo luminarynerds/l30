@@ -1,4 +1,3 @@
-version: '3.9'
 
 # Production-grade Docker Compose configuration for Little Schitt Creek Library
 # Includes resource limits, health checks, restart policies, and security configurations

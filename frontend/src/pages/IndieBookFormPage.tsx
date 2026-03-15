@@ -26,7 +26,7 @@ import {
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
-import { useAutoSave, type BookDraftData } from '@/hooks/useAutoSave'
+import { useAutoSave, type BookDraftData } from '@/hooks/useAutoSaveIndieDraft'
 import {
   getMyAuthorProfile,
   getMyEbook,

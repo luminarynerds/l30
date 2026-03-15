@@ -424,7 +424,7 @@ async def invalidate_cache(pattern: str) -> int:
 
         if keys:
             deleted = await client.delete(*keys)
-            logger.info(f"Invalidated {deleted} cache keys matching pattern: {pattern}")
+            logger.info("Invalidated %s cache keys matching pattern: %s", deleted, pattern)
             return deleted
         return 0
     except (redis.exceptions.RedisError, OSError) as e:
@@ -711,7 +711,7 @@ async def get_cached_with_lock(
     else:
         # Another process holds the lock - wait for cache or serve stale
         _lock_metrics.locks_waited += 1
-        logger.debug(f"Lock not acquired for {key}, waiting for cache population")
+        logger.debug("Lock not acquired for %s, waiting for cache population", key)
 
         # Immediately try stale value first
         if stale_while_revalidate:
@@ -729,7 +729,7 @@ async def get_cached_with_lock(
 
         # Timed out waiting - generate data ourselves as fallback
         _lock_metrics.locks_timed_out += 1
-        logger.warning(f"Cache still empty after waiting for {key}, generating data")
+        logger.warning("Cache still empty after waiting for %s, generating data", key)
         try:
             data = await fetch_func()
             await set_cached(key, data, ttl_seconds)
@@ -767,7 +767,7 @@ async def _background_refresh(
         await set_cached(key, data, ttl_seconds)
         if stale_while_revalidate:
             await _set_stale(key, data, ttl_seconds * 2)
-        logger.debug(f"Background refresh completed for {key}")
+        logger.debug("Background refresh completed for %s", key)
     except (redis.exceptions.RedisError, TypeError, ValueError, OSError) as e:
         logger.warning(
             f"Background refresh failed for {key}: {str(e)}",

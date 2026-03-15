@@ -1152,7 +1152,7 @@ async def verify_delivery(message_id: str) -> bool | None:
     Note: This is a stub — real implementation requires storing event data
     from handle_sendgrid_event and querying it here.
     """
-    logger.debug(f"Delivery verification requested for message_id={message_id}")
+    logger.debug("Delivery verification requested for message_id=%s", message_id)
     return None  # Unknown until event webhook data is stored
 
 

@@ -20,7 +20,7 @@ jobs:
     services:
       # Ephemeral CI-only database, created fresh each run and destroyed after workflow completes
       postgres:
-        image: postgres:16
+        image: pgvector/pgvector:pg16
         env:
           POSTGRES_USER: lsc
           POSTGRES_PASSWORD: test_password  # Ephemeral CI-only database, destroyed after workflow run

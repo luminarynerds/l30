@@ -315,7 +315,7 @@ async def check_replica_lag() -> dict:
                 "message": f"Replication lag: {lag:.2f}s",
             }
     except Exception as e:
-        logger.warning(f"Failed to check replica lag: {e}")
+        logger.warning("Failed to check replica lag: %s", e)
         return {
             "status": "error",
             "lag_seconds": -1,

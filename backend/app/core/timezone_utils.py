@@ -50,7 +50,7 @@ def utc_to_local(utc_dt: datetime, timezone_str: str) -> datetime:
         local_tz = ZoneInfo(timezone_str)
         return utc_dt.astimezone(local_tz)
     except Exception as e:
-        logger.error(f"Timezone conversion error: {e}")
+        logger.error("Timezone conversion error: %s", e)
         return utc_dt
 
 
@@ -78,7 +78,7 @@ def local_to_utc(local_dt: datetime, timezone_str: str) -> datetime:
         # Convert to UTC
         return local_dt.astimezone(UTC)
     except Exception as e:
-        logger.error(f"Timezone conversion error: {e}")
+        logger.error("Timezone conversion error: %s", e)
         return local_dt
 
 

@@ -134,7 +134,7 @@ class PatronWebSocketManager:
             except asyncio.CancelledError:
                 break
             except Exception as e:
-                logger.error(f"Cleanup loop error: {e}")
+                logger.error("Cleanup loop error: %s", e)
 
     async def _cleanup_stale(self) -> None:
         async with self._lock:
@@ -149,7 +149,7 @@ class PatronWebSocketManager:
                 if not active:
                     del self._connections[user_id]
             if removed:
-                logger.info(f"Cleaned up {removed} stale patron connection(s)")
+                logger.info("Cleaned up %s stale patron connection(s)", removed)
 
     # --- Connection management ---
 

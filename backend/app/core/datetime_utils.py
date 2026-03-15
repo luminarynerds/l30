@@ -44,7 +44,7 @@ def ensure_utc(dt: datetime | None) -> datetime | None:
 
     if dt.tzinfo is None:
         # Naive datetime - assume it's already UTC and add timezone info
-        logger.warning(f"Converting naive datetime to UTC: {dt}")
+        logger.warning("Converting naive datetime to UTC: %s", dt)
         return dt.replace(tzinfo=UTC)
     elif dt.tzinfo != UTC:
         # Convert to UTC
@@ -94,7 +94,7 @@ def iso_to_datetime(iso_string: str | None) -> datetime | None:
         dt = datetime.fromisoformat(iso_string)
         return ensure_utc(dt)
     except (ValueError, TypeError) as e:
-        logger.error(f"Failed to parse ISO datetime string '{iso_string}': {e}")
+        logger.error("Failed to parse ISO datetime string %s: %s", iso_string, e)
         return None
 
 

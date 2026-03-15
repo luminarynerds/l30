@@ -84,7 +84,7 @@ class QueryDebugger:
             self.captured_queries.pop(0)
 
         # Log the compiled SQL
-        logger.debug(f"SQL Query Captured:\n{compiled_sql}")
+        logger.debug("SQL Query Captured:\n%s", compiled_sql)
 
     def _after_execute(
         self,
@@ -135,7 +135,7 @@ class QueryDebugger:
                     compiled = compiled.replace(placeholder, quoted_value, 1)
                 return compiled
             except Exception as e:
-                logger.warning(f"Failed to bind dict parameters: {e}")
+                logger.warning("Failed to bind dict parameters: %s", e)
                 return f"{statement} /* params: {parameters} */"
 
         # Handle tuple parameters (positional placeholders)
@@ -153,7 +153,7 @@ class QueryDebugger:
                         compiled = compiled.replace("%s", quoted_value, 1)
                 return compiled
             except Exception as e:
-                logger.warning(f"Failed to bind tuple parameters: {e}")
+                logger.warning("Failed to bind tuple parameters: %s", e)
                 return f"{statement} /* params: {parameters} */"
 
         return statement
@@ -179,39 +179,39 @@ class QueryDebugger:
     def print_last_query(self) -> None:
         """Print the last captured query in human-readable format."""
         if not self.captured_queries:
-            print("No queries captured")
+            logger.debug("No queries captured")
             return
 
         query = self.captured_queries[-1]
-        print("\n" + "=" * 80)
-        print("LAST CAPTURED QUERY")
-        print("=" * 80)
-        print(f"Timestamp: {query['timestamp']}")
-        print(f"Rows Affected: {query.get('rows_affected', 'N/A')}")
-        print("\n--- COMPILED SQL WITH PARAMETERS ---")
-        print(query["compiled_sql"])
-        print("\n--- RAW STATEMENT ---")
-        print(query["raw_statement"])
+        logger.debug("\n" + "=" * 80)
+        logger.debug("LAST CAPTURED QUERY")
+        logger.debug("=" * 80)
+        logger.debug("Timestamp: %s", query['timestamp'])
+        logger.debug("Rows Affected: %s", query.get('rows_affected', 'N/A'))
+        logger.debug("\n--- COMPILED SQL WITH PARAMETERS ---")
+        logger.debug("%s", query["compiled_sql"])
+        logger.debug("\n--- RAW STATEMENT ---")
+        logger.debug("%s", query["raw_statement"])
         if query["parameters"]:
-            print("\n--- PARAMETERS ---")
-            print(query["parameters"])
-        print("=" * 80 + "\n")
+            logger.debug("\n--- PARAMETERS ---")
+            logger.debug("%s", query["parameters"])
+        logger.debug("=" * 80 + "\n")
 
     def print_all_queries(self, limit: Optional[int] = None) -> None:
         """Print all captured queries."""
         queries = self.captured_queries[: limit] if limit else self.captured_queries
-        print("\n" + "=" * 80)
-        print(f"CAPTURED QUERIES ({len(queries)})")
-        print("=" * 80)
+        logger.debug("\n" + "=" * 80)
+        logger.debug("CAPTURED QUERIES (%s)", len(queries))
+        logger.debug("=" * 80)
 
         for i, query in enumerate(queries, 1):
-            print(f"\n--- Query {i} ({query['timestamp']}) ---")
-            print(query["compiled_sql"])
+            logger.debug("\n--- Query %s (%s) ---", i, query['timestamp'])
+            logger.debug("%s", query["compiled_sql"])
             if query["parameters"]:
-                print(f"Parameters: {query['parameters']}")
-            print(f"Rows Affected: {query.get('rows_affected', 'N/A')}")
+                logger.debug("Parameters: %s", query['parameters'])
+            logger.debug("Rows Affected: %s", query.get('rows_affected', 'N/A'))
 
-        print("\n" + "=" * 80 + "\n")
+        logger.debug("\n" + "=" * 80 + "\n")
 
     def export_queries_sql(self, filename: str = "captured_queries.sql") -> None:
         """Export all captured queries to a SQL file."""
@@ -227,7 +227,7 @@ class QueryDebugger:
                     f.write(";")
                 f.write("\n\n")
 
-        logger.info(f"Exported {len(self.captured_queries)} queries to {filename}")
+        logger.info("Exported %s queries to %s", len(self.captured_queries), filename)
 
 
 # Global debugger instance
@@ -341,23 +341,23 @@ class DebugSelectBuilder:
 
     def print_comparison(self) -> None:
         """Print comparison of query results with/without filters."""
-        print("\n" + "=" * 80)
-        print("QUERY COMPARISON REPORT")
-        print("=" * 80)
+        logger.debug("\n" + "=" * 80)
+        logger.debug("QUERY COMPARISON REPORT")
+        logger.debug("=" * 80)
 
         for test_name, data in self.results.items():
-            print(f"\n--- {test_name.upper().replace('_', ' ')} ---")
-            print(f"Rows: {data['rows']}")
-            print("\nSQL:")
-            print(data["sql"])
+            logger.debug("\n--- %s ---", test_name.upper().replace('_', ' '))
+            logger.debug("Rows: %s", data['rows'])
+            logger.debug("\nSQL:")
+            logger.debug("%s", data["sql"])
 
         if "full_query" in self.results and "without_where" in self.results:
             full_rows = self.results["full_query"]["rows"]
             without_where_rows = self.results["without_where"]["rows"]
             filtered_out = without_where_rows - full_rows
-            print("\n--- FILTERING IMPACT ---")
-            print(f"Without filters: {without_where_rows} rows")
-            print(f"With filters: {full_rows} rows")
-            print(f"Filtered out: {filtered_out} rows ({100 * filtered_out / max(without_where_rows, 1):.1f}%)")
+            logger.debug("\n--- FILTERING IMPACT ---")
+            logger.debug("Without filters: %s rows", without_where_rows)
+            logger.debug("With filters: %s rows", full_rows)
+            logger.debug("Filtered out: %s rows (%.1f%%)", filtered_out, 100 * filtered_out / max(without_where_rows, 1))
 
-        print("=" * 80 + "\n")
+        logger.debug("=" * 80 + "\n")
