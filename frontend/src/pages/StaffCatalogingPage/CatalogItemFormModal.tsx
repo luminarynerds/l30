@@ -1,0 +1,442 @@
+import React from "react"
+import { CatalogItem, CatalogImage as CatalogImageType, DuplicateCandidate } from "../../api/catalog-api"
+import { Z3950SearchResult } from "../../api/cataloging-api"
+import { useAuth } from "../../contexts/AuthContext"
+import CatalogImageUpload from "../../components/catalog/CatalogImageUpload"
+import { PrintableBarcode } from "../../components/print"
+import { X, Loader2, Search, Check, AlertCircle, ExternalLink, Image, RefreshCw, Library } from "lucide-react"
+import { ITEM_TYPES, ITEM_STATUSES, CATALOGING_DRAFT_KEY, emptyForm, type FormData } from "./constants"
+
+interface CatalogItemFormModalProps {
+  isOpen: boolean
+  editingItem: CatalogItem | null
+  formData: FormData
+  setFormData: React.Dispatch<React.SetStateAction<FormData>>
+  onFormChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+  onSubmit: (e: React.FormEvent) => void
+  onClose: () => void
+  isSaving: boolean
+  onGenerateBarcode: () => void
+
+  // Duplicates
+  duplicates: DuplicateCandidate[]
+  isCheckingDuplicates: boolean
+  showDuplicateWarning: boolean
+
+  // Draft
+  draftRestored: boolean
+  setDraftRestored: (v: boolean) => void
+
+  // Z39.50
+  showZ3950Search: boolean
+  setShowZ3950Search: (v: boolean) => void
+  z3950Results: Z3950SearchResult[]
+  isSearchingZ3950: boolean
+  onZ3950Search: () => void
+  onZ3950Import: (record: Z3950SearchResult) => void
+
+  // Cover
+  isFetchingCover: boolean
+  onFetchCover: () => void
+
+  // Images
+  catalogImages: CatalogImageType[]
+  onImagesChanged: () => void
+}
+
+const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
+  isOpen,
+  editingItem,
+  formData,
+  setFormData,
+  onFormChange,
+  onSubmit,
+  onClose,
+  isSaving,
+  onGenerateBarcode,
+  duplicates,
+  isCheckingDuplicates,
+  showDuplicateWarning,
+  draftRestored,
+  setDraftRestored,
+  showZ3950Search,
+  setShowZ3950Search,
+  z3950Results,
+  isSearchingZ3950,
+  onZ3950Search,
+  onZ3950Import,
+  isFetchingCover,
+  onFetchCover,
+  catalogImages,
+  onImagesChanged,
+}) => {
+  const { token } = useAuth()
+
+  if (!isOpen) return null
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between z-10">
+          <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{editingItem ? "Edit Item" : "Add New Item"}</h2>
+          <button onClick={onClose} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-border rounded-xl focus:outline-none focus:ring-2 focus:ring-lsc-orange">
+            <X aria-hidden="true" className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Z39.50 Import Panel */}
+        {showZ3950Search && !editingItem && (
+          <div className="px-6 py-5 bg-earth-50 dark:bg-earth-800/20 border-b border-earth-200 dark:border-earth-700">
+            <div className="flex items-center gap-2 mb-2">
+              <Library className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <h3 className="text-lg font-semibold text-earth-800 dark:text-lsc-orange-light/80">
+                Import from Library of Congress
+              </h3>
+            </div>
+            <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mb-4">
+              Save time by importing catalog data. Enter an ISBN or title to search.
+            </p>
+
+            <div className="flex gap-2 mb-3">
+              <input
+                type="text"
+                value={formData.isbn || formData.title}
+                onChange={(e) => {
+                  const val = e.target.value
+                  if (/^[\d\-X]+$/.test(val.replace(/\s/g, ''))) {
+                    setFormData(prev => ({ ...prev, isbn: val, title: '' }))
+                  } else {
+                    setFormData(prev => ({ ...prev, title: val, isbn: '' }))
+                  }
+                }}
+                placeholder="Enter ISBN (e.g., 978-0-123456-78-9) or title..."
+                className="flex-1 px-4 py-2.5 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:outline-none"
+                autoFocus
+              />
+              <button onClick={onZ3950Search} disabled={isSearchingZ3950 || (!formData.isbn && !formData.title)}
+                className="px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 text-white rounded-lg flex items-center gap-2 font-medium transition-colors">
+                {isSearchingZ3950 ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
+                Search
+              </button>
+            </div>
+
+            {z3950Results.length > 0 && (
+              <div className="space-y-2 max-h-48 overflow-y-auto mb-3">
+                {z3950Results.map((record, idx) => (
+                  <div key={idx} className="p-3 bg-white dark:bg-earth-800 rounded-lg flex items-start justify-between gap-3 border border-earth-200 dark:border-earth-700">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{record.title}</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        {record.author} {record.publication_year && `(${record.publication_year})`}{record.edition && ` — ${record.edition}`}
+                      </p>
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                        {[record.publisher, record.isbn && `ISBN: ${record.isbn}`, record.lc_call_number].filter(Boolean).join(' · ')}
+                      </p>
+                    </div>
+                    <button onClick={() => onZ3950Import(record)}
+                      className="px-3 py-1.5 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg flex items-center gap-1 flex-shrink-0 transition-colors">
+                      <Check className="w-3 h-3" />
+                      Import
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setShowZ3950Search(false)}
+              className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+            >
+              Skip, enter details manually
+            </button>
+          </div>
+        )}
+
+        {/* Duplicate Warning */}
+        {duplicates.length > 0 && (
+          <div className="px-6 py-4 bg-amber-50 dark:bg-amber-900/20 border-b border-amber-200 dark:border-amber-800">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-amber-800 dark:text-amber-300">Potential Duplicate{duplicates.length > 1 ? 's' : ''} Found</p>
+                <p className="text-sm text-amber-700 dark:text-amber-400 mb-2">
+                  {duplicates.length} existing item{duplicates.length > 1 ? 's match' : ' matches'} your entry. Review before saving.
+                </p>
+                <div className="space-y-2 max-h-32 overflow-y-auto">
+                  {duplicates.map(dup => (
+                    <div key={dup.id} className="flex items-center justify-between p-2 bg-white dark:bg-earth-800 rounded border border-amber-200 dark:border-amber-700">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">{dup.title}</p>
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                          {dup.author} {dup.isbn && `| ISBN: ${dup.isbn}`} | {Math.round(dup.match_confidence * 100)}% match ({dup.match_type})
+                        </p>
+                      </div>
+                      <a href={`/catalog/${dup.id}`} target="_blank" rel="noopener noreferrer"
+                        className="p-1.5 text-amber-600 hover:text-amber-700 dark:text-amber-400">
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
+                    </div>
+                  ))}
+                </div>
+                {showDuplicateWarning && (
+                  <p className="mt-2 text-sm text-amber-800 dark:text-amber-300 font-medium">
+                    Click Save again to create anyway, or modify your entry.
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <form onSubmit={onSubmit} className="p-6 space-y-4">
+          {/* Draft restored notice */}
+          {draftRestored && (
+            <div className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+              <p className="text-sm text-green-800 dark:text-green-300 flex items-center gap-2">
+                <Check className="w-4 h-4" />
+                Draft restored from your last session.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setFormData(emptyForm)
+                  setDraftRestored(false)
+                  setShowZ3950Search(true)
+                  localStorage.removeItem(CATALOGING_DRAFT_KEY)
+                }}
+                className="text-sm text-green-700 dark:text-green-400 hover:underline font-medium"
+              >
+                Discard draft
+              </button>
+            </div>
+          )}
+
+          {/* Re-open import option */}
+          {!showZ3950Search && !editingItem && (
+            <button
+              type="button"
+              onClick={() => setShowZ3950Search(true)}
+              className="flex items-center gap-2 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+            >
+              <Library className="w-4 h-4" />
+              Import from Library of Congress instead
+            </button>
+          )}
+
+          {/* Cover Preview */}
+          {(editingItem || formData.cover_url) && (
+            <div className="flex items-start gap-4 p-4 bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl">
+              {formData.cover_url ? (
+                <img src={formData.cover_url} alt="Cover preview" className="w-20 h-28 object-cover rounded shadow-sm" />
+              ) : (
+                <div className="w-20 h-28 bg-lsc-border dark:bg-earth-700 rounded flex items-center justify-center">
+                  <Image className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/30" />
+                </div>
+              )}
+              <div className="flex-1">
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Cover Image URL</label>
+                <input type="url" name="cover_url" value={formData.cover_url} onChange={onFormChange}
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange text-sm"
+                  placeholder="https://example.com/cover.jpg" />
+                {editingItem && (
+                  <button type="button" onClick={onFetchCover} disabled={isFetchingCover}
+                    className="mt-2 px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg flex items-center gap-2 transition-colors">
+                    {isFetchingCover ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+                    Auto-fetch Cover
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Image Upload */}
+          {editingItem && token && (
+            <div className="p-4 bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl">
+              <CatalogImageUpload
+                itemId={editingItem.id}
+                images={catalogImages}
+                token={token}
+                onImagesChanged={onImagesChanged}
+              />
+            </div>
+          )}
+
+          {/* Essential Fields */}
+          <fieldset className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
+            <legend className="text-sm font-semibold text-lsc-orange px-2">Essential</legend>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Title *</label>
+                <input type="text" name="title" value={formData.title} onChange={onFormChange}
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" required />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Author</label>
+                <input type="text" name="author" value={formData.author} onChange={onFormChange}
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">ISBN</label>
+                <div className="relative">
+                  <input type="text" name="isbn" value={formData.isbn} onChange={onFormChange}
+                    className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    placeholder="978-0-123456-78-9" />
+                  {isCheckingDuplicates && (
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                      <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-orange" />
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Type</label>
+                <select name="item_type" value={formData.item_type} onChange={onFormChange}
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange">
+                  {ITEM_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Status</label>
+                <select name="status" value={formData.status} onChange={onFormChange}
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange">
+                  {["Available", "Circulation", "Acquisitions", "Lost", "Damaged", "Collection"].map(group => (
+                    <optgroup key={group} label={group}>
+                      {ITEM_STATUSES.filter(s => s.group === group).map((s) => (
+                        <option key={s.value} value={s.value}>{s.label}</option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
+          {/* Physical / Location Details */}
+          <details className="border border-lsc-border dark:border-earth-700 rounded-xl" open={!!editingItem || !!formData.barcode || !!formData.location}>
+            <summary className="text-sm font-semibold text-lsc-orange px-4 py-3 cursor-pointer hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 rounded-xl select-none">
+              Physical &amp; Location Details
+            </summary>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 px-4 pb-4">
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Location</label>
+                <input type="text" name="location" value={formData.location} onChange={onFormChange}
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" placeholder="e.g., Shelf A3" />
+              </div>
+              <div>
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">Barcode</label>
+                  <button
+                    type="button"
+                    onClick={onGenerateBarcode}
+                    className="text-xs font-medium text-lsc-orange hover:text-lsc-orange/80"
+                  >
+                    Auto-generate
+                  </button>
+                </div>
+                <input type="text" name="barcode" value={formData.barcode} onChange={onFormChange}
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
+                {formData.barcode.trim() && (
+                  <div className="mt-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-700/30 p-3">
+                    <p className="mb-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Print preview</p>
+                    <PrintableBarcode value={formData.barcode.trim()} format="code128" width={240} height={60} />
+                  </div>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Year</label>
+                <input type="number" name="publication_year" value={formData.publication_year} onChange={onFormChange}
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" placeholder="2024" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Publisher</label>
+                <input type="text" name="publisher" value={formData.publisher} onChange={onFormChange}
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
+              </div>
+            </div>
+          </details>
+
+          {/* Description & Subjects */}
+          <details className="border border-lsc-border dark:border-earth-700 rounded-xl" open={!!editingItem || !!formData.description || !!formData.subjects}>
+            <summary className="text-sm font-semibold text-lsc-orange px-4 py-3 cursor-pointer hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 rounded-xl select-none">
+              Description &amp; Subjects
+            </summary>
+            <div className="grid grid-cols-1 gap-4 px-4 pb-4">
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Subjects</label>
+                <input type="text" name="subjects" value={formData.subjects} onChange={onFormChange}
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  placeholder="Fiction, Mystery, Thriller (comma-separated)" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Description</label>
+                <textarea name="description" value={formData.description} onChange={onFormChange} rows={3}
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
+              </div>
+            </div>
+          </details>
+
+          {/* Media-specific Fields */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            {/* Multimedia fields - DVD/Blu-ray */}
+            {(formData.item_type === "dvd" || formData.item_type === "bluray") && (<>
+              <div className="md:col-span-2 pt-4 border-t border-lsc-border dark:border-earth-700"><p className="text-sm font-semibold text-lsc-orange">DVD/Blu-ray Details</p></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Director</label><input type="text" name="director" value={formData.director} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Studio</label><input type="text" name="studio" value={formData.studio} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" /></div>
+              <div className="md:col-span-2"><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Cast</label><input type="text" name="actors" value={formData.actors} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" placeholder="Comma-separated" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Runtime (min)</label><input type="number" name="runtime_minutes" value={formData.runtime_minutes} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Rating</label><select name="content_rating" value={formData.content_rating} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"><option value="">Select...</option><option value="G">G</option><option value="PG">PG</option><option value="PG-13">PG-13</option><option value="R">R</option><option value="NC-17">NC-17</option><option value="Unrated">Unrated</option></select></div>
+            </>)}
+
+            {/* Multimedia fields - CD/Vinyl */}
+            {(formData.item_type === "cd" || formData.item_type === "vinyl") && (<>
+              <div className="md:col-span-2 pt-4 border-t border-lsc-border dark:border-earth-700"><p className="text-sm font-semibold text-lsc-orange">Music Details</p></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Artist</label><input type="text" name="artist" value={formData.artist} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Genre</label><input type="text" name="music_genre" value={formData.music_genre} onChange={onFormChange} placeholder="Rock, Jazz, etc." className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Tracks</label><input type="number" name="track_count" value={formData.track_count} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Content</label><select name="content_rating" value={formData.content_rating} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"><option value="">Select...</option><option value="Explicit">Explicit</option><option value="Clean">Clean</option></select></div>
+            </>)}
+
+            {/* Multimedia fields - Games */}
+            {formData.item_type === "game" && (<>
+              <div className="md:col-span-2 pt-4 border-t border-lsc-border dark:border-earth-700"><p className="text-sm font-semibold text-lsc-orange">Game Details</p></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Platform</label><input type="text" name="platform" value={formData.platform} onChange={onFormChange} placeholder="PS5, Switch, etc." className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Genre</label><input type="text" name="game_genre" value={formData.game_genre} onChange={onFormChange} placeholder="Action, RPG, etc." className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Players</label><input type="text" name="player_count" value={formData.player_count} onChange={onFormChange} placeholder="1-4 players" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">ESRB</label><select name="content_rating" value={formData.content_rating} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"><option value="">Select...</option><option value="E">E - Everyone</option><option value="E10+">E10+</option><option value="T">T - Teen</option><option value="M">M - Mature</option></select></div>
+            </>)}
+
+            {/* Multimedia fields - Equipment/Kits */}
+            {(formData.item_type === "equipment" || formData.item_type === "kit") && (<>
+              <div className="md:col-span-2 pt-4 border-t border-lsc-border dark:border-earth-700"><p className="text-sm font-semibold text-lsc-orange">{formData.item_type === "kit" ? "Kit" : "Equipment"} Details</p></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Brand</label><input type="text" name="brand" value={formData.brand} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Model</label><input type="text" name="model_number" value={formData.model_number} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Dimensions</label><input type="text" name="dimensions" value={formData.dimensions} onChange={onFormChange} placeholder="e.g., 12x9x3 in" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Material</label><input type="text" name="material" value={formData.material} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange" /></div>
+              {formData.item_type === "kit" && (
+                <div className="md:col-span-2"><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Kit Contents</label><textarea name="kit_contents" value={formData.kit_contents} onChange={onFormChange} rows={3} placeholder="List items in kit..." className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none focus:outline-none focus:ring-2 focus:ring-lsc-orange" /></div>
+              )}
+            </>)}
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+            <button type="button" onClick={onClose}
+              className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium transition-colors">
+              Cancel
+            </button>
+            <button type="submit" disabled={isSaving}
+              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium flex items-center gap-2 transition-colors">
+              {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Check aria-hidden="true" className="w-4 h-4" />}
+              {editingItem ? "Update" : "Create"}
+              {duplicates.length > 0 && !editingItem && " Anyway"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+export default CatalogItemFormModal
