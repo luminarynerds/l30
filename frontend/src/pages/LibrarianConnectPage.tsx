@@ -1,6 +1,21 @@
-import { BookOpen, Users, DollarSign, Clock, Shield, Mail } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { BookOpen, Users, DollarSign, Clock, Shield, Mail, TrendingUp, Library } from 'lucide-react';
 
 export default function LibrarianConnectPage() {
+  const [searchParams] = useSearchParams();
+  const libId = searchParams.get('lib');
+  const [libStats, setLibStats] = useState<{ library_name: string; total_requests: number; unique_titles_requested: number } | null>(null);
+
+  useEffect(() => {
+    if (!libId) return;
+    const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
+    fetch(`${API_BASE}/patron-requests/stats/${libId}`)
+      .then(r => r.ok ? r.json() : null)
+      .then(data => { if (data) setLibStats(data); })
+      .catch(() => {});
+  }, [libId]);
+
   return (
     <div className="min-h-screen bg-cream-50 dark:bg-earth-950">
       {/* Hero */}
@@ -23,6 +38,21 @@ export default function LibrarianConnectPage() {
           </a>
         </div>
       </section>
+
+      {/* Request stats banner */}
+      {libStats && libStats.total_requests > 0 && (
+        <section className="px-4 -mt-8 mb-8">
+          <div className="max-w-3xl mx-auto bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-6 text-center">
+            <TrendingUp className="w-8 h-8 mx-auto mb-3 text-amber-600" />
+            <p className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-1">
+              {libStats.total_requests} patron {libStats.total_requests === 1 ? 'request' : 'requests'}
+            </p>
+            <p className="text-earth-600 dark:text-earth-300">
+              for {libStats.unique_titles_requested} {libStats.unique_titles_requested === 1 ? 'title' : 'titles'} at {libStats.library_name}
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* How it works */}
       <section className="py-16 px-4 bg-white dark:bg-earth-900">
@@ -96,6 +126,29 @@ export default function LibrarianConnectPage() {
                   </p>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Platform stats */}
+      <section className="py-16 px-4 bg-white dark:bg-earth-900">
+        <div className="max-w-3xl mx-auto">
+          <h2 className="text-3xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-8 text-center">
+            By the Numbers
+          </h2>
+          <div className="grid grid-cols-3 gap-6 text-center">
+            <div>
+              <p className="text-3xl font-bold text-amber-600">77+</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">Titles Available</p>
+            </div>
+            <div>
+              <p className="text-3xl font-bold text-sage-600">3</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">Libraries Connected</p>
+            </div>
+            <div>
+              <p className="text-3xl font-bold text-earth-700 dark:text-earth-300">$10</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">Per Copy, Always</p>
             </div>
           </div>
         </div>

@@ -119,7 +119,7 @@ function ApplicationForm({ mode, onSuccess }: {
           required={mode === 'initial'}
           value={statement}
           onChange={(e) => setStatement(e.target.value)}
-          placeholder="I'm a retired teacher from a small town who's spent the last three years writing a novel about..."
+          placeholder="I'm a self-published romance author with 50K followers on BookTok. My latest novel has 2,000+ ratings on Goodreads and I'd love to get it into libraries..."
           className={`${INPUT_CLASS} resize-y`}
         />
         <p className={`text-xs mt-1 ${statement.trim().length >= 300 ? 'text-green-600 dark:text-green-400' : 'text-lsc-dark/50 dark:text-lsc-cream/50'}`}>
@@ -449,10 +449,11 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
           <User className="w-8 h-8 text-lsc-orange" />
         </div>
         <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          Share Your Stories With the Library
+          Get Your Book Into Libraries
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-          Apply to join our indie author program. Bring your finished book — we'll handle the rest.
+          Libraries buy your book at $10 per copy — you keep every dollar.
+          Plus $0.25 every time a patron borrows it. No middleman, no exclusivity.
         </p>
       </div>
 
@@ -460,23 +461,23 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 text-center">
           <BookOpen className="w-8 h-8 mx-auto mb-2 text-lsc-orange" />
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Real Readers</h3>
+          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">$10 Per Copy</h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-            Library patrons discover and borrow your book
+            Libraries pay $10 per copy, directly to you. No revenue splits.
           </p>
         </div>
         <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 text-center">
           <ShieldCheck className="w-8 h-8 mx-auto mb-2 text-lsc-orange" />
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">You Get Paid</h3>
+          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Keep Your Rights</h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-            Earn royalties every time your book is borrowed
+            No exclusivity. Keep selling on Amazon, Barnes & Noble, everywhere.
           </p>
         </div>
         <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 text-center">
           <ShieldCheck className="w-8 h-8 mx-auto mb-2 text-lsc-orange" />
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Your Work, Protected</h3>
+          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Your Readers Help</h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-            Manuscripts are watermarked during review for your safety
+            Share your request link — fans ask their local library to carry your book.
           </p>
         </div>
       </div>
@@ -495,9 +496,9 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
         <ol className="space-y-3">
           {[
             { title: 'Apply', desc: 'Tell us about yourself and upload your completed book.' },
-            { title: 'We Review', desc: 'A librarian reads your statement and reviews your manuscript.' },
-            { title: 'Quick Call', desc: "We'll schedule a brief call to meet you and chat about your book." },
-            { title: "You're In", desc: 'Once approved, submit your books through your author dashboard.' },
+            { title: 'Quick Review', desc: 'A librarian reviews your manuscript — usually within a few days.' },
+            { title: 'Get Approved', desc: "Once you're in, your book goes live in the catalog." },
+            { title: 'Earn', desc: '$10 per copy sold to libraries + $0.25 per borrow. Your fans do the marketing.' },
           ].map((step, i) => (
             <li key={i} className="flex items-start gap-3">
               <span className="flex-shrink-0 w-6 h-6 bg-lsc-orange text-white rounded-full flex items-center justify-center text-sm font-medium">
