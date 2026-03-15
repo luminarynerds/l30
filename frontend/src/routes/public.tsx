@@ -122,6 +122,8 @@ const OnboardingMigrationPage = lazy(() => import('../pages/OnboardingMigrationP
 const PatronHomeDeliveryPage = lazy(() => import('../pages/PatronHomeDeliveryPage'))
 const BetaFeedbackPage = lazy(() => import("../pages/BetaFeedbackPage"))
 const BetaInvitePage = lazy(() => import("../pages/BetaInvitePage"))
+const LibrarianConnectPage = lazy(() => import('../pages/LibrarianConnectPage'))
+const BookRequestPage = lazy(() => import('../pages/BookRequestPage'))
 
 export const publicAuthRoutes: React.ReactElement = (
   <>
@@ -275,8 +277,10 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="share-experience" element={<PatronPositivityPage />} />
       <Route path="board-management" element={<Navigate to="/board/meetings" replace />} />
       <Route path="board-demo" element={withFeature('board_features_enabled', <BoardDemoPage />)} />
+      <Route path="connect" element={<LibrarianConnectPage />} />
       <Route path="demo" element={<DemoLandingPage />} />
       <Route path="demo/dashboard" element={<DemoDashboardPage />} />
+      <Route path="request/:ebookId" element={<BookRequestPage />} />
       <Route path="*" element={<NotFoundPage />} />
   </>
 )

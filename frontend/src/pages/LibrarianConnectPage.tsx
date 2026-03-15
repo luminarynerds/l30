@@ -1,0 +1,125 @@
+import { BookOpen, Users, DollarSign, Clock, Shield, Mail } from 'lucide-react';
+
+export default function LibrarianConnectPage() {
+  return (
+    <div className="min-h-screen bg-cream-50 dark:bg-earth-950">
+      {/* Hero */}
+      <section className="py-20 px-4">
+        <div className="max-w-3xl mx-auto text-center">
+          <h1 className="text-4xl md:text-5xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-6">
+            Your Patrons Want Indie Ebooks
+          </h1>
+          <p className="text-xl text-earth-600 dark:text-earth-300 mb-8 leading-relaxed">
+            Patrons are requesting indie titles at your library. Connect to our shared
+            lending platform and start fulfilling those requests today.
+          </p>
+          <a
+            href="mailto:connect@librarians.cloud?subject=Library%20Connection%20Inquiry"
+            className="inline-flex items-center gap-2 px-8 py-4 bg-amber-600 hover:bg-amber-700
+              text-white font-medium rounded-lg text-lg motion-safe:transition-colors"
+          >
+            <Mail className="w-5 h-5" />
+            Get Connected
+          </a>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="py-16 px-4 bg-white dark:bg-earth-900">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-3xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-12 text-center">
+            How It Works
+          </h2>
+          <div className="grid md:grid-cols-3 gap-8">
+            <div className="text-center">
+              <div className="w-14 h-14 mx-auto mb-4 bg-amber-100 dark:bg-amber-900/30 rounded-xl
+                flex items-center justify-center">
+                <BookOpen className="w-7 h-7 text-amber-600" />
+              </div>
+              <h3 className="font-bold text-earth-900 dark:text-earth-50 mb-2">Browse & Buy Copies</h3>
+              <p className="text-earth-600 dark:text-earth-400 text-sm">
+                Browse the indie catalog. Buy copies at $10 each — the full amount goes
+                directly to the author. One copy = one concurrent user.
+              </p>
+            </div>
+            <div className="text-center">
+              <div className="w-14 h-14 mx-auto mb-4 bg-sage-100 dark:bg-sage-900/30 rounded-xl
+                flex items-center justify-center">
+                <Users className="w-7 h-7 text-sage-600" />
+              </div>
+              <h3 className="font-bold text-earth-900 dark:text-earth-50 mb-2">Patrons Borrow</h3>
+              <p className="text-earth-600 dark:text-earth-400 text-sm">
+                Patrons borrow through your library's website. They see your brand, never ours.
+                Ebook cards can be funded by your Friends group or Foundation.
+              </p>
+            </div>
+            <div className="text-center">
+              <div className="w-14 h-14 mx-auto mb-4 bg-earth-100 dark:bg-earth-800 rounded-xl
+                flex items-center justify-center">
+                <Shield className="w-7 h-7 text-earth-600" />
+              </div>
+              <h3 className="font-bold text-earth-900 dark:text-earth-50 mb-2">Own It Forever</h3>
+              <p className="text-earth-600 dark:text-earth-400 text-sm">
+                Licenses are perpetual. No expirations, no re-purchasing. Your copies are yours
+                forever — transferable to another 501(c)(3) if needed.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section className="py-16 px-4">
+        <div className="max-w-3xl mx-auto">
+          <h2 className="text-3xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-8 text-center">
+            Simple, Transparent Pricing
+          </h2>
+          <div className="bg-white dark:bg-earth-900 rounded-2xl shadow-soft-md p-8">
+            <div className="space-y-6">
+              <div className="flex items-start gap-4">
+                <DollarSign className="w-6 h-6 text-amber-600 mt-1 shrink-0" />
+                <div>
+                  <h3 className="font-bold text-earth-900 dark:text-earth-50">$10 per copy</h3>
+                  <p className="text-earth-600 dark:text-earth-400 text-sm">
+                    Flat rate. Goes directly to the author (minus payment processing).
+                    Buy as many copies as you need for concurrent lending.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-4">
+                <Clock className="w-6 h-6 text-sage-600 mt-1 shrink-0" />
+                <div>
+                  <h3 className="font-bold text-earth-900 dark:text-earth-50">Free to connect</h3>
+                  <p className="text-earth-600 dark:text-earth-400 text-sm">
+                    Open access titles (Project Gutenberg, Standard Ebooks) are free immediately.
+                    No platform fees to get started — browse the full catalog at no cost.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-16 px-4 bg-earth-900 dark:bg-earth-950">
+        <div className="max-w-2xl mx-auto text-center">
+          <h2 className="text-3xl font-serif font-bold text-white mb-4">
+            Ready to Connect?
+          </h2>
+          <p className="text-earth-300 mb-8">
+            Setup takes about 15 minutes. We'll walk you through everything.
+          </p>
+          <a
+            href="mailto:connect@librarians.cloud?subject=Library%20Connection%20Inquiry"
+            className="inline-flex items-center gap-2 px-8 py-4 bg-amber-600 hover:bg-amber-700
+              text-white font-medium rounded-lg text-lg motion-safe:transition-colors"
+          >
+            <Mail className="w-5 h-5" />
+            Email Us to Get Started
+          </a>
+        </div>
+      </section>
+    </div>
+  );
+}
