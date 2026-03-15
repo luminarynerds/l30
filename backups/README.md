@@ -41,7 +41,7 @@ docker exec lsc-database dropdb -U postgres lsc_library
 docker exec lsc-database createdb -U postgres lsc_library
 
 # Restore from backup
-docker cp /opt/lsc/backups/lsc_library_backup_20260206_041416.dump lsc-database:/tmp/
+docker cp /opt/l30/backups/lsc_library_backup_20260206_041416.dump lsc-database:/tmp/
 docker exec lsc-database pg_restore -U postgres -d lsc_library -v /tmp/lsc_library_backup_20260206_041416.dump
 ```
 
@@ -57,7 +57,7 @@ docker exec lsc-database pg_restore -U postgres -d lsc_library -t event_registra
 ### Restore on Different Server
 ```bash
 # Copy backup file to new server
-scp /opt/lsc/backups/lsc_library_backup_20260206_041416.dump user@newserver:/path/to/backup/
+scp /opt/l30/backups/lsc_library_backup_20260206_041416.dump user@newserver:/path/to/backup/
 
 # On new server, restore
 pg_restore -U postgres -d lsc_library -v /path/to/backup/lsc_library_backup_20260206_041416.dump

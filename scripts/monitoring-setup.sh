@@ -2,11 +2,11 @@
 
 # LSC Library Monitoring Setup Script
 # Configures Prometheus metrics exporters and monitoring infrastructure
-# Run once: bash /opt/lsc/scripts/monitoring-setup.sh
+# Run once: bash /opt/l30/scripts/monitoring-setup.sh
 
 set -e
 
-PROJECT_DIR="/opt/lsc"
+PROJECT_DIR="/opt/l30"
 MONITORING_DIR="$PROJECT_DIR/monitoring"
 SCRIPTS_DIR="$PROJECT_DIR/scripts"
 
@@ -47,7 +47,7 @@ cat > "$SCRIPTS_DIR/metrics-exporter.sh" << 'EOF'
 
 set -e
 
-PROJECT_DIR="${PROJECT_DIR:-/opt/lsc}"
+PROJECT_DIR="${PROJECT_DIR:-/opt/l30}"
 DOCKER_COMPOSE_FILE="docker-compose.prod.yml"
 METRICS_PORT="${METRICS_PORT:-9090}"
 
@@ -216,7 +216,7 @@ cat > "$SCRIPTS_DIR/health-check-api.sh" << 'EOF'
 # Usage: ./health-check-api.sh
 
 PORT="${HEALTH_CHECK_PORT:-8080}"
-PROJECT_DIR="${PROJECT_DIR:-/opt/lsc}"
+PROJECT_DIR="${PROJECT_DIR:-/opt/l30}"
 DOCKER_COMPOSE_FILE="docker-compose.prod.yml"
 
 check_health() {
@@ -324,7 +324,7 @@ cat > "$SCRIPTS_DIR/monitor-services.sh" << 'EOF'
 # Monitors service status and restarts failed services
 # Run continuously: ./monitor-services.sh
 
-PROJECT_DIR="${PROJECT_DIR:-/opt/lsc}"
+PROJECT_DIR="${PROJECT_DIR:-/opt/l30}"
 DOCKER_COMPOSE_FILE="docker-compose.prod.yml"
 LOG_DIR="$PROJECT_DIR/logs"
 LOG_FILE="$LOG_DIR/service-monitor.log"
@@ -375,9 +375,9 @@ cat > "$SCRIPTS_DIR/monitor-disk-space.sh" << 'EOF'
 
 # LSC Library Disk Space Monitoring
 # Alerts when disk usage exceeds thresholds
-# Run: 0 * * * * /opt/lsc/scripts/monitor-disk-space.sh
+# Run: 0 * * * * /opt/l30/scripts/monitor-disk-space.sh
 
-PROJECT_DIR="${PROJECT_DIR:-/opt/lsc}"
+PROJECT_DIR="${PROJECT_DIR:-/opt/l30}"
 LOG_DIR="$PROJECT_DIR/logs"
 LOG_FILE="$LOG_DIR/disk-monitor.log"
 BACKUP_DIR="$PROJECT_DIR/backups"
@@ -438,9 +438,9 @@ cat > "$SCRIPTS_DIR/monitor-connection-pools.sh" << 'EOF'
 
 # LSC Library Connection Pool Monitoring
 # Monitors database and Redis connection pools
-# Run: */5 * * * * /opt/lsc/scripts/monitor-connection-pools.sh
+# Run: */5 * * * * /opt/l30/scripts/monitor-connection-pools.sh
 
-PROJECT_DIR="${PROJECT_DIR:-/opt/lsc}"
+PROJECT_DIR="${PROJECT_DIR:-/opt/l30}"
 DOCKER_COMPOSE_FILE="docker-compose.prod.yml"
 LOG_DIR="$PROJECT_DIR/logs"
 LOG_FILE="$LOG_DIR/connection-pool-monitor.log"
@@ -510,9 +510,9 @@ cat > "$SCRIPTS_DIR/monitor-resources.sh" << 'EOF'
 
 # LSC Library Resource Monitoring
 # Monitors CPU and memory usage
-# Run: */10 * * * * /opt/lsc/scripts/monitor-resources.sh
+# Run: */10 * * * * /opt/l30/scripts/monitor-resources.sh
 
-LOG_DIR="/opt/lsc/logs"
+LOG_DIR="/opt/l30/logs"
 LOG_FILE="$LOG_DIR/resource-monitor.log"
 CPU_THRESHOLD=80
 MEMORY_THRESHOLD=90
@@ -581,12 +581,12 @@ echo "  6. monitor-resources.sh    - CPU/Memory monitoring"
 
 echo ""
 info "Next steps:"
-echo "  1. Create Prometheus configuration: /opt/lsc/monitoring/prometheus.yml"
-echo "  2. Create alerting rules: /opt/lsc/monitoring/alerts.yaml"
-echo "  3. Create logging configuration: /opt/lsc/monitoring/logging.yaml"
+echo "  1. Create Prometheus configuration: /opt/l30/monitoring/prometheus.yml"
+echo "  2. Create alerting rules: /opt/l30/monitoring/alerts.yaml"
+echo "  3. Create logging configuration: /opt/l30/monitoring/logging.yaml"
 echo "  4. Set up cron jobs for monitoring scripts"
 echo ""
-info "Test the metrics exporter: /opt/lsc/scripts/metrics-exporter.sh"
-info "View health status: /opt/lsc/scripts/health-check-api.sh"
+info "Test the metrics exporter: /opt/l30/scripts/metrics-exporter.sh"
+info "View health status: /opt/l30/scripts/health-check-api.sh"
 
 exit 0

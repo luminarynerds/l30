@@ -6,14 +6,14 @@
 # Usage:
 #   ./verify-backup-restore.sh [/path/to/backup.sql.gz]
 #
-# If no backup path is given, the latest file in /opt/lsc/backups/daily/ is used.
+# If no backup path is given, the latest file in /opt/l30/backups/daily/ is used.
 #
 # Designed to run monthly via cron:
-#   0 4 1 * * /opt/lsc/scripts/verify-backup-restore.sh >> /opt/lsc/backups/verify.log 2>&1
+#   0 4 1 * * /opt/l30/scripts/verify-backup-restore.sh >> /opt/l30/backups/verify.log 2>&1
 
 set -euo pipefail
 
-BACKUP_DIR="/opt/lsc/backups/daily"
+BACKUP_DIR="/opt/l30/backups/daily"
 CONTAINER_NAME="lsc_backup_verify_$$"
 PG_IMAGE="pgvector/pgvector:pg16"
 PG_USER="lsc"

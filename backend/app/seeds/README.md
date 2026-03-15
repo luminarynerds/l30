@@ -22,7 +22,7 @@ The seeding system is part of the application and requires no additional install
 
 ```bash
 # Navigate to backend directory
-cd /opt/lsc/backend
+cd /opt/l30/backend
 
 # Run bootstrap seeding
 python -m app.seeds.cli bootstrap

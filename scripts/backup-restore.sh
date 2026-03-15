@@ -6,7 +6,7 @@
 set -e
 
 # Configuration
-PROJECT_DIR="/opt/lsc"
+PROJECT_DIR="/opt/l30"
 BACKUP_DIR="$PROJECT_DIR/backups"
 DOCKER_COMPOSE_FILE="docker-compose.prod.yml"
 RETENTION_DAYS=30
@@ -297,13 +297,13 @@ Examples:
   $(basename "$0") backup-all
 
   # Restore database
-  $(basename "$0") restore-db /opt/lsc/backups/lsc_library_20240115_020000.sql.gz
+  $(basename "$0") restore-db /opt/l30/backups/lsc_library_20240115_020000.sql.gz
 
   # List all backups
   $(basename "$0") list
 
   # Verify backup
-  $(basename "$0") verify /opt/lsc/backups/lsc_library_20240115_020000.sql.gz
+  $(basename "$0") verify /opt/l30/backups/lsc_library_20240115_020000.sql.gz
 
 EOF
 }

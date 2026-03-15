@@ -2,7 +2,7 @@
 # Post-deployment gate checks. Fails fast on critical verification errors.
 set -euo pipefail
 
-SCRIPTS_DIR="/opt/lsc/scripts"
+SCRIPTS_DIR="/opt/l30/scripts"
 
 echo "[post-deploy] Running backup restore verification..."
 bash "$SCRIPTS_DIR/verify-backup-restore.sh"

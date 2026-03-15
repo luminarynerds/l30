@@ -288,10 +288,10 @@ function ContactForm() {
 
 ## See Also
 
-- **Full Documentation:** `/opt/lsc/frontend/src/docs/FORM_VALIDATION_GUIDE.md`
-- **Live Examples:** `/opt/lsc/frontend/src/components/examples/FormValidationExamples.tsx`
-- **Complete Report:** `/opt/lsc/frontend/FORM_VALIDATION_IMPROVEMENTS_REPORT.md`
-- **Brand Voice Guide:** `/opt/lsc/frontend/src/docs/BRAND_VOICE_GUIDE.md`
+- **Full Documentation:** `/opt/l30/frontend/src/docs/FORM_VALIDATION_GUIDE.md`
+- **Live Examples:** `/opt/l30/frontend/src/components/examples/FormValidationExamples.tsx`
+- **Complete Report:** `/opt/l30/frontend/FORM_VALIDATION_IMPROVEMENTS_REPORT.md`
+- **Brand Voice Guide:** `/opt/l30/frontend/src/docs/BRAND_VOICE_GUIDE.md`
 
 ---
 

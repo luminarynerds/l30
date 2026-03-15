@@ -595,7 +595,7 @@ All endpoints implement comprehensive safety checks including:
 
 ## ItemStatus Enum Values Used
 
-All endpoints use these ItemStatus values from `/opt/lsc/backend/app/models/catalog.py`:
+All endpoints use these ItemStatus values from `/opt/l30/backend/app/models/catalog.py`:
 
 ```python
 class ItemStatus(str, Enum):
@@ -665,7 +665,7 @@ All endpoints return consistent error responses:
 ## Testing
 
 Comprehensive integration tests available at:
-`/opt/lsc/backend/tests/integration/test_lost_damaged_workflow.py`
+`/opt/l30/backend/tests/integration/test_lost_damaged_workflow.py`
 
 Tests cover:
 - All 13 endpoints

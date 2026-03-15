@@ -110,7 +110,7 @@ test_scheduler_registration() {
     log_info "Test 4: Verifying background job scheduler is registered..."
 
     # Check backend logs for scheduler initialization
-    local log_file="/opt/lsc/logs/backend.log"
+    local log_file="/opt/l30/logs/backend.log"
 
     if [ ! -f "$log_file" ]; then
         log_warn "Log file not found at $log_file, skipping scheduler verification"
@@ -255,7 +255,7 @@ test_circulation_service() {
 test_error_logs() {
     log_info "Test 11: Checking for recent errors in logs..."
 
-    local log_file="/opt/lsc/logs/backend.log"
+    local log_file="/opt/l30/logs/backend.log"
 
     if [ ! -f "$log_file" ]; then
         log_warn "Log file not found at $log_file"
@@ -284,7 +284,7 @@ test_connection_pool() {
     log_info "Test 12: Verifying database connection pool..."
 
     # Check for connection errors in logs
-    local log_file="/opt/lsc/logs/backend.log"
+    local log_file="/opt/l30/logs/backend.log"
 
     if [ ! -f "$log_file" ]; then
         log_warn "Log file not found, skipping connection pool check"

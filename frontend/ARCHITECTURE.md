@@ -131,7 +131,7 @@ useNeurodivergentUX()
 ## File Structure
 
 ```
-/opt/lsc/frontend/src/
+/opt/l30/frontend/src/
 │
 ├─ hooks/
 │  └─ useNeurodivergentUX.ts          ← Main hook (NEW)

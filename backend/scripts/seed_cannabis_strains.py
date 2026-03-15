@@ -11,7 +11,7 @@ import asyncio
 import sys
 from datetime import datetime
 
-sys.path.insert(0, '/opt/lsc/backend')
+sys.path.insert(0, '/opt/l30/backend')
 
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker

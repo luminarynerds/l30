@@ -134,7 +134,7 @@ Creates database backups before migrations.
 - Metadata files
 - Automatic cleanup (keeps last 10)
 
-**Backup Location:** `/opt/lsc/backups/migrations/`
+**Backup Location:** `/opt/l30/backups/migrations/`
 
 ---
 
@@ -168,7 +168,7 @@ Auto-generates migration files from model changes.
 ## Directory Structure
 
 ```
-/opt/lsc/
+/opt/l30/
 ├── scripts/migrations/
 │   ├── migrate.sh              # Main migration script
 │   ├── rollback.sh             # Rollback script
@@ -218,7 +218,7 @@ SENTRY_DSN=https://...        # Error tracking
 ./generate-migrations.sh --message "add email verification"
 
 # 2. Review generated file
-cat /opt/lsc/backend/alembic/versions/006_*.py
+cat /opt/l30/backend/alembic/versions/006_*.py
 
 # 3. Apply migration
 ./migrate.sh --no-backup --skip-verification
@@ -255,7 +255,7 @@ cat /tmp/migration-plan.txt
 ./verify-migrations.sh
 
 # 5. Monitor logs
-tail -f /opt/lsc/logs/migrations/migration_*.log
+tail -f /opt/l30/logs/migrations/migration_*.log
 ```
 
 ### Emergency: Rollback Production
@@ -267,7 +267,7 @@ tail -f /opt/lsc/logs/migrations/migration_*.log
 ./verify-migrations.sh
 
 # Restore from backup if rollback fails
-cd /opt/lsc/backups/migrations
+cd /opt/l30/backups/migrations
 gunzip -c latest.sql.gz | psql $DATABASE_URL
 ```
 
@@ -277,19 +277,19 @@ gunzip -c latest.sql.gz | psql $DATABASE_URL
 
 All scripts log to:
 - **Console:** Real-time output with colors
-- **Files:** `/opt/lsc/logs/migrations/`
+- **Files:** `/opt/l30/logs/migrations/`
 - **Format:** `[TIMESTAMP] [LEVEL] message`
 
 View logs:
 ```bash
 # Latest migration log
-tail -f /opt/lsc/logs/migrations/migration_*.log
+tail -f /opt/l30/logs/migrations/migration_*.log
 
 # All recent logs
-ls -lht /opt/lsc/logs/migrations/ | head -10
+ls -lht /opt/l30/logs/migrations/ | head -10
 
 # Search for errors
-grep ERROR /opt/lsc/logs/migrations/*.log
+grep ERROR /opt/l30/logs/migrations/*.log
 ```
 
 ---
@@ -302,7 +302,7 @@ grep ERROR /opt/lsc/logs/migrations/*.log
 - Verification results
 - Rollback frequency
 
-Metrics location: `/opt/lsc/logs/migrations/metrics.json`
+Metrics location: `/opt/l30/logs/migrations/metrics.json`
 
 ### Integration with Monitoring Systems
 
@@ -331,13 +331,13 @@ migration_duration = Histogram('migration_duration_seconds', 'Migration duration
 
 ## Troubleshooting
 
-See [TROUBLESHOOTING.md](/opt/lsc/docs/migrations/TROUBLESHOOTING.md) for detailed solutions.
+See [TROUBLESHOOTING.md](/opt/l30/docs/migrations/TROUBLESHOOTING.md) for detailed solutions.
 
 ### Quick Fixes
 
 **Migration fails with "relation already exists"**
 ```bash
-cd /opt/lsc/backend
+cd /opt/l30/backend
 alembic stamp head
 ```
 
@@ -353,18 +353,18 @@ echo $DATABASE_URL
 **Out of disk space**
 ```bash
 # Clean old backups
-rm /opt/lsc/backups/migrations/migration_202*.sql.gz
+rm /opt/l30/backups/migrations/migration_202*.sql.gz
 
 # Clean old logs
-find /opt/lsc/logs/migrations -mtime +30 -delete
+find /opt/l30/logs/migrations -mtime +30 -delete
 ```
 
 ---
 
 ## Support
 
-- **Documentation:** `/opt/lsc/docs/migrations/`
-- **Logs:** `/opt/lsc/logs/migrations/`
+- **Documentation:** `/opt/l30/docs/migrations/`
+- **Logs:** `/opt/l30/logs/migrations/`
 - **Slack:** #database-team
 - **Emergency:** [on-call contact]
 

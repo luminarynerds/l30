@@ -26,7 +26,7 @@
 # USAGE:
 #   1. Review this script completely
 #   2. Notify all team members to complete their work
-#   3. Run: bash /opt/lsc/scripts/clean_secrets_from_history.sh
+#   3. Run: bash /opt/l30/scripts/clean_secrets_from_history.sh
 #   4. Follow the prompts carefully
 #   5. Distribute instructions to team members to re-clone repository
 #
@@ -42,7 +42,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Configuration
-REPO_PATH="${1:-/opt/lsc}"
+REPO_PATH="${1:-/opt/l30}"
 BACKUP_DIR="${REPO_PATH}/.git-history-backup-$(date +%Y%m%d_%H%M%S)"
 LOG_FILE="${REPO_PATH}/git-cleanup-log-$(date +%Y%m%d_%H%M%S).txt"
 

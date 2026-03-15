@@ -16,7 +16,7 @@ python3 << 'PYEOF'
 import os
 from pathlib import Path
 
-api_path = Path('/opt/lsc/backend/app/api/v1')
+api_path = Path('/opt/l30/backend/app/api/v1')
 phase2_files = [
     'staff_makerspace.py', 'staff_lost_damaged.py', 'legal.py', 'board.py',
     'circulation.py', 'users.py', 'auth.py', 'catalog.py', 'outreach.py',
@@ -48,8 +48,8 @@ echo ""
 
 # 2. Test specific endpoint compilation
 echo "2. Testing specific endpoint compilation..."
-echo "   Example: python3 -m py_compile /opt/lsc/backend/app/api/v1/circulation.py"
-python3 -m py_compile /opt/lsc/backend/app/api/v1/circulation.py && echo "   ✓ circulation.py compiles successfully"
+echo "   Example: python3 -m py_compile /opt/l30/backend/app/api/v1/circulation.py"
+python3 -m py_compile /opt/l30/backend/app/api/v1/circulation.py && echo "   ✓ circulation.py compiles successfully"
 
 echo ""
 
@@ -59,15 +59,15 @@ python3 << 'PYEOF'
 try:
     # Test importing a few modified modules
     import sys
-    sys.path.insert(0, '/opt/lsc/backend')
+    sys.path.insert(0, '/opt/l30/backend')
     
     # Just check they compile without syntax errors
     import py_compile
     
     modules_to_test = [
-        '/opt/lsc/backend/app/api/v1/circulation.py',
-        '/opt/lsc/backend/app/api/v1/users.py',
-        '/opt/lsc/backend/app/api/v1/board.py',
+        '/opt/l30/backend/app/api/v1/circulation.py',
+        '/opt/l30/backend/app/api/v1/users.py',
+        '/opt/l30/backend/app/api/v1/board.py',
     ]
     
     for module in modules_to_test:
@@ -86,7 +86,7 @@ echo "4. Checking gap report..."
 python3 << 'PYEOF'
 import json
 
-with open('/opt/lsc/route_analysis_report.json') as f:
+with open('/opt/l30/route_analysis_report.json') as f:
     data = json.load(f)
 
 issues = data.get('issues', [])
@@ -133,7 +133,7 @@ echo "  - 215 endpoints added across 61 files"
 echo "  - 100% success rate achieved"
 echo ""
 echo "Next steps:"
-echo "  1. Review implementations in /opt/lsc/PHASE2_IMPLEMENTATION_SUMMARY.md"
+echo "  1. Review implementations in /opt/l30/PHASE2_IMPLEMENTATION_SUMMARY.md"
 echo "  2. Add domain-specific logic to TODO endpoints"
 echo "  3. Test endpoints in development environment"
 echo "  4. Deploy to staging and verify"

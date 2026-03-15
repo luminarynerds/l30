@@ -4,7 +4,7 @@
 Comprehensive integration tests for the Little Schitt Creek Library panic alert system, covering all critical paths from alert creation through resolution.
 
 ## Test File Location
-**File:** `/opt/lsc/backend/tests/integration/test_panic_alert_system.py`
+**File:** `/opt/l30/backend/tests/integration/test_panic_alert_system.py`
 
 ## Test Coverage Summary
 
@@ -68,7 +68,7 @@ RESOLVED or CANCELLED
 
 ### Run All Panic Alert Tests
 ```bash
-cd /opt/lsc/backend
+cd /opt/l30/backend
 pytest tests/integration/test_panic_alert_system.py -v
 ```
 
@@ -104,7 +104,7 @@ pytest tests/integration/test_panic_alert_system.py -vv -s
 
 ## Test Database Configuration
 
-Tests use the configuration from `/opt/lsc/backend/tests/conftest.py`:
+Tests use the configuration from `/opt/l30/backend/tests/conftest.py`:
 - **Primary:** PostgreSQL test database (`lsc_test`)
 - **Fallback:** SQLite file-based database (`/tmp/lsc_test.db`)
 - **Isolation:** Each test gets a clean database state
@@ -171,7 +171,7 @@ If PostgreSQL is unavailable, tests automatically fall back to SQLite:
 ### Migration Issues
 If you see migration errors:
 ```bash
-cd /opt/lsc/backend
+cd /opt/l30/backend
 alembic upgrade head
 ```
 
@@ -246,6 +246,6 @@ When models change:
 
 ## Contact
 For questions about these tests, consult:
-- **Test File:** `/opt/lsc/backend/tests/integration/test_panic_alert_system.py`
-- **Models:** `/opt/lsc/backend/app/models/panic_alert.py`
-- **Test Config:** `/opt/lsc/backend/tests/conftest.py`
+- **Test File:** `/opt/l30/backend/tests/integration/test_panic_alert_system.py`
+- **Models:** `/opt/l30/backend/app/models/panic_alert.py`
+- **Test Config:** `/opt/l30/backend/tests/conftest.py`

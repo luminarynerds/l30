@@ -9,7 +9,7 @@ def generate_markdown_report():
     """Create markdown report from JSON audit data."""
 
     # Load the JSON report
-    json_path = Path("/opt/lsc/PHASE_2_ORPHANED_ENDPOINTS_AUDIT.json")
+    json_path = Path("/opt/l30/PHASE_2_ORPHANED_ENDPOINTS_AUDIT.json")
     with open(json_path) as f:
         data = json.load(f)
 
@@ -88,7 +88,7 @@ def generate_markdown_report():
     ])
 
     # Write the markdown file
-    md_path = Path("/opt/lsc/docs/analysis/PHASE_2_ORPHANED_ENDPOINTS_DETAILED.md")
+    md_path = Path("/opt/l30/docs/analysis/PHASE_2_ORPHANED_ENDPOINTS_DETAILED.md")
     md_path.parent.mkdir(parents=True, exist_ok=True)
 
     with open(md_path, 'w') as f:

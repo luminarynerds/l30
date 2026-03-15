@@ -145,7 +145,7 @@ async def checkout_item(checkout_data: CheckoutCreate, db: AsyncSession = Depend
 
 ## Checklist for Endpoint Migration
 
-For each endpoint in `/opt/lsc/backend/app/api/v1/`:
+For each endpoint in `/opt/l30/backend/app/api/v1/`:
 
 - [ ] Identify all `HTTPException` raises
 - [ ] Replace with appropriate error class
@@ -320,12 +320,12 @@ def test_create_catalog_item_invalid_data(client: TestClient):
 
 Review these files for HTTPException usage and migrate them:
 
-1. `/opt/lsc/backend/app/api/v1/auth.py` - Authentication endpoints
-2. `/opt/lsc/backend/app/api/v1/staff.py` - Staff management
-3. `/opt/lsc/backend/app/api/v1/catalog.py` - Catalog management
-4. `/opt/lsc/backend/app/api/v1/circulation.py` - Circulation operations
-5. `/opt/lsc/backend/app/api/v1/admin.py` - Admin operations
-6. All other endpoint files in `/opt/lsc/backend/app/api/v1/`
+1. `/opt/l30/backend/app/api/v1/auth.py` - Authentication endpoints
+2. `/opt/l30/backend/app/api/v1/staff.py` - Staff management
+3. `/opt/l30/backend/app/api/v1/catalog.py` - Catalog management
+4. `/opt/l30/backend/app/api/v1/circulation.py` - Circulation operations
+5. `/opt/l30/backend/app/api/v1/admin.py` - Admin operations
+6. All other endpoint files in `/opt/l30/backend/app/api/v1/`
 
 ## Common Patterns
 

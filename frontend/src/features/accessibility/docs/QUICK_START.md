@@ -4,7 +4,7 @@ Get started with the 6 new neurodivergent-friendly accessibility components in u
 
 ## Installation
 
-These components are already included in the `/opt/lsc/frontend` codebase. No installation needed!
+These components are already included in the `/opt/l30/frontend` codebase. No installation needed!
 
 ## Quick Setup (3 Steps)
 

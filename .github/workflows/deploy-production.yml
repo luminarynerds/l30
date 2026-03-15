@@ -140,9 +140,9 @@ jobs:
             docker pull ${{ env.REGISTRY }}/${{ github.repository }}/nginx:${{ inputs.docker_tag }}
 
             # Tag as local images for docker-compose
-            docker tag ${{ env.REGISTRY }}/${{ github.repository }}/backend:${{ inputs.docker_tag }} lsc-backend:latest
-            docker tag ${{ env.REGISTRY }}/${{ github.repository }}/frontend:${{ inputs.docker_tag }} lsc-frontend:latest
-            docker tag ${{ env.REGISTRY }}/${{ github.repository }}/nginx:${{ inputs.docker_tag }} lsc-nginx:latest
+            docker tag ${{ env.REGISTRY }}/${{ github.repository }}/backend:${{ inputs.docker_tag }} l30-backend:latest
+            docker tag ${{ env.REGISTRY }}/${{ github.repository }}/frontend:${{ inputs.docker_tag }} l30-frontend:latest
+            docker tag ${{ env.REGISTRY }}/${{ github.repository }}/nginx:${{ inputs.docker_tag }} l30-nginx:latest
           EOF
 
       - name: Deploy services with zero-downtime
@@ -255,7 +255,7 @@ jobs:
               < "$LATEST_BACKUP/database.dump"
 
             # Restore Redis
-            docker cp "$LATEST_BACKUP/redis.rdb" lsc-redis-prod:/data/dump.rdb
+            docker cp "$LATEST_BACKUP/redis.rdb" l30-redis:/data/dump.rdb
 
             # Restart all services
             docker-compose -f docker-compose.prod.yml up -d

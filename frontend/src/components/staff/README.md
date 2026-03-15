@@ -306,6 +306,6 @@ describe("Staff Operations Flow", () => {
 ## Support
 
 For issues or questions, refer to:
-- `/opt/lsc/API_CONNECTIVITY_FIX_SUMMARY.md` - Implementation guide
-- `/opt/lsc/frontend/src/components/circulation/` - Similar component examples
-- `/opt/lsc/frontend/src/components/catalog/` - Advanced component patterns
+- `/opt/l30/API_CONNECTIVITY_FIX_SUMMARY.md` - Implementation guide
+- `/opt/l30/frontend/src/components/circulation/` - Similar component examples
+- `/opt/l30/frontend/src/components/catalog/` - Advanced component patterns

@@ -176,14 +176,14 @@ def print_usage_guide():
 
     print("\n⚙️  BACKGROUND JOBS:")
     print("  Manual update:")
-    print("    cd /opt/lsc/backend && python3 scripts/update_trending_scores.py")
+    print("    cd /opt/l30/backend && python3 scripts/update_trending_scores.py")
 
     print("\n  Cron job (hourly updates):")
-    print("    0 * * * * cd /opt/lsc/backend && python3 scripts/update_trending_scores.py >> /var/log/trending.log 2>&1")
+    print("    0 * * * * cd /opt/l30/backend && python3 scripts/update_trending_scores.py >> /var/log/trending.log 2>&1")
 
     print("\n🧪 TESTING:")
     print("  Run comprehensive demo:")
-    print("    cd /opt/lsc/backend && python3 scripts/test_trending_demo.py")
+    print("    cd /opt/l30/backend && python3 scripts/test_trending_demo.py")
 
     print("\n💡 FEATURES:")
     print("  ✓ Real-time trending calculation")

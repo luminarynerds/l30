@@ -12,7 +12,7 @@ The optimization automatically falls back to full-table scan if indexes are not
 available, so it's safe to deploy without running migrations first.
 
 Module: Demonstrates optimized patron search patterns
-Location: /opt/lsc/backend/app/api/v1/staff/patrons_search_optimized.py
+Location: /opt/l30/backend/app/api/v1/staff/patrons_search_optimized.py
 """
 
 from typing import Optional

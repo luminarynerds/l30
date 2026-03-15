@@ -191,4 +191,4 @@ v1.0.0 - Production Release
 
 **Last Updated**: 2024
 **Status**: Production Ready
-**Module Location**: `/opt/lsc/backend/app/seeds/`
+**Module Location**: `/opt/l30/backend/app/seeds/`

@@ -341,7 +341,7 @@ class EndOfDayService:
 
         return {
             "backup_status": "verified",
-            "backup_location": "/opt/lsc/backups",
+            "backup_location": "/opt/l30/backups",
             "backup_time": datetime.now(timezone.utc).isoformat(),
             "message": "Daily backup verified successful",
         }

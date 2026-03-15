@@ -2,7 +2,7 @@
 """Script to update get_author_public_profile endpoint to include follow status"""
 
 def update_endpoint():
-    file_path = "/opt/lsc/backend/app/api/v1/indie_authors.py"
+    file_path = "/opt/l30/backend/app/api/v1/indie_authors.py"
 
     with open(file_path, 'r') as f:
         content = f.read()

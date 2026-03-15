@@ -55,7 +55,7 @@ systemctl disable lsc-auto-rebuild
 
 To manually trigger a rebuild without waiting for file changes:
 ```bash
-cd /opt/lsc-library
+cd /opt/l30-library
 docker-compose build frontend --no-cache && docker-compose up -d frontend
 docker-compose build backend --no-cache && docker-compose up -d backend
 ```

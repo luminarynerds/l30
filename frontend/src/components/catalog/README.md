@@ -90,7 +90,7 @@ The components connect to these endpoints:
 
 ## Related Services
 
-**File:** `/opt/lsc/frontend/src/services/catalog-api.ts`
+**File:** `/opt/l30/frontend/src/services/catalog-api.ts`
 
 The existing catalog API service provides:
 - `searchCatalog()` - Search with filters

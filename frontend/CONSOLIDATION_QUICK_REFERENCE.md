@@ -3,7 +3,7 @@
 ## New Modules at a Glance
 
 ### 1. useFormModal Hook
-**Location:** `/opt/lsc/frontend/src/hooks/useFormModal.ts`
+**Location:** `/opt/l30/frontend/src/hooks/useFormModal.ts`
 
 Generic form state management for modals and forms.
 
@@ -24,7 +24,7 @@ const form = useFormModal({
 ---
 
 ### 2. useFetchData Hook
-**Location:** `/opt/lsc/frontend/src/hooks/useFetchData.ts`
+**Location:** `/opt/l30/frontend/src/hooks/useFetchData.ts`
 
 Generic data fetching for any API call.
 
@@ -41,7 +41,7 @@ const { data, loading, error, refetch, retry } = useFetchData(
 ---
 
 ### 3. API Helpers
-**Location:** `/opt/lsc/frontend/src/lib/api-helpers.ts`
+**Location:** `/opt/l30/frontend/src/lib/api-helpers.ts`
 
 Helper functions for common API patterns.
 
@@ -65,7 +65,7 @@ const url = appendQueryParams('/search', { q: 'books', sort: 'date' })
 ---
 
 ### 4. FormInput Component
-**Location:** `/opt/lsc/frontend/src/components/ui/FormInput.tsx`
+**Location:** `/opt/l30/frontend/src/components/ui/FormInput.tsx`
 
 Reusable input with styling, error handling, and accessibility.
 
@@ -89,7 +89,7 @@ Reusable input with styling, error handling, and accessibility.
 ---
 
 ### 5. Validation Utilities
-**Location:** `/opt/lsc/frontend/src/utils/validation.ts`
+**Location:** `/opt/l30/frontend/src/utils/validation.ts`
 
 Reusable field validators.
 
@@ -406,7 +406,7 @@ When refactoring a component:
 ## File Locations
 
 ```
-/opt/lsc/frontend/src/
+/opt/l30/frontend/src/
 ├── hooks/
 │   ├── useFormModal.ts
 │   └── useFetchData.ts

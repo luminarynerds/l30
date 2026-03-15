@@ -143,12 +143,12 @@ verify_migrations() {
     log "========================================="
 
     # Check for migration files
-    migration_count=$(find /opt/lsc/backend/alembic/versions -name "*.py" -type f | wc -l)
+    migration_count=$(find /opt/l30/backend/alembic/versions -name "*.py" -type f | wc -l)
     log "Migration files found: $migration_count"
 
     # Show recent migrations
     log "Recent migrations:"
-    ls -lt /opt/lsc/backend/alembic/versions/*.py | head -10 | tee -a "$LOG_FILE"
+    ls -lt /opt/l30/backend/alembic/versions/*.py | head -10 | tee -a "$LOG_FILE"
 }
 
 # Check for specific model files
@@ -161,7 +161,7 @@ verify_model_files() {
 
     # Critical model files
     for model in lifecycle.py weeding.py checkout.py user.py item_copy.py; do
-        file_path="/opt/lsc/backend/app/models/$model"
+        file_path="/opt/l30/backend/app/models/$model"
         if [ -f "$file_path" ]; then
             log_success "$model exists (size: $(stat -f%z "$file_path" 2>/dev/null || stat -c%s "$file_path") bytes)"
         else

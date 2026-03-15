@@ -2,7 +2,7 @@
 
 ## 📍 Location
 ```
-/opt/lsc/backend/tests/integration/test_panic_alert_system.py
+/opt/l30/backend/tests/integration/test_panic_alert_system.py
 ```
 
 ## 📊 Test Statistics
@@ -17,7 +17,7 @@
 
 ### Run All Tests
 ```bash
-cd /opt/lsc/backend
+cd /opt/l30/backend
 pytest tests/integration/test_panic_alert_system.py -v
 ```
 
@@ -154,7 +154,7 @@ rm /tmp/lsc_test.db
 
 ### Run Migrations
 ```bash
-cd /opt/lsc/backend
+cd /opt/l30/backend
 alembic upgrade head
 ```
 
@@ -164,11 +164,11 @@ alembic upgrade head
 
 | File | Purpose |
 |------|---------|
-| `/opt/lsc/backend/tests/integration/test_panic_alert_system.py` | Test file |
-| `/opt/lsc/backend/tests/PANIC_ALERT_TEST_EXECUTION_PLAN.md` | Detailed plan |
-| `/opt/lsc/backend/tests/PANIC_ALERT_INTEGRATION_TESTS_REPORT.md` | Full report |
-| `/opt/lsc/backend/app/models/panic_alert.py` | Models |
-| `/opt/lsc/backend/tests/conftest.py` | Test config |
+| `/opt/l30/backend/tests/integration/test_panic_alert_system.py` | Test file |
+| `/opt/l30/backend/tests/PANIC_ALERT_TEST_EXECUTION_PLAN.md` | Detailed plan |
+| `/opt/l30/backend/tests/PANIC_ALERT_INTEGRATION_TESTS_REPORT.md` | Full report |
+| `/opt/l30/backend/app/models/panic_alert.py` | Models |
+| `/opt/l30/backend/tests/conftest.py` | Test config |
 
 ---
 

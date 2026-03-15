@@ -2,7 +2,7 @@
 
 **Date:** February 14, 2026
 **Status:** Complete and Ready for Integration
-**Location:** `/opt/lsc/frontend`
+**Location:** `/opt/l30/frontend`
 
 ---
 
@@ -14,7 +14,7 @@ A complete, production-ready frontend UI for the End-of-Day (EOD) Management fea
 
 ## Files Created
 
-### 1. API Client (`/opt/lsc/frontend/src/api/eod-api.ts`)
+### 1. API Client (`/opt/l30/frontend/src/api/eod-api.ts`)
 
 **Purpose:** Type-safe API client for all 20 EOD REST endpoints
 
@@ -41,7 +41,7 @@ eodApi.getStatisticsSummary()
 // ... 20+ total methods
 ```
 
-### 2. EOD Dashboard (`/opt/lsc/frontend/src/pages/eod/EODDashboard.tsx`)
+### 2. EOD Dashboard (`/opt/l30/frontend/src/pages/eod/EODDashboard.tsx`)
 
 **Route:** `/eod`
 
@@ -60,7 +60,7 @@ eodApi.getStatisticsSummary()
 - Quick action grid
 - Recent sessions list
 
-### 3. Active Session Page (`/opt/lsc/frontend/src/pages/eod/EODSessionPage.tsx`)
+### 3. Active Session Page (`/opt/l30/frontend/src/pages/eod/EODSessionPage.tsx`)
 
 **Route:** `/eod/session/:sessionId`
 
@@ -86,7 +86,7 @@ eodApi.getStatisticsSummary()
 - Task summary sidebar
 - Completion celebration screen
 
-### 4. EOD History Page (`/opt/lsc/frontend/src/pages/eod/EODHistoryPage.tsx`)
+### 4. EOD History Page (`/opt/l30/frontend/src/pages/eod/EODHistoryPage.tsx`)
 
 **Route:** `/eod/history`
 
@@ -115,7 +115,7 @@ eodApi.getStatisticsSummary()
 - Click to view details
 - Today highlighting
 
-### 5. Templates Management (`/opt/lsc/frontend/src/pages/eod/EODTemplatesPage.tsx`)
+### 5. Templates Management (`/opt/l30/frontend/src/pages/eod/EODTemplatesPage.tsx`)
 
 **Route:** `/eod/templates`
 
@@ -148,7 +148,7 @@ eodApi.getStatisticsSummary()
 - Security Checklist
 - Generate Daily Statistics
 
-### 6. Statistics Page (`/opt/lsc/frontend/src/pages/eod/EODStatisticsPage.tsx`)
+### 6. Statistics Page (`/opt/l30/frontend/src/pages/eod/EODStatisticsPage.tsx`)
 
 **Route:** `/eod/statistics`
 
@@ -181,7 +181,7 @@ eodApi.getStatisticsSummary()
 
 ### 1. Routes Already Configured
 
-Routes added to `/opt/lsc/frontend/src/components/AppRoutes.tsx`:
+Routes added to `/opt/l30/frontend/src/components/AppRoutes.tsx`:
 
 ```typescript
 // Staff-only routes
@@ -196,7 +196,7 @@ All routes require `STAFF` or `ADMIN` role.
 
 ### 2. API Client Exported
 
-Added to `/opt/lsc/frontend/src/api/index.ts`:
+Added to `/opt/l30/frontend/src/api/index.ts`:
 
 ```typescript
 export { default as eodApi } from './eod-api'
@@ -205,7 +205,7 @@ export * from './eod-api'
 
 ### 3. Navigation Integration
 
-Add EOD links to staff navigation menu in `/opt/lsc/frontend/src/components/Layout.tsx`:
+Add EOD links to staff navigation menu in `/opt/l30/frontend/src/components/Layout.tsx`:
 
 ```typescript
 <NavLink to="/eod">End-of-Day</NavLink>
@@ -434,7 +434,7 @@ Component → eodApi → fetch → Backend API
 
 ### Build Command
 ```bash
-cd /opt/lsc/frontend
+cd /opt/l30/frontend
 npm run build
 ```
 
@@ -491,7 +491,7 @@ All 20 endpoints implemented:
 ## File Structure
 
 ```
-/opt/lsc/frontend/
+/opt/l30/frontend/
 ├── src/
 │   ├── api/
 │   │   ├── eod-api.ts              [NEW] API client
@@ -542,9 +542,9 @@ git push origin feature/eod-ui
 ## Support & Documentation
 
 ### Additional Resources
-- Backend API: `/opt/lsc/backend/EOD_API_SUMMARY.md`
-- API Testing: `/opt/lsc/backend/ENDPOINTS_EOD_TESTING.md`
-- Database Models: `/opt/lsc/backend/app/models/end_of_day.py`
+- Backend API: `/opt/l30/backend/EOD_API_SUMMARY.md`
+- API Testing: `/opt/l30/backend/ENDPOINTS_EOD_TESTING.md`
+- Database Models: `/opt/l30/backend/app/models/end_of_day.py`
 - OpenAPI Docs: `http://localhost:8000/docs`
 
 ### Contact

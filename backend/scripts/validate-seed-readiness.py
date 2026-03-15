@@ -6,7 +6,7 @@ from sqlalchemy import text
 import sys
 
 # Add parent directory to path
-sys.path.insert(0, '/opt/lsc/backend')
+sys.path.insert(0, '/opt/l30/backend')
 
 from app.core.database import engine
 

@@ -13,7 +13,7 @@ This document describes the implementation of Item #8 from the fast-track backlo
 ### Backend Structure
 
 #### 1. Service Layer
-**File**: `/opt/lsc/backend/app/services/item_issues_unified_service.py`
+**File**: `/opt/l30/backend/app/services/item_issues_unified_service.py`
 
 **Class**: `ItemIssuesUnifiedService`
 
@@ -57,7 +57,7 @@ class UnifiedItemIssue:
 ```
 
 #### 2. API Schema
-**File**: `/opt/lsc/backend/app/schemas/item_issues_unified.py`
+**File**: `/opt/l30/backend/app/schemas/item_issues_unified.py`
 
 Defines request/response models:
 - `UnifiedItemIssueResponse` - Response for single issue
@@ -69,7 +69,7 @@ Defines request/response models:
 - `UnifiedIssuesSummary` - Statistics summary
 
 #### 3. API Endpoints
-**File**: `/opt/lsc/backend/app/api/v1/staff_lost_damaged/item_issues_unified.py`
+**File**: `/opt/l30/backend/app/api/v1/staff_lost_damaged/item_issues_unified.py`
 
 **Prefix**: `/api/v1/staff/lost-damaged`
 
@@ -87,7 +87,7 @@ Defines request/response models:
 
 ## Frontend Implementation
 
-**File**: `/opt/lsc/frontend/src/pages/ItemIssuesUnifiedPage.tsx`
+**File**: `/opt/l30/frontend/src/pages/ItemIssuesUnifiedPage.tsx`
 
 ### Features
 
@@ -131,7 +131,7 @@ Defines request/response models:
 
 ### API Integration
 
-**File**: `/opt/lsc/frontend/src/services/staff-api/lost-damaged.ts`
+**File**: `/opt/l30/frontend/src/services/staff-api/lost-damaged.ts`
 
 Added TypeScript functions:
 - `listUnifiedItemIssues()` - Fetch issues with filtering
@@ -192,7 +192,7 @@ Added TypeScript functions:
 
 ## Testing
 
-**File**: `/opt/lsc/backend/tests/api/v1/staff_lost_damaged/test_item_issues_unified.py`
+**File**: `/opt/l30/backend/tests/api/v1/staff_lost_damaged/test_item_issues_unified.py`
 
 ### Test Coverage
 
