@@ -120,3 +120,4 @@ frontend/src/api/generated/schema.d.ts
 
 # Database files
 *.db
+.tsbuildinfo
