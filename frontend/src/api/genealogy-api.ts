@@ -1,7 +1,7 @@
 // ==================== Genealogy Services API ====================
 // API client for genealogy inquiries, training courses, and community archives
 
-import { api } from './client'
+import { api } from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 
 const BASE = `${API_BASE}/genealogy`

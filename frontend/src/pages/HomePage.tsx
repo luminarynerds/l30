@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/api/api'
 import { searchCatalog } from '@/api/catalog-api'
 import { getAnnouncements } from '@/api/announcements-api'
-import api from '@/api/client'
+import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types';
 import {
   BookOpen, Calendar, Monitor,

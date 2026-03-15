@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Shield, Loader2, ChevronLeft, ChevronRight } from 'lucide-react'
 import { StaffLayout } from '../components/staff/StaffLayout';
-import api from '@/api/client'
+import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
 

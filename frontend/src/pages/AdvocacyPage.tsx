@@ -22,7 +22,7 @@ import {
   BarChart3,
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
-import api from '@/api/client'
+import api from '@/lib/api-client'
 import { useTranslation } from '@/i18n'
 
 // ==================== TypeScript Interfaces ====================

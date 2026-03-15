@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
-import api from '@/api/client';
+import api from '@/lib/api-client';
 import toast from 'react-hot-toast';
 import {
   Search,

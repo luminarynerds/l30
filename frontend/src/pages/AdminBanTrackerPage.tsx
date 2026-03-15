@@ -34,7 +34,7 @@ import toast from 'react-hot-toast'
 
 import { useAuth } from '../contexts/AuthContext'
 import { StaffLayout } from '../components/staff/StaffLayout';
-import api from '@/api/client'
+import api from '@/lib/api-client'
 import { useTranslation } from '@/i18n'
 
 // ============================================================================

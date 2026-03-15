@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import api from '@/api/client';
+import api from '@/lib/api-client';
 import toast from 'react-hot-toast';
 import { API_BASE } from '@/api/types';
 import {

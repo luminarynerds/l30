@@ -5,7 +5,7 @@
  * offline mode, data synchronization, emergency communications, and recovery procedures.
  */
 
-import { api } from "@/api/client";
+import { api } from "@/lib/api-client";
 
 // ============ TYPES ============
 

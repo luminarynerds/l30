@@ -4,7 +4,7 @@ import { DollarSign, CreditCard, ArrowUpRight, Loader2, Send, Download, FileText
 import toast from 'react-hot-toast'
 import { StaffLayout } from '../components/staff/StaffLayout';
 import ConfirmDialog from '@/components/ConfirmDialog'
-import api from '@/api/client'
+import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 
 interface FinancialStats {

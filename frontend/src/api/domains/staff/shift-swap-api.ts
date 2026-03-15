@@ -4,7 +4,7 @@
  * Handles all API calls related to shift swapping
  */
 
-import { api } from '@/api/client'
+import { api } from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 
 // Type definitions for Shift Swap API

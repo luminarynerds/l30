@@ -4,7 +4,7 @@
  * Handles all API calls for volunteer management functionality
  */
 
-import { api } from '@/api/client';
+import { api } from '@/lib/api-client';
 import { API_BASE } from '@/api/types'
 
 const BASE_URL = `${API_BASE}/volunteers`;

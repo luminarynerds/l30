@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import api from '../../api/client'
+import api from '@/lib/api-client'
 import { getAccessToken } from '../../utils/tokenStore'
 import { API_BASE } from '@/api/types'
 

@@ -3,7 +3,7 @@
  * Internal forum / virtual break room for library staff
  */
 
-import { api } from './client'
+import { api } from '@/lib/api-client'
 import { API_BASE as API_ROOT } from '@/api/types'
 
 export interface Author {
