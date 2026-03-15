@@ -60,7 +60,7 @@ def _get_fernet():
             from cryptography.fernet import Fernet
             _fernet = Fernet(settings.pii_encryption_key.encode())
         except Exception as e:
-            logger.error(f"Failed to initialize Fernet encryption: {e}")
+            logger.error("Failed to initialize Fernet encryption: %s", e)
             return None
 
     return _fernet
@@ -83,7 +83,7 @@ def _get_fernet_previous():
             from cryptography.fernet import Fernet
             _fernet_previous = Fernet(settings.pii_encryption_key_previous.encode())
         except Exception as e:
-            logger.error(f"Failed to initialize previous Fernet encryption key: {e}")
+            logger.error("Failed to initialize previous Fernet encryption key: %s", e)
             return None
 
     return _fernet_previous
@@ -142,7 +142,7 @@ def encrypt_pii(plaintext: Optional[str]) -> Optional[str]:
         encrypted = fernet.encrypt(plaintext.encode())
         return encrypted.decode()
     except Exception as e:
-        logger.error(f"Failed to encrypt PII: {e}")
+        logger.error("Failed to encrypt PII: %s", e)
         return plaintext  # Fail open to avoid data loss
 
 

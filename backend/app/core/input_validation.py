@@ -122,17 +122,17 @@ class InputValidator:
 
         # Check for ".." in normalized path (directory traversal)
         if ".." in normalized:
-            logger.warning(f"Path traversal detected via '..' pattern: {value}")
+            logger.warning("Path traversal detected via '..' pattern: %s", value)
             return True
 
         # Check for absolute paths (starting with / or Windows drive letters)
         if normalized.startswith("/"):
-            logger.warning(f"Absolute Unix path detected: {value}")
+            logger.warning("Absolute Unix path detected: %s", value)
             return True
 
         # Check for Windows absolute paths (e.g., C:\, D:\, etc.)
         if re.match(r"^[a-zA-Z]:", normalized):
-            logger.warning(f"Absolute Windows path detected: {value}")
+            logger.warning("Absolute Windows path detected: %s", value)
             return True
 
         # Check for alternative path traversal patterns using pathlib
@@ -142,11 +142,11 @@ class InputValidator:
             # This catches cases like "....", "..\\..\\", etc.
             parts = path_obj.parts
             if ".." in parts:
-                logger.warning(f"Path traversal detected via path parts: {value}")
+                logger.warning("Path traversal detected via path parts: %s", value)
                 return True
         except (ValueError, OSError):
             # Invalid path syntax might indicate attack attempt
-            logger.warning(f"Invalid path syntax detected: {value}")
+            logger.warning("Invalid path syntax detected: %s", value)
             return True
 
         return False
@@ -228,7 +228,7 @@ class InputValidator:
         for regex in self.sql_regex:
             if regex.search(value):
                 errors.append(f"Field '{field_name}' contains potential SQL injection")
-                logger.warning(f"SQL injection pattern detected in {field_name}")
+                logger.warning("SQL injection pattern detected in %s", field_name)
                 return ValidationResult(False, None, errors, warnings)
 
         # Check for command injection
@@ -237,7 +237,7 @@ class InputValidator:
                 warnings.append(
                     f"Field '{field_name}' contains potential command injection patterns"
                 )
-                logger.warning(f"Command injection pattern detected in {field_name}")
+                logger.warning("Command injection pattern detected in %s", field_name)
 
         # Sanitize the input
         sanitized = self._sanitize_string(value)

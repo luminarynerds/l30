@@ -109,7 +109,7 @@ def get_redis_client() -> Optional["redis.Redis"]:
             _redis_client = redis_module.from_url(settings.redis_url, decode_responses=True)
             _redis_client.ping()
         except Exception as e:
-            logger.warning(f"Failed to connect to Redis for token revocation list: {str(e)}")
+            logger.warning("Failed to connect to Redis for token revocation list: %s", e)
             _redis_client = None
 
     return _redis_client
@@ -259,9 +259,9 @@ def revoke_token(token: str, expiry_seconds: int) -> None:
         revocation_key = _token_revocation_key(token)
         # Set with expiry so Redis automatically removes it
         redis_client.setex(revocation_key, expiry_seconds, "1")
-        logger.debug(f"Token revoked with {expiry_seconds}s expiry")
+        logger.debug("Token revoked with %ss expiry", expiry_seconds)
     except Exception as e:
-        logger.error(f"Error revoking token: {str(e)}")
+        logger.error("Error revoking token: %s", e)
         # SECURITY: Raise exception to ensure logout fails visibly
         # Better to fail logout than silently allow continued access
         raise Exception(f"Token revocation failed: {str(e)}")
@@ -336,7 +336,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
         return pwd_context.verify(plain_password, hashed_password)
     except Exception as e:
         # Log the real error for debugging but don't expose to caller
-        logger.warning(f"Password verification error: {type(e).__name__}: {str(e)}")
+        logger.warning("Password verification error: %s: %s", type(e).__name__, e)
         # Return False instead of raising - treats verification errors same as invalid password
         return False
 
@@ -362,7 +362,7 @@ def hash_password(password: str) -> str:
         return pwd_context.hash(password)
     except Exception as e:
         # Catch any hashing errors and convert to validation error
-        logger.warning(f"Password hashing error: {type(e).__name__}: {str(e)}")
+        logger.warning("Password hashing error: %s: %s", type(e).__name__, e)
         raise PasswordValidationError("Password cannot be hashed: invalid characters")
 
 
@@ -675,7 +675,7 @@ def create_2fa_pending_token(user_id: int) -> str:
             )
             return token
         except Exception as e:
-            logger.warning(f"Redis error storing 2FA pending token: {e}")
+            logger.warning("Redis error storing 2FA pending token: %s", e)
 
     # Fallback to in-memory
     _2fa_memory_cache[f"{_TWO_FA_PENDING_PREFIX}{token_hash}"] = (
@@ -709,7 +709,7 @@ def verify_2fa_pending_token(token: str) -> int | None:
                 return int(user_id)
             return None
         except Exception as e:
-            logger.warning(f"Redis error verifying 2FA pending token: {e}")
+            logger.warning("Redis error verifying 2FA pending token: %s", e)
 
     # Fallback to memory
     if key in _2fa_memory_cache:
@@ -758,7 +758,7 @@ def consume_2fa_pending_token(token: str) -> int | None:
                 return int(user_id)
             return None
         except Exception as e:
-            logger.warning(f"Redis error consuming 2FA pending token: {e}")
+            logger.warning("Redis error consuming 2FA pending token: %s", e)
 
     # Fallback
     if key in _2fa_memory_cache:

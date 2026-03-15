@@ -1,3 +1,0 @@
-mutagen>=1.47.0  # Audio metadata extraction for audiobooks
-pyotp>=2.9.0
-qrcode>=7.4

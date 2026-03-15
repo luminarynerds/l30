@@ -96,7 +96,7 @@ async def scheduler_context():
         logger.info("Scheduler started")
         yield scheduler
     except Exception as e:
-        logger.error(f"Scheduler error: {str(e)}")
+        logger.error("Scheduler error: %s", e)
         raise
     finally:
         if scheduler and scheduler.running:

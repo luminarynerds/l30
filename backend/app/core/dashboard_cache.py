@@ -31,7 +31,7 @@ async def init_redis(url: str = "redis://localhost:6379"):
         redis_client = await redis.from_url(url, decode_responses=True)
         logger.info("Redis connection initialized")
     except Exception as e:
-        logger.warning(f"Redis initialization failed: {e}. Cache disabled.")
+        logger.warning("Redis initialization failed: %s. Cache disabled.", e)
         redis_client = None
 
 
@@ -57,12 +57,12 @@ async def get_cached_or_compute(
         # Try to get from cache
         cached = await redis_client.get(cache_key)
         if cached:
-            logger.debug(f"Cache hit: {cache_key}")
+            logger.debug("Cache hit: %s", cache_key)
             # Note: In production, would deserialize based on type
             return json.loads(cached)  # type: ignore
 
     except Exception as e:
-        logger.warning(f"Cache get failed for {cache_key}: {e}")
+        logger.warning("Cache get failed for %s: %s", cache_key, e)
 
     # Cache miss or error - compute
     try:
@@ -72,13 +72,13 @@ async def get_cached_or_compute(
         try:
             serialized = json.dumps(result, default=str)
             await redis_client.setex(cache_key, ttl, serialized)
-            logger.debug(f"Cached: {cache_key} (TTL: {ttl}s)")
+            logger.debug("Cached: %s (TTL: %ss)", cache_key, ttl)
         except Exception as e:
-            logger.warning(f"Cache set failed for {cache_key}: {e}")
+            logger.warning("Cache set failed for %s: %s", cache_key, e)
 
         return result
     except Exception as e:
-        logger.error(f"Compute function failed for {cache_key}: {e}")
+        logger.error("Compute function failed for %s: %s", cache_key, e)
         raise
 
 
@@ -93,9 +93,9 @@ async def invalidate_dashboard_cache(patterns: List[str]) -> None:
             keys = await redis_client.keys(full_pattern)
             if keys:
                 await redis_client.delete(*keys)
-                logger.info(f"Invalidated cache pattern: {full_pattern} ({len(keys)} keys)")
+                logger.info("Invalidated cache pattern: %s (%s keys)", full_pattern, len(keys))
     except Exception as e:
-        logger.warning(f"Cache invalidation failed: {e}")
+        logger.warning("Cache invalidation failed: %s", e)
 
 
 async def invalidate_on_checkout(checkout_id: int) -> None:
@@ -151,9 +151,9 @@ async def clear_all_dashboard_cache() -> None:
         keys = await redis_client.keys(pattern)
         if keys:
             await redis_client.delete(*keys)
-            logger.info(f"Cleared all dashboard cache ({len(keys)} keys)")
+            logger.info("Cleared all dashboard cache (%s keys)", len(keys))
     except Exception as e:
-        logger.warning(f"Failed to clear cache: {e}")
+        logger.warning("Failed to clear cache: %s", e)
 
 
 async def get_cache_stats() -> dict:
@@ -175,5 +175,5 @@ async def get_cache_stats() -> dict:
             "estimated_size_bytes": total_size,
         }
     except Exception as e:
-        logger.warning(f"Failed to get cache stats: {e}")
+        logger.warning("Failed to get cache stats: %s", e)
         return {"status": "error", "error": str(e)}

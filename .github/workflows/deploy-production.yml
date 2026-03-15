@@ -27,7 +27,7 @@ env:
   SSH_HOST: ${{ secrets.DEPLOY_HOST }}
   SSH_USER: ${{ secrets.DEPLOY_USER }}
   SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-  DEPLOY_PATH: /opt/lsc
+  DEPLOY_PATH: /opt/l30
 
 jobs:
   pre-deployment-checks:

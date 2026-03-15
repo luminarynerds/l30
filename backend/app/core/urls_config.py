@@ -444,7 +444,7 @@ class URLConfig:
             # Check that we have at least a scheme and netloc
             return all([result.scheme, result.netloc])
         except Exception as e:
-            logger.warning(f"URL validation error for '{url}': {e}")
+            logger.warning("URL validation error for '%s': %s", url, e)
             return False
 
     def validate_all_urls(self) -> tuple[bool, List[str]]:
@@ -472,7 +472,7 @@ class URLConfig:
         if is_valid:
             logger.info("All URLs validated successfully")
         else:
-            logger.error(f"{len(invalid_urls)} invalid URLs found")
+            logger.error("%s invalid URLs found", len(invalid_urls))
 
         return is_valid, invalid_urls
 
@@ -492,7 +492,7 @@ class URLConfig:
             category_obj = self.get_category(category_enum)
             return getattr(category_obj, url_name, None)
         except (ValueError, AttributeError) as e:
-            logger.warning(f"Could not retrieve URL {category}.{url_name}: {e}")
+            logger.warning("Could not retrieve URL %s.%s: %s", category, url_name, e)
             return None
 
     def get_urls_by_pattern(self, pattern: str) -> Dict[str, str]:

@@ -51,7 +51,7 @@ def validate_file_type(content_start: bytes, filename: str) -> Optional[str]:
     # Check extension
     ext = os.path.splitext(filename)[1].lower()
     if ext not in ALLOWED_EXTENSIONS:
-        logger.warning(f"Rejected file with disallowed extension: {ext}")
+        logger.warning("Rejected file with disallowed extension: %s", ext)
         return None
 
     # Special case: WebP requires both RIFF header AND WEBP signature at offset 8
@@ -111,7 +111,7 @@ def extract_pdf_page_count(file_bytes: bytes) -> Optional[int]:
         count = len(reader.pages)
         return count if count > 0 else None
     except Exception as e:
-        logger.warning(f"Failed to extract PDF page count: {e}")
+        logger.warning("Failed to extract PDF page count: %s", e)
         return None
 
 

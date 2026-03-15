@@ -13,7 +13,7 @@ vi.mock('@/lib/api-client', () => ({
   fetchApi: fetchApiMock,
 }))
 
-import { notificationAPI } from '@/api/notification-api'
+import { notificationAPI } from '@/api/notifications-api'
 
 describe('notificationAPI', () => {
   beforeEach(() => {

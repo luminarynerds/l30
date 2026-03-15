@@ -286,7 +286,7 @@ class QueryAnalyzer:
 
         for keyword_pattern in dangerous_keywords:
             if re.search(keyword_pattern, sql_upper):
-                logger.warning(f"EXPLAIN validation failed: Dangerous keyword found: {keyword_pattern}")
+                logger.warning("EXPLAIN validation failed: Dangerous keyword found: %s", keyword_pattern)
                 return False
 
         return True
@@ -312,7 +312,7 @@ class QueryAnalyzer:
 
             return self._parse_plan(raw_plan)
         except Exception as e:
-            logger.debug(f"Could not get query plan: {e}")
+            logger.debug("Could not get query plan: %s", e)
             try:
                 await db.rollback()
             except Exception as rollback_err:
