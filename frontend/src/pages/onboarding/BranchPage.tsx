@@ -60,7 +60,7 @@ export default function BranchPage(): React.ReactElement {
       // ignore
     }
     skipWelcomeWizard()
-    navigate('/')
+    navigate('/catalog')
   }
 
   return (

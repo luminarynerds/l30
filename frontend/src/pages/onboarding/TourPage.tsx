@@ -72,7 +72,7 @@ export default function TourPage(): React.ReactElement {
       // ignore
     }
     skipWelcomeWizard()
-    navigate('/')
+    navigate('/catalog')
   }
 
   const panel = TOUR_PANELS[activePanel]

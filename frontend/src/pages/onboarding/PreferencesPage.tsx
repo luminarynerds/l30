@@ -83,7 +83,7 @@ export default function PreferencesPage(): React.ReactElement {
       // ignore
     }
     skipWelcomeWizard()
-    navigate('/')
+    navigate('/catalog')
   }
 
   return (
