@@ -524,7 +524,7 @@ async def get_user_focus_status(
     Users can only view their own focus status, or staff can view any user's status.
     High rate limit for real-time status displays (door signs, status lights).
     """
-    if current_user.id != user_id and current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.id != user_id and current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized to view this user's focus status",

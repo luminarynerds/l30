@@ -45,7 +45,7 @@ router = APIRouter(prefix="/attendance", tags=["attendance"])
 
 async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
     """Dependency that requires staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="Staff or admin role required"
         )

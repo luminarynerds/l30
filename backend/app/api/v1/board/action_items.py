@@ -42,7 +42,7 @@ async def get_meeting_action_items(
     db: AsyncSession = Depends(get_db),
 ):
     """Get action items for a meeting (staff/admin/board members)."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         result = await db.execute(
             select(BoardMember).where(
                 BoardMember.user_id == current_user.id, BoardMember.is_current == True
@@ -70,7 +70,7 @@ async def create_action_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Create an action item for a meeting (staff/admin)."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     # Verify meeting exists and is not cancelled
@@ -106,7 +106,7 @@ async def get_all_action_items(
     db: AsyncSession = Depends(get_db),
 ):
     """Get all action items across meetings (staff/admin/board members)."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         result = await db.execute(
             select(BoardMember).where(
                 BoardMember.user_id == current_user.id, BoardMember.is_current == True
@@ -149,7 +149,7 @@ async def update_action_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Update an action item (staff/admin)."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     db_action = await get_or_404(db, MeetingActionItem, action_item_id, "Action item not found")

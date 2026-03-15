@@ -181,7 +181,7 @@ def isbn_13_to_10(isbn_13: str) -> str | None:
 
 def require_staff(user: User):
     """Require user to be staff or higher"""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 

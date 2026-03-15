@@ -88,7 +88,7 @@ class SummerLaunchResponse(BaseModel):
 
 def require_staff(user: User):
     """Require staff access."""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 

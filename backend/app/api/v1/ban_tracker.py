@@ -40,7 +40,7 @@ advocacy_router = APIRouter(prefix="/advocacy", tags=["advocacy"])
 
 
 def _ensure_staff(current_user: User) -> None:
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Staff or admin access required",

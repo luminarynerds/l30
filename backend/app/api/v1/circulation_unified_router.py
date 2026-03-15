@@ -35,7 +35,7 @@ from .auth import get_current_user
 
 def require_staff(current_user: User = Depends(get_current_user)) -> User:
     """Require staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=403, detail="Staff access required")
     return current_user
 

@@ -67,13 +67,13 @@ router = APIRouter(prefix="/school-partnerships", tags=["school-partnerships"])
 
 def require_staff(user: User):
     """Require staff access."""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 def require_teacher_or_staff(user: User):
     """Require teacher or staff access."""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         # Check if user is associated with a school as a teacher via custom_fields
         try:
             custom = json.loads(user.custom_fields) if user.custom_fields else {}

@@ -101,7 +101,7 @@ async def require_admin(
     - AI settings
     - Training/skill management
     """
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required",
@@ -153,12 +153,12 @@ async def require_super_admin(
 
 def is_staff_or_admin(user: User) -> bool:
     """Check if user has STAFF, ADMIN, or SUPER_ADMIN role."""
-    return user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    return user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
 
 
 def is_admin(user: User) -> bool:
     """Check if user has ADMIN or SUPER_ADMIN role."""
-    return user.role in [UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    return user.role in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
 
 
 def is_super_admin(user: User) -> bool:
