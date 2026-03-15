@@ -1,0 +1,512 @@
+"""Hold placement, listing, cancellation, and aging report endpoints."""
+
+import logging
+from datetime import datetime, timedelta, timezone
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import and_, func, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+from app.core.datetime_utils import utc_now
+
+from ....core.pagination_config import PaginationDefaults
+from ....core.pagination import PaginationParams, calculate_total_pages
+from ....schemas.common import PaginatedResponse, PaginationInfo
+from ....core.service_error_handler import handle_service_errors
+from ....core.authorization import check_fine_block, get_user_role_settings
+from ....core.cache import invalidate_catalog_cache
+from ....core.database import get_db
+from ....core.exceptions import InternalServerError
+from ....core.error_codes import ErrorCode
+from ....core.shortcuts import get_or_404
+from ....core.error_responses import server_error
+from ....models.catalog import CatalogItem, ItemStatus
+from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from ....models.fine import Fine, FineStatus
+from ....models.multi_branch import Branch
+from ....models.user import User, UserRole
+from ....schemas.circulation import (
+    HoldCancel, HoldCreate, HoldResponse,
+    HoldAgingBracket, HoldAgingReport, LocationGroup,
+)
+from ....services.hold_service import (
+    check_and_expire_hold, process_expired_holds,
+    get_next_hold_position, promote_next_hold,
+)
+from ....services.collection_alert_service import (
+    check_high_demand_hold_alert, check_long_hold_queue_alert,
+)
+from ....services.smart_hold_shelf_service import auto_assign_slot_and_qr
+from ..auth import get_current_user
+from ..lifecycle import create_lifecycle_event
+from .common import check_hold_limit, get_user_hold_expiry, validate_pickup_location
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter()
+
+@router.get("/holds/active", response_model=PaginatedResponse[HoldResponse])
+async def get_active_holds(
+    pagination: PaginationParams = Depends(),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get current user's active holds with pagination.
+
+    Returns only pending and ready holds (actively waiting or ready for pickup).
+    """
+    base_filters = [
+        Hold.user_id == current_user.id,
+        Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+    ]
+
+    result = await db.execute(
+        select(Hold, CatalogItem)
+        .join(CatalogItem, Hold.item_id == CatalogItem.id)
+        .where(*base_filters)
+        .order_by(Hold.created_at)
+        .offset(pagination.offset)
+        .limit(pagination.limit)
+    )
+    rows = result.all()
+
+    # Check for and process any expired holds inline
+    modified = False
+    for hold, item in rows:
+        if await check_and_expire_hold(hold, db):
+            modified = True
+
+    if modified:
+        await db.commit()
+        # Re-fetch after processing expired holds
+        result = await db.execute(
+            select(Hold, CatalogItem)
+            .join(CatalogItem, Hold.item_id == CatalogItem.id)
+            .where(*base_filters)
+            .order_by(Hold.created_at)
+            .offset(pagination.offset)
+            .limit(pagination.limit)
+        )
+        rows = result.all()
+
+    # Count query (after expiration processing for accurate count)
+    count_result = await db.execute(
+        select(func.count(Hold.id)).where(*base_filters)
+    )
+    total = count_result.scalar() or 0
+
+    items = [
+        HoldResponse(
+            id=hold.id,
+            user_id=hold.user_id,
+            item_id=hold.item_id,
+            status=hold.status,
+            position=hold.position,
+            created_at=hold.created_at,
+            notified_at=hold.notified_at,
+            expires_at=hold.expires_at,
+            item_title=item.title,
+            item_author=item.author,
+        )
+        for hold, item in rows
+    ]
+
+    total_pages = calculate_total_pages(total, pagination.page_size)
+    return PaginatedResponse(
+        data=items,
+        pagination=PaginationInfo(
+            page=pagination.page,
+            per_page=pagination.page_size,
+            total=total,
+            total_pages=total_pages,
+            has_next=pagination.page < total_pages,
+            has_previous=pagination.page > 1,
+        ),
+    )
+
+
+@router.post("/holds", response_model=HoldResponse, status_code=status.HTTP_201_CREATED)
+async def place_hold(
+    hold_in: HoldCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Place a hold on an item."""
+    # Check user hold limit based on role settings
+    await check_hold_limit(current_user, db)
+
+    # Check fine balance
+    can_proceed, balance = await check_fine_block(current_user, db)
+    if not can_proceed:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Outstanding fines (${balance:.2f}) exceed limit. Please pay fines before placing holds.",
+        )
+
+    # Lock the item row to prevent race conditions on hold position
+    result = await db.execute(
+        select(CatalogItem)
+        .where(CatalogItem.id == hold_in.item_id)
+        .with_for_update()
+    )
+    item = result.scalar_one_or_none()
+
+    if not item:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
+
+    # Process any expired holds on this item first
+    await process_expired_holds(db, item_id=item.id)
+
+    existing = await db.execute(
+        select(Hold).where(
+            Hold.user_id == current_user.id,
+            Hold.item_id == hold_in.item_id,
+            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+        )
+    )
+    if existing.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="You already have a hold on this item"
+        )
+
+    checkout_existing = await db.execute(
+        select(Checkout).where(
+            Checkout.user_id == current_user.id,
+            Checkout.item_id == hold_in.item_id,
+            Checkout.status == CheckoutStatus.active,
+        )
+    )
+    if checkout_existing.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="You already have this item checked out"
+        )
+
+    # Lock all existing holds for this item to prevent race condition on position assignment
+    # We must lock the actual rows, not just query an aggregate (which doesn't lock rows)
+    existing_holds_result = await db.execute(
+        select(Hold)
+        .where(
+            Hold.item_id == hold_in.item_id,
+            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+        )
+        .with_for_update()
+    )
+    existing_holds = existing_holds_result.scalars().all()
+    max_position = max((h.position for h in existing_holds), default=0)
+
+    # Default pickup location to user's home branch if not specified
+    pickup_location_id = hold_in.pickup_location_id or current_user.home_branch_id
+    await validate_pickup_location(db, pickup_location_id)
+
+    hold = Hold(
+        user_id=current_user.id,
+        item_id=hold_in.item_id,
+        pickup_location_id=pickup_location_id,
+        position=max_position + 1,
+        status=HoldStatus.pending,
+    )
+    db.add(hold)
+
+    if item.status == ItemStatus.available:
+        item.status = ItemStatus.on_hold
+        hold.status = HoldStatus.ready
+        hold.notified_at = utc_now()
+        hold_expiry = await get_user_hold_expiry(current_user, db)
+        hold.expires_at = utc_now() + timedelta(days=hold_expiry)
+        # Auto-assign shelf slot and QR code for immediate pickup
+        await auto_assign_slot_and_qr(hold, db)
+
+    await db.commit()
+    await db.refresh(hold)
+
+    # Check for collection alerts after hold is created
+    await check_high_demand_hold_alert(db, hold.item_id)
+    await check_long_hold_queue_alert(db, hold.item_id)
+    await db.commit()
+
+    # Invalidate catalog cache since item status may have changed
+    await invalidate_catalog_cache()
+
+    return HoldResponse(
+        id=hold.id,
+        user_id=hold.user_id,
+        item_id=hold.item_id,
+        status=hold.status,
+        position=hold.position,
+        pickup_location_id=hold.pickup_location_id,
+        created_at=hold.created_at,
+        notified_at=hold.notified_at,
+        expires_at=hold.expires_at,
+        shelf_slot=hold.shelf_slot,
+        patron_on_way=hold.patron_on_way,
+        qr_pickup_code=hold.qr_pickup_code,
+        no_show_count=hold.no_show_count,
+        item_title=item.title,
+        item_author=item.author,
+    )
+
+
+@router.get("/holds", response_model=PaginatedResponse[HoldResponse])
+@handle_service_errors("Failed to retrieve holds")
+async def get_user_holds(
+    pagination: PaginationParams = Depends(),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get current user's active holds with pagination."""
+    base_filters = [
+        Hold.user_id == current_user.id,
+        Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+    ]
+
+    result = await db.execute(
+        select(Hold, CatalogItem)
+        .join(CatalogItem, Hold.item_id == CatalogItem.id)
+        .where(*base_filters)
+        .order_by(Hold.created_at)
+        .offset(pagination.offset)
+        .limit(pagination.limit)
+    )
+    rows = result.all()
+
+    # Check for and process any expired holds inline
+    modified = False
+    for hold, item in rows:
+        if await check_and_expire_hold(hold, db):
+            modified = True
+
+    if modified:
+        await db.commit()
+        # Re-fetch after processing expired holds
+        result = await db.execute(
+            select(Hold, CatalogItem)
+            .join(CatalogItem, Hold.item_id == CatalogItem.id)
+            .where(*base_filters)
+            .order_by(Hold.created_at)
+            .offset(pagination.offset)
+            .limit(pagination.limit)
+        )
+        rows = result.all()
+
+    # Count query (after expiration processing for accurate count)
+    count_result = await db.execute(
+        select(func.count(Hold.id)).where(*base_filters)
+    )
+    total = count_result.scalar() or 0
+
+    items = [
+        HoldResponse(
+            id=hold.id,
+            user_id=hold.user_id,
+            item_id=hold.item_id,
+            status=hold.status,
+            position=hold.position,
+            created_at=hold.created_at,
+            notified_at=hold.notified_at,
+            expires_at=hold.expires_at,
+            item_title=item.title,
+            item_author=item.author,
+        )
+        for hold, item in rows
+    ]
+
+    total_pages = calculate_total_pages(total, pagination.page_size)
+    return PaginatedResponse(
+        data=items,
+        pagination=PaginationInfo(
+            page=pagination.page,
+            per_page=pagination.page_size,
+            total=total,
+            total_pages=total_pages,
+            has_next=pagination.page < total_pages,
+            has_previous=pagination.page > 1,
+        ),
+    )
+
+
+@router.delete("/holds/{hold_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def cancel_hold(
+    hold_id: int,
+    cancel_in: HoldCancel | None = None,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Cancel a hold.
+
+    Patrons can cancel their own holds. Staff/admins can cancel any hold.
+    Only pending or ready holds can be cancelled.
+    """
+    # Lock the hold row to prevent concurrent modifications
+    result = await db.execute(
+        select(Hold)
+        .where(Hold.id == hold_id)
+        .with_for_update()
+    )
+    hold = result.scalar_one_or_none()
+
+    if not hold:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Hold not found",
+        )
+
+    # Authorization: patrons can only cancel their own holds
+    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    if hold.user_id != current_user.id and not is_staff:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only cancel your own holds",
+        )
+
+    # Only pending or ready holds can be cancelled
+    if hold.status not in (HoldStatus.pending, HoldStatus.ready):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot cancel hold with status '{hold.status.value}'",
+        )
+
+    # Determine who is cancelling
+    if is_staff and hold.user_id != current_user.id:
+        cancelled_by = "staff"
+    else:
+        cancelled_by = "patron"
+
+    reason = cancel_in.reason if cancel_in else ""
+
+    # Update hold status and cancellation metadata
+    was_ready = hold.status == HoldStatus.ready
+    item_id = hold.item_id
+
+    hold.status = HoldStatus.cancelled
+    hold.cancelled_at = utc_now()
+    hold.cancelled_by = cancelled_by
+    hold.cancellation_reason = reason
+
+    # If the cancelled hold was ready, promote the next hold in queue
+    if was_ready:
+        await promote_next_hold(item_id, db)
+
+    # Reposition remaining holds in the queue
+    remaining_holds_result = await db.execute(
+        select(Hold)
+        .where(
+            Hold.item_id == item_id,
+            Hold.status == HoldStatus.pending,
+        )
+        .order_by(Hold.position)
+        .with_for_update()
+    )
+    remaining_holds = remaining_holds_result.scalars().all()
+    for idx, h in enumerate(remaining_holds, start=1):
+        h.position = idx
+
+    await db.commit()
+
+    # Invalidate catalog cache since item status may have changed
+    await invalidate_catalog_cache()
+
+
+@router.get("/holds/aging-report", response_model=HoldAgingReport)
+async def get_hold_aging_report(
+    item_id: int | None = Query(None, description="Filter by item ID"),
+    location: str | None = Query(None, description="Filter by item location"),
+    date_from: datetime | None = Query(None, description="Filter holds created on or after this date"),
+    date_to: datetime | None = Query(None, description="Filter holds created on or before this date"),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get aging report for pending holds - staff/admin only.
+
+    Returns metrics about how long patrons have been waiting for holds:
+    - Total count of pending holds
+    - Average wait time in days
+    - Longest wait time in days
+    - Breakdown by age brackets (0-7, 7-14, 14-30, 30+ days)
+
+    Supports filtering by:
+    - item_id: Only holds for a specific item
+    - location: Only holds for items at a specific location
+    - date_from/date_to: Only holds created within a date range
+    """
+    now = utc_now()
+
+    # Build base query for pending holds
+    query = select(Hold).where(Hold.status == HoldStatus.pending)
+
+    # Apply filters
+    if item_id is not None:
+        query = query.where(Hold.item_id == item_id)
+
+    if location is not None:
+        # Join with CatalogItem to filter by location
+        query = query.join(CatalogItem, Hold.item_id == CatalogItem.id).where(
+            CatalogItem.location == location
+        )
+
+    if date_from is not None:
+        query = query.where(Hold.created_at >= date_from)
+
+    if date_to is not None:
+        query = query.where(Hold.created_at <= date_to)
+
+    result = await db.execute(query)
+    holds = result.scalars().all()
+
+    # Calculate wait times in days for each hold
+    wait_days_list = []
+    for hold in holds:
+        if hold.created_at:
+            # Handle timezone-aware vs naive datetime
+            created_at = hold.created_at
+            if created_at.tzinfo is None:
+                created_at = created_at.replace(tzinfo=timezone.utc)
+            delta = now - created_at
+            wait_days_list.append(delta.days)
+
+    total_pending = len(wait_days_list)
+
+    # Calculate metrics
+    if total_pending > 0:
+        average_wait = sum(wait_days_list) / total_pending
+        longest_wait = max(wait_days_list)
+    else:
+        average_wait = 0.0
+        longest_wait = 0
+
+    # Calculate brackets
+    brackets_config = [
+        ("0-7 days", 0, 7),
+        ("7-14 days", 7, 14),
+        ("14-30 days", 14, 30),
+        ("30+ days", 30, None),
+    ]
+
+    brackets = []
+    for label, min_days, max_days in brackets_config:
+        if max_days is None:
+            count = sum(1 for d in wait_days_list if d >= min_days)
+        else:
+            count = sum(1 for d in wait_days_list if min_days <= d < max_days)
+
+        brackets.append(
+            HoldAgingBracket(
+                bracket_label=label,
+                min_days=min_days,
+                max_days=max_days,
+                count=count,
+            )
+        )
+
+    return HoldAgingReport(
+        total_pending_holds=total_pending,
+        average_wait_days=round(average_wait, 2),
+        longest_wait_days=longest_wait,
+        brackets=brackets,
+        filtered_by_item_id=item_id,
+        filtered_by_location=location,
+        filtered_by_date_from=date_from,
+        filtered_by_date_to=date_to,
+    )
+
+
