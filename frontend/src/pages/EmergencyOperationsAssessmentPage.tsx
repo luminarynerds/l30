@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -82,7 +83,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
       setShowCreateModal(false)
       // Reset form
     } catch (error: unknown) {
-      console.error("Error creating assessment:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsAssessment.failedToCreateAssessment'))
     } finally {
       setIsSaving(false)

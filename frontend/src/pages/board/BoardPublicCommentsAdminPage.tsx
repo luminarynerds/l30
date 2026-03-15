@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useState, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { API_BASE } from '@/api/types';
@@ -125,7 +126,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
         const meetingsList = Array.isArray(data) ? data : (data.meetings || [])
         setMeetings(meetingsList)
       } catch {
-        console.error('Failed to fetch meetings')
+        Sentry.captureMessage('Failed to fetch meetings', 'error')
       }
     }
     fetchMeetings()

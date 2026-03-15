@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useCallback } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { type CatalogItem } from '@/api/api'
@@ -46,7 +47,7 @@ export function useItemReviews(item: CatalogItem | undefined) {
             return data.items
           }
         } catch (err: unknown) {
-          console.error(`Failed to fetch similar items by ${key}:`, err)
+          Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
         }
         return []
       }
@@ -149,7 +150,7 @@ function getSimilarItemsPreferences(): SimilarItemsPreferences {
       return { ...DEFAULT_SIMILAR_ITEMS_PREFS, ...JSON.parse(stored) }
     }
   } catch (err: unknown) {
-    console.error('Failed to load similar items preferences:', err)
+    Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
   }
   return DEFAULT_SIMILAR_ITEMS_PREFS
 }
@@ -158,7 +159,7 @@ function saveSimilarItemsPreferences(prefs: SimilarItemsPreferences): void {
   try {
     localStorage.setItem('similarItemsPreferences', JSON.stringify(prefs))
   } catch (err: unknown) {
-    console.error('Failed to save similar items preferences:', err)
+    Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
   }
 }
 

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useState, useEffect } from 'react';
 import { API_BASE } from '@/api/types';
 import {
@@ -61,7 +62,7 @@ export const EventMarketingDashboard: React.FC = () => {
       const data = await response.json();
       setCampaigns(data.data || []);
     } catch (error) {
-      console.error('Failed to load campaigns:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setLoading(false);
     }
@@ -262,7 +263,7 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
       const data = await response.json();
       setDistributions(data.distributions || []);
     } catch (error) {
-      console.error('Failed to load distributions:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setLoading(false);
     }
@@ -281,7 +282,7 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
       loadDistributions();
       onRefresh();
     } catch (error) {
-      console.error('Failed to distribute:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
   };
 
@@ -297,7 +298,7 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
       );
       alert('Flyer generated successfully!');
     } catch (error) {
-      console.error('Failed to generate flyer:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
   };
 
@@ -312,7 +313,7 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
       );
       alert('All graphics generated successfully!');
     } catch (error) {
-      console.error('Failed to generate graphics:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
   };
 
@@ -483,7 +484,7 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
       const data = await response.json();
       setAnalytics(data);
     } catch (error) {
-      console.error('Failed to load analytics:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setLoading(false);
     }
@@ -588,7 +589,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
       const data = await response.json();
       setSummary(data);
     } catch (error) {
-      console.error('Failed to load feedback:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setLoading(false);
     }

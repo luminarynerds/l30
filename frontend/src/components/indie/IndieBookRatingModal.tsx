@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useState } from 'react';
 import { Modal } from '../ui/Modal';
 import { Button } from '@/components/ui/Button';
@@ -61,7 +62,7 @@ export const IndieBookRatingModal: React.FC<IndieBookRatingModalProps> = ({
       const errorMessage = err instanceof Error ? err.message : 'Failed to submit rating';
       setError(errorMessage);
       if (import.meta.env.DEV) {
-        console.error('Error submitting rating:', err);
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
       }
     } finally {
       setIsLoading(false);

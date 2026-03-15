@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -81,7 +82,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
       setOfflineStatus(status)
       setSyncData(syncStats)
     } catch (error: unknown) {
-      console.error("Error loading offline mode data:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsOfflineMode.failedToLoadOfflineMode'))
     } finally {
       setIsLoading(false)
@@ -120,7 +121,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
       })
       loadOfflineModeData()
     } catch (error: unknown) {
-      console.error("Error activating offline mode:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsOfflineMode.failedToActivateOfflineMode'))
     } finally {
       setIsSaving(false)
@@ -137,7 +138,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
       setShowDeactivateModal(false)
       loadOfflineModeData()
     } catch (error: unknown) {
-      console.error("Error deactivating offline mode:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsOfflineMode.failedToDeactivateOfflineMode'))
     } finally {
       setIsSaving(false)

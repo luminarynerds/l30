@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { fetchApi } from '@/lib/api-client'
 
 // ==================== Onboarding Types ====================
@@ -24,7 +25,7 @@ export async function getCheckInPeriods(token: string): Promise<CheckInPeriod[]>
       token,
     })
   } catch (error) {
-    console.error('Failed to fetch check-in periods:', error)
+    Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     return [] // Graceful fallback to empty array
   }
 }
@@ -38,7 +39,7 @@ export async function getFeedbackTypes(token: string): Promise<FeedbackType[]> {
       token,
     })
   } catch (error) {
-    console.error('Failed to fetch feedback types:', error)
+    Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     return [] // Graceful fallback to empty array
   }
 }

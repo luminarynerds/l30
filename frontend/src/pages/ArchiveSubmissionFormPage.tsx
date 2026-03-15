@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState } from 'react'
 import { Upload, CheckCircle2, AlertCircle, Loader } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -86,7 +87,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
     } catch (error: unknown) {
       setIsSubmitting(false)
       toast.error(t('archiveSubmissionForm.failedToSubmitYourArchive'))
-      console.error('Error submitting archive:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }
 

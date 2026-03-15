@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useRef, useState } from 'react'
 import { usePanicAlert } from '@/contexts/PanicAlertContext'
 
@@ -89,7 +90,7 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
             setIsPressed(false)
           }, 300)
         } catch (err: unknown) {
-          console.error('Failed to trigger panic alert:', err)
+          Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
           setIsPressed(false)
         }
       }, holdDurationMs)
@@ -117,7 +118,7 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
           onTriggered?.()
           setTapCount(0)
         } catch (err: unknown) {
-          console.error('Failed to trigger panic alert:', err)
+          Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
         }
       }
     } else {
@@ -126,7 +127,7 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
         await triggerAlert('hidden_ui_button')
         onTriggered?.()
       } catch (err: unknown) {
-        console.error('Failed to trigger panic alert:', err)
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       }
     }
   }

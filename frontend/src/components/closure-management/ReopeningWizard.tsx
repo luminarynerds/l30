@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useState } from 'react'
 import {
   CheckCircle,
@@ -85,7 +86,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
       )
       setIsCompleted(true)
     } catch (err: unknown) {
-      console.error('Failed to schedule reopening:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
     }
   }
 

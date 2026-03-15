@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { GraduationCap } from "lucide-react";
@@ -21,7 +22,7 @@ export default function LearningPathsPage() {
         const data = await getLearningPaths({ status: "published" });
         setPaths(data);
       } catch (err: unknown) {
-        console.error("Error fetching learning paths:", err);
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
         setError(getErrorMessage(err, "Failed to load learning paths"));
       } finally {
         setLoading(false);

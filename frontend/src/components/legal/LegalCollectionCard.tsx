@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState } from 'react'
 import { ChevronDown, Clock, Zap, Heart, MessageCircle, DollarSign, CheckCircle, AlertCircle } from 'lucide-react'
 import { LegalCollection, recordCollectionFeedback } from '@/api/legal-api'
@@ -27,7 +28,7 @@ export default function LegalCollectionCard({
       await recordCollectionFeedback(collection.id, wasHelpful)
       setFeedbackSubmitted(wasHelpful)
     } catch (error: unknown) {
-      console.error('Failed to record feedback:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }
 

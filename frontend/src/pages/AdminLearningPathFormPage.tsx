@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -43,7 +44,7 @@ export default function AdminLearningPathFormPage() {
         enforce_prerequisites: data.enforce_prerequisites,
       });
     } catch (_err) {
-      console.error("Error fetching path:", _err);
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
     }
   };
 

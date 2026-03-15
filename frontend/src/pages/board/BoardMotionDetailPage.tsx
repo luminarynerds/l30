@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { API_BASE } from '@/api/types';
@@ -174,7 +175,7 @@ export default function BoardMotionDetailPage() {
         setMotion(foundMotion);
         setMeeting(foundMeeting);
       } catch (err: unknown) {
-        console.error(err);
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
         setError("Unable to load motion details. Please ensure you have the required permissions.");
       } finally {
         setLoading(false);

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { API_BASE } from '@/api/types';
 import {
@@ -79,7 +80,7 @@ export default function StaffOperationsStatistics({
       setLastRefresh(new Date())
       onRefresh?.()
     } catch (error: unknown) {
-      console.error("Error fetching statistics:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('components.staff.staffOperationsStatistics.failedToLoadStatistics'))
       // Set mock data for demonstration
       setStats({

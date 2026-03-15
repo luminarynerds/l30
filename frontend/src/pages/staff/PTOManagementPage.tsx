@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useState, useEffect } from 'react';
 import { Calendar, Clock, AlertCircle, CheckCircle, Plus } from 'lucide-react';
 import { PTORequestForm, PTORequestData } from '../../components/pto/PTORequestForm';
@@ -82,7 +83,7 @@ export const PTOManagementPage: React.FC = () => {
       }
     } catch (err) {
       setError('Failed to load PTO data');
-      console.error(err);
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setLoading(false);
     }

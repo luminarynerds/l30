@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
@@ -75,7 +76,7 @@ export default function TeacherReadingListsPage() {
         }
       }
     } catch (error) {
-      console.error('Error fetching schools:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('teacherReadingLists.failedToLoadSchools'))
     }
   }
@@ -90,7 +91,7 @@ export default function TeacherReadingListsPage() {
         setLists(data.lists || [])
       }
     } catch (error) {
-      console.error('Error fetching reading lists:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('teacherReadingLists.failedToLoadReadingLists'))
     } finally {
       setLoading(false)
@@ -105,7 +106,7 @@ export default function TeacherReadingListsPage() {
         setListItems(data.items || [])
       }
     } catch (error) {
-      console.error('Error fetching list items:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('teacherReadingLists.failedToLoadReadingList'))
     }
   }
@@ -119,7 +120,7 @@ export default function TeacherReadingListsPage() {
         setListRequests(data.requests || [])
       }
     } catch (error) {
-      console.error('Error fetching requests:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }
 
@@ -149,7 +150,7 @@ export default function TeacherReadingListsPage() {
         fetchListRequests()
       }
     } catch (error) {
-      console.error('Error requesting list:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('teacherReadingLists.failedToRequestReadingList'))
     }
   }

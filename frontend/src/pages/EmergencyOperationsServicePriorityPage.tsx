@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -122,7 +123,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
       setShowCreateModal(false)
       resetForm()
     } catch (error: unknown) {
-      console.error("Error creating service:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsServicePriority.failedToCreateServicePriority'))
     } finally {
       setIsSaving(false)

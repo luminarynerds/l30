@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState } from 'react'
 import { X, Mail, Phone, MapPin } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -82,7 +83,7 @@ export default function EscalationModal({
       }
 
       toast.error(errorMessage)
-      console.error('Support ticket submission error:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     } finally {
       setIsSubmitting(false)
     }

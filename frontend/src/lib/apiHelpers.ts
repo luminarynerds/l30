@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * API Helper Utilities
  * Centralized utilities for common API operations, error handling, and query string building
@@ -147,7 +148,7 @@ export async function fetchApiSafe<T>(
   try {
     return await apiCall()
   } catch (error: unknown) {
-    console.error(extractErrorMessage(error, errorMessage))
+    Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     return null
   }
 }

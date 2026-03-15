@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -184,7 +185,7 @@ export default function AdminCourseFormPage() {
         );
       }
     } catch (err: any) {
-      console.error('Error fetching course:', err);
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
       toast.error(err.message || 'Failed to load course');
       navigate('/staff/admin/courses');
     } finally {
@@ -213,7 +214,7 @@ export default function AdminCourseFormPage() {
         }));
       setAvailableCourses(courses);
     } catch (_err) {
-      console.error('Error fetching courses for prerequisites:', _err);
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
     } finally {
       setLoadingCourses(false);
     }

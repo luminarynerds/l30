@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
 import { CreditCard, Search, CheckCircle, XCircle, Clock, Eye, Filter, RefreshCw, AlertCircle, FileText, Users } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
@@ -99,7 +100,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
       const data = await getCardApplicationStats(token)
       setStats(data)
     } catch (err: unknown) {
-      console.error('Failed to load stats:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
     }
   }
 

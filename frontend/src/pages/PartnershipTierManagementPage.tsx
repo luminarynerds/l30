@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
@@ -67,7 +68,7 @@ export default function PartnershipTierManagementPage() {
         setTiers(data.tiers || [])
       }
     } catch (error) {
-      console.error('Error fetching tiers:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('partnershipTierManagement.failedToLoadPartnershipTiers'))
     }
   }
@@ -80,7 +81,7 @@ export default function PartnershipTierManagementPage() {
         setSchools(data.schools || [])
       }
     } catch (error) {
-      console.error('Error fetching schools:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('partnershipTierManagement.failedToLoadSchools'))
     } finally {
       setLoading(false)
@@ -95,7 +96,7 @@ export default function PartnershipTierManagementPage() {
         setUpgradeRequests(data.requests || [])
       }
     } catch (error) {
-      console.error('Error fetching upgrade requests:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }
 
@@ -121,7 +122,7 @@ export default function PartnershipTierManagementPage() {
         toast.error(t('partnershipTierManagement.failedToUpgradePartnershipTier'))
       }
     } catch (error) {
-      console.error('Error upgrading tier:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('partnershipTierManagement.errorUpdatingPartnershipTier'))
     }
   }
@@ -143,7 +144,7 @@ export default function PartnershipTierManagementPage() {
         fetchSchools()
       }
     } catch (error) {
-      console.error('Error approving request:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('partnershipTierManagement.failedToApproveRequest'))
     }
   }
@@ -164,7 +165,7 @@ export default function PartnershipTierManagementPage() {
         fetchUpgradeRequests()
       }
     } catch (error) {
-      console.error('Error rejecting request:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('partnershipTierManagement.failedToRejectRequest'))
     }
   }

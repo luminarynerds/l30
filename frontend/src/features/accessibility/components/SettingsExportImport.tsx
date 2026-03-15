@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Settings Export/Import
  *
@@ -98,13 +99,13 @@ function parseSettingsFromUrl(): Partial<AccessibilitySettings> | null {
     const validation = validateSettings({ version: 1, settings: decoded });
 
     if (!validation.valid) {
-      console.warn('Invalid settings in URL:', validation.errors);
+      Sentry.captureMessage('Invalid settings in URL: ' + JSON.stringify(validation.errors), 'warning');
       return null;
     }
 
     return decoded;
   } catch (error: unknown) {
-    console.warn('Failed to parse settings from URL:', error);
+    Sentry.captureMessage('Failed to parse settings from URL:', 'warning');
     return null;
   }
 }

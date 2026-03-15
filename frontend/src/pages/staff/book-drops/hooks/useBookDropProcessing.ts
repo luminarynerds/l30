@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useCallback } from "react"
 import {
   listSessions,
@@ -110,7 +111,7 @@ export function useBookDropProcessing() {
       setSessionResults(results)
       setRecentResults(results.slice(0, 10))
     } catch (error: unknown) {
-      console.error("Failed to load session results:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }, [])
 

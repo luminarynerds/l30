@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -129,7 +130,7 @@ export default function HomeDeliveryManagementPage() {
       setDeliveries(delData.deliveries);
       setRoutes(routeData.routes);
     } catch (error: unknown) {
-      console.error('Failed to load home delivery data:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('homeDeliveryManagement.failedToLoadHomeDelivery'));
     } finally {
       setLoading(false);
@@ -164,7 +165,7 @@ export default function HomeDeliveryManagementPage() {
       setDenialReason('');
       loadData();
     } catch (error: unknown) {
-      console.error('Failed to review application:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('homeDeliveryManagement.failedToReviewApplication'));
     }
   };
@@ -181,7 +182,7 @@ export default function HomeDeliveryManagementPage() {
       toast.success('Volunteer approved');
       loadData();
     } catch (error: unknown) {
-      console.error('Failed to approve volunteer:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('homeDeliveryManagement.failedToApproveVolunteer'));
     }
   };
@@ -203,7 +204,7 @@ export default function HomeDeliveryManagementPage() {
       setNewDeliveryDate('');
       loadData();
     } catch (error: unknown) {
-      console.error('Failed to create delivery:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('homeDeliveryManagement.failedToCreateDelivery'));
     }
   };
@@ -227,7 +228,7 @@ export default function HomeDeliveryManagementPage() {
       setNewRouteVolunteerId(null);
       loadData();
     } catch (error: unknown) {
-      console.error('Failed to create route:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('homeDeliveryManagement.failedToCreateRoute'));
     }
   };
@@ -258,7 +259,7 @@ export default function HomeDeliveryManagementPage() {
       setEditingContactInfo(false);
       loadData();
     } catch (error: unknown) {
-      console.error('Failed to update contact info:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('homeDeliveryManagement.failedToUpdateContactInfo'));
     }
   };
@@ -269,7 +270,7 @@ export default function HomeDeliveryManagementPage() {
       toast.success(`Delivery marked as ${status.replace('_', ' ')}`);
       loadData();
     } catch (error: unknown) {
-      console.error('Failed to update delivery status:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('homeDeliveryManagement.failedToUpdateDeliveryStatus'));
     }
   };

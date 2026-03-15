@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Shift Swap Board
  *
@@ -109,7 +110,7 @@ export const ShiftSwapBoard: React.FC = () => {
       setListings(response.listings)
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to load listings')
-      console.error('Error loading listings:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
     } finally {
       setLoading(false)
     }
@@ -120,7 +121,7 @@ export const ShiftSwapBoard: React.FC = () => {
       const response = await shiftSwapApi.getNotifications()
       setNotifications(response.notifications)
     } catch (err: unknown) {
-      console.error('Error loading notifications:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
     }
   }, [])
 
@@ -130,7 +131,7 @@ export const ShiftSwapBoard: React.FC = () => {
       const response = await shiftSwapApi.getMatches()
       setMatches(response.matches)
     } catch (err: unknown) {
-      console.error('Error loading matches:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
     } finally {
       setMatchesLoading(false)
     }
@@ -194,7 +195,7 @@ export const ShiftSwapBoard: React.FC = () => {
         await shiftSwapApi.markNotificationRead(notification.id)
         loadNotifications()
       } catch (err: unknown) {
-        console.error('Error marking notification read:', err)
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       }
     }
     loadListings()

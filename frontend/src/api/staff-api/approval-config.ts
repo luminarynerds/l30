@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Approval Configuration API Service
  *
@@ -37,7 +38,7 @@ export async function getApprovalStatuses(token?: string): Promise<ApprovalStatu
     );
     return response || [];
   } catch (error) {
-    console.error('Error fetching approval statuses:', error);
+    Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     return [];
   }
 }

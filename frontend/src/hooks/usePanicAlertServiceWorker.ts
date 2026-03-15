@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect } from 'react'
 
 /**
@@ -10,7 +11,7 @@ import { useEffect } from 'react'
 export const usePanicAlertServiceWorker = () => {
   useEffect(() => {
     if (!('serviceWorker' in navigator)) {
-      console.warn('[PanicAlert] Service Workers not supported')
+      Sentry.captureMessage('[PanicAlert] Service Workers not supported', 'warning')
       return
     }
 
@@ -35,7 +36,7 @@ export const usePanicAlertServiceWorker = () => {
         if (error instanceof Error && error.name === 'NotAllowedError') {
           console.log('[PanicAlert] Periodic sync permission denied')
         } else {
-          console.error('[PanicAlert] Error registering periodic sync:', error)
+          Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
         }
       }
     }

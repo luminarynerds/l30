@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useCallback } from 'react'
 
 /**
@@ -49,7 +50,7 @@ export function useHapticFeedback() {
       navigator.vibrate(pattern)
       return true
     } catch (error: unknown) {
-      console.warn('Haptic feedback failed:', error)
+      Sentry.captureMessage('Haptic feedback failed:', 'warning')
       return false
     }
   }, [])

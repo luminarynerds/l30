@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -67,7 +68,7 @@ LIMIT 10`)
       const data = await response.json()
       setPrefixes(data.prefixes || {})
     } catch (error: unknown) {
-      console.error("Failed to fetch prefixes:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }, [])
 
@@ -78,7 +79,7 @@ LIMIT 10`)
       const data = await response.json()
       setExamples(data.examples || [])
     } catch (error: unknown) {
-      console.error("Failed to fetch examples:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }, [])
 

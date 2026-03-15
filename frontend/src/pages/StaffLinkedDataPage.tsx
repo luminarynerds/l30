@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -86,7 +87,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
       const data = await response.json()
       setStats(data)
     } catch (error: unknown) {
-      console.error("Failed to load stats:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }, [token])
 

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
 import api from '../api/api';
@@ -32,7 +33,7 @@ export default function AdminOrganizationFeaturesPage() {
       toast.success(`"${label}" preset applied successfully`);
     } catch (error: unknown) {
       toast.error(error?.message || 'Failed to apply preset');
-      console.error(error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setApplyingPreset(false);
     }
@@ -91,7 +92,7 @@ export default function AdminOrganizationFeaturesPage() {
       setReason('');
     } catch (error: unknown) {
       toast.error(error.response?.data?.detail || 'Failed to update organization features');
-      console.error(error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setSaving(false);
     }

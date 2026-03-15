@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * useDestructiveAction Hook
  *
@@ -159,7 +160,7 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
 
         resolve(result)
       } catch (error: unknown) {
-        console.error('Destructive action failed:', error)
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
         toast.error(
           error instanceof Error ? error.message : 'Action failed'
         )
@@ -182,7 +183,7 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
         setLastAction(null)
         toastIdRef.current = null
       } catch (error: unknown) {
-        console.error('Undo failed:', error)
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
         toast.error('Failed to undo action')
       } finally {
         setIsLoading(false)

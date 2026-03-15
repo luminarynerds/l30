@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Hook for role-based navigation filtering.
  *
@@ -76,7 +77,7 @@ export function useNavigation() {
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to load navigation'
       setError(message)
-      console.error('Navigation fetch error:', message)
+      Sentry.captureMessage('Navigation fetch error: ' + message, 'error')
     } finally {
       setLoading(false)
     }
@@ -111,7 +112,7 @@ export function useNavigation() {
 
         return await response.json()
       } catch (err) {
-        console.error('Access check error:', err)
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
         return null
       }
     },

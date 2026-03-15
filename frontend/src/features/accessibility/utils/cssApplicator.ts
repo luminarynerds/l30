@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * CSS Applicator Utilities
  * Functions to apply accessibility settings to the DOM
@@ -151,7 +152,7 @@ export function applyThemeClasses(settings: AccessibilitySettings): void {
     settings.letterSpacingHeaders !== 'normal';
 
   if (needsNeuroInclusiveCSS) {
-    loadTheme('neuro-inclusive').catch(console.error);
+    loadTheme('neuro-inclusive').catch((e) => Sentry.captureException(e instanceof Error ? e : new Error(String(e))));
   }
 
   // Predictable Navigation
@@ -182,7 +183,7 @@ export function applyThemeClasses(settings: AccessibilitySettings): void {
   }
   // Lazy load colorblind theme if needed
   if (settings.colorBlindMode !== 'none') {
-    loadTheme('colorblind').catch(console.error);
+    loadTheme('colorblind').catch((e) => Sentry.captureException(e instanceof Error ? e : new Error(String(e))));
   }
 
   // Language

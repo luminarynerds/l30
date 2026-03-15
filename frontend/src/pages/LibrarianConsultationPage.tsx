@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useMemo } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
@@ -517,7 +518,7 @@ export default function LibrarianConsultationPage() {
         }
       }
     } catch (error) {
-      console.error('Error fetching schools:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('librarianConsultation.failedToLoadSchools'))
     }
   }
@@ -532,7 +533,7 @@ export default function LibrarianConsultationPage() {
         setAllSlots(data)
       }
     } catch (error) {
-      console.error('Error fetching slots:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('librarianConsultation.failedToLoadConsultationSlots'))
     } finally {
       setLoading(false)
@@ -548,7 +549,7 @@ export default function LibrarianConsultationPage() {
         setUserRegistrations(data.registrations || [])
       }
     } catch (error) {
-      console.error('Error fetching registrations:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }
 
@@ -581,7 +582,7 @@ export default function LibrarianConsultationPage() {
         toast.error(error.detail || 'Could not book consultation')
       }
     } catch (error) {
-      console.error('Error booking consultation:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('librarianConsultation.failedToBookConsultation'))
     } finally {
       setIsBookingLoading(false)
@@ -600,7 +601,7 @@ export default function LibrarianConsultationPage() {
         await fetchUserRegistrations()
       }
     } catch (error) {
-      console.error('Error cancelling registration:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('librarianConsultation.failedToCancelBooking'))
     }
   }

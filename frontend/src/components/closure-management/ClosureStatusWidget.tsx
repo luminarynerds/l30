@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useEffect, useState } from 'react'
 import { AlertCircle, CheckCircle, Clock } from 'lucide-react'
 
@@ -37,7 +38,7 @@ export const ClosureStatusWidget: React.FC<ClosureStatusWidgetProps> = ({
         // This would call: GET /branches/{branchId}/closures/active
         setIsLoading(false)
       } catch (err: unknown) {
-        console.error('Failed to fetch closure status:', err)
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
         setIsLoading(false)
       }
     }

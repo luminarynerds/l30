@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useState, useEffect } from 'react';
 import { Calendar, AlertCircle, CheckCircle, Lightbulb, FileText, Users } from 'lucide-react';
 import { useTranslation } from '@/i18n'
@@ -76,7 +77,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
       const data = await response.json();
       setConflicts(data.conflicts || []);
     } catch (err) {
-      console.error('Error checking conflicts:', err);
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setCheckingConflicts(false);
     }

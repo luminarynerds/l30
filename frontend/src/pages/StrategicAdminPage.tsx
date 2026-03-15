@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import {
@@ -235,7 +236,7 @@ export default function StrategicAdminPage() {
         }
       }
     } catch (_err) {
-      console.error(_err);
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
     } finally {
       setLoading(false);
     }
@@ -258,7 +259,7 @@ export default function StrategicAdminPage() {
       setGoals(planRes.goals || []);
       setMilestones(milestonesRes || []);
     } catch (_err) {
-      console.error(_err);
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
     }
   };
 

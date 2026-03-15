@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -22,7 +23,7 @@ export default function AdminLearningPathsPage() {
       const response = await api.get("/learning-paths");
       setPaths(response.data);
     } catch (_err) {
-      console.error("Error fetching paths:", _err);
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
     } finally {
       setLoading(false);
     }

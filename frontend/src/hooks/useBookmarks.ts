@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from 'react'
 
 export type BookmarkType = 'collection' | 'guide' | 'form'
@@ -24,7 +25,7 @@ export function useBookmarks() {
         setBookmarks(JSON.parse(stored))
       }
     } catch (error: unknown) {
-      console.error('Failed to load bookmarks:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
     setIsLoaded(true)
   }, [])
@@ -35,7 +36,7 @@ export function useBookmarks() {
       try {
         localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(bookmarks))
       } catch (error: unknown) {
-        console.error('Failed to save bookmarks:', error)
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       }
     }
   }, [bookmarks, isLoaded])

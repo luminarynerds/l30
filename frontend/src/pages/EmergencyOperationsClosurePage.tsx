@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -95,7 +96,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
       const data = await emergencyOperationsAPI.buildingClosure.getActiveClosures()
       setClosures(data)
     } catch (error: unknown) {
-      console.error("Error loading closures:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsClosure.failedToLoadClosures'))
     } finally {
       setIsLoading(false)
@@ -124,7 +125,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
       resetForm()
       loadClosures()
     } catch (error: unknown) {
-      console.error("Error creating closure:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsClosure.failedToCreateClosure'))
     } finally {
       setIsSaving(false)
@@ -142,7 +143,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
       toast.success("Patrons notified successfully")
       loadClosures()
     } catch (error: unknown) {
-      console.error("Error notifying patrons:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsClosure.failedToNotifyPatrons'))
     } finally {
       setIsSaving(false)

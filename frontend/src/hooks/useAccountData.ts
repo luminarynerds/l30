@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Custom hook for managing user account data and library interactions
  */
@@ -240,7 +241,7 @@ export function useFinesSummary(token: string | null) {
       const data = await getMyFinesSummary(token)
       setFinesSummary(data)
     } catch (_err) {
-      console.error('Failed to load fines:', _err)
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
     }
   }, [token])
 

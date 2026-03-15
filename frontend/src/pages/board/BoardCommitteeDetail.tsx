@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { API_BASE } from '@/api/types';
@@ -140,7 +141,7 @@ export default function BoardCommitteeDetail() {
           // Documents might not be available
         }
       } catch (_err) {
-        console.error(_err);
+        Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
         setError("Unable to load committee details");
       } finally {
         setLoading(false);

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { fetchApi } from '@/lib/api-client'
 
 // ==================== Notifications Types ====================
@@ -32,7 +33,7 @@ export async function getNotificationTemplates(token: string): Promise<Notificat
       token,
     })
   } catch (error) {
-    console.error('Failed to fetch notification templates:', error)
+    Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     return [] // Graceful fallback to empty array
   }
 }
@@ -46,7 +47,7 @@ export async function getChecklistCategories(token: string): Promise<ChecklistCa
       token,
     })
   } catch (error) {
-    console.error('Failed to fetch checklist categories:', error)
+    Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     return [] // Graceful fallback to empty array
   }
 }
@@ -60,7 +61,7 @@ export async function getLostItemClassifications(token: string): Promise<LostIte
       token,
     })
   } catch (error) {
-    console.error('Failed to fetch lost item classifications:', error)
+    Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     return [] // Graceful fallback to empty array
   }
 }

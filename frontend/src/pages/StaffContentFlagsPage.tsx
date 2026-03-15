@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -619,7 +620,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
       const statsData = await contentFlagService.getStatistics(30)
       setStats(statsData)
     } catch (error: unknown) {
-      console.error("Failed to load statistics:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }, [token])
 

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useState } from 'react'
 import {
   Calendar,
@@ -72,7 +73,7 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
       setCancelledEventIds([...cancelledEventIds, ...selectedEvents])
       setSelectedEvents([])
     } catch (err: unknown) {
-      console.error('Failed to cancel events:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
     }
   }
 

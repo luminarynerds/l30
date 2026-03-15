@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -70,7 +71,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
       const data = await emergencyOperationsAPI.paperBackup.getPendingSubmissions(filterType, 999)
       setSubmissions(data)
     } catch (error: unknown) {
-      console.error("Error loading submissions:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsPaperBackup.failedToLoadPaperSubmissions'))
     } finally {
       setIsLoading(false)
@@ -89,7 +90,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
       toast.success(t('emergencyOperationsPaperBackup.submissionQueuedForSync'))
       loadSubmissions()
     } catch (error: unknown) {
-      console.error("Error syncing submission:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsPaperBackup.failedToSyncSubmission'))
     } finally {
       setIsSyncing(false)
@@ -116,7 +117,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
       setSelectedSubmissions(new Set())
       loadSubmissions()
     } catch (error: unknown) {
-      console.error("Error batch syncing:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsPaperBackup.failedToSyncSubmissions'))
     } finally {
       setIsSyncing(false)

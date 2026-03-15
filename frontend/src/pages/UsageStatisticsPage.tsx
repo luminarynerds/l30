@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React from 'react'
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
@@ -65,7 +66,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
       setTrends(trendsData)
       setReports(reportsData)
     } catch (_err) {
-      console.error(_err)
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
       toast.error(t('usageStatistics.failedToLoadUsageStatistics'))
     } finally {
       setIsLoading(false)
@@ -83,7 +84,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
       toast.success(`Export started! Report ID: ${report.id}`)
       setTimeout(() => fetchData(), 2000) // Refresh reports list
     } catch (_err) {
-      console.error(_err)
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
       toast.error(t('usageStatistics.failedToExportStatistics'))
     } finally {
       setIsExporting(false)
@@ -98,7 +99,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
       toast.success(`IMLS Survey generated! Report ID: ${report.id}`)
       setTimeout(() => fetchData(), 2000)
     } catch (_err) {
-      console.error(_err)
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
       toast.error(t('usageStatistics.failedToGenerateImlsSurvey'))
     } finally {
       setIsGeneratingIMLS(false)
@@ -110,7 +111,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
       await downloadReport(reportId)
       toast.success("Report downloaded successfully")
     } catch (_err) {
-      console.error(_err)
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
       toast.error(t('usageStatistics.failedToDownloadReport'))
     }
   }

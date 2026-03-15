@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useRef, useEffect } from 'react'
 import { triggerPanicAlert, resolvePanicAlert } from '@/api/panic-alert-api'
 import { ShieldAlert, X } from 'lucide-react'
@@ -85,7 +86,7 @@ export default function HeaderSOSButton() {
         alertIdRef.current = null
       }, 30000)
     } catch (err) {
-      console.error('[SOS] Failed to trigger:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       setState('idle')
     }
   }
@@ -100,7 +101,7 @@ export default function HeaderSOSButton() {
       alertIdRef.current = null
       setState('idle')
     } catch (err) {
-      console.error('[SOS] Failed to cancel:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       setState('idle')
     }
   }

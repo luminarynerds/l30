@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * React hook for WebSocket connection management.
  * Handles real-time dashboard updates with automatic reconnection.
@@ -122,12 +123,12 @@ export const useDashboardWebSocket = (options: UseDashboardWebSocketOptions = {}
             }
           }
         } catch (error) {
-          console.error('Failed to parse WebSocket message:', error);
+          Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
         }
       };
 
       ws.onerror = (error) => {
-        console.error('WebSocket error:', error);
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       };
 
       ws.onclose = () => {
@@ -152,7 +153,7 @@ export const useDashboardWebSocket = (options: UseDashboardWebSocketOptions = {}
 
       wsRef.current = ws;
     } catch (error) {
-      console.error('Failed to create WebSocket:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       // Schedule retry
       const delay = getReconnectDelay();
       reconnectAttemptRef.current++;

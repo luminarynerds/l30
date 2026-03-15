@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Main Accessibility Hook
  * Provides access to accessibility settings and update functions
@@ -82,7 +83,7 @@ export function useAccessibility(): AccessibilityContextType &
         localStorage.setItem('lsc-accessibility-analytics', JSON.stringify(analyticsData));
       } catch (error: unknown) {
         // Silently fail analytics - don't break the app
-        console.warn('Accessibility analytics tracking failed:', error);
+        Sentry.captureMessage('Accessibility analytics tracking failed:', 'warning');
       }
     }
 

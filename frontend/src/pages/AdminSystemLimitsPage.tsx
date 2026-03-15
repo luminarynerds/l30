@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -182,7 +183,7 @@ export default function AdminSystemLimitsPage() {
       setLimits(extractedLimits);
       setErrors({});
     } catch (error: unknown) {
-      console.error('Failed to fetch system limits:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('admin.adminSystemLimits.failedToLoadSystemLimits'));
     } finally {
       setLoading(false);
@@ -248,7 +249,7 @@ export default function AdminSystemLimitsPage() {
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       toast.error(err.response?.data?.detail || 'Failed to update system limits');
-      console.error(error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setSaving(false);
     }

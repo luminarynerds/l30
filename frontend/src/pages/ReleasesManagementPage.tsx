@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import {
@@ -140,7 +141,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
       setVendors(vendorsData.items)
       setFunds(fundsData.items)
     } catch (err: unknown) {
-      console.error('Failed to load vendors/funds:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
     }
   }, [])
 

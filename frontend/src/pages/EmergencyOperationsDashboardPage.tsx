@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -89,7 +90,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
         active_hubs: hubs.length,
       })
     } catch (error: unknown) {
-      console.error("Error loading dashboard data:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsDashboard.failedToLoadEmergencyOperations'))
     } finally {
       setIsLoading(false)

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -23,7 +24,7 @@ export default function LearningPathDetailPage() {
         const data = await getLearningPath(Number(id));
         setPath(data);
       } catch (err: unknown) {
-        console.error("Error fetching learning path:", err);
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
         setError(getErrorMessage(err, "Failed to load learning path"));
       } finally {
         setLoading(false);
@@ -43,7 +44,7 @@ export default function LearningPathDetailPage() {
       const data = await getLearningPath(Number(id));
       setPath(data);
     } catch (err: unknown) {
-      console.error("Error enrolling:", err);
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
       toast.error(getErrorMessage(err, "Failed to enroll"));
     } finally {
       setEnrolling(false);

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react";
 import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog";
 import { Plus, Edit2, Trash2, Clock, Loader2 } from "lucide-react";
@@ -60,7 +61,7 @@ export default function BoardReportSchedulesPage() {
       const response = await api.get(`${API_BASE}/board/reports/schedules`);
       setSchedules(response);
     } catch (error: unknown) {
-      console.error("Failed to fetch schedules:", error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('boardReportSchedules.failedToLoadSchedules'));
     } finally {
       setLoading(false);
@@ -80,7 +81,7 @@ export default function BoardReportSchedulesPage() {
       toast.success("Schedule deleted");
       fetchSchedules();
     } catch (error: unknown) {
-      console.error("Failed to delete schedule:", error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('boardReportSchedules.failedToDeleteSchedule'));
     } finally {
       setDeleting(null);
@@ -298,7 +299,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
       const response = await api.get(`${API_BASE}/board/reports/schedules/${scheduleId}`);
       setFormData(response);
     } catch (error: unknown) {
-      console.error("Failed to fetch schedule:", error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('boardReportSchedules.failedToLoadSchedule'));
     }
   };
@@ -335,7 +336,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
 
       onSuccess();
     } catch (error: unknown) {
-      console.error("Failed to save schedule:", error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('boardReportSchedules.failedToSaveSchedule'));
     } finally {
       setLoading(false);

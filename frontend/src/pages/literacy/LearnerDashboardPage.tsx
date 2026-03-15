@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Learner Dashboard Page
  *
@@ -104,7 +105,7 @@ export const LearnerDashboardPage: React.FC = () => {
 
         setLoading(false);
       } catch (error) {
-        console.error('Failed to fetch dashboard data:', error);
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
         setLoading(false);
       }
     };

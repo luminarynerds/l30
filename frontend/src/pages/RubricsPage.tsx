@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Scale, Search, Filter, Star, Loader2 } from 'lucide-react';
@@ -46,7 +47,7 @@ export default function RubricsPage() {
       const cats = await rubricsApi.getCategories();
       setCategories(cats);
     } catch (_err) {
-      console.error('Failed to load categories:', _err);
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
     }
   };
 

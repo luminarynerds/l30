@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useRef } from 'react'
 import { usePanicAlert } from '@/contexts/PanicAlertContext'
 
@@ -70,7 +71,7 @@ export const usePanicAlertShortcut = ({
               holdStartTimeRef.current = null
               onTriggered?.()
             } catch (err: unknown) {
-              console.error('Failed to trigger panic alert:', err)
+              Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
             }
           }, holdDurationMs)
         } else {

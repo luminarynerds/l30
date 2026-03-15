@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
@@ -68,7 +69,7 @@ export default function FamilyReadingChallengesPage() {
         }
       }
     } catch (error) {
-      console.error('Error fetching schools:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('familyReadingChallenges.failedToLoadSchools'))
     }
   }
@@ -83,7 +84,7 @@ export default function FamilyReadingChallengesPage() {
         setChallenges(data.challenges || [])
       }
     } catch (error) {
-      console.error('Error fetching challenges:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('familyReadingChallenges.failedToLoadChallenges'))
     } finally {
       setLoading(false)
@@ -101,7 +102,7 @@ export default function FamilyReadingChallengesPage() {
         setRegistrations(data.registrations || [])
       }
     } catch (error) {
-      console.error('Error fetching registrations:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }
 
@@ -132,7 +133,7 @@ export default function FamilyReadingChallengesPage() {
         fetchRegistrations()
       }
     } catch (error) {
-      console.error('Error registering challenge:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('familyReadingChallenges.failedToRegisterForChallenge'))
     }
   }
@@ -153,7 +154,7 @@ export default function FamilyReadingChallengesPage() {
         fetchRegistrations()
       }
     } catch (error) {
-      console.error('Error updating progress:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('familyReadingChallenges.failedToUpdateProgress'))
     }
   }

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from 'react'
 import FocusTrap from 'focus-trap-react'
 import { Accessibility, Eye, Type, Zap, X, Check } from 'lucide-react'
@@ -24,7 +25,7 @@ function loadSettings(): EventAccessibilitySettings {
       return { ...DEFAULT_SETTINGS, ...JSON.parse(stored) }
     }
   } catch (_err) {
-    console.error('Failed to load accessibility settings:', _err)
+    Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
   }
   return DEFAULT_SETTINGS
 }
@@ -34,7 +35,7 @@ function saveSettings(settings: EventAccessibilitySettings): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
   } catch (_err) {
-    console.error('Failed to save accessibility settings:', _err)
+    Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
   }
 }
 

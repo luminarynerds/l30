@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState } from 'react'
 import { MessageCircle, CheckCircle2, AlertCircle, User, Mail, Phone, Loader } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -75,7 +76,7 @@ export default function AskGenealogyPage(): React.ReactElement {
     } catch (error: unknown) {
       setIsSubmitting(false)
       toast.error(t('askGenealogy.failedToSubmitYourQuestion'))
-      console.error('Error submitting inquiry:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }
 

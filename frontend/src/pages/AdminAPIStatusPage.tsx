@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -93,7 +94,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       const data: APIStatusSummary = await response.json()
       setSummary(data)
     } catch (error: unknown) {
-      console.error("Failed to load summary:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }, [token])
 

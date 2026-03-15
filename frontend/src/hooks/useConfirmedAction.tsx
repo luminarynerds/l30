@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * useConfirmedAction Hook
  *
@@ -53,7 +54,7 @@ export function useConfirmedAction(): UseConfirmedActionReturn & {
         try {
           return await action()
         } catch (error: unknown) {
-          console.error('Action execution failed:', error)
+          Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
           toast.error(
             error instanceof Error ? error.message : 'Action failed'
           )
@@ -81,7 +82,7 @@ export function useConfirmedAction(): UseConfirmedActionReturn & {
             const result = await action()
             resolve(result)
           } catch (error: unknown) {
-            console.error('Action execution failed:', error)
+            Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
             toast.error(
               error instanceof Error ? error.message : 'Action failed'
             )

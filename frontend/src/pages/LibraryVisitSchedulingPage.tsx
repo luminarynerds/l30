@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
@@ -68,7 +69,7 @@ export default function LibraryVisitSchedulingPage() {
         }
       }
     } catch (error) {
-      console.error('Error fetching schools:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('libraryVisitScheduling.failedToLoadSchools'))
     }
   }
@@ -83,7 +84,7 @@ export default function LibraryVisitSchedulingPage() {
         setVisits(data.visits || [])
       }
     } catch (error) {
-      console.error('Error fetching visits:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('libraryVisitScheduling.failedToLoadLibraryVisits'))
     } finally {
       setLoading(false)
@@ -99,7 +100,7 @@ export default function LibraryVisitSchedulingPage() {
         setRequests(data.requests || [])
       }
     } catch (error) {
-      console.error('Error fetching requests:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }
 
@@ -134,7 +135,7 @@ export default function LibraryVisitSchedulingPage() {
         fetchRequests()
       }
     } catch (error) {
-      console.error('Error submitting request:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('libraryVisitScheduling.failedToSubmitVisitRequest'))
     }
   }
@@ -150,7 +151,7 @@ export default function LibraryVisitSchedulingPage() {
         fetchRequests()
       }
     } catch (error) {
-      console.error('Error cancelling request:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('libraryVisitScheduling.failedToCancelRequest'))
     }
   }

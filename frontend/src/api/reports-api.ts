@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
 
@@ -52,7 +53,7 @@ export async function getEnhancedDashboardStats(token: string): Promise<Enhanced
   try {
     return await fetchApi<EnhancedDashboardStats>('/staff/dashboard/stats/enhanced', { token })
   } catch (error: unknown) {
-    console.error('Failed to fetch enhanced dashboard stats:', error)
+    Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     return null
   }
 }

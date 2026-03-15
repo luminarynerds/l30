@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/Button';
@@ -54,7 +55,7 @@ export const IndieRecommendationsSection: React.FC = () => {
       const errorMessage = err instanceof Error ? err.message : 'Failed to load recommendations';
       setError(errorMessage);
       if (import.meta.env.DEV) {
-        console.error('Error fetching indie recommendations:', err);
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
       }
     } finally {
       setLoading(false);

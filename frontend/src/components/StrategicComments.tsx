@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage, formatRelativeTime } from "../i18n";
@@ -60,7 +61,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       const res = await api.get(`${API_BASE}/strategic/goals/${goalId}/comments`);
       setComments(res || []);
     } catch (_err) {
-      console.error("Failed to load comments:", _err);
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
     } finally {
       setLoading(false);
     }

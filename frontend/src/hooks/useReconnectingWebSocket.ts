@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Reconnecting WebSocket Hook
  *
@@ -172,7 +173,7 @@ export function useReconnectingWebSocket(
       pongTimeoutRef.current = setTimeout(() => {
         if (awaitingPongRef.current) {
           // Pong not received in time, connection is stale
-          console.warn('[WebSocket] Pong timeout - connection appears stale')
+          Sentry.captureMessage('[WebSocket] Pong timeout - connection appears stale', 'warning')
           wsRef.current?.close()
         }
       }, pongTimeout)
@@ -197,7 +198,7 @@ export function useReconnectingWebSocket(
         try {
           wsRef.current.send(JSON.stringify(message))
         } catch (error: unknown) {
-          console.error('[WebSocket] Failed to flush queued message:', error)
+          Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
           // Re-queue failed message
           messageQueueRef.current.push(message)
         }
@@ -278,12 +279,12 @@ export function useReconnectingWebSocket(
           // Forward other messages to callback
           onMessage?.(message)
         } catch (error: unknown) {
-          console.error('[WebSocket] Failed to parse message:', error)
+          Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
         }
       }
 
       ws.onerror = (event) => {
-        console.error('[WebSocket] Error:', event)
+        Sentry.captureMessage('[WebSocket] Error', 'error')
         setLastError('WebSocket error occurred')
         onError?.(event)
       }
@@ -313,7 +314,7 @@ export function useReconnectingWebSocket(
         }
       }
     } catch (error: unknown) {
-      console.error('[WebSocket] Failed to create connection:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       setLastError('Failed to create WebSocket connection')
       updateConnectionState('disconnected')
     }
@@ -369,7 +370,7 @@ export function useReconnectingWebSocket(
       try {
         wsRef.current.send(JSON.stringify(message))
       } catch (error: unknown) {
-        console.error('[WebSocket] Failed to send message:', error)
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
         // Queue the message for retry
         messageQueueRef.current.push(message)
       }

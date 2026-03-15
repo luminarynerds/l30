@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { API_BASE } from '@/api/types';
@@ -79,7 +80,7 @@ export default function LearningAnalyticsPage() {
           setRecentActivity(analytics.recent_activity);
         }
       }).catch((err) => {
-        console.error('Failed to load analytics data:', err);
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
         setError('Unable to load analytics. Please try again later.');
       }).finally(() => setLoading(false));
     } else {

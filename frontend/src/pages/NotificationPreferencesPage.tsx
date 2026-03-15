@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -127,7 +128,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
         setQuietEnd(settings.quiet_hours.end_time || '08:00')
       }
     } catch (err) {
-      console.error('Failed to load notification settings:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       toast.error('Failed to load notification preferences')
     } finally {
       setLoading(false)
@@ -177,7 +178,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
       toast.success('Notification preferences saved')
     } catch (err) {
       toast.error('Failed to save preferences')
-      console.error(err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
     } finally {
       setSaving(false)
     }

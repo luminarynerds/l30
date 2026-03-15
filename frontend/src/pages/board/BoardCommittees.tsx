@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Users, Calendar, ChevronRight, Filter } from "lucide-react";
@@ -56,7 +57,7 @@ export default function BoardCommittees() {
         setCommittees(Array.isArray(response) ? response : []);
       } catch (_err) {
         setError("Unable to load committees");
-        console.error(_err);
+        Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
       } finally {
         setLoading(false);
       }

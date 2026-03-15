@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Training Configuration API Service
  *
@@ -45,7 +46,7 @@ export async function getRatingScales(token?: string): Promise<RatingScaleOption
     );
     return response || [];
   } catch (error) {
-    console.error('Error fetching rating scales:', error);
+    Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     return [];
   }
 }
@@ -70,7 +71,7 @@ export async function getLessonTypes(token?: string): Promise<LessonTypeOption[]
     );
     return response || [];
   } catch (error) {
-    console.error('Error fetching lesson types:', error);
+    Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     return [];
   }
 }

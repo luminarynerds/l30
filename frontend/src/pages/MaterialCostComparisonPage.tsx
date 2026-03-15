@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
 import {
   Book,
@@ -290,7 +291,7 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
         }
       } catch (err: unknown) {
         setError('Failed to load cost comparison data')
-        console.error(err)
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       } finally {
         setLoading(false)
       }

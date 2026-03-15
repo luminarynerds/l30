@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Fast Book Drop Processing Page
  *
@@ -137,7 +138,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
           }
         }
       } catch (error: unknown) {
-        console.error("Failed to load sessions:", error)
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       }
     }
 
@@ -153,7 +154,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
         const AudioContext = (window as any).AudioContext || (window as any).webkitAudioContext
         audioContextRef.current = new AudioContext()
       } catch (error: unknown) {
-        console.error("Audio context not available:", error)
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       }
     }
   }, [])
@@ -225,7 +226,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
       toast.success("Session started")
       setTimeout(() => barcodeInputRef.current?.focus(), 100)
     } catch (error: unknown) {
-      console.error("Failed to start session:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('fastBookDropProcess.failedToStartSession'))
     }
   }
@@ -251,7 +252,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
       setLastResult(null)
       setElapsedSeconds(0)
     } catch (error: unknown) {
-      console.error("Failed to end session:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('fastBookDropProcess.failedToEndSession'))
     }
   }
@@ -292,7 +293,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
         })
       }
     } catch (error: unknown) {
-      console.error("Failed to process barcode:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('fastBookDropProcess.failedToProcessBarcode'))
     } finally {
       setIsProcessing(false)

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -120,7 +121,7 @@ export default function AdminCoursesPage() {
       const data = await api.get(`${API_BASE}/learning/admin/courses`);
       setCourses(Array.isArray(data) ? data : []);
     } catch (err: unknown) {
-      console.error('Error fetching courses:', err);
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
       toast.error(err.message || 'Failed to load courses');
     } finally {
       setLoading(false);

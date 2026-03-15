@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useState } from 'react';
 import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext';
 import api from '@/api/api';
@@ -128,7 +129,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
         err instanceof Error ? err.message : 'Failed to update feature flag';
       setError(errorMessage);
       if (import.meta.env.DEV) {
-        console.error('Failed to toggle feature:', err);
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
       }
     } finally {
       setUpdating(null);

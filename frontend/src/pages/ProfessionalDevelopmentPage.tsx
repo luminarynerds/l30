@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
@@ -83,7 +84,7 @@ export default function ProfessionalDevelopmentPage() {
         }
       }
     } catch (error) {
-      console.error('Error fetching schools:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('professionalDevelopment.failedToLoadSchools'))
     }
   }
@@ -98,7 +99,7 @@ export default function ProfessionalDevelopmentPage() {
         setModules(data.modules || [])
       }
     } catch (error) {
-      console.error('Error fetching modules:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('professionalDevelopment.failedToLoadTrainingModules'))
     } finally {
       setLoading(false)
@@ -114,7 +115,7 @@ export default function ProfessionalDevelopmentPage() {
         setCompletions(data.completions || [])
       }
     } catch (error) {
-      console.error('Error fetching completions:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }
 
@@ -127,7 +128,7 @@ export default function ProfessionalDevelopmentPage() {
         setCertificates(data.certificates || [])
       }
     } catch (error) {
-      console.error('Error fetching certificates:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }
 
@@ -150,7 +151,7 @@ export default function ProfessionalDevelopmentPage() {
         toast.success(`Started: ${module.title}`)
       }
     } catch (error) {
-      console.error('Error starting module:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('professionalDevelopment.failedToStartModule'))
     }
   }
@@ -193,7 +194,7 @@ export default function ProfessionalDevelopmentPage() {
         }, 2000)
       }
     } catch (error) {
-      console.error('Error submitting quiz:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('professionalDevelopment.failedToSubmitModule'))
     }
   }

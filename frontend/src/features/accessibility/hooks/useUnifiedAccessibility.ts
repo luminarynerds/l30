@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Unified Accessibility Hook
  *
@@ -112,7 +113,7 @@ export function useUnifiedAccessibility(): UseUnifiedAccessibilityReturn {
 
         localStorage.setItem('lsc-accessibility-analytics', JSON.stringify(analyticsData));
       } catch (error: unknown) {
-        console.warn('Accessibility analytics tracking failed:', error);
+        Sentry.captureMessage('Accessibility analytics tracking failed:', 'warning');
       }
     }
 

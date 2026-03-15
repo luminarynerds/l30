@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * SparqlQueryBuilder Component
  *
@@ -79,7 +80,7 @@ export default function SparqlQueryBuilder({
         setQuery(exampleData.examples[0]!.query)
       }
     } catch (_err) {
-      console.error('Failed to load SPARQL metadata:', _err)
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
     }
   }
 

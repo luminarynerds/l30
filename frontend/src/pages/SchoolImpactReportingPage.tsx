@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
@@ -99,7 +100,7 @@ export default function SchoolImpactReportingPage() {
         }
       }
     } catch (error) {
-      console.error('Error fetching schools:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('errors.failedToLoadSchools') || 'Failed to load schools')
     }
   }
@@ -114,7 +115,7 @@ export default function SchoolImpactReportingPage() {
         setImpactData(data)
       }
     } catch (error) {
-      console.error('Error fetching impact report:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('errors.failedToLoadReport') || 'Failed to load report')
     } finally {
       setLoading(false)
@@ -131,7 +132,7 @@ export default function SchoolImpactReportingPage() {
         setView('comparison')
       }
     } catch (error) {
-      console.error('Error fetching comparison:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('errors.failedToLoadComparison') || 'Failed to load comparison')
     } finally {
       setLoading(false)
@@ -156,7 +157,7 @@ export default function SchoolImpactReportingPage() {
         toast.success(t('success.reportExported') || 'Report exported successfully')
       }
     } catch (error) {
-      console.error('Error exporting report:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('errors.failedToExport') || 'Failed to export report')
     }
   }

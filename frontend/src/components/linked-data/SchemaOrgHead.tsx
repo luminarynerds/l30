@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * SchemaOrgHead Component
  *
@@ -83,7 +84,7 @@ export default function SchemaOrgHead({ type, id }: SchemaOrgHeadProps): null {
 
       setMarkup(data)
     } catch (_err) {
-      console.error('Failed to load Schema.org markup:', _err)
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
     }
   }
 

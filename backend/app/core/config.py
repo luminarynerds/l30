@@ -130,7 +130,6 @@ class Settings(BaseSettings):
     # Mapping API
     mapping_provider: str = Field(default="none", alias="MAPPING_PROVIDER")
     google_maps_api_key: str = Field(default="", alias="GOOGLE_MAPS_API_KEY")
-    google_civic_api_key: str = Field(default="", alias="GOOGLE_CIVIC_API_KEY")
     mapbox_api_key: str = Field(default="", alias="MAPBOX_API_KEY")
     osrm_server_url: str = Field(default="https://router.project-osrm.org", alias="OSRM_SERVER_URL")
 

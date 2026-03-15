@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -132,7 +133,7 @@ export default function AdminLessonEditorPage() {
         })));
       }
     } catch (_err) {
-      console.error("Error fetching lesson:", _err);
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
       toast.error(t('admin.adminLessonEditor.failedToLoadLesson'));
     } finally {
       setLoading(false);
@@ -197,7 +198,7 @@ export default function AdminLessonEditorPage() {
           await api.put(`/learning/questions/${question.id}`, payload);
         }
       } catch (_err) {
-        console.error("Error saving question:", _err);
+        Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
       }
     }
   };

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useState } from 'react';
 import { Modal } from '../ui/Modal';
 import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext';
@@ -110,7 +111,7 @@ export const StaffFeatureFlagsModal: React.FC<StaffFeatureFlagsModalProps> = ({
         err instanceof Error ? err.message : 'Failed to update feature flag';
       setError(errorMessage);
       if (import.meta.env.DEV) {
-        console.error('Failed to toggle feature:', err);
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
       }
     } finally {
       setUpdating(null);

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Onboarding Configuration API Service
  *
@@ -37,7 +38,7 @@ export async function getFollowUpPeriods(token?: string): Promise<FollowUpPeriod
     );
     return response || [];
   } catch (error) {
-    console.error('Error fetching follow-up periods:', error);
+    Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     return [];
   }
 }

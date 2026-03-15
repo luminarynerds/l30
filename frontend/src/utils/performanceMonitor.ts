@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { API_BASE } from '@/api/types'
 /**
  * Frontend Performance Monitoring Utility
@@ -63,7 +64,7 @@ export class PerformanceMonitor {
       })
       observer.observe({ entryTypes: ['paint'] })
     } catch (error: unknown) {
-      console.warn('Paint metrics observation failed:', error)
+      Sentry.captureMessage('Paint metrics observation failed:', 'warning')
     }
   }
 
@@ -78,7 +79,7 @@ export class PerformanceMonitor {
       })
       observer.observe({ entryTypes: ['largest-contentful-paint'] })
     } catch (error: unknown) {
-      console.warn('LCP observation failed:', error)
+      Sentry.captureMessage('LCP observation failed:', 'warning')
     }
   }
 
@@ -94,7 +95,7 @@ export class PerformanceMonitor {
       })
       observer.observe({ entryTypes: ['layout-shift'] })
     } catch (error: unknown) {
-      console.warn('CLS observation failed:', error)
+      Sentry.captureMessage('CLS observation failed:', 'warning')
     }
   }
 
@@ -109,7 +110,7 @@ export class PerformanceMonitor {
       })
       observer.observe({ entryTypes: ['first-input'] })
     } catch (error: unknown) {
-      console.warn('FID observation failed:', error)
+      Sentry.captureMessage('FID observation failed:', 'warning')
     }
   }
 
@@ -121,7 +122,7 @@ export class PerformanceMonitor {
         this.metrics.tti = Math.round(navigation.loadEventEnd)
       }
     } catch (error: unknown) {
-      console.warn('Navigation metrics capture failed:', error)
+      Sentry.captureMessage('Navigation metrics capture failed:', 'warning')
     }
   }
 
@@ -161,7 +162,7 @@ export class PerformanceMonitor {
         }),
       })
     } catch (error: unknown) {
-      console.warn('Failed to report performance metrics:', error)
+      Sentry.captureMessage('Failed to report performance metrics:', 'warning')
     }
   }
 

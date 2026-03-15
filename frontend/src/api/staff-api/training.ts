@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { fetchApi } from '@/lib/api-client'
 
 // ==================== Training Types ====================
@@ -20,7 +21,7 @@ export async function getTrainingModules(token: string): Promise<TrainingModule[
       token,
     })
   } catch (error) {
-    console.error('Failed to fetch training modules:', error)
+    Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     return [] // Graceful fallback to empty array
   }
 }

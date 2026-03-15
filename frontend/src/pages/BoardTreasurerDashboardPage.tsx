@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useCallback, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -429,7 +430,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
 
         toast.success(`${reportType} exported successfully`)
       } catch (error: unknown) {
-        console.error('Export error:', error)
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
         toast.error(t('boardTreasurerDashboard.failedToExportReport'))
       }
     },

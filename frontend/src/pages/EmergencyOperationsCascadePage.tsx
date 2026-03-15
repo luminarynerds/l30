@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -121,7 +122,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
       const data = await emergencyOperationsAPI.emergencyContact.getActiveCascades()
       setCascades(data)
     } catch (error: unknown) {
-      console.error("Error loading cascades:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsCascade.failedToLoadCascades'))
     } finally {
       setIsLoading(false)
@@ -151,7 +152,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
       resetCascadeForm()
       loadCascades()
     } catch (error: unknown) {
-      console.error("Error creating cascade:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsCascade.failedToCreateCascade'))
     } finally {
       setIsSaving(false)
@@ -187,7 +188,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
       resetContactForm()
       // Reload contacts list would go here
     } catch (error: unknown) {
-      console.error("Error adding contact:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsCascade.failedToAddContact'))
     } finally {
       setIsSaving(false)
@@ -211,7 +212,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
       setShowExecuteModal(false)
       setExecuteForm({ trigger_reason: "" })
     } catch (error: unknown) {
-      console.error("Error executing cascade:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsCascade.failedToExecuteCascade'))
     } finally {
       setIsSaving(false)

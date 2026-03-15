@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { Component, ReactNode } from 'react'
 import { RefreshCw, Home, Info, Shield, BookOpen } from 'lucide-react'
 
@@ -147,7 +148,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
-    console.error('ErrorBoundary caught an error:', error, errorInfo)
+    Sentry.captureException(error)
   }
 
   handleReset = (): void => {

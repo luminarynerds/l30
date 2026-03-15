@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Social sharing utilities for generating share URLs and tracking shares
  */
@@ -260,7 +261,7 @@ export async function copyToClipboard(text: string): Promise<boolean> {
     document.body.removeChild(textArea)
     return success
   } catch (error: unknown) {
-    console.error('Failed to copy to clipboard:', getErrorMessage(error, 'Clipboard error'))
+    Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     return false
   }
 }
@@ -283,7 +284,7 @@ export async function trackShare(
       method: 'POST',
     })
   } catch (error: unknown) {
-    console.error('Error tracking share:', getErrorMessage(error, 'Failed to track share'))
+    Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     // Don't throw - just log the error. Sharing should work even if tracking fails
     return { success: false, message: 'Failed to track share' }
   }
@@ -302,7 +303,7 @@ export async function getShareStats(
       { method: 'GET' }
     )
   } catch (error: unknown) {
-    console.error('Error fetching share stats:', getErrorMessage(error, 'Failed to fetch share stats'))
+    Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     return null
   }
 }
@@ -319,7 +320,7 @@ export async function shareResource(
 ): Promise<boolean> {
   // Track the share in the background (don't wait for it)
   trackShare(resource.type, resource.id, platform).catch(error => {
-    console.error('Failed to track share event:', getErrorMessage(error, 'Failed to track share'))
+    Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
   })
 
   // Fetch sharing config to apply UTM params (uses cache, non-blocking on failure)

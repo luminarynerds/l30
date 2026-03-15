@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { DollarSign, TrendingUp, TrendingDown, Download, Loader2 } from 'lucide-react'
@@ -53,7 +54,7 @@ export default function FinancialReportsPage(): React.ReactElement {
           setTotalRevenue(revenue)
           setTotalExpenses(expenses)
         } catch (parseErr) {
-          console.error('Failed to parse fines response:', parseErr)
+          Sentry.captureException(parseErr instanceof Error ? parseErr : new Error(String(parseErr)))
           setFines([
             { month: 'Jan', revenue: 12500, expenses: 8200, fine: 450 },
             { month: 'Feb', revenue: 13200, expenses: 8900, fine: 520 },
@@ -77,7 +78,7 @@ export default function FinancialReportsPage(): React.ReactElement {
           const data = await fundsRes.json()
           setFunds(data.items || [])
         } catch (parseErr) {
-          console.error('Failed to parse funds response:', parseErr)
+          Sentry.captureException(parseErr instanceof Error ? parseErr : new Error(String(parseErr)))
           setFunds([
             { id: 1, name: 'General Fund', balance: 45000, budget: 50000 },
             { id: 2, name: 'Technology Fund', balance: 18500, budget: 25000 },
@@ -92,7 +93,7 @@ export default function FinancialReportsPage(): React.ReactElement {
         ])
       }
     } catch (_err) {
-      console.error('Failed to load financial data:', _err)
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
       toast.error(t('financialReports.failedToLoadFinancialData'))
     } finally {
       setIsLoading(false)

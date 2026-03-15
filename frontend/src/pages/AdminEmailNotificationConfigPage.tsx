@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
 import api from '@/api/client';
@@ -154,7 +155,7 @@ export default function AdminEmailNotificationConfigPage() {
       // Load audit logs
       await loadAuditLogs();
     } catch (error: unknown) {
-      console.error('Failed to load notification configuration:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       // Use default config on error
     } finally {
       setLoading(false);
@@ -176,7 +177,7 @@ export default function AdminEmailNotificationConfigPage() {
         setAuditLogs([]);
       }
     } catch (error: unknown) {
-      console.error('Failed to load audit logs:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       setAuditLogs([]);
     }
   };
@@ -214,7 +215,7 @@ export default function AdminEmailNotificationConfigPage() {
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       toast.error(err.response?.data?.detail || 'Failed to update notification settings');
-      console.error(error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setSaving(false);
     }
@@ -243,7 +244,7 @@ export default function AdminEmailNotificationConfigPage() {
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       toast.error(err.response?.data?.detail || 'Failed to send test email');
-      console.error(error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setTestingEmail(false);
     }

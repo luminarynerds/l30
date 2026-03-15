@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -126,7 +127,7 @@ export default function StaffSIP2Page(): React.ReactElement {
       setTerminalStats(tStats)
       setTransactionStats(txStats)
     } catch (error: unknown) {
-      console.error("Failed to fetch stats:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }, [token])
 

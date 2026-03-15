@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import {
   triggerPanicAlert,
@@ -153,7 +154,7 @@ export const PanicAlertProvider: React.FC<{
       const prefs = await getMyNotificationPreferences()
       setPreferences(prefs)
     } catch (err: unknown) {
-      console.error('Failed to load notification preferences:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
     } finally {
       setPreferencesLoading(false)
     }
@@ -179,7 +180,7 @@ export const PanicAlertProvider: React.FC<{
       const alerts = await getActivePanicAlerts(branchId)
       setActiveAlerts(alerts)
     } catch (err: unknown) {
-      console.error('Failed to load active alerts:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
     } finally {
       setActiveAlertsLoading(false)
     }
@@ -237,7 +238,7 @@ const defaultContext: PanicAlertContextType = {
 export const usePanicAlert = (): PanicAlertContextType => {
   const context = useContext(PanicAlertContext)
   if (!context) {
-    console.warn('[PanicAlert] usePanicAlert called outside PanicAlertProvider')
+    Sentry.captureMessage('[PanicAlert] usePanicAlert called outside PanicAlertProvider', 'warning')
     return defaultContext
   }
   return context

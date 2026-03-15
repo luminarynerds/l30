@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { fetchApi } from '@/api/fetchApi'
 
 // ==================== Types ====================
@@ -26,7 +27,7 @@ export async function getVolunteerRoles(token?: string): Promise<VolunteerRoleOp
     })
     return result || []
   } catch (error) {
-    console.error('Failed to fetch volunteer roles:', error)
+    Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     return [] // Graceful fallback to empty array
   }
 }
@@ -41,7 +42,7 @@ export async function getSkillLevels(token?: string): Promise<SkillLevelOption[]
     })
     return result || []
   } catch (error) {
-    console.error('Failed to fetch skill levels:', error)
+    Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     return [] // Graceful fallback to empty array
   }
 }

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Social sharing button component
  * Displays share buttons for multiple platforms with icons and tracking
@@ -237,7 +238,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
 
       setIsOpen(false)
     } catch (error: unknown) {
-      console.error('Share error:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('components.shareButton.unableToSharePleaseTry2'))
     } finally {
       setShareInProgress(null)

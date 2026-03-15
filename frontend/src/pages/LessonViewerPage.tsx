@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import DOMPurify from 'dompurify';
@@ -479,7 +480,7 @@ export default function LessonViewerPage() {
         // Add to recently viewed
         addToRecentlyViewed({ id: data.id, title: data.title });
       }).catch((err) => {
-        console.error('Failed to load course structure:', err);
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
         setError('Unable to load course structure');
       });
     }

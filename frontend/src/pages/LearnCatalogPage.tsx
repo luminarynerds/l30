@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Clock, Users, Search, GraduationCap, Briefcase, Shield, Filter, X, Zap, BarChart3, Video, FileText, HelpCircle } from 'lucide-react';
@@ -66,7 +67,7 @@ export default function LearnCatalogPage() {
   useEffect(() => {
     // Fetch courses - public endpoint shows patron-level courses for anonymous users
     api.get(`${API_BASE}/learning/courses`).then(setCourses).catch((err) => {
-      console.error('Failed to load courses:', err);
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
       setError('Unable to load courses. Please try again later.');
     }).finally(() => setLoading(false));
   }, []);

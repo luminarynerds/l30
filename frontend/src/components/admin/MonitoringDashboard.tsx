@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Admin Monitoring Dashboard Component
  *
@@ -196,7 +197,7 @@ export const MonitoringDashboard: React.FC = () => {
 
       setLoading(false);
     } catch (error: unknown) {
-      console.error('Error fetching monitoring data:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       setLoading(false);
     } finally {
       setRefreshing(false);
@@ -231,7 +232,7 @@ export const MonitoringDashboard: React.FC = () => {
         fetchData();
       }
     } catch (error: unknown) {
-      console.error('Error acknowledging alert:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
   };
 

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useMemo } from 'react'
 import { Upload, BookOpen, CheckCircle2, AlertCircle, ChevronDown, ChevronUp, HelpCircle, Loader } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -166,7 +167,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
           setSubmissions(submissionsData)
         }
       } catch (error: unknown) {
-        console.error('Error loading data:', error)
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
         toast.error(t('communityArchives.failedToLoadSomeData'))
       } finally {
         setIsLoadingSubmissions(false)

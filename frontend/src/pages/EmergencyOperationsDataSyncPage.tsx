@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -85,7 +86,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
       setSyncItems(items)
       setStatistics(stats)
     } catch (error: unknown) {
-      console.error("Error loading sync data:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       if (!statistics) {
         toast.error(t('emergencyOperationsDataSync.failedToLoadSyncData'))
       }
@@ -99,7 +100,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
       toast.success("Sync item completed")
       loadSyncData()
     } catch (error: unknown) {
-      console.error("Error completing sync item:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsDataSync.failedToCompleteSyncItem'))
     } finally {
       setIsSyncing(false)
@@ -118,7 +119,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
       toast.success(`Synced ${pending.length} items`)
       loadSyncData()
     } catch (error: unknown) {
-      console.error("Error during manual sync:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsDataSync.failedToCompleteSyncOperation'))
     } finally {
       setIsSyncing(false)
