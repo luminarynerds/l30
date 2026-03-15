@@ -1,0 +1,33 @@
+from fastapi import APIRouter
+
+from .dependencies import router as dependencies_router
+from .library_system_endpoints import router as library_system_endpoints_router
+from .region_endpoints import router as region_endpoints_router
+from .branch_endpoints import router as branch_endpoints_router
+from .branch_hours_endpoints import router as branch_hours_endpoints_router
+from .branch_closure_endpoints import router as branch_closure_endpoints_router
+from .branch_settings_endpoints import router as branch_settings_endpoints_router
+from .transit_request_endpoints import router as transit_request_endpoints_router
+from .transit_shipment_endpoints import router as transit_shipment_endpoints_router
+from .transit_statistics_endpoints import router as transit_statistics_endpoints_router
+from .branch_reporting_endpoints import router as branch_reporting_endpoints_router
+from .item_assignment_endpoints import router as item_assignment_endpoints_router
+from .closure_management_endpoints import router as closure_management_endpoints_router
+
+router = APIRouter(prefix="/branches", tags=["branches"])
+
+router.include_router(dependencies_router)
+router.include_router(library_system_endpoints_router)
+router.include_router(region_endpoints_router)
+router.include_router(branch_endpoints_router)
+router.include_router(branch_hours_endpoints_router)
+router.include_router(branch_closure_endpoints_router)
+router.include_router(branch_settings_endpoints_router)
+router.include_router(transit_request_endpoints_router)
+router.include_router(transit_shipment_endpoints_router)
+router.include_router(transit_statistics_endpoints_router)
+router.include_router(branch_reporting_endpoints_router)
+router.include_router(item_assignment_endpoints_router)
+router.include_router(closure_management_endpoints_router)
+
+__all__ = ["router"]

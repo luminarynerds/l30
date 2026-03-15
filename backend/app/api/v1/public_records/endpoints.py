@@ -1,0 +1,792 @@
+"""
+Public Records Request API Endpoints.
+
+Handles FOIA and state public records requests.
+Access restricted to STAFF, ADMIN, and SUPER_ADMIN roles.
+"""
+
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ....core.database import get_db
+from ....models.public_records_request import (
+    ExemptionType,
+    JurisdictionType,
+    PublicRecordsRequestStatus,
+    PublicRecordsRequestType,
+)
+from ....models.user import User, UserRole
+from ....services.public_records_service import PublicRecordsService
+from ..auth import get_current_user
+
+
+router = APIRouter()
+
+
+
+@router.post("", status_code=status.HTTP_201_CREATED)
+async def create_request(
+    request_data: PublicRecordsRequestCreate,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Create a new public records request.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    prr = await service.create_request(
+        request_type=request_data.request_type,
+        jurisdiction=request_data.jurisdiction,
+        requester_name=request_data.requester_name,
+        requester_email=request_data.requester_email,
+        requester_phone=request_data.requester_phone,
+        requester_organization=request_data.requester_organization,
+        requester_address=request_data.requester_address,
+        is_media=request_data.is_media,
+        is_commercial=request_data.is_commercial,
+        date_received=request_data.date_received,
+        description=request_data.description,
+        records_date_range_start=request_data.records_date_range_start,
+        records_date_range_end=request_data.records_date_range_end,
+        preferred_format=request_data.preferred_format,
+        created_by=current_user,
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    return {
+        "id": prr.id,
+        "tracking_number": prr.tracking_number,
+        "response_deadline": prr.response_deadline.isoformat(),
+        "status": prr.status.value,
+    }
+
+
+@router.get("")
+async def list_requests(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=100),
+    request_type: Optional[PublicRecordsRequestType] = None,
+    status: Optional[PublicRecordsRequestStatus] = None,
+    jurisdiction: Optional[JurisdictionType] = None,
+    assigned_to_id: Optional[int] = None,
+    is_overdue: Optional[bool] = None,
+    year: Optional[int] = None,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    List public records requests with optional filters.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    requests, total = await service.list_requests(
+        skip=skip,
+        limit=limit,
+        request_type=request_type,
+        status=status,
+        jurisdiction=jurisdiction,
+        assigned_to_id=assigned_to_id,
+        is_overdue=is_overdue,
+        year=year,
+    )
+
+    return {
+        "items": [
+            {
+                "id": r.id,
+                "tracking_number": r.tracking_number,
+                "request_type": r.request_type.value,
+                "requester_name": r.requester_name,
+                "requester_organization": r.requester_organization,
+                "date_received": r.date_received.isoformat(),
+                "response_deadline": r.response_deadline.isoformat(),
+                "extended_deadline": r.extended_deadline.isoformat() if r.extended_deadline else None,
+                "status": r.status.value,
+                "assigned_to": r.assigned_to.full_name if r.assigned_to else None,
+                "is_overdue": r.is_overdue,
+                "days_until_deadline": r.days_until_deadline,
+            }
+            for r in requests
+        ],
+        "total": total,
+        "skip": skip,
+        "limit": limit,
+    }
+
+
+@router.get("/overdue")
+async def get_overdue_requests(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get all overdue public records requests.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    overdue = await service.get_overdue_requests()
+
+    return {
+        "count": len(overdue),
+        "items": [
+            {
+                "id": r.id,
+                "tracking_number": r.tracking_number,
+                "requester_name": r.requester_name,
+                "response_deadline": r.response_deadline.isoformat(),
+                "days_overdue": abs(r.days_until_deadline),
+                "status": r.status.value,
+                "assigned_to": r.assigned_to.full_name if r.assigned_to else None,
+            }
+            for r in overdue
+        ],
+    }
+
+
+@router.get("/statistics/{year}")
+async def get_statistics(
+    year: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get annual statistics for public records requests.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    return await service.get_statistics(year)
+
+
+@router.get("/disclosure-log/{year}")
+async def get_disclosure_log(
+    year: int,
+    include_pending: bool = Query(False),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get the public disclosure log for a given year.
+
+    This data can be posted publicly for transparency.
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    return await service.get_disclosure_log(year, include_pending)
+
+
+@router.get("/{request_id}")
+async def get_request(
+    request_id: int,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get a specific public records request.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    prr = await service.get_request(
+        request_id=request_id,
+        viewer=current_user,
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    if not prr:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Request not found"
+        )
+
+    return {
+        "id": prr.id,
+        "tracking_number": prr.tracking_number,
+        "request_type": prr.request_type.value,
+        "jurisdiction": prr.jurisdiction.value,
+        "requester_name": prr.requester_name,
+        "requester_email": prr.requester_email,
+        "requester_phone": prr.requester_phone,
+        "requester_organization": prr.requester_organization,
+        "requester_address": prr.requester_address,
+        "is_media": prr.is_media,
+        "is_commercial": prr.is_commercial,
+        "date_received": prr.date_received.isoformat(),
+        "date_acknowledged": prr.date_acknowledged.isoformat() if prr.date_acknowledged else None,
+        "description": prr.description,
+        "records_date_range_start": prr.records_date_range_start.isoformat() if prr.records_date_range_start else None,
+        "records_date_range_end": prr.records_date_range_end.isoformat() if prr.records_date_range_end else None,
+        "preferred_format": prr.preferred_format,
+        "response_deadline": prr.response_deadline.isoformat(),
+        "extended_deadline": prr.extended_deadline.isoformat() if prr.extended_deadline else None,
+        "extension_granted": prr.extension_granted,
+        "extension_reason": prr.extension_reason,
+        "status": prr.status.value,
+        "assigned_to_id": prr.assigned_to_id,
+        "assigned_to": prr.assigned_to.full_name if prr.assigned_to else None,
+        "fee_estimate": float(prr.fee_estimate) if prr.fee_estimate else None,
+        "fee_waived": prr.fee_waived,
+        "fee_waiver_reason": prr.fee_waiver_reason,
+        "fee_paid": float(prr.fee_paid) if prr.fee_paid else None,
+        "response_date": prr.response_date.isoformat() if prr.response_date else None,
+        "response_method": prr.response_method,
+        "records_provided_count": prr.records_provided_count,
+        "records_withheld_count": prr.records_withheld_count,
+        "response_summary": prr.response_summary,
+        "denial_reason": prr.denial_reason,
+        "exemptions_cited": prr.exemptions_cited,
+        "appeal_filed": prr.appeal_filed,
+        "appeal_date": prr.appeal_date.isoformat() if prr.appeal_date else None,
+        "appeal_deadline": prr.appeal_deadline.isoformat() if prr.appeal_deadline else None,
+        "appeal_decision": prr.appeal_decision,
+        "internal_notes": prr.internal_notes,
+        "is_overdue": prr.is_overdue,
+        "days_until_deadline": prr.days_until_deadline,
+        "redactions": [
+            {
+                "id": red.id,
+                "document_name": red.document_name,
+                "page_number": red.page_number,
+                "exemption_type": red.exemption_type.value,
+                "exemption_description": red.exemption_description,
+            }
+            for red in prr.redactions
+        ],
+        "created_at": prr.created_at.isoformat() if prr.created_at else None,
+    }
+
+
+@router.get("/{request_id}/acknowledge")
+@router.post("/{request_id}/acknowledge")
+async def acknowledge_request(
+    request_id: int,
+    request: Request,
+    notes: Optional[str] = None,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Acknowledge receipt of a public records request.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    prr = await service.acknowledge_request(
+        request_id=request_id,
+        acknowledged_by=current_user,
+        notes=notes,
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    if not prr:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
+
+    return {"message": "Request acknowledged", "status": prr.status.value}
+
+
+@router.get("/{request_id}/status")
+@router.post("/{request_id}/status")
+async def update_status(
+    request_id: int,
+    status_update: StatusUpdate,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Update the status of a public records request.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    prr = await service.update_status(
+        request_id=request_id,
+        new_status=status_update.status,
+        updated_by=current_user,
+        notes=status_update.notes,
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    if not prr:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
+
+    return {"message": "Status updated", "status": prr.status.value}
+
+
+@router.get("/{request_id}/assign")
+@router.post("/{request_id}/assign")
+async def assign_request(
+    request_id: int,
+    assignment: AssignmentUpdate,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Assign a request to a staff member.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    prr = await service.assign_request(
+        request_id=request_id,
+        assign_to_id=assignment.assign_to_id,
+        assigned_by=current_user,
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    if not prr:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
+
+    return {"message": "Request assigned", "assigned_to_id": prr.assigned_to_id}
+
+
+@router.get("/{request_id}/extend")
+@router.post("/{request_id}/extend")
+async def grant_extension(
+    request_id: int,
+    extension: ExtensionRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Grant a deadline extension for a request.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    prr = await service.grant_extension(
+        request_id=request_id,
+        additional_days=extension.additional_days,
+        reason=extension.reason,
+        granted_by=current_user,
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    if not prr:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
+
+    return {
+        "message": "Extension granted",
+        "new_deadline": prr.extended_deadline.isoformat(),
+    }
+
+
+@router.get("/{request_id}/estimate-fees")
+@router.post("/{request_id}/estimate-fees")
+async def estimate_fees(
+    request_id: int,
+    fee_data: FeeEstimate,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Estimate fees for a request.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    prr = await service.estimate_fees(
+        request_id=request_id,
+        pages=fee_data.pages,
+        search_hours=fee_data.search_hours,
+        review_hours=fee_data.review_hours,
+        copy_fee_per_page=fee_data.copy_fee_per_page,
+        search_fee_per_hour=fee_data.search_fee_per_hour,
+        review_fee_per_hour=fee_data.review_fee_per_hour,
+        estimated_by=current_user,
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    if not prr:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
+
+    return {
+        "message": "Fee estimate recorded",
+        "fee_estimate": float(prr.fee_estimate),
+    }
+
+
+@router.get("/{request_id}/waive-fees")
+@router.post("/{request_id}/waive-fees")
+async def waive_fees(
+    request_id: int,
+    waiver: FeeWaiver,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Waive fees for a request.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    prr = await service.waive_fees(
+        request_id=request_id,
+        reason=waiver.reason,
+        waived_by=current_user,
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    if not prr:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
+
+    return {"message": "Fees waived", "status": prr.status.value}
+
+
+@router.get("/{request_id}/record-payment")
+@router.post("/{request_id}/record-payment")
+async def record_fee_payment(
+    request_id: int,
+    payment: FeePayment,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Record fee payment for a request.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    prr = await service.record_fee_payment(
+        request_id=request_id,
+        amount=payment.amount,
+        recorded_by=current_user,
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    if not prr:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
+
+    return {
+        "message": "Payment recorded",
+        "amount_paid": float(prr.fee_paid),
+        "status": prr.status.value,
+    }
+
+
+@router.post("/{request_id}/redactions")
+async def add_redaction(
+    request_id: int,
+    redaction: RedactionCreate,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Add a redaction to a request.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    red = await service.add_redaction(
+        request_id=request_id,
+        document_name=redaction.document_name,
+        exemption_type=redaction.exemption_type,
+        redacted_by=current_user,
+        page_number=redaction.page_number,
+        section_reference=redaction.section_reference,
+        exemption_description=redaction.exemption_description,
+        redaction_description=redaction.redaction_description,
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    return {
+        "id": red.id,
+        "document_name": red.document_name,
+        "exemption_type": red.exemption_type.value,
+    }
+
+
+@router.get("/{request_id}/redactions")
+async def get_redactions(
+    request_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get all redactions for a request.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    redactions = await service.get_redactions(request_id)
+
+    return {
+        "items": [
+            {
+                "id": r.id,
+                "document_name": r.document_name,
+                "page_number": r.page_number,
+                "section_reference": r.section_reference,
+                "exemption_type": r.exemption_type.value,
+                "exemption_description": r.exemption_description,
+                "redaction_description": r.redaction_description,
+                "redacted_by": r.redacted_by.full_name if r.redacted_by else None,
+                "redacted_at": r.redacted_at.isoformat() if r.redacted_at else None,
+                "reviewed_by": r.reviewed_by.full_name if r.reviewed_by else None,
+                "reviewed_at": r.reviewed_at.isoformat() if r.reviewed_at else None,
+            }
+            for r in redactions
+        ],
+        "total": len(redactions),
+    }
+
+
+@router.get("/{request_id}/respond")
+@router.post("/{request_id}/respond")
+async def record_response(
+    request_id: int,
+    response_data: ResponseRecord,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Record the response sent for a request.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    prr = await service.record_response(
+        request_id=request_id,
+        response_method=response_data.response_method,
+        responded_by=current_user,
+        records_provided_count=response_data.records_provided_count,
+        records_withheld_count=response_data.records_withheld_count,
+        response_summary=response_data.response_summary,
+        denial_reason=response_data.denial_reason,
+        exemptions_cited=response_data.exemptions_cited,
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    if not prr:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
+
+    return {
+        "message": "Response recorded",
+        "status": prr.status.value,
+        "records_provided": prr.records_provided_count,
+        "records_withheld": prr.records_withheld_count,
+    }
+
+
+@router.get("/{request_id}/deny")
+@router.post("/{request_id}/deny")
+async def deny_request(
+    request_id: int,
+    denial: DenialRecord,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Deny a request in its entirety.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    prr = await service.deny_request(
+        request_id=request_id,
+        denial_reason=denial.denial_reason,
+        exemptions_cited=denial.exemptions_cited,
+        denied_by=current_user,
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    if not prr:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
+
+    return {
+        "message": "Request denied",
+        "status": prr.status.value,
+        "appeal_deadline": prr.appeal_deadline.isoformat() if prr.appeal_deadline else None,
+    }
+
+
+@router.get("/{request_id}/appeal")
+@router.post("/{request_id}/appeal")
+async def record_appeal(
+    request_id: int,
+    appeal: AppealRecord,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Record that an appeal has been filed.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    prr = await service.record_appeal(
+        request_id=request_id,
+        recorded_by=current_user,
+        appeal_notes=appeal.notes,
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    if not prr:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
+
+    return {"message": "Appeal recorded", "status": prr.status.value}
+
+
+@router.get("/{request_id}/appeal-decision")
+@router.post("/{request_id}/appeal-decision")
+async def record_appeal_decision(
+    request_id: int,
+    decision: AppealDecision,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Record the decision on an appeal.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    prr = await service.record_appeal_decision(
+        request_id=request_id,
+        decision=decision.decision,
+        recorded_by=current_user,
+        notes=decision.notes,
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    if not prr:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
+
+    return {
+        "message": "Appeal decision recorded",
+        "decision": prr.appeal_decision,
+        "status": prr.status.value,
+    }
+
+
+@router.get("/{request_id}/audit-log")
+async def get_audit_log(
+    request_id: int,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=500),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get the audit log for a request.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    logs = await service.get_audit_log(request_id, skip, limit)
+
+    return {
+        "items": [
+            {
+                "id": log.id,
+                "action": log.action.value,
+                "performed_by": log.performed_by.full_name if log.performed_by else "System",
+                "details": log.details,
+                "created_at": log.created_at.isoformat(),
+            }
+            for log in logs
+        ],
+    }
+
+
+@router.get("/{request_id}/notes")
+@router.post("/{request_id}/notes")
+async def add_note(
+    request_id: int,
+    note_data: NoteAdd,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Add a note to a request's audit log.
+
+    Requires STAFF, ADMIN, or SUPER_ADMIN role.
+    """
+    check_staff_access(current_user)
+
+    service = PublicRecordsService(db)
+    log = await service.add_note(
+        request_id=request_id,
+        note=note_data.note,
+        added_by=current_user,
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    return {"message": "Note added", "audit_log_id": log.id}
