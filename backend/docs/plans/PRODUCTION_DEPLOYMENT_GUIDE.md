@@ -168,7 +168,7 @@ File: `docker-compose.prod.yml`
 ### Option 1: Automated Deployment Script (Recommended)
 
 ```bash
-cd /opt/lsc
+cd /opt/l30
 ./deploy-production.sh
 ```
 
@@ -186,7 +186,7 @@ cd /opt/lsc
 ### Option 2: Manual Deployment
 
 ```bash
-cd /opt/lsc
+cd /opt/l30
 
 # Load production environment
 export $(cat .env.prod | grep -v '^#' | xargs)

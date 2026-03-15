@@ -307,7 +307,7 @@ PATCH /indie/reading-lists/1
 
 ### Apply Migration
 ```bash
-cd /opt/lsc/backend
+cd /opt/l30/backend
 alembic upgrade head
 ```
 
@@ -326,7 +326,7 @@ alembic current
 Run the seed script to create sample reading lists:
 
 ```bash
-cd /opt/lsc/backend
+cd /opt/l30/backend
 python3 scripts/seed_indie_reading_lists.py
 ```
 
@@ -342,7 +342,7 @@ This creates:
 Run the test script to verify all functionality:
 
 ```bash
-cd /opt/lsc/backend
+cd /opt/l30/backend
 python3 scripts/test_indie_reading_lists.py
 ```
 

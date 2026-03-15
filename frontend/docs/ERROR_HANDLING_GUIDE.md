@@ -40,7 +40,7 @@ The LSC Library application uses a comprehensive error handling system designed 
 
 Inline error component for form errors, page-level errors, and section errors.
 
-**File:** `/opt/lsc/frontend/src/components/ui/ErrorAlert.tsx`
+**File:** `/opt/l30/frontend/src/components/ui/ErrorAlert.tsx`
 
 #### Basic Usage
 
@@ -114,7 +114,7 @@ import { ErrorAlertCompact } from '@/components/ui/ErrorAlert'
 
 Component for network connectivity issues with auto-detection and retry.
 
-**File:** `/opt/lsc/frontend/src/components/ui/NetworkError.tsx`
+**File:** `/opt/l30/frontend/src/components/ui/NetworkError.tsx`
 
 #### Variants
 
@@ -166,7 +166,7 @@ import { OfflineIndicator } from '@/components/ui/NetworkError'
 
 Use toast notifications for transient feedback on user actions.
 
-**File:** `/opt/lsc/frontend/src/utils/toast-helpers.ts`
+**File:** `/opt/l30/frontend/src/utils/toast-helpers.ts`
 
 ### Error Toasts
 
@@ -270,7 +270,7 @@ try {
 
 Enhanced error utilities in the API client.
 
-**File:** `/opt/lsc/frontend/src/lib/api-client.ts`
+**File:** `/opt/l30/frontend/src/lib/api-client.ts`
 
 ### Error Types
 
@@ -640,7 +640,7 @@ Always reassure users that their data is safe when appropriate:
 
 Catches React errors and shows friendly fallback UI.
 
-**File:** `/opt/lsc/frontend/src/components/ErrorBoundary.tsx`
+**File:** `/opt/l30/frontend/src/components/ErrorBoundary.tsx`
 
 ```tsx
 import ErrorBoundary from '@/components/ErrorBoundary'
@@ -661,7 +661,7 @@ Features:
 
 Improved 404 page with search and navigation.
 
-**File:** `/opt/lsc/frontend/src/pages/NotFoundPage.tsx`
+**File:** `/opt/l30/frontend/src/pages/NotFoundPage.tsx`
 
 Features:
 - Friendly messaging

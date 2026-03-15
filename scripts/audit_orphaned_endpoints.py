@@ -14,7 +14,7 @@ import datetime
 def get_all_backend_endpoints():
     """Extract all FastAPI endpoints from backend modules."""
     endpoints = {}
-    api_dir = Path("/opt/lsc/backend/app/api/v1")
+    api_dir = Path("/opt/l30/backend/app/api/v1")
 
     for py_file in sorted(api_dir.glob("**/*.py")):
         if py_file.name.startswith("_") or py_file.name == "registry.py":
@@ -57,7 +57,7 @@ def get_all_backend_endpoints():
 def get_frontend_endpoints():
     """Extract all API endpoints called from frontend code."""
     used_endpoints = set()
-    frontend_dir = Path("/opt/lsc/frontend/src")
+    frontend_dir = Path("/opt/l30/frontend/src")
 
     if not frontend_dir.exists():
         print(f"Warning: Frontend directory not found at {frontend_dir}")
@@ -197,7 +197,7 @@ def main():
         }
 
     # Save report
-    output_file = "/opt/lsc/PHASE_2_ORPHANED_ENDPOINTS_AUDIT.json"
+    output_file = "/opt/l30/PHASE_2_ORPHANED_ENDPOINTS_AUDIT.json"
     with open(output_file, "w") as f:
         json.dump(report, f, indent=2)
 

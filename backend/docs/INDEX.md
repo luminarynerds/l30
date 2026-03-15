@@ -12,9 +12,9 @@
 5. **[BEFORE_AFTER_EXAMPLES.md](BEFORE_AFTER_EXAMPLES.md)** - Code comparison examples
 
 ### Code References
-- **Modified Router**: `/opt/lsc/backend/app/api/v1/acquisition_po.py` (546 lines)
-- **Facade Service**: `/opt/lsc/backend/app/services/po_facade_service.py`
-- **Repository**: `/opt/lsc/backend/app/services/repositories/po_repository.py`
+- **Modified Router**: `/opt/l30/backend/app/api/v1/acquisition_po.py` (546 lines)
+- **Facade Service**: `/opt/l30/backend/app/services/po_facade_service.py`
+- **Repository**: `/opt/l30/backend/app/services/repositories/po_repository.py`
 
 ---
 
@@ -272,15 +272,15 @@ except Exception as e:
 ## Related Files
 
 **Production Code**:
-- `/opt/lsc/backend/app/api/v1/acquisition_po.py` - Refactored router
+- `/opt/l30/backend/app/api/v1/acquisition_po.py` - Refactored router
 
 **Supporting Services**:
-- `/opt/lsc/backend/app/services/po_facade_service.py`
-- `/opt/lsc/backend/app/services/repositories/po_repository.py`
+- `/opt/l30/backend/app/services/po_facade_service.py`
+- `/opt/l30/backend/app/services/repositories/po_repository.py`
 
 **Models and Schemas**:
-- `/opt/lsc/backend/app/models/acquisition.py`
-- `/opt/lsc/backend/app/schemas/acquisition.py`
+- `/opt/l30/backend/app/models/acquisition.py`
+- `/opt/l30/backend/app/schemas/acquisition.py`
 
 ---
 

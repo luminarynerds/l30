@@ -835,3 +835,77 @@ def register_all_routers(app: FastAPI) -> None:
     app.include_router(beta_invites.router, prefix="/api/v1")
     beta_feedback = _lazy_import("app.api.v1.beta_feedback")
     app.include_router(beta_feedback.router, prefix="/api/v1")
+
+    # =========================================================================
+    # Previously unregistered routers (added 2026-03-15)
+    # =========================================================================
+
+    # Account security (2FA, device management)
+    account_security = _lazy_import("app.api.v1.account_security")
+    app.include_router(account_security.router, prefix="/api/v1")
+
+    # Audit reversal
+    audit_reversal = _lazy_import("app.api.v1.audit_reversal")
+    app.include_router(audit_reversal.router, prefix="/api/v1")
+
+    # Public records
+    public_records = _lazy_import("app.api.v1.public_records")
+    app.include_router(public_records.router, prefix="/api/v1")
+
+    # Link health monitoring
+    link_health = _lazy_import("app.api.v1.link_health")
+    app.include_router(link_health.router, prefix="/api/v1")
+
+    # Meta tags / SEO
+    meta_tags = _lazy_import("app.api.v1.meta_tags")
+    app.include_router(meta_tags.router, prefix="/api/v1")
+
+    # FAQ chatbot
+    faq_chatbot = _lazy_import("app.api.v1.faq_chatbot")
+    app.include_router(faq_chatbot.router, prefix="/api/v1")
+
+    # Literacy programs
+    literacy_learners = _lazy_import("app.api.v1.literacy_learners")
+    app.include_router(literacy_learners.router, prefix="/api/v1")
+    literacy_tutors = _lazy_import("app.api.v1.literacy_tutors")
+    app.include_router(literacy_tutors.router, prefix="/api/v1")
+    literacy_matching = _lazy_import("app.api.v1.literacy_matching")
+    app.include_router(literacy_matching.router, prefix="/api/v1")
+    literacy_outcomes = _lazy_import("app.api.v1.literacy_outcomes")
+    app.include_router(literacy_outcomes.router, prefix="/api/v1")
+
+    # Immigrant services
+    immigrant_services = _lazy_import("app.api.v1.immigrant_services")
+    app.include_router(immigrant_services.router, prefix="/api/v1")
+
+    # Patron requests
+    patron_requests = _lazy_import("app.api.v1.patron_requests")
+    app.include_router(patron_requests.router, prefix="/api/v1")
+
+    # Tech support
+    tech_support = _lazy_import("app.api.v1.tech_support")
+    app.include_router(tech_support.router, prefix="/api/v1")
+
+    # Partner collaboration
+    partner_collaboration = _lazy_import("app.api.v1.partner_collaboration")
+    app.include_router(partner_collaboration.router, prefix="/api/v1")
+
+    # Scheduler admin
+    scheduler_admin = _lazy_import("app.api.v1.scheduler_admin")
+    app.include_router(scheduler_admin.router, prefix="/api/v1")
+
+    # Work relationships
+    work_relationships = _lazy_import("app.api.v1.work_relationships")
+    app.include_router(work_relationships.router, prefix="/api/v1")
+
+    # Intelligent scheduling
+    intelligent_scheduling = _lazy_import("app.api.v1.intelligent_scheduling")
+    app.include_router(intelligent_scheduling.router, prefix="/api/v1")
+
+    # Demo routes
+    demo = _lazy_import("app.api.v1.demo")
+    app.include_router(demo.router, prefix="/api/v1")
+
+    # Professional judgment
+    professional_judgment = _lazy_import("app.api.v1.professional_judgment")
+    app.include_router(professional_judgment.router, prefix="/api/v1")

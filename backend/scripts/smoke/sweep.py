@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 import httpx
 
-sys.path.insert(0, "/opt/lsc/backend")
+sys.path.insert(0, "/opt/l30/backend")
 from scripts.smoke.auth import get_auth_headers
 from scripts.smoke.discover import discover_routes
 

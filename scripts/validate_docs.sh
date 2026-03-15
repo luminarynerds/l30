@@ -24,7 +24,7 @@ echo -e "${BLUE}================================================${NC}"
 echo ""
 
 # Project root directory
-PROJECT_ROOT="/opt/lsc"
+PROJECT_ROOT="/opt/l30"
 DOCS_DIR="$PROJECT_ROOT/docs"
 
 # Change to project root

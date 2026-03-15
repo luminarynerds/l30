@@ -17,7 +17,7 @@ Comprehensive integration tests have been created for the panic alert system, co
 
 ### Location
 ```
-/opt/lsc/backend/tests/integration/test_panic_alert_system.py
+/opt/l30/backend/tests/integration/test_panic_alert_system.py
 ```
 
 ### File Statistics
@@ -250,7 +250,7 @@ async def test_branch(test_db):
 
 ### Basic Execution
 ```bash
-cd /opt/lsc/backend
+cd /opt/l30/backend
 pytest tests/integration/test_panic_alert_system.py -v
 ```
 
@@ -403,19 +403,19 @@ sqlalchemy>=2.0.0
 ## Files Created
 
 1. **Test File:**
-   `/opt/lsc/backend/tests/integration/test_panic_alert_system.py`
+   `/opt/l30/backend/tests/integration/test_panic_alert_system.py`
    - 23 comprehensive integration tests
    - 7 test classes
    - 1 custom fixture
 
 2. **Execution Plan:**
-   `/opt/lsc/backend/tests/PANIC_ALERT_TEST_EXECUTION_PLAN.md`
+   `/opt/l30/backend/tests/PANIC_ALERT_TEST_EXECUTION_PLAN.md`
    - Detailed test descriptions
    - Run commands
    - Troubleshooting guide
 
 3. **This Report:**
-   `/opt/lsc/backend/tests/PANIC_ALERT_INTEGRATION_TESTS_REPORT.md`
+   `/opt/l30/backend/tests/PANIC_ALERT_INTEGRATION_TESTS_REPORT.md`
    - Test coverage breakdown
    - Implementation summary
    - Maintenance guidelines
@@ -436,7 +436,7 @@ The panic alert integration test suite is **complete and ready for execution**. 
 
 **Next Step:** Run the tests to verify everything passes:
 ```bash
-cd /opt/lsc/backend
+cd /opt/l30/backend
 pytest tests/integration/test_panic_alert_system.py -v
 ```
 

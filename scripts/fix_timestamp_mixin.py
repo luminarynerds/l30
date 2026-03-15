@@ -76,7 +76,7 @@ def fix_timestamp_inheritance(filepath: Path) -> tuple[bool, int]:
         return False, 0
 
 def main():
-    models_dir = Path("/opt/lsc/backend/app/models")
+    models_dir = Path("/opt/l30/backend/app/models")
 
     if not models_dir.exists():
         print(f"ERROR: Models directory not found: {models_dir}", file=sys.stderr)

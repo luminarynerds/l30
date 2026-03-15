@@ -73,7 +73,7 @@ echo "---"
 
 # Check required directories
 for dir in backend frontend nginx scripts tests alembic; do
-  if [ -d "/opt/lsc/$dir" ]; then
+  if [ -d "/opt/l30/$dir" ]; then
     success "Directory exists: /$dir"
   else
     error "Missing directory: /$dir"
@@ -86,7 +86,7 @@ echo "---"
 
 # Check Dockerfiles
 for file in backend/Dockerfile.prod frontend/Dockerfile.prod nginx/Dockerfile.prod; do
-  if [ -f "/opt/lsc/$file" ]; then
+  if [ -f "/opt/l30/$file" ]; then
     success "Production Dockerfile: $file"
   else
     error "Missing production Dockerfile: $file"
@@ -94,27 +94,27 @@ for file in backend/Dockerfile.prod frontend/Dockerfile.prod nginx/Dockerfile.pr
 done
 
 # Check docker-compose files
-if [ -f "/opt/lsc/docker-compose.prod.yml" ]; then
+if [ -f "/opt/l30/docker-compose.prod.yml" ]; then
   success "Production docker-compose file exists"
 else
   error "Missing docker-compose.prod.yml"
 fi
 
 # Check environment templates
-if [ -f "/opt/lsc/.env.production" ]; then
+if [ -f "/opt/l30/.env.production" ]; then
   success "Production environment template exists"
 else
   error "Missing .env.production template"
 fi
 
-if [ -f "/opt/lsc/.env.staging" ]; then
+if [ -f "/opt/l30/.env.staging" ]; then
   success "Staging environment template exists"
 else
   error "Missing .env.staging template"
 fi
 
 # Check nginx config
-if [ -f "/opt/lsc/nginx/nginx.prod.conf" ]; then
+if [ -f "/opt/l30/nginx/nginx.prod.conf" ]; then
   success "Production nginx config exists"
 else
   error "Missing nginx.prod.conf"
@@ -125,9 +125,9 @@ echo "4. Checking Environment Variables..."
 echo "---"
 
 # Check if .env file exists
-if [ -f "/opt/lsc/.env.production" ]; then
+if [ -f "/opt/l30/.env.production" ]; then
   # Source the file to check for required variables
-  source /opt/lsc/.env.production 2>/dev/null || true
+  source /opt/l30/.env.production 2>/dev/null || true
 
   # Check required variables
   if [ -z "$DATABASE_URL" ] || [ "$DATABASE_URL" = "postgresql+asyncpg://lsc:CHANGE_ME_TO_STRONG_RANDOM_PASSWORD@database:5432/lsc_library" ]; then
@@ -167,23 +167,23 @@ echo ""
 echo "5. Checking Backend Dependencies..."
 echo "---"
 
-if [ -f "/opt/lsc/backend/pyproject.toml" ]; then
+if [ -f "/opt/l30/backend/pyproject.toml" ]; then
   success "Backend pyproject.toml exists"
 
   # Check for required dependencies
-  if grep -q "fastapi" /opt/lsc/backend/pyproject.toml; then
+  if grep -q "fastapi" /opt/l30/backend/pyproject.toml; then
     success "FastAPI dependency found"
   else
     error "FastAPI dependency not found"
   fi
 
-  if grep -q "sqlalchemy" /opt/lsc/backend/pyproject.toml; then
+  if grep -q "sqlalchemy" /opt/l30/backend/pyproject.toml; then
     success "SQLAlchemy dependency found"
   else
     error "SQLAlchemy dependency not found"
   fi
 
-  if grep -q "gunicorn" /opt/lsc/backend/pyproject.toml; then
+  if grep -q "gunicorn" /opt/l30/backend/pyproject.toml; then
     success "Gunicorn dependency found"
   else
     warning "Gunicorn not in dependencies (needed for production)"
@@ -196,10 +196,10 @@ echo ""
 echo "6. Checking Frontend Build..."
 echo "---"
 
-if [ -f "/opt/lsc/frontend/package.json" ]; then
+if [ -f "/opt/l30/frontend/package.json" ]; then
   success "Frontend package.json exists"
 
-  if [ -f "/opt/lsc/frontend/package-lock.json" ]; then
+  if [ -f "/opt/l30/frontend/package-lock.json" ]; then
     success "Frontend package-lock.json exists"
   else
     warning "No package-lock.json found (dependencies may vary)"
@@ -212,19 +212,19 @@ echo ""
 echo "7. Checking Documentation..."
 echo "---"
 
-if [ -f "/opt/lsc/DEPLOYMENT_GUIDE.md" ]; then
+if [ -f "/opt/l30/DEPLOYMENT_GUIDE.md" ]; then
   success "Deployment guide exists"
 else
   warning "Deployment guide not found"
 fi
 
-if [ -f "/opt/lsc/ARCHITECTURE.md" ]; then
+if [ -f "/opt/l30/ARCHITECTURE.md" ]; then
   success "Architecture documentation exists"
 else
   warning "Architecture documentation not found"
 fi
 
-if [ -f "/opt/lsc/SECURITY.md" ]; then
+if [ -f "/opt/l30/SECURITY.md" ]; then
   success "Security documentation exists"
 else
   warning "Security documentation not found"
@@ -234,9 +234,9 @@ echo ""
 echo "8. Checking Tests..."
 echo "---"
 
-if [ -d "/opt/lsc/backend/tests" ]; then
+if [ -d "/opt/l30/backend/tests" ]; then
   success "Backend tests directory exists"
-  TEST_COUNT=$(find /opt/lsc/backend/tests -name "test_*.py" | wc -l)
+  TEST_COUNT=$(find /opt/l30/backend/tests -name "test_*.py" | wc -l)
   if [ "$TEST_COUNT" -gt 0 ]; then
     success "Found $TEST_COUNT test files"
   else

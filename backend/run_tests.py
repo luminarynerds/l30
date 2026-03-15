@@ -6,7 +6,7 @@ import sys
 # Run the tests
 result = subprocess.run(
     [sys.executable, "-m", "pytest", "tests/unit/test_auth.py", "-v", "--tb=short"],
-    cwd="/opt/lsc/backend"
+    cwd="/opt/l30/backend"
 )
 
 sys.exit(result.returncode)

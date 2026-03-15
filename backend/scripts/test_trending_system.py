@@ -236,7 +236,7 @@ def print_usage_examples():
 
     print("5. SCHEDULE AUTOMATIC UPDATES (Cron)")
     print("   # Add to crontab (run every hour)")
-    print("   0 * * * * cd /opt/lsc/backend && python3 scripts/update_trending_scores.py")
+    print("   0 * * * * cd /opt/l30/backend && python3 scripts/update_trending_scores.py")
     print()
 
     print("6. DIFFERENT TIME PERIODS")
@@ -286,7 +286,7 @@ def print_implementation_summary():
 
     print("5. Background Job")
     print("   ✓ Script: scripts/update_trending_scores.py")
-    print("   ✓ Logging: /opt/lsc/backend/logs/trending_update.log")
+    print("   ✓ Logging: /opt/l30/backend/logs/trending_update.log")
     print("   ✓ Batch processing: 100 ebooks per batch")
     print()
 

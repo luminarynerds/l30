@@ -22,7 +22,7 @@ All steps completed successfully:
 
 ### Models Implemented
 
-**File**: `/opt/lsc/backend/app/models/legal/resources.py`
+**File**: `/opt/l30/backend/app/models/legal/resources.py`
 
 Added new model:
 - **ComplianceRequirement**: Legal compliance requirements with deadline tracking
@@ -37,7 +37,7 @@ Verified existing models:
 
 ### Schemas Implemented
 
-**File**: `/opt/lsc/backend/app/schemas/legal.py`
+**File**: `/opt/l30/backend/app/schemas/legal.py`
 
 Added new schemas for ComplianceRequirement:
 - `ComplianceRequirementBase`: Base schema with core fields
@@ -52,7 +52,7 @@ Verified existing schemas:
 
 ### Routes Implementation
 
-**Location**: `/opt/lsc/backend/app/api/v1/legal/`
+**Location**: `/opt/l30/backend/app/api/v1/legal/`
 
 The legal domain uses a modular router structure with sub-routers:
 - `guides.py`: Guide content endpoints
@@ -62,14 +62,14 @@ The legal domain uses a modular router structure with sub-routers:
 - `compliance.py`: Compliance tracking
 - And 11 other specialized endpoint modules
 
-The legal router at `/opt/lsc/backend/app/api/v1/legal/__init__.py` consolidates all sub-routers under the `/legal` prefix.
+The legal router at `/opt/l30/backend/app/api/v1/legal/__init__.py` consolidates all sub-routers under the `/legal` prefix.
 
 ### Test Coverage
 
 **Tests Created**: 41 total tests (100% passing)
 
 #### Model Tests (12 tests)
-File: `/opt/lsc/backend/tests/api/v1/legal/test_models.py`
+File: `/opt/l30/backend/tests/api/v1/legal/test_models.py`
 
 - LegalGuide model existence and structure (3 tests)
 - LegalForm model existence and structure (3 tests)
@@ -77,7 +77,7 @@ File: `/opt/lsc/backend/tests/api/v1/legal/test_models.py`
 - ComplianceRequirement model existence and structure (3 tests)
 
 #### Schema Tests (13 tests)
-File: `/opt/lsc/backend/tests/api/v1/legal/test_schemas.py`
+File: `/opt/l30/backend/tests/api/v1/legal/test_schemas.py`
 
 - LegalGuide schemas (4 tests)
 - LegalForm schemas (3 tests)
@@ -85,7 +85,7 @@ File: `/opt/lsc/backend/tests/api/v1/legal/test_schemas.py`
 - ComplianceRequirement schemas (3 tests)
 
 #### Route Tests (16 tests)
-File: `/opt/lsc/backend/tests/api/v1/legal/test_routes.py`
+File: `/opt/l30/backend/tests/api/v1/legal/test_routes.py`
 
 - LegalGuide CRUD endpoints (6 tests)
 - LegalForm CRUD endpoints (6 tests)
@@ -93,7 +93,7 @@ File: `/opt/lsc/backend/tests/api/v1/legal/test_routes.py`
 
 ### Migration Created
 
-**File**: `/opt/lsc/backend/alembic/versions/b2c3d4e5f6g7_add_compliance_requirement_model.py`
+**File**: `/opt/l30/backend/alembic/versions/b2c3d4e5f6g7_add_compliance_requirement_model.py`
 
 Implements:
 - CREATE TABLE: compliance_requirements
@@ -103,7 +103,7 @@ Implements:
 
 ### Router Registration
 
-**File**: `/opt/lsc/backend/app/api/v1/legal/__init__.py`
+**File**: `/opt/l30/backend/app/api/v1/legal/__init__.py`
 
 The legal router is already properly registered and included in the main API. The router:
 - Uses prefix: `/legal`
@@ -190,31 +190,31 @@ Standard HTTP status codes used:
 
 ## Files Modified
 
-1. `/opt/lsc/backend/app/models/legal/__init__.py`
+1. `/opt/l30/backend/app/models/legal/__init__.py`
    - Added ComplianceRequirement to imports and __all__
 
-2. `/opt/lsc/backend/app/models/legal/resources.py`
+2. `/opt/l30/backend/app/models/legal/resources.py`
    - Added ComplianceRequirement model class
 
-3. `/opt/lsc/backend/app/schemas/legal.py`
+3. `/opt/l30/backend/app/schemas/legal.py`
    - Added ComplianceRequirement schemas (Base, Create, Update, Response)
 
-4. `/opt/lsc/backend/tests/api/v1/legal/__init__.py`
+4. `/opt/l30/backend/tests/api/v1/legal/__init__.py`
    - Created new test package
 
-5. `/opt/lsc/backend/tests/api/v1/legal/test_models.py`
+5. `/opt/l30/backend/tests/api/v1/legal/test_models.py`
    - Created model validation tests
 
-6. `/opt/lsc/backend/tests/api/v1/legal/test_schemas.py`
+6. `/opt/l30/backend/tests/api/v1/legal/test_schemas.py`
    - Created schema validation tests
 
-7. `/opt/lsc/backend/tests/api/v1/legal/test_routes.py`
+7. `/opt/l30/backend/tests/api/v1/legal/test_routes.py`
    - Created endpoint integration tests
 
-8. `/opt/lsc/backend/alembic/versions/b2c3d4e5f6g7_add_compliance_requirement_model.py`
+8. `/opt/l30/backend/alembic/versions/b2c3d4e5f6g7_add_compliance_requirement_model.py`
    - Created database migration
 
-9. `/opt/lsc/backend/docs/plans/LEGAL_DOMAIN_BASE_STRUCTURE_IMPLEMENTATION.md`
+9. `/opt/l30/backend/docs/plans/LEGAL_DOMAIN_BASE_STRUCTURE_IMPLEMENTATION.md`
    - Created this documentation file
 
 ## Next Steps
@@ -237,7 +237,7 @@ This implementation provides the foundation for:
 
 Run all legal domain tests:
 ```bash
-cd /opt/lsc/backend
+cd /opt/l30/backend
 python3 -m pytest tests/api/v1/legal/ -v --no-cov
 ```
 

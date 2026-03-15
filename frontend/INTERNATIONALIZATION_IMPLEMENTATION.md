@@ -8,7 +8,7 @@ A comprehensive multilingual support system has been implemented for the Little 
 
 ### 1. Translation System Infrastructure
 
-**File:** `/opt/lsc/frontend/src/i18n/translations.ts`
+**File:** `/opt/l30/frontend/src/i18n/translations.ts`
 
 Implemented a complete translation lookup system featuring:
 - Actual translation retrieval (no longer returns keys unchanged)
@@ -54,7 +54,7 @@ Implemented a complete translation lookup system featuring:
 
 ### 3. React Integration
 
-**File:** `/opt/lsc/frontend/src/i18n/I18nContext.tsx`
+**File:** `/opt/l30/frontend/src/i18n/I18nContext.tsx`
 
 Created React context and hooks:
 
@@ -81,7 +81,7 @@ const { t, language, setLanguage, isRTL } = useTranslation()
 
 ### 4. Language Switcher Component
 
-**File:** `/opt/lsc/frontend/src/components/LanguageSwitcher.tsx`
+**File:** `/opt/l30/frontend/src/components/LanguageSwitcher.tsx`
 
 Implemented a globe icon dropdown showing:
 - All 7 supported languages
@@ -95,7 +95,7 @@ Implemented a globe icon dropdown showing:
 
 ### 5. Layout Translation
 
-**File:** `/opt/lsc/frontend/src/components/Layout.tsx`
+**File:** `/opt/l30/frontend/src/components/Layout.tsx`
 
 Fully translated:
 - Navigation items (Home, Catalog, Events, etc.)
@@ -109,7 +109,7 @@ Fully translated:
 
 ### 6. RTL (Right-to-Left) Support
 
-**File:** `/opt/lsc/frontend/src/index.css` (appended)
+**File:** `/opt/l30/frontend/src/index.css` (appended)
 
 Comprehensive RTL CSS:
 - Automatic `dir="rtl"` attribute on document
@@ -129,7 +129,7 @@ Comprehensive RTL CSS:
 
 ### 7. Date and Number Localization
 
-**File:** `/opt/lsc/frontend/src/i18n/localization.ts`
+**File:** `/opt/l30/frontend/src/i18n/localization.ts`
 
 Uses native `Intl` API for proper localization:
 
@@ -151,7 +151,7 @@ formatFileSize(1024000, 'es')        // "1 MB"
 
 ### 8. App Integration
 
-**File:** `/opt/lsc/frontend/src/App.tsx`
+**File:** `/opt/l30/frontend/src/App.tsx`
 
 Wrapped application with `I18nProvider`:
 ```tsx
@@ -165,8 +165,8 @@ Wrapped application with `I18nProvider`:
 ### 9. Documentation
 
 **Files Created:**
-- `/opt/lsc/frontend/src/i18n/README.md` - Comprehensive developer guide
-- `/opt/lsc/frontend/src/i18n/index.ts` - Centralized exports
+- `/opt/l30/frontend/src/i18n/README.md` - Comprehensive developer guide
+- `/opt/l30/frontend/src/i18n/index.ts` - Centralized exports
 - This summary document
 
 ## Translation Coverage by Section
@@ -368,9 +368,9 @@ function DateDisplay({ date }) {
 ## Resources
 
 ### Translation Management
-- Translation files: `/opt/lsc/frontend/src/i18n/translations/`
-- Documentation: `/opt/lsc/frontend/src/i18n/README.md`
-- Component: `/opt/lsc/frontend/src/components/LanguageSwitcher.tsx`
+- Translation files: `/opt/l30/frontend/src/i18n/translations/`
+- Documentation: `/opt/l30/frontend/src/i18n/README.md`
+- Component: `/opt/l30/frontend/src/components/LanguageSwitcher.tsx`
 
 ### External Resources
 - ICU Message Format: https://unicode-org.github.io/icu/userguide/format_parse/messages/

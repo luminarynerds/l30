@@ -1,6 +1,6 @@
 """Generate test auth tokens for smoke testing."""
 import sys
-sys.path.insert(0, "/opt/lsc/backend")
+sys.path.insert(0, "/opt/l30/backend")
 
 from app.core.security import create_access_token
 

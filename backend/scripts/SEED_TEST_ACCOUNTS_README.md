@@ -19,7 +19,7 @@ docker exec lsc-backend python /app/scripts/seed_test_accounts.py
 
 ```bash
 # From backend directory
-cd /opt/lsc/backend
+cd /opt/l30/backend
 python scripts/seed_test_accounts.py
 ```
 
@@ -429,7 +429,7 @@ docker-compose build backend
 docker-compose up backend
 
 # Or manually install
-cd /opt/lsc/backend
+cd /opt/l30/backend
 pip install -e .
 python scripts/seed_test_accounts.py
 ```
@@ -438,7 +438,7 @@ python scripts/seed_test_accounts.py
 
 **Solution**:
 ```bash
-chmod +x /opt/lsc/backend/scripts/seed_test_accounts.py
+chmod +x /opt/l30/backend/scripts/seed_test_accounts.py
 ```
 
 ## Password Security
@@ -457,11 +457,11 @@ These are suitable for development and testing only. Never use test credentials 
 
 ## Related Files
 
-- **Script**: `/opt/lsc/backend/scripts/seed_test_accounts.py`
-- **Credentials**: `/opt/lsc/backend/TEST_CREDENTIALS.md`
-- **User Model**: `/opt/lsc/backend/app/models/user.py`
-- **Security Module**: `/opt/lsc/backend/app/core/security.py`
-- **Database Config**: `/opt/lsc/backend/app/core/database.py`
+- **Script**: `/opt/l30/backend/scripts/seed_test_accounts.py`
+- **Credentials**: `/opt/l30/backend/TEST_CREDENTIALS.md`
+- **User Model**: `/opt/l30/backend/app/models/user.py`
+- **Security Module**: `/opt/l30/backend/app/core/security.py`
+- **Database Config**: `/opt/l30/backend/app/core/database.py`
 
 ## Support
 

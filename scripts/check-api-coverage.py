@@ -24,10 +24,10 @@ import argparse
 @dataclass
 class Config:
     """Configuration for the coverage tool."""
-    backend_path: Path = Path("/opt/lsc/backend/app/api/v1")
-    frontend_path: Path = Path("/opt/lsc/frontend/src/services")
-    output_json: Path = Path("/opt/lsc/coverage-report.json")
-    output_html: Path = Path("/opt/lsc/coverage-report.html")
+    backend_path: Path = Path("/opt/l30/backend/app/api/v1")
+    frontend_path: Path = Path("/opt/l30/frontend/src/services")
+    output_json: Path = Path("/opt/l30/coverage-report.json")
+    output_html: Path = Path("/opt/l30/coverage-report.html")
     coverage_threshold: float = 80.0  # Fail if coverage < this %
     generate_html: bool = False
     verbose: bool = False
@@ -718,8 +718,8 @@ Examples:
     parser.add_argument('--html', action='store_true', help='Generate HTML report')
     parser.add_argument('--threshold', type=float, default=80.0, help='Coverage threshold (default: 80%%)')
     parser.add_argument('-v', '--verbose', action='store_true', help='Verbose output')
-    parser.add_argument('--json-output', type=Path, help='JSON output path (default: /opt/lsc/coverage-report.json)')
-    parser.add_argument('--html-output', type=Path, help='HTML output path (default: /opt/lsc/coverage-report.html)')
+    parser.add_argument('--json-output', type=Path, help='JSON output path (default: /opt/l30/coverage-report.json)')
+    parser.add_argument('--html-output', type=Path, help='HTML output path (default: /opt/l30/coverage-report.html)')
 
     args = parser.parse_args()
 

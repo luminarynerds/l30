@@ -65,10 +65,10 @@ in_mending              # Item in repair queue
 
 | File | Purpose |
 |------|---------|
-| `/opt/lsc/backend/app/api/v1/staff_lost_damaged.py` | All 13 endpoint implementations |
-| `/opt/lsc/backend/tests/integration/test_lost_damaged_workflow.py` | Integration tests |
-| `/opt/lsc/backend/docs/LOST_DAMAGED_ENDPOINTS.md` | Complete API documentation |
-| `/opt/lsc/backend/docs/IMPLEMENTATION_SUMMARY.md` | Implementation details |
+| `/opt/l30/backend/app/api/v1/staff_lost_damaged.py` | All 13 endpoint implementations |
+| `/opt/l30/backend/tests/integration/test_lost_damaged_workflow.py` | Integration tests |
+| `/opt/l30/backend/docs/LOST_DAMAGED_ENDPOINTS.md` | Complete API documentation |
+| `/opt/l30/backend/docs/IMPLEMENTATION_SUMMARY.md` | Implementation details |
 
 ---
 
@@ -89,7 +89,7 @@ in_mending              # Item in repair queue
 
 Run all tests:
 ```bash
-pytest /opt/lsc/backend/tests/integration/test_lost_damaged_workflow.py -v
+pytest /opt/l30/backend/tests/integration/test_lost_damaged_workflow.py -v
 ```
 
 ---

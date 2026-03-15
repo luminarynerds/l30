@@ -52,7 +52,7 @@ def fix_file(file_path):
 
 def main():
     """Process all model files."""
-    models_dir = Path('/opt/lsc/backend/app/models')
+    models_dir = Path('/opt/l30/backend/app/models')
     total_files = 0
     total_changes = 0
 

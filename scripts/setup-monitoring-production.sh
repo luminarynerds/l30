@@ -2,11 +2,11 @@
 
 # LSC Library Production Monitoring Setup
 # Complete setup script for monitoring, logging, and backup systems
-# Run once: bash /opt/lsc/scripts/setup-monitoring-production.sh
+# Run once: bash /opt/l30/scripts/setup-monitoring-production.sh
 
 set -e
 
-PROJECT_DIR="/opt/lsc"
+PROJECT_DIR="/opt/l30"
 SCRIPTS_DIR="$PROJECT_DIR/scripts"
 CRON_DIR="$PROJECT_DIR/cron"
 MONITORING_DIR="$PROJECT_DIR/monitoring"
@@ -99,7 +99,7 @@ info "Setting up log rotation..."
 
 if [ -d "/etc/logrotate.d" ]; then
   cat > /tmp/lsc-logrotate << 'EOF'
-/opt/lsc/logs/*.log {
+/opt/l30/logs/*.log {
   daily
   rotate 30
   compress
@@ -108,7 +108,7 @@ if [ -d "/etc/logrotate.d" ]; then
   create 0644 root root
   sharedscripts
   postrotate
-    if [ -f /opt/lsc/monitoring/prometheus.yml ]; then
+    if [ -f /opt/l30/monitoring/prometheus.yml ]; then
       /bin/kill -HUP $(cat /var/run/prometheus.pid 2>/dev/null) 2>/dev/null || true
     fi
   endscript
@@ -146,11 +146,11 @@ Requires=docker.service
 [Service]
 Type=simple
 User=root
-WorkingDirectory=/opt/lsc
+WorkingDirectory=/opt/l30
 Restart=always
 RestartSec=10
 
-ExecStart=/bin/bash -c '/opt/lsc/scripts/metrics-exporter.sh'
+ExecStart=/bin/bash -c '/opt/l30/scripts/metrics-exporter.sh'
 StandardOutput=journal
 StandardError=journal
 
@@ -264,22 +264,22 @@ echo "  ✓ Log analysis"
 echo "  ✓ Alert rules"
 echo ""
 info "Configuration Files Created:"
-echo "  ✓ /opt/lsc/monitoring/prometheus.yml"
-echo "  ✓ /opt/lsc/monitoring/alerts.yaml"
-echo "  ✓ /opt/lsc/monitoring/logging.yaml"
-echo "  ✓ /opt/lsc/MONITORING_DASHBOARD.md"
-echo "  ✓ /opt/lsc/BACKUP_OFFSITE_SETUP.md"
+echo "  ✓ /opt/l30/monitoring/prometheus.yml"
+echo "  ✓ /opt/l30/monitoring/alerts.yaml"
+echo "  ✓ /opt/l30/monitoring/logging.yaml"
+echo "  ✓ /opt/l30/MONITORING_DASHBOARD.md"
+echo "  ✓ /opt/l30/BACKUP_OFFSITE_SETUP.md"
 echo ""
 info "Scripts Available:"
-echo "  • /opt/lsc/scripts/backup-restore.sh - Backup/restore operations"
-echo "  • /opt/lsc/scripts/verify-backups.sh - Backup verification"
-echo "  • /opt/lsc/scripts/metrics-exporter.sh - Export Prometheus metrics"
-echo "  • /opt/lsc/scripts/health-check-api.sh - Health check REST API"
-echo "  • /opt/lsc/scripts/monitor-services.sh - Service monitoring"
-echo "  • /opt/lsc/scripts/monitor-disk-space.sh - Disk monitoring"
-echo "  • /opt/lsc/scripts/monitor-connection-pools.sh - Connection pool monitoring"
-echo "  • /opt/lsc/scripts/monitor-resources.sh - CPU/Memory monitoring"
-echo "  • /opt/lsc/scripts/log-analysis.sh - Log analysis"
+echo "  • /opt/l30/scripts/backup-restore.sh - Backup/restore operations"
+echo "  • /opt/l30/scripts/verify-backups.sh - Backup verification"
+echo "  • /opt/l30/scripts/metrics-exporter.sh - Export Prometheus metrics"
+echo "  • /opt/l30/scripts/health-check-api.sh - Health check REST API"
+echo "  • /opt/l30/scripts/monitor-services.sh - Service monitoring"
+echo "  • /opt/l30/scripts/monitor-disk-space.sh - Disk monitoring"
+echo "  • /opt/l30/scripts/monitor-connection-pools.sh - Connection pool monitoring"
+echo "  • /opt/l30/scripts/monitor-resources.sh - CPU/Memory monitoring"
+echo "  • /opt/l30/scripts/log-analysis.sh - Log analysis"
 echo ""
 info "Cron Jobs Configured:"
 crontab -l 2>/dev/null | grep -E "(backup|verify|monitor|logrotate)" || echo "  None - setup in crontab manually"
@@ -302,8 +302,8 @@ echo "     - Grafana: http://localhost:3000"
 echo "     - API Health: curl http://localhost/api/health"
 echo ""
 echo "  5. Review documentation:"
-echo "     - /opt/lsc/MONITORING_DASHBOARD.md"
-echo "     - /opt/lsc/BACKUP_OFFSITE_SETUP.md"
+echo "     - /opt/l30/MONITORING_DASHBOARD.md"
+echo "     - /opt/l30/BACKUP_OFFSITE_SETUP.md"
 echo ""
 echo "=========================================="
 echo ""

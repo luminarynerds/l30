@@ -5,7 +5,7 @@
 set -euo pipefail
 
 # Configuration
-BACKUP_DIR="/opt/lsc/backups/database"
+BACKUP_DIR="/opt/l30/backups/database"
 RETENTION_DAYS=7
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 DATE_ONLY=$(date +%Y%m%d)
@@ -57,7 +57,7 @@ log "Backing up configuration files..."
 CONFIG_BACKUP="${BACKUP_DIR}/config_${TIMESTAMP}.tar.gz"
 
 tar -czf "$CONFIG_BACKUP" \
-    -C /opt/lsc \
+    -C /opt/l30 \
     --exclude='node_modules' \
     --exclude='__pycache__' \
     --exclude='*.pyc' \

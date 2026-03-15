@@ -8,7 +8,7 @@
 set -e
 
 # Configuration
-PROJECT_DIR="/opt/lsc"
+PROJECT_DIR="/opt/l30"
 LOG_DIR="$PROJECT_DIR/logs"
 ANALYSIS_REPORT_DIR="$LOG_DIR/analysis"
 HOURS="${1:-24}"  # Default to last 24 hours

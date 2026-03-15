@@ -147,7 +147,7 @@ Automated tooling for safely merging multiple conflicting PRs with validation an
 
 ### First-Time Setup
 ```bash
-cd /opt/lsc
+cd /opt/l30
 
 # Make all scripts executable
 chmod +x scripts/pr-*.sh scripts/docker-*.sh scripts/merge-*.sh
@@ -276,7 +276,7 @@ git revert -m 1 HEAD
 
 ### Log Locations
 ```
-/opt/lsc/logs/
+/opt/l30/logs/
 ├── pr-merge/
 │   ├── merge_20260213_123045.log
 │   ├── merge_report_PR667_20260213_123045.md
@@ -484,10 +484,10 @@ When modifying these scripts:
 
 ## Support
 
-- **Documentation**: `/opt/lsc/docs/operations/PR_MERGE_WORKFLOW_GUIDE.md`
-- **Quick Reference**: `/opt/lsc/docs/operations/PR_MERGE_CHECKLIST.md`
+- **Documentation**: `/opt/l30/docs/operations/PR_MERGE_WORKFLOW_GUIDE.md`
+- **Quick Reference**: `/opt/l30/docs/operations/PR_MERGE_CHECKLIST.md`
 - **Troubleshooting**: See workflow guide
-- **Logs**: `/opt/lsc/logs/pr-merge/`
+- **Logs**: `/opt/l30/logs/pr-merge/`
 
 ---
 

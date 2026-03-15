@@ -4,15 +4,15 @@
 
 | Purpose | File Path | Key Content |
 |---------|-----------|-------------|
-| **Primary API Client** | `/opt/lsc/frontend/src/lib/api-client.ts` | `fetchApi()`, error handling, type guards |
-| **API Configuration** | `/opt/lsc/frontend/src/services/types.ts` | `API_BASE = '${API_BASE}'` |
-| **Service Exports** | `/opt/lsc/frontend/src/services/api.ts` | Re-exports all domain APIs |
-| **Domain APIs (38 files)** | `/opt/lsc/frontend/src/services/*-api.ts` | Specific endpoints per domain |
-| **Authentication** | `/opt/lsc/frontend/src/contexts/AuthContext.tsx` | Token management, session refresh |
-| **Token Storage** | `/opt/lsc/frontend/src/utils/tokenStore.ts` | In-memory token store |
-| **Logging** | `/opt/lsc/frontend/src/utils/logger.ts` | Structured logging |
-| **React Query** | `/opt/lsc/frontend/src/App.tsx` | Cache config, stale time |
-| **Dev Server** | `/opt/lsc/frontend/vite.config.ts` | Proxy setup: `/api` → `localhost:8000` |
+| **Primary API Client** | `/opt/l30/frontend/src/lib/api-client.ts` | `fetchApi()`, error handling, type guards |
+| **API Configuration** | `/opt/l30/frontend/src/services/types.ts` | `API_BASE = '${API_BASE}'` |
+| **Service Exports** | `/opt/l30/frontend/src/services/api.ts` | Re-exports all domain APIs |
+| **Domain APIs (38 files)** | `/opt/l30/frontend/src/services/*-api.ts` | Specific endpoints per domain |
+| **Authentication** | `/opt/l30/frontend/src/contexts/AuthContext.tsx` | Token management, session refresh |
+| **Token Storage** | `/opt/l30/frontend/src/utils/tokenStore.ts` | In-memory token store |
+| **Logging** | `/opt/l30/frontend/src/utils/logger.ts` | Structured logging |
+| **React Query** | `/opt/l30/frontend/src/App.tsx` | Cache config, stale time |
+| **Dev Server** | `/opt/l30/frontend/vite.config.ts` | Proxy setup: `/api` → `localhost:8000` |
 
 ## API Endpoints
 
@@ -330,4 +330,4 @@ const handlers = [
 
 ---
 
-**For detailed information, see:** `/opt/lsc/frontend/FRONTEND_API_ANALYSIS.md`
+**For detailed information, see:** `/opt/l30/frontend/FRONTEND_API_ANALYSIS.md`

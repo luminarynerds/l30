@@ -12,7 +12,7 @@ February 14, 2026
 
 ### 1. Pages
 
-#### `/opt/lsc/frontend/src/pages/MyReadingProgramsPage.tsx`
+#### `/opt/l30/frontend/src/pages/MyReadingProgramsPage.tsx`
 **Purpose**: Main dashboard for users to view and manage their enrolled reading programs
 
 **Features**:
@@ -28,7 +28,7 @@ February 14, 2026
 - `CelebrationAnimation` - For achievement celebrations
 - Custom stat cards with gamification
 
-#### `/opt/lsc/frontend/src/pages/ProgramDetailPage.tsx`
+#### `/opt/l30/frontend/src/pages/ProgramDetailPage.tsx`
 **Purpose**: Detailed view of a single reading program registration
 
 **Features**:
@@ -48,7 +48,7 @@ February 14, 2026
 
 ### 2. Components
 
-#### `/opt/lsc/frontend/src/components/ReadingLogModal.tsx`
+#### `/opt/l30/frontend/src/components/ReadingLogModal.tsx`
 **Purpose**: Modal form for logging reading activity
 
 **Features**:
@@ -67,7 +67,7 @@ February 14, 2026
 - Toast notifications for feedback
 - Modal prevents background interaction
 
-#### `/opt/lsc/frontend/src/components/CelebrationAnimation.tsx`
+#### `/opt/l30/frontend/src/components/CelebrationAnimation.tsx`
 **Purpose**: Animated celebration overlay for achievements
 
 **Features**:
@@ -84,7 +84,7 @@ February 14, 2026
 - Gradient backgrounds
 - Pulsing sparkle effects
 
-#### `/opt/lsc/frontend/src/components/AchievementBadges.tsx`
+#### `/opt/l30/frontend/src/components/AchievementBadges.tsx`
 **Purpose**: Display earned and locked achievement badges
 
 **Features**:
@@ -101,7 +101,7 @@ February 14, 2026
 - Trophy/lock iconography
 - Progress percentages
 
-#### `/opt/lsc/frontend/src/components/StreakCalendar.tsx`
+#### `/opt/l30/frontend/src/components/StreakCalendar.tsx`
 **Purpose**: Visual calendar showing reading activity and streaks
 
 **Features**:
@@ -120,7 +120,7 @@ February 14, 2026
 - ISO date string handling
 - Responsive grid layout
 
-#### `/opt/lsc/frontend/src/components/ProgressCard.tsx`
+#### `/opt/l30/frontend/src/components/ProgressCard.tsx`
 **Purpose**: Reusable progress indicator card
 
 **Features**:
@@ -132,7 +132,7 @@ February 14, 2026
 - Completion status
 - Gradient fills
 
-#### `/opt/lsc/frontend/src/components/ProgramLeaderboard.tsx`
+#### `/opt/l30/frontend/src/components/ProgramLeaderboard.tsx`
 **Purpose**: Competitive rankings for program participants
 
 **Features**:
@@ -153,7 +153,7 @@ February 14, 2026
 
 ### 3. API Enhancements
 
-#### `/opt/lsc/frontend/src/api/domains/content/reading-programs-api.ts`
+#### `/opt/l30/frontend/src/api/domains/content/reading-programs-api.ts`
 
 **New Type Definitions**:
 ```typescript
@@ -181,7 +181,7 @@ February 14, 2026
 
 ### 4. Routing Configuration
 
-#### `/opt/lsc/frontend/src/components/AppRoutes.tsx`
+#### `/opt/l30/frontend/src/components/AppRoutes.tsx`
 
 **New Routes Added**:
 - `/reading-programs` - Browse all available programs (public)
@@ -195,7 +195,7 @@ February 14, 2026
 
 ### 5. Styling Enhancements
 
-#### `/opt/lsc/frontend/tailwind.config.js`
+#### `/opt/l30/frontend/tailwind.config.js`
 
 **New Animations**:
 ```javascript
@@ -541,7 +541,7 @@ All icons and images use Lucide React library (no external assets).
 ## Support & Maintenance
 
 ### Documentation
-- API documentation: `/opt/lsc/backend/READING_PROGRAMS_API.md`
+- API documentation: `/opt/l30/backend/READING_PROGRAMS_API.md`
 - Component documentation: Inline JSDoc comments
 - Type definitions: Full TypeScript coverage
 

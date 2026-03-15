@@ -7,14 +7,14 @@ The Outreach Partners UI is now complete and ready to use! Here's how to get sta
 ### 1. Start the Backend
 
 ```bash
-cd /opt/lsc/backend
+cd /opt/l30/backend
 python3 -m uvicorn app.main:app --reload --port 8000
 ```
 
 ### 2. Start the Frontend
 
 ```bash
-cd /opt/lsc/frontend
+cd /opt/l30/frontend
 npm run dev
 ```
 
@@ -308,7 +308,7 @@ None at this time.
 ### Issue: "Cannot find module" error
 
 **Solution:**
-1. Run `npm install` in `/opt/lsc/frontend`
+1. Run `npm install` in `/opt/l30/frontend`
 2. Clear node_modules and reinstall
 3. Check TypeScript compilation
 
@@ -452,11 +452,11 @@ None at this time.
 ### Build for Production
 
 ```bash
-cd /opt/lsc/frontend
+cd /opt/l30/frontend
 npm run build
 ```
 
-Output will be in `/opt/lsc/frontend/dist`
+Output will be in `/opt/l30/frontend/dist`
 
 ### Environment Variables
 
@@ -499,7 +499,7 @@ server {
 ## File Structure
 
 ```
-/opt/lsc/frontend/
+/opt/l30/frontend/
 ├── src/
 │   ├── api/
 │   │   └── domains/
@@ -521,9 +521,9 @@ server {
 
 ### Documentation
 
-- **Backend API**: `/opt/lsc/backend/OUTREACH_API_DOCUMENTATION.md`
-- **API Quick Reference**: `/opt/lsc/backend/OUTREACH_API_QUICK_REFERENCE.md`
-- **UI Summary**: `/opt/lsc/frontend/OUTREACH_PARTNERS_UI_SUMMARY.md`
+- **Backend API**: `/opt/l30/backend/OUTREACH_API_DOCUMENTATION.md`
+- **API Quick Reference**: `/opt/l30/backend/OUTREACH_API_QUICK_REFERENCE.md`
+- **UI Summary**: `/opt/l30/frontend/OUTREACH_PARTNERS_UI_SUMMARY.md`
 - **Integration Guide**: This file
 
 ### Questions?

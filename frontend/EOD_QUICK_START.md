@@ -9,7 +9,7 @@ Get up and running with the EOD Management frontend in 5 minutes.
 1. **Backend Running:**
    ```bash
    # Backend must be running at http://localhost:8000
-   cd /opt/lsc/backend
+   cd /opt/l30/backend
    uvicorn app.main:app --reload
    ```
 
@@ -29,7 +29,7 @@ Get up and running with the EOD Management frontend in 5 minutes.
 
 ### 1. Start Frontend
 ```bash
-cd /opt/lsc/frontend
+cd /opt/l30/frontend
 npm install  # If first time
 npm run dev
 ```

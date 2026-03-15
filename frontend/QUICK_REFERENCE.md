@@ -243,10 +243,10 @@ Uses only:
 ## File Locations
 
 ```
-/opt/lsc/frontend/src/components/StepByStepGuide.tsx
-/opt/lsc/frontend/src/components/WorkflowCard.tsx
-/opt/lsc/frontend/src/components/ContextualHelp.tsx
-/opt/lsc/frontend/src/components/GuidanceComponents.ts
+/opt/l30/frontend/src/components/StepByStepGuide.tsx
+/opt/l30/frontend/src/components/WorkflowCard.tsx
+/opt/l30/frontend/src/components/ContextualHelp.tsx
+/opt/l30/frontend/src/components/GuidanceComponents.ts
 ```
 
 ## Documentation Files

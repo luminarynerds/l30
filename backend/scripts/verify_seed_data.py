@@ -205,7 +205,7 @@ async def verify_seed_data():
         if issues_found:
             print()
             print("To restore missing seed data, run:")
-            print("  cd /opt/lsc/backend")
+            print("  cd /opt/l30/backend")
             print("  python scripts/seed_comprehensive.py")
             print("  python scripts/seed_test_accounts.py")
             print("  python scripts/seed_lsc_features.py")

@@ -13,7 +13,7 @@ echo ""
 
 # Configuration
 DOCKER_COMPOSE_FILE="docker-compose.prod.yml"
-PROJECT_DIR="/opt/lsc"
+PROJECT_DIR="/opt/l30"
 API_URL="${1:-http://localhost}"
 
 # Color output

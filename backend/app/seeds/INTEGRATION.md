@@ -119,7 +119,7 @@ DEBUG=false
 
 ```bash
 # Navigate to backend directory
-cd /opt/lsc/backend
+cd /opt/l30/backend
 
 # Run all seeds
 python -m app.seeds.cli seed
@@ -153,7 +153,7 @@ docker exec lsc_backend python -m app.seeds.cli bootstrap
 # New container
 docker run -it \
     --env DATABASE_URL=postgresql://... \
-    lsc-backend \
+    l30-backend \
     python -m app.seeds.cli seed
 ```
 
@@ -169,7 +169,7 @@ metadata:
 spec:
   initContainers:
   - name: migrate-and-seed
-    image: lsc-backend:latest
+    image: l30-backend:latest
     command:
       - /bin/sh
       - -c
@@ -185,7 +185,7 @@ spec:
 
   containers:
   - name: app
-    image: lsc-backend:latest
+    image: l30-backend:latest
     ports:
     - containerPort: 8000
 ```
@@ -209,7 +209,7 @@ spec:
     spec:
       containers:
       - name: api
-        image: lsc-backend:latest
+        image: l30-backend:latest
         command:
           - /bin/sh
           - -c

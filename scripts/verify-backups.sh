@@ -2,13 +2,13 @@
 
 # LSC Library Backup Verification Script
 # Runs weekly to verify backup integrity and recency
-# Cron entry: 0 3 * * 0 /opt/lsc/scripts/verify-backups.sh >> /opt/lsc/logs/backup-verify.log 2>&1
+# Cron entry: 0 3 * * 0 /opt/l30/scripts/verify-backups.sh >> /opt/l30/logs/backup-verify.log 2>&1
 
 set -e
 
 # Configuration
-BACKUP_DIR="/opt/lsc/backups"
-LOG_DIR="/opt/lsc/logs"
+BACKUP_DIR="/opt/l30/backups"
+LOG_DIR="/opt/l30/logs"
 LOG_FILE="$LOG_DIR/backup-verify.log"
 ALERT_EMAIL="${ALERT_EMAIL:-admin@lsc.local}"
 SLACK_WEBHOOK="${SLACK_WEBHOOK:-}"

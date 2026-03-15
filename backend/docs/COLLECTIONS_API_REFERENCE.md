@@ -474,6 +474,6 @@ fetch('/api/v1/indie/admin/collections', {
 ## Support
 
 For issues or questions:
-- Check logs: `/opt/lsc/backend/logs/`
-- Review implementation: `/opt/lsc/backend/docs/COLLECTIONS_IMPLEMENTATION_SUMMARY.md`
+- Check logs: `/opt/l30/backend/logs/`
+- Review implementation: `/opt/l30/backend/docs/COLLECTIONS_IMPLEMENTATION_SUMMARY.md`
 - Run tests: `python3 scripts/test_collections_endpoints.py`

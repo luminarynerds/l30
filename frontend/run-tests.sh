@@ -1,4 +1,4 @@
 #!/bin/bash
-cd /opt/lsc/frontend
+cd /opt/l30/frontend
 export NODE_ENV=test
-/opt/lsc/frontend/node_modules/.bin/vitest run --reporter=verbose
+/opt/l30/frontend/node_modules/.bin/vitest run --reporter=verbose

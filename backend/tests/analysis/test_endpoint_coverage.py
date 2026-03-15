@@ -5,13 +5,13 @@ from pathlib import Path
 @pytest.mark.analysis
 def test_audit_report_exists():
     """Verify audit report was generated."""
-    audit_file = Path("/opt/lsc/PHASE_2_ORPHANED_ENDPOINTS_AUDIT.json")
+    audit_file = Path("/opt/l30/PHASE_2_ORPHANED_ENDPOINTS_AUDIT.json")
     assert audit_file.exists(), "Audit report not found"
 
 @pytest.mark.analysis
 def test_endpoint_coverage_metrics():
     """Verify endpoint coverage metrics are correct."""
-    audit_file = Path("/opt/lsc/PHASE_2_ORPHANED_ENDPOINTS_AUDIT.json")
+    audit_file = Path("/opt/l30/PHASE_2_ORPHANED_ENDPOINTS_AUDIT.json")
     with open(audit_file) as f:
         data = json.load(f)
 
@@ -38,7 +38,7 @@ def test_endpoint_coverage_metrics():
 @pytest.mark.analysis
 def test_orphaned_endpoints_categorized():
     """Verify all orphaned endpoints are categorized."""
-    audit_file = Path("/opt/lsc/PHASE_2_ORPHANED_ENDPOINTS_AUDIT.json")
+    audit_file = Path("/opt/l30/PHASE_2_ORPHANED_ENDPOINTS_AUDIT.json")
     with open(audit_file) as f:
         data = json.load(f)
 
@@ -53,7 +53,7 @@ def test_orphaned_endpoints_categorized():
 @pytest.mark.analysis
 def test_required_categories_exist():
     """Verify required categories are present."""
-    audit_file = Path("/opt/lsc/PHASE_2_ORPHANED_ENDPOINTS_AUDIT.json")
+    audit_file = Path("/opt/l30/PHASE_2_ORPHANED_ENDPOINTS_AUDIT.json")
     with open(audit_file) as f:
         data = json.load(f)
 

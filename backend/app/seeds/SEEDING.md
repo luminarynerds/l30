@@ -86,7 +86,7 @@ The seeding system provides a robust, idempotent way to initialize the database 
 ### Run All Seeds
 
 ```bash
-# From /opt/lsc/backend directory
+# From /opt/l30/backend directory
 python -m app.seeds.cli seed
 
 # Or with poetry

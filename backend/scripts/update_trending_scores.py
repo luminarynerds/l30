@@ -9,7 +9,7 @@ Usage:
     python scripts/update_trending_scores.py
 
 Or as a cron job:
-    0 * * * * cd /opt/lsc/backend && python scripts/update_trending_scores.py >> /var/log/trending_update.log 2>&1
+    0 * * * * cd /opt/l30/backend && python scripts/update_trending_scores.py >> /var/log/trending_update.log 2>&1
 """
 import asyncio
 import logging
@@ -29,8 +29,8 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     handlers=[
         logging.StreamHandler(sys.stdout),
-        logging.FileHandler('/opt/lsc/backend/logs/trending_update.log', mode='a')
-    ] if Path('/opt/lsc/backend/logs').exists() else [logging.StreamHandler(sys.stdout)]
+        logging.FileHandler('/opt/l30/backend/logs/trending_update.log', mode='a')
+    ] if Path('/opt/l30/backend/logs').exists() else [logging.StreamHandler(sys.stdout)]
 )
 logger = logging.getLogger(__name__)
 

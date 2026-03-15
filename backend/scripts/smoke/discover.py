@@ -1,6 +1,6 @@
 """Discover all registered API routes from the FastAPI app."""
 import sys
-sys.path.insert(0, "/opt/lsc/backend")
+sys.path.insert(0, "/opt/l30/backend")
 
 from app.main import app
 from app.api.v1.registry import register_all_routers

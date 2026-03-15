@@ -44,10 +44,10 @@ while [[ $# -gt 0 ]]; do
 done
 
 # Configuration
-BACKEND_DIR="/opt/lsc/backend"
-BACKUP_DIR="/opt/lsc/backups"
-SCRIPTS_DIR="/opt/lsc/scripts"
-LOG_DIR="/opt/lsc/logs"
+BACKEND_DIR="/opt/l30/backend"
+BACKUP_DIR="/opt/l30/backups"
+SCRIPTS_DIR="/opt/l30/scripts"
+LOG_DIR="/opt/l30/logs"
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
 BACKUP_FILE="${BACKUP_DIR}/deployment_backup_${TIMESTAMP}.sql"
 DEPLOYMENT_LOG="${LOG_DIR}/deployment_${TIMESTAMP}.log"

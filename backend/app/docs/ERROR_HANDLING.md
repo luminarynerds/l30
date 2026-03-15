@@ -658,7 +658,7 @@ raise ValidationError(
 
 ## References
 
-- Error codes: `/opt/lsc/backend/app/core/error_codes.py`
-- Exception classes: `/opt/lsc/backend/app/core/exceptions.py`
-- Exception handlers: `/opt/lsc/backend/app/main.py`
-- Tests: `/opt/lsc/backend/app/tests/test_error_handling.py`
+- Error codes: `/opt/l30/backend/app/core/error_codes.py`
+- Exception classes: `/opt/l30/backend/app/core/exceptions.py`
+- Exception handlers: `/opt/l30/backend/app/main.py`
+- Tests: `/opt/l30/backend/app/tests/test_error_handling.py`

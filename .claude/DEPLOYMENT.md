@@ -4,7 +4,7 @@
 
 ### Option 1: Production Deployment (When user says "deploy my changes")
 ```bash
-cd /opt/lsc
+cd /opt/l30
 git pull origin main
 docker compose build --no-cache --pull
 docker compose up -d
@@ -12,7 +12,7 @@ docker compose up -d
 
 ### Option 2: Development Mode (For testing/debugging)
 ```bash
-cd /opt/lsc
+cd /opt/l30
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
 ```
 
@@ -20,7 +20,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
 
 ### 1. Get Latest Code
 ```bash
-cd /opt/lsc
+cd /opt/l30
 git fetch origin
 git status  # Check if behind
 git pull origin main
@@ -55,11 +55,11 @@ docker compose logs -f --tail=50
 
 ## File Locations
 
-- **Frontend code**: `/opt/lsc/frontend/src/`
-- **Backend code**: `/opt/lsc/backend/app/`
-- **Nginx config**: `/opt/lsc/nginx/nginx.prod.conf`
-- **Docker config**: `/opt/lsc/docker-compose.yml`
-- **Env variables**: `/opt/lsc/.env.prod`
+- **Frontend code**: `/opt/l30/frontend/src/`
+- **Backend code**: `/opt/l30/backend/app/`
+- **Nginx config**: `/opt/l30/nginx/nginx.prod.conf`
+- **Docker config**: `/opt/l30/docker-compose.yml`
+- **Env variables**: `/opt/l30/.env.prod`
 
 ## Common Tasks
 

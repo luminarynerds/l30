@@ -45,7 +45,7 @@ class ErrorAnalyzer:
                 capture_output=True,
                 text=True,
                 check=True,
-                cwd='/opt/lsc-library'
+                cwd='/opt/l30-library'
             )
             return result.stdout
         except subprocess.CalledProcessError as e:
