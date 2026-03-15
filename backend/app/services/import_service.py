@@ -531,7 +531,7 @@ class ImportService:
             increment("import_records_total", {"format": fmt, "status": "skipped"}, job.skipped_rows)
             increment("import_records_total", {"format": fmt, "status": "error"}, job.error_rows)
         except Exception:
-            pass
+            logger.warning("Failed to emit import metrics", exc_info=True)
 
         logger.info(
             "Import completed",

@@ -97,7 +97,7 @@ def _track_decryption_fallback():
         from .metrics import increment
         increment("pii_decryption_fallback_total")
     except Exception:
-        pass
+        logger.debug("Failed to emit decryption fallback metric", exc_info=True)
 
 
 def _track_decryption_failure():
@@ -108,7 +108,7 @@ def _track_decryption_failure():
         from .metrics import increment
         increment("pii_decryption_failure_total")
     except Exception:
-        pass
+        logger.debug("Failed to emit decryption failure metric", exc_info=True)
 
 
 def get_decryption_health() -> dict:
@@ -172,7 +172,7 @@ def decrypt_pii(ciphertext: Optional[str]) -> Optional[str]:
         decrypted = fernet.decrypt(ciphertext.encode())
         return decrypted.decode()
     except Exception:
-        pass
+        logger.debug("PII decryption failed with current key, trying fallback")
 
     # Try previous key (key rotation support)
     fernet_prev = _get_fernet_previous()
@@ -186,7 +186,7 @@ def decrypt_pii(ciphertext: Optional[str]) -> Optional[str]:
             _track_decryption_fallback()
             return decrypted.decode()
         except Exception:
-            pass
+            logger.debug("PII decryption failed with previous key too")
 
     # Neither key worked — likely unencrypted legacy data
     logger.debug("Failed to decrypt PII (may be unencrypted): returning as-is")

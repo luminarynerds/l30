@@ -85,7 +85,7 @@ async def _safe_add(db: AsyncSession, record: Any) -> bool:
         try:
             db.expunge(record)
         except Exception:
-            pass
+            logger.debug("Failed to expunge audit record from session", exc_info=True)
         return False
 
 

@@ -405,8 +405,7 @@ async def send_overdue_notifications() -> None:
             increment("notification_sent_total", {"type": "overdue", "channel": "email"}, notifications_sent)
             set_gauge("overdue_patrons_notified", notifications_sent)
         except Exception:
-            logger.debug("Failed to emit overdue notification metrics")
-            pass
+            logger.warning("Failed to emit overdue notification metrics", exc_info=True)
 
         logger.info(
             "Overdue notification job completed",
@@ -1556,8 +1555,7 @@ async def process_child_to_adult_transitions() -> None:
             increment("account_transition_total", {"status": "success"}, transitions_completed)
             increment("account_transition_total", {"status": "error"}, errors)
         except Exception:
-            logger.debug("Failed to emit account transition metrics")
-            pass
+            logger.warning("Failed to emit account transition metrics", exc_info=True)
 
         # #13: Alert if eligible users found but none transitioned
         if len(users_to_transition) > 0 and transitions_completed == 0:
