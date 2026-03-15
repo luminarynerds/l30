@@ -1,0 +1,148 @@
+import React from 'react'
+import {
+  Search,
+  Plus,
+  Download,
+  Loader2,
+  AlertCircle,
+} from 'lucide-react'
+import { useTranslation } from '@/i18n'
+import UserStatsCards from './UserStatsCards'
+import UserTable from './UserTable'
+import type { useUsersAdmin } from './useUsersAdmin'
+
+type UsersAdminReturn = ReturnType<typeof useUsersAdmin>
+
+interface UsersTabProps {
+  usersAdmin: UsersAdminReturn
+}
+
+const UsersTab: React.FC<UsersTabProps> = ({ usersAdmin }) => {
+  const { t } = useTranslation()
+  const {
+    users,
+    loading,
+    error,
+    searchQuery,
+    currentPage,
+    totalUsers,
+    showAddModal: _showAddModal,
+    selectedUserIds,
+    exportLoading,
+    stats,
+    statsLoading,
+    totalPages,
+    hasNextPage,
+    hasPrevPage,
+    startItem,
+    endItem,
+    setSearchQuery,
+    setShowAddModal,
+    setEditingUser,
+    setDeleteConfirm,
+    setLockConfirm,
+    setPasswordResetConfirm,
+    setError,
+    fetchUsers,
+    handleNextPage,
+    handlePrevPage,
+    handleExport,
+  } = usersAdmin
+
+  return (
+    <>
+      {/* Stats Dashboard */}
+      <UserStatsCards stats={stats} statsLoading={statsLoading} />
+
+      {/* Top Controls */}
+      <div className="flex flex-col sm:flex-row gap-4 mb-8">
+        {/* Search */}
+        <div className="flex-1 relative">
+          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <input
+            type="text"
+            placeholder={t('admin.adminUsers.searchByEmailOrName')}
+            aria-label={t('admin.adminUsers.searchByEmailOrName2')}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-12 pr-4 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          />
+        </div>
+
+        {/* Export Button */}
+        <button
+          onClick={handleExport}
+          disabled={exportLoading}
+          className="flex items-center gap-2 px-6 py-3 border border-earth-200 dark:border-earth-700 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-semibold rounded-xl transition-colors duration-200 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+          title={selectedUserIds.size > 0 ? `Export ${selectedUserIds.size} selected user(s)` : 'Export all users matching current filters'}
+        >
+          {exportLoading ? (
+            <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
+          ) : (
+            <Download className="w-5 h-5" />
+          )}
+          <span className="hidden sm:inline">
+            {exportLoading
+              ? 'Exporting...'
+              : selectedUserIds.size > 0
+                ? `Export (${selectedUserIds.size})`
+                : 'Export'}
+          </span>
+        </button>
+
+        {/* Add User Button */}
+        <button
+          onClick={() => setShowAddModal(true)}
+          className="flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors duration-200 whitespace-nowrap"
+        >
+          <Plus className="w-5 h-5" />
+          <span className="hidden sm:inline">Add User</span>
+        </button>
+      </div>
+
+      {/* Error State */}
+      {error && (
+        <div className="mb-8 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <p className="text-red-800 dark:text-red-300 font-medium">Error</p>
+            <p className="text-red-700 dark:text-red-400 text-sm">{error}</p>
+          </div>
+          <button
+            onClick={() => {
+              setError(null)
+              fetchUsers(currentPage, searchQuery)
+            }}
+            className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium text-sm whitespace-nowrap"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* User Table */}
+      <UserTable
+        users={users}
+        loading={loading}
+        searchQuery={searchQuery}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        hasNextPage={hasNextPage}
+        hasPrevPage={hasPrevPage}
+        startItem={startItem}
+        endItem={endItem}
+        totalUsers={totalUsers}
+        onEdit={(user) => setEditingUser(user)}
+        onDelete={(userId, userName) => setDeleteConfirm({ userId, userName })}
+        onLock={(userId, userName, isLocking) => setLockConfirm({ userId, userName, isLocking })}
+        onPasswordReset={(userId, userName, userEmail) => setPasswordResetConfirm({ userId, userName, userEmail })}
+        onNextPage={handleNextPage}
+        onPrevPage={handlePrevPage}
+        onClearSearch={() => setSearchQuery('')}
+        onAddUser={() => setShowAddModal(true)}
+      />
+    </>
+  )
+}
+
+export default UsersTab
