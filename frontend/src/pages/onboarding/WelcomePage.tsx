@@ -34,7 +34,7 @@ export default function WelcomePage(): React.ReactElement {
       // Continue even if tracking fails
     }
     skipWelcomeWizard()
-    navigate('/')
+    navigate('/catalog')
   }
 
   return (
