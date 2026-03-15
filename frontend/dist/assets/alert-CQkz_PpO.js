@@ -1,1 +1,0 @@
-import{j as a}from"./vendor-react-D8m01uPg.js";function e({children:e,className:r,variant:s,...n}){return a.jsx("div",{className:r,role:"alert",...n,children:e})}function r({children:e,className:r,...s}){return a.jsx("h5",{className:r,...s,children:e})}function s({children:e,className:r,...s}){return a.jsx("p",{className:r,...s,children:e})}export{e as A,r as a,s as b};
