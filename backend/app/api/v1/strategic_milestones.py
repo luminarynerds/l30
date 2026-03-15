@@ -116,7 +116,7 @@ async def list_milestones(
     if (
         not include_private
         or not current_user
-        or current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]
+        or current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]
     ):
         query = query.where(StrategicMilestone.is_public == True)
         count_query = count_query.where(StrategicMilestone.is_public == True)

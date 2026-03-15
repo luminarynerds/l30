@@ -160,7 +160,7 @@ async def list_plans(
     count_query = select(func.count(StrategicPlan.id))
 
     # Non-authenticated or regular users only see active plans
-    if not current_user or current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if not current_user or current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
         query = query.where(StrategicPlan.status == PlanStatus.ACTIVE)
         count_query = count_query.where(StrategicPlan.status == PlanStatus.ACTIVE)
     elif plan_status:

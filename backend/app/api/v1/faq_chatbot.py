@@ -212,7 +212,7 @@ async def get_signage_suggestions(
     frequently and have the lowest satisfaction rates.
     """
     # Verify staff access
-    if user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     service = FAQChatbotService()
@@ -247,7 +247,7 @@ async def get_patron_context(
     - Current unresolved question
     """
     # Verify staff access
-    if user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     service = FAQChatbotService()
@@ -383,7 +383,7 @@ async def get_top_questions(
     Shows which questions are asked most frequently and their
     satisfaction rates. Used for identifying improvement areas.
     """
-    if user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     stmt = select(FAQAnalytics).where(

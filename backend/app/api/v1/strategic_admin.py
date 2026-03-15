@@ -140,7 +140,7 @@ class StaffGoalView(BaseModel):
 
 def require_staff(current_user: User):
     """Ensure user is staff or admin."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
         raise HTTPException(status_code=403, detail="Staff access required")
     return current_user
 
@@ -569,7 +569,7 @@ async def get_staff_goals(
     current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
     """Get goals relevant to the current staff member's department."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     # Get active plan

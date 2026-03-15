@@ -1,7 +1,16 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
+import * as Sentry from '@sentry/browser'
 import App from './App'
 import './index.css'
+
+if (import.meta.env.VITE_SENTRY_DSN) {
+  Sentry.init({
+    dsn: import.meta.env.VITE_SENTRY_DSN,
+    environment: import.meta.env.MODE || 'development',
+    tracesSampleRate: import.meta.env.MODE === 'production' ? 0.1 : 1.0,
+  })
+}
 
 const root = document.getElementById('root')
 

@@ -130,7 +130,7 @@ class DashboardResponse(BaseModel):
 
 def require_staff(current_user: User):
     """Ensure user is staff or admin."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
         raise HTTPException(status_code=403, detail="Staff access required")
     return current_user
 

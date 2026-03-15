@@ -232,7 +232,7 @@ export default function DemoDashboardPage(): React.ReactElement {
             </span>
           </div>
           <a
-            href="mailto:hello@librarians.cloud?subject=L30 Demo Inquiry"
+            href="mailto:howdy@littleschitt.com?subject=L30 Demo Inquiry"
             className="flex items-center gap-1.5 text-sm text-[#C88080] hover:text-[#B87070] transition-colors font-medium min-h-[44px] px-2"
           >
             <Mail className="w-4 h-4" aria-hidden="true" />
@@ -410,7 +410,7 @@ export default function DemoDashboardPage(): React.ReactElement {
           </div>
           {activeCount === totalCount ? (
             <a
-              href="mailto:hello@librarians.cloud?subject=L30 Demo — Ready to Talk"
+              href="mailto:howdy@littleschitt.com?subject=L30 Demo — Ready to Talk"
               className="inline-flex items-center gap-2 bg-[#C88080] hover:bg-[#B87070] text-white text-sm font-semibold px-5 py-2 rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 min-h-[44px]"
             >
               <Mail className="w-4 h-4" aria-hidden="true" />

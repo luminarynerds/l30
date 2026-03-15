@@ -173,7 +173,7 @@ def require_admin(user: User) -> User:
 
 def require_staff(user: User) -> User:
     """Require staff, admin, or super admin role"""
-    if user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required"
         )
