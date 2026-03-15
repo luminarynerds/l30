@@ -1,0 +1,19 @@
+from fastapi import APIRouter
+
+from .request_response_schemas import router as request_response_schemas_router
+from .newsletter_subscription_endpoints import router as newsletter_subscription_endpoints_router
+from .interest_categories_endpoints import router as interest_categories_endpoints_router
+from .new_arrival_alerts_endpoints import router as new_arrival_alerts_endpoints_router
+from .unsubscribe_endpoints_public_token_based import router as unsubscribe_endpoints_public_token_based_router
+from .admin_endpoints_for_staff_to_manage_cate import router as admin_endpoints_for_staff_to_manage_cate_router
+
+router = APIRouter(prefix="/marketing", tags=["marketing"])
+
+router.include_router(request_response_schemas_router)
+router.include_router(newsletter_subscription_endpoints_router)
+router.include_router(interest_categories_endpoints_router)
+router.include_router(new_arrival_alerts_endpoints_router)
+router.include_router(unsubscribe_endpoints_public_token_based_router)
+router.include_router(admin_endpoints_for_staff_to_manage_cate_router)
+
+__all__ = ["router"]

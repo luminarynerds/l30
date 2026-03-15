@@ -1,0 +1,27 @@
+from fastapi import APIRouter
+
+from .role_based_access_control import router as role_based_access_control_router
+from .request_management_endpoints import router as request_management_endpoints_router
+from .legal_review_endpoints import router as legal_review_endpoints_router
+from .workflow_endpoints import router as workflow_endpoints_router
+from .response_and_compliance_endpoints import router as response_and_compliance_endpoints_router
+from .data_export_endpoints import router as data_export_endpoints_router
+from .audit_log_endpoints import router as audit_log_endpoints_router
+from .transparency_reporting_endpoints import router as transparency_reporting_endpoints_router
+from .response_template_endpoints import router as response_template_endpoints_router
+from .statistics_endpoint import router as statistics_endpoint_router
+
+router = APIRouter(prefix="/law-enforcement", tags=["law-enforcement"])
+
+router.include_router(role_based_access_control_router)
+router.include_router(request_management_endpoints_router)
+router.include_router(legal_review_endpoints_router)
+router.include_router(workflow_endpoints_router)
+router.include_router(response_and_compliance_endpoints_router)
+router.include_router(data_export_endpoints_router)
+router.include_router(audit_log_endpoints_router)
+router.include_router(transparency_reporting_endpoints_router)
+router.include_router(response_template_endpoints_router)
+router.include_router(statistics_endpoint_router)
+
+__all__ = ["router"]
