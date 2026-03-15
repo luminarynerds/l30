@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { BarChart3, Users, BookOpen, TrendingUp, Loader2 } from 'lucide-react'
 import { StaffLayout } from '../components/staff/StaffLayout';
-import api from '@/api/client'
+import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 
 interface PlatformOverview {

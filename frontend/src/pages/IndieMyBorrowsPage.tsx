@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { BookOpen, Clock, Download, RotateCcw, Loader2, ExternalLink } from 'lucide-react'
 import toast from 'react-hot-toast'
-import api from '@/api/client'
+import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
 

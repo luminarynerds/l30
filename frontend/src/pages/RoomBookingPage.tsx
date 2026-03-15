@@ -1,7 +1,7 @@
 import { Calendar, Clock, Users, AlertCircle, CheckCircle2, Loader2, Info } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import toast from 'react-hot-toast'
-import api from '../api/client'
+import api from '@/lib/api-client'
 import { useRoomBookings } from '../features/rooms/useRoomBookings'
 import type { Room } from '../features/rooms/useRoomBookings'
 import { API_BASE } from '@/api/types'

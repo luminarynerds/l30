@@ -11,7 +11,7 @@ vi.mock('../../contexts/AuthContext', () => ({
   useAuth: () => mockUseAuth(),
 }))
 
-vi.mock('../../api/client', () => ({
+vi.mock('../../lib/api-client', () => ({
   default: {
     patch: (...args: unknown[]) => mockApiPatch(...args),
   },

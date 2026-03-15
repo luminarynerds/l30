@@ -22,7 +22,7 @@ import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import { getMyMetisLibCheckouts, returnMetisLibEbook, type MetisLibCheckout } from '@/api/domains/catalog/metislib-api'
 import { fetchApi } from '@/lib/api-client'
-import api from '@/api/client'
+import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 
 // ── Types ─────────────────────────────────────────────────────

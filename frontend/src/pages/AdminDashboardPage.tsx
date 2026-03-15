@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
-import api from '@/api/client';
+import api from '@/lib/api-client';
 import { StaffLayout } from '../components/staff/StaffLayout';
 import {
   ToggleRight,

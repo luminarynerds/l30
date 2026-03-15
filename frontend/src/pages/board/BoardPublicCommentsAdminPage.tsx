@@ -46,7 +46,7 @@ import {
   type PublicCommentSubmit,
   type CommentPeriodCreate,
 } from '../../api/board-public-comments-api'
-import api from '../../api/client'
+import api from '@/lib/api-client'
 import { useTranslation } from '@/i18n'
 
 interface BoardMeeting {

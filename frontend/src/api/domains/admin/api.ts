@@ -1,2 +1,2 @@
-export { api } from '@/api/client'
-export { api as default } from '@/api/client'
+export { api } from '@/lib/api-client'
+export { api as default } from '@/lib/api-client'

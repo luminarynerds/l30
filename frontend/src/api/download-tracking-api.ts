@@ -2,7 +2,7 @@
  * API client for Download Tracking, Watermark Trace, and Accessibility endpoints
  */
 
-import api from '@/api/client'
+import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import { getAccessToken } from '../utils/tokenStore'
 

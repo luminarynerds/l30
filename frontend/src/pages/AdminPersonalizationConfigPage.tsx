@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
-import api from '@/api/client';
+import api from '@/lib/api-client';
 import toast from 'react-hot-toast';
 import { API_BASE } from '@/api/types';
 import {

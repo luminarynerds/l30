@@ -19,7 +19,7 @@ import {
   PlayCircle,
 } from 'lucide-react';
 import { useOnboarding } from '../../contexts/OnboardingContext';
-import api from '@/api/client';
+import api from '@/lib/api-client';
 import clsx from 'clsx';
 
 interface OnboardingSettingsProps {

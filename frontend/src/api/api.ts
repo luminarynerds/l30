@@ -7,5 +7,5 @@
 // - New: import { api, someFunction } from '@/api'
 
 export * from './index'
-export { api } from './client'
-export { default } from './client'
+export { api } from '@/lib/api-client'
+export { default } from '@/lib/api-client'

@@ -19,7 +19,7 @@ import {
   Clock,
   ArrowRight,
 } from 'lucide-react'
-import api from '@/api/client'
+import api from '@/lib/api-client'
 import { logger } from '@/utils/logger'
 import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'

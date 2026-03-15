@@ -7,7 +7,7 @@
 
 import { useEffect, useState } from 'react'
 import { BookOpen, School, TrendingUp, TrendingDown, Minus } from 'lucide-react'
-import api from '../api/client'
+import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 
 interface StudentReadingSummary {

@@ -39,7 +39,7 @@ vi.mock('@/contexts/OrganizationFeaturesContext', () => ({
 
 // Mock API client
 const mockPatch = vi.fn().mockResolvedValue({ data: {} })
-vi.mock('@/api/client', () => ({
+vi.mock('@/lib/api-client', () => ({
   default: {
     patch: (...args: unknown[]) => mockPatch(...args),
     get: vi.fn().mockResolvedValue({ data: {} }),

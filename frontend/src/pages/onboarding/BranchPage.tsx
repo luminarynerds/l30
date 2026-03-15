@@ -6,7 +6,7 @@ import {
   MapPin, Clock, Calendar, ArrowRight, ArrowLeft,
   Check, Building2,
 } from 'lucide-react'
-import api from '@/api/client'
+import api from '@/lib/api-client'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 import { useTranslation } from '@/i18n'
 

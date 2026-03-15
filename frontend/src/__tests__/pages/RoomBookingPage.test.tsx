@@ -49,7 +49,7 @@ vi.mock('react-hot-toast', () => ({
 // Mock API client
 const mockGet = vi.fn()
 const mockPost = vi.fn()
-vi.mock('@/api/client', () => ({
+vi.mock('@/lib/api-client', () => ({
   default: {
     get: (...args: unknown[]) => mockGet(...args),
     post: (...args: unknown[]) => mockPost(...args),

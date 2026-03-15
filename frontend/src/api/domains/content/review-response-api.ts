@@ -3,7 +3,7 @@
  * Handles API calls for author/staff responses to reviews
  */
 
-import { api } from '@/api/client'
+import { api } from '@/lib/api-client'
 
 export type ModerationStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
 export type ReviewType = 'event' | 'strain' | 'indie-ebook'

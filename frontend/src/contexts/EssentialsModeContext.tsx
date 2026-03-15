@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/browser"
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
 import { useAuth } from './AuthContext'
-import api from '../api/client'
+import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 
 interface EssentialsModeContextType {

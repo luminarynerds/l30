@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { StaffLayout } from '../components/staff/StaffLayout';
-import api from '@/api/client';
+import api from '@/lib/api-client';
 import { API_BASE } from '@/api/types';
 import {
   Activity,

@@ -5,7 +5,7 @@ import {
   Search, Bookmark, User, Calendar,
   ArrowRight, ArrowLeft, ExternalLink,
 } from 'lucide-react'
-import api from '@/api/client'
+import api from '@/lib/api-client'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 
 const TOUR_PANELS = [

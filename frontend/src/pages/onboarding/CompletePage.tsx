@@ -6,7 +6,7 @@ import {
   PartyPopper, Search, Bookmark, Calendar, CreditCard,
   CheckCircle2, ArrowRight, BookOpen,
 } from 'lucide-react'
-import api from '@/api/client'
+import api from '@/lib/api-client'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 

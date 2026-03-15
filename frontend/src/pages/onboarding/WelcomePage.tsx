@@ -18,7 +18,7 @@ export default function WelcomePage(): React.ReactElement {
 
   const handleContinue = async () => {
     try {
-      const { api } = await import('@/api/client')
+      const { api } = await import('@/lib/api-client')
       await api.post(`${API_BASE}/patrons/me/onboarding/step`, { step: 1 })
     } catch {
       // Continue even if tracking fails
@@ -28,7 +28,7 @@ export default function WelcomePage(): React.ReactElement {
 
   const handleSkip = async () => {
     try {
-      const { api } = await import('@/api/client')
+      const { api } = await import('@/lib/api-client')
       await api.post(`${API_BASE}/patrons/me/onboarding/skip`, { current_step: 1 })
     } catch {
       // Continue even if tracking fails

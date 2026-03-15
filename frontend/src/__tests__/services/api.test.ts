@@ -9,7 +9,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import api from '@/api/client'
+import api from '@/lib/api-client'
 import * as tokenStore from '@/utils/tokenStore'
 
 // Mock token store

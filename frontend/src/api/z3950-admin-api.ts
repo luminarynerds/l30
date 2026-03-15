@@ -1,7 +1,7 @@
 /**
  * Z39.50 Admin Settings API service
  */
-import api from './client';
+import api from '@/lib/api-client';
 import { API_BASE } from '@/api/types'
 
 export interface Z3950Source {

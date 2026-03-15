@@ -7,7 +7,7 @@ import {
   Book, Headphones, Tablet, Newspaper,
   ArrowRight, ArrowLeft, Check,
 } from 'lucide-react'
-import api from '@/api/client'
+import api from '@/lib/api-client'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 
 const GENRES = [
