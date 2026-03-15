@@ -1,0 +1,432 @@
+import { fetchApi, isApiError } from '@/lib/api-client'
+
+// ==================== Events Types ====================
+
+export interface Event {
+  id: number
+  title: string
+  description: string | null
+  start_time: string
+  end_time: string | null
+  location: string | null
+  is_virtual: boolean
+  audience: string | null
+  category: string | null
+  tags: string[] | null
+  max_attendees: number | null
+  registration_required: boolean
+  registration_count: number
+  spots_remaining: number | null
+  image_url: string | null
+  is_featured: boolean
+  series_id: string | null
+  series_name: string | null
+  created_at: string
+  average_rating: number | null
+  review_count: number
+}
+
+export interface EventsResult {
+  data: Event[]
+  pagination: {
+    page: number
+    per_page: number
+    total: number
+    total_pages: number
+    has_next: boolean
+    has_previous: boolean
+  }
+}
+
+type LegacyEventsResult = {
+  items?: Event[]
+  total?: number
+  page?: number
+  per_page?: number
+}
+
+function normalizeEventsResult(payload: EventsResult | Event[] | LegacyEventsResult): EventsResult {
+  // Current API contract: { data, pagination }
+  if (!Array.isArray(payload) && 'data' in payload && 'pagination' in payload) {
+    return payload
+  }
+
+  // Backward compatibility for old payload shapes used by tests/legacy backends.
+  if (Array.isArray(payload)) {
+    return {
+      data: payload,
+      pagination: {
+        page: 1,
+        per_page: payload.length,
+        total: payload.length,
+        total_pages: payload.length > 0 ? 1 : 0,
+        has_next: false,
+        has_previous: false,
+      },
+    }
+  }
+
+  const items = payload.items ?? []
+  const page = payload.page ?? 1
+  const perPage = payload.per_page ?? (items.length || 20)
+  const total = payload.total ?? items.length
+  const totalPages = Math.ceil(total / Math.max(perPage, 1))
+
+  return {
+    data: items,
+    pagination: {
+      page,
+      per_page: perPage,
+      total,
+      total_pages: totalPages,
+      has_next: page < totalPages,
+      has_previous: page > 1,
+    },
+  }
+}
+
+export interface RegistrationCreate {
+  patron_name: string
+  patron_email: string
+  patron_phone?: string
+  reminder_requested?: boolean
+}
+
+export interface Registration {
+  id: number
+  event_id: number
+  patron_name: string
+  patron_email: string
+  patron_phone: string | null
+  registered_at: string
+  status: string
+  reminder_requested: boolean
+  waitlist_position: number | null
+}
+
+// ==================== Review Types ====================
+
+export interface EventReviewCreate {
+  patron_email: string
+  rating: number
+  comment?: string
+}
+
+export interface EventReview {
+  id: number
+  event_id: number
+  patron_email: string
+  rating: number
+  comment: string | null
+  created_at: string
+}
+
+export interface EventReviewSummary {
+  event_id: number
+  average_rating: number | null
+  total_reviews: number
+  rating_distribution: Record<number, number>
+}
+
+export interface EventReviewDetailResponse {
+  id: number
+  event_id: number
+  patron_email: string
+  rating: number
+  comment: string | null
+  moderation_status: string
+  moderated_by: string | null
+  moderated_at: string | null
+  moderation_reason: string | null
+  is_removed: number
+  removal_reason: string | null
+  removed_by: string | null
+  removed_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface ReviewModerationAction {
+  action: 'approve' | 'reject' | 'remove'
+  reason?: string
+}
+
+export interface EventReviewEditRequest {
+  comment: string
+  reason?: string
+}
+
+export interface EventFilters {
+  upcoming?: boolean
+  category?: string
+  audience?: string
+  tag?: string
+  featured_only?: boolean
+  series_id?: string
+  search?: string
+  page?: number
+  per_page?: number
+}
+
+export interface RelatedEventsResult {
+  items: Event[]
+  source_event_id: number
+}
+
+export interface EventCreate {
+  title: string
+  description?: string
+  category?: string
+  audience?: string
+  location?: string
+  start_time: string
+  end_time?: string
+  registration_required: boolean
+  max_attendees?: number | null
+}
+
+// ==================== Events Functions ====================
+
+export async function getEventTags(): Promise<string[]> {
+  try {
+    return await fetchApi<string[]>('/events/tags')
+  } catch {
+    return []
+  }
+}
+
+export async function getEventCategories(): Promise<string[]> {
+  try {
+    return await fetchApi<string[]>('/events/categories')
+  } catch {
+    return []
+  }
+}
+
+export async function getEventAudiences(): Promise<string[]> {
+  try {
+    return await fetchApi<string[]>('/events/audiences')
+  } catch {
+    return []
+  }
+}
+
+export async function getEvents(filters: EventFilters = {}): Promise<EventsResult> {
+  try {
+    const params = new URLSearchParams()
+
+    // Default upcoming to true if not specified
+    params.set('upcoming', String(filters.upcoming !== undefined ? filters.upcoming : true))
+
+    if (filters.category) params.set('category', filters.category)
+    if (filters.audience) params.set('audience', filters.audience)
+    if (filters.tag) params.set('tag', filters.tag)
+    if (filters.featured_only) params.set('featured_only', 'true')
+    if (filters.series_id) params.set('series_id', filters.series_id)
+    if (filters.search) params.set('search', filters.search)
+    if (filters.page) params.set('page', String(filters.page))
+    if (filters.per_page) params.set('per_page', String(filters.per_page))
+
+    const response = await fetchApi<EventsResult | Event[] | LegacyEventsResult>(`/events?${params}`)
+    return normalizeEventsResult(response)
+  } catch {
+    throw new Error('Failed to fetch events')
+  }
+}
+
+export async function getRelatedEvents(eventId: number, limit = 3): Promise<RelatedEventsResult> {
+  try {
+    return await fetchApi<RelatedEventsResult>(`/events/${eventId}/related?limit=${limit}`)
+  } catch {
+    return { items: [], source_event_id: eventId }
+  }
+}
+
+export async function registerForEvent(eventId: number, data: RegistrationCreate): Promise<Registration> {
+  try {
+    return await fetchApi<Registration>(`/events/${eventId}/register`, {
+      method: 'POST',
+      body: data,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Registration failed')
+    }
+    throw error
+  }
+}
+
+export async function cancelRegistration(eventId: number, registrationId: number, patronEmail: string): Promise<void> {
+  try {
+    await fetchApi<void>(`/events/${eventId}/register/${registrationId}?patron_email=${encodeURIComponent(patronEmail)}`, {
+      method: 'DELETE',
+      skipJsonParse: true,
+    })
+  } catch {
+    throw new Error('Failed to cancel registration')
+  }
+}
+
+export async function createEvent(token: string, data: EventCreate): Promise<Event> {
+  const payload = {
+    ...data,
+    max_attendees: data.max_attendees ? Number(data.max_attendees) : null,
+  }
+
+  try {
+    return await fetchApi<Event>('/events', {
+      method: 'POST',
+      token,
+      body: payload,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create event')
+    }
+    throw error
+  }
+}
+
+export async function updateEvent(token: string, eventId: number, data: EventCreate): Promise<Event> {
+  const payload = {
+    ...data,
+    max_attendees: data.max_attendees ? Number(data.max_attendees) : null,
+  }
+
+  try {
+    return await fetchApi<Event>(`/events/${eventId}`, {
+      method: 'PUT',
+      token,
+      body: payload,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update event')
+    }
+    throw error
+  }
+}
+
+export async function deleteEvent(token: string, eventId: number): Promise<void> {
+  try {
+    await fetchApi<void>(`/events/${eventId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete event')
+    }
+    throw error
+  }
+}
+
+// ==================== Review Functions ====================
+
+export async function submitEventReview(eventId: number, data: EventReviewCreate): Promise<EventReview> {
+  try {
+    return await fetchApi<EventReview>(`/events/${eventId}/reviews`, {
+      method: 'POST',
+      body: data,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to submit review')
+    }
+    throw error
+  }
+}
+
+export async function getEventReviews(eventId: number, page = 1, perPage = 20): Promise<EventReview[]> {
+  try {
+    const response = await fetchApi<{ data: EventReview[]; pagination: unknown }>(`/events/${eventId}/reviews?page=${page}&page_size=${perPage}`)
+    return response.data
+  } catch {
+    throw new Error('Failed to fetch reviews')
+  }
+}
+
+export async function getEventReviewSummary(eventId: number): Promise<EventReviewSummary> {
+  try {
+    return await fetchApi<EventReviewSummary>(`/events/${eventId}/reviews/summary`)
+  } catch {
+    throw new Error('Failed to fetch review summary')
+  }
+}
+
+// ==================== Admin Registration Functions ====================
+
+export async function adminCancelRegistration(
+  token: string,
+  eventId: number,
+  registrationId: number
+): Promise<void> {
+  try {
+    await fetchApi<void>(`/events/${eventId}/registrations/${registrationId}/admin`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to cancel registration')
+    }
+    throw error
+  }
+}
+
+// ==================== Review Moderation Functions ====================
+
+export async function moderateEventReview(
+  token: string,
+  reviewId: number,
+  action: ReviewModerationAction
+): Promise<EventReviewDetailResponse> {
+  try {
+    return await fetchApi<EventReviewDetailResponse>(`/events/reviews/${reviewId}/moderate`, {
+      method: 'POST',
+      token,
+      body: action,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to moderate review')
+    }
+    throw error
+  }
+}
+
+export async function editEventReview(
+  token: string,
+  reviewId: number,
+  data: EventReviewEditRequest
+): Promise<EventReviewDetailResponse> {
+  try {
+    return await fetchApi<EventReviewDetailResponse>(`/events/reviews/${reviewId}/edit`, {
+      method: 'PATCH',
+      token,
+      body: data,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to edit review')
+    }
+    throw error
+  }
+}
+
+export async function deleteEventReview(token: string, reviewId: number): Promise<void> {
+  try {
+    await fetchApi<void>(`/events/reviews/${reviewId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete review')
+    }
+    throw error
+  }
+}
