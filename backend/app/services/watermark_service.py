@@ -144,7 +144,7 @@ class WatermarkService:
                 if isinstance(val, str) and len(val) == 32:
                     return val
         except Exception:
-            pass
+            logger.debug("Failed to extract watermark from EPUB", exc_info=True)
         return None
 
     def _extract_watermark_pdf(self, file_bytes: bytes) -> Optional[str]:
@@ -157,7 +157,7 @@ class WatermarkService:
                 if wm and len(str(wm)) == 32:
                     return str(wm)
         except Exception:
-            pass
+            logger.debug("Failed to extract watermark from PDF", exc_info=True)
         return None
 
     async def trace_file(self, file_bytes: bytes, db: AsyncSession) -> Optional[WatermarkRecord]:

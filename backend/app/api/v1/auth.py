@@ -61,6 +61,7 @@ async def _get_known_device_cached(user_id: int, device_hash: str) -> Optional[d
     try:
         return await get_cached(_known_device_cache_key(user_id, device_hash))
     except Exception:
+        logger.debug("Redis known-device cache miss (error)", exc_info=True)
         return None
 
 
@@ -76,7 +77,7 @@ async def _set_known_device_cached(
             ttl_seconds=KNOWN_DEVICE_CACHE_TTL,
         )
     except Exception:
-        pass  # Redis down — no-op, DB remains source of truth
+        logger.debug("Redis known-device cache write failed", exc_info=True)
 
 
 async def _invalidate_known_device_cache(
@@ -89,7 +90,7 @@ async def _invalidate_known_device_cache(
         if client:
             await client.delete(_known_device_cache_key(user_id, device_hash))
     except Exception:
-        pass
+        logger.debug("Redis known-device cache invalidation failed", exc_info=True)
 
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
@@ -243,6 +244,7 @@ async def get_optional_user(
 
         return user
     except Exception:
+        logger.warning("get_optional_user failed unexpectedly", exc_info=True)
         return None
 
 

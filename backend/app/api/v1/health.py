@@ -55,7 +55,7 @@ async def _check_postgres(db: AsyncSession) -> Dict[str, Any]:
                 "checked_in": pool.checkedin(),
             }
         except Exception:
-            pass
+            logger.debug("Could not retrieve connection pool info", exc_info=True)
 
         return {
             "status": "healthy" if latency_ms < 500 else "degraded",
@@ -97,7 +97,7 @@ async def _check_redis() -> Dict[str, Any]:
                 "uptime_days": info.get("uptime_in_days", 0),
             }
         except Exception:
-            pass
+            logger.debug("Could not retrieve Redis info", exc_info=True)
 
         return {"status": "healthy", "response_time_ms": latency_ms, **redis_info}
     except Exception as e:
@@ -396,7 +396,7 @@ async def detailed_health_check(db: AsyncSession = Depends(get_db)) -> Dict[str,
         pg["version"] = db_version.split(",")[0] if db_version else "unknown"
         pg["type"] = "postgresql"
     except Exception:
-        pass
+        logger.debug("Could not retrieve PostgreSQL version", exc_info=True)
     checks["database"] = pg
 
     checks["redis"] = await _check_redis()
@@ -462,7 +462,7 @@ async def health_dashboard(
         )
         pg["active_connections"] = ac_result.scalar()
     except Exception:
-        pass
+        logger.debug("Could not retrieve active connection stats", exc_info=True)
     checks["database"] = pg
 
     # --- Redis ---
@@ -485,7 +485,7 @@ async def health_dashboard(
                 for j in jobs
             ]
     except Exception:
-        pass
+        logger.debug("Could not retrieve scheduler job info", exc_info=True)
     checks["scheduler"] = sched_check
 
     # --- WebSockets ---
@@ -498,7 +498,7 @@ async def health_dashboard(
             "channel_subscriptions", {}
         )
     except Exception:
-        pass
+        logger.debug("Could not retrieve WebSocket stats", exc_info=True)
     checks["websockets"] = ws_check
 
     # --- Disk ---

@@ -136,7 +136,7 @@ class MetisLibClient:
                 if cached:
                     return json.loads(cached)
             except Exception:
-                pass
+                logger.debug("MetisLib Redis cache read failed", exc_info=True)
 
         try:
             data = await self._request("GET", path, params=params)
@@ -149,7 +149,7 @@ class MetisLibClient:
             try:
                 await redis.setex(cache_key, ttl, json.dumps(data, default=str))
             except Exception:
-                pass
+                logger.debug("MetisLib Redis cache write failed", exc_info=True)
 
         return data
 
@@ -165,7 +165,7 @@ class MetisLibClient:
                 if keys:
                     await redis.delete(*keys)
             except Exception:
-                pass
+                logger.debug("MetisLib Redis cache invalidation failed", exc_info=True)
 
     def _hash_params(self, **kwargs) -> str:
         raw = json.dumps(kwargs, sort_keys=True, default=str)

@@ -731,7 +731,7 @@ def increment_2fa_attempts(token: str) -> int:
         try:
             return int(redis_client.incr(attempts_key))
         except Exception:
-            pass
+            logger.debug("Redis 2FA attempt tracking failed, using memory fallback", exc_info=True)
 
     # Fallback
     if attempts_key in _2fa_memory_cache:
