@@ -15,6 +15,12 @@ export interface PatronRequestResponse {
   is_connected: boolean;
 }
 
+export interface LibraryAddResponse {
+  id: number;
+  name: string;
+  message: string;
+}
+
 export const patronRequestsApi = {
   searchLibraries: async (query: string): Promise<LibrarySearchResult[]> => {
     const res = await fetch(`${API_BASE}/patron-requests/libraries/search?q=${encodeURIComponent(query)}`);
@@ -35,6 +41,23 @@ export const patronRequestsApi = {
       body: JSON.stringify(data),
     });
     if (!res.ok) throw new Error('Request failed');
+    return res.json();
+  },
+
+  addLibrary: async (data: {
+    name: string;
+    city?: string;
+    state?: string;
+  }): Promise<LibraryAddResponse> => {
+    const res = await fetch(`${API_BASE}/patron-requests/libraries/add`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Failed to add library' }));
+      throw new Error(err.detail || 'Failed to add library');
+    }
     return res.json();
   },
 };

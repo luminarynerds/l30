@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import { BookOpen, Search, CheckCircle } from 'lucide-react';
+import { BookOpen, Search, CheckCircle, Plus } from 'lucide-react';
 import { patronRequestsApi, LibrarySearchResult } from '../api/domains/patron-requests-api';
 
 export default function BookRequestPage() {
@@ -13,6 +13,12 @@ export default function BookRequestPage() {
   const [response, setResponse] = useState<{ message: string; is_connected: boolean } | null>(null);
   const [loading, setLoading] = useState(false);
   const [searching, setSearching] = useState(false);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newLibName, setNewLibName] = useState('');
+  const [newLibCity, setNewLibCity] = useState('');
+  const [newLibState, setNewLibState] = useState('');
+  const [addingLib, setAddingLib] = useState(false);
+  const [addError, setAddError] = useState('');
 
   useEffect(() => {
     if (query.length < 2) {
@@ -51,6 +57,28 @@ export default function BookRequestPage() {
       setLoading(false);
     }
   }, [selected, ebookId, email]);
+
+  const handleAddLibrary = useCallback(async () => {
+    if (!newLibName.trim()) return;
+    setAddingLib(true);
+    setAddError('');
+    try {
+      const res = await patronRequestsApi.addLibrary({
+        name: newLibName.trim(),
+        city: newLibCity.trim() || undefined,
+        state: newLibState.trim() || undefined,
+      });
+      setSelected({ id: res.id, name: res.name, city: newLibCity.trim() || null, state: newLibState.trim() || null, is_connected: false });
+      setShowAddForm(false);
+      setNewLibName('');
+      setNewLibCity('');
+      setNewLibState('');
+    } catch (e: any) {
+      setAddError(e.message || 'Could not add library');
+    } finally {
+      setAddingLib(false);
+    }
+  }, [newLibName, newLibCity, newLibState]);
 
   if (submitted && response) {
     return (
@@ -164,9 +192,74 @@ export default function BookRequestPage() {
           {loading ? 'Sending...' : 'Request This Book'}
         </button>
 
-        <p className="mt-4 text-xs text-earth-400 dark:text-earth-500 text-center">
-          Don't see your library? It takes 10 seconds to add it.
-        </p>
+        {!showAddForm ? (
+          <button
+            onClick={() => setShowAddForm(true)}
+            className="mt-4 w-full text-xs text-amber-600 dark:text-amber-400 hover:underline
+              flex items-center justify-center gap-1"
+          >
+            <Plus className="w-3 h-3" />
+            Don't see your library? Add it here.
+          </button>
+        ) : (
+          <div className="mt-4 p-4 border border-earth-200 dark:border-earth-700 rounded-lg bg-cream-50 dark:bg-earth-800">
+            <p className="text-sm font-medium text-earth-700 dark:text-earth-300 mb-3">
+              Add Your Library
+            </p>
+            <div className="space-y-2">
+              <input
+                type="text"
+                value={newLibName}
+                onChange={(e) => setNewLibName(e.target.value)}
+                placeholder="Library name *"
+                className="w-full px-3 py-2 text-sm border border-earth-200 dark:border-earth-700 rounded-lg
+                  bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50
+                  focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none"
+              />
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={newLibCity}
+                  onChange={(e) => setNewLibCity(e.target.value)}
+                  placeholder="City"
+                  className="w-1/2 px-3 py-2 text-sm border border-earth-200 dark:border-earth-700 rounded-lg
+                    bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50
+                    focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none"
+                />
+                <input
+                  type="text"
+                  value={newLibState}
+                  onChange={(e) => setNewLibState(e.target.value)}
+                  placeholder="State"
+                  className="w-1/2 px-3 py-2 text-sm border border-earth-200 dark:border-earth-700 rounded-lg
+                    bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50
+                    focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none"
+                />
+              </div>
+              {addError && (
+                <p className="text-xs text-red-500">{addError}</p>
+              )}
+              <div className="flex gap-2">
+                <button
+                  onClick={handleAddLibrary}
+                  disabled={!newLibName.trim() || addingLib}
+                  className="flex-1 py-2 text-sm bg-amber-600 hover:bg-amber-700 disabled:bg-earth-300
+                    dark:disabled:bg-earth-700 text-white rounded-lg motion-safe:transition-colors
+                    disabled:cursor-not-allowed"
+                >
+                  {addingLib ? 'Adding...' : 'Add Library'}
+                </button>
+                <button
+                  onClick={() => setShowAddForm(false)}
+                  className="px-3 py-2 text-sm text-earth-500 hover:text-earth-700 dark:text-earth-400
+                    dark:hover:text-earth-200"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
