@@ -130,7 +130,8 @@ class TaxReportingService:
             # Recipient (Author) Information
             "recipient": {
                 "name": author.pen_name,
-                "ssn_or_ein": "XXXX-XXXX",  # Would need to collect from author
+                "tax_id_status": "ON FILE" if (author.tax_id_hash and author.w9_signed_at) else "NOT COLLECTED",
+                "tax_id_type": author.tax_id_type if author.tax_id_hash else None,
                 "address": "NOT COLLECTED",  # Would need address from author
                 "email": author.user.email
             },
@@ -255,18 +256,20 @@ class TaxReportingService:
         summary = await TaxReportingService.get_tax_year_summary(db, year)
 
         csv_lines = [
-            "Author Name,Author ID,Total Paid,Transaction Count,Checkbox,EIN,Address",
+            "Author Name,Author ID,Total Paid,Transaction Count,Checkbox,Amount,Tax ID Status,W9 Status",
             "1099-NEC FORM DATA - DO NOT FILE - FOR REFERENCE ONLY",
             ""
         ]
 
         for author_data in summary["authors_needing_1099"]:
+            author = await db.get(IndieAuthor, author_data["author_id"])
+            tax_id_status = "ON FILE" if (author and author.tax_id_hash and author.w9_signed_at) else "NOT COLLECTED"
             csv_lines.append(
                 f'"{author_data["author_name"]}",{author_data["author_id"]},'
                 f'${author_data["total_paid"]:.2f},'
                 f'{author_data["transaction_count"]},'
                 f'"Box 1a: Misc Income",{author_data["total_paid"]:.2f},'
-                f'"XXXX-XXXX","NOT COLLECTED"'
+                f'"Tax ID: {tax_id_status}","{tax_id_status}"'
             )
 
         csv_lines.append("")

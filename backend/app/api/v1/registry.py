@@ -156,7 +156,7 @@ def register_learning_routers(app: FastAPI) -> None:
 def register_staff_routers(app: FastAPI) -> None:
     """Register staff operations routers."""
     staff = _lazy_import('app.api.v1.staff')
-    staff_catalog = _lazy_import('app.api.v1.staff_catalog')
+    staff_catalog = _lazy_import('app.api.v1.staff.catalog')
     staff_dashboard = _lazy_import('app.api.v1.staff.dashboard')
     staff_lost_damaged = _lazy_import('app.api.v1.staff_lost_damaged')
     staff_makerspace = _lazy_import('app.api.v1.staff_makerspace')
@@ -375,8 +375,8 @@ def register_additional_staff_routers(app: FastAPI) -> None:
     """Register additional staff operation routers."""
     staff_patrons_account = _lazy_import('app.api.v1.staff.patrons_account')
     staff_patron_profile_edit = _lazy_import('app.api.v1.staff_patron_profile_edit')
-    staff_reports = _lazy_import('app.api.v1.staff_reports')
-    staff_rooms = _lazy_import('app.api.v1.staff_rooms')
+    staff_reports = _lazy_import('app.api.v1.staff.reports')
+    staff_rooms = _lazy_import('app.api.v1.staff.rooms')
     staff_training = _lazy_import('app.api.v1.staff.training')
     genealogy_research = _lazy_import('app.api.v1.genealogy_research')
     focus_time = _lazy_import('app.api.v1.focus_time')
