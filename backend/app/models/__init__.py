@@ -1,4 +1,5 @@
 # Core library models - all models referenced via SQLAlchemy relationships
+from .known_device import KnownDevice
 # must be imported here so the mapper can resolve string-based references.
 
 from app.core.database import Base

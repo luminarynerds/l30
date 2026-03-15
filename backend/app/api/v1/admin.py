@@ -72,7 +72,7 @@ async def _verify_admin_access(
     # Use the authorization module's role checking
     from ...models.user import UserRole
 
-    if current_user.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN):
+    if current_user.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR):
         logger.warning(
             "Unauthorized admin access attempt",
             extra={

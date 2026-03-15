@@ -1,18 +1,21 @@
-
-# Production-grade Docker Compose configuration for Little Schitt Creek Library
-# Includes resource limits, health checks, restart policies, and security configurations
+# =============================================================================
+# L30 Library System - Production Docker Compose
+# =============================================================================
+# WARNING: Do NOT change container_name, ports, or volume names without
+# updating the host nginx config at /etc/nginx/sites-available/l30
+# Host nginx proxies littleschitt.com and librarians.cloud -> 127.0.0.1:8080
+# =============================================================================
 
 services:
   database:
     image: pgvector/pgvector:pg16
-    container_name: lsc-database
+    container_name: l30-database
     environment:
-      POSTGRES_USER: ${DB_USER:-lsc}
+      POSTGRES_USER: ${DB_USER:-l30}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_NAME:-lsc_library}
+      POSTGRES_DB: ${DB_NAME:-l30_library}
     command:
       - "postgres"
-      # Connection and memory settings
       - "-c"
       - "max_connections=100"
       - "-c"
@@ -23,7 +26,6 @@ services:
       - "work_mem=4MB"
       - "-c"
       - "maintenance_work_mem=256MB"
-      # Autovacuum tuning for better maintenance
       - "-c"
       - "autovacuum_vacuum_scale_factor=0.05"
       - "-c"
@@ -34,33 +36,31 @@ services:
       - "autovacuum_max_workers=4"
       - "-c"
       - "log_autovacuum_min_duration=1000"
-      # Slow query logging
       - "-c"
       - "log_min_duration_statement=500"
       - "-c"
       - "log_lock_waits=on"
       - "-c"
       - "log_temp_files=0"
-      # Enable pg_stat_statements for query analysis
       - "-c"
       - "shared_preload_libraries=pg_stat_statements"
       - "-c"
       - "pg_stat_statements.track=all"
     volumes:
-      - lsc_postgres_data_prod:/var/lib/postgresql/data
+      - l30_postgres_data:/var/lib/postgresql/data
       - ./backups:/backups:rw
       - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-extensions.sql:ro
     ports:
-      - "127.0.0.1:5434:5432"  # Only accessible from localhost in production
+      - "127.0.0.1:5434:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-lsc} -d ${DB_NAME:-lsc_library}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-l30} -d ${DB_NAME:-l30_library}"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 10s
     restart: always
     networks:
-      - lsc_network
+      - l30_network
     deploy:
       resources:
         limits:
@@ -79,12 +79,12 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: lsc-redis
+    container_name: l30-redis
     command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD} --maxmemory 1gb --maxmemory-policy allkeys-lru
     volumes:
-      - lsc_redis_data_prod:/data
+      - l30_redis_data:/data
     ports:
-      - "127.0.0.1:6379:6379"  # Only accessible from localhost
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-change_me_in_production}", "ping"]
       interval: 10s
@@ -93,7 +93,7 @@ services:
       start_period: 10s
     restart: always
     networks:
-      - lsc_network
+      - l30_network
     deploy:
       resources:
         limits:
@@ -114,7 +114,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile.prod
-    container_name: lsc-backend
+    container_name: l30-backend
     env_file: .env.prod
     environment:
       - DATABASE_URL=${DATABASE_URL}
@@ -126,10 +126,9 @@ services:
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
       - SENTRY_DSN=${SENTRY_DSN}
       - SENDGRID_API_KEY=${SENDGRID_API_KEY}
-      - FROM_EMAIL=${FROM_EMAIL:-noreply@littleschitt.com}
+      - FROM_EMAIL=${FROM_EMAIL:-howdy@littleschitt.com}
       - CORS_ORIGINS=${CORS_ORIGINS}
       - WORKERS=4
-      # Storage configuration for horizontal scaling
       - STORAGE_BACKEND=${STORAGE_BACKEND:-local}
       - STORAGE_LOCAL_PATH=/app/uploads
       - S3_BUCKET=${S3_BUCKET:-}
@@ -137,13 +136,10 @@ services:
       - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-}
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
-      # Database pool settings for horizontal scaling
       - DB_POOL_SIZE=${DB_POOL_SIZE:-10}
       - DB_MAX_OVERFLOW=${DB_MAX_OVERFLOW:-15}
     volumes:
-      # Persistent upload storage - REQUIRED for horizontal scaling with local backend
-      # For multi-instance deployments, use S3 or mount a shared NFS volume
-      - lsc_uploads:/app/uploads
+      - l30_uploads:/app/uploads
       - ./backend/scripts:/app/scripts:ro
     depends_on:
       database:
@@ -158,7 +154,7 @@ services:
       start_period: 30s
     restart: always
     networks:
-      - lsc_network
+      - l30_network
     deploy:
       resources:
         limits:
@@ -183,7 +179,9 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile.prod
-    container_name: lsc-frontend
+      args:
+        - VITE_SENTRY_DSN=${VITE_SENTRY_DSN}
+    container_name: l30-frontend
     environment:
       - NODE_ENV=production
     depends_on:
@@ -196,7 +194,7 @@ services:
       start_period: 10s
     restart: always
     networks:
-      - lsc_network
+      - l30_network
     deploy:
       resources:
         limits:
@@ -217,11 +215,11 @@ services:
     build:
       context: .
       dockerfile: nginx/Dockerfile.prod
-    container_name: lsc-nginx
+    container_name: l30-nginx
     ports:
       - "127.0.0.1:8080:80"
     volumes:
-      - lsc_nginx_cache:/var/cache/nginx
+      - l30_nginx_cache:/var/cache/nginx
     environment:
       - DOMAIN=${DOMAIN:-littleschitt.com}
       - API_BACKEND=http://backend:8000
@@ -237,7 +235,7 @@ services:
       start_period: 5s
     restart: always
     networks:
-      - lsc_network
+      - l30_network
     deploy:
       resources:
         limits:
@@ -259,23 +257,22 @@ services:
         max-file: "10"
 
 volumes:
-  lsc_postgres_data_prod:
+  l30_postgres_data:
+    name: l30_postgres_data
     driver: local
-  lsc_redis_data_prod:
+  l30_redis_data:
+    name: l30_redis_data
     driver: local
-  lsc_nginx_cache:
+  l30_nginx_cache:
+    name: l30_nginx_cache
     driver: local
-  lsc_uploads:
+  l30_uploads:
+    name: l30_uploads
     driver: local
-    # For multi-instance horizontal scaling, replace with NFS or EFS driver:
-    # driver: local
-    # driver_opts:
-    #   type: nfs
-    #   o: addr=nfs-server.example.com,rw
-    #   device: ":/exports/lsc_uploads"
 
 networks:
-  lsc_network:
+  l30_network:
+    name: l30_network
     driver: bridge
     driver_opts:
       com.docker.network.bridge.default_bridge: "false"

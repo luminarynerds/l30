@@ -171,7 +171,7 @@ async def process_expired_holds_endpoint(
     This endpoint transitions expired holds to 'expired' status and
     advances the hold queue for each affected item.
     """
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     expired_count = await process_expired_holds(db)

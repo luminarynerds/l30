@@ -45,7 +45,7 @@ async def staff_list_catalog_items(
     db: AsyncSession = Depends(get_db),
 ):
     """List catalog items with staff access. Alias for the search endpoint."""
-    query = select(CatalogItem)
+    query = select(CatalogItem).options(selectinload(CatalogItem.images))
     count_query = select(func.count(CatalogItem.id))
 
     if q:
@@ -97,7 +97,7 @@ async def staff_search_catalog(
     db: AsyncSession = Depends(get_db),
 ):
     """Search catalog items with staff access."""
-    query = select(CatalogItem)
+    query = select(CatalogItem).options(selectinload(CatalogItem.images))
     count_query = select(func.count(CatalogItem.id))
 
     if q:

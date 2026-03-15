@@ -13,6 +13,10 @@ RUN npm ci --prefer-offline --no-audit --legacy-peer-deps
 # Copy application source
 COPY . .
 
+# Pass build-time environment variables for Vite
+ARG VITE_SENTRY_DSN
+ENV VITE_SENTRY_DSN=${VITE_SENTRY_DSN}
+
 # Build the application with optimizations
 RUN npm run build
 
