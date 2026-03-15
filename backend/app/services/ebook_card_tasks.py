@@ -9,7 +9,10 @@ import logging
 from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from sqlalchemy import func as sa_func
+
 from ..models.ebook_access_card import EbookAccessCard, EbookCardStatus
+from ..models.ebook_checkout_log import EbookCheckoutLog
 from ..core.database import get_db
 from ..core.email import send_email
 
@@ -158,10 +161,49 @@ async def send_monthly_digest(db: AsyncSession) -> dict:
         result = await db.execute(query)
         cards = result.scalars().all()
 
+        now = datetime.now(timezone.utc)
         sent_count = 0
         for card in cards:
             if card.user and card.user.email:
-                # TODO: Get user's reading stats and recent borrows
+                # Get reading stats for the previous month
+                last_month_start = (now.replace(day=1) - timedelta(days=1)).replace(day=1)
+                last_month_end = now.replace(day=1)
+
+                # Count borrows last month
+                borrows_last_month_q = select(sa_func.count()).where(
+                    and_(
+                        EbookCheckoutLog.user_id == card.user_id,
+                        EbookCheckoutLog.action == "borrow",
+                        EbookCheckoutLog.recorded_at >= last_month_start,
+                        EbookCheckoutLog.recorded_at < last_month_end,
+                    )
+                )
+                borrows_last_month_result = await db.execute(borrows_last_month_q)
+                borrows_last_month = borrows_last_month_result.scalar() or 0
+
+                # Get 5 most recent borrows
+                recent_borrows_q = (
+                    select(EbookCheckoutLog)
+                    .where(
+                        and_(
+                            EbookCheckoutLog.user_id == card.user_id,
+                            EbookCheckoutLog.action == "borrow",
+                        )
+                    )
+                    .order_by(EbookCheckoutLog.recorded_at.desc())
+                    .limit(5)
+                )
+                recent_borrows_result = await db.execute(recent_borrows_q)
+                recent_borrows = [
+                    {
+                        "title": row.ebook_title,
+                        "author": row.ebook_author,
+                        "source": row.source,
+                        "borrowed_at": row.recorded_at.isoformat(),
+                    }
+                    for row in recent_borrows_result.scalars().all()
+                ]
+
                 await send_email(
                     to=card.user.email,
                     subject="Your Monthly Reading Digest",
@@ -170,7 +212,9 @@ async def send_monthly_digest(db: AsyncSession) -> dict:
                         "user_name": card.user.display_name or card.user.email,
                         "card_number": card.card_number,
                         "tier": card.tier,
-                        # Add reading stats here
+                        "borrows_last_month": borrows_last_month,
+                        "total_borrows": card.total_borrows,
+                        "recent_borrows": recent_borrows,
                     },
                 )
                 sent_count += 1
