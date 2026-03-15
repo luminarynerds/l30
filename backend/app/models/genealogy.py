@@ -81,6 +81,7 @@ class GenealogyInquiry(Base):
 
     # Timestamps
     responded_at = Column(DateTime(timezone=True), nullable=True, server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id])

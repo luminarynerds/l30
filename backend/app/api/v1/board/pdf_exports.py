@@ -257,7 +257,7 @@ async def export_board_packet_pdf(
     Includes agenda, board directory, previous minutes, pending votes,
     action items, and meeting brief. Requires authentication.
     """
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         # Check if user is a current board member
         member_result = await db.execute(
             select(BoardMember).where(

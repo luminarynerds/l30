@@ -76,7 +76,7 @@ router = APIRouter(prefix="/edi", tags=["edi"])
 
 def require_staff(user: User) -> None:
     """Require user to be staff or higher"""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 

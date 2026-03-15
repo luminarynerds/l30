@@ -47,7 +47,7 @@ router = APIRouter(prefix="/staff/overdrive", tags=["staff-overdrive"])
 
 def require_staff(current_user: User = Depends(get_current_user)) -> User:
     """Require staff or higher role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Staff access required",

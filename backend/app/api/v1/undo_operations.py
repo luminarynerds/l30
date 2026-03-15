@@ -73,7 +73,7 @@ async def undo_recent_checkout(
         reason: Reason for undo
     """
     # Require staff role
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=403, detail="Staff role required")
 
     result = await undo_checkout(checkout_id, current_user, db)
@@ -108,7 +108,7 @@ async def undo_return(
         checkout_id: ID of checkout
         reason: Reason for reversal
     """
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=403, detail="Staff role required")
 
     result = await reverse_return(checkout_id, current_user, db)
@@ -137,7 +137,7 @@ async def undo_renewal(
         checkout_id: ID of checkout to undo renewal for
         reason: Reason for undo
     """
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=403, detail="Staff role required")
 
     service = EnhancedReversalService(db)

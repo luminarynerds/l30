@@ -957,7 +957,7 @@ class StrategicGoal(Base):
     approved_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     approved_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Audit, server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     plan = relationship("StrategicPlan", back_populates="goals")
@@ -1063,7 +1063,7 @@ class StrategicComment(Base):
         Integer, ForeignKey("strategic_comments.id", ondelete="CASCADE"), nullable=True
     )
 
-    # Audit, server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     goal = relationship("StrategicGoal", back_populates="comments")
@@ -1118,7 +1118,7 @@ class StrategicNotification(Base):
     # Status
     is_read = Column(Boolean, default=False, nullable=False, index=True)
 
-    # Audit, server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id])
@@ -1266,7 +1266,7 @@ class StrategicAuditLog(Base):
     )
     ip_address = Column(String(45))  # IPv4 or IPv6
 
-    # Audit, server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id])

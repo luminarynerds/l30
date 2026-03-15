@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
     """Dependency that requires the user to have staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(
             status_code=403, detail="Staff or admin role required for cataloging"
         )

@@ -6,6 +6,7 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select, func as sqlfunc
 
 from ...core.database import get_db
 from .dependencies import get_current_user
@@ -71,7 +72,7 @@ async def list_computers(
     result = await db.execute(query)
     computers = list(result.scalars())
 
-    total_count_result = await db.execute(select(Computer).count())
+    total_count_result = await db.execute(select(sqlfunc.count(Computer.id)))
     total_count = total_count_result.scalar() or 0
 
     return ComputerListResponse(

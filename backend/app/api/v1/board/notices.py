@@ -36,7 +36,7 @@ async def generate_meeting_notice(
     db: AsyncSession = Depends(get_db),
 ):
     """Generate a public meeting notice (staff/admin)."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     # Get meeting with agenda items
@@ -171,7 +171,7 @@ async def post_meeting_notice(
     db: AsyncSession = Depends(get_db),
 ):
     """Record that a meeting notice has been posted to a location (staff/admin)."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
@@ -219,7 +219,7 @@ async def check_notice_compliance(
     db: AsyncSession = Depends(get_db),
 ):
     """Check public meeting notice compliance status (staff/admin/board members)."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         # Check if user is a board member
         result = await db.execute(
             select(BoardMember).where(
@@ -307,7 +307,7 @@ async def get_compliance_report(
     db: AsyncSession = Depends(get_db),
 ):
     """Get compliance report for multiple meetings (staff/admin)."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     query = select(BoardMeeting).where(BoardMeeting.is_cancelled == False)
@@ -428,7 +428,7 @@ async def remove_posting_location(
     db: AsyncSession = Depends(get_db),
 ):
     """Remove a posting location from a meeting notice (staff/admin)."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
