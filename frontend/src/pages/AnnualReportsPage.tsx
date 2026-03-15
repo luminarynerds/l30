@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { FileText, Plus, RotateCcw, CheckCircle, AlertCircle, Loader2 } from 'lucide-react'
@@ -56,7 +57,7 @@ export default function AnnualReportsPage(): React.ReactElement {
       const data = await listAnnualReports(token, filterFiscalYear, filterStateCode)
       setReports(data.reports || [])
     } catch (err: unknown) {
-      console.error('Failed to load reports:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       toast.error(t('annualReports.failedToLoadAnnualReports'))
       setReports([])
     } finally {
@@ -88,7 +89,7 @@ export default function AnnualReportsPage(): React.ReactElement {
       // Refresh the list
       await loadReports()
     } catch (err: unknown) {
-      console.error('Failed to generate report:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       toast.error(t('annualReports.failedToGenerateAnnualReport'))
     } finally {
       setRefreshing(false)

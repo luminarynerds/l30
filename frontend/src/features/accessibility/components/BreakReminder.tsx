@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Break Reminder Component
  *
@@ -93,7 +94,7 @@ export function BreakReminder({
             // audio.play();
           } catch (err: unknown) {
             // Silently fail if audio not supported
-            console.warn('Could not play break reminder sound:', err);
+            Sentry.captureMessage('Could not play break reminder sound:', 'warning');
           }
         }
       }

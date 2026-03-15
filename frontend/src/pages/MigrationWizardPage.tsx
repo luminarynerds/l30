@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Library migration wizard - 7-step guided import process.
  *
@@ -140,7 +141,7 @@ export default function MigrationWizardPage() {
             setStep('done')
           }
         } catch (err) {
-          console.error('Poll error:', err)
+          Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
         }
       }, 1000)
       pollRef.current = poll

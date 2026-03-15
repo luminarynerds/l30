@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -238,7 +239,7 @@ export default function MakerspacePage(): React.ReactElement {
         )
         setTimeSlots(slots)
       } catch (error: unknown) {
-        console.error('Failed to generate time slots:', error)
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
         setTimeSlots(DEFAULT_TIME_SLOTS)
       }
     } else {

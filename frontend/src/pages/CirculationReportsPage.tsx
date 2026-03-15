@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback, lazy, Suspense } from "react"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffLayout } from '../components/staff/StaffLayout'
@@ -150,7 +151,7 @@ export default function CirculationReportsPage(): React.ReactElement {
       setTrendData(reports.trends)
       setInventorySummary(reports.inventory)
     } catch (_err) {
-      console.error(_err)
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
       toast.error(t('circulationReports.failedToLoadReports'))
     } finally {
       setIsLoading(false)

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Calendar, MapPin, Video, Clock, FileText, Sparkles, ChevronLeft, AlertCircle, CheckCircle, Loader2 } from "lucide-react";
@@ -99,7 +100,7 @@ export default function MeetingDetailPage() {
           }
         }
       } catch (_err) {
-        console.error(_err);
+        Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
         setError("Unable to load meeting details");
       } finally {
         setLoading(false);

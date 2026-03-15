@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback, useMemo } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -132,7 +133,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
       const data = await response.json()
       setConfig(data)
     } catch (error: unknown) {
-      console.error("Failed to load webhook config:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       // Set default config if not found
       setConfig({
         enabled: false,
@@ -154,7 +155,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
       const data = await response.json()
       setHealth(data)
     } catch (error: unknown) {
-      console.error("Failed to load webhook health:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       setHealth({ ok: false, overdrive_enabled: false, webhook_configured: false })
     }
   }, [])
@@ -176,7 +177,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
       const data = await response.json()
       setEvents(data.events || [])
     } catch (error: unknown) {
-      console.error("Failed to load webhook events:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       setEvents([])
     }
   }, [token, eventFilter, eventTypeFilter])
@@ -191,7 +192,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
       const data = await response.json()
       setStats(data)
     } catch (error: unknown) {
-      console.error("Failed to load webhook stats:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       setStats({
         events_received_24h: 0,
         events_processed_24h: 0,

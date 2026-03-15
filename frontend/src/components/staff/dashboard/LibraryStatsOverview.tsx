@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Library Stats Overview - Quick situational awareness for staff
  * Displays key metrics without digging: today's activity, holds, trends, etc.
@@ -53,7 +54,7 @@ const LibraryStatsOverview: React.FC = () => {
       setActivePatrons(patronsData);
       setLastUpdated(new Date());
     } catch (error) {
-      console.error('Failed to fetch dashboard stats:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('components.staff.libraryStatsOverview.failedToLoadLibraryStats'));
     } finally {
       setIsLoading(false);

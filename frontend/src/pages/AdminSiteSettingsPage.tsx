@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react';
 import api from '../api/api';
 import toast from 'react-hot-toast';
@@ -79,7 +80,7 @@ export default function AdminSiteSettingsPage() {
         setSelectedSystemId(data[0].id);
       }
     } catch (error: unknown) {
-      console.error('Failed to load library systems:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('admin.adminSiteSettings.failedToLoadLibrarySystems'));
     }
   };
@@ -93,7 +94,7 @@ export default function AdminSiteSettingsPage() {
         data.overdue_notice_days?.join(', ') || '1, 7, 14, 21'
       );
     } catch (error: unknown) {
-      console.error('Failed to load settings:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('admin.adminSiteSettings.failedToLoadSystemSettings'));
     } finally {
       setLoading(false);
@@ -141,7 +142,7 @@ export default function AdminSiteSettingsPage() {
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       toast.error(err.response?.data?.detail || 'Failed to update settings');
-      console.error(error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setSaving(false);
     }

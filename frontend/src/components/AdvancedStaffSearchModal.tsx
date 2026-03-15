@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Advanced Staff Search Modal
  *
@@ -214,7 +215,7 @@ export function AdvancedStaffSearchModal({
     };
 
     recognition.onerror = (event: any) => {
-      console.error('Speech recognition error:', event.error);
+      Sentry.captureMessage('Speech recognition error: ' + String(event.error), 'warning');
       setIsListening(false);
     };
 

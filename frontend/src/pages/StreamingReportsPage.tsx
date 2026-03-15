@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from '@/i18n'
 import { useAuth } from '../contexts/AuthContext'
@@ -45,7 +46,7 @@ export default function StreamingReportsPage() {
       const data = await getCollectionDevelopmentReport(token, startDate, endDate)
       setReport(data)
     } catch (error: unknown) {
-      console.error('Failed to fetch report:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(error.message || 'Failed to load report')
     } finally {
       setLoading(false)

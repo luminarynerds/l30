@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Translation system with ICU message format support
  *
@@ -71,7 +72,7 @@ export async function loadLanguage(lang: Language): Promise<void> {
     translations[lang] = mod.default
     loadedLanguages.add(lang)
   } catch (err) {
-    console.error(`[i18n] Failed to load language: ${lang}`, err)
+    Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
     // Fallback to English silently -- getTranslation already handles this
   }
 }
@@ -217,13 +218,13 @@ export function getTranslation(
 
   // If still not found, return the key
   if (value === undefined) {
-    console.warn(`Translation missing for key: ${key} (language: ${language})`)
+    Sentry.captureMessage(`Translation missing for key: ${key} (language: ${language})`, 'warning')
     return key
   }
 
   // If value is not a string, return the key
   if (typeof value !== 'string') {
-    console.warn(`Translation value is not a string for key: ${key}`)
+    Sentry.captureMessage(`Translation value is not a string for key: ${key}`, 'warning')
     return key
   }
 

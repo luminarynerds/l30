@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { fetchApi, isApiError } from '@/lib/api-client'
 
 export interface TechClass {
@@ -36,7 +37,7 @@ export async function getUpcomingClasses(): Promise<TechClass[]> {
     return await fetchApi<TechClass[]>('/tech-support/classes')
   } catch (error: unknown) {
     if (isApiError(error)) {
-      console.error('Failed to fetch tech classes:', error.detail)
+      Sentry.captureException(new Error(error.detail))
     }
     return []
   }
@@ -47,7 +48,7 @@ export async function getTechHelpOptions(): Promise<TechHelpOption[]> {
     return await fetchApi<TechHelpOption[]>('/tech-support/help-options')
   } catch (error: unknown) {
     if (isApiError(error)) {
-      console.error('Failed to fetch tech help options:', error.detail)
+      Sentry.captureException(new Error(error.detail))
     }
     return []
   }
@@ -58,7 +59,7 @@ export async function getQuickAccessSections(): Promise<QuickAccessSection[]> {
     return await fetchApi<QuickAccessSection[]>('/tech-support/resources')
   } catch (error: unknown) {
     if (isApiError(error)) {
-      console.error('Failed to fetch quick access sections:', error.detail)
+      Sentry.captureException(new Error(error.detail))
     }
     return []
   }

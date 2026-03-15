@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
@@ -113,7 +114,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
         })
       }
     } catch (error) {
-      console.error('Failed to fetch block details:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }
 

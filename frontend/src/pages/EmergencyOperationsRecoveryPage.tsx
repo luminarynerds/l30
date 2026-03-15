@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -91,7 +92,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
       // In real implementation, would fetch from API
       setProjects([])
     } catch (error: unknown) {
-      console.error("Error loading projects:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsRecovery.failedToLoadRecoveryProjects'))
     } finally {
       setIsLoading(false)
@@ -119,7 +120,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
       resetForm()
       loadProjects()
     } catch (error: unknown) {
-      console.error("Error creating project:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsRecovery.failedToCreateRecoveryProject'))
     } finally {
       setIsSaving(false)

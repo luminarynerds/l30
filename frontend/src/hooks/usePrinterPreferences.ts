@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * usePrinterPreferences Hook
  *
@@ -75,7 +76,7 @@ function saveToStorage(prefs: PrinterPreferences): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs))
   } catch (e) {
-    console.error('Failed to save printer preferences:', e)
+    Sentry.captureException(e instanceof Error ? e : new Error(String(e)))
   }
 }
 

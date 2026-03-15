@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Utility hook for lazy-loading heavy hooks to improve initial bundle size.
  *
@@ -31,7 +32,7 @@ export function useLazyHook<T>(loader: LazyHookLoader<T>): HookFunction<T> {
         setLoading(false)
       })
       .catch((error) => {
-        console.warn('Failed to lazy load hook:', error)
+        Sentry.captureMessage('Failed to lazy load hook:', 'warning')
         setLoading(false)
       })
   }, [loader])

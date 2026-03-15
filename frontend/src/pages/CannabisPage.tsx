@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Cannabis Information Resource Page
  *
@@ -813,7 +814,7 @@ function CannabisContent(): React.ReactElement {
       setEducationLoading(true)
       getEducationResources(undefined, undefined, 1, 20)
         .then((data) => setResources(data.items))
-        .catch((err) => console.error('Failed to load education resources:', err))
+        .catch((err) => Sentry.captureException(err instanceof Error ? err : new Error(String(err))))
         .finally(() => setEducationLoading(false))
     }
 
@@ -821,7 +822,7 @@ function CannabisContent(): React.ReactElement {
       setEventsLoading(true)
       getCannabisEvents(undefined, 1, 10)
         .then((data) => setEvents(data))
-        .catch((err) => console.error('Failed to load events:', err))
+        .catch((err) => Sentry.captureException(err instanceof Error ? err : new Error(String(err))))
         .finally(() => setEventsLoading(false))
     }
 
@@ -829,7 +830,7 @@ function CannabisContent(): React.ReactElement {
       setThreadsLoading(true)
       getDiscussionThreads(undefined, 1, 10)
         .then((data) => setThreads(data.items))
-        .catch((err) => console.error('Failed to load discussions:', err))
+        .catch((err) => Sentry.captureException(err instanceof Error ? err : new Error(String(err))))
         .finally(() => setThreadsLoading(false))
     }
 
@@ -837,7 +838,7 @@ function CannabisContent(): React.ReactElement {
       setFaqLoading(true)
       getFAQ(1, 10)
         .then((data) => setFaqItems(data))
-        .catch((err) => console.error('Failed to load FAQ:', err))
+        .catch((err) => Sentry.captureException(err instanceof Error ? err : new Error(String(err))))
         .finally(() => setFaqLoading(false))
     }
   }, [activeTab, terpenes.length, resources.length, events.length, threads.length, faqItems.length, terpenesLoading, educationLoading, eventsLoading, threadsLoading, faqLoading])

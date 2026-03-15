@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { getOrganizationFeatures } from '../api/organization-features-api';
 import type { AgeGroupLimits } from '../api/organization-features-api';
@@ -104,7 +105,7 @@ export function OrganizationFeaturesProvider({ children }: { children: ReactNode
       setFeatures(response);
     } catch (_err) {
       if (import.meta.env.DEV) {
-        console.error('Failed to fetch organization features', _err);
+        Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
       }
       setFeatures(DEFAULT_FEATURES);
     } finally {

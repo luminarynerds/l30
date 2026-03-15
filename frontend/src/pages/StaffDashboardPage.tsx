@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback, useRef, useMemo } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -306,7 +307,7 @@ export default function StaffDashboardPage(): React.ReactElement {
         setShowEnhancedStats(true)
       }
     } catch (error: unknown) {
-      console.error("Failed to load enhanced stats:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     } finally {
       setIsLoadingEnhanced(false)
     }

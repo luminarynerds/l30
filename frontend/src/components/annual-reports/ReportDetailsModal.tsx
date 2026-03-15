@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState } from 'react'
 import { X, Download, AlertCircle, CheckCircle, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -67,7 +68,7 @@ export default function ReportDetailsModal({
         toast.error(`Report has ${data.error_count} validation error(s)`)
       }
     } catch (err: unknown) {
-      console.error('Failed to validate report:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       toast.error(t('components.annualReports.reportDetails.failedToValidateReport'))
     } finally {
       setIsLoading(false)
@@ -81,7 +82,7 @@ export default function ReportDetailsModal({
       const data = await getYoYComparison(token, report.id)
       setYoYData(data)
     } catch (err: unknown) {
-      console.error('Failed to load YoY comparison:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       toast.error(t('components.annualReports.reportDetails.failedToLoadYearOver'))
     } finally {
       setIsLoading(false)
@@ -96,7 +97,7 @@ export default function ReportDetailsModal({
       downloadFile(blob, `Annual-Report-FY${report.fiscal_year}-${report.state_code}.xlsx`)
       toast.success(t('components.annualReports.reportDetails.reportExportedAsExcel'))
     } catch (err: unknown) {
-      console.error('Failed to export:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       toast.error(t('components.annualReports.reportDetails.failedToExportReport'))
     } finally {
       setIsExporting(false)
@@ -111,7 +112,7 @@ export default function ReportDetailsModal({
       downloadFile(blob, `Annual-Report-FY${report.fiscal_year}-${report.state_code}.pdf`)
       toast.success(t('components.annualReports.reportDetails.reportExportedAsPdf'))
     } catch (err: unknown) {
-      console.error('Failed to export:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       toast.error(t('components.annualReports.reportDetails.failedToExportReport2'))
     } finally {
       setIsExporting(false)

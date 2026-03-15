@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
 import {
   MessageCircle, CheckCircle2, AlertCircle, Loader, Clock,
@@ -267,7 +268,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
       toast.success('Inquiry submitted! Patricia will respond within 2 business days.')
       onSuccess(inquiry)
     } catch (error: unknown) {
-      console.error('Error submitting inquiry:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error('Failed to submit your inquiry. Please try again.')
     } finally {
       setIsSubmitting(false)

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * useServiceWorker Hook
  *
@@ -106,7 +107,7 @@ export function useServiceWorker() {
    */
   const register = useCallback(async () => {
     if (!('serviceWorker' in navigator)) {
-      console.warn('[useServiceWorker] Service workers not supported')
+      Sentry.captureMessage('[useServiceWorker] Service workers not supported', 'warning')
       setState((prev) => ({
         ...prev,
         error: new Error('Service workers are not supported in this browser'),
@@ -157,11 +158,11 @@ export function useServiceWorker() {
 
       // Check for updates periodically (every 30 minutes)
       setInterval(() => {
-        registration.update().catch(console.error)
+        registration.update().catch((e) => Sentry.captureException(e instanceof Error ? e : new Error(String(e))))
       }, 30 * 60 * 1000)
 
     } catch (error: unknown) {
-      console.error('[useServiceWorker] Registration failed:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       setState((prev) => ({
         ...prev,
         isRegistered: false,
@@ -433,7 +434,7 @@ export function useServiceWorker() {
    */
   const syncNow = useCallback(async (): Promise<SyncResult | null> => {
     if (!navigator.serviceWorker.controller) {
-      console.warn('[useServiceWorker] No active service worker')
+      Sentry.captureMessage('[useServiceWorker] No active service worker', 'warning')
       return null
     }
 

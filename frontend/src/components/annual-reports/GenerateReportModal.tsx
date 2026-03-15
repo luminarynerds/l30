@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -34,7 +35,7 @@ export default function GenerateReportModal({
     try {
       await onGenerate(fiscalYear, stateCode, libraryName)
     } catch (err: unknown) {
-      console.error('Error generating report:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
     }
   }
 

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { BookOpen, Clock, ChevronDown, ChevronRight, FileText, CheckCircle, AlertTriangle, Lock, ArrowLeft, Download, Star, Share2, MessageSquare, Info } from 'lucide-react';
@@ -69,7 +70,7 @@ export default function CourseDetailPage() {
           setLoadingPrereqs(true);
           api.get(`${API_BASE}/learning/courses/${id}/prerequisites`)
             .then(prereqs => setPrerequisites(prereqs))
-            .catch(err => console.error('Failed to load prerequisites:', err))
+            .catch(err => Sentry.captureException(err instanceof Error ? err : new Error(String(err))))
             .finally(() => setLoadingPrereqs(false));
         }
       }).catch(err => setError(err.status === 404 ? 'Course not found' : 'Unable to load course')).finally(() => setLoading(false));
@@ -83,7 +84,7 @@ export default function CourseDetailPage() {
             setHasCertificate(true);
           }
         }).catch((err) => {
-          console.error('Failed to load enrollment status:', err);
+          Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
         });
       }
 
@@ -204,7 +205,7 @@ export default function CourseDetailPage() {
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
     } catch (_err) {
-      console.error('Certificate download failed:', _err);
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
     }
   };
 

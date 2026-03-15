@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Calendar, MapPin, Video, Clock, Search, X, Filter } from "lucide-react";
 import api from "../../api/api";
@@ -123,7 +124,7 @@ export default function BoardMeetingsPage() {
         setPastMeetings(past.slice(0, 10));
       } catch (_err) {
         setError("Unable to load meetings");
-        console.error(_err);
+        Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
       } finally {
         setLoading(false);
       }
@@ -139,7 +140,7 @@ export default function BoardMeetingsPage() {
       setSearchResults(response.results);
       setSearchTotal(response.total);
     } catch (_err) {
-      console.error(_err);
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
       setSearchResults([]);
       setSearchTotal(0);
     } finally {

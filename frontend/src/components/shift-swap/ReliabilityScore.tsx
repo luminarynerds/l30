@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Reliability Score
  *
@@ -34,7 +35,7 @@ export const ReliabilityScore: React.FC<Props> = ({ userId }) => {
       const data = await shiftSwapApi.getReliability(userId)
       setScore(data)
     } catch (err: unknown) {
-      console.error('Failed to load reliability score:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
     } finally {
       setLoading(false)
     }

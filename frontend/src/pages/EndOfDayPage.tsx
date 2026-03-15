@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * End-of-Day Automation Page
  *
@@ -296,7 +297,7 @@ export default function EndOfDayPage(): React.ReactElement {
       toast.success("EOD session started")
     } catch (error: unknown) {
       toast.error(t('endOfDay.failedToStartEodSession'))
-      console.error(error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     } finally {
       setIsLoading(false)
     }
@@ -335,7 +336,7 @@ export default function EndOfDayPage(): React.ReactElement {
         toast.success("Task completed")
       } catch (error: unknown) {
         toast.error(t('endOfDay.failedToExecuteTask'))
-        console.error(error)
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       } finally {
         setIsExecuting(false)
       }
@@ -379,7 +380,7 @@ export default function EndOfDayPage(): React.ReactElement {
       }
     } catch (error: unknown) {
       toast.error(t('endOfDay.failedToCompleteQuickClose'))
-      console.error(error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     } finally {
       setIsLoading(false)
     }
@@ -407,7 +408,7 @@ export default function EndOfDayPage(): React.ReactElement {
       toast.success("EOD session completed!")
     } catch (error: unknown) {
       toast.error(t('endOfDay.failedToCompleteSession'))
-      console.error(error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     } finally {
       setIsLoading(false)
     }
@@ -433,7 +434,7 @@ export default function EndOfDayPage(): React.ReactElement {
       toast.success(t('endOfDay.autoLogoutScheduledForMinutes'))
     } catch (error: unknown) {
       toast.error(t('endOfDay.failedToScheduleLogout'))
-      console.error(error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }, [session, token])
 

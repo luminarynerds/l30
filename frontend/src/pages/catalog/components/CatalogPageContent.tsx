@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useSearchParams, Link } from 'react-router-dom'
@@ -395,7 +396,7 @@ export default function CatalogPage(): React.ReactElement {
         }
       }
     } catch (_err) {
-      console.error('Error loading search preferences:', _err)
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
       localStorage.removeItem(SEARCH_PREFS_KEY)
     }
   }, [])

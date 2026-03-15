@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Staff Search Service
  *
@@ -70,7 +71,7 @@ export class StaffSearchService {
 
       return null;
     } catch (error) {
-      console.error('Search failed:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       return null;
     }
   }
@@ -85,7 +86,7 @@ export class StaffSearchService {
         return response.data.searches;
       }
     } catch (error) {
-      console.error('Failed to fetch recent searches:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
 
     // Fallback to local storage
@@ -120,7 +121,7 @@ export class StaffSearchService {
 
       localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(searches));
     } catch (error) {
-      console.warn('Failed to save recent search:', error);
+      Sentry.captureMessage('Failed to save recent search:', 'warning');
     }
   }
 
@@ -131,7 +132,7 @@ export class StaffSearchService {
     try {
       localStorage.removeItem(RECENT_SEARCHES_KEY);
     } catch (error) {
-      console.warn('Failed to clear recent searches:', error);
+      Sentry.captureMessage('Failed to clear recent searches:', 'warning');
     }
   }
 
@@ -144,7 +145,7 @@ export class StaffSearchService {
       searches = searches.filter(s => s !== query);
       localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(searches));
     } catch (error) {
-      console.warn('Failed to remove recent search:', error);
+      Sentry.captureMessage('Failed to remove recent search:', 'warning');
     }
   }
 

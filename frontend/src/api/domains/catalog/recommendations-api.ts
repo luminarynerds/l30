@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Recommendations & Similar Items API Service
  *
@@ -342,7 +343,7 @@ export function getUserSimilarItemsPreferences(): SimilarItemsPreferences {
       return { ...defaultPrefs, ...JSON.parse(stored) }
     }
   } catch (err: unknown) {
-    console.error('Failed to load similar items preferences:', err)
+    Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
   }
 
   return defaultPrefs
@@ -355,7 +356,7 @@ export function saveUserSimilarItemsPreferences(prefs: SimilarItemsPreferences):
   try {
     localStorage.setItem('similarItemsPreferences', JSON.stringify(prefs))
   } catch (err: unknown) {
-    console.error('Failed to save similar items preferences:', err)
+    Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
   }
 }
 

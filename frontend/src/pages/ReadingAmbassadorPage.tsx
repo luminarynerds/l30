@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
@@ -53,7 +54,7 @@ export default function ReadingAmbassadorPage() {
         }
       }
     } catch (error) {
-      console.error('Error fetching schools:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('readingAmbassador.failedToLoadSchools'))
     }
   }
@@ -70,7 +71,7 @@ export default function ReadingAmbassadorPage() {
         setCertifications(data.certifications || [])
       }
     } catch (error) {
-      console.error('Error fetching certifications:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('readingAmbassador.failedToLoadCertifications'))
     } finally {
       setLoading(false)
@@ -95,7 +96,7 @@ export default function ReadingAmbassadorPage() {
         toast.success('Certificate downloaded')
       }
     } catch (error) {
-      console.error('Error downloading certificate:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('readingAmbassador.failedToDownloadCertificate'))
     }
   }

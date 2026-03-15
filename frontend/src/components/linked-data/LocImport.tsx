@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * LocImport Component
  *
@@ -118,7 +119,7 @@ export default function LocImport({
 
       // Show success message with warnings if any
       if (importResult.warnings.length > 0) {
-        console.warn('Import warnings:', importResult.warnings)
+        Sentry.captureMessage('Import warnings: ' + JSON.stringify(importResult.warnings), 'warning')
       }
     } catch (_err) {
       setError(_err instanceof Error ? _err.message : 'Import failed')

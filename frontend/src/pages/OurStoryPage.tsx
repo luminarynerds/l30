@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react";
 import { API_BASE } from '@/api/types';
 import {
@@ -78,7 +79,7 @@ export default function OurStoryPage() {
       const res = await api.get(`${API_BASE}/strategic/our-story`);
       setData(res);
     } catch (_err) {
-      console.error(_err);
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
     } finally {
       setLoading(false);
     }

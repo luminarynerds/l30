@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
@@ -606,7 +607,7 @@ export default function StrategicAnalyticsPage() {
       });
       setActivePlan(planRes);
     } catch (err: unknown) {
-      console.error("Failed to load analytics:", err);
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
       setError("Failed to load strategic analytics. Please try again.");
       toast.error(t('strategicAnalytics.failedToLoadAnalyticsData'));
     } finally {

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useId, useState, useEffect } from 'react'
 import FocusTrap from 'focus-trap-react'
 import { X, MapPin, Phone, Mail, Globe, Clock, Navigation2, Accessibility, Users, Wrench, Truck, Zap } from 'lucide-react'
@@ -30,7 +31,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
         setHours(branchHours)
         setIsCurrentlyOpen(isBranchOpen(branchHours))
       } catch (_err) {
-        console.error('Failed to load branch hours:', _err)
+        Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
         setHours([])
       } finally {
         setHoursLoading(false)

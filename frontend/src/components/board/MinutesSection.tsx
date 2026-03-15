@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useState, useEffect, useCallback } from 'react'
 import { API_BASE } from '@/api/types';
 import {
@@ -127,7 +128,7 @@ export default function MinutesSection({
       // Filter out cancelled meetings
       setMeetings(meetingsList.filter((m: BoardMeeting) => !m.is_cancelled))
     } catch (_err) {
-      console.error('Failed to fetch meetings:', _err)
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
     }
   }, [token])
 

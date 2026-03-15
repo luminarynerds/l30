@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React from 'react'
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
@@ -65,7 +66,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
       setMonthlyTrend(reports.monthlyTrend)
       setPatronRisk(reports.patronRisk)
     } catch (_err) {
-      console.error(_err)
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
       toast.error(t('lostDamagedReports.failedToLoadLostDamaged'))
     } finally {
       setIsLoading(false)

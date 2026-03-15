@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState } from 'react'
 import { ThumbsUp, ThumbsDown } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -72,7 +73,7 @@ export default function GuideFeedback({
         errorMessage = error.message
       }
       toast.error(errorMessage)
-      console.error('Error submitting feedback:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     } finally {
       setIsSubmitting(false)
     }

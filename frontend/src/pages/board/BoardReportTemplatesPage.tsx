@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react";
 import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog";
 import { Plus, Edit2, Trash2, Star, Loader2 } from "lucide-react";
@@ -38,7 +39,7 @@ export default function BoardReportTemplatesPage() {
       const response = await api.get(`${API_BASE}/board/reports/templates?active_only=false`);
       setTemplates(response);
     } catch (error: unknown) {
-      console.error("Failed to fetch templates:", error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('boardReportTemplates.failedToLoadTemplates'));
     } finally {
       setLoading(false);
@@ -58,7 +59,7 @@ export default function BoardReportTemplatesPage() {
       toast.success("Template deleted");
       fetchTemplates();
     } catch (error: unknown) {
-      console.error("Failed to delete template:", error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('boardReportTemplates.failedToDeleteTemplate'));
     } finally {
       setDeleting(null);
@@ -252,7 +253,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
       const response = await api.get(`${API_BASE}/board/reports/templates/${templateId}`);
       setFormData(response);
     } catch (error: unknown) {
-      console.error("Failed to fetch template:", error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('boardReportTemplates.failedToLoadTemplate'));
     }
   };
@@ -272,7 +273,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
 
       onSuccess();
     } catch (error: unknown) {
-      console.error("Failed to save template:", error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('boardReportTemplates.failedToSaveTemplate'));
     } finally {
       setLoading(false);

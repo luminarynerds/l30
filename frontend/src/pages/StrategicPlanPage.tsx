@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { API_BASE } from '@/api/types';
@@ -132,7 +133,7 @@ export default function StrategicPlanPage() {
       setDashboard(dashboardRes);
       setPlan(planRes);
     } catch (_err) {
-      console.error('Failed to load strategic plan data:', _err);
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
       toast.error(t('strategicPlan.failedToLoadStrategicPlan'));
     } finally {
       setLoading(false);

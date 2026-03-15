@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -321,7 +322,7 @@ export default function AdminAISettingsPage() {
       if (brief) setBriefConfig(brief.config_value);
       if (ollama) setOllamaConfig(ollama.config_value);
     } catch (_err) {
-      console.error(_err);
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
       toast.error(t('admin.adminAISettings.failedToLoadAiSettings'));
     } finally {
       setLoading(false);

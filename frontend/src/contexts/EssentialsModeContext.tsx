@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
 import { useAuth } from './AuthContext'
 import api from '../api/client'
@@ -41,7 +42,7 @@ export function EssentialsModeProvider({ children }: { children: ReactNode }) {
       await api.patch(`${API_BASE}/auth/me/ui-mode`, { ui_mode: newMode })
       setIsEssentialsMode(!isEssentialsMode)
     } catch (error) {
-      console.error('Failed to update UI mode:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       // Silently fail, user can try again
     } finally {
       setIsLoading(false)

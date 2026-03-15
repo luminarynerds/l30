@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Undo Manager Hook
  *
@@ -156,7 +157,7 @@ export function useUndoManager(options: UndoManagerOptions = {}) {
   const requestUndo = useCallback(
     (action: UndoAction) => {
       if (!checkCanUndo(action)) {
-        console.error(`Cannot undo ${action.type} - outside time window`);
+        Sentry.captureMessage(`Cannot undo ${action.type} - outside time window`, 'warning');
         return;
       }
 

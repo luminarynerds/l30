@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffLayout } from '../components/staff/StaffLayout'
@@ -78,7 +79,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
       setStats(statsRes)
       setPrograms(programsRes.items || [])
     } catch (_err) {
-      console.error(_err)
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
       toast.error(t('readingLogsReview.failedToLoadReadingLogs'))
     } finally {
       setIsLoading(false)

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /*
  * Active Threat Response Center Component
  *
@@ -64,7 +65,7 @@ export const ThreatResponseCenter: React.FC = () => {
     try {
       // Check if there's an active threat in the system
     } catch (error: unknown) {
-      console.error('Error checking for active threat:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
   };
 
@@ -93,7 +94,7 @@ export const ThreatResponseCenter: React.FC = () => {
       });
     } catch (error: unknown) {
       toast.error(t('components.threatResponseCenter.failedToInitiateThreatAlert'));
-      console.error(error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
   };
 
@@ -118,7 +119,7 @@ export const ThreatResponseCenter: React.FC = () => {
       }
     } catch (error: unknown) {
       toast.error(t('components.threatResponseCenter.failedToCheckIn'));
-      console.error(error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
   };
 
@@ -129,7 +130,7 @@ export const ThreatResponseCenter: React.FC = () => {
       const status = await response.json();
       setThreatStatus(status);
     } catch (error: unknown) {
-      console.error('Error fetching threat status:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
   };
 
@@ -152,7 +153,7 @@ export const ThreatResponseCenter: React.FC = () => {
       });
     } catch (error: unknown) {
       toast.error(t('components.threatResponseCenter.failedToInitiateEvacuation'));
-      console.error(error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
   };
 
@@ -174,7 +175,7 @@ export const ThreatResponseCenter: React.FC = () => {
       });
     } catch (error: unknown) {
       toast.error(t('components.threatResponseCenter.failedToIssueAllClear'));
-      console.error(error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
   };
 

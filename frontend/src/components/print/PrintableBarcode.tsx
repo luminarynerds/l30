@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * PrintableBarcode Component
  *
@@ -202,7 +203,7 @@ function encodeCode39(value: string): string {
   for (const char of upperValue) {
     const pattern = CODE39_PATTERNS[char]
     if (!pattern) {
-      console.warn(`PrintableBarcode: Invalid Code 39 character '${char}'`)
+      Sentry.captureMessage(`PrintableBarcode: Invalid Code 39 character '${char}'`, 'warning')
       continue
     }
     binary += patternToBinary(pattern)

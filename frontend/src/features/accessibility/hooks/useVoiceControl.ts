@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Voice Control Hook
  *
@@ -302,7 +303,7 @@ export function useVoiceControl(options: UseVoiceControlOptions = {}) {
 
             return true;
           } catch (_err) {
-            console.error('Error executing voice command:', _err);
+            Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
           }
         }
       }

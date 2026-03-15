@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useState, useCallback } from "react";
 import { API_BASE } from '@/api/types';
 import {
@@ -164,7 +165,7 @@ export default function BoardReportsPage() {
       const response = await api.get(`${API_BASE}/board/reports?skip=${skip}&limit=${limit}`);
       setReports(response);
     } catch (error: unknown) {
-      console.error("Failed to fetch reports:", error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('boardReports.failedToLoadReports'));
     } finally {
       setLoading(false);
@@ -177,7 +178,7 @@ export default function BoardReportsPage() {
       const response = await api.get(`${API_BASE}/board/reports/quick/monthly-report`);
       setPreviewData(response);
     } catch (error: unknown) {
-      console.error("Failed to load dashboard preview:", error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setPreviewLoading(false);
     }
@@ -195,7 +196,7 @@ export default function BoardReportsPage() {
       toast.success(t('boardReports.monthlyReportGeneratedWithPowerpoint'));
       fetchReports();
     } catch (error: unknown) {
-      console.error("Failed to generate report:", error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('boardReports.failedToGenerateMonthlyReport'));
     } finally {
       setGenerating(false);
@@ -215,7 +216,7 @@ export default function BoardReportsPage() {
         setActiveTab("dashboard");
       }
     } catch (error: unknown) {
-      console.error("Failed to load report stats:", error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('boardReports.failedToLoadReportDetails'));
     }
   };
@@ -236,7 +237,7 @@ export default function BoardReportsPage() {
       link.parentNode?.removeChild(link);
       toast.success(`${format === "powerpoint" ? "PowerPoint" : "PDF"} downloaded`);
     } catch (error: unknown) {
-      console.error(`Failed to download ${format}:`, error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(`Failed to download ${format}`);
     }
   };
@@ -985,7 +986,7 @@ function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalProps) {
         toast.error(response.message || "Failed to send emails");
       }
     } catch (error: unknown) {
-      console.error("Failed to send report:", error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('boardReports.failedToSendReportEmail'));
     } finally {
       setSending(false);
@@ -1134,7 +1135,7 @@ function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
       toast.success("Report generated successfully!");
       onSuccess();
     } catch (error: unknown) {
-      console.error("Failed to generate report:", error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('boardReports.failedToGenerateReport'));
     } finally {
       setLoading(false);

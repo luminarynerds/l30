@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * useUndoableAction Hook
  *
@@ -49,7 +50,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
           }
           return await action()
         } catch (error: unknown) {
-          console.error('Action execution failed:', error)
+          Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
           toast.error('Action failed')
           return null
         } finally {
@@ -114,7 +115,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
 
         return result
       } catch (error: unknown) {
-        console.error('Undo action failed:', error)
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
         toast.error(
           error instanceof Error
             ? error.message
@@ -141,7 +142,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
         setLastAction(null)
         toastIdRef.current = null
       } catch (error: unknown) {
-        console.error('Undo failed:', error)
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
         toast.error('Failed to undo action')
       } finally {
         setIsLoading(false)

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react';
 import { Zap, Filter, X } from 'lucide-react';
 import api from '../../api/api';
@@ -78,7 +79,7 @@ export default function ExternalResourcesSection({
         const response = await api.get(`${API_BASE}/learning/external-resources?${params}`);
         setResources(response.data || []);
       } catch (_err) {
-        console.error('Failed to load external resources:', _err);
+        Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
         setError('Unable to load external resources. Please try again later.');
       } finally {
         setLoading(false);
@@ -92,7 +93,7 @@ export default function ExternalResourcesSection({
     try {
       await api.post(`${API_BASE}/learning/external-resources/${resourceId}/click`);
     } catch (_err) {
-      console.error('Failed to track resource click:', _err);
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
     }
   };
 

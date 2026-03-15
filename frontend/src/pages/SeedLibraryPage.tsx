@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
@@ -365,7 +366,7 @@ function SeedLibraryContent(): React.ReactElement {
         setPopularStrains(strains)
         setPopularError(null)
       } catch (_err) {
-        console.error('Failed to load popular strains:', _err)
+        Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
         setPopularError('Failed to load popular strains. Please try again.')
       } finally {
         setIsLoadingPopular(false)
@@ -400,7 +401,7 @@ function SeedLibraryContent(): React.ReactElement {
         setSearchResults(response.items)
         setSearchError(null)
       } catch (_err) {
-        console.error('Search failed:', _err)
+        Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
         setSearchResults([])
         setSearchError('Search failed. Please try again.')
       } finally {

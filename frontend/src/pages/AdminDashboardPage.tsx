@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
@@ -80,7 +81,7 @@ export default function AdminDashboardPage() {
       }
     } catch (error: unknown) {
       if (import.meta.env.DEV) {
-        console.error('Failed to fetch audit logs:', error);
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       }
       // Show empty state if API fails
       setRecentLogs([]);

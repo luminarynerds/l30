@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { Heart, Sparkles, Send, Trophy, MessageSquareHeart, BookHeart, SmilePlus, Star, Shield, Megaphone, CheckCircle, XCircle } from 'lucide-react'
 import { StaffLayout } from '../components/staff/StaffLayout'
@@ -54,7 +55,7 @@ export default function StaffPositivityHubPage(): React.ReactElement {
   const [advocacyLoading, setAdvocacyLoading] = useState(false)
   const [advocacyDays, setAdvocacyDays] = useState(90)
 
-  useEffect(() => { const f = async () => { try { setIsLoading(true); setError(null); const [ed, dd] = await Promise.all([listPositivityEntries(1, 15), getPositivityDigest(30)]); setEntries(ed.entries); setDigest(dd) } catch (e) { setError(e instanceof Error ? e.message : 'Failed to load'); console.error(e) } finally { setIsLoading(false) } }; f() }, [])
+  useEffect(() => { const f = async () => { try { setIsLoading(true); setError(null); const [ed, dd] = await Promise.all([listPositivityEntries(1, 15), getPositivityDigest(30)]); setEntries(ed.entries); setDigest(dd) } catch (e) { setError(e instanceof Error ? e.message : 'Failed to load'); Sentry.captureException(e instanceof Error ? e : new Error(String(e))) } finally { setIsLoading(false) } }; f() }, [])
   useEffect(() => { if (activeTab === 'moderation') fetchMod() }, [activeTab])
   useEffect(() => { if (activeTab === 'advocacy') fetchAdv() }, [activeTab, advocacyDays])
 

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
@@ -64,7 +65,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
       await loadActiveAlerts()
     } catch (error: unknown) {
       toast.error(t('staffPanicAlerts.failedToAcknowledgeAlert'))
-      console.error(error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     } finally {
       setAcknowledging((prev) => ({ ...prev, [alertId]: false }))
     }
@@ -88,7 +89,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
       await loadActiveAlerts()
     } catch (error: unknown) {
       toast.error(t('staffPanicAlerts.failedToResolveAlert'))
-      console.error(error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     } finally {
       setResolving((prev) => ({ ...prev, [alertId]: false }))
     }

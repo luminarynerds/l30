@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Theme Loader
  *
@@ -34,7 +35,7 @@ export async function loadTheme(theme: string): Promise<void> {
 
   const themePath = THEME_FILES[theme];
   if (!themePath) {
-    console.warn(`Unknown theme: ${theme}`);
+    Sentry.captureMessage(`Unknown theme: ${theme}`, 'warning');
     return Promise.resolve();
   }
 
@@ -63,7 +64,7 @@ export async function loadTheme(theme: string): Promise<void> {
     link.onerror = () => {
       loadingThemes.delete(theme);
       // Don't reject - theme CSS is optional
-      console.warn(`Failed to load theme: ${theme}`);
+      Sentry.captureMessage(`Failed to load theme: ${theme}`, 'warning');
       resolve();
     };
 

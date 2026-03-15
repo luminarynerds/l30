@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { fetchApi, isApiError } from '@/lib/api-client'
 
 // ==================== Types ====================
@@ -375,7 +376,7 @@ export async function autoSave(
     })
   } catch (error: unknown) {
     // Auto-save should fail silently - don't throw
-    console.warn('Auto-save failed:', error)
+    Sentry.captureMessage('Auto-save failed:', 'warning')
     return { message: 'Auto-save failed (offline)', context_type: data.context_type }
   }
 }

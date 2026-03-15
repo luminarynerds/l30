@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * QuizPlayer - Interactive quiz experience
  * Displays questions one at a time with progress, supports multiple choice and true/false
@@ -103,7 +104,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
       setPreviousAttempts(attempts);
       setPhase("ready");
     } catch (_err) {
-      console.error("Failed to load attempts:", _err);
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
       setPhase("ready");
     }
   }, [lessonId]);

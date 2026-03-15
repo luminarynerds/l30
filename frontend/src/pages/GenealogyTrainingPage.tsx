@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
 import { Book, Clock, Users, ChevronDown, ChevronUp, CheckCircle2, AlertCircle, Loader } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -185,7 +186,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
         const data = await response.json()
         setCourses(data)
       } catch (error: unknown) {
-        console.error('Error loading courses:', error)
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
         toast.error(t('genealogyTraining.failedToLoadCourses'))
         setCourses([])
       } finally {
@@ -208,7 +209,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
 
       toast.success(t('genealogyTraining.successfullyEnrolledInCourse'))
     } catch (error: unknown) {
-      console.error('Error enrolling:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       const message = error instanceof Error
         ? error.message
         : (error && typeof error === 'object' && 'message' in error)

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback, useId } from 'react'
 import { useTranslation } from '@/i18n'
 import { useAuth } from '../contexts/AuthContext'
@@ -55,7 +56,7 @@ export default function StreamingPage() {
       const data = await getPatronStreamingDashboard(token)
       setDashboard(data)
     } catch (error: unknown) {
-      console.error('Failed to fetch streaming dashboard:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('streaming.failedToLoadStreamingData'))
     } finally {
       setLoading(false)
@@ -191,7 +192,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
       })
       setResults(response.items)
     } catch (error: unknown) {
-      console.error('Search failed:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('streaming.weCouldNotRunYour'))
     } finally {
       setLoading(false)

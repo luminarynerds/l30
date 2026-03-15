@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -223,7 +224,7 @@ export default function TechSupportPage(): React.ReactElement {
         ])
       } catch (err: unknown) {
         setError('Failed to load some tech support information, but showing default resources')
-        console.error('Error fetching tech support data:', err)
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       } finally {
         setLoading(false)
       }

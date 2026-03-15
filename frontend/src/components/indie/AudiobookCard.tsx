@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Audiobook Card Component
  * Reusable grid card for displaying audiobooks in catalog
@@ -49,7 +50,7 @@ export function AudiobookCard({
       onBorrow(id)
     } catch (error) {
       if (import.meta.env.DEV) {
-        console.error('Error borrowing audiobook:', error)
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       }
     } finally {
       setActionLoading(false)
@@ -62,7 +63,7 @@ export function AudiobookCard({
       onWaitlist(id)
     } catch (error) {
       if (import.meta.env.DEV) {
-        console.error('Error joining waitlist:', error)
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       }
     } finally {
       setActionLoading(false)

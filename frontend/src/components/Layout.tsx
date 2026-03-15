@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useMemo, useCallback, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
 import { BookOpen, Calendar, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Compass, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Library, Heart } from 'lucide-react'
@@ -32,7 +33,7 @@ class PanicErrorBoundary extends Component<{children: ReactNode}, {hasError: boo
   state = { hasError: false }
   static getDerivedStateFromError() { return { hasError: true } }
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('[PanicAlertSystem] Crashed:', error, info.componentStack)
+    Sentry.captureException(error)
   }
   render() {
     if (this.state.hasError) return null

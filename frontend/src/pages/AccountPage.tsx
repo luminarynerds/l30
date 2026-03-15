@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import {
@@ -140,7 +141,7 @@ export default function AccountPage(): React.ReactElement {
       const data = await getMyFinesSummary(token)
       setFinesSummary(data)
     } catch (err) {
-      console.error('Failed to load fines:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
     }
   }, [token])
 
@@ -164,7 +165,7 @@ export default function AccountPage(): React.ReactElement {
       const prefs = await getNotificationPreferences(token)
       setNotifPrefs(prefs)
     } catch (err) {
-      console.error('Failed to load notification preferences:', err)
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
     } finally {
       setNotifLoading(false)
     }

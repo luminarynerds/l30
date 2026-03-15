@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
@@ -63,7 +64,7 @@ export default function ReadingBundleDistributionPage() {
         }
       }
     } catch (error) {
-      console.error('Error fetching schools:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('readingBundleDistribution.failedToLoadSchools'))
     }
   }
@@ -78,7 +79,7 @@ export default function ReadingBundleDistributionPage() {
         setBundles(data.bundles || [])
       }
     } catch (error) {
-      console.error('Error fetching bundles:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('readingBundleDistribution.failedToLoadReadingBundles'))
     } finally {
       setLoading(false)
@@ -96,7 +97,7 @@ export default function ReadingBundleDistributionPage() {
         setDistributions(data.distributions || [])
       }
     } catch (error) {
-      console.error('Error fetching distributions:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }
 
@@ -130,7 +131,7 @@ export default function ReadingBundleDistributionPage() {
         fetchDistributions()
       }
     } catch (error) {
-      console.error('Error distributing bundle:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('readingBundleDistribution.failedToDistributeBundle'))
     }
   }
@@ -152,7 +153,7 @@ export default function ReadingBundleDistributionPage() {
         fetchBundles()
       }
     } catch (error) {
-      console.error('Error returning bundle:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('readingBundleDistribution.failedToRecordBundleReturn'))
     }
   }

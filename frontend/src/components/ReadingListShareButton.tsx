@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useState, useEffect, useRef } from 'react';
 import { SUCCESS_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
 import { API_BASE } from '@/api/types';
@@ -98,7 +99,7 @@ export const ReadingListShareButton: React.FC<ReadingListShareButtonProps> = ({
       const errorMessage =
         _err instanceof Error ? _err.message : 'Failed to generate share token';
       setError(errorMessage);
-      console.error('Error generating share token:', _err);
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
     } finally {
       setLoading(false);
     }
@@ -122,7 +123,7 @@ export const ReadingListShareButton: React.FC<ReadingListShareButtonProps> = ({
       // Reset copied indicator after feedback duration
       setTimeout(() => setCopied(false), SUCCESS_FEEDBACK_DURATION_MS);
     } catch (_err) {
-      console.error('Failed to copy to clipboard:', _err);
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
       setError('Failed to copy to clipboard');
     }
   };

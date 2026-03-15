@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -100,7 +101,7 @@ export function EndOfShiftChecklist() {
         createNewSession();
       }
     } catch (error) {
-      console.error('Failed to load shift session:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setLoading(false);
     }
@@ -116,7 +117,7 @@ export function EndOfShiftChecklist() {
         setSession(data);
       }
     } catch (error) {
-      console.error('Failed to create shift session:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
   };
 
@@ -128,7 +129,7 @@ export function EndOfShiftChecklist() {
         setLoggedWins(data.wins || []);
       }
     } catch (error) {
-      console.error('Failed to load daily wins:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
   };
 
@@ -155,7 +156,7 @@ export function EndOfShiftChecklist() {
         });
       }
     } catch (error) {
-      console.error('Failed to update checklist item:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
   };
 
@@ -179,7 +180,7 @@ export function EndOfShiftChecklist() {
         loadWins();
       }
     } catch (error) {
-      console.error('Failed to log daily win:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
   };
 
@@ -196,7 +197,7 @@ export function EndOfShiftChecklist() {
         setSession({ ...session, is_completed: true });
       }
     } catch (error) {
-      console.error('Failed to complete shift:', error);
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     }
   };
 

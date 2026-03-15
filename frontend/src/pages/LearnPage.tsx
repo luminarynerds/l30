@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, GraduationCap, CheckCircle, ChevronRight, Award, Sparkles, Settings, Search, Clock, History, Compass, TrendingUp, BarChart3, Play, Zap, Coffee, Target, Lightbulb, Star, Shuffle, RefreshCw } from 'lucide-react';
@@ -167,7 +168,7 @@ export default function LearnPage() {
         setEnrolledCourses(enrolled);
       }
     }).catch((err) => {
-      console.error('Failed to load learning data:', err);
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
       setError('Unable to load learning data. Please try again later.');
     }).finally(() => setLoading(false));
   }, [isAuthenticated]);

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useState, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { API_BASE } from '@/api/types';
@@ -145,7 +146,7 @@ export default function BoardMotionsPage() {
         }
         setMotions(allMotions);
       } catch (err: unknown) {
-        console.error(err);
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
         setError("Unable to load motions. Please ensure you have the required permissions.");
       } finally {
         setLoading(false);

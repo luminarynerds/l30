@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 /**
  * Admin Link Health Dashboard Page
  *
@@ -124,7 +125,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       const data = await getLinkHealthStats(token)
       setStats(data)
     } catch (error: unknown) {
-      console.error("Failed to fetch stats:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }, [token])
 
@@ -137,7 +138,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       })
       setBrokenLinks(data)
     } catch (error: unknown) {
-      console.error("Failed to fetch broken links:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }, [token, sourceFilter])
 
@@ -147,7 +148,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       const data = await getDegradedLinks(token, { limit: 100 })
       setDegradedLinks(data)
     } catch (error: unknown) {
-      console.error("Failed to fetch degraded links:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }, [token])
 
@@ -160,7 +161,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       })
       setAlerts(data)
     } catch (error: unknown) {
-      console.error("Failed to fetch alerts:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }, [token, severityFilter])
 
@@ -171,7 +172,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       setConfig(data)
       setConfigForm(data)
     } catch (error: unknown) {
-      console.error("Failed to fetch config:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }, [token])
 
@@ -182,7 +183,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       setUrlHistory(data)
       setSelectedUrl(url)
     } catch (error: unknown) {
-      console.error("Failed to fetch URL history:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('admin.adminLinkHealth.failedToFetchUrlHistory'))
     }
   }, [token])

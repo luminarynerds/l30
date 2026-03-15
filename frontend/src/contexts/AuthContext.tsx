@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react'
 import toast from 'react-hot-toast'
 import {
@@ -176,7 +177,7 @@ async function notifyServiceWorkerLogout(): Promise<void> {
   } catch (error: unknown) {
     // Log but don't fail logout if service worker notification fails
     if (import.meta.env.DEV) {
-      console.warn('[Auth] Failed to notify service worker:', error)
+      Sentry.captureMessage('[Auth] Failed to notify service worker:', 'warning')
     }
   }
 }
@@ -272,7 +273,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       return newToken
     } catch (error: unknown) {
       if (import.meta.env.DEV) {
-        console.error('Token refresh failed:', error)
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       }
       // Only show session expired message if this was an active session refresh,
       // not the initial page load check

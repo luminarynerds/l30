@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react"
 import { X, Loader2, BookOpen, RotateCcw, User } from "lucide-react"
 import { API_BASE } from '@/api/types'
@@ -63,7 +64,7 @@ export default function DailyDrillDownModal({
         const result = await response.json()
         setData(result)
       } catch (_err) {
-        console.error(_err)
+        Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
         setError(_err instanceof Error ? _err.message : "Failed to load data")
       } finally {
         setIsLoading(false)

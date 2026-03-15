@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react";
 import { LayoutGrid, List } from "lucide-react";
 import api from "../../api/api";
@@ -60,7 +61,7 @@ export default function BoardMembersPage() {
         setMembers(sortedMembers);
       } catch (_err) {
         setError("Unable to load board members");
-        console.error(_err);
+        Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
       } finally {
         setLoading(false);
       }

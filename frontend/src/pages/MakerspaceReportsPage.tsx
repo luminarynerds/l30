@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React from 'react'
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
@@ -86,7 +87,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
       setPopularEquipment(reports.popular)
       setIncidentData(reports.incidents)
     } catch (_err) {
-      console.error(_err)
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
       toast.error(t('makerspaceReports.failedToLoadMakerspaceReports'))
     } finally {
       setIsLoading(false)

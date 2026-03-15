@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -115,7 +116,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
       const data = await emergencyOperationsAPI.communityResourceHub.getActiveHubs()
       setHubs(data)
     } catch (error: unknown) {
-      console.error("Error loading hubs:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsCommunityHub.failedToLoadCommunityHubs'))
     } finally {
       setIsLoading(false)
@@ -155,7 +156,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
       resetForm()
       loadHubs()
     } catch (error: unknown) {
-      console.error("Error creating hub:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsCommunityHub.failedToCreateCommunityHub'))
     } finally {
       setIsSaving(false)
@@ -180,7 +181,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
       setActivateForm({ activation_reason: "", activation_message: "" })
       loadHubs()
     } catch (error: unknown) {
-      console.error("Error activating hub:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsCommunityHub.failedToActivateCommunityHub'))
     } finally {
       setIsSaving(false)
@@ -194,7 +195,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
       toast.success("Community hub deactivated")
       loadHubs()
     } catch (error: unknown) {
-      console.error("Error deactivating hub:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('emergencyOperationsCommunityHub.failedToDeactivateHub'))
     } finally {
       setIsSaving(false)

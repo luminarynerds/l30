@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
 import { API_BASE } from '@/api/types';
@@ -249,7 +250,7 @@ export default function ReadToReducePage(): React.ReactElement {
       setAchievements(achievementsRes)
       setLogs(logsRes)
       setCommunity(communityRes)
-    } catch (err: unknown) { console.error(err); toast.error("Failed to load reading data") } finally { setIsLoading(false) }
+    } catch (err: unknown) { Sentry.captureException(err instanceof Error ? err : new Error(String(err))); toast.error("Failed to load reading data") } finally { setIsLoading(false) }
   }, [token])
 
   useEffect(() => {

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useEffect, useState } from 'react'
 import { AlertCircle, X } from 'lucide-react'
 
@@ -38,7 +39,7 @@ export const PublicClosureAlert: React.FC<PublicClosureAlertProps> = ({
           setClosure(JSON.parse(closureData))
         }
       } catch (err: unknown) {
-        console.error('Failed to check closure status:', err)
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       }
     }
 

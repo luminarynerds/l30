@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import {
@@ -267,7 +268,7 @@ export default function AdminUsersPage(): React.ReactElement {
       setStats(result)
     } catch (_err) {
       // Silently fail for stats - not critical
-      console.error('Failed to fetch user stats:', _err)
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
     } finally {
       setStatsLoading(false)
     }

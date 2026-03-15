@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback, useMemo } from "react"
 import { API_BASE } from '@/api/types';
 import {
@@ -72,7 +73,7 @@ export default function AtRiskPatronsPanel({
       setPatrons(Array.isArray(data) ? data : (Array.isArray(data?.patrons) ? data.patrons : []))
       onRefresh?.()
     } catch (error: unknown) {
-      console.error("Error fetching at-risk patrons:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('components.staff.atRiskPatronsPanel.failedToLoadAtRisk'))
       // Mock data for demonstration
       setPatrons([
@@ -174,7 +175,7 @@ export default function AtRiskPatronsPanel({
       setSelectedPatrons(new Set())
       await fetchAtRiskPatrons()
     } catch (error: unknown) {
-      console.error("Error sending notices:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('components.staff.atRiskPatronsPanel.failedToSendNotices'))
     } finally {
       setIsProcessing(false)
@@ -208,7 +209,7 @@ export default function AtRiskPatronsPanel({
       setSelectedPatrons(new Set())
       await fetchAtRiskPatrons()
     } catch (error: unknown) {
-      console.error("Error waiving fines:", error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('components.staff.atRiskPatronsPanel.failedToWaiveFines'))
     } finally {
       setIsProcessing(false)

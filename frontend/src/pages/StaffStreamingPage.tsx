@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/browser"
 import { useTranslation } from '@/i18n'
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../contexts/AuthContext'
@@ -57,7 +58,7 @@ export default function StaffStreamingPage() {
       setBudgets(budgetsData)
       setConfigs(configsData)
     } catch (error: unknown) {
-      console.error('Failed to fetch streaming data:', error)
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('staffStreaming.failedToLoadStreamingData'))
     } finally {
       setLoading(false)
