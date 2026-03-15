@@ -352,6 +352,7 @@ class DeliveryVolunteer(Base):
     achievements = Column(JSONB, default=[])  # List of achievements earned
 
     # Dates
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     approved_at = Column(DateTime(timezone=True), nullable=True)
     approved_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),
@@ -487,6 +488,9 @@ class DeliveryRoute(Base):
 
     notes = Column(Text, nullable=True)
 
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
     # Relationships
     volunteer = relationship("DeliveryVolunteer", backref="routes")
     created_by = relationship("User")
@@ -561,7 +565,10 @@ class Delivery(Base):
     # Notes
     staff_notes = Column(Text, nullable=True)
     patron_notes = Column(Text, nullable=True)  # Patron requests/comments
-    volunteer_notes = Column(Text, nullable=True)  # Notes from volunteer, server_default=func.now())
+    volunteer_notes = Column(Text, nullable=True)  # Notes from volunteer
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     enrollment = relationship("HomeDeliveryEnrollment", backref="deliveries")
@@ -720,6 +727,9 @@ class HomeDeliveryItemRequest(Base):
 
     # Notes
     staff_notes = Column(Text, nullable=True)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     enrollment = relationship("HomeDeliveryEnrollment", backref="item_requests")
