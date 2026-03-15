@@ -1,0 +1,530 @@
+import logging
+from datetime import datetime, timedelta, timezone
+from typing import Any
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from sqlalchemy import and_, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from ....core.database import get_db
+from ....core.pagination import PaginationParams, calculate_total_pages
+from ....core.shortcuts import get_or_404
+from ....core.rate_limit import limiter
+from ....models.room import *
+from ....models.user import User, UserRole
+from ....schemas.room import *
+from ....services import room_service
+from ..auth import get_current_user
+from ...dependencies import require_staff
+
+logger = logging.getLogger(__name__)
+router = APIRouter()
+
+# ============================================================================
+
+@router.get("/reservations/pending", response_model=ReservationListResponse)
+@limiter.limit("60/minute")
+async def list_pending_reservations(
+    request: Request,
+    room_id: int | None = Query(None),
+    pagination: PaginationParams = Depends(),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """List all pending reservations awaiting approval."""
+    query = (
+        select(RoomReservation)
+        .where(RoomReservation.status == ReservationStatus.pending)
+    )
+    count_query = (
+        select(func.count(RoomReservation.id))
+        .where(RoomReservation.status == ReservationStatus.pending)
+    )
+
+    if room_id:
+        query = query.where(RoomReservation.room_id == room_id)
+        count_query = count_query.where(RoomReservation.room_id == room_id)
+
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    query = query.offset(pagination.offset).limit(pagination.limit).order_by(RoomReservation.created_at)
+
+    result = await db.execute(query)
+    reservations = result.scalars().all()
+
+    # Get room and patron info
+    room_ids = {r.room_id for r in reservations}
+    patron_ids = {r.patron_id for r in reservations if r.patron_id}
+
+    rooms_result = await db.execute(select(Room).where(Room.id.in_(room_ids)))
+    rooms_map = {r.id: r for r in rooms_result.scalars().all()}
+
+    patrons_map = {}
+    if patron_ids:
+        patrons_result = await db.execute(select(User).where(User.id.in_(patron_ids)))
+        patrons_map = {p.id: p for p in patrons_result.scalars().all()}
+
+    items = []
+    for r in reservations:
+        room = rooms_map.get(r.room_id)
+        patron = patrons_map.get(r.patron_id) if r.patron_id else None
+        items.append(ReservationResponse(
+            **{k: v for k, v in r.__dict__.items() if not k.startswith("_")},
+            room_name=room.name if room else None,
+            patron_name=f"{patron.first_name} {patron.last_name}" if patron else r.contact_name,
+        ))
+
+    return {
+        "items": items,
+        "total": total,
+        "page": pagination.page,
+        "per_page": pagination.page_size,
+    }
+
+
+@router.get("/reservations/all", response_model=ReservationListResponse)
+@limiter.limit("60/minute")
+async def list_all_reservations(
+    request: Request,
+    room_id: int | None = Query(None),
+    status_filter: str | None = Query(None),
+    patron_id: int | None = Query(None),
+    start_date: str | None = Query(None, description="YYYY-MM-DD"),
+    end_date: str | None = Query(None, description="YYYY-MM-DD"),
+    pagination: PaginationParams = Depends(),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """List all reservations with filtering options."""
+    query = select(RoomReservation)
+    count_query = select(func.count(RoomReservation.id))
+
+    if room_id:
+        query = query.where(RoomReservation.room_id == room_id)
+        count_query = count_query.where(RoomReservation.room_id == room_id)
+
+    if status_filter:
+        try:
+            status_enum = ReservationStatus(status_filter)
+            query = query.where(RoomReservation.status == status_enum)
+            count_query = count_query.where(RoomReservation.status == status_enum)
+        except ValueError:
+            logger.warning("Invalid reservation status filter ignored: %s", status_filter)
+
+    if patron_id:
+        query = query.where(RoomReservation.patron_id == patron_id)
+        count_query = count_query.where(RoomReservation.patron_id == patron_id)
+
+    if start_date:
+        try:
+            start = datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            query = query.where(RoomReservation.start_time >= start)
+            count_query = count_query.where(RoomReservation.start_time >= start)
+        except ValueError:
+            logger.warning("Invalid start_date filter ignored: %s", start_date)
+
+    if end_date:
+        try:
+            end = datetime.strptime(end_date, "%Y-%m-%d").replace(tzinfo=timezone.utc) + timedelta(days=1)
+            query = query.where(RoomReservation.start_time < end)
+            count_query = count_query.where(RoomReservation.start_time < end)
+        except ValueError:
+            logger.warning("Invalid end_date filter ignored: %s", end_date)
+
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    query = query.offset(pagination.offset).limit(pagination.limit).order_by(RoomReservation.start_time.desc())
+
+    result = await db.execute(query)
+    reservations = result.scalars().all()
+
+    # Get room and patron info
+    room_ids = {r.room_id for r in reservations}
+    patron_ids = {r.patron_id for r in reservations if r.patron_id}
+
+    rooms_result = await db.execute(select(Room).where(Room.id.in_(room_ids)))
+    rooms_map = {r.id: r for r in rooms_result.scalars().all()}
+
+    patrons_map = {}
+    if patron_ids:
+        patrons_result = await db.execute(select(User).where(User.id.in_(patron_ids)))
+        patrons_map = {p.id: p for p in patrons_result.scalars().all()}
+
+    items = []
+    for r in reservations:
+        room = rooms_map.get(r.room_id)
+        patron = patrons_map.get(r.patron_id) if r.patron_id else None
+        items.append(ReservationResponse(
+            **{k: v for k, v in r.__dict__.items() if not k.startswith("_")},
+            room_name=room.name if room else None,
+            patron_name=f"{patron.first_name} {patron.last_name}" if patron else r.contact_name,
+        ))
+
+    return {
+        "items": items,
+        "total": total,
+        "page": pagination.page,
+        "per_page": pagination.page_size,
+    }
+
+
+@router.get("/reservations/{reservation_id:int}", response_model=ReservationDetailResponse)
+@limiter.limit("60/minute")
+async def get_reservation_details(
+    request: Request,
+    reservation_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Get detailed information about a reservation (staff view with internal notes)."""
+    reservation = await get_or_404(db, RoomReservation, reservation_id, "Reservation not found")
+
+    # Get room
+    room_result = await db.execute(select(Room).where(Room.id == reservation.room_id))
+    room = room_result.scalar_one_or_none()
+
+    # Get patron
+    patron = None
+    if reservation.patron_id:
+        patron_result = await db.execute(select(User).where(User.id == reservation.patron_id))
+        patron = patron_result.scalar_one_or_none()
+
+    # Get approver
+    approver = None
+    if reservation.approved_by:
+        approver_result = await db.execute(select(User).where(User.id == reservation.approved_by))
+        approver = approver_result.scalar_one_or_none()
+
+    # Get child reservations if this is a recurring parent
+    child_reservations = None
+    if reservation.is_recurring:
+        children_result = await db.execute(
+            select(RoomReservation)
+            .where(RoomReservation.parent_reservation_id == reservation.id)
+            .order_by(RoomReservation.start_time)
+        )
+        children = children_result.scalars().all()
+        child_reservations = [
+            {"id": c.id, "start_time": c.start_time, "end_time": c.end_time, "status": c.status.value}
+            for c in children
+        ]
+
+    return ReservationDetailResponse(
+        **{k: v for k, v in reservation.__dict__.items() if not k.startswith("_")},
+        room_name=room.name if room else None,
+        patron_name=f"{patron.first_name} {patron.last_name}" if patron else reservation.contact_name,
+        approver_name=f"{approver.first_name} {approver.last_name}" if approver else None,
+        room=RoomResponse.model_validate(room) if room else None,
+        child_reservations=child_reservations,
+    )
+
+
+@router.get("/reservations/{reservation_id:int}/approve", response_model=ReservationResponse)
+@limiter.limit("30/minute")
+@router.post("/reservations/{reservation_id:int}/approve", response_model=ReservationResponse)
+@limiter.limit("30/minute")
+async def approve_reservation(
+    request: Request,
+    reservation_id: int,
+    approval: ReservationApproval,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Approve or reject a pending reservation."""
+    result = await db.execute(
+        select(RoomReservation)
+        .where(RoomReservation.id == reservation_id)
+        .with_for_update()
+    )
+    reservation = result.scalar_one_or_none()
+    if not reservation:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
+
+    if reservation.status != ReservationStatus.pending:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Reservation is not pending (current status: {reservation.status.value})"
+        )
+
+    # Get room for email
+    room_result = await db.execute(select(Room).where(Room.id == reservation.room_id))
+    room = room_result.scalar_one_or_none()
+
+    # Get patron
+    patron = None
+    if reservation.patron_id:
+        patron_result = await db.execute(select(User).where(User.id == reservation.patron_id))
+        patron = patron_result.scalar_one_or_none()
+
+    if approval.approved:
+        # Check for conflicts before approving
+        is_available = await room_service.check_room_availability(
+            db, reservation.room_id, reservation.start_time, reservation.end_time,
+            exclude_reservation_id=reservation_id
+        )
+        if not is_available:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Cannot approve: conflicting reservation exists for this time slot"
+            )
+
+        await room_service.approve_reservation(
+            db, reservation, current_user, approval.internal_notes
+        )
+        logger.info(
+            "Reservation approved",
+            extra={"reservation_id": reservation_id, "approver_id": current_user.id}
+        )
+    else:
+        if not approval.rejection_reason:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="rejection_reason is required when rejecting a reservation"
+            )
+        await room_service.reject_reservation(
+            db, reservation, current_user, approval.rejection_reason, approval.internal_notes
+        )
+        logger.info(
+            "Reservation rejected",
+            extra={
+                "reservation_id": reservation_id,
+                "approver_id": current_user.id,
+                "reason": approval.rejection_reason
+            }
+        )
+
+    await db.commit()
+    await db.refresh(reservation)
+
+    # Send approval/rejection notification
+    if room:
+        try:
+            await room_service.send_approval_notification(
+                reservation, room, approval.approved, approval.rejection_reason, patron
+            )
+        except Exception as e:
+            logger.error(f"Failed to send approval notification: {e}")
+
+    return ReservationResponse(
+        **{k: v for k, v in reservation.__dict__.items() if not k.startswith("_")},
+        room_name=room.name if room else None,
+        patron_name=f"{patron.first_name} {patron.last_name}" if patron else reservation.contact_name,
+        approver_name=f"{current_user.first_name} {current_user.last_name}",
+    )
+
+
+@router.get("/reservations/{reservation_id:int}/cancel", response_model=ReservationResponse)
+@limiter.limit("30/minute")
+@router.post("/reservations/{reservation_id:int}/cancel", response_model=ReservationResponse)
+@limiter.limit("30/minute")
+async def staff_cancel_reservation(
+    request: Request,
+    reservation_id: int,
+    cancellation: ReservationCancellation,
+    cancel_future: bool = Query(False, description="Cancel future occurrences"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Cancel a reservation on behalf of the patron."""
+    result = await db.execute(
+        select(RoomReservation)
+        .where(RoomReservation.id == reservation_id)
+        .with_for_update()
+    )
+    reservation = result.scalar_one_or_none()
+    if not reservation:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
+
+    if reservation.status in [ReservationStatus.cancelled, ReservationStatus.completed]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot cancel reservation with status '{reservation.status.value}'"
+        )
+
+    # Get room and patron for email
+    room_result = await db.execute(select(Room).where(Room.id == reservation.room_id))
+    room = room_result.scalar_one_or_none()
+
+    patron = None
+    if reservation.patron_id:
+        patron_result = await db.execute(select(User).where(User.id == reservation.patron_id))
+        patron = patron_result.scalar_one_or_none()
+
+    await room_service.cancel_reservation(
+        db, reservation, current_user, cancellation.reason, cancel_future_occurrences=cancel_future
+    )
+
+    await db.commit()
+    await db.refresh(reservation)
+
+    # Send cancellation email
+    if room:
+        try:
+            await room_service.send_cancellation_notification(
+                reservation, room, cancelled_by_staff=True, reason=cancellation.reason, patron=patron
+            )
+        except Exception as e:
+            logger.error(f"Failed to send cancellation notification: {e}")
+
+    logger.info(
+        "Reservation cancelled by staff",
+        extra={
+            "reservation_id": reservation_id,
+            "staff_id": current_user.id,
+            "reason": cancellation.reason
+        }
+    )
+
+    return ReservationResponse(
+        **{k: v for k, v in reservation.__dict__.items() if not k.startswith("_")},
+        room_name=room.name if room else None,
+        patron_name=f"{patron.first_name} {patron.last_name}" if patron else reservation.contact_name,
+    )
+
+
+@router.get("/reservations/override", response_model=ReservationResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("10/minute")
+@router.post("/reservations/override", response_model=ReservationResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("10/minute")
+async def create_override_booking(
+    request: Request,
+    override: StaffOverrideCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """
+    Create a staff override booking that bypasses normal availability checks.
+
+    Use for emergency situations, priority bookings, or administrative needs.
+    Existing conflicting reservations will be automatically cancelled.
+    """
+    # Get room
+    room_result = await db.execute(
+        select(Room).where(Room.id == override.room_id).with_for_update()
+    )
+    room = room_result.scalar_one_or_none()
+    if not room:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
+
+    # Get patron if specified
+    patron = None
+    if override.patron_id:
+        patron = await get_or_404(db, User, override.patron_id, "Patron not found")
+
+    # Find and cancel conflicting reservations
+    conflicts = await room_service.get_conflicting_reservations(
+        db, room.id, override.start_time, override.end_time
+    )
+
+    for conflict in conflicts:
+        conflict.status = ReservationStatus.cancelled
+        conflict.cancelled_at = datetime.now(timezone.utc)
+        conflict.cancelled_by = current_user.id
+        conflict.cancellation_reason = f"Cancelled due to staff override booking: {override.override_reason}"
+
+        # Send cancellation notification for displaced reservations
+        conflict_patron = None
+        if conflict.patron_id:
+            conflict_patron_result = await db.execute(
+                select(User).where(User.id == conflict.patron_id)
+            )
+            conflict_patron = conflict_patron_result.scalar_one_or_none()
+
+        try:
+            await room_service.send_cancellation_notification(
+                conflict, room, cancelled_by_staff=True,
+                reason="Your reservation has been cancelled to accommodate a priority booking.",
+                patron=conflict_patron
+            )
+        except Exception as e:
+            logger.error(f"Failed to send cancellation notification: {e}")
+
+    # Create the override booking
+    reservation = RoomReservation(
+        room_id=room.id,
+        patron_id=override.patron_id,
+        start_time=override.start_time,
+        end_time=override.end_time,
+        status=ReservationStatus.confirmed,
+        purpose=override.purpose,
+        attendee_count=1,
+        contact_name=override.contact_name or (
+            f"{patron.first_name} {patron.last_name}" if patron else f"{current_user.first_name} {current_user.last_name}"
+        ),
+        contact_email=override.contact_email or (patron.email if patron else current_user.email),
+        is_staff_override=True,
+        override_reason=override.override_reason,
+        approved_by=current_user.id,
+        approved_at=datetime.now(timezone.utc),
+        internal_notes=override.internal_notes,
+    )
+
+    db.add(reservation)
+    await db.commit()
+    await db.refresh(reservation)
+
+    logger.info(
+        "Staff override booking created",
+        extra={
+            "reservation_id": reservation.id,
+            "staff_id": current_user.id,
+            "conflicts_cancelled": len(conflicts),
+            "reason": override.override_reason
+        }
+    )
+
+    return ReservationResponse(
+        **{k: v for k, v in reservation.__dict__.items() if not k.startswith("_")},
+        room_name=room.name,
+        patron_name=f"{patron.first_name} {patron.last_name}" if patron else override.contact_name,
+        approver_name=f"{current_user.first_name} {current_user.last_name}",
+    )
+
+
+@router.get("/reservations/{reservation_id:int}/check-in", response_model=ReservationResponse)
+@limiter.limit("30/minute")
+@router.post("/reservations/{reservation_id:int}/check-in", response_model=ReservationResponse)
+@limiter.limit("30/minute")
+async def staff_check_in_patron(
+    request: Request,
+    reservation_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Check in a patron for their reservation (staff action)."""
+    result = await db.execute(
+        select(RoomReservation)
+        .where(RoomReservation.id == reservation_id)
+        .with_for_update()
+    )
+    reservation = result.scalar_one_or_none()
+    if not reservation:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
+
+    if reservation.status != ReservationStatus.confirmed:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot check in reservation with status '{reservation.status.value}'"
+        )
+
+    reservation.status = ReservationStatus.checked_in
+    reservation.checked_in_at = datetime.now(timezone.utc)
+
+    await db.commit()
+    await db.refresh(reservation)
+
+    # Get room
+    room_result = await db.execute(select(Room).where(Room.id == reservation.room_id))
+    room = room_result.scalar_one_or_none()
+
+    logger.info(
+        "Staff checked in patron",
+        extra={"reservation_id": reservation_id, "staff_id": current_user.id}
+    )
+
+    return ReservationResponse(
+        **{k: v for k, v in reservation.__dict__.items() if not k.startswith("_")},
+        room_name=room.name if room else None,
+    )
+
+
