@@ -10,6 +10,12 @@ export * from './domains/makerspace'
 export * from './domains/admin'
 export * from './domains/content'
 export * from './domains/services'
+export * from './domains/auth'
+export * from './domains/analytics'
+export * from './domains/learning'
+export * from './domains/reference'
+export * from './domains/operations'
+export * from './domains/notifications'
 
 // Core/shared APIs.
 export * from './auth-api'

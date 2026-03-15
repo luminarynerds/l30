@@ -1,0 +1,458 @@
+import { fetchApi, isApiError } from '@/lib/api-client'
+
+// ==================== Book Challenges Types ====================
+
+export interface BookChallenge {
+  id: number
+  title: string
+  author: string | null
+  isbn: string | null
+  catalog_item_id: number | null
+  status: ChallengeStatus
+  primary_reason: ChallengeReason
+  additional_reasons: string | null
+  challenger_complaint: string | null
+  outcome: ChallengeOutcome
+  date_received: string
+  date_resolved: string | null
+  resolution_summary: string | null
+  assigned_staff_id: number | null
+  resolved_by_id: number | null
+  is_public: boolean
+  created_at: string
+  updated_at: string | null
+}
+
+export interface BookChallengeDetail extends BookChallenge {
+  challenger_name: string | null
+  challenger_is_patron: boolean | null
+  challenger_contact: string | null
+  committee_notes: string | null
+  public_title: string | null
+  public_summary: string | null
+  lessons_learned: string | null
+  notes: BookChallengeNote[]
+}
+
+export interface BookChallengePublic {
+  id: number
+  public_title: string | null
+  title: string
+  author: string | null
+  primary_reason: ChallengeReason
+  outcome: ChallengeOutcome
+  public_summary: string | null
+  lessons_learned: string | null
+  date_received: string
+  date_resolved: string | null
+}
+
+export interface BookChallengeNote {
+  id: number
+  challenge_id: number
+  note: string
+  is_internal: boolean
+  created_by_id: number | null
+  created_at: string
+}
+
+export interface BookChallengeCreate {
+  title: string
+  author?: string | null
+  isbn?: string | null
+  catalog_item_id?: number | null
+  primary_reason: ChallengeReason
+  additional_reasons?: string | null
+  challenger_complaint?: string | null
+  challenger_name?: string | null
+  challenger_is_patron?: boolean
+  challenger_contact?: string | null
+}
+
+export interface BookChallengeUpdate {
+  status?: ChallengeStatus
+  outcome?: ChallengeOutcome
+  resolution_summary?: string | null
+  committee_notes?: string | null
+  assigned_staff_id?: number | null
+  date_resolved?: string | null
+  is_public?: boolean
+  public_title?: string | null
+  public_summary?: string | null
+  lessons_learned?: string | null
+}
+
+export interface BookChallengeStats {
+  total_challenges: number
+  pending_challenges: number
+  resolved_this_year: number
+  outcomes: Record<string, number>
+  reasons: Record<string, number>
+}
+
+export interface PaginatedBookChallenges {
+  items: BookChallenge[]
+  total: number
+  page: number
+  per_page: number
+  pages: number
+}
+
+// Intellectual Freedom Resources
+export interface IntellectualFreedomResource {
+  id: number
+  title: string
+  description: string | null
+  content: string | null
+  url: string | null
+  resource_type: 'article' | 'video' | 'external_link' | 'policy'
+  display_order: number
+  is_active: boolean
+  created_at: string
+  updated_at: string | null
+}
+
+export interface IntellectualFreedomResourceCreate {
+  title: string
+  description?: string | null
+  content?: string | null
+  url?: string | null
+  resource_type: 'article' | 'video' | 'external_link' | 'policy'
+  display_order?: number
+  is_active?: boolean
+}
+
+// Enums
+export type ChallengeStatus =
+  | 'RECEIVED'
+  | 'UNDER_REVIEW'
+  | 'COMMITTEE_REVIEW'
+  | 'BOARD_REVIEW'
+  | 'RESOLVED_RETAINED'
+  | 'RESOLVED_RESTRICTED'
+  | 'RESOLVED_REMOVED'
+  | 'WITHDRAWN'
+
+export type ChallengeOutcome =
+  | 'RETAINED'
+  | 'RETAINED_WITH_CHANGES'
+  | 'RESTRICTED'
+  | 'REMOVED'
+  | 'WITHDRAWN'
+  | 'PENDING'
+
+export type ChallengeReason =
+  | 'SEXUAL_CONTENT'
+  | 'LGBTQ_CONTENT'
+  | 'VIOLENCE'
+  | 'LANGUAGE'
+  | 'RELIGIOUS_VIEWPOINT'
+  | 'POLITICAL_VIEWPOINT'
+  | 'AGE_INAPPROPRIATE'
+  | 'RACISM'
+  | 'DRUGS_ALCOHOL'
+  | 'ANTI_FAMILY'
+  | 'OCCULT_SUPERNATURAL'
+  | 'OTHER'
+
+// Human-readable labels
+export const CHALLENGE_STATUS_LABELS: Record<ChallengeStatus, string> = {
+  RECEIVED: 'Received',
+  UNDER_REVIEW: 'Under Review',
+  COMMITTEE_REVIEW: 'Committee Review',
+  BOARD_REVIEW: 'Board Review',
+  RESOLVED_RETAINED: 'Resolved - Retained',
+  RESOLVED_RESTRICTED: 'Resolved - Restricted',
+  RESOLVED_REMOVED: 'Resolved - Removed',
+  WITHDRAWN: 'Withdrawn',
+}
+
+export const CHALLENGE_OUTCOME_LABELS: Record<ChallengeOutcome, string> = {
+  RETAINED: 'Retained',
+  RETAINED_WITH_CHANGES: 'Retained with Changes',
+  RESTRICTED: 'Restricted',
+  REMOVED: 'Removed',
+  WITHDRAWN: 'Withdrawn',
+  PENDING: 'Pending',
+}
+
+export const CHALLENGE_REASON_LABELS: Record<ChallengeReason, string> = {
+  SEXUAL_CONTENT: 'Sexual Content',
+  LGBTQ_CONTENT: 'LGBTQ+ Content',
+  VIOLENCE: 'Violence',
+  LANGUAGE: 'Language',
+  RELIGIOUS_VIEWPOINT: 'Religious Viewpoint',
+  POLITICAL_VIEWPOINT: 'Political Viewpoint',
+  AGE_INAPPROPRIATE: 'Age Inappropriate',
+  RACISM: 'Racism',
+  DRUGS_ALCOHOL: 'Drugs/Alcohol',
+  ANTI_FAMILY: 'Anti-Family',
+  OCCULT_SUPERNATURAL: 'Occult/Supernatural',
+  OTHER: 'Other',
+}
+
+// ==================== Public Reconsideration Request ====================
+
+export interface ReconsiderationRequest {
+  title: string
+  author?: string | null
+  isbn?: string | null
+  primary_reason: ChallengeReason
+  challenger_complaint: string
+  challenger_name: string
+  challenger_contact?: string | null
+  has_read_material: boolean
+}
+
+export interface ReconsiderationResponse {
+  message: string
+  reference_id: number
+  expected_response_days: number
+}
+
+// ==================== Public API Functions ====================
+
+export async function getPublicChallenges(limit = 50): Promise<BookChallengePublic[]> {
+  try {
+    return await fetchApi<BookChallengePublic[]>(`/book-challenges/public?limit=${limit}`)
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch public challenges')
+    }
+    throw error
+  }
+}
+
+export async function getPublicStats(): Promise<BookChallengeStats> {
+  try {
+    return await fetchApi<BookChallengeStats>('/book-challenges/public/stats')
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch challenge statistics')
+    }
+    throw error
+  }
+}
+
+export async function submitReconsiderationRequest(
+  data: ReconsiderationRequest
+): Promise<ReconsiderationResponse> {
+  try {
+    return await fetchApi<ReconsiderationResponse>('/book-challenges/public/request', {
+      method: 'POST',
+      body: data,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to submit reconsideration request')
+    }
+    throw error
+  }
+}
+
+export async function getIntellectualFreedomResources(
+  resourceType?: string
+): Promise<IntellectualFreedomResource[]> {
+  try {
+    const url = resourceType
+      ? `/intellectual-freedom-resources?resource_type=${resourceType}`
+      : '/intellectual-freedom-resources'
+    return await fetchApi<IntellectualFreedomResource[]>(url)
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch resources')
+    }
+    throw error
+  }
+}
+
+// ==================== Staff API Functions ====================
+
+export interface ChallengeListParams {
+  page?: number
+  perPage?: number
+  status?: ChallengeStatus
+  outcome?: ChallengeOutcome
+  reason?: ChallengeReason
+  search?: string
+}
+
+export async function getChallenges(
+  token: string,
+  params: ChallengeListParams = {}
+): Promise<PaginatedBookChallenges> {
+  try {
+    const { page = 1, perPage = 20, status, outcome, reason, search } = params
+    let url = `/book-challenges?page=${page}&per_page=${perPage}`
+    if (status) url += `&status=${status}`
+    if (outcome) url += `&outcome=${outcome}`
+    if (reason) url += `&reason=${reason}`
+    if (search) url += `&search=${encodeURIComponent(search)}`
+    return await fetchApi<PaginatedBookChallenges>(url, { token })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch challenges')
+    }
+    throw error
+  }
+}
+
+export async function getChallenge(token: string, challengeId: number): Promise<BookChallengeDetail> {
+  try {
+    return await fetchApi<BookChallengeDetail>(`/book-challenges/${challengeId}`, { token })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch challenge')
+    }
+    throw error
+  }
+}
+
+export async function createChallenge(
+  token: string,
+  data: BookChallengeCreate
+): Promise<BookChallenge> {
+  try {
+    return await fetchApi<BookChallenge>('/book-challenges', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create challenge')
+    }
+    throw error
+  }
+}
+
+export async function updateChallenge(
+  token: string,
+  challengeId: number,
+  data: BookChallengeUpdate
+): Promise<BookChallenge> {
+  try {
+    return await fetchApi<BookChallenge>(`/book-challenges/${challengeId}`, {
+      method: 'PUT',
+      token,
+      body: data,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update challenge')
+    }
+    throw error
+  }
+}
+
+export async function addChallengeNote(
+  token: string,
+  challengeId: number,
+  note: string,
+  isInternal = true
+): Promise<BookChallengeNote> {
+  try {
+    return await fetchApi<BookChallengeNote>(`/book-challenges/${challengeId}/notes`, {
+      method: 'POST',
+      token,
+      body: { note, is_internal: isInternal },
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to add note')
+    }
+    throw error
+  }
+}
+
+export async function getChallengeStats(token: string): Promise<BookChallengeStats> {
+  try {
+    return await fetchApi<BookChallengeStats>('/book-challenges/stats', { token })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch statistics')
+    }
+    throw error
+  }
+}
+
+// ==================== Resource Management (Staff) ====================
+
+export async function createResource(
+  token: string,
+  data: IntellectualFreedomResourceCreate
+): Promise<IntellectualFreedomResource> {
+  try {
+    return await fetchApi<IntellectualFreedomResource>('/intellectual-freedom-resources', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to create resource')
+    }
+    throw error
+  }
+}
+
+export async function updateResource(
+  token: string,
+  resourceId: number,
+  data: Partial<IntellectualFreedomResourceCreate>
+): Promise<IntellectualFreedomResource> {
+  try {
+    return await fetchApi<IntellectualFreedomResource>(`/intellectual-freedom-resources/${resourceId}`, {
+      method: 'PUT',
+      token,
+      body: data,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update resource')
+    }
+    throw error
+  }
+}
+
+export async function deleteResource(token: string, resourceId: number): Promise<void> {
+  try {
+    await fetchApi<void>(`/intellectual-freedom-resources/${resourceId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete resource')
+    }
+    throw error
+  }
+}
+
+// ==================== Challenge Management (Staff) ====================
+
+export async function deleteChallenge(token: string, challengeId: number): Promise<void> {
+  try {
+    await fetchApi<void>(`/book-challenges/${challengeId}`, {
+      method: 'DELETE',
+      token,
+      skipJsonParse: true,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to delete challenge')
+    }
+    throw error
+  }
+}
+
+export function getExportChallengesUrl(
+  token: string,
+  params: { status?: ChallengeStatus; outcome?: ChallengeOutcome } = {}
+): string {
+  let url = '/book-challenges/export?'
+  if (params.status) url += `status=${params.status}&`
+  if (params.outcome) url += `outcome=${params.outcome}&`
+  return url.replace(/[&?]$/, '')
+}
