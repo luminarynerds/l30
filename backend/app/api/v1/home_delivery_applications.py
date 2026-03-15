@@ -55,7 +55,7 @@ async def list_applications(
         select(HomeDeliveryApplication)
         .options(joinedload(HomeDeliveryApplication.patron))
         .where(HomeDeliveryApplication.patron_id == current_user.id)
-        .order_by(HomeDeliveryApplication.created_at.desc())
+        .order_by(HomeDeliveryApplication.submitted_at.desc())
     )
     applications = result.unique().scalars().all()
 

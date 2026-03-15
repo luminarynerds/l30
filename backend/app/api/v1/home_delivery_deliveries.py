@@ -311,7 +311,7 @@ async def get_delivery_items(
     result = await db.execute(
         select(DeliveryItem)
         .where(DeliveryItem.delivery_id == delivery_id)
-        .order_by(DeliveryItem.created_at)
+        .order_by(DeliveryItem.id)
     )
     items = result.scalars().all()
 
@@ -1144,8 +1144,15 @@ async def complete_feedback_followup(
 
 def _build_delivery_response(delivery: Delivery) -> DeliveryResponse:
     """Build delivery response with enrollment and patron data."""
+    from sqlalchemy import inspect as sa_inspect
     patron = delivery.enrollment.patron if delivery.enrollment else None
     route = delivery.route
+
+    # Check if feedback is loaded without triggering lazy load
+    insp = sa_inspect(delivery)
+    has_feedback = False
+    if 'feedback' in insp.dict:
+        has_feedback = delivery.feedback is not None
 
     return DeliveryResponse(
         id=delivery.id,
@@ -1176,7 +1183,7 @@ def _build_delivery_response(delivery: Delivery) -> DeliveryResponse:
         staff_notes=delivery.staff_notes,
         patron_notes=delivery.patron_notes,
         volunteer_notes=delivery.volunteer_notes,
-        has_feedback=hasattr(delivery, 'feedback') and delivery.feedback is not None,
+        has_feedback=has_feedback,
         created_at=delivery.created_at
     )
 
