@@ -1,0 +1,850 @@
+"""API endpoints for public computer management."""
+
+import logging
+from datetime import datetime, timedelta, timezone
+from typing import List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select, func as sqlfunc
+
+from ...core.database import get_db
+from .dependencies import get_current_user
+from ...models.computer import (
+    Computer, ComputerReservation, ComputerSession, ComputerWaitlist,
+    GuestPass, SessionExtensionRequest, ComputerUsageStats,
+    ComputerType, ComputerStatus, ReservationStatus, WaitlistStatus, ExtensionStatus
+)
+from ...models.user import User, UserRole
+
+_STAFF_ROLES = (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN)
+from ...services import computer_service
+from ...services import session_manager, waitlist_service
+from ...schemas.computer import (
+    ComputerResponse, ComputerListResponse,
+    ReservationCreateRequest, ReservationResponse,
+    SessionResponse, GuestPassCreateRequest, GuestPassResponse,
+    WaitlistResponse, ExtensionRequestResponse,
+    UsageStatsResponse
+)
+from ...schemas.computer_booking import (
+    StationResponse, StationListResponse,
+    AvailabilitySlot, AvailabilityResponse,
+    ReservationCreateRequest as BookingReservationCreateRequest,
+    ReservationResponse as BookingReservationResponse,
+    ReservationListResponse,
+    SessionStartRequest, SessionExtendRequest,
+    SessionResponse as BookingSessionResponse,
+    WaitlistJoinRequest, WaitlistPositionResponse,
+)
+
+logger = logging.getLogger(__name__)
+router = APIRouter(prefix="/computers", tags=["computers"])
+
+
+# Computer Management Endpoints
+
+@router.get("", response_model=ComputerListResponse)
+async def list_computers(
+    db: AsyncSession = Depends(get_db),
+    computer_type: Optional[str] = Query(None),
+    branch_id: Optional[int] = Query(None),
+    is_active: Optional[bool] = Query(None),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=100),
+) -> ComputerListResponse:
+    """List available public computers with optional filtering."""
+    from sqlalchemy import select
+
+    query = select(Computer)
+
+    if is_active is not None:
+        query = query.where(Computer.is_active == is_active)
+
+    if computer_type:
+        query = query.where(Computer.computer_type == computer_type)
+
+    if branch_id:
+        query = query.where(Computer.branch_id == branch_id)
+
+    query = query.offset(skip).limit(limit)
+
+    result = await db.execute(query)
+    computers = list(result.scalars())
+
+    total_count_result = await db.execute(select(sqlfunc.count(Computer.id)))
+    total_count = total_count_result.scalar() or 0
+
+    return ComputerListResponse(
+        total=total_count,
+        skip=skip,
+        limit=limit,
+        items=[ComputerResponse.model_validate(c) for c in computers],
+    )
+
+
+@router.get("/available")
+async def get_available_computers(
+    start_time: datetime = Query(...),
+    duration_minutes: int = Query(..., gt=0),
+    computer_type: Optional[str] = Query(None),
+    branch_id: Optional[int] = Query(None),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Get list of available computers for a given time slot."""
+    computers = await computer_service.get_available_computers(
+        db, start_time, duration_minutes, computer_type, branch_id
+    )
+
+    return {
+        "available_count": len(computers),
+        "computers": [ComputerResponse.model_validate(c) for c in computers],
+    }
+
+
+# Reservation Endpoints
+
+@router.post("/reservations", response_model=ReservationResponse, status_code=201)
+async def create_reservation(
+    request: ReservationCreateRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user),
+) -> ReservationResponse:
+    """Create a new computer reservation."""
+    # Determine patron ID based on authentication
+    patron_id = current_user.id if current_user else None
+
+    # For guest passes, need at least a name
+    if request.is_guest_pass and not request.guest_name:
+        raise HTTPException(
+            status_code=400,
+            detail="Guest name required for guest pass reservations"
+        )
+
+    reservation = await computer_service.create_reservation(
+        db,
+        computer_id=request.computer_id,
+        patron_id=patron_id,
+        start_time=request.start_time,
+        duration_minutes=request.duration_minutes,
+        is_guest_pass=request.is_guest_pass,
+        guest_name=request.guest_name,
+        guest_email=request.guest_email,
+        guest_phone=request.guest_phone,
+    )
+
+    if not reservation:
+        raise HTTPException(
+            status_code=409,
+            detail="Computer not available for requested time"
+        )
+
+    await db.commit()
+    return ReservationResponse.model_validate(reservation)
+
+
+@router.post("/reservations/book", response_model=BookingReservationResponse, status_code=201)
+async def book_reservation(
+    request: BookingReservationCreateRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> BookingReservationResponse:
+    """Book a computer reservation ahead of time."""
+    reservation = await computer_service.create_reservation(
+        db,
+        computer_id=request.computer_id,
+        patron_id=current_user.id,
+        start_time=request.start_time,
+        duration_minutes=request.duration_minutes,
+    )
+
+    if not reservation:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Computer not available for requested time"
+        )
+
+    await db.commit()
+    return BookingReservationResponse.model_validate(reservation)
+
+
+@router.get("/reservations/mine", response_model=ReservationListResponse)
+async def list_my_reservations(
+    status_filter: Optional[str] = Query(None, alias="status"),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> ReservationListResponse:
+    """Get the current patron's computer reservations."""
+    from sqlalchemy import select, func as sqlfunc
+
+    query = select(ComputerReservation).where(
+        ComputerReservation.patron_id == current_user.id
+    )
+
+    if status_filter:
+        query = query.where(ComputerReservation.status == status_filter)
+
+    count_query = select(sqlfunc.count()).select_from(query.subquery())
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    query = query.order_by(ComputerReservation.reserved_start_time.desc())
+    query = query.offset(skip).limit(limit)
+
+    result = await db.execute(query)
+    reservations = list(result.scalars())
+
+    return ReservationListResponse(
+        items=[BookingReservationResponse.model_validate(r) for r in reservations],
+        total=total,
+    )
+
+
+@router.get("/reservations/{reservation_id}", response_model=ReservationResponse)
+async def get_reservation(
+    reservation_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> ReservationResponse:
+    """Get details for a specific reservation."""
+    reservation = await db.get(ComputerReservation, reservation_id)
+    if not reservation:
+        raise HTTPException(status_code=404, detail="Reservation not found")
+
+    # Check access
+    if reservation.patron_id != current_user.id and not current_user.role in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    return ReservationResponse.model_validate(reservation)
+
+
+@router.post("/reservations/{reservation_id}/check-in", response_model=SessionResponse, status_code=201)
+async def check_in(
+    reservation_id: int,
+    guest_pass_code: Optional[str] = Query(None),
+    db: AsyncSession = Depends(get_db),
+) -> SessionResponse:
+    """Check in for a reservation and start a session."""
+    reservation = await db.get(ComputerReservation, reservation_id)
+    if not reservation:
+        raise HTTPException(status_code=404, detail="Reservation not found")
+
+    session = await computer_service.check_in_reservation(
+        db, reservation_id, guest_pass_code
+    )
+
+    if not session:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid guest pass code or reservation status"
+        )
+
+    await db.commit()
+    return SessionResponse.model_validate(session)
+
+
+@router.post("/reservations/{reservation_id}/cancel", response_model=dict)
+async def cancel_reservation(
+    reservation_id: int,
+    reason: Optional[str] = Query(None),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Cancel a reservation."""
+    reservation = await db.get(ComputerReservation, reservation_id)
+    if not reservation:
+        raise HTTPException(status_code=404, detail="Reservation not found")
+
+    # Check access
+    if reservation.patron_id != current_user.id and not current_user.role in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    reservation.status = ReservationStatus.cancelled
+    reservation.cancelled_by = current_user.id
+    reservation.cancellation_reason = reason or "User cancelled"
+
+    await db.commit()
+
+    return {"message": "Reservation cancelled successfully"}
+
+
+# Session Endpoints (literal routes before parameterized)
+
+@router.post("/sessions/start", response_model=BookingSessionResponse, status_code=201)
+async def start_walk_in_session(
+    request: SessionStartRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> BookingSessionResponse:
+    """Start a walk-in computer session (no prior reservation needed)."""
+    reservation = await session_manager.start_session(
+        db,
+        patron_id=current_user.id,
+        computer_id=request.computer_id,
+        duration_minutes=request.duration_minutes,
+    )
+
+    now = datetime.now(timezone.utc)
+    remaining = int((reservation.reserved_end_time - now).total_seconds() / 60)
+
+    resp = BookingSessionResponse.model_validate(reservation)
+    resp.minutes_remaining = max(remaining, 0)
+    return resp
+
+
+@router.get("/sessions/current", response_model=BookingSessionResponse)
+async def get_current_session(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> BookingSessionResponse:
+    """Get the current patron's active computer session."""
+    reservation = await session_manager.get_current_session(db, current_user.id)
+    if not reservation:
+        raise HTTPException(status_code=404, detail="No active session found")
+
+    now = datetime.now(timezone.utc)
+    remaining = int((reservation.reserved_end_time - now).total_seconds() / 60)
+
+    resp = BookingSessionResponse.model_validate(reservation)
+    resp.minutes_remaining = max(remaining, 0)
+    return resp
+
+
+@router.post("/sessions/extend", response_model=BookingSessionResponse)
+async def extend_current_session(
+    request: SessionExtendRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> BookingSessionResponse:
+    """Extend the current patron's active session."""
+    reservation = await session_manager.extend_session(
+        db,
+        patron_id=current_user.id,
+        extra_minutes=request.extra_minutes,
+    )
+
+    now = datetime.now(timezone.utc)
+    remaining = int((reservation.reserved_end_time - now).total_seconds() / 60)
+
+    resp = BookingSessionResponse.model_validate(reservation)
+    resp.minutes_remaining = max(remaining, 0)
+    return resp
+
+
+@router.post("/sessions/end", response_model=BookingSessionResponse)
+async def end_current_session(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> BookingSessionResponse:
+    """End the current patron's active session (logout)."""
+    reservation = await session_manager.end_session(db, current_user.id)
+
+    resp = BookingSessionResponse.model_validate(reservation)
+    resp.minutes_remaining = 0
+    return resp
+
+
+@router.get("/sessions/{session_id}", response_model=SessionResponse)
+async def get_session(
+    session_id: int,
+    db: AsyncSession = Depends(get_db),
+) -> SessionResponse:
+    """Get details for an active session."""
+    session = await db.get(ComputerSession, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    return SessionResponse.model_validate(session)
+
+
+@router.post("/sessions/{session_id}/end", response_model=SessionResponse)
+async def end_session(
+    session_id: int,
+    reason: Optional[str] = Query(None),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> SessionResponse:
+    """End an active session (logout)."""
+    session = await db.get(ComputerSession, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    # Check access (patron or staff)
+    if session.patron_id != current_user.id and not current_user.role in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    ended_session = await computer_service.end_session(
+        db, session_id, reason or "user_logout"
+    )
+
+    await db.commit()
+    return SessionResponse.model_validate(ended_session)
+
+
+# Session Extension Endpoints
+
+@router.post("/sessions/{session_id}/extend", response_model=ExtensionRequestResponse, status_code=201)
+async def request_extension(
+    session_id: int,
+    extension_minutes: int = Query(..., gt=0),
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user),
+) -> ExtensionRequestResponse:
+    """Request to extend a computer session."""
+    session = await db.get(ComputerSession, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    if not session.is_active:
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot extend inactive session"
+        )
+
+    extension_request = await computer_service.request_session_extension(
+        db, session_id, extension_minutes
+    )
+
+    if not extension_request:
+        raise HTTPException(
+            status_code=400,
+            detail="Extension not allowed or limit reached"
+        )
+
+    await db.commit()
+    return ExtensionRequestResponse.model_validate(extension_request)
+
+
+@router.post("/extensions/{extension_id}/approve", response_model=ExtensionRequestResponse)
+async def approve_extension(
+    extension_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> ExtensionRequestResponse:
+    """Approve a session extension request (staff only)."""
+    if not current_user.role in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    extension_request = await db.get(SessionExtensionRequest, extension_id)
+    if not extension_request:
+        raise HTTPException(status_code=404, detail="Extension request not found")
+
+    approved = await computer_service.approve_extension(
+        db, extension_id, current_user.id
+    )
+
+    await db.commit()
+    return ExtensionRequestResponse.model_validate(approved)
+
+
+# Guest Pass Endpoints
+
+@router.post("/guest-passes", response_model=GuestPassResponse, status_code=201)
+async def create_guest_pass(
+    request: GuestPassCreateRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> GuestPassResponse:
+    """Create a guest pass for non-cardholders (staff only)."""
+    if not current_user.role in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    guest_pass = await computer_service.create_guest_pass(
+        db,
+        guest_name=request.guest_name,
+        guest_email=request.guest_email,
+        guest_phone=request.guest_phone,
+        max_sessions=request.max_sessions,
+        max_duration_minutes=request.max_duration_minutes_per_session,
+        issued_by_staff_id=current_user.id,
+        allowed_computer_types=request.allowed_computer_types,
+    )
+
+    await db.commit()
+    return GuestPassResponse.model_validate(guest_pass)
+
+
+@router.get("/guest-passes/{pass_code}", response_model=GuestPassResponse)
+async def validate_guest_pass(
+    pass_code: str,
+    db: AsyncSession = Depends(get_db),
+) -> GuestPassResponse:
+    """Validate a guest pass code."""
+    guest_pass = await computer_service.validate_guest_pass(db, pass_code)
+
+    if not guest_pass:
+        raise HTTPException(status_code=404, detail="Invalid guest pass")
+
+    return GuestPassResponse.model_validate(guest_pass)
+
+
+# Waitlist Endpoints
+
+@router.post("/waitlist", response_model=WaitlistResponse, status_code=201)
+async def join_waitlist(
+    computer_id: int = Query(...),
+    desired_start_time: datetime = Query(...),
+    duration_minutes: int = Query(..., gt=0),
+    is_guest: bool = Query(False),
+    guest_phone: Optional[str] = Query(None),
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user),
+) -> WaitlistResponse:
+    """Add to the waitlist for a computer."""
+    patron_id = current_user.id if current_user else None
+
+    waitlist_entry = await computer_service.add_to_waitlist(
+        db,
+        computer_id=computer_id,
+        patron_id=patron_id,
+        desired_start_time=desired_start_time,
+        duration_minutes=duration_minutes,
+        is_guest=is_guest,
+        guest_phone=guest_phone,
+    )
+
+    if not waitlist_entry:
+        raise HTTPException(status_code=404, detail="Computer not found")
+
+    await db.commit()
+    return WaitlistResponse.model_validate(waitlist_entry)
+
+
+@router.get("/computers/{computer_id}/waitlist", response_model=dict)
+async def get_waitlist(
+    computer_id: int,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Get the waitlist queue for a computer."""
+    queue = await computer_service.get_waitlist_queue(db, computer_id)
+
+    return {
+        "computer_id": computer_id,
+        "queue_length": len(queue),
+        "queue": [WaitlistResponse.model_validate(w) for w in queue],
+    }
+
+
+# Usage Statistics Endpoints
+
+@router.get("/computers/{computer_id}/stats", response_model=dict)
+async def get_computer_stats(
+    computer_id: int,
+    days: int = Query(7, ge=1, le=90),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Get usage statistics for a computer (staff only)."""
+    if not current_user.role in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    from sqlalchemy import select
+    from datetime import timedelta
+
+    computer = await db.get(Computer, computer_id)
+    if not computer:
+        raise HTTPException(status_code=404, detail="Computer not found")
+
+    # Get stats for the requested period
+    date_from = datetime.now() - timedelta(days=days)
+
+    query = (
+        select(ComputerUsageStats)
+        .where(ComputerUsageStats.computer_id == computer_id)
+        .where(ComputerUsageStats.date >= date_from)
+        .order_by(ComputerUsageStats.date.desc())
+    )
+
+    result = await db.execute(query)
+    stats = list(result.scalars())
+
+    return {
+        "computer_id": computer_id,
+        "computer_name": computer.name,
+        "period_days": days,
+        "stats": [UsageStatsResponse.model_validate(s) for s in stats],
+    }
+
+
+@router.get("/stats/system")
+async def get_system_stats(
+    days: int = Query(7, ge=1, le=90),
+    branch_id: Optional[int] = Query(None),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Get system-wide computer usage statistics (staff only)."""
+    if not current_user.role in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    from sqlalchemy import select, func
+    from datetime import timedelta
+
+    date_from = datetime.now() - timedelta(days=days)
+
+    # Get stats for all computers or filtered by branch
+    query = (
+        select(ComputerUsageStats)
+        .where(ComputerUsageStats.date >= date_from)
+    )
+
+    if branch_id:
+        query = query.join(Computer).where(Computer.branch_id == branch_id)
+
+    result = await db.execute(query)
+    all_stats = list(result.scalars())
+
+    # Aggregate statistics
+    total_reservations = sum(s.total_reservations for s in all_stats)
+    total_sessions = sum(s.completed_sessions for s in all_stats)
+    total_minutes = sum(s.total_minutes_used for s in all_stats)
+    guest_sessions = sum(s.guest_sessions for s in all_stats)
+    cancellations = sum(s.cancelled_reservations for s in all_stats)
+    no_shows = sum(s.no_show_count for s in all_stats)
+
+    return {
+        "period_days": days,
+        "total_reservations": total_reservations,
+        "total_completed_sessions": total_sessions,
+        "total_minutes_used": total_minutes,
+        "guest_sessions": guest_sessions,
+        "cardholders_sessions": total_sessions - guest_sessions,
+        "cancelled_reservations": cancellations,
+        "no_show_count": no_shows,
+        "average_session_minutes": total_minutes // total_sessions if total_sessions > 0 else 0,
+    }
+
+
+# =========================================================================
+# Enhanced Booking Endpoints
+# =========================================================================
+
+
+@router.get("/stations", response_model=StationListResponse)
+async def list_stations(
+    computer_type: Optional[str] = Query(None),
+    branch_id: Optional[int] = Query(None),
+    status_filter: Optional[str] = Query(None, alias="status"),
+    db: AsyncSession = Depends(get_db),
+) -> StationListResponse:
+    """List computer stations with real-time availability status."""
+    from sqlalchemy import select
+
+    query = select(Computer).where(Computer.is_active == True)
+
+    if computer_type:
+        query = query.where(Computer.computer_type == computer_type)
+
+    if branch_id:
+        query = query.where(Computer.branch_id == branch_id)
+
+    if status_filter:
+        query = query.where(Computer.status == status_filter)
+
+    result = await db.execute(query.order_by(Computer.name))
+    computers = list(result.scalars())
+
+    return StationListResponse(
+        items=[StationResponse.model_validate(c) for c in computers],
+        total=len(computers),
+    )
+
+
+@router.get("/availability", response_model=AvailabilityResponse)
+async def get_availability_slots(
+    computer_id: int = Query(...),
+    date: str = Query(..., description="Date in YYYY-MM-DD format"),
+    db: AsyncSession = Depends(get_db),
+) -> AvailabilityResponse:
+    """Get availability time slots for a computer on a given date."""
+    from sqlalchemy import select
+
+    computer = await db.get(Computer, computer_id)
+    if not computer:
+        raise HTTPException(status_code=404, detail="Computer not found")
+
+    # Parse date and build hourly slots for the day
+    try:
+        target_date = datetime.strptime(date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid date format, use YYYY-MM-DD")
+
+    # Get all reservations for this computer on the given date
+    day_start = target_date
+    day_end = target_date + timedelta(days=1)
+
+    result = await db.execute(
+        select(ComputerReservation).where(
+            ComputerReservation.computer_id == computer_id,
+            ComputerReservation.status.in_([
+                ReservationStatus.confirmed,
+                ReservationStatus.in_session,
+            ]),
+            ComputerReservation.reserved_start_time < day_end,
+            ComputerReservation.reserved_end_time > day_start,
+        )
+    )
+    reservations = list(result.scalars())
+
+    # Build hourly slots (e.g. 9am-9pm, 12 slots)
+    slots = []
+    slot_start = day_start.replace(hour=9, minute=0, second=0)
+    slot_end_of_day = day_start.replace(hour=21, minute=0, second=0)
+
+    while slot_start < slot_end_of_day:
+        slot_end = slot_start + timedelta(hours=1)
+        # Check if any reservation overlaps this slot
+        is_available = not any(
+            r.reserved_start_time < slot_end and r.reserved_end_time > slot_start
+            for r in reservations
+        )
+        slots.append(AvailabilitySlot(
+            start_time=slot_start,
+            end_time=slot_end,
+            is_available=is_available,
+        ))
+        slot_start = slot_end
+
+    return AvailabilityResponse(
+        computer_id=computer_id,
+        date=date,
+        slots=slots,
+    )
+
+
+@router.delete("/reservations/{reservation_id}", status_code=200)
+async def delete_reservation(
+    reservation_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Cancel a reservation via DELETE."""
+    reservation = await db.get(ComputerReservation, reservation_id)
+    if not reservation:
+        raise HTTPException(status_code=404, detail="Reservation not found")
+
+    if reservation.patron_id != current_user.id and not current_user.role in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    if reservation.status in (ReservationStatus.completed, ReservationStatus.cancelled):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Reservation is already completed or cancelled"
+        )
+
+    reservation.status = ReservationStatus.cancelled
+    reservation.cancelled_by = current_user.id
+    reservation.cancellation_reason = "Cancelled by patron"
+    reservation.cancelled_at = datetime.now(timezone.utc)
+
+    # Free up computer if it was reserved
+    computer = await db.get(Computer, reservation.computer_id)
+    if computer and computer.status == ComputerStatus.reserved:
+        computer.status = ComputerStatus.available
+
+    await db.commit()
+    return {"message": "Reservation cancelled successfully", "reservation_id": reservation_id}
+
+
+@router.post("/reservations/{reservation_id}/check-in/walk-in", response_model=BookingReservationResponse)
+async def check_in_reservation(
+    reservation_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> BookingReservationResponse:
+    """Check in for an existing reservation."""
+    reservation = await db.get(ComputerReservation, reservation_id)
+    if not reservation:
+        raise HTTPException(status_code=404, detail="Reservation not found")
+
+    if reservation.patron_id != current_user.id and not current_user.role in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    if reservation.status != ReservationStatus.confirmed:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot check in: reservation status is {reservation.status.value}"
+        )
+
+    now = datetime.now(timezone.utc)
+    reservation.status = ReservationStatus.in_session
+    reservation.checked_in_at = now
+    reservation.actual_start_time = now
+
+    computer = await db.get(Computer, reservation.computer_id)
+    if computer:
+        computer.status = ComputerStatus.in_use
+
+    await db.commit()
+    await db.refresh(reservation)
+    return BookingReservationResponse.model_validate(reservation)
+
+
+# Enhanced Waitlist Endpoints (using waitlist_service)
+
+@router.post("/waitlist/join", response_model=WaitlistPositionResponse, status_code=201)
+async def join_computer_waitlist(
+    request: WaitlistJoinRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> WaitlistPositionResponse:
+    """Join the waitlist queue for a computer."""
+    entry = await waitlist_service.join_waitlist(
+        db,
+        patron_id=current_user.id,
+        computer_id=request.computer_id,
+        desired_duration_minutes=request.desired_duration_minutes,
+    )
+    return WaitlistPositionResponse.model_validate(entry)
+
+
+@router.get("/waitlist/position", response_model=WaitlistPositionResponse)
+async def get_waitlist_position(
+    computer_id: Optional[int] = Query(None),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> WaitlistPositionResponse:
+    """Get current patron's waitlist position."""
+    entry = await waitlist_service.get_position(
+        db,
+        patron_id=current_user.id,
+        computer_id=computer_id,
+    )
+    if not entry:
+        raise HTTPException(status_code=404, detail="Not on any waitlist")
+    return WaitlistPositionResponse.model_validate(entry)
+
+
+# ── Single-computer lookup (must be after all /specific routes) ──────
+
+@router.get("/{computer_id}", response_model=ComputerResponse)
+async def get_computer(
+    computer_id: int,
+    db: AsyncSession = Depends(get_db),
+) -> Computer:
+    """Get details for a specific computer."""
+    computer = await db.get(Computer, computer_id)
+    if not computer:
+        raise HTTPException(status_code=404, detail="Computer not found")
+    return computer
+
+
+@router.get("/{computer_id}/availability")
+async def check_computer_availability(
+    computer_id: int,
+    start_time: datetime = Query(...),
+    duration_minutes: int = Query(..., gt=0),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Check if a computer is available for a given time slot."""
+    computer = await db.get(Computer, computer_id)
+    if not computer:
+        raise HTTPException(status_code=404, detail="Computer not found")
+
+    is_available = await computer_service.check_computer_availability(
+        db, computer_id, start_time, duration_minutes
+    )
+
+    return {"computer_id": computer_id, "is_available": is_available}

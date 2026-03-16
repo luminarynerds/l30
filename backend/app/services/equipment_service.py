@@ -1,0 +1,1414 @@
+"""
+Equipment Lending Service.
+
+Handles equipment checkout, return, agreements, maintenance, and reservations
+with equipment-specific rules (shorter loan periods, higher fines).
+"""
+
+import logging
+from datetime import date, datetime, timedelta
+from decimal import Decimal
+from typing import Optional, Tuple
+
+from fastapi import HTTPException, status
+from sqlalchemy import and_, func, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.equipment import (
+    DEFAULT_EQUIPMENT_AGREEMENT,
+    AgreementStatus,
+    Equipment,
+    EquipmentAlert,
+    EquipmentAgreement,
+    EquipmentCheckout,
+    EquipmentCondition,
+    EquipmentConditionLog,
+    EquipmentMaintenance,
+    EquipmentReservation,
+    EquipmentStatus,
+    EquipmentType,
+    MaintenanceStatus,
+    MaintenanceType,
+    ReservationStatus,
+    get_agreement_template,
+)
+from app.models.fine import Fine, FineStatus, FineType
+from app.models.user import User
+from app.core.datetime_utils import ensure_utc, utc_now
+
+logger = logging.getLogger(__name__)
+
+
+# ============================================================================
+# Equipment CRUD Operations
+# ============================================================================
+
+
+async def create_equipment(
+    db: AsyncSession,
+    data: dict,
+    created_by_id: int,
+) -> Equipment:
+    """Create new equipment item."""
+    equipment = Equipment(
+        **data,
+        created_by_id=created_by_id,
+        status=EquipmentStatus.AVAILABLE,
+        condition=EquipmentCondition.GOOD,
+    )
+
+    # Calculate next maintenance date if schedule is set
+    if equipment.maintenance_schedule_days:
+        equipment.next_maintenance_date = date.today() + timedelta(
+            days=equipment.maintenance_schedule_days
+        )
+
+    db.add(equipment)
+    await db.commit()
+    await db.refresh(equipment)
+    return equipment
+
+
+async def get_equipment(
+    db: AsyncSession,
+    equipment_id: int,
+) -> Optional[Equipment]:
+    """Get equipment by ID."""
+    result = await db.execute(
+        select(Equipment).where(Equipment.id == equipment_id)
+    )
+    return result.scalar_one_or_none()
+
+
+async def get_equipment_by_barcode(
+    db: AsyncSession,
+    barcode: str,
+) -> Optional[Equipment]:
+    """Get equipment by barcode."""
+    result = await db.execute(
+        select(Equipment).where(Equipment.barcode == barcode)
+    )
+    return result.scalar_one_or_none()
+
+
+async def list_equipment(
+    db: AsyncSession,
+    page: int = 1,
+    per_page: int = 20,
+    equipment_type: Optional[EquipmentType] = None,
+    status: Optional[EquipmentStatus] = None,
+    condition: Optional[EquipmentCondition] = None,
+    location: Optional[str] = None,
+    search: Optional[str] = None,
+    available_only: bool = False,
+) -> Tuple[list[Equipment], int]:
+    """List equipment with filtering and pagination."""
+    query = select(Equipment).where(Equipment.status != EquipmentStatus.RETIRED)
+
+    if equipment_type:
+        query = query.where(Equipment.equipment_type == equipment_type)
+    if status:
+        query = query.where(Equipment.status == status)
+    if condition:
+        query = query.where(Equipment.condition == condition)
+    if location:
+        query = query.where(Equipment.location.ilike(f"%{location}%"))
+    if search:
+        query = query.where(
+            or_(
+                Equipment.name.ilike(f"%{search}%"),
+                Equipment.barcode.ilike(f"%{search}%"),
+                Equipment.serial_number.ilike(f"%{search}%"),
+                Equipment.manufacturer.ilike(f"%{search}%"),
+                Equipment.model.ilike(f"%{search}%"),
+            )
+        )
+    if available_only:
+        query = query.where(Equipment.status == EquipmentStatus.AVAILABLE)
+
+    # Count total
+    count_query = select(func.count()).select_from(query.subquery())
+    total = (await db.execute(count_query)).scalar() or 0
+
+    # Paginate
+    offset = (page - 1) * per_page
+    query = query.order_by(Equipment.name).offset(offset).limit(per_page)
+
+    result = await db.execute(query)
+    items = result.scalars().all()
+
+    return list(items), total
+
+
+async def update_equipment(
+    db: AsyncSession,
+    equipment_id: int,
+    data: dict,
+) -> Optional[Equipment]:
+    """Update equipment item."""
+    equipment = await get_equipment(db, equipment_id)
+    if not equipment:
+        return None
+
+    for key, value in data.items():
+        if value is not None and hasattr(equipment, key):
+            setattr(equipment, key, value)
+
+    await db.commit()
+    await db.refresh(equipment)
+    return equipment
+
+
+async def retire_equipment(
+    db: AsyncSession,
+    equipment_id: int,
+    notes: Optional[str] = None,
+) -> Optional[Equipment]:
+    """Retire equipment from circulation."""
+    equipment = await get_equipment(db, equipment_id)
+    if not equipment:
+        return None
+
+    if equipment.status == EquipmentStatus.CHECKED_OUT:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot retire equipment that is currently checked out"
+        )
+
+    equipment.status = EquipmentStatus.RETIRED
+    equipment.retired_at = utc_now()
+    if notes:
+        equipment.notes = (equipment.notes or "") + f"\nRetired: {notes}"
+
+    await db.commit()
+    await db.refresh(equipment)
+    return equipment
+
+
+# ============================================================================
+# Agreement Operations
+# ============================================================================
+
+
+async def get_or_create_agreement(
+    db: AsyncSession,
+    user_id: int,
+    equipment_types: Optional[list[EquipmentType]] = None,
+) -> EquipmentAgreement:
+    """Get existing pending/signed agreement or create new one."""
+    # Check for existing valid agreement
+    result = await db.execute(
+        select(EquipmentAgreement).where(
+            EquipmentAgreement.user_id == user_id,
+            EquipmentAgreement.status.in_([AgreementStatus.PENDING, AgreementStatus.SIGNED]),
+        ).order_by(EquipmentAgreement.created_at.desc())
+    )
+    existing = result.scalar_one_or_none()
+
+    if existing and existing.status == AgreementStatus.SIGNED:
+        # Check if still valid (ensure_utc handles naive datetimes from SQLite)
+        if existing.valid_until and utc_now() > ensure_utc(existing.valid_until):
+            existing.status = AgreementStatus.EXPIRED
+            await db.commit()
+        else:
+            return existing
+
+    if existing and existing.status == AgreementStatus.PENDING:
+        return existing
+
+    # Create new agreement
+    types_covered = None
+    if equipment_types:
+        types_covered = ",".join([t.value for t in equipment_types])
+
+    # Use type-specific template when a single equipment type is specified
+    primary_type = equipment_types[0] if equipment_types and len(equipment_types) == 1 else None
+    agreement_text = get_agreement_template(primary_type)
+
+    agreement = EquipmentAgreement(
+        user_id=user_id,
+        agreement_text=agreement_text,
+        status=AgreementStatus.PENDING,
+        equipment_types_covered=types_covered,
+    )
+    db.add(agreement)
+    await db.commit()
+    await db.refresh(agreement)
+    return agreement
+
+
+async def sign_agreement(
+    db: AsyncSession,
+    agreement_id: int,
+    user_id: int,
+    signature: str,
+    ip_address: Optional[str] = None,
+) -> EquipmentAgreement:
+    """Sign an equipment agreement."""
+    result = await db.execute(
+        select(EquipmentAgreement).where(
+            EquipmentAgreement.id == agreement_id,
+            EquipmentAgreement.user_id == user_id,
+        ).with_for_update()
+    )
+    agreement = result.scalar_one_or_none()
+
+    if not agreement:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Agreement not found"
+        )
+
+    if agreement.status == AgreementStatus.SIGNED:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Agreement already signed"
+        )
+
+    if agreement.status != AgreementStatus.PENDING:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot sign agreement with status: {agreement.status}"
+        )
+
+    agreement.signature = signature
+    agreement.signed_at = utc_now()
+    agreement.ip_address = ip_address
+    agreement.status = AgreementStatus.SIGNED
+    agreement.valid_from = utc_now()
+    agreement.valid_until = utc_now() + timedelta(days=365)  # Valid for 1 year
+
+    await db.commit()
+    await db.refresh(agreement)
+    return agreement
+
+
+async def check_patron_agreement(
+    db: AsyncSession,
+    user_id: int,
+    equipment_type: Optional[EquipmentType] = None,
+) -> Tuple[bool, Optional[EquipmentAgreement]]:
+    """Check if patron has a valid signed agreement."""
+    query = select(EquipmentAgreement).where(
+        EquipmentAgreement.user_id == user_id,
+        EquipmentAgreement.status == AgreementStatus.SIGNED,
+    )
+
+    result = await db.execute(query)
+    agreements = result.scalars().all()
+
+    for agreement in agreements:
+        # Check validity (ensure_utc handles naive datetimes from SQLite)
+        if agreement.valid_until and utc_now() > ensure_utc(agreement.valid_until):
+            agreement.status = AgreementStatus.EXPIRED
+            continue
+
+        # Check equipment type coverage
+        if equipment_type and agreement.equipment_types_covered:
+            covered_types = agreement.equipment_types_covered.split(",")
+            if equipment_type.value not in covered_types:
+                continue
+
+        return True, agreement
+
+    await db.commit()
+    return False, None
+
+
+async def revoke_agreement(
+    db: AsyncSession,
+    agreement_id: int,
+    revoked_by_id: int,
+    reason: str,
+) -> EquipmentAgreement:
+    """Revoke an equipment agreement."""
+    result = await db.execute(
+        select(EquipmentAgreement).where(EquipmentAgreement.id == agreement_id)
+    )
+    agreement = result.scalar_one_or_none()
+
+    if not agreement:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Agreement not found"
+        )
+
+    agreement.status = AgreementStatus.REVOKED
+    agreement.revoked_at = utc_now()
+    agreement.revoked_by_id = revoked_by_id
+    agreement.revocation_reason = reason
+
+    await db.commit()
+    await db.refresh(agreement)
+    return agreement
+
+
+# ============================================================================
+# Checkout Operations
+# ============================================================================
+
+
+async def checkout_equipment(
+    db: AsyncSession,
+    equipment_id: int,
+    patron_id: int,
+    staff_id: Optional[int] = None,
+    notes: Optional[str] = None,
+    deposit_collected: bool = False,
+) -> EquipmentCheckout:
+    """Check out equipment to a patron."""
+    # Lock equipment
+    result = await db.execute(
+        select(Equipment).where(Equipment.id == equipment_id).with_for_update()
+    )
+    equipment = result.scalar_one_or_none()
+
+    if not equipment:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Equipment not found"
+        )
+
+    # Check equipment availability
+    if equipment.status != EquipmentStatus.AVAILABLE:
+        # Check if there's a confirmed reservation for this patron
+        reservation = await _get_active_reservation(db, equipment_id, patron_id)
+        if not reservation or reservation.status != ReservationStatus.READY_FOR_PICKUP:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Equipment not available (status: {equipment.status})"
+            )
+
+    # Check patron exists and is active
+    patron_result = await db.execute(select(User).where(User.id == patron_id))
+    patron = patron_result.scalar_one_or_none()
+
+    if not patron or not patron.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Patron not found or account is inactive"
+        )
+
+    # Check if agreement is required
+    if equipment.requires_agreement:
+        has_agreement, agreement = await check_patron_agreement(
+            db, patron_id, equipment.equipment_type
+        )
+        if not has_agreement:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Equipment requires signed agreement before checkout. Please sign the equipment lending agreement first."
+            )
+    else:
+        agreement = None
+
+    # Check for existing active checkout
+    existing = await db.execute(
+        select(EquipmentCheckout).where(
+            EquipmentCheckout.equipment_id == equipment_id,
+            EquipmentCheckout.status == "active",
+        )
+    )
+    if existing.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Equipment is already checked out"
+        )
+
+    # Check patron's equipment checkout limit (default 3)
+    active_count_result = await db.execute(
+        select(func.count()).select_from(EquipmentCheckout).where(
+            EquipmentCheckout.user_id == patron_id,
+            EquipmentCheckout.status.in_(["active", "overdue"]),
+        )
+    )
+    active_count = active_count_result.scalar() or 0
+    max_equipment_checkouts = 3  # Could be made configurable
+
+    if active_count >= max_equipment_checkouts:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Equipment checkout limit reached ({active_count}/{max_equipment_checkouts})"
+        )
+
+    # Check if deposit is required but not collected
+    if equipment.deposit_required and not deposit_collected:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Deposit of ${equipment.deposit_amount} is required for this equipment. Please collect deposit before checkout."
+        )
+
+    # Create checkout with deposit tracking
+    due_date = utc_now() + timedelta(days=equipment.max_checkout_days)
+    checkout = EquipmentCheckout(
+        equipment_id=equipment_id,
+        user_id=patron_id,
+        status="active",
+        due_date=due_date,
+        condition_at_checkout=equipment.condition,
+        checkout_notes=notes,
+        checked_out_by_id=staff_id,
+        agreement_id=agreement.id if agreement else None,
+        # Deposit tracking
+        deposit_amount=equipment.deposit_amount if equipment.deposit_required else Decimal("0.00"),
+        deposit_collected=deposit_collected and equipment.deposit_required,
+        deposit_collected_at=utc_now() if (deposit_collected and equipment.deposit_required) else None,
+    )
+    db.add(checkout)
+
+    # Update equipment status
+    equipment.status = EquipmentStatus.CHECKED_OUT
+    equipment.total_checkouts += 1
+
+    # Update reservation if applicable
+    reservation = await _get_active_reservation(db, equipment_id, patron_id)
+    if reservation:
+        reservation.status = ReservationStatus.CHECKED_OUT
+
+    await db.commit()
+    await db.refresh(checkout)
+    return checkout
+
+
+async def return_equipment(
+    db: AsyncSession,
+    checkout_id: int,
+    condition_at_return: EquipmentCondition,
+    staff_id: int,
+    notes: Optional[str] = None,
+    refund_deposit: bool = True,
+    deposit_deduction_amount: Optional[Decimal] = None,
+    deposit_deduction_reason: Optional[str] = None,
+) -> EquipmentCheckout:
+    """Return checked out equipment."""
+    # Lock checkout
+    result = await db.execute(
+        select(EquipmentCheckout)
+        .where(EquipmentCheckout.id == checkout_id)
+        .with_for_update()
+    )
+    checkout = result.scalar_one_or_none()
+
+    if not checkout:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Checkout not found"
+        )
+
+    if checkout.status not in ["active", "overdue"]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot return checkout with status: {checkout.status}"
+        )
+
+    # Get equipment
+    equipment = await get_equipment(db, checkout.equipment_id)
+    if not equipment:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Equipment not found"
+        )
+
+    # Calculate fine if overdue
+    now = utc_now()
+    if now > checkout.due_date:
+        overdue_days = (now - checkout.due_date).days
+        fine_amount = Decimal(overdue_days) * equipment.fine_per_day
+        checkout.fine_amount = fine_amount
+
+        # Create fine record
+        fine = Fine(
+            user_id=checkout.user_id,
+            fine_type=FineType.overdue,
+            status=FineStatus.unpaid,
+            amount=fine_amount,
+            description=f"Overdue equipment: {equipment.name} ({overdue_days} days)",
+        )
+        db.add(fine)
+
+    # Record condition change if different
+    if condition_at_return != checkout.condition_at_checkout:
+        condition_log = EquipmentConditionLog(
+            equipment_id=equipment.id,
+            previous_condition=checkout.condition_at_checkout,
+            new_condition=condition_at_return,
+            change_reason="Return inspection",
+            notes=notes,
+            checkout_id=checkout_id,
+            recorded_by_id=staff_id,
+        )
+        db.add(condition_log)
+        equipment.condition = condition_at_return
+
+    # Update checkout
+    checkout.status = "returned"
+    checkout.returned_at = now
+    checkout.condition_at_return = condition_at_return
+    checkout.return_notes = notes
+    checkout.returned_to_id = staff_id
+
+    # Process deposit refund if deposit was collected
+    if checkout.deposit_collected and checkout.deposit_amount > Decimal("0"):
+        if refund_deposit:
+            # Calculate refund amount (full or partial)
+            if deposit_deduction_amount and deposit_deduction_amount > Decimal("0"):
+                refund_amount = max(Decimal("0"), checkout.deposit_amount - deposit_deduction_amount)
+                checkout.deposit_deduction_reason = deposit_deduction_reason or "Deduction applied"
+            else:
+                refund_amount = checkout.deposit_amount
+
+            checkout.deposit_refunded = True
+            checkout.deposit_refunded_at = now
+            checkout.deposit_refund_amount = refund_amount
+        else:
+            # No refund - full deposit kept (e.g., severe damage)
+            checkout.deposit_refunded = False
+            checkout.deposit_refund_amount = Decimal("0")
+            checkout.deposit_deduction_reason = deposit_deduction_reason or "Deposit forfeited"
+
+    # Process next reservation
+    next_reservation = await _get_next_reservation(db, equipment.id)
+    if next_reservation:
+        equipment.status = EquipmentStatus.RESERVED
+        next_reservation.status = ReservationStatus.READY_FOR_PICKUP
+        next_reservation.notified_at = now
+        next_reservation.pickup_deadline = now + timedelta(days=2)
+
+        # Create alert for ready pickup
+        alert = EquipmentAlert(
+            alert_type="reservation_ready",
+            priority="medium",
+            status="active",
+            equipment_id=equipment.id,
+            reservation_id=next_reservation.id,
+            user_id=next_reservation.user_id,
+            title=f"Equipment ready for pickup: {equipment.name}",
+            message=f"Your reserved equipment is ready. Please pick up by {next_reservation.pickup_deadline}",
+        )
+        db.add(alert)
+    else:
+        equipment.status = EquipmentStatus.AVAILABLE
+
+    # Resolve any overdue alerts
+    await _resolve_overdue_alerts(db, checkout_id)
+
+    await db.commit()
+    await db.refresh(checkout)
+    return checkout
+
+
+async def return_equipment_by_barcode(
+    db: AsyncSession,
+    barcode: str,
+    condition_at_return: EquipmentCondition,
+    staff_id: int,
+    notes: Optional[str] = None,
+    refund_deposit: bool = True,
+    deposit_deduction_amount: Optional[Decimal] = None,
+    deposit_deduction_reason: Optional[str] = None,
+) -> EquipmentCheckout:
+    """Return equipment by scanning barcode."""
+    equipment = await get_equipment_by_barcode(db, barcode)
+    if not equipment:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Equipment not found"
+        )
+
+    # Find active checkout
+    result = await db.execute(
+        select(EquipmentCheckout).where(
+            EquipmentCheckout.equipment_id == equipment.id,
+            EquipmentCheckout.status.in_(["active", "overdue"]),
+        )
+    )
+    checkout = result.scalar_one_or_none()
+
+    if not checkout:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No active checkout found for this equipment"
+        )
+
+    return await return_equipment(
+        db, checkout.id, condition_at_return, staff_id, notes,
+        refund_deposit, deposit_deduction_amount, deposit_deduction_reason
+    )
+
+
+async def renew_equipment_checkout(
+    db: AsyncSession,
+    checkout_id: int,
+    patron_id: int,
+    notes: Optional[str] = None,
+) -> EquipmentCheckout:
+    """Renew an equipment checkout."""
+    result = await db.execute(
+        select(EquipmentCheckout).where(
+            EquipmentCheckout.id == checkout_id,
+            EquipmentCheckout.user_id == patron_id,
+        ).with_for_update()
+    )
+    checkout = result.scalar_one_or_none()
+
+    if not checkout:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Checkout not found"
+        )
+
+    if checkout.status not in ["active", "overdue"]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot renew this checkout"
+        )
+
+    # Get equipment
+    equipment = await get_equipment(db, checkout.equipment_id)
+    if not equipment:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Equipment not found"
+        )
+
+    # Check renewal limit
+    if checkout.renewal_count >= equipment.max_renewals:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Renewal limit reached ({checkout.renewal_count}/{equipment.max_renewals})"
+        )
+
+    # Check for pending reservations
+    has_reservations = await _has_pending_reservations(db, equipment.id)
+    if has_reservations:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot renew: equipment has pending reservations"
+        )
+
+    # Extend due date
+    checkout.due_date = utc_now() + timedelta(days=equipment.max_checkout_days)
+    checkout.renewal_count += 1
+    checkout.last_renewed_at = utc_now()
+    checkout.status = "active"
+
+    if notes:
+        checkout.checkout_notes = (checkout.checkout_notes or "") + f"\nRenewal: {notes}"
+
+    await db.commit()
+    await db.refresh(checkout)
+    return checkout
+
+
+async def get_patron_equipment_checkouts(
+    db: AsyncSession,
+    patron_id: int,
+    include_history: bool = False,
+    page: int = 1,
+    per_page: int = 20,
+) -> Tuple[list[EquipmentCheckout], int]:
+    """Get patron's equipment checkouts."""
+    query = select(EquipmentCheckout).where(EquipmentCheckout.user_id == patron_id)
+
+    if not include_history:
+        query = query.where(EquipmentCheckout.status.in_(["active", "overdue"]))
+
+    # Count total
+    count_query = select(func.count()).select_from(query.subquery())
+    total = (await db.execute(count_query)).scalar() or 0
+
+    # Paginate
+    offset = (page - 1) * per_page
+    query = query.order_by(EquipmentCheckout.checked_out_at.desc()).offset(offset).limit(per_page)
+
+    result = await db.execute(query)
+    items = result.scalars().all()
+
+    return list(items), total
+
+
+# ============================================================================
+# Reservation Operations
+# ============================================================================
+
+
+async def create_reservation(
+    db: AsyncSession,
+    equipment_id: int,
+    patron_id: int,
+    start_date: date,
+    end_date: date,
+    purpose: Optional[str] = None,
+    notes: Optional[str] = None,
+) -> EquipmentReservation:
+    """Create equipment reservation."""
+    # Validate equipment exists
+    equipment = await get_equipment(db, equipment_id)
+    if not equipment:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Equipment not found"
+        )
+
+    # Check patron exists
+    patron_result = await db.execute(select(User).where(User.id == patron_id))
+    patron = patron_result.scalar_one_or_none()
+    if not patron or not patron.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Patron not found or inactive"
+        )
+
+    # Check agreement if required
+    if equipment.requires_agreement:
+        has_agreement, _ = await check_patron_agreement(
+            db, patron_id, equipment.equipment_type
+        )
+        if not has_agreement:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Equipment requires signed agreement before reservation"
+            )
+
+    # Check for conflicting reservations
+    conflicts = await db.execute(
+        select(EquipmentReservation).where(
+            EquipmentReservation.equipment_id == equipment_id,
+            EquipmentReservation.status.in_([
+                ReservationStatus.PENDING,
+                ReservationStatus.CONFIRMED,
+                ReservationStatus.READY_FOR_PICKUP,
+            ]),
+            or_(
+                and_(
+                    EquipmentReservation.start_date <= start_date,
+                    EquipmentReservation.end_date >= start_date,
+                ),
+                and_(
+                    EquipmentReservation.start_date <= end_date,
+                    EquipmentReservation.end_date >= end_date,
+                ),
+                and_(
+                    EquipmentReservation.start_date >= start_date,
+                    EquipmentReservation.end_date <= end_date,
+                ),
+            ),
+        )
+    )
+    conflicting = conflicts.scalars().all()
+
+    # Check for existing active reservation by this patron
+    existing = await db.execute(
+        select(EquipmentReservation).where(
+            EquipmentReservation.equipment_id == equipment_id,
+            EquipmentReservation.user_id == patron_id,
+            EquipmentReservation.status.in_([
+                ReservationStatus.PENDING,
+                ReservationStatus.CONFIRMED,
+                ReservationStatus.READY_FOR_PICKUP,
+            ]),
+        )
+    )
+    if existing.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You already have an active reservation for this equipment"
+        )
+
+    # Calculate position (queue)
+    position = len(conflicting) + 1
+
+    # Create reservation
+    reservation = EquipmentReservation(
+        equipment_id=equipment_id,
+        user_id=patron_id,
+        start_date=start_date,
+        end_date=end_date,
+        position=position,
+        purpose=purpose,
+        notes=notes,
+        status=ReservationStatus.PENDING if conflicting else ReservationStatus.CONFIRMED,
+    )
+    db.add(reservation)
+
+    await db.commit()
+    await db.refresh(reservation)
+    return reservation
+
+
+async def cancel_reservation(
+    db: AsyncSession,
+    reservation_id: int,
+    user_id: int,
+    is_staff: bool = False,
+    reason: Optional[str] = None,
+) -> EquipmentReservation:
+    """Cancel an equipment reservation."""
+    result = await db.execute(
+        select(EquipmentReservation).where(
+            EquipmentReservation.id == reservation_id
+        ).with_for_update()
+    )
+    reservation = result.scalar_one_or_none()
+
+    if not reservation:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Reservation not found"
+        )
+
+    # Only allow patron to cancel their own or staff to cancel any
+    if not is_staff and reservation.user_id != user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Cannot cancel another patron's reservation"
+        )
+
+    if reservation.status in [ReservationStatus.COMPLETED, ReservationStatus.CANCELLED]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot cancel reservation with status: {reservation.status}"
+        )
+
+    reservation.status = ReservationStatus.CANCELLED
+    reservation.cancelled_at = utc_now()
+    reservation.cancelled_by_id = user_id
+    reservation.cancellation_reason = reason
+
+    # Promote next in queue
+    await _promote_reservations(db, reservation.equipment_id)
+
+    await db.commit()
+    await db.refresh(reservation)
+    return reservation
+
+
+async def get_equipment_reservations(
+    db: AsyncSession,
+    equipment_id: int,
+    include_past: bool = False,
+) -> list[EquipmentReservation]:
+    """Get reservations for equipment."""
+    query = select(EquipmentReservation).where(
+        EquipmentReservation.equipment_id == equipment_id
+    )
+
+    if not include_past:
+        query = query.where(
+            EquipmentReservation.status.in_([
+                ReservationStatus.PENDING,
+                ReservationStatus.CONFIRMED,
+                ReservationStatus.READY_FOR_PICKUP,
+            ])
+        )
+
+    query = query.order_by(EquipmentReservation.position)
+    result = await db.execute(query)
+    return list(result.scalars().all())
+
+
+async def get_patron_reservations(
+    db: AsyncSession,
+    patron_id: int,
+    page: int = 1,
+    per_page: int = 20,
+) -> Tuple[list[EquipmentReservation], int]:
+    """Get patron's equipment reservations."""
+    query = select(EquipmentReservation).where(
+        EquipmentReservation.user_id == patron_id,
+        EquipmentReservation.status.in_([
+            ReservationStatus.PENDING,
+            ReservationStatus.CONFIRMED,
+            ReservationStatus.READY_FOR_PICKUP,
+        ]),
+    )
+
+    # Count total
+    count_query = select(func.count()).select_from(query.subquery())
+    total = (await db.execute(count_query)).scalar() or 0
+
+    # Paginate
+    offset = (page - 1) * per_page
+    query = query.order_by(EquipmentReservation.start_date).offset(offset).limit(per_page)
+
+    result = await db.execute(query)
+    items = result.scalars().all()
+
+    return list(items), total
+
+
+# ============================================================================
+# Maintenance Operations
+# ============================================================================
+
+
+async def schedule_maintenance(
+    db: AsyncSession,
+    equipment_id: int,
+    maintenance_type: MaintenanceType,
+    scheduled_date: Optional[date] = None,
+    description: Optional[str] = None,
+    staff_id: Optional[int] = None,
+) -> EquipmentMaintenance:
+    """Schedule maintenance for equipment."""
+    equipment = await get_equipment(db, equipment_id)
+    if not equipment:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Equipment not found"
+        )
+
+    maintenance = EquipmentMaintenance(
+        equipment_id=equipment_id,
+        maintenance_type=maintenance_type,
+        status=MaintenanceStatus.SCHEDULED,
+        description=description,
+        scheduled_date=scheduled_date or date.today(),
+        condition_before=equipment.condition,
+        performed_by_id=staff_id,
+    )
+    db.add(maintenance)
+
+    await db.commit()
+    await db.refresh(maintenance)
+    return maintenance
+
+
+async def start_maintenance(
+    db: AsyncSession,
+    maintenance_id: int,
+    staff_id: int,
+) -> EquipmentMaintenance:
+    """Start a scheduled maintenance."""
+    result = await db.execute(
+        select(EquipmentMaintenance).where(
+            EquipmentMaintenance.id == maintenance_id
+        ).with_for_update()
+    )
+    maintenance = result.scalar_one_or_none()
+
+    if not maintenance:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Maintenance record not found"
+        )
+
+    if maintenance.status != MaintenanceStatus.SCHEDULED:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot start maintenance with status: {maintenance.status}"
+        )
+
+    # Update equipment status
+    equipment = await get_equipment(db, maintenance.equipment_id)
+    if equipment and equipment.status == EquipmentStatus.AVAILABLE:
+        equipment.status = EquipmentStatus.IN_MAINTENANCE
+
+    maintenance.status = MaintenanceStatus.IN_PROGRESS
+    maintenance.started_at = utc_now()
+    maintenance.performed_by_id = staff_id
+
+    await db.commit()
+    await db.refresh(maintenance)
+    return maintenance
+
+
+async def complete_maintenance(
+    db: AsyncSession,
+    maintenance_id: int,
+    staff_id: int,
+    work_performed: str,
+    condition_after: EquipmentCondition,
+    issues_found: Optional[str] = None,
+    parts_cost: Decimal = Decimal("0.00"),
+    labor_cost: Decimal = Decimal("0.00"),
+    external_vendor: Optional[str] = None,
+    vendor_invoice: Optional[str] = None,
+    requires_followup: bool = False,
+    followup_notes: Optional[str] = None,
+    followup_date: Optional[date] = None,
+) -> EquipmentMaintenance:
+    """Complete a maintenance task."""
+    result = await db.execute(
+        select(EquipmentMaintenance).where(
+            EquipmentMaintenance.id == maintenance_id
+        ).with_for_update()
+    )
+    maintenance = result.scalar_one_or_none()
+
+    if not maintenance:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Maintenance record not found"
+        )
+
+    if maintenance.status not in [MaintenanceStatus.SCHEDULED, MaintenanceStatus.IN_PROGRESS]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot complete maintenance with status: {maintenance.status}"
+        )
+
+    # Update maintenance
+    maintenance.status = MaintenanceStatus.COMPLETED
+    maintenance.completed_at = utc_now()
+    maintenance.work_performed = work_performed
+    maintenance.condition_after = condition_after
+    maintenance.issues_found = issues_found
+    maintenance.parts_cost = parts_cost
+    maintenance.labor_cost = labor_cost
+    maintenance.external_vendor = external_vendor
+    maintenance.vendor_invoice = vendor_invoice
+    maintenance.requires_followup = requires_followup
+    maintenance.followup_notes = followup_notes
+    maintenance.followup_date = followup_date
+    maintenance.performed_by_id = staff_id
+
+    # Update equipment
+    equipment = await get_equipment(db, maintenance.equipment_id)
+    if equipment:
+        # Record condition change
+        if equipment.condition != condition_after:
+            condition_log = EquipmentConditionLog(
+                equipment_id=equipment.id,
+                previous_condition=equipment.condition,
+                new_condition=condition_after,
+                change_reason="Maintenance completed",
+                maintenance_id=maintenance_id,
+                recorded_by_id=staff_id,
+            )
+            db.add(condition_log)
+            equipment.condition = condition_after
+
+        # Update maintenance dates
+        equipment.last_maintenance_date = date.today()
+        if equipment.maintenance_schedule_days:
+            equipment.next_maintenance_date = date.today() + timedelta(
+                days=equipment.maintenance_schedule_days
+            )
+
+        # Check for next reservation before setting available
+        next_reservation = await _get_next_reservation(db, equipment.id)
+        if next_reservation:
+            equipment.status = EquipmentStatus.RESERVED
+            next_reservation.status = ReservationStatus.READY_FOR_PICKUP
+            next_reservation.notified_at = utc_now()
+            next_reservation.pickup_deadline = utc_now() + timedelta(days=2)
+        else:
+            equipment.status = EquipmentStatus.AVAILABLE
+
+    await db.commit()
+    await db.refresh(maintenance)
+    return maintenance
+
+
+async def get_maintenance_history(
+    db: AsyncSession,
+    equipment_id: int,
+    page: int = 1,
+    per_page: int = 20,
+) -> Tuple[list[EquipmentMaintenance], int]:
+    """Get maintenance history for equipment."""
+    query = select(EquipmentMaintenance).where(
+        EquipmentMaintenance.equipment_id == equipment_id
+    )
+
+    # Count total
+    count_query = select(func.count()).select_from(query.subquery())
+    total = (await db.execute(count_query)).scalar() or 0
+
+    # Paginate
+    offset = (page - 1) * per_page
+    query = query.order_by(EquipmentMaintenance.created_at.desc()).offset(offset).limit(per_page)
+
+    result = await db.execute(query)
+    items = result.scalars().all()
+
+    return list(items), total
+
+
+async def get_due_maintenance(
+    db: AsyncSession,
+) -> list[Equipment]:
+    """Get equipment that needs maintenance."""
+    today = date.today()
+    result = await db.execute(
+        select(Equipment).where(
+            Equipment.status != EquipmentStatus.RETIRED,
+            Equipment.next_maintenance_date <= today,
+        ).order_by(Equipment.next_maintenance_date)
+    )
+    return list(result.scalars().all())
+
+
+# ============================================================================
+# Alert Operations
+# ============================================================================
+
+
+async def get_active_alerts(
+    db: AsyncSession,
+    page: int = 1,
+    per_page: int = 50,
+    priority: Optional[str] = None,
+    alert_type: Optional[str] = None,
+) -> Tuple[list[EquipmentAlert], int]:
+    """Get active equipment alerts."""
+    query = select(EquipmentAlert).where(
+        EquipmentAlert.status.in_(["active", "acknowledged"])
+    )
+
+    if priority:
+        query = query.where(EquipmentAlert.priority == priority)
+    if alert_type:
+        query = query.where(EquipmentAlert.alert_type == alert_type)
+
+    # Count total
+    count_query = select(func.count()).select_from(query.subquery())
+    total = (await db.execute(count_query)).scalar() or 0
+
+    # Paginate with priority ordering
+    offset = (page - 1) * per_page
+    query = query.order_by(
+        # Urgent first
+        EquipmentAlert.priority.desc(),
+        EquipmentAlert.created_at.desc(),
+    ).offset(offset).limit(per_page)
+
+    result = await db.execute(query)
+    items = result.scalars().all()
+
+    return list(items), total
+
+
+async def acknowledge_alert(
+    db: AsyncSession,
+    alert_id: int,
+    staff_id: int,
+    notes: Optional[str] = None,
+) -> EquipmentAlert:
+    """Acknowledge an alert."""
+    result = await db.execute(
+        select(EquipmentAlert).where(EquipmentAlert.id == alert_id)
+    )
+    alert = result.scalar_one_or_none()
+
+    if not alert:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Alert not found"
+        )
+
+    alert.status = "acknowledged"
+    alert.acknowledged_by_id = staff_id
+    alert.acknowledged_at = utc_now()
+    if notes:
+        alert.message = (alert.message or "") + f"\nAcknowledged: {notes}"
+
+    await db.commit()
+    await db.refresh(alert)
+    return alert
+
+
+async def resolve_alert(
+    db: AsyncSession,
+    alert_id: int,
+    staff_id: int,
+    resolution_notes: str,
+) -> EquipmentAlert:
+    """Resolve an alert."""
+    result = await db.execute(
+        select(EquipmentAlert).where(EquipmentAlert.id == alert_id)
+    )
+    alert = result.scalar_one_or_none()
+
+    if not alert:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Alert not found"
+        )
+
+    alert.status = "resolved"
+    alert.resolved_by_id = staff_id
+    alert.resolved_at = utc_now()
+    alert.resolution_notes = resolution_notes
+
+    await db.commit()
+    await db.refresh(alert)
+    return alert
+
+
+async def create_overdue_alerts(
+    db: AsyncSession,
+) -> int:
+    """Create alerts for overdue equipment (called by scheduled job)."""
+    now = utc_now()
+    alerts_created = 0
+
+    # Find overdue checkouts
+    overdue_result = await db.execute(
+        select(EquipmentCheckout).where(
+            EquipmentCheckout.status.in_(["active", "overdue"]),
+            EquipmentCheckout.due_date < now,
+        )
+    )
+    overdue_checkouts = overdue_result.scalars().all()
+
+    for checkout in overdue_checkouts:
+        # Update status
+        checkout.status = "overdue"
+
+        days_overdue = (now - checkout.due_date).days
+
+        # Check for existing alert
+        existing_result = await db.execute(
+            select(EquipmentAlert).where(
+                EquipmentAlert.checkout_id == checkout.id,
+                EquipmentAlert.alert_type.in_(["overdue", "severely_overdue"]),
+                EquipmentAlert.status.in_(["active", "acknowledged"]),
+            )
+        )
+        existing_alert = existing_result.scalar_one_or_none()
+
+        # Determine priority based on days overdue
+        # Equipment overdue is more urgent than books
+        if days_overdue >= 14:
+            alert_type = "severely_overdue"
+            priority = "urgent"
+        elif days_overdue >= 7:
+            alert_type = "overdue"
+            priority = "high"
+        elif days_overdue >= 3:
+            alert_type = "overdue"
+            priority = "medium"
+        else:
+            alert_type = "overdue"
+            priority = "medium"
+
+        equipment = await get_equipment(db, checkout.equipment_id)
+        equipment_name = equipment.name if equipment else "Unknown equipment"
+
+        if existing_alert:
+            # Update existing alert
+            existing_alert.days_overdue = days_overdue
+            existing_alert.alert_type = alert_type
+            existing_alert.priority = priority
+            existing_alert.escalation_level = min(days_overdue // 7, 3)
+            existing_alert.last_escalated_at = now
+        else:
+            # Create new alert
+            alert = EquipmentAlert(
+                alert_type=alert_type,
+                priority=priority,
+                status="active",
+                equipment_id=checkout.equipment_id,
+                checkout_id=checkout.id,
+                user_id=checkout.user_id,
+                title=f"Overdue equipment: {equipment_name}",
+                message=f"Equipment {days_overdue} day(s) overdue. Patron should be contacted.",
+                days_overdue=days_overdue,
+            )
+            db.add(alert)
+            alerts_created += 1
+
+    await db.commit()
+    return alerts_created
+
+
+# ============================================================================
+# Helper Functions
+# ============================================================================
+
+
+async def _get_active_reservation(
+    db: AsyncSession,
+    equipment_id: int,
+    patron_id: int,
+) -> Optional[EquipmentReservation]:
+    """Get active reservation for patron and equipment."""
+    result = await db.execute(
+        select(EquipmentReservation).where(
+            EquipmentReservation.equipment_id == equipment_id,
+            EquipmentReservation.user_id == patron_id,
+            EquipmentReservation.status.in_([
+                ReservationStatus.CONFIRMED,
+                ReservationStatus.READY_FOR_PICKUP,
+            ]),
+        )
+    )
+    return result.scalar_one_or_none()
+
+
+async def _get_next_reservation(
+    db: AsyncSession,
+    equipment_id: int,
+) -> Optional[EquipmentReservation]:
+    """Get next pending/confirmed reservation for equipment."""
+    result = await db.execute(
+        select(EquipmentReservation).where(
+            EquipmentReservation.equipment_id == equipment_id,
+            EquipmentReservation.status.in_([
+                ReservationStatus.PENDING,
+                ReservationStatus.CONFIRMED,
+            ]),
+        ).order_by(EquipmentReservation.position)
+    )
+    return result.scalar_one_or_none()
+
+
+async def _has_pending_reservations(
+    db: AsyncSession,
+    equipment_id: int,
+) -> bool:
+    """Check if equipment has pending reservations."""
+    result = await db.execute(
+        select(func.count()).select_from(EquipmentReservation).where(
+            EquipmentReservation.equipment_id == equipment_id,
+            EquipmentReservation.status.in_([
+                ReservationStatus.PENDING,
+                ReservationStatus.CONFIRMED,
+                ReservationStatus.READY_FOR_PICKUP,
+            ]),
+        )
+    )
+    count = result.scalar() or 0
+    return count > 0
+
+
+async def _promote_reservations(
+    db: AsyncSession,
+    equipment_id: int,
+) -> None:
+    """Promote reservation positions after cancellation."""
+    result = await db.execute(
+        select(EquipmentReservation).where(
+            EquipmentReservation.equipment_id == equipment_id,
+            EquipmentReservation.status.in_([
+                ReservationStatus.PENDING,
+                ReservationStatus.CONFIRMED,
+            ]),
+        ).order_by(EquipmentReservation.position)
+    )
+    reservations = result.scalars().all()
+
+    for i, reservation in enumerate(reservations, 1):
+        reservation.position = i
+
+
+async def _resolve_overdue_alerts(
+    db: AsyncSession,
+    checkout_id: int,
+) -> None:
+    """Resolve overdue alerts for a returned checkout."""
+    result = await db.execute(
+        select(EquipmentAlert).where(
+            EquipmentAlert.checkout_id == checkout_id,
+            EquipmentAlert.alert_type.in_(["overdue", "severely_overdue"]),
+            EquipmentAlert.status.in_(["active", "acknowledged"]),
+        )
+    )
+    alerts = result.scalars().all()
+
+    for alert in alerts:
+        alert.status = "resolved"
+        alert.resolved_at = utc_now()
+        alert.resolution_notes = "Equipment returned"
