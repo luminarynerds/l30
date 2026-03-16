@@ -21,6 +21,7 @@ import { useEventsPageState } from '@/pages/events/hooks/useEventsPageState'
 import ViewToggle from './ViewToggle'
 import ExportEventsButton from './ExportEventsButton'
 import EventCard from './EventCard'
+import FeaturedEventHero from './FeaturedEventHero'
 import FeaturedEventsSection from './FeaturedEventsSection'
 import HappeningNowSection from './HappeningNowSection'
 import SeriesEventGroup from './SeriesEventGroup'
@@ -143,6 +144,13 @@ export default function EventsPage(): React.ReactElement {
     return new Date(event.start_time) < new Date()
   }, [])
 
+  // Find the first staff-featured event for the hero banner (list view, upcoming only)
+  const heroEvent = useMemo(() => {
+    if (showPastEvents || viewMode !== 'list') return null
+    if (!data) return null
+    return data.data.find(e => e.is_featured) ?? null
+  }, [data, showPastEvents, viewMode])
+
   return (
     <div className="space-y-6 events-page-container">
       {/* Utility controls */}
@@ -213,6 +221,16 @@ export default function EventsPage(): React.ReactElement {
         availableAudiences={availableAudiences}
       />
 
+      {/* Featured Event Hero Banner */}
+      {heroEvent && (
+        <FeaturedEventHero
+          event={heroEvent}
+          onEventClick={(e) => setDetailEvent(e)}
+          onRegister={(e) => setSelectedEvent(e)}
+          isRegistered={personalization.isRegistered(heroEvent.id)}
+        />
+      )}
+
       {/* Personalized Sections - only show when not viewing past events */}
       {!showPastEvents && !isLoading && data && (
         <div className="space-y-6">
@@ -278,10 +296,10 @@ export default function EventsPage(): React.ReactElement {
           {/* List View */}
           {viewMode === 'list' && (
             <>
-              {/* Featured Events Section - only for upcoming events */}
+              {/* Featured Events Section - only for upcoming events, excludes hero event */}
               {!showPastEvents && (
                 <FeaturedEventsSection
-                  events={data.data}
+                  events={data.data.filter(e => heroEvent ? e.id !== heroEvent.id : true)}
                   onEventClick={setDetailEvent}
                   onRegister={setSelectedEvent}
                 />
