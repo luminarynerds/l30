@@ -5,7 +5,7 @@ Seeds high-impact data for immediate visual impact
 """
 import sys, os, json
 from pathlib import Path
-from datetime import datetime, timedelta, timezone, date
+from datetime import datetime, timedelta, timezone, date, time
 import asyncio
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
@@ -144,50 +144,58 @@ CATALOG_ITEMS = [
      "description": "Award-winning bird-themed engine-building game."},
 ]
 
+# Helper: create a UTC datetime for a specific date + local time (assumes US Central UTC-5)
+# This ensures events show realistic local times regardless of when the seed runs
+_today = date.today()
+def _event_dt(days_offset: int, hour: int, minute: int = 0) -> datetime:
+    """Create event datetime at a specific clock time (UTC, intended for US Central display)."""
+    target_date = _today + timedelta(days=days_offset)
+    return datetime.combine(target_date, time(hour, minute), tzinfo=timezone.utc)
+
 EVENTS = [
     {"title": "Neurodivergent Book Club: Unmasking Autism Discussion", "event_type": "book_club",
-     "start_time": datetime.now(timezone.utc) + timedelta(days=7, hours=18),
-     "end_time": datetime.now(timezone.utc) + timedelta(days=7, hours=19, minutes=30),
+     "start_time": _event_dt(7, 18, 30),
+     "end_time": _event_dt(7, 20, 0),
      "location": "Main Branch Meeting Room", "max_participants": 15,
      "description": "Monthly discussion group for neurodivergent adults. This month: Devon Price's Unmasking Autism.",
      "image_url": "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=600&h=400&fit=crop&sig=1",
      "is_published": True, "requires_registration": True},
 
     {"title": "Friday Cookie Social @ Elmdale", "event_type": "social",
-     "start_time": datetime.now(timezone.utc) + timedelta(days=4, hours=14),
-     "end_time": datetime.now(timezone.utc) + timedelta(days=4, hours=16),
+     "start_time": _event_dt(4, 14, 0),
+     "end_time": _event_dt(4, 16, 0),
      "location": "Elmdale Branch", "max_participants": 50,
      "description": "Donna Fay's famous Friday cookies! This week: double chocolate chip. Come for treats, stay for community.",
      "image_url": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&h=400&fit=crop&sig=2",
      "is_published": True, "requires_registration": False},
 
     {"title": "Tech Help Tuesday: AI Literacy", "event_type": "workshop",
-     "start_time": datetime.now(timezone.utc) + timedelta(days=9, hours=10),
-     "end_time": datetime.now(timezone.utc) + timedelta(days=9, hours=12),
+     "start_time": _event_dt(9, 14, 0),
+     "end_time": _event_dt(9, 16, 0),
      "location": "Main Branch Computer Lab", "max_participants": 12,
      "description": "Learn about AI tools, ChatGPT, and how to use them safely. Beginner-friendly!",
      "image_url": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=600&h=400&fit=crop&sig=3",
      "is_published": True, "requires_registration": True},
 
     {"title": "Story Time: Sensory-Friendly Session", "event_type": "children",
-     "start_time": datetime.now(timezone.utc) + timedelta(days=5, hours=10, minutes=30),
-     "end_time": datetime.now(timezone.utc) + timedelta(days=5, hours=11, minutes=15),
+     "start_time": _event_dt(5, 10, 30),
+     "end_time": _event_dt(5, 11, 15),
      "location": "Main Branch Children's Area", "max_participants": 20,
      "description": "Stories, songs, and activities in a calm environment. Lights dimmed, volume low, movement welcome.",
      "image_url": "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=600&h=400&fit=crop&sig=4",
      "is_published": True, "requires_registration": False},
 
     {"title": "Board Game Night", "event_type": "social",
-     "start_time": datetime.now(timezone.utc) + timedelta(days=12, hours=18),
-     "end_time": datetime.now(timezone.utc) + timedelta(days=12, hours=21),
+     "start_time": _event_dt(12, 18, 0),
+     "end_time": _event_dt(12, 21, 0),
      "location": "Main Branch", "max_participants": 30,
      "description": "Try games from our collection! This week featuring Wingspan, Catan, and Ticket to Ride.",
      "image_url": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&h=400&fit=crop&sig=5",
      "is_published": True, "requires_registration": False},
 
     {"title": "Writers Circle", "event_type": "workshop",
-     "start_time": datetime.now(timezone.utc) + timedelta(days=14, hours=19),
-     "end_time": datetime.now(timezone.utc) + timedelta(days=14, hours=20, minutes=30),
+     "start_time": _event_dt(14, 18, 30),
+     "end_time": _event_dt(14, 20, 0),
      "location": "Main Branch", "max_participants": 15,
      "description": "Share your work and get supportive feedback. All genres welcome.",
      "image_url": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=600&h=400&fit=crop&sig=6",
@@ -195,8 +203,8 @@ EVENTS = [
 
     # AI Tools Class Series - linked from Digital Resources page
     {"title": "AI Tools Class: Introduction to ChatGPT", "event_type": "workshop",
-     "start_time": datetime.now(timezone.utc) + timedelta(days=10, hours=14),
-     "end_time": datetime.now(timezone.utc) + timedelta(days=10, hours=16),
+     "start_time": _event_dt(10, 14, 0),
+     "end_time": _event_dt(10, 16, 0),
      "location": "Main Branch Computer Lab", "max_participants": 12,
      "description": "Learn the basics of ChatGPT and how to write effective prompts. No experience necessary. We'll cover what AI can and can't do, privacy considerations, and hands-on practice.",
      "image_url": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&h=400&fit=crop&sig=7",
@@ -204,8 +212,8 @@ EVENTS = [
      "series_id": "ai-tools-class", "series_name": "AI Tools Class"},
 
     {"title": "AI Tools Class: Building Custom GPTs", "event_type": "workshop",
-     "start_time": datetime.now(timezone.utc) + timedelta(days=17, hours=14),
-     "end_time": datetime.now(timezone.utc) + timedelta(days=17, hours=16),
+     "start_time": _event_dt(17, 14, 0),
+     "end_time": _event_dt(17, 16, 0),
      "location": "Main Branch Computer Lab", "max_participants": 12,
      "description": "Create your own custom ChatGPT assistants for specific tasks. Build a research helper, writing coach, or any tool you need. Bring your ideas!",
      "image_url": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&h=400&fit=crop&sig=8",
@@ -213,8 +221,8 @@ EVENTS = [
      "series_id": "ai-tools-class", "series_name": "AI Tools Class"},
 
     {"title": "AI Tools Class: AI for Job Seekers", "event_type": "workshop",
-     "start_time": datetime.now(timezone.utc) + timedelta(days=24, hours=14),
-     "end_time": datetime.now(timezone.utc) + timedelta(days=24, hours=16),
+     "start_time": _event_dt(24, 14, 0),
+     "end_time": _event_dt(24, 16, 0),
      "location": "Main Branch Computer Lab", "max_participants": 12,
      "description": "Use AI tools to polish your resume, prepare for interviews, and research companies. Practical skills for your job search. Bring your resume if you have one.",
      "image_url": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&h=400&fit=crop&sig=9",
@@ -222,8 +230,8 @@ EVENTS = [
      "series_id": "ai-tools-class", "series_name": "AI Tools Class"},
 
     {"title": "AI Tools Class: Fact-Checking and AI Literacy", "event_type": "workshop",
-     "start_time": datetime.now(timezone.utc) + timedelta(days=31, hours=14),
-     "end_time": datetime.now(timezone.utc) + timedelta(days=31, hours=16),
+     "start_time": _event_dt(31, 14, 0),
+     "end_time": _event_dt(31, 16, 0),
      "location": "Main Branch Computer Lab", "max_participants": 12,
      "description": "Learn to spot AI-generated content, verify information, and use AI responsibly. Essential skills for navigating the modern information landscape.",
      "image_url": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&h=400&fit=crop&sig=10",
@@ -232,8 +240,8 @@ EVENTS = [
 
     # Sports Cards & WNBA Events
     {"title": "Sports Cards Collectors Meetup", "event_type": "social", "category": "Sports Cards",
-     "start_time": datetime.now(timezone.utc) + timedelta(days=3, hours=15),
-     "end_time": datetime.now(timezone.utc) + timedelta(days=3, hours=17),
+     "start_time": _event_dt(3, 15, 0),
+     "end_time": _event_dt(3, 17, 0),
      "location": "Main Branch Community Room", "max_participants": 40,
      "audience": "All Ages",
      "description": "Connect with other sports card collectors! Buy, sell, and trade cards. Bring your collections and negotiate your best deals. No professional dealers please.",
@@ -241,8 +249,8 @@ EVENTS = [
      "is_published": True, "requires_registration": False},
 
     {"title": "WNBA Watch Party: Championship Game", "event_type": "social", "category": "WNBA",
-     "start_time": datetime.now(timezone.utc) + timedelta(days=8, hours=19),
-     "end_time": datetime.now(timezone.utc) + timedelta(days=8, hours=22),
+     "start_time": _event_dt(8, 19, 0),
+     "end_time": _event_dt(8, 22, 0),
      "location": "Main Branch Theater", "max_participants": 100,
      "audience": "Adults",
      "description": "Join us for the WNBA Championship game! Snacks provided. Come early for good seating. Let's celebrate the best basketball on earth!",
@@ -250,8 +258,8 @@ EVENTS = [
      "is_published": True, "requires_registration": False},
 
     {"title": "Sports Card Grading Workshop", "event_type": "workshop", "category": "Sports Cards",
-     "start_time": datetime.now(timezone.utc) + timedelta(days=15, hours=14),
-     "end_time": datetime.now(timezone.utc) + timedelta(days=15, hours=16),
+     "start_time": _event_dt(15, 14, 0),
+     "end_time": _event_dt(15, 16, 0),
      "location": "Main Branch Meeting Room", "max_participants": 20,
      "audience": "Adults",
      "description": "Learn the basics of card grading! Understand condition grades (PSA, Beckett standards) and how they affect card value. Bring cards to evaluate.",
@@ -259,8 +267,8 @@ EVENTS = [
      "is_published": True, "requires_registration": True},
 
     {"title": "WNBA Trivia Night", "event_type": "social", "category": "WNBA",
-     "start_time": datetime.now(timezone.utc) + timedelta(days=22, hours=18),
-     "end_time": datetime.now(timezone.utc) + timedelta(days=22, hours=20),
+     "start_time": _event_dt(22, 18, 0),
+     "end_time": _event_dt(22, 20, 0),
      "location": "Main Branch", "max_participants": 50,
      "audience": "All Ages",
      "description": "Test your WNBA knowledge! Teams compete for prizes. Hosted by a librarian who's been watching since the league began. All skill levels welcome.",
