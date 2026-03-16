@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import { useParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Calendar, Printer, Bookmark, Settings } from 'lucide-react'
@@ -25,6 +25,8 @@ import FeaturedEventHero from './FeaturedEventHero'
 import FeaturedEventsSection from './FeaturedEventsSection'
 import HappeningNowSection from './HappeningNowSection'
 import SeriesEventGroup from './SeriesEventGroup'
+import StickyFilterBar from './StickyFilterBar'
+import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
 export default function EventsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -50,6 +52,23 @@ export default function EventsPage(): React.ReactElement {
     showMiniCalendar,
     setShowMiniCalendar,
   } = useEventsPageState(seriesSlug)
+
+  const { settings } = useAccessibility()
+  const filterSectionRef = useRef<HTMLDivElement>(null)
+
+  // Count active filters (non-empty, non-pagination values)
+  const activeFilterCount = useMemo(() => {
+    return Object.entries(filters).filter(([key, value]) => {
+      if (key === 'page' || key === 'per_page' || key === 'upcoming') return false
+      return value !== undefined && value !== '' && value !== null
+    }).length
+  }, [filters])
+
+  const scrollToFilters = useCallback(() => {
+    filterSectionRef.current?.scrollIntoView({
+      behavior: settings.reduceMotion ? 'auto' : 'smooth',
+    })
+  }, [settings.reduceMotion])
 
   // Event personalization hook for local storage of registrations, bookmarks, and preferences
   const personalization = useEventPersonalization()
@@ -210,16 +229,27 @@ export default function EventsPage(): React.ReactElement {
         <ViewToggle viewMode={viewMode} onChange={setViewMode} />
       </div>
 
-      {/* Filters */}
-      <EventFilters
-        filters={filters}
-        onChange={setFilters}
-        showPastEvents={showPastEvents}
-        onTogglePastEvents={setShowPastEvents}
-        availableTags={availableTags}
-        availableCategories={availableCategories}
-        availableAudiences={availableAudiences}
+      {/* Sticky filter bar (shows when filters scroll out of view) */}
+      <StickyFilterBar
+        filterRef={filterSectionRef}
+        activeFilterCount={activeFilterCount}
+        searchQuery={filters.search || ''}
+        onClearFilters={() => setFilters({})}
+        onExpandFilters={scrollToFilters}
       />
+
+      {/* Filters */}
+      <div ref={filterSectionRef}>
+        <EventFilters
+          filters={filters}
+          onChange={setFilters}
+          showPastEvents={showPastEvents}
+          onTogglePastEvents={setShowPastEvents}
+          availableTags={availableTags}
+          availableCategories={availableCategories}
+          availableAudiences={availableAudiences}
+        />
+      </div>
 
       {/* Featured Event Hero Banner */}
       {heroEvent && (
