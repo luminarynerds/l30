@@ -68,10 +68,19 @@ export function isNewThisWeek(createdAt: string): boolean {
 export function getCapacityUrgency(
   spotsRemaining: number | null,
   maxAttendees: number | null,
-  t: (key: string, params?: Record<string, unknown>) => string
+  t: (key: string, params?: Record<string, unknown>) => string,
+  noUrgentLanguage = false
 ): { message: string | null; level: 'critical' | 'urgent' | 'warning' | 'normal' | 'full'; ariaLabel: string | null } {
   if (spotsRemaining === null || maxAttendees === null) {
     return { message: null, level: 'normal', ariaLabel: null }
+  }
+  // When noUrgentLanguage is enabled, always return plain factual messaging
+  if (noUrgentLanguage && spotsRemaining > 0) {
+    return {
+      message: t('events.capacityNormal', { remaining: spotsRemaining, total: maxAttendees }),
+      level: 'normal' as const,
+      ariaLabel: t('events.capacityNormalAria', { remaining: spotsRemaining, total: maxAttendees }),
+    }
   }
   if (spotsRemaining === 0) return { message: t('events.capacityFull'), level: 'full', ariaLabel: t('events.capacityFullAria') }
   if (spotsRemaining === 1) return { message: t('events.capacityLast'), level: 'critical', ariaLabel: t('events.capacityLastAria') }
