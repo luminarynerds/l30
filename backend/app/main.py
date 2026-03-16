@@ -11,11 +11,11 @@ from .core.logging import setup_logging, get_logger
 from .core.monitoring import setup_sentry
 from .services.schedulers.main import init_scheduler
 from .middleware.logging_middleware import RequestLoggingMiddleware
-from .api.v1 import auth, catalog, releases, events, circulation, learning, staff, reading_minutes, cohorts, board, acquisition, inventory, reports, training, ai_settings, strategic
-from .api.v1 import reading, favorites, lifecycle, reading_programs
-from .api.v1 import ai_tools, knowledge_base, announcements, community, organization_features, learning_paths
+from .api.v1 import auth, catalog, releases, events, circulation, staff, cohorts, board, acquisition, inventory, reports, ai_settings
+from .api.v1 import reading, reading_programs
+from .api.v1 import ai_tools, announcements, community, organization_features
 from .api.v1 import metislib_ebooks, patron_requests, site_search
-from .api.v1 import rooms, system_status, panic_alert, library_agents
+from .api.v1 import rooms, system_status, panic_alert
 from .api.v1 import account_security
 from .api.v1.indie import catalog as indie_catalog, lending as indie_lending, authors as indie_authors
 from .api.v1.indie import (
@@ -27,35 +27,35 @@ from .api.v1 import (
     acquisition_external, acquisition_po, acquisition_selection, acquisition_vendors, admin, admin_analytics,
     annual_reports, api_status, audiobooks, audit_logs, audit_reversal,
     bibframe_catalog, book_challenges, book_clubs, book_clubs_patron, branches,
-    cipa_compliance, comic_cataloging, content_flags, database_subscriptions, delivery_requests,
+    cipa_compliance, content_flags, database_subscriptions, delivery_requests,
     emergency_operations, equipment, financial_reports, genealogy, genealogy_research,
     home_delivery_applications, home_delivery_deliveries, home_delivery_reports, home_delivery_volunteers, households,
     indie_admin_advanced, indie_author_dashboard, indie_discovery, indie_discovery_collections,
     indie_discovery_search, indie_reading_lists, indie_tax_compliance,
-    learning_gamification, learning_platform, learning_certificates, learning_feedback, learning_lessons,
-    learning_quizzes, makerspace, marketing_hub, navigation, notifications,
-    notification_preferences, onboarding, outreach, overdrive, overdrive_staff,
+    learning_platform, learning_feedback,
+    marketing_hub, navigation,
+    notification_preferences, onboarding, outreach,
     patron_onboarding, patron_reading_insights, permissions, pto, pto_promotion,
-    reading_certificates, reading_leaderboards, reading_lists_public, reading_prizes, rfid,
-    rfid_simulator, roles, series_management, sip2, social_sharing,
+    reading_certificates, reading_leaderboards, reading_prizes,
+    roles, social_sharing,
     staff_fines, staff_command_search, patron_segmentation, staff_makerspace, staff_patron_profile_edit,
-    staff_positivity, staff_tech_booking, state_compliance, storytime, streaming,
-    tech_booking, tech_support, unified_compliance_audit, unified_search, postgres_search, semantic_search,
-    usage_statistics, users, volunteers, walk_in_rooms, z3950_cataloging,
+    staff_positivity, staff_tech_booking, storytime,
+    tech_booking, tech_support, unified_search, semantic_search,
+    users, volunteers, walk_in_rooms, z3950_cataloging,
     indie_admin_analytics, indie_admin_audit, indie_admin_authors, indie_admin_content,
     indie_admin_financials, indie_admin_settings, interlibrary_loan, staff_message_board, stats,
     circulation_unified_router,
     attendance, audit, ban_tracker, beta_invites, book_drop,
-    compliance, ebook_access_cards, end_of_day, focus_time,
-    marketing, patron_profile, privacy, public_positivity,
-    school_reading_partnerships, support, threat_response, weeding,
+    ebook_access_cards, end_of_day, focus_time,
+    patron_profile, privacy, public_positivity,
+    school_reading_partnerships, weeding,
     cash_drawer, card_applications, computers, consortiums,
     end_of_shift, event_marketing, immigrant_services,
-    linked_data, material_cost, meeting_rooms, monitoring,
-    ollama_admin, operations_audit, patron_account, patron_communication,
-    patron_engagement, patron_preferences, print_notices, program_planning,
-    public_records, purchase_requests, report_exports, review_responses,
-    shelf_reading, shift_swap, signage, sms, sparql, staff_analytics,
+    meeting_rooms,
+    ollama_admin, operations_audit, patron_account,
+    patron_preferences, print_notices, program_planning,
+    public_records, purchase_requests, report_exports,
+    shelf_reading, shift_swap, signage, sms, staff_analytics,
     staff_lost_damaged, unified_reports, workflows,
 )
 from .api.v1 import demo
@@ -75,16 +75,16 @@ from .api.v1 import (
     feedbooks, found_items, free_ebooks, gutenberg,
     health as health_router_mod, import_routes, indie_content, indie_engagement,
     indie_marc, indie_recommendations, indie_review, indie_royalties,
-    indie_stripe_connect, intelligent_scheduling, journey_analytics, joy_capture,
-    law_enforcement, lcsh, library_documents, librivox,
-    link_health, literacy_learners, literacy_matching, literacy_outcomes,
-    literacy_tutors, manga_cataloging, manybooks, meta_tags,
-    migration_wizard, open_library, overdrive_webhooks, partner_collaboration,
+    indie_stripe_connect, journey_analytics, joy_capture,
+    library_documents, librivox,
+    literacy_learners, literacy_matching, literacy_outcomes,
+    literacy_tutors, manybooks,
+    migration_wizard, open_library, partner_collaboration,
     patron_boundaries, patron_claims_returned, patron_ws, perfectionism_antidotes,
-    professional_judgment, publishers, rubrics, scheduler_admin,
+    professional_judgment, publishers, scheduler_admin,
     standard_ebooks, strategic_admin, strategic_board,
     strategic_goals, strategic_milestones, strategic_plans,
-    task_batching, teen_volunteer, undo_operations, work_relationships,
+    task_batching, undo_operations,
 )
 from .api.v1 import print as print_router_mod
 
@@ -181,11 +181,9 @@ app.include_router(account_security.router, prefix="/api/v1")
 app.include_router(catalog.router, prefix="/api/v1")
 app.include_router(events.router, prefix="/api/v1")
 app.include_router(circulation.router, prefix="/api/v1")
-app.include_router(learning.router, prefix="/api/v1")
 app.include_router(staff_catalog.router, prefix="/api/v1")
 app.include_router(staff_rooms.router, prefix="/api/v1")
 app.include_router(staff.router, prefix="/api/v1")
-app.include_router(reading_minutes.router, prefix="/api/v1")
 app.include_router(cohorts.router, prefix="/api/v1")
 app.include_router(board.router, prefix="/api/v1")
 app.include_router(acquisition.router, prefix="/api/v1")
@@ -195,20 +193,14 @@ app.include_router(acquisition.external.router, prefix="/api/v1")
 app.include_router(acquisition.vendors.router, prefix="/api/v1")
 app.include_router(inventory.router, prefix="/api/v1")
 app.include_router(reports.router, prefix="/api/v1")
-app.include_router(training.router, prefix="/api/v1")
 app.include_router(ai_settings.router, prefix="/api/v1")
-app.include_router(strategic.router, prefix="/api/v1")
 app.include_router(reading.router, prefix="/api/v1")
 app.include_router(reading_programs.router, prefix="/api/v1")
 app.include_router(releases.router, prefix="/api/v1")
-app.include_router(favorites.router, prefix="/api/v1")
-app.include_router(lifecycle.router, prefix="/api/v1")
 app.include_router(ai_tools.router, prefix="/api/v1")
-app.include_router(knowledge_base.router, prefix="/api/v1")
 app.include_router(announcements.router, prefix="/api/v1")
 app.include_router(community.router, prefix="/api/v1")
 app.include_router(organization_features.router, prefix="/api/v1")
-app.include_router(learning_paths.router, prefix="/api/v1")
 app.include_router(metislib_ebooks.router, prefix="/api/v1")
 app.include_router(patron_requests.router, prefix="/api/v1")
 app.include_router(site_search.router, prefix="/api/v1")
@@ -224,7 +216,6 @@ app.include_router(indie_downloads.router, prefix="/api/v1")
 app.include_router(indie_accessibility.router, prefix="/api/v1")
 app.include_router(system_status.router, prefix="/api/v1")
 app.include_router(panic_alert.router, prefix="/api/v1")
-app.include_router(library_agents.router, prefix="/api/v1")
 
 # Newly registered routers
 app.include_router(admin.router, prefix="/api/v1")
@@ -240,7 +231,6 @@ app.include_router(book_clubs.router, prefix="/api/v1")
 app.include_router(book_clubs_patron.router, prefix="/api/v1")
 app.include_router(branches.router, prefix="/api/v1")
 app.include_router(cipa_compliance.router, prefix="/api/v1")
-app.include_router(comic_cataloging.router, prefix="/api/v1")
 app.include_router(content_flags.router, prefix="/api/v1")
 app.include_router(database_subscriptions.router, prefix="/api/v1")
 app.include_router(delivery_requests.router, prefix="/api/v1")
@@ -261,21 +251,13 @@ app.include_router(indie_discovery_collections.router, prefix="/api/v1")
 app.include_router(indie_discovery_search.router, prefix="/api/v1")
 app.include_router(indie_reading_lists.router, prefix="/api/v1")
 app.include_router(indie_tax_compliance.router, prefix="/api/v1")
-app.include_router(learning_gamification.router, prefix="/api/v1")
 app.include_router(learning_platform.router, prefix="/api/v1")
-app.include_router(learning_certificates.router, prefix="/api/v1")
 app.include_router(learning_feedback.router, prefix="/api/v1")
-app.include_router(learning_lessons.router, prefix="/api/v1")
-app.include_router(learning_quizzes.router, prefix="/api/v1")
-app.include_router(makerspace.router, prefix="/api/v1")
 app.include_router(marketing_hub.router, prefix="/api/v1")
 app.include_router(navigation.router, prefix="/api/v1")
-app.include_router(notifications.router, prefix="/api/v1")
 app.include_router(notification_preferences.router, prefix="/api/v1")
 app.include_router(onboarding.router, prefix="/api/v1")
 app.include_router(outreach.router, prefix="/api/v1")
-app.include_router(overdrive.router, prefix="/api/v1")
-app.include_router(overdrive_staff.router, prefix="/api/v1")
 app.include_router(patron_onboarding.router, prefix="/api/v1")
 app.include_router(patron_reading_insights.router, prefix="/api/v1")
 app.include_router(permissions.router, prefix="/api/v1")
@@ -283,13 +265,8 @@ app.include_router(pto.router, prefix="/api/v1")
 app.include_router(pto_promotion.router, prefix="/api/v1")
 app.include_router(reading_certificates.router, prefix="/api/v1")
 app.include_router(reading_leaderboards.router, prefix="/api/v1")
-app.include_router(reading_lists_public.router, prefix="/api/v1")
 app.include_router(reading_prizes.router, prefix="/api/v1")
-app.include_router(rfid.router, prefix="/api/v1")
-app.include_router(rfid_simulator.router, prefix="/api/v1")
 app.include_router(roles.router, prefix="/api/v1")
-app.include_router(series_management.router, prefix="/api/v1")
-app.include_router(sip2.router, prefix="/api/v1")
 app.include_router(social_sharing.router, prefix="/api/v1")
 app.include_router(staff_fines.router, prefix="/api/v1")
 app.include_router(staff_command_search.router, prefix="/api/v1")
@@ -298,15 +275,10 @@ app.include_router(staff_makerspace.router, prefix="/api/v1")
 app.include_router(staff_patron_profile_edit.router, prefix="/api/v1")
 app.include_router(staff_positivity.router, prefix="/api/v1")
 app.include_router(staff_tech_booking.router, prefix="/api/v1")
-app.include_router(state_compliance.router, prefix="/api/v1")
 app.include_router(storytime.router, prefix="/api/v1")
-app.include_router(streaming.router, prefix="/api/v1")
 app.include_router(tech_booking.router, prefix="/api/v1")
-app.include_router(unified_compliance_audit.router, prefix="/api/v1")
 app.include_router(unified_search.router, prefix="/api/v1")
-app.include_router(postgres_search.router, prefix="/api/v1")
 app.include_router(semantic_search.router, prefix="/api/v1")
-app.include_router(usage_statistics.router, prefix="/api/v1")
 app.include_router(users.router, prefix="/api/v1")
 app.include_router(volunteers.router, prefix="/api/v1")
 app.include_router(walk_in_rooms.router, prefix="/api/v1")
@@ -334,7 +306,6 @@ app.include_router(beta_invites.router, prefix="/api/v1")
 app.include_router(book_drop.router, prefix="/api/v1")
 app.include_router(card_applications.router, prefix="/api/v1")
 app.include_router(cash_drawer.router, prefix="/api/v1")
-app.include_router(compliance.router, prefix="/api/v1")
 app.include_router(computers.router, prefix="/api/v1")
 app.include_router(consortiums.router, prefix="/api/v1")
 app.include_router(ebook_access_cards.router, prefix="/api/v1")
@@ -343,16 +314,10 @@ app.include_router(end_of_shift.router, prefix="/api/v1")
 app.include_router(event_marketing.router, prefix="/api/v1")
 app.include_router(focus_time.router, prefix="/api/v1")
 app.include_router(immigrant_services.router, prefix="/api/v1")
-app.include_router(linked_data.router, prefix="/api/v1")
-app.include_router(marketing.router, prefix="/api/v1")
-app.include_router(material_cost.router, prefix="/api/v1")
 app.include_router(meeting_rooms.router, prefix="/api/v1")
-app.include_router(monitoring.router, prefix="/api/v1")
 app.include_router(ollama_admin.router, prefix="/api/v1")
 app.include_router(operations_audit.router, prefix="/api/v1")
 app.include_router(patron_account.router, prefix="/api/v1")
-app.include_router(patron_communication.router, prefix="/api/v1")
-app.include_router(patron_engagement.router, prefix="/api/v1")
 app.include_router(patron_preferences.router, prefix="/api/v1")
 app.include_router(patron_profile.router, prefix="/api/v1")
 app.include_router(print_notices.router, prefix="/api/v1")
@@ -362,21 +327,17 @@ app.include_router(public_positivity.router, prefix="/api/v1")
 app.include_router(public_records.router, prefix="/api/v1")
 app.include_router(purchase_requests.router, prefix="/api/v1")
 app.include_router(report_exports.router, prefix="/api/v1")
-app.include_router(review_responses.router, prefix="/api/v1")
 app.include_router(school_reading_partnerships.router, prefix="/api/v1")
 app.include_router(shelf_reading.router, prefix="/api/v1")
 app.include_router(shift_swap.router, prefix="/api/v1")
 app.include_router(signage.router, prefix="/api/v1")
 app.include_router(sms.router, prefix="/api/v1")
-app.include_router(sparql.router, prefix="/api/v1")
 app.include_router(staff_analytics.router, prefix="/api/v1")
 app.include_router(staff_lost_damaged.router, prefix="/api/v1")
 app.include_router(staff_picks.router, prefix="/api/v1")
 app.include_router(staff_patron_operations.router, prefix="/api/v1")
 app.include_router(staff_safety.router, prefix="/api/v1")
 app.include_router(staff_medical_alerts.router, prefix="/api/v1")
-app.include_router(support.router, prefix="/api/v1")
-app.include_router(threat_response.router, prefix="/api/v1")
 app.include_router(unified_reports.router, prefix="/api/v1")
 app.include_router(weeding.router, prefix="/api/v1")
 app.include_router(workflows.router, prefix="/api/v1")
@@ -410,24 +371,17 @@ app.include_router(indie_marc.router, prefix="/api/v1")
 app.include_router(indie_recommendations.router, prefix="/api/v1")
 app.include_router(indie_review.router, prefix="/api/v1")
 app.include_router(indie_royalties.router, prefix="/api/v1")
-app.include_router(intelligent_scheduling.router, prefix="/api/v1")
 app.include_router(journey_analytics.router, prefix="/api/v1")
 app.include_router(joy_capture.router, prefix="/api/v1")
-app.include_router(law_enforcement.router, prefix="/api/v1")
-app.include_router(lcsh.router, prefix="/api/v1")
 app.include_router(library_documents.router, prefix="/api/v1")
 app.include_router(librivox.router, prefix="/api/v1")
-app.include_router(link_health.router, prefix="/api/v1")
 app.include_router(literacy_learners.router, prefix="/api/v1")
 app.include_router(literacy_matching.router, prefix="/api/v1")
 app.include_router(literacy_outcomes.router, prefix="/api/v1")
 app.include_router(literacy_tutors.router, prefix="/api/v1")
-app.include_router(manga_cataloging.router, prefix="/api/v1")
 app.include_router(manybooks.router, prefix="/api/v1")
-app.include_router(meta_tags.router, prefix="/api/v1")
 app.include_router(migration_wizard.router, prefix="/api/v1")
 app.include_router(open_library.router, prefix="/api/v1")
-app.include_router(overdrive_webhooks.router, prefix="/api/v1")
 app.include_router(partner_collaboration.router, prefix="/api/v1")
 app.include_router(patron_boundaries.router, prefix="/api/v1")
 app.include_router(patron_claims_returned.router, prefix="/api/v1")
@@ -436,7 +390,6 @@ app.include_router(perfectionism_antidotes.router, prefix="/api/v1")
 app.include_router(print_router_mod.router, prefix="/api/v1")
 app.include_router(professional_judgment.router, prefix="/api/v1")
 app.include_router(publishers.router, prefix="/api/v1")
-app.include_router(rubrics.router, prefix="/api/v1")
 app.include_router(scheduler_admin.router, prefix="/api/v1")
 # staff_panic_alerts skipped — needs PanicAlertAcknowledge + other missing schemas
 app.include_router(standard_ebooks.router, prefix="/api/v1")
@@ -446,9 +399,7 @@ app.include_router(strategic_goals.router, prefix="/api/v1")
 app.include_router(strategic_milestones.router, prefix="/api/v1")
 app.include_router(strategic_plans.router, prefix="/api/v1")
 app.include_router(task_batching.router, prefix="/api/v1")
-app.include_router(teen_volunteer.router, prefix="/api/v1")
 app.include_router(undo_operations.router, prefix="/api/v1")
-app.include_router(work_relationships.router, prefix="/api/v1")
 
 # --- Batch 4: Previously unregistered sub-package routers ---
 # Board
