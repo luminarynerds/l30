@@ -237,7 +237,7 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
     return (
       <section aria-label={t('home.communityPulse.label') ?? 'Community Pulse'}>
         <div className="flex items-baseline justify-between mb-6">
-          <h2 className="font-serif text-2xl text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-xl md:text-2xl text-lsc-dark dark:text-lsc-cream">
             {t('home.communityPulse.title') ?? 'Community Pulse'}
           </h2>
         </div>
@@ -253,12 +253,12 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
   return (
     <section aria-label={t('home.communityPulse.label') ?? 'Community Pulse'}>
       {/* Section header */}
-      <div className="flex items-baseline justify-between mb-8">
+      <div className="flex items-baseline justify-between mb-6 md:mb-8">
         <div>
           <p className="font-mono text-xs tracking-[0.15em] uppercase text-earth-500 mb-2">
             {t('home.communityPulse.label') ?? 'Right now'}
           </p>
-          <h2 className="font-serif text-3xl text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-2xl md:text-3xl text-lsc-dark dark:text-lsc-cream">
             {t('home.communityPulse.title') ?? 'Community Pulse'}
           </h2>
         </div>
@@ -287,7 +287,7 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
           className="md:col-span-4 relative rounded-2xl border border-earth-200 dark:border-earth-700/30 bg-white dark:bg-earth-800/20 p-8 overflow-hidden group"
         >
           <div className="relative z-10">
-            <div className="font-serif text-7xl md:text-8xl text-sage-600 dark:text-lsc-orange tabular-nums leading-none" aria-live="polite">
+            <div className="font-serif text-5xl md:text-7xl lg:text-8xl text-sage-600 dark:text-lsc-orange tabular-nums leading-none" aria-live="polite">
               {displayValue.toLocaleString()}
             </div>
             <p className="mt-4 text-sm text-earth-600 dark:text-earth-400">

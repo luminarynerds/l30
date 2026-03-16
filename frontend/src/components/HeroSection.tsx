@@ -80,7 +80,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             </p>
           )}
           {subtitleClosing && (
-            <p className="text-lg text-earth-500 dark:text-earth-400 leading-relaxed">
+            <p className="text-base md:text-lg text-earth-500 dark:text-earth-400 leading-relaxed">
               {subtitleClosing}
             </p>
           )}
@@ -104,7 +104,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
       {/* Search */}
       <div className="max-w-2xl motion-safe:animate-hero-fade-up-3">
-        <h2 className="font-serif text-2xl text-lsc-dark dark:text-lsc-cream mb-4">
+        <h2 className="font-serif text-xl md:text-2xl text-lsc-dark dark:text-lsc-cream mb-4">
           {t('home.hero.searchLabel') || 'Explore our collection'}
         </h2>
         <div className="relative">
