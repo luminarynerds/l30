@@ -1832,6 +1832,7 @@
     "happeningToday": "Sucediendo hoy",
     "list": "Lista",
     "listView": "Vista de lista",
+    "learnMore": "Más información",
     "loadError": "No se pueden cargar los eventos en este momento.",
     "loadErrorHelp": "Por favor actualiza la página o intenta nuevamente en unos minutos. Si el problema continúa, llama al (555) 123-4567.",
     "loadingEvents": "Loading events...",
