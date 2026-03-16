@@ -2,13 +2,16 @@ import * as Sentry from "@sentry/browser"
 import { fetchApi, isApiError } from '@/lib/api-client'
 
 export interface TechClass {
-  id?: string | number
+  id?: number
   title: string
   date: string
   time: string
   location: string
   level: string
   description: string
+  instructor?: string
+  capacity?: number
+  enrolled?: number
 }
 
 export interface QuickLink {
@@ -23,22 +26,31 @@ export interface QuickAccessSection {
 }
 
 export interface TechHelpOption {
-  id?: string | number
+  id?: number
   title: string
-  icon?: string
   description: string
   schedule: string
   location?: string
   phone?: string
+  icon?: string
+}
+
+export interface TechResource {
+  id?: number
+  title: string
+  description: string
+  category: string
+  format: string
+  duration?: string
+  href?: string
+  difficulty_level?: string
 }
 
 export async function getUpcomingClasses(): Promise<TechClass[]> {
   try {
     return await fetchApi<TechClass[]>('/tech-support/classes')
   } catch (error: unknown) {
-    if (isApiError(error)) {
-      Sentry.captureException(new Error(error.detail))
-    }
+    if (isApiError(error)) Sentry.captureException(new Error(error.detail))
     return []
   }
 }
@@ -47,20 +59,26 @@ export async function getTechHelpOptions(): Promise<TechHelpOption[]> {
   try {
     return await fetchApi<TechHelpOption[]>('/tech-support/help-options')
   } catch (error: unknown) {
-    if (isApiError(error)) {
-      Sentry.captureException(new Error(error.detail))
-    }
+    if (isApiError(error)) Sentry.captureException(new Error(error.detail))
     return []
   }
 }
 
 export async function getQuickAccessSections(): Promise<QuickAccessSection[]> {
   try {
-    return await fetchApi<QuickAccessSection[]>('/tech-support/resources')
+    return await fetchApi<QuickAccessSection[]>('/tech-support/quick-links')
   } catch (error: unknown) {
-    if (isApiError(error)) {
-      Sentry.captureException(new Error(error.detail))
-    }
+    if (isApiError(error)) Sentry.captureException(new Error(error.detail))
+    return []
+  }
+}
+
+export async function getTechResources(category?: string): Promise<TechResource[]> {
+  try {
+    const params = category ? `?category=${category}` : ''
+    return await fetchApi<TechResource[]>(`/tech-support/resources${params}`)
+  } catch (error: unknown) {
+    if (isApiError(error)) Sentry.captureException(new Error(error.detail))
     return []
   }
 }

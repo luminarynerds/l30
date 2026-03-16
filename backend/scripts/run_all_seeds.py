@@ -55,6 +55,7 @@ SEED_SCRIPTS = [
     ("seed_home_delivery.py", "HomeDelivery patron delivery services"),
     ("seed_makerspace.py", "Makerspace equipment and certifications"),
     ("seed_rooms.py", "Library room reservations and bookings"),
+    ("seed_tech_support.py", "Tech support resources, classes, and help options"),
 ]
 
 

@@ -151,6 +151,10 @@ from .tech_booking import (
     TechVolunteerTutor,
     TechTopic, SkillLevel, BookingStatus, FollowUpStatus,
 )
+from .tech_support import (
+    TechHelpResource, TechClass, TechHelpOption, TechQuickLink,
+    TechResourceCategory, TechClassLevel
+)
 from .gamification import (
     Achievement,
     UserAchievement,

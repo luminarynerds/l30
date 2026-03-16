@@ -221,6 +221,9 @@ class Settings(BaseSettings):
     ace_binary_path: str = Field(default="npx", alias="ACE_BINARY_PATH")
     ace_timeout_seconds: int = Field(default=120, alias="ACE_TIMEOUT_SECONDS")
 
+    # CourtListener API (bankruptcy filing data)
+    courtlistener_api_token: str = Field(default="", alias="COURTLISTENER_API_TOKEN")
+
     class Config:
         env_file = ".env"
         extra = "ignore"

@@ -1,75 +1,147 @@
-"""Tech Support API - Help resources for patrons"""
+"""Tech Support API — classes, resources, help options, quick links from database."""
 
 from typing import List, Optional
+from datetime import datetime
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from .auth import get_optional_user
+from ...models.tech_support import (
+    TechHelpResource, TechClass, TechHelpOption, TechQuickLink
+)
+
 
 router = APIRouter(prefix="/tech-support", tags=["tech-support"])
 
 
-class HelpOption(BaseModel):
+# ---------- Schemas ----------
+
+class HelpOptionOut(BaseModel):
     id: int
     title: str
     description: str
+    schedule: str
+    location: Optional[str] = None
+    phone: Optional[str] = None
     icon: Optional[str] = None
-    category: str
+
+    model_config = {"from_attributes": True}
 
 
-class TechResource(BaseModel):
+class TechResourceOut(BaseModel):
     id: int
     title: str
     description: str
-    url: Optional[str] = None
     category: str
+    format: str
+    duration: Optional[str] = None
+    href: Optional[str] = None
     difficulty_level: Optional[str] = None
 
+    model_config = {"from_attributes": True}
 
-class TechClass(BaseModel):
+
+class TechClassOut(BaseModel):
     id: int
     title: str
     description: str
+    date: str
+    time: str
+    location: str
+    level: str
     instructor: Optional[str] = None
-    next_session: Optional[str] = None
     capacity: Optional[int] = None
     enrolled: int = 0
 
+    model_config = {"from_attributes": True}
 
-@router.get("/help-options", response_model=List[HelpOption])
+
+class QuickLinkOut(BaseModel):
+    name: str
+    url: str
+
+    model_config = {"from_attributes": True}
+
+
+class QuickAccessSectionOut(BaseModel):
+    title: str
+    icon: Optional[str] = None
+    links: List[QuickLinkOut]
+
+
+# ---------- Endpoints ----------
+
+@router.get("/help-options", response_model=List[HelpOptionOut])
 async def get_help_options(db: AsyncSession = Depends(get_db)):
     """Get available tech support help options."""
-    return [
-        {"id": 1, "title": "Computer Basics", "description": "Learn to use a computer, mouse, and keyboard", "icon": "monitor", "category": "basics"},
-        {"id": 2, "title": "Internet & Email", "description": "Browse the web and manage email accounts", "icon": "globe", "category": "basics"},
-        {"id": 3, "title": "Mobile Devices", "description": "Get help with smartphones and tablets", "icon": "smartphone", "category": "devices"},
-        {"id": 4, "title": "Printing & Scanning", "description": "Use library printers, scanners, and copiers", "icon": "printer", "category": "services"},
-        {"id": 5, "title": "eBooks & Digital Media", "description": "Download and read eBooks, audiobooks, and streaming", "icon": "book-open", "category": "digital"},
-        {"id": 6, "title": "Job Search Help", "description": "Resume writing, job applications, and interview prep", "icon": "briefcase", "category": "services"},
-    ]
+    result = await db.execute(
+        select(TechHelpOption)
+        .where(TechHelpOption.is_active == True)
+        .order_by(TechHelpOption.sort_order)
+    )
+    return result.scalars().all()
 
 
-@router.get("/resources", response_model=List[TechResource])
+@router.get("/resources", response_model=List[TechResourceOut])
 async def get_resources(category: Optional[str] = None, db: AsyncSession = Depends(get_db)):
     """Get tech support learning resources."""
-    resources = [
-        {"id": 1, "title": "Getting Started with Computers", "description": "A beginner's guide to using desktop and laptop computers", "category": "basics", "difficulty_level": "beginner"},
-        {"id": 2, "title": "Internet Safety Guide", "description": "Learn to stay safe online, recognize scams, and protect your privacy", "category": "safety", "difficulty_level": "beginner"},
-        {"id": 3, "title": "Using Library Digital Resources", "description": "Access eBooks, databases, and streaming services with your library card", "category": "digital", "difficulty_level": "beginner"},
-        {"id": 4, "title": "Smartphone Basics", "description": "Essential tips for using Android and iPhone devices", "category": "devices", "difficulty_level": "beginner"},
-    ]
+    query = select(TechHelpResource).where(TechHelpResource.is_active == True)
     if category:
-        resources = [r for r in resources if r["category"] == category]
-    return resources
+        query = query.where(TechHelpResource.category == category)
+    query = query.order_by(TechHelpResource.sort_order)
+    result = await db.execute(query)
+    return result.scalars().all()
 
 
-@router.get("/classes", response_model=List[TechClass])
+@router.get("/classes", response_model=List[TechClassOut])
 async def get_classes(db: AsyncSession = Depends(get_db)):
     """Get upcoming tech support classes."""
-    return [
-        {"id": 1, "title": "Computer Basics 101", "description": "Introduction to using computers for absolute beginners", "instructor": "Sarah Chen", "capacity": 12, "enrolled": 8},
-        {"id": 2, "title": "Internet & Email Workshop", "description": "Learn to browse the web safely and set up email", "instructor": "Marcus Rivera", "capacity": 10, "enrolled": 6},
-        {"id": 3, "title": "Smartphone Help Session", "description": "Drop-in help for smartphone and tablet questions", "instructor": "Library Staff", "capacity": 15, "enrolled": 3},
-    ]
+    result = await db.execute(
+        select(TechClass)
+        .where(TechClass.is_active == True)
+        .where(TechClass.date >= datetime.now())
+        .order_by(TechClass.date)
+    )
+    classes = result.scalars().all()
+    out = []
+    for cls in classes:
+        out.append(TechClassOut(
+            id=cls.id,
+            title=cls.title,
+            description=cls.description,
+            date=cls.date.strftime("%b %d, %Y"),
+            time=cls.date.strftime("%-I:%M %p"),
+            location=cls.location,
+            level=cls.level.value,
+            instructor=cls.instructor,
+            capacity=cls.capacity,
+            enrolled=cls.enrolled,
+        ))
+    return out
+
+
+@router.get("/quick-links", response_model=List[QuickAccessSectionOut])
+async def get_quick_links(db: AsyncSession = Depends(get_db)):
+    """Get quick access links grouped by section."""
+    result = await db.execute(
+        select(TechQuickLink)
+        .where(TechQuickLink.is_active == True)
+        .order_by(TechQuickLink.section_title, TechQuickLink.sort_order)
+    )
+    links = result.scalars().all()
+
+    sections: dict = {}
+    for link in links:
+        if link.section_title not in sections:
+            sections[link.section_title] = {
+                "title": link.section_title,
+                "icon": link.section_icon,
+                "links": [],
+            }
+        sections[link.section_title]["links"].append({
+            "name": link.name,
+            "url": link.url,
+        })
+    return list(sections.values())
