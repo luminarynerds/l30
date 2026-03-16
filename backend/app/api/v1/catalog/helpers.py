@@ -1,0 +1,378 @@
+import logging
+from typing import List
+
+from fastapi import Depends, HTTPException, status
+from sqlalchemy import func, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from ....core.cache import (
+    get_cached,
+    invalidate_catalog_cache,
+    make_cache_key,
+    set_cached,
+)
+from ....core.database import get_db
+from ....core.pagination_config import PaginationDefaults
+from ....models.catalog import CatalogImage, CatalogItem, ItemStatus, ItemType, CatalogingStatus, SensitivityLevel
+from ....models.user import User, UserRole
+from ....schemas.catalog import (
+    CatalogItemResponse,
+    DuplicateCandidate,
+    SearchFacets,
+)
+from ....services.catalog_search_service import catalog_search_service
+from ..auth import get_current_user
+
+logger = logging.getLogger(__name__)
+
+
+def _escape_ilike(value: str) -> str:
+    """Escape SQL ILIKE special characters to prevent injection."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+async def _execute_catalog_search(
+    db: AsyncSession,
+    q: str | None = None,
+    title: str | None = None,
+    author: str | None = None,
+    subject: str | None = None,
+    publication_year: int | None = None,
+    item_type: ItemType | None = None,
+    status: ItemStatus | None = None,
+    year_min: int | None = None,
+    year_max: int | None = None,
+    location: str | None = None,
+    cataloging_status: CatalogingStatus | None = None,
+    sensitivity_level: SensitivityLevel | None = None,
+    is_new: bool = False,
+    is_large_print: bool | None = None,
+    sort_by: str | None = None,
+    sort_direction: str | None = None,
+    page: int = 1,
+    per_page: int = 20,
+    current_user: User | None = None,
+    include_facets: bool = False,
+) -> dict:
+    """Shared catalog search logic used by all list/search endpoints.
+
+    Handles query building, security filtering, pagination, caching,
+    and response formatting in one place.
+    """
+    # Build cache key from all parameters
+    cache_key = make_cache_key(
+        "catalog:search",
+        query=q,
+        title=title,
+        author=author,
+        subject=subject,
+        publication_year=publication_year,
+        item_type=item_type.value if item_type else None,
+        status=status.value if status else None,
+        year_min=year_min,
+        year_max=year_max,
+        location=location,
+        cataloging_status=cataloging_status.value if cataloging_status else None,
+        sensitivity_level=sensitivity_level.value if sensitivity_level else None,
+        is_new=is_new,
+        is_large_print=is_large_print,
+        sort_by=sort_by,
+        sort_direction=sort_direction,
+        page=page,
+        per_page=per_page,
+        user_role=current_user.role.value if current_user else None,
+        include_facets=include_facets,
+    )
+
+    cached_result = await get_cached(cache_key)
+    if cached_result:
+        return cached_result
+
+    # Use selectinload to eagerly load relationships and prevent N+1
+    # queries when serialising CatalogItemResponse (checkouts, holds, etc.)
+    # NOTE: checkouts and holds tables don't exist in current schema
+    query = select(CatalogItem).options(selectinload(CatalogItem.images))
+    count_query = select(func.count(CatalogItem.id))
+
+    # Full-text search across multiple fields
+    if q:
+        search = f"%{_escape_ilike(q)}%"
+        search_filter = or_(
+            CatalogItem.title.ilike(search),
+            CatalogItem.author.ilike(search),
+            CatalogItem.description.ilike(search),
+            # CatalogItem.artist.ilike(search),  # Column not in v0.1 schema
+            # CatalogItem.director.ilike(search),  # Column not in v0.1 schema
+            CatalogItem.isbn.ilike(search),
+            CatalogItem.subjects.ilike(search),
+            # CatalogItem.brand.ilike(search),  # Column not in v0.1 schema
+        )
+        query = query.where(search_filter)
+        count_query = count_query.where(search_filter)
+
+    # Individual field filters
+    if title:
+        pattern = f"%{_escape_ilike(title)}%"
+        query = query.where(CatalogItem.title.ilike(pattern))
+        count_query = count_query.where(CatalogItem.title.ilike(pattern))
+
+    if author:
+        pattern = f"%{_escape_ilike(author)}%"
+        query = query.where(CatalogItem.author.ilike(pattern))
+        count_query = count_query.where(CatalogItem.author.ilike(pattern))
+
+    if subject:
+        pattern = f"%{_escape_ilike(subject)}%"
+        query = query.where(CatalogItem.subjects.ilike(pattern))
+        count_query = count_query.where(CatalogItem.subjects.ilike(pattern))
+
+    if publication_year is not None:
+        query = query.where(CatalogItem.publication_year == publication_year)
+        count_query = count_query.where(CatalogItem.publication_year == publication_year)
+
+    if item_type:
+        query = query.where(CatalogItem.item_type == item_type)
+        count_query = count_query.where(CatalogItem.item_type == item_type)
+
+    if status:
+        query = query.where(CatalogItem.status == status)
+        count_query = count_query.where(CatalogItem.status == status)
+
+    if year_min is not None:
+        query = query.where(CatalogItem.publication_year >= year_min)
+        count_query = count_query.where(CatalogItem.publication_year >= year_min)
+    if year_max is not None:
+        query = query.where(CatalogItem.publication_year <= year_max)
+        count_query = count_query.where(CatalogItem.publication_year <= year_max)
+
+    if location:
+        pattern = f"%{_escape_ilike(location)}%"
+        query = query.where(CatalogItem.location.ilike(pattern))
+        count_query = count_query.where(CatalogItem.location.ilike(pattern))
+
+    # Large print filter
+    if is_large_print is not None:
+        query = query.where(CatalogItem.is_large_print == is_large_print)
+        count_query = count_query.where(CatalogItem.is_large_print == is_large_print)
+
+    # Cataloging status filter - role-based visibility
+    if cataloging_status:
+        query = query.where(CatalogItem.cataloging_status == cataloging_status)
+        count_query = count_query.where(CatalogItem.cataloging_status == cataloging_status)
+    else:
+        if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
+            query = query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
+            count_query = count_query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
+
+    # Sensitivity level filter - role-based access control (DISABLED for minimal v0.1 - column not in schema)
+    # if sensitivity_level:
+    #     query = query.where(CatalogItem.sensitivity_level == sensitivity_level)
+    #     count_query = count_query.where(CatalogItem.sensitivity_level == sensitivity_level)
+    # else:
+    #     if not current_user:
+    #         query = query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
+    #         count_query = count_query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
+    # elif current_user and current_user.role == UserRole.PATRON:
+    #         query = query.where(
+    #             (CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC) |
+    #             (CatalogItem.sensitivity_level == SensitivityLevel.SENSITIVE)
+    #         )
+    #         count_query = count_query.where(
+    #             (CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC) |
+    #             (CatalogItem.sensitivity_level == SensitivityLevel.SENSITIVE)
+    #         )
+
+    # New arrivals filter
+    if is_new:
+        from datetime import datetime, timedelta, timezone
+        thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
+        query = query.where(CatalogItem.created_at >= thirty_days_ago)
+        count_query = count_query.where(CatalogItem.created_at >= thirty_days_ago)
+
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    # Compute facets from the base query (before pagination) if requested
+    facets_data = None
+    if include_facets:
+        facets = await catalog_search_service._compute_facets(db, query)
+        facets_data = facets.model_dump()
+
+    offset = (page - 1) * per_page
+
+    # Sorting
+    sort_column = CatalogItem.title
+    if sort_by == "title":
+        sort_column = CatalogItem.title
+    elif sort_by == "author":
+        sort_column = CatalogItem.author
+    elif sort_by == "year":
+        sort_column = CatalogItem.publication_year
+    elif sort_by == "relevance":
+        sort_column = CatalogItem.id
+
+    if sort_direction == "asc":
+        query = query.offset(offset).limit(per_page).order_by(sort_column.asc())
+    else:
+        query = query.offset(offset).limit(per_page).order_by(sort_column.desc())
+
+    result = await db.execute(query)
+    items = result.scalars().all()
+
+    response_data = {
+        "items": [CatalogItemResponse.model_validate(item).model_dump() for item in items],
+        "total": total,
+        "page": page,
+        "per_page": per_page,
+        "pages": (total + per_page - 1) // per_page,
+        "facets": facets_data,
+    }
+
+    await set_cached(cache_key, response_data, ttl_seconds=300)
+    return response_data
+
+
+async def _get_catalog_item_with_images(db: AsyncSession, item_id: int) -> CatalogItem:
+    """Fetch a catalog item by ID with images eagerly loaded, or raise 404."""
+    result = await db.execute(
+        select(CatalogItem)
+        .options(selectinload(CatalogItem.images))
+        .where(CatalogItem.id == item_id)
+    )
+    item = result.scalar_one_or_none()
+    if not item:
+        raise HTTPException(status_code=404, detail="Item not found")
+    return item
+
+
+async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
+    """Dependency that requires the user to have staff or admin role."""
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Staff or admin role required"
+        )
+    return current_user
+
+
+async def check_for_duplicates(
+    db: AsyncSession,
+    isbn: str | None = None,
+    title: str | None = None,
+    author: str | None = None,
+    exclude_id: int | None = None,
+) -> list[DuplicateCandidate]:
+    """
+    Check for potential duplicate catalog items.
+
+    Args:
+        db: Database session
+        isbn: ISBN to check for exact match
+        title: Title for fuzzy matching
+        author: Author for fuzzy matching
+        exclude_id: Item ID to exclude from results (for updates)
+
+    Returns:
+        List of potential duplicate candidates with match confidence scores
+    """
+    duplicates = []
+
+    # 1. ISBN exact match (highest confidence)
+    if isbn:
+        clean_isbn = isbn.replace("-", "").replace(" ", "").strip()
+        if clean_isbn:
+            query = select(CatalogItem).where(
+                func.replace(func.replace(CatalogItem.isbn, "-", ""), " ", "") == clean_isbn
+            )
+            if exclude_id:
+                query = query.where(CatalogItem.id != exclude_id)
+
+            result = await db.execute(query)
+            items = result.scalars().all()
+
+            for item in items:
+                duplicates.append(DuplicateCandidate(
+                    id=item.id,
+                    title=item.title,
+                    author=item.author,
+                    isbn=item.isbn,
+                    item_type=item.item_type,
+                    publication_year=item.publication_year,
+                    match_type="isbn",
+                    match_confidence=1.0,
+                ))
+
+    # 2. Title + Author match (high confidence)
+    if title and author and not duplicates:
+        # Clean and normalize for comparison
+        title_clean = title.lower().strip()
+        author_clean = author.lower().strip()
+
+        # Escape SQL ILIKE special characters
+        title_escaped = title_clean.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        author_escaped = author_clean.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+        query = select(CatalogItem).where(
+            func.lower(CatalogItem.title).ilike(f"%{title_escaped}%"),
+            func.lower(CatalogItem.author).ilike(f"%{author_escaped}%"),
+        )
+        if exclude_id:
+            query = query.where(CatalogItem.id != exclude_id)
+
+        result = await db.execute(query)
+        items = result.scalars().all()
+
+        for item in items:
+            # Calculate similarity (simple approach)
+            title_match = title_clean in (item.title or "").lower() or (item.title or "").lower() in title_clean
+            author_match = author_clean in (item.author or "").lower() or (item.author or "").lower() in author_clean
+
+            if title_match and author_match:
+                # Calculate confidence based on exact vs partial match
+                confidence = 0.85
+                if title_clean == (item.title or "").lower():
+                    confidence += 0.1
+                if author_clean == (item.author or "").lower():
+                    confidence += 0.05
+
+                duplicates.append(DuplicateCandidate(
+                    id=item.id,
+                    title=item.title,
+                    author=item.author,
+                    isbn=item.isbn,
+                    item_type=item.item_type,
+                    publication_year=item.publication_year,
+                    match_type="title_author",
+                    match_confidence=min(confidence, 1.0),
+                ))
+
+    # 3. Title-only match (lower confidence, only if no other matches)
+    elif title and not duplicates:
+        title_clean = title.lower().strip()
+        title_escaped = title_clean.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+        query = select(CatalogItem).where(
+            func.lower(CatalogItem.title) == title_clean
+        )
+        if exclude_id:
+            query = query.where(CatalogItem.id != exclude_id)
+
+        result = await db.execute(query)
+        items = result.scalars().all()
+
+        for item in items:
+            duplicates.append(DuplicateCandidate(
+                id=item.id,
+                title=item.title,
+                author=item.author,
+                isbn=item.isbn,
+                item_type=item.item_type,
+                publication_year=item.publication_year,
+                match_type="title",
+                match_confidence=0.6,
+            ))
+
+    # Sort by confidence descending
+    duplicates.sort(key=lambda x: x.match_confidence, reverse=True)
+
+    return duplicates[:10]  # Limit to top 10

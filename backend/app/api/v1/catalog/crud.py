@@ -1,0 +1,232 @@
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ....core.cache import invalidate_catalog_cache
+from ....core.database import get_db
+from ....core.exceptions import InternalServerError
+from ....core.error_codes import ErrorCode
+from ....core.shortcuts import get_or_404
+from ....core.rate_limit import limiter
+from ....models.catalog import CatalogItem, ItemStatus
+from ....models.user import User
+from ....schemas.catalog import (
+    BulkUpdateRequest,
+    BulkUpdateResponse,
+    CatalogItemCreate,
+    CatalogItemResponse,
+    CatalogItemUpdate,
+    DuplicateCheckRequest,
+    DuplicateCheckResponse,
+)
+from .helpers import (
+    _get_catalog_item_with_images,
+    check_for_duplicates,
+    require_staff_role,
+)
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter()
+
+
+@router.post("/check-duplicates", response_model=DuplicateCheckResponse)
+@limiter.limit("60/minute")
+async def check_catalog_duplicates(
+    request: Request,
+    check_request: DuplicateCheckRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """
+    Check for potential duplicate catalog items before creating/updating.
+
+    Checks by:
+    1. ISBN exact match (confidence: 1.0)
+    2. Title + Author match (confidence: 0.85-1.0)
+    3. Title-only exact match (confidence: 0.6)
+
+    Staff-only endpoint.
+    """
+    if not check_request.isbn and not check_request.title:
+        raise HTTPException(
+            status_code=400,
+            detail="At least ISBN or title is required for duplicate check"
+        )
+
+    duplicates = await check_for_duplicates(
+        db=db,
+        isbn=check_request.isbn,
+        title=check_request.title,
+        author=check_request.author,
+        exclude_id=check_request.exclude_id,
+    )
+
+    has_duplicates = len(duplicates) > 0
+
+    # Generate message
+    message = None
+    if has_duplicates:
+        if duplicates[0].match_type == "isbn":
+            message = f"Found {len(duplicates)} item(s) with matching ISBN"
+        elif duplicates[0].match_type == "title_author":
+            message = f"Found {len(duplicates)} item(s) with similar title and author"
+        else:
+            message = f"Found {len(duplicates)} item(s) with matching title"
+
+    return DuplicateCheckResponse(
+        has_duplicates=has_duplicates,
+        duplicates=duplicates,
+        message=message,
+    )
+
+
+@router.post("/bulk-update", response_model=BulkUpdateResponse)
+@limiter.limit("10/minute")
+async def bulk_update_catalog_items(
+    request: Request,
+    bulk_request: BulkUpdateRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """
+    Bulk update multiple catalog items.
+
+    Supports updating: status, location, subjects.
+    Maximum 100 items per request.
+
+    Staff-only endpoint.
+    """
+    allowed_fields = {"status", "location", "subjects"}
+
+    # Validate update fields
+    invalid_fields = set(bulk_request.updates.keys()) - allowed_fields
+    if invalid_fields:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid fields for bulk update: {', '.join(invalid_fields)}. Allowed: {', '.join(allowed_fields)}"
+        )
+
+    if not bulk_request.updates:
+        raise HTTPException(status_code=400, detail="No updates provided")
+
+    # Validate status if provided
+    if "status" in bulk_request.updates:
+        try:
+            ItemStatus(bulk_request.updates["status"])
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid status: {bulk_request.updates['status']}"
+            )
+
+    success_count = 0
+    failure_count = 0
+    errors = []
+
+    # Batch-load all items in a single query to avoid N+1
+    result = await db.execute(
+        select(CatalogItem).where(CatalogItem.id.in_(bulk_request.item_ids))
+    )
+    items_by_id = {item.id: item for item in result.scalars().all()}
+
+    for item_id in bulk_request.item_ids:
+        try:
+            item = items_by_id.get(item_id)
+
+            if not item:
+                failure_count += 1
+                errors.append({"id": item_id, "error": "Item not found"})
+                continue
+
+            # Apply updates
+            for field, value in bulk_request.updates.items():
+                if field == "status":
+                    item.status = ItemStatus(value)
+                else:
+                    setattr(item, field, value)
+
+            success_count += 1
+
+        except Exception as e:
+            failure_count += 1
+            errors.append({"id": item_id, "error": str(e)})
+            logger.error(f"Error updating item {item_id}: {e}")
+
+    if success_count > 0:
+        await db.commit()
+        await invalidate_catalog_cache()
+
+    return BulkUpdateResponse(
+        success_count=success_count,
+        failure_count=failure_count,
+        errors=errors,
+    )
+
+
+@router.post("/", response_model=CatalogItemResponse, status_code=status.HTTP_201_CREATED)
+async def create_catalog_item(
+    item_in: CatalogItemCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Create a new catalog item. Requires staff or admin role."""
+    item = CatalogItem(**item_in.model_dump())
+    db.add(item)
+    try:
+        await db.commit()
+        # Re-fetch with images eagerly loaded to avoid MissingGreenlet
+        item = await _get_catalog_item_with_images(db, item.id)
+
+        # Invalidate catalog search cache since results may have changed
+        await invalidate_catalog_cache()
+    except HTTPException:
+        raise
+    except Exception:
+        await db.rollback()
+        logger.exception("Failed to create catalog item")
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+
+    return item
+
+
+@router.patch("/{item_id}", response_model=CatalogItemResponse)
+async def update_catalog_item(
+    item_id: int,
+    item_in: CatalogItemUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Update a catalog item. Requires staff or admin role."""
+    item = await _get_catalog_item_with_images(db, item_id)
+
+    update_data = item_in.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(item, field, value)
+
+    await db.commit()
+    # Re-fetch with images eagerly loaded to avoid MissingGreenlet
+    item = await _get_catalog_item_with_images(db, item_id)
+
+    # Invalidate catalog search cache since item data may have changed
+    await invalidate_catalog_cache()
+
+    return item
+
+
+@router.delete("/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_catalog_item(
+    item_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff_role),
+):
+    """Delete a catalog item. Requires staff or admin role."""
+    item = await get_or_404(db, CatalogItem, item_id, "Item not found")
+
+    await db.delete(item)
+    await db.commit()
+
+    # Invalidate catalog search cache since item was removed
+    await invalidate_catalog_cache()
