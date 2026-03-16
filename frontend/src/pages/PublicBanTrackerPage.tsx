@@ -1083,7 +1083,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
       {/* ============================================================
           Hero Section
       ============================================================ */}
-      <div className="bg-gradient-to-r from-red-700 to-lsc-brown rounded-xl p-8 text-white mb-0 -mt-4">
+      <div className="bg-gradient-to-r from-red-600/90 to-lsc-brown/70 rounded-xl p-8 text-white mb-0 -mt-4">
         <div className="flex items-start gap-4">
           <ShieldAlert className="w-10 h-10 flex-shrink-0 mt-0.5 opacity-90" aria-hidden="true" />
           <div>
