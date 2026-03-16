@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from typing import Optional, List, Dict
 from decimal import Decimal
 
-from sqlalchemy import select, func, and_
+from sqlalchemy import select, func, and_, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.indie_author import (
@@ -19,8 +19,48 @@ from ..models.indie_author import (
 
 logger = logging.getLogger(__name__)
 
-# Royalty rate: $0.15 per checkout
-DEFAULT_ROYALTY_RATE = 0.15
+# Fallback if platform config table doesn't exist or has no row
+DEFAULT_ROYALTY_RATE = 0.25
+
+
+async def get_platform_config(db: AsyncSession) -> dict:
+    """Read all rate settings from indie_platform_config."""
+    try:
+        result = await db.execute(text(
+            "SELECT royalty_per_checkout, audiobook_royalty_per_checkout, "
+            "min_payout_threshold, royalty_holdback_rate, backup_withholding_rate "
+            "FROM indie_platform_config WHERE id = 1"
+        ))
+        row = result.first()
+        if row:
+            return {
+                "royalty_per_checkout": float(row[0]) if row[0] is not None else DEFAULT_ROYALTY_RATE,
+                "audiobook_royalty_per_checkout": float(row[1]) if row[1] is not None else 0.20,
+                "min_payout_threshold": float(row[2]) if row[2] is not None else 25.00,
+                "royalty_holdback_rate": float(row[3]) if row[3] is not None else 0.10,
+                "backup_withholding_rate": float(row[4]) if row[4] is not None else 0.26,
+            }
+    except Exception:
+        pass
+    return {
+        "royalty_per_checkout": DEFAULT_ROYALTY_RATE,
+        "audiobook_royalty_per_checkout": 0.20,
+        "min_payout_threshold": 25.00,
+        "royalty_holdback_rate": 0.10,
+        "backup_withholding_rate": 0.26,
+    }
+
+
+async def get_royalty_rate(db: AsyncSession) -> float:
+    """Read royalty_per_checkout from platform config."""
+    config = await get_platform_config(db)
+    return config["royalty_per_checkout"]
+
+
+async def get_audiobook_royalty_rate(db: AsyncSession) -> float:
+    """Read audiobook_royalty_per_checkout from platform config."""
+    config = await get_platform_config(db)
+    return config["audiobook_royalty_per_checkout"]
 
 
 class RoyaltyCalculationService:
@@ -32,7 +72,7 @@ class RoyaltyCalculationService:
         ebook: IndieEbook,
         author: IndieAuthor,
         db: AsyncSession,
-        rate: float = DEFAULT_ROYALTY_RATE,
+        rate: Optional[float] = None,
         notes: Optional[str] = None
     ) -> RoyaltyTransaction:
         """
@@ -43,13 +83,15 @@ class RoyaltyCalculationService:
             ebook: The IndieEbook instance
             author: The IndieAuthor instance
             db: Database session
-            rate: Royalty rate (default $0.15)
+            rate: Royalty rate (reads from platform config if not provided)
             notes: Optional notes for audit trail
 
         Returns:
             Created RoyaltyTransaction
         """
-        # Calculate royalty amount
+        # Get rate from platform config if not explicitly provided
+        if rate is None:
+            rate = await get_royalty_rate(db)
         amount = round(rate, 2)
 
         # Create transaction
@@ -97,7 +139,7 @@ class RoyaltyCalculationService:
         audiobook,
         author,
         db: AsyncSession,
-        rate: float = 0.20,
+        rate: Optional[float] = None,
         notes: Optional[str] = None
     ) -> 'RoyaltyTransaction':
         """
@@ -108,13 +150,15 @@ class RoyaltyCalculationService:
             audiobook: The IndieAudiobook instance
             author: The IndieAuthor instance
             db: Database session
-            rate: Royalty rate (default $0.20 for audiobooks, higher than ebooks)
+            rate: Royalty rate (reads from platform config if not provided)
             notes: Optional notes for audit trail
 
         Returns:
             Created RoyaltyTransaction
         """
-        # Calculate royalty amount
+        # Get rate from platform config if not explicitly provided
+        if rate is None:
+            rate = await get_audiobook_royalty_rate(db)
         amount = round(rate, 2)
 
         # Create transaction

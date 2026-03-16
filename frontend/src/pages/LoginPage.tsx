@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
-import { Eye, EyeOff, Loader2, CreditCard, Mail, AlertCircle, Shield } from 'lucide-react'
+import { useNavigate, useLocation, Link } from 'react-router-dom'
+import { Eye, EyeOff, Loader2, CreditCard, Mail, AlertCircle, Shield, BookOpen, Fingerprint } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { browseIndieCatalog } from '@/api/indie-api'
 import { useAuth } from '../contexts/AuthContext'
 import { requestMagicLink } from '../api/api'
 import { validateEmail, validateEmailLogin, validateCardLogin } from '../utils/authValidation'
@@ -405,6 +407,69 @@ export default function LoginPage(): React.ReactElement {
         <p className="text-center mt-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           {t('auth.needHelp')} <a href="/contact" className="hover:underline focus:underline text-lsc-orange dark:text-lsc-orange-light focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded">{t('auth.contactUs')}</a>
         </p>
+
+        {/* Indie Ebook Showcase */}
+        <IndieShowcase />
+      </div>
+    </div>
+  )
+}
+
+function IndieShowcase(): React.ReactElement | null {
+  const { data } = useQuery({
+    queryKey: ['login-indie-showcase'],
+    queryFn: () => browseIndieCatalog({ per_page: 6 }),
+    staleTime: 300_000,
+  })
+
+  if (!data?.items?.length) return null
+
+  return (
+    <div className="mt-10 pt-8 border-t border-lsc-border/50 dark:border-earth-700/50">
+      <div className="text-center mb-5">
+        <div className="flex items-center justify-center gap-2 mb-2">
+          <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+          <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            Indie Author Collection
+          </h2>
+        </div>
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          Borrow local stories for free. Every checkout supports the author.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-6 gap-2 mb-4">
+        {data.items.slice(0, 6).map((ebook) => (
+          <div key={ebook.id} className="group relative">
+            {ebook.cover_url ? (
+              <img
+                src={ebook.cover_url}
+                alt={ebook.title}
+                className="w-full aspect-[2/3] rounded-lg object-cover shadow-sm group-hover:shadow-md transition-shadow"
+              />
+            ) : (
+              <div className="w-full aspect-[2/3] rounded-lg bg-lsc-cream dark:bg-earth-800 flex items-center justify-center">
+                <BookOpen className="w-6 h-6 text-lsc-dark/20" />
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div className="flex items-center justify-center gap-2 px-4 py-3 bg-earth-50 dark:bg-earth-800/50 rounded-xl">
+        <Fingerprint className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+          Protected by <strong className="font-semibold text-lsc-dark/80 dark:text-lsc-cream/80">Social DRM</strong> — invisible forensic watermarks trace every download to protect authors while keeping your reading experience friction-free.
+        </p>
+      </div>
+
+      <div className="text-center mt-3">
+        <Link
+          to="/indie"
+          className="text-sm text-lsc-orange hover:underline font-medium"
+        >
+          Browse the collection →
+        </Link>
       </div>
     </div>
   )
