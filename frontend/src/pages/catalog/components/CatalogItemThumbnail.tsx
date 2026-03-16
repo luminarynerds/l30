@@ -40,31 +40,31 @@ const ITEM_TYPE_ICONS: Record<string, LucideIcon> = {
 }
 
 const THEME_KEYWORDS: [string[], { from: string; to: string }][] = [
-  [['mystery', 'detective', 'crime', 'thriller', 'suspense'], { from: 'from-blue-800', to: 'to-purple-900' }],
-  [['romance', 'love', 'heart', 'wedding', 'kiss'], { from: 'from-pink-400', to: 'to-rose-600' }],
-  [['science', 'space', 'cosmos', 'physics', 'quantum'], { from: 'from-indigo-500', to: 'to-cyan-600' }],
-  [['history', 'war', 'ancient', 'empire', 'civil'], { from: 'from-amber-500', to: 'to-orange-700' }],
-  [['cooking', 'recipe', 'food', 'kitchen', 'baking'], { from: 'from-green-500', to: 'to-emerald-700' }],
+  [['mystery', 'detective', 'crime', 'thriller', 'suspense'], { from: 'from-blue-500', to: 'to-purple-600' }],
+  [['romance', 'love', 'heart', 'wedding', 'kiss'], { from: 'from-pink-400', to: 'to-rose-500' }],
+  [['science', 'space', 'cosmos', 'physics', 'quantum'], { from: 'from-indigo-400', to: 'to-cyan-500' }],
+  [['history', 'war', 'ancient', 'empire', 'civil'], { from: 'from-amber-400', to: 'to-orange-500' }],
+  [['cooking', 'recipe', 'food', 'kitchen', 'baking'], { from: 'from-green-400', to: 'to-emerald-500' }],
   [['children', 'kids', 'baby', 'toddler', 'young'], { from: 'from-sky-400', to: 'to-violet-500' }],
-  [['fantasy', 'magic', 'dragon', 'wizard', 'quest'], { from: 'from-purple-500', to: 'to-indigo-700' }],
-  [['horror', 'ghost', 'dark', 'haunted', 'zombie'], { from: 'from-slate-600', to: 'to-gray-900' }],
-  [['nature', 'garden', 'animal', 'wildlife', 'plant'], { from: 'from-emerald-400', to: 'to-teal-700' }],
-  [['music', 'song', 'band', 'guitar', 'piano'], { from: 'from-fuchsia-400', to: 'to-pink-600' }],
+  [['fantasy', 'magic', 'dragon', 'wizard', 'quest'], { from: 'from-purple-400', to: 'to-indigo-500' }],
+  [['horror', 'ghost', 'dark', 'haunted', 'zombie'], { from: 'from-slate-600', to: 'to-gray-800' }],
+  [['nature', 'garden', 'animal', 'wildlife', 'plant'], { from: 'from-emerald-400', to: 'to-teal-600' }],
+  [['music', 'song', 'band', 'guitar', 'piano'], { from: 'from-fuchsia-400', to: 'to-pink-500' }],
   [['technology', 'computer', 'digital', 'program', 'code'], { from: 'from-cyan-400', to: 'to-blue-600' }],
   [['art', 'painting', 'drawing', 'creative'], { from: 'from-rose-400', to: 'to-orange-500' }],
-  [['health', 'wellness', 'fitness', 'exercise', 'yoga'], { from: 'from-lime-400', to: 'to-green-600' }],
-  [['travel', 'adventure', 'journey', 'explore'], { from: 'from-teal-400', to: 'to-cyan-700' }],
-  [['business', 'finance', 'money', 'market'], { from: 'from-slate-500', to: 'to-blue-800' }],
+  [['health', 'wellness', 'fitness', 'exercise', 'yoga'], { from: 'from-lime-400', to: 'to-green-500' }],
+  [['travel', 'adventure', 'journey', 'explore'], { from: 'from-teal-400', to: 'to-cyan-600' }],
+  [['business', 'finance', 'money', 'market'], { from: 'from-slate-500', to: 'to-blue-700' }],
 ]
 
 const FALLBACK_GRADIENTS: { from: string; to: string }[] = [
-  { from: 'from-orange-400', to: 'to-amber-600' },
-  { from: 'from-indigo-400', to: 'to-violet-600' },
-  { from: 'from-teal-400', to: 'to-emerald-600' },
-  { from: 'from-rose-400', to: 'to-pink-600' },
-  { from: 'from-sky-400', to: 'to-blue-600' },
-  { from: 'from-amber-400', to: 'to-orange-600' },
-  { from: 'from-violet-400', to: 'to-purple-600' },
+  { from: 'from-orange-400', to: 'to-amber-500' },
+  { from: 'from-indigo-400', to: 'to-violet-500' },
+  { from: 'from-teal-400', to: 'to-emerald-500' },
+  { from: 'from-rose-400', to: 'to-pink-500' },
+  { from: 'from-sky-400', to: 'to-blue-500' },
+  { from: 'from-amber-400', to: 'to-orange-500' },
+  { from: 'from-violet-400', to: 'to-purple-500' },
 ]
 
 function getTheme(title: string, itemType?: string): ThemeMatch {
@@ -120,7 +120,7 @@ export default function CatalogItemThumbnail({
       >
         {initial}
       </span>
-      <Icon aria-hidden="true" className={`${s.icon} text-white/90 relative z-10 drop-shadow-sm`} />
+      <Icon aria-hidden="true" className={`${s.icon} text-white relative z-10 drop-shadow-md`} />
     </div>
   )
 }
