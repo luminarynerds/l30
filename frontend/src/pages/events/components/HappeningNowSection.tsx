@@ -89,7 +89,7 @@ export default function HappeningNowSection({
             <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               {t('events.thisWeek')}
             </h2>
-            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-earth-500 text-white">
+            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-cream-100 text-earth-700 dark:bg-earth-700 dark:text-cream-100">
               {t('events.eventCount', { count: thisWeekEvents.length })}
             </span>
           </div>
