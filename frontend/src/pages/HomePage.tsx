@@ -179,7 +179,7 @@ export default function HomePage(): React.ReactElement {
   )?.filter((a) => !dismissedIds.includes(a.id))
 
   return (
-    <div className="space-y-20">
+    <div className="space-y-12 md:space-y-20">
       {/* Hero + Search - Primary entry point */}
       <HeroSection
         onSearch={(query) => {
@@ -233,9 +233,9 @@ export default function HomePage(): React.ReactElement {
 
       {/* Personalized welcome + account quick actions for logged-in patrons */}
       {isAuthenticated && user?.onboarding_completed_at && (
-        <section className="bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-orange/20 dark:border-lsc-orange/10">
+        <section className="bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl p-4 md:p-6 border border-lsc-orange/20 dark:border-lsc-orange/10">
           <div className="flex items-baseline justify-between mb-4">
-            <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif font-bold text-base md:text-lg text-lsc-dark dark:text-lsc-cream">
               {t('home.welcome.greeting', { name: user.first_name })}
             </h2>
             <Link
@@ -304,12 +304,12 @@ export default function HomePage(): React.ReactElement {
       <div className="l30-separator" aria-hidden="true" />
 
       {/* Intent-based service discovery */}
-      <section className="content-below-fold">
-        <div className="mb-10">
-          <h2 className="font-serif text-3xl text-lsc-dark dark:text-lsc-cream">
+      <section>
+        <div className="mb-6 md:mb-10">
+          <h2 className="font-serif text-2xl md:text-3xl text-lsc-dark dark:text-lsc-cream">
             {t('home.quickLinks.title')}
           </h2>
-          <p className="text-base text-earth-600 dark:text-earth-400 mt-2">
+          <p className="text-sm md:text-base text-earth-600 dark:text-earth-400 mt-2">
             {t('home.quickLinks.subtitle')}
           </p>
         </div>
@@ -317,12 +317,12 @@ export default function HomePage(): React.ReactElement {
         {/* Get Your Card — standalone CTA */}
         <Link
           to="/card-application"
-          className="flex items-center justify-between gap-4 p-6 mb-8 rounded-2xl bg-lsc-orange/90 hover:bg-lsc-orange text-lsc-dark dark:text-lsc-cream transition-all duration-300 shadow-glow-rose group"
+          className="flex items-center justify-between gap-4 p-4 md:p-6 mb-8 rounded-2xl bg-lsc-orange/90 hover:bg-lsc-orange text-lsc-dark dark:text-lsc-cream transition-all duration-300 shadow-glow-rose group"
         >
           <div className="flex items-center gap-4">
             <CreditCard className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
             <div>
-              <span className="font-serif text-xl">{t('home.quickLinks.libraryCard.title')}</span>
+              <span className="font-serif text-lg md:text-xl">{t('home.quickLinks.libraryCard.title')}</span>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-0.5">{t('home.quickLinks.libraryCard.description')}</p>
             </div>
           </div>
@@ -330,7 +330,7 @@ export default function HomePage(): React.ReactElement {
         </Link>
 
         {/* Grouped intent sections — scroll-reveal with staggered cards */}
-        <div ref={intentsRef} className="space-y-12">
+        <div ref={intentsRef} className="space-y-8 md:space-y-12">
           {intentGroups.map((group) => (
             <div key={group.key}>
               <h3 className="font-mono text-xs tracking-[0.15em] uppercase text-earth-500 dark:text-earth-500 mb-4">
@@ -344,7 +344,7 @@ export default function HomePage(): React.ReactElement {
                     className="card-lift group flex flex-col p-5 rounded-xl bg-white dark:bg-earth-800/40 border border-earth-200 dark:border-earth-700/30 hover:border-sage-400 dark:hover:border-lsc-orange/40 hover:bg-earth-50 dark:hover:bg-earth-800/70 transition-all duration-300"
                   >
                     <item.icon className="w-5 h-5 text-sage-700 dark:text-lsc-orange mb-3" aria-hidden="true" />
-                    <span className="font-serif text-base text-lsc-dark dark:text-lsc-cream group-hover:text-sage-600 dark:group-hover:text-lsc-orange transition-colors duration-300">
+                    <span className="font-serif text-sm md:text-base text-lsc-dark dark:text-lsc-cream group-hover:text-sage-600 dark:group-hover:text-lsc-orange transition-colors duration-300">
                       {t(item.titleKey)}
                     </span>
                     <span className="text-sm text-earth-600 dark:text-earth-400 mt-1.5 line-clamp-2">
@@ -359,7 +359,7 @@ export default function HomePage(): React.ReactElement {
       </section>
 
       {/* Not sure where to start + quiet lifeline */}
-      <section ref={lifelineRef} className="content-below-fold grid md:grid-cols-2 gap-4 scroll-reveal">
+      <section ref={lifelineRef} className="grid md:grid-cols-2 gap-4 scroll-reveal">
         {/* Not sure where to start */}
         <Link
           to="/ask-librarian"
@@ -399,14 +399,14 @@ export default function HomePage(): React.ReactElement {
       </section>
 
       {/* Library of Things - Compact summary card */}
-      <section ref={thingsRef} className="content-below-fold card-lift bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-orange/30 dark:border-lsc-orange/20 shadow-sm scroll-reveal">
+      <section ref={thingsRef} className="card-lift bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-orange/30 dark:border-lsc-orange/20 shadow-sm scroll-reveal">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
               <Package className="h-6 w-6 text-sage-800 dark:text-lsc-orange-light" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
+              <h2 className="font-serif font-bold text-lg md:text-xl text-lsc-dark dark:text-lsc-cream">
                 {t('home.nonBookLending.title')}
               </h2>
               <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1 max-w-2xl">
@@ -427,11 +427,11 @@ export default function HomePage(): React.ReactElement {
       </section>
 
       {/* Discovery Section - What's happening now */}
-      <section ref={discoveryRef} className={`content-below-fold grid ${upcomingEvent ? 'md:grid-cols-2' : 'md:grid-cols-1'} gap-6 scroll-reveal`}>
+      <section ref={discoveryRef} className={`grid ${upcomingEvent ? 'md:grid-cols-2' : 'md:grid-cols-1'} gap-6 scroll-reveal`}>
         {/* Upcoming Event - Hero card styling (hidden when no events) */}
         {upcomingEvent && (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-2 border-lsc-orange dark:border-lsc-orange shadow-md hover:shadow-lg motion-safe:transition-all">
-            <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border-2 border-lsc-orange dark:border-lsc-orange shadow-md hover:shadow-lg motion-safe:transition-all">
+            <h2 className="font-serif font-bold text-base md:text-lg text-lsc-dark dark:text-lsc-cream mb-4">
               {t('home.featured.comingUp')}
             </h2>
             <div className="flex gap-4">
@@ -462,8 +462,8 @@ export default function HomePage(): React.ReactElement {
         )}
 
         {/* New in Catalog */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-border dark:border-earth-700">
+          <h2 className="font-serif font-bold text-base md:text-lg text-lsc-dark dark:text-lsc-cream mb-4">
             {t('home.featured.justAdded')}
           </h2>
           <div className="space-y-3">
@@ -491,7 +491,7 @@ export default function HomePage(): React.ReactElement {
       </section>
 
       {/* Bottom — the feeling you leave with */}
-      <section ref={closingRef} className="content-below-fold text-center py-4 scroll-reveal">
+      <section ref={closingRef} className="text-center py-4 scroll-reveal">
         <p className="font-serif text-xl md:text-2xl font-bold text-gradient-warm max-w-2xl mx-auto leading-snug">
           {t('home.closing.statement')}
         </p>
