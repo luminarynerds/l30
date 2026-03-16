@@ -336,7 +336,7 @@ async function syncOperation(
     }
 
     // Handle other errors
-    const errorText = await response.text().catch(() => 'Unknown error')
+    const errorText = await response.text().catch(() => 'a sync issue')
     if (operation.retryCount >= MAX_RETRIES) {
       operation.status = 'failed'
       operation.error = `Failed after ${MAX_RETRIES} attempts: ${errorText}`

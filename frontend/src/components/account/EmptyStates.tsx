@@ -223,7 +223,7 @@ export const ErrorState: React.FC<{
   description?: string
   onRetry?: () => void
 }> = ({
-  title = "Something went wrong",
+  title = "We hit a snag",
   description = "We couldn't load this section. This might be a temporary issue.",
   onRetry,
 }) => (

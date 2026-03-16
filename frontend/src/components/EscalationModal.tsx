@@ -72,7 +72,7 @@ export default function EscalationModal({
         if (error.status === 400) {
           errorMessage = 'Invalid form data. Please check and try again.'
         } else if (error.status === 401) {
-          errorMessage = 'You must be logged in to submit a support request.'
+          errorMessage = 'Please sign in to submit a support request.'
         } else if (error.status === 429) {
           errorMessage = 'Too many requests. Please wait a moment and try again.'
         } else if (error.status >= 500) {

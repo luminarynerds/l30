@@ -50,7 +50,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
       <div className="min-h-screen flex items-center justify-center bg-cream-50">
         <div className="text-center">
           <AlertTriangle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">Access Denied</h1>
+          <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">Staff-Only Area</h1>
           <p className="text-earth-600 dark:text-earth-300">{t('staffPanicAlerts.youDoNotHavePermission')}</p>
         </div>
       </div>

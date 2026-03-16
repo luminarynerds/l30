@@ -51,7 +51,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
           return await action()
         } catch (error: unknown) {
           Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-          toast.error('Action failed')
+          toast.error("That action didn't go through. Please try again.")
           return null
         } finally {
           setIsLoading(false)
@@ -119,10 +119,10 @@ export function useUndoableAction(): UseUndoableActionReturn {
         toast.error(
           error instanceof Error
             ? error.message
-            : 'Action failed'
+            : "That action didn't go through. Please try again."
         )
         throw new UndoActionError(
-          error instanceof Error ? error.message : 'Action failed'
+          error instanceof Error ? error.message : "That action didn't go through. Please try again."
         )
       } finally {
         setIsLoading(false)
@@ -143,7 +143,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
         toastIdRef.current = null
       } catch (error: unknown) {
         Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-        toast.error('Failed to undo action')
+        toast.error("We couldn't undo that action. Please try again or contact staff for help.")
       } finally {
         setIsLoading(false)
       }
@@ -153,7 +153,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
 
   const undo = useCallback(async () => {
     if (!lastAction) {
-      toast.error('Nothing to undo')
+      toast.error("There's nothing to undo right now.")
       return
     }
 

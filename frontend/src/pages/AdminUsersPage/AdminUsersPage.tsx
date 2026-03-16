@@ -35,7 +35,7 @@ export default function AdminUsersPage(): React.ReactElement {
         <div className="max-w-4xl mx-auto px-4 text-center">
           <Shield className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
-            Access Denied
+            Staff-Only Area
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
             Admin access required

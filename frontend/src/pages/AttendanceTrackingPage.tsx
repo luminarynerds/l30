@@ -76,7 +76,7 @@ export default function AttendanceTrackingPage() {
   if (!user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-12 text-center">
-        <h1 className="text-2xl font-bold text-red-700 dark:text-red-400">Access Denied</h1>
+        <h1 className="text-2xl font-bold text-earth-700 dark:text-earth-300">Staff-Only Area</h1>
         <p className="mt-2 text-gray-600 dark:text-gray-400">{t('attendanceTracking.staffOrAdminAccessRequired')}</p>
       </div>
     )

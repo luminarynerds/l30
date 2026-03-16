@@ -54,7 +54,7 @@ export default function DmcaNoticePage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.sworn_statement) {
-      toast.error(t('dmca.swornRequired', 'You must agree to the sworn statement'))
+      toast.error(t('dmca.swornRequired', 'Please agree to the sworn statement to continue'))
       return
     }
     if (!form.ebook_id || isNaN(Number(form.ebook_id))) {

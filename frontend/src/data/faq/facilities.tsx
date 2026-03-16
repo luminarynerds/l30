@@ -200,7 +200,7 @@ export const facilitiesCategory: FAQCategory = {
             <li>Large or complex prints may take several hours</li>
             <li>Filament is provided — you don't need to supply your own</li>
             <li>A small material fee may apply for large prints</li>
-            <li>You must be 3D printer certified to submit jobs</li>
+            <li>3D printer certification is needed to submit jobs</li>
           </ul>
         </div>
       ),

@@ -487,7 +487,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       playSound('error');
       setErrors([...errors, {
         barcode: lastItem.barcode,
-        message: t('streamlinedCheckout.failedToUndoScan') + (error.message || 'Unknown error'),
+        message: t('streamlinedCheckout.failedToUndoScan') + (error.message || 'an unexpected issue'),
         type: 'invalid',
         timestamp: Date.now()
       }]);

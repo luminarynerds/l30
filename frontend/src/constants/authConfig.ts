@@ -71,7 +71,7 @@ export const AUTH_CONFIG = {
   VALIDATION_MESSAGES: {
     EMAIL_REQUIRED: "We'll need your email to keep you updated on your account",
     EMAIL_INVALID: "That email doesn't look quite right. It should look something like: name@example.com",
-    PASSWORD_REQUIRED: "Don't forget your password!",
+    PASSWORD_REQUIRED: "Please enter your password",
     PASSWORD_TOO_SHORT: "Your password needs to be at least 8 characters - a bit longer for better security!",
     PASSWORD_NEEDS_DIGIT: 'Add a number to your password (0-9) to make it stronger',
     PASSWORD_TOO_COMMON: "That password is too easy to guess. Try something more unique that only you would know!",

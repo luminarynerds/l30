@@ -56,7 +56,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
         setTimeout(() => onSuccess(), 1500);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred');
+      setError(err instanceof Error ? err.message : "We couldn't link that account. Please check the details and try again.");
     } finally {
       setLoading(false);
     }

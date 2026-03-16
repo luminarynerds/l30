@@ -100,7 +100,7 @@ export function useFormModal<T extends Record<string, any>>({
         await callback(formData)
         onSuccess?.()
       } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : 'An error occurred'
+        const message = error instanceof Error ? error.message : "Something didn't work as expected. Please try again."
         setErrors((prev) => ({ ...prev, submit: message }))
       } finally {
         setLoading(false)

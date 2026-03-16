@@ -1376,7 +1376,7 @@ export default function AdminCannabisPage(): React.ReactElement {
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-20">
         <div className="max-w-md mx-auto px-4 text-center">
           <AlertTriangle className="w-16 h-16 text-lsc-dark/40 dark:text-lsc-cream/70 mx-auto mb-4" aria-hidden="true" />
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Access Denied</h1>
+          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
           <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
             Staff or administrator access is required to view this page.
           </p>

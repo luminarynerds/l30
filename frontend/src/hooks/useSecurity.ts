@@ -24,7 +24,7 @@ export function useSessions(token: string | null) {
       const data = await getSessions(token)
       setSessions(data.sessions)
     } catch (_err) {
-      toast.error('Unable to load active sessions')
+      toast.error("We're having trouble loading your active sessions. Please refresh the page.")
     } finally {
       setLoading(false)
     }
@@ -38,7 +38,7 @@ export function useSessions(token: string | null) {
       toast.success('Session revoked successfully')
       await fetch()
     } catch (_err) {
-      toast.error('Failed to revoke session')
+      toast.error("We couldn't revoke that session. Please try again.")
     } finally {
       setRevokingId(null)
     }
@@ -52,7 +52,7 @@ export function useSessions(token: string | null) {
       toast.success(result.message)
       await fetch()
     } catch (_err) {
-      toast.error('Failed to revoke sessions')
+      toast.error("We couldn't revoke those sessions. Please try again.")
     } finally {
       setRevokingAll(false)
     }
@@ -100,7 +100,7 @@ export function usePasswordChange(token: string | null) {
         toast.success('Password changed successfully')
         return true
       } catch (_err) {
-        toast.error(_err instanceof Error ? _err.message : 'Failed to change password')
+        toast.error(_err instanceof Error ? _err.message : "We couldn't update your password. Please try again.")
         return false
       } finally {
         setIsChanging(false)

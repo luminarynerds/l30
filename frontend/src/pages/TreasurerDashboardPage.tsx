@@ -100,7 +100,7 @@ export default function TreasurerDashboardPage() {
       <div className="min-h-screen bg-gradient-to-br from-lsc-cream to-lsc-cream/50 dark:from-earth-900 dark:to-earth-900/50 flex items-center justify-center">
         <div className="text-center">
           <Lock className="w-16 h-16 text-red-600 dark:text-red-400 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Access Denied</h1>
+          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Staff-Only Area</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('treasurerDashboard.youDonTHavePermission')}</p>
         </div>
       </div>

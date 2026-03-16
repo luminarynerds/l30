@@ -51,10 +51,10 @@ export function AccessDenied() {
     <div className="flex flex-col items-center justify-center min-h-screen bg-lsc-cream dark:bg-lsc-dark">
       <div className="text-center">
         <h1 className="text-4xl font-bold text-lsc-dark dark:text-white mb-4">
-          Access Denied
+          Staff-Only Area
         </h1>
         <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70 mb-8">
-          You don't have permission to access this page.
+          This page is available to authorized staff. If you need access, please contact your administrator.
         </p>
         <a
           href="/"
