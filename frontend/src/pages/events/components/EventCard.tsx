@@ -5,6 +5,7 @@ import { useCountdown } from '@/pages/events/hooks/useCountdown'
 import { getCategoryColorClasses, getCategoryBorderClasses, getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
 import { formatTime } from '@/pages/events/utils/formatters'
 import { getCapacityUrgency, isNewThisWeek } from '@/pages/events/utils/eventsPageUtils'
+import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import QuickViewPopover from './QuickViewPopover'
 import EventImagePlaceholder from './EventImagePlaceholder'
 import type { Event } from '@/api/api'
@@ -21,6 +22,7 @@ export interface EventCardProps {
 
 export default function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = false, onToggleBookmark, isRegistered = false }: EventCardProps): React.ReactElement {
   const { t } = useTranslation()
+  const { settings } = useAccessibility()
   const [showQuickView, setShowQuickView] = useState(false)
   const [imageError, setImageError] = useState(false)
   const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -31,8 +33,8 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
   // Check if event is new (created within last 7 days)
   const isNew = event.created_at && isNewThisWeek(event.created_at)
 
-  // Get capacity urgency info
-  const capacityInfo = getCapacityUrgency(event.spots_remaining, event.max_attendees, t)
+  // Get capacity urgency info (pass noUrgentLanguage to suppress urgency framing)
+  const capacityInfo = getCapacityUrgency(event.spots_remaining, event.max_attendees, t, settings.noUrgentLanguage)
   const isFull = capacityInfo.level === 'full'
 
   const handleMouseEnter = useCallback(() => {
@@ -244,7 +246,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                     </span>
                   )}
 
-                  {event.registration_count > 0 && (
+                  {!settings.noFOMO && event.registration_count > 0 && (
                     <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
                       {t('events.registeredCount', { count: event.registration_count })}
                     </span>
