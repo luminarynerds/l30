@@ -118,7 +118,6 @@ from .api.v1.legal import (
 from .api.v1.staff import (
     collection_alerts as staff_collection_alerts, directory as staff_directory,
     error_recovery as staff_error_recovery, knowledge as staff_knowledge,
-    medical_emergency_alerts as staff_medical_emergency_alerts,
     outreach as staff_outreach, patrons_account as staff_patrons_account,
     reports as staff_reports, staff_search as staff_staff_search,
     training as staff_training_sub,
@@ -228,10 +227,6 @@ app.include_router(panic_alert.router, prefix="/api/v1")
 app.include_router(library_agents.router, prefix="/api/v1")
 
 # Newly registered routers
-app.include_router(acquisition_external.router, prefix="/api/v1")
-app.include_router(acquisition_po.router, prefix="/api/v1")
-app.include_router(acquisition_selection.router, prefix="/api/v1")
-app.include_router(acquisition_vendors.router, prefix="/api/v1")
 app.include_router(admin.router, prefix="/api/v1")
 app.include_router(admin_analytics.router, prefix="/api/v1")
 app.include_router(annual_reports.router, prefix="/api/v1")
@@ -501,7 +496,6 @@ app.include_router(staff_collection_alerts.router, prefix="/api/v1")
 app.include_router(staff_directory.router, prefix="/api/v1")
 app.include_router(staff_error_recovery.router, prefix="/api/v1")
 app.include_router(staff_knowledge.router, prefix="/api/v1")
-app.include_router(staff_medical_emergency_alerts.router, prefix="/api/v1")
 app.include_router(staff_outreach.router, prefix="/api/v1")
 app.include_router(staff_patrons_account.router, prefix="/api/v1")
 app.include_router(staff_reports.router, prefix="/api/v1")
