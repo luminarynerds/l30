@@ -160,12 +160,12 @@ export async function getMyFinesSummary(token: string): Promise<FinesSummary> {
 }
 
 // placeHold moved from catalog-api (uses /circulation/holds endpoint)
-export async function placeHold(token: string, itemId: number): Promise<HoldResponse> {
+export async function placeHold(token: string, itemId: number, pickupLocationId?: number): Promise<HoldResponse> {
   try {
     return await fetchApi<HoldResponse>('/circulation/holds', {
       method: 'POST',
       token,
-      body: { item_id: itemId },
+      body: { item_id: itemId, pickup_location_id: pickupLocationId ?? null },
     })
   } catch (error: unknown) {
     if (isApiError(error)) {
