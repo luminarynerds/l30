@@ -149,7 +149,11 @@ export default function FeaturedEventHero({
           {event.registration_required && !isRegistered && (
             <button
               onClick={() => onRegister(event)}
-              className="inline-flex items-center gap-2 rounded-xl bg-lsc-orange px-5 py-2.5 text-sm font-semibold text-white hover:bg-lsc-orange/90 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 focus:ring-offset-earth-800"
+              className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-earth-800 ${
+                isFull
+                  ? 'bg-cream-50/10 hover:bg-cream-50/20 text-cream-100 border-2 border-lsc-orange focus:ring-lsc-orange'
+                  : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white focus:ring-lsc-orange'
+              }`}
             >
               <UserPlus className="h-4 w-4" aria-hidden="true" />
               {isFull ? t('events.waitlist') : t('events.registerNow')}
