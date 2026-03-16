@@ -27,6 +27,9 @@ export function PlaceHoldModal({
   const [selectedItemId, setSelectedItemId] = useState(item.id)
   const [selectedBranchId, setSelectedBranchId] = useState<number | undefined>(undefined)
 
+  // Reset selected item if the modal item changes
+  useEffect(() => setSelectedItemId(item.id), [item.id])
+
   const { data: branches } = useQuery({
     queryKey: ['branches-pickup'],
     queryFn: () => listBranches({ active_only: true }),
