@@ -275,8 +275,8 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                 </div>
               </div>
             </div>
-            {/* Register button - full width on mobile, inline on desktop (only for upcoming events) */}
-            {!isPast && event.registration_required && (
+            {/* Register / Waitlist button - full width on mobile, inline on desktop (only for upcoming events) */}
+            {!isPast && event.registration_required && !isRegistered && (
               <div className="flex-shrink-0 sm:self-start">
                 <button
                   onClick={(e) => {
