@@ -1,11 +1,13 @@
-import { useEffect, useRef } from 'react'
-import { useMutation } from '@tanstack/react-query'
+import { useEffect, useRef, useState } from 'react'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { Check, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { placeHold, type CatalogItem } from '@/api/api'
+import { listBranches } from '@/api/branch-api'
 import { useAuth } from '@/contexts/AuthContext'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { formatItemType } from './ItemOverview'
+import { useRelatedFormats } from '../hooks/useRelatedFormats'
 import { Button } from '@/components/ui/Button'
 
 interface PlaceHoldModalProps {
@@ -21,6 +23,15 @@ export function PlaceHoldModal({
 }: PlaceHoldModalProps): React.ReactElement {
   const { explicitConfirmations, announceToScreenReader } = useUnifiedAccessibility()
   const modalRef = useRef<HTMLDivElement>(null)
+  const { formats } = useRelatedFormats(item)
+  const [selectedItemId, setSelectedItemId] = useState(item.id)
+  const [selectedBranchId, setSelectedBranchId] = useState<number | undefined>(undefined)
+
+  const { data: branches } = useQuery({
+    queryKey: ['branches-pickup'],
+    queryFn: () => listBranches({ active_only: true }),
+    staleTime: 300_000,
+  })
 
   // Focus trap
   useEffect(() => {
@@ -57,7 +68,7 @@ export function PlaceHoldModal({
   const { token } = useAuth()
 
   const mutation = useMutation({
-    mutationFn: () => placeHold(token!, item.id),
+    mutationFn: () => placeHold(token!, selectedItemId, selectedBranchId),
     onSuccess: () => {
       toast.success('Hold placed successfully!')
       announceToScreenReader('Hold placed successfully')
@@ -105,10 +116,19 @@ export function PlaceHoldModal({
             </label>
             <select
               id="hold-format"
-              defaultValue={formatItemType(item.item_type)}
+              value={selectedItemId}
+              onChange={(e) => setSelectedItemId(Number(e.target.value))}
               className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
-              <option value={formatItemType(item.item_type)}>{formatItemType(item.item_type)}</option>
+              {formats.length > 0 ? (
+                formats.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.label}{f.status === 'available' ? ' — Available' : ''}
+                  </option>
+                ))
+              ) : (
+                <option value={item.id}>{formatItemType(item.item_type)}</option>
+              )}
             </select>
           </div>
           <div>
@@ -117,10 +137,16 @@ export function PlaceHoldModal({
             </label>
             <select
               id="pickup-location"
-              defaultValue={item.location || 'Main Library'}
+              value={selectedBranchId ?? ''}
+              onChange={(e) => setSelectedBranchId(e.target.value ? Number(e.target.value) : undefined)}
               className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             >
-              <option value={item.location || 'Main Library'}>{item.location || 'Main Library'}</option>
+              <option value="">Default (home branch)</option>
+              {branches?.map((branch) => (
+                <option key={branch.id} value={branch.id}>
+                  {branch.name}
+                </option>
+              ))}
             </select>
           </div>
         </div>
