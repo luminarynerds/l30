@@ -1,0 +1,880 @@
+"""
+Reports API for Bébé Memorial Library.
+Circulation statistics and analytics.
+"""
+
+import logging
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
+
+logger = logging.getLogger(__name__)
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from sqlalchemy import and_, func, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from ...core.database import get_db
+from ...core.rate_limit import limiter
+from ...models.catalog import CatalogItem
+from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from ...models.fine import Fine, FineStatus
+from ...models.inventory import ItemCopy
+from ...models.user import User
+from ...schemas.analytics import (CirculationTrendsResponse,
+                                  DriftingItem,
+                                  DriftingItemsResponse,
+                                  PopularItem,
+                                  PopularItemsResponse,
+                                  TopReader, TopReadersResponse,
+                                  TrendDataPoint)
+from ...middleware.pii_filter import pii_filtered
+from ...utils.report_export import make_export_response
+from .auth import get_current_user
+from .dependencies import check_staff_access
+
+router = APIRouter(prefix="/reports", tags=["reports"])
+
+
+@router.get("/circulation/daily")
+async def get_daily_stats(
+    format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get today's circulation statistics. Add ?format=csv|excel|pdf to download."""
+    check_staff_access(current_user)
+
+    today_start = datetime.combine(date.today(), datetime.min.time())
+    today_end = datetime.combine(date.today(), datetime.max.time())
+
+    # Checkouts today
+    checkouts_result = await db.execute(
+        select(func.count(Checkout.id)).where(
+            Checkout.checked_out_at >= today_start, Checkout.checked_out_at <= today_end
+        )
+    )
+    checkouts_today = checkouts_result.scalar() or 0
+
+    # Returns today
+    returns_result = await db.execute(
+        select(func.count(Checkout.id)).where(
+            Checkout.returned_at >= today_start, Checkout.returned_at <= today_end
+        )
+    )
+    returns_today = returns_result.scalar() or 0
+
+    # Active checkouts
+    active_result = await db.execute(
+        select(func.count(Checkout.id)).where(Checkout.status == CheckoutStatus.active)
+    )
+    active_checkouts = active_result.scalar() or 0
+
+    # Overdue items
+    overdue_result = await db.execute(
+        select(func.count(Checkout.id)).where(
+            Checkout.status == CheckoutStatus.active,
+            Checkout.due_date < datetime.now(timezone.utc),
+        )
+    )
+    overdue_count = overdue_result.scalar() or 0
+
+    # Build data quality warnings
+    data_quality = []
+    if overdue_count > 0:
+        data_quality.append(f"{overdue_count} overdue items need attention.")
+
+    # Get total collection size for ratio check
+    collection_result = await db.execute(select(func.count(ItemCopy.id)))
+    total_copies = collection_result.scalar() or 0
+    if total_copies > 0 and active_checkouts > total_copies * 0.8:
+        data_quality.append(
+            f"Active checkouts ({active_checkouts}) exceed 80% of collection size ({total_copies}). Verify data accuracy."
+        )
+
+    data = {
+        "date": date.today().isoformat(),
+        "checkouts_today": checkouts_today,
+        "returns_today": returns_today,
+        "active_checkouts": active_checkouts,
+        "overdue_count": overdue_count,
+        "data_quality": data_quality,
+    }
+
+    if format:
+        export = make_export_response(data, format, title="Daily Circulation Statistics", filename_prefix="daily_stats")
+        if export:
+            return export
+
+    return data
+
+
+@router.get("/circulation/overdue")
+@pii_filtered
+async def get_overdue_items(
+    request: Request,
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    min_days_overdue: int | None = Query(None, ge=0, description="Minimum days overdue filter"),
+    max_days_overdue: int | None = Query(None, ge=0, description="Maximum days overdue filter"),
+    patron_type: str | None = Query(None, description="Filter by patron type (adult, teen, child)"),
+    patron_id: int | None = Query(None, description="Filter by specific patron ID"),
+    sort_by: str = Query("due_date", description="Sort field: days_overdue, patron_name, due_date, item_title"),
+    sort_order: str = Query("asc", description="Sort order: asc or desc"),
+    format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get list of overdue items with patron contact info, filter and sort options.
+
+    PII fields in the response are automatically scoped by the requesting user's
+    role.  Volunteers and patron-level users will see redacted contact details.
+    """
+    check_staff_access(current_user)
+
+    now = datetime.now(timezone.utc)
+
+    # Base query with eager loading of user and item
+    query = (
+        select(Checkout)
+        .where(
+            Checkout.status == CheckoutStatus.active,
+            Checkout.due_date < now,
+        )
+        .options(selectinload(Checkout.user), selectinload(Checkout.item))
+    )
+
+    # Apply days overdue filters using date math
+    if min_days_overdue is not None:
+        max_due_date = now - timedelta(days=min_days_overdue)
+        query = query.where(Checkout.due_date <= max_due_date)
+
+    if max_days_overdue is not None:
+        min_due_date = now - timedelta(days=max_days_overdue)
+        query = query.where(Checkout.due_date >= min_due_date)
+
+    # Apply patron type filter
+    if patron_type is not None:
+        query = query.join(User, Checkout.user_id == User.id).where(User.patron_type == patron_type)
+
+    # Apply patron ID filter
+    if patron_id is not None:
+        query = query.where(Checkout.user_id == patron_id)
+
+    # Build count query with same filters
+    count_query = select(func.count(Checkout.id)).where(
+        Checkout.status == CheckoutStatus.active, Checkout.due_date < now
+    )
+    if min_days_overdue is not None:
+        max_due_date = now - timedelta(days=min_days_overdue)
+        count_query = count_query.where(Checkout.due_date <= max_due_date)
+    if max_days_overdue is not None:
+        min_due_date = now - timedelta(days=max_days_overdue)
+        count_query = count_query.where(Checkout.due_date >= min_due_date)
+    if patron_type is not None:
+        count_query = count_query.join(User, Checkout.user_id == User.id).where(User.patron_type == patron_type)
+    if patron_id is not None:
+        count_query = count_query.where(Checkout.user_id == patron_id)
+
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    # Apply sorting
+    # Note: days_overdue sort is equivalent to due_date sort (inversely)
+    sort_ascending = sort_order.lower() != "desc"
+    if sort_by == "days_overdue":
+        # More days overdue = older due_date, so invert the sort
+        order_col = Checkout.due_date.asc() if not sort_ascending else Checkout.due_date.desc()
+        # Actually: days_overdue asc means least overdue first = newest due_date first = due_date desc
+        # days_overdue desc means most overdue first = oldest due_date first = due_date asc
+        order_col = Checkout.due_date.desc() if sort_ascending else Checkout.due_date.asc()
+    elif sort_by == "due_date":
+        order_col = Checkout.due_date.asc() if sort_ascending else Checkout.due_date.desc()
+    elif sort_by == "patron_name":
+        # Join User if not already joined for patron_type filter
+        if patron_type is None:
+            query = query.join(User, Checkout.user_id == User.id, isouter=True)
+        order_col = User.last_name.asc() if sort_ascending else User.last_name.desc()
+    elif sort_by == "item_title":
+        query = query.join(CatalogItem, Checkout.item_id == CatalogItem.id, isouter=True)
+        order_col = CatalogItem.title.asc() if sort_ascending else CatalogItem.title.desc()
+    else:
+        # Default to due_date
+        order_col = Checkout.due_date.asc()
+
+    offset = (page - 1) * per_page
+    query = query.offset(offset).limit(per_page).order_by(order_col)
+
+    result = await db.execute(query)
+    checkouts = result.scalars().all()
+
+    items = []
+    for c in checkouts:
+        days_overdue = (now - c.due_date).days if c.due_date else 0
+        user = c.user
+
+        # Build full address string if available
+        address_parts = []
+        if user:
+            if user.address_line1:
+                address_parts.append(user.address_line1)
+            if user.address_line2:
+                address_parts.append(user.address_line2)
+            city_state_zip = []
+            if user.city:
+                city_state_zip.append(user.city)
+            if user.state:
+                city_state_zip.append(user.state)
+            if user.zip_code:
+                city_state_zip.append(user.zip_code)
+            if city_state_zip:
+                address_parts.append(", ".join(city_state_zip))
+
+        items.append(
+            {
+                "checkout_id": c.id,
+                "patron_id": user.id if user else None,
+                "patron_name": user.full_name if user else None,
+                "patron_email": user.email if user else None,
+                "patron_phone": user.phone if user else None,
+                "patron_address": "\n".join(address_parts) if address_parts else None,
+                "patron_library_card": user.library_card if user else None,
+                "patron_type": user.patron_type if user else None,
+                "notice_preference": user.notice_preference.value if user and user.notice_preference else None,
+                "item_title": c.item.title if c.item else None,
+                "item_author": c.item.author if c.item else None,
+                "due_date": c.due_date.isoformat() if c.due_date else None,
+                "days_overdue": days_overdue,
+                "checked_out_at": c.checked_out_at.isoformat() if c.checked_out_at else None,
+            }
+        )
+
+    data = {"items": items, "total": total, "page": page}
+
+    if format:
+        # Apply PII filtering before exporting to CSV/Excel/PDF so that
+        # downloaded files respect the same role-based scoping as JSON.
+        from ...core.pii_scope import filter_report_response as _filter
+        filtered_for_export, _ = _filter(data, current_user.role)
+        export = make_export_response(
+            filtered_for_export, format,
+            title="Overdue Items Report", filename_prefix="overdue_items",
+        )
+        if export:
+            return export
+
+    return data
+
+
+@router.get("/circulation/popular")
+async def get_popular_items(
+    days: int = Query(30, ge=1, le=365),
+    limit: int = Query(10, ge=1, le=50),
+    format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get most popular items by checkout count"""
+    check_staff_access(current_user)
+
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+
+    query = (
+        select(Checkout.item_id, func.count(Checkout.id).label("checkout_count"))
+        .where(Checkout.checked_out_at >= since)
+        .group_by(Checkout.item_id)
+        .order_by(func.count(Checkout.id).desc())
+        .limit(limit)
+    )
+
+    result = await db.execute(query)
+    popular = result.all()
+
+    # Collect item IDs and counts
+    item_ids = [item_id for item_id, _ in popular if item_id]
+    counts = {item_id: count for item_id, count in popular if item_id}
+
+    if not item_ids:
+        return {"period_days": days, "items": []}
+
+    # Fetch all catalog items in a single query (fixes N+1)
+    cat_result = await db.execute(
+        select(CatalogItem).where(CatalogItem.id.in_(item_ids))
+    )
+    catalog_items = {item.id: item for item in cat_result.scalars().all()}
+
+    # Build response preserving order from checkout counts
+    items = []
+    for item_id in item_ids:
+        if item_id in catalog_items:
+            cat_item = catalog_items[item_id]
+            items.append(
+                {
+                    "catalog_item_id": item_id,
+                    "title": cat_item.title,
+                    "author": cat_item.author,
+                    "checkout_count": counts[item_id],
+                }
+            )
+
+    data = {"period_days": days, "items": items}
+
+    if format:
+        export = make_export_response(data, format, title="Popular Items Report", filename_prefix="popular_items")
+        if export:
+            return export
+
+    return data
+
+
+@router.get("/circulation/holds")
+async def get_hold_stats(
+    format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get hold queue statistics. Add ?format=csv|excel|pdf to download."""
+    check_staff_access(current_user)
+
+    # Pending holds
+    pending_result = await db.execute(
+        select(func.count(Hold.id)).where(Hold.status == HoldStatus.pending)
+    )
+    pending = pending_result.scalar() or 0
+
+    # Ready holds
+    ready_result = await db.execute(
+        select(func.count(Hold.id)).where(Hold.status == HoldStatus.ready)
+    )
+    ready = ready_result.scalar() or 0
+
+    # Average wait time - Note: fulfilled_at and placed_at columns don't exist in Hold model
+    # Using created_at as a placeholder for now, this needs proper migration to add these fields
+    # thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
+    # Commenting out until fulfilled_at and placed_at columns are added to Hold model
+    # avg_wait_result = await db.execute(
+    #     select(func.avg(
+    #         func.extract('epoch', Hold.fulfilled_at - Hold.created_at) / 86400
+    #     )).where(
+    #         Hold.status == HoldStatus.fulfilled,
+    #         Hold.fulfilled_at >= thirty_days_ago
+    #     )
+    # )
+    # avg_wait_days = avg_wait_result.scalar()
+    avg_wait_days = None  # Temporarily disabled until migration adds fulfilled_at field
+
+    data = {
+        "pending_holds": pending,
+        "ready_for_pickup": ready,
+        "avg_wait_days": round(float(avg_wait_days), 1) if avg_wait_days else None,
+    }
+
+    if format:
+        export = make_export_response(data, format, title="Hold Queue Statistics", filename_prefix="hold_stats")
+        if export:
+            return export
+
+    return data
+
+
+@router.get("/circulation/fines")
+async def get_fine_stats(
+    format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get fine collection statistics. Add ?format=csv|excel|pdf to download."""
+    check_staff_access(current_user)
+
+    # Outstanding fines
+    outstanding_result = await db.execute(
+        select(func.sum(Fine.amount)).where(Fine.status == FineStatus.unpaid)
+    )
+    outstanding = outstanding_result.scalar() or Decimal("0.00")
+
+    # Paid this month
+    first_of_month = date.today().replace(day=1)
+    paid_result = await db.execute(
+        select(func.sum(Fine.amount)).where(
+            Fine.status == FineStatus.paid,
+            Fine.paid_at >= datetime.combine(first_of_month, datetime.min.time()),
+        )
+    )
+    paid_this_month = paid_result.scalar() or Decimal("0.00")
+
+    # Waived this month
+    waived_result = await db.execute(
+        select(func.sum(Fine.amount)).where(
+            Fine.status == FineStatus.waived,
+            Fine.waived_at >= datetime.combine(first_of_month, datetime.min.time()),
+        )
+    )
+    waived_this_month = waived_result.scalar() or Decimal("0.00")
+
+    # Count of patrons with fines
+    patrons_with_fines_result = await db.execute(
+        select(func.count(func.distinct(Fine.user_id))).where(
+            Fine.status == FineStatus.unpaid
+        )
+    )
+    patrons_with_fines = patrons_with_fines_result.scalar() or 0
+
+    data = {
+        "outstanding_total": float(outstanding),
+        "paid_this_month": float(paid_this_month),
+        "waived_this_month": float(waived_this_month),
+        "patrons_with_fines": patrons_with_fines,
+    }
+
+    if format:
+        export = make_export_response(data, format, title="Fine Collection Statistics", filename_prefix="fine_stats")
+        if export:
+            return export
+
+    return data
+
+
+@router.get("/circulation/trends")
+async def get_circulation_trends(
+    days: int = Query(30, ge=7, le=365),
+    format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get daily checkout trends. Add ?format=csv|excel|pdf to download."""
+    check_staff_access(current_user)
+
+    since = date.today() - timedelta(days=days)
+
+    # Get checkouts by day
+    query = (
+        select(
+            func.date(Checkout.checked_out_at).label("day"),
+            func.count(Checkout.id).label("count"),
+        )
+        .where(func.date(Checkout.checked_out_at) >= since)
+        .group_by(func.date(Checkout.checked_out_at))
+        .order_by(func.date(Checkout.checked_out_at))
+    )
+
+    result = await db.execute(query)
+    daily_data = result.all()
+
+    data_points = []
+    for day, count in daily_data:
+        data_points.append(
+            {
+                "date": day.isoformat() if hasattr(day, "isoformat") else str(day),
+                "checkouts": count,
+            }
+        )
+
+    data = {"period_days": days, "data": data_points}
+
+    if format:
+        export = make_export_response(data, format, title="Circulation Trends", filename_prefix="circulation_trends")
+        if export:
+            return export
+
+    return data
+
+
+@router.get("/inventory/summary")
+async def get_inventory_summary(
+    format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get inventory summary statistics. Add ?format=csv|excel|pdf to download."""
+    check_staff_access(current_user)
+
+    # Total copies
+    total_result = await db.execute(select(func.count(ItemCopy.id)))
+    total_copies = total_result.scalar() or 0
+
+    # By condition
+    condition_result = await db.execute(
+        select(ItemCopy.condition, func.count(ItemCopy.id)).group_by(ItemCopy.condition)
+    )
+    by_condition = {row[0]: row[1] for row in condition_result.all()}
+
+    # Total catalog items
+    catalog_result = await db.execute(select(func.count(CatalogItem.id)))
+    total_titles = catalog_result.scalar() or 0
+
+    data = {
+        "total_copies": total_copies,
+        "total_titles": total_titles,
+        "by_condition": by_condition,
+    }
+
+    if format:
+        export = make_export_response(data, format, title="Inventory Summary", filename_prefix="inventory_summary")
+        if export:
+            return export
+
+    return data
+
+
+# ============================================================================
+# Analytics Dashboard Endpoints
+# ============================================================================
+
+
+
+@router.get("/analytics/popular-items", response_model=PopularItemsResponse)
+async def get_popular_items(
+    days: int = Query(
+        30, ge=1, le=365, description="Number of days for popularity metrics"
+    ),
+    limit: int = Query(10, ge=1, le=50, description="Number of items to return"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get most popular items by checkout count."""
+    check_staff_access(current_user)
+
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+
+    # Get checkout counts with catalog item details in a single query using JOIN
+    query = (
+        select(
+            CatalogItem.id,
+            CatalogItem.title,
+            CatalogItem.author,
+            CatalogItem.item_type,
+            func.count(Checkout.id).label("checkout_count"),
+        )
+        .join(CatalogItem, Checkout.item_id == CatalogItem.id)
+        .where(Checkout.checked_out_at >= since)
+        .group_by(CatalogItem.id, CatalogItem.title, CatalogItem.author, CatalogItem.item_type)
+        .order_by(func.count(Checkout.id).desc())
+        .limit(limit)
+    )
+
+    result = await db.execute(query)
+    popular = result.all()
+
+    items = [
+        PopularItem(
+            catalog_item_id=item_id,
+            title=title,
+            author=author,
+            checkout_count=checkout_count,
+            item_type=item_type,
+        )
+        for item_id, title, author, item_type, checkout_count in popular
+    ]
+
+    # Get total unique items checked out in period
+    total_query = select(func.count(func.distinct(Checkout.item_id))).where(
+        Checkout.checked_out_at >= since
+    )
+    total_result = await db.execute(total_query)
+    total_unique = total_result.scalar() or 0
+
+    return PopularItemsResponse(
+        items=items,
+        period_days=days,
+        total_unique_items=total_unique,
+    )
+
+
+@router.get("/analytics/circulation-trends", response_model=CirculationTrendsResponse)
+async def get_circulation_trends(
+    days: int = Query(
+        30, ge=7, le=365, description="Number of days for trend analysis"
+    ),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get daily circulation trends with checkouts and returns."""
+    check_staff_access(current_user)
+
+    since = date.today() - timedelta(days=days)
+
+    # Get checkouts by day
+    checkout_query = (
+        select(
+            func.date(Checkout.checked_out_at).label("day"),
+            func.count(Checkout.id).label("count"),
+        )
+        .where(func.date(Checkout.checked_out_at) >= since)
+        .group_by(func.date(Checkout.checked_out_at))
+    )
+
+    checkout_result = await db.execute(checkout_query)
+    checkout_data = {row[0]: row[1] for row in checkout_result.all()}
+
+    # Get returns by day
+    return_query = (
+        select(
+            func.date(Checkout.returned_at).label("day"),
+            func.count(Checkout.id).label("count"),
+        )
+        .where(
+            func.date(Checkout.returned_at) >= since, Checkout.returned_at.isnot(None)
+        )
+        .group_by(func.date(Checkout.returned_at))
+    )
+
+    return_result = await db.execute(return_query)
+    return_data = {row[0]: row[1] for row in return_result.all()}
+
+    # Combine data
+    data_points = []
+    current_date = since
+    total_checkouts = 0
+    peak_day = None
+    peak_count = 0
+
+    while current_date <= date.today():
+        checkouts = checkout_data.get(current_date, 0)
+        returns = return_data.get(current_date, 0)
+
+        data_points.append(
+            TrendDataPoint(
+                date=current_date.isoformat(),
+                checkouts=checkouts,
+                returns=returns,
+            )
+        )
+
+        total_checkouts += checkouts
+        if checkouts > peak_count:
+            peak_count = checkouts
+            peak_day = current_date.isoformat()
+
+        current_date += timedelta(days=1)
+
+    avg_checkouts = total_checkouts / days if days > 0 else 0
+
+    return CirculationTrendsResponse(
+        data=data_points,
+        period_days=days,
+        avg_checkouts=round(avg_checkouts, 2),
+        peak_day=peak_day,
+        peak_count=peak_count if peak_count > 0 else None,
+    )
+
+
+@router.get("/analytics/top-readers", response_model=TopReadersResponse)
+@limiter.limit("15/hour")
+async def get_top_readers(
+    request: Request,
+    days: int = Query(30, ge=0, le=365, description="Number of days (0 = all time)"),
+    limit: int = Query(10, ge=1, le=50, description="Number of readers to return"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get top readers by reading minutes and books completed.
+
+    Rate Limit: 15 requests per hour (complex window function for streak calculation)
+    """
+    check_staff_access(current_user)
+
+    # Import reading models
+    from ...models.reading import ReadingLogEntry, ReadingRegistration
+
+    since = datetime.now(timezone.utc) - timedelta(days=days) if days > 0 else None
+
+    # Build query with JOIN to get user info in a single query (eliminates N+1)
+    query = (
+        select(
+            ReadingRegistration.user_id,
+            User.first_name,
+            User.last_name,
+            User.email,
+            func.sum(ReadingLogEntry.minutes_read).label("total_minutes"),
+            func.sum(ReadingLogEntry.books_read).label("total_books"),
+        )
+        .join(ReadingLogEntry, ReadingLogEntry.registration_id == ReadingRegistration.id)
+        .join(User, ReadingRegistration.user_id == User.id)
+    )
+
+    if since:
+        query = query.where(ReadingLogEntry.logged_at >= since)
+
+    query = (
+        query.group_by(ReadingRegistration.user_id, User.first_name, User.last_name, User.email)
+        .order_by(func.sum(ReadingLogEntry.minutes_read).desc())
+        .limit(limit)
+    )
+
+    result = await db.execute(query)
+    reader_stats = result.all()
+
+    # Get user IDs for batch streak calculation
+    user_ids = [row[0] for row in reader_stats if row[0]]
+
+    # Batch calculate reading streaks using SQL window functions
+    # This calculates the max consecutive day streak for each user in a single query
+    streaks_by_user = {}
+    if user_ids:
+        from sqlalchemy import text
+
+        # Use raw SQL for window function-based streak calculation
+        # This identifies gaps between consecutive reading days and groups them
+        streak_sql = text("""
+            WITH user_dates AS (
+                SELECT DISTINCT
+                    rr.user_id,
+                    DATE(rle.logged_at) as log_date
+                FROM reading_log_entries rle
+                JOIN reading_registrations rr ON rle.registration_id = rr.id
+                WHERE rr.user_id = ANY(:user_ids)
+            ),
+            date_groups AS (
+                SELECT
+                    user_id,
+                    log_date,
+                    log_date - (ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY log_date))::int AS grp
+                FROM user_dates
+            ),
+            streak_lengths AS (
+                SELECT
+                    user_id,
+                    grp,
+                    COUNT(*) as streak_length
+                FROM date_groups
+                GROUP BY user_id, grp
+            )
+            SELECT user_id, MAX(streak_length) as max_streak
+            FROM streak_lengths
+            GROUP BY user_id
+        """)
+
+        try:
+            streak_result = await db.execute(streak_sql, {"user_ids": user_ids})
+            for user_id, max_streak in streak_result.all():
+                streaks_by_user[user_id] = int(max_streak) if max_streak else 0
+        except Exception as e:
+            logger.warning(f"Failed to calculate reading streaks via SQL: {e}")
+            # Fallback: all streaks default to 0
+
+    readers = [
+        TopReader(
+            user_id=user_id,
+            user_name=f"{first_name} {last_name}" if first_name and last_name else email,
+            total_minutes=int(total_minutes or 0),
+            total_books=int(total_books or 0),
+            reading_streak=streaks_by_user.get(user_id, 0),
+        )
+        for user_id, first_name, last_name, email, total_minutes, total_books in reader_stats
+        if user_id
+    ]
+
+    # Get total number of readers in period
+    total_query = (
+        select(func.count(func.distinct(ReadingRegistration.user_id)))
+        .select_from(ReadingRegistration)
+        .join(
+            ReadingLogEntry, ReadingLogEntry.registration_id == ReadingRegistration.id
+        )
+    )
+    if since:
+        total_query = total_query.where(ReadingLogEntry.logged_at >= since)
+
+    total_result = await db.execute(total_query)
+    total_readers = total_result.scalar() or 0
+
+    return TopReadersResponse(
+        readers=readers,
+        period_days=days,
+        total_readers=total_readers,
+    )
+
+
+@router.get("/analytics/drifting-items", response_model=DriftingItemsResponse)
+@limiter.limit("15/hour")
+async def get_drifting_items(
+    request: Request,
+    limit: int = Query(20, ge=1, le=100, description="Number of items to return"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get items in the 'drifting' zone (90-180 days since last checkout).
+
+    Rate Limit: 15 requests per hour (multiple subqueries and complex JOIN operations)
+    """
+    check_staff_access(current_user)
+
+    # Calculate date thresholds
+    now = datetime.now(timezone.utc)
+    ninety_days_ago = now - timedelta(days=90)
+    one_eighty_days_ago = now - timedelta(days=180)
+
+    # Subquery to get last checkout date per item
+    last_checkout_subquery = (
+        select(
+            Checkout.item_id, func.max(Checkout.checked_out_at).label("last_checkout")
+        )
+        .group_by(Checkout.item_id)
+        .subquery()
+    )
+
+    # Subquery to get copy counts per catalog item (batch instead of N+1)
+    copy_count_subquery = (
+        select(
+            ItemCopy.catalog_item_id,
+            func.count(ItemCopy.id).label("copy_count")
+        )
+        .group_by(ItemCopy.catalog_item_id)
+        .subquery()
+    )
+
+    # Main query - join all data in a single query
+    query = (
+        select(
+            CatalogItem.id,
+            CatalogItem.title,
+            CatalogItem.author,
+            last_checkout_subquery.c.last_checkout,
+            func.coalesce(copy_count_subquery.c.copy_count, 0).label("copy_count"),
+        )
+        .join(
+            last_checkout_subquery, CatalogItem.id == last_checkout_subquery.c.item_id
+        )
+        .outerjoin(
+            copy_count_subquery, CatalogItem.id == copy_count_subquery.c.catalog_item_id
+        )
+        .where(
+            last_checkout_subquery.c.last_checkout >= one_eighty_days_ago,
+            last_checkout_subquery.c.last_checkout < ninety_days_ago,
+        )
+        .order_by(last_checkout_subquery.c.last_checkout.asc())
+        .limit(limit)
+    )
+
+    result = await db.execute(query)
+    drifting_data = result.all()
+
+    items = [
+        DriftingItem(
+            catalog_item_id=item_id,
+            title=title,
+            author=author,
+            days_since_checkout=(now - last_checkout).days,
+            copy_count=copy_count,
+        )
+        for item_id, title, author, last_checkout, copy_count in drifting_data
+        if last_checkout
+    ]
+
+    # Get total drifting count
+    total_query = (
+        select(func.count(func.distinct(last_checkout_subquery.c.item_id)))
+        .select_from(last_checkout_subquery)
+        .where(
+            last_checkout_subquery.c.last_checkout >= one_eighty_days_ago,
+            last_checkout_subquery.c.last_checkout < ninety_days_ago,
+        )
+    )
+
+    total_result = await db.execute(total_query)
+    total_drifting = total_result.scalar() or 0
+
+    return DriftingItemsResponse(
+        items=items,
+        total_drifting=total_drifting,
+    )

@@ -212,44 +212,43 @@ class UnifiedSearchService:
 
             add_span_attributes(**{"search.sources": [s.value for s in sources]})
 
-            # Run DB-bound searches sequentially (they share the same async session),
-            # and external API searches (OverDrive) can run in parallel with them.
+            # Run searches in parallel
+            search_tasks = []
+
+            if ContentSource.LOCAL in sources:
+                search_tasks.append(self._search_local_catalog(query, formats, limit + offset))
+
+            if ContentSource.OVERDRIVE in sources:
+                search_tasks.append(self._search_overdrive(query, formats, limit + offset))
+
+            if ContentSource.INDIE in sources:
+                search_tasks.append(self._search_indie_ebooks(query, formats, limit + offset))
+
+            # Execute all searches concurrently
+            # Each search method handles its own errors and returns [] on failure
+            with tracer.start_as_current_span("unified_search.parallel_sources"):
+                results_lists = await asyncio.gather(*search_tasks)
+
+            # Collect results
             all_results: list[UnifiedSearchResult] = []
             source_counts: dict[str, int] = {}
             sources_searched: list[str] = []
 
-            search_limit = limit + offset
-
-            # External API searches (safe to run in parallel with DB work)
-            external_tasks = []
-            external_sources = []
+            # Build list of which sources were actually searched (in task order)
+            searched_sources: list[ContentSource] = []
+            if ContentSource.LOCAL in sources:
+                searched_sources.append(ContentSource.LOCAL)
             if ContentSource.OVERDRIVE in sources:
-                external_tasks.append(self._search_overdrive(query, formats, search_limit))
-                external_sources.append(ContentSource.OVERDRIVE)
+                searched_sources.append(ContentSource.OVERDRIVE)
+            if ContentSource.INDIE in sources:
+                searched_sources.append(ContentSource.INDIE)
 
-            # DB-bound searches (must be sequential on same session)
-            with tracer.start_as_current_span("unified_search.db_sources"):
-                if ContentSource.LOCAL in sources:
-                    local_results = await self._search_local_catalog(query, formats, search_limit)
-                    all_results.extend(local_results)
-                    source_counts[ContentSource.LOCAL.value] = len(local_results)
-                    sources_searched.append(ContentSource.LOCAL.value)
+            for i, results in enumerate(results_lists):
+                source = searched_sources[i]
+                sources_searched.append(source.value)
 
-                if ContentSource.INDIE in sources:
-                    indie_results = await self._search_indie_ebooks(query, formats, search_limit)
-                    all_results.extend(indie_results)
-                    source_counts[ContentSource.INDIE.value] = len(indie_results)
-                    sources_searched.append(ContentSource.INDIE.value)
-
-            # Collect external results
-            if external_tasks:
-                with tracer.start_as_current_span("unified_search.external_sources"):
-                    external_results_lists = await asyncio.gather(*external_tasks)
-                for i, results in enumerate(external_results_lists):
-                    source = external_sources[i]
-                    all_results.extend(results)
-                    source_counts[source.value] = len(results)
-                    sources_searched.append(source.value)
+                all_results.extend(results)
+                source_counts[source.value] = len(results)
 
             # Deduplicate by ISBN if requested
             if deduplicate:
@@ -310,7 +309,6 @@ class UnifiedSearchService:
                     CatalogItem.author.ilike(f"%{query}%"),
                     CatalogItem.isbn.ilike(f"%{query}%"),
                     CatalogItem.description.ilike(f"%{query}%"),
-                    CatalogItem.subjects.ilike(f"%{query}%"),
                 )
 
                 stmt = (
@@ -350,7 +348,10 @@ class UnifiedSearchService:
                         publication_year=item.publication_year,
                         subjects=item.subjects if isinstance(item.subjects, list) else [],
                         language=getattr(item, "language", None),
-                        is_available=str(getattr(item, "status", "")) == "available",
+                        is_available=getattr(item, "copies_available", 0) > 0,
+                        copies_available=getattr(item, "copies_available", None),
+                        copies_total=getattr(item, "copies_total", None),
+                        hold_count=getattr(item, "hold_count", None),
                         relevance_score=relevance,
                         dedup_key=self._generate_dedup_key(item.isbn, item.title, item.author),
                     )
@@ -462,7 +463,6 @@ class UnifiedSearchService:
                 search_filter = or_(
                     IndieEbook.title.ilike(f"%{query}%"),
                     IndieEbook.description.ilike(f"%{query}%"),
-                    IndieEbook.genre.ilike(f"%{query}%"),
                     IndieEbook.isbn.ilike(f"%{query}%"),
                     IndieAuthor.pen_name.ilike(f"%{query}%"),
                 )
@@ -605,25 +605,24 @@ class UnifiedSearchService:
 
         return ""
 
-    _LOCAL_FORMAT_MAP: dict[str, ContentFormat] = {
-        "ebook": ContentFormat.EBOOK,
-        "audiobook": ContentFormat.AUDIOBOOK,
-        "book": ContentFormat.BOOK,
-        "dvd": ContentFormat.DVD,
-        "bluray": ContentFormat.BLURAY,
-        "cd": ContentFormat.CD,
-        "vinyl": ContentFormat.MUSIC,
-        "magazine": ContentFormat.MAGAZINE,
-        "game": ContentFormat.OTHER,
-        "equipment": ContentFormat.OTHER,
-        "kit": ContentFormat.OTHER,
-    }
-
     def _map_local_format(self, item_type: str | None) -> ContentFormat:
         """Map local catalog item type to ContentFormat."""
         if not item_type:
             return ContentFormat.OTHER
-        return self._LOCAL_FORMAT_MAP.get(item_type.lower(), ContentFormat.OTHER)
+
+        item_type_lower = item_type.lower()
+        if "book" in item_type_lower:
+            return ContentFormat.BOOK
+        elif "dvd" in item_type_lower:
+            return ContentFormat.DVD
+        elif "blu" in item_type_lower:
+            return ContentFormat.BLURAY
+        elif "cd" in item_type_lower or "audio" in item_type_lower:
+            return ContentFormat.CD
+        elif "magazine" in item_type_lower or "periodical" in item_type_lower:
+            return ContentFormat.MAGAZINE
+
+        return ContentFormat.OTHER
 
     def _map_overdrive_format(self, formats: list[dict]) -> ContentFormat:
         """Map OverDrive formats to ContentFormat."""
