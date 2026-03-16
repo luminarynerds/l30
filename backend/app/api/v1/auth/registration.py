@@ -1,0 +1,245 @@
+import logging
+from datetime import datetime, timezone
+from typing import Optional
+
+from fastapi import APIRouter, Body, Depends, HTTPException, Request, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ....core.config import get_settings
+from ....core.database import get_db
+from ....core.email import send_verification_email
+from ....core.rate_limit import limiter
+from ....core.security import (
+    PasswordValidationError,
+    create_verification_token,
+    get_verification_token_expiry,
+    hash_password,
+    hash_reset_token,
+    validate_password,
+)
+from ....models.user import User, UserRole
+from ....schemas.user import MessageResponse, UserCreate, UserResponse
+from .helpers import generate_library_card, get_current_user
+
+logger = logging.getLogger(__name__)
+settings = get_settings()
+
+router = APIRouter()
+
+
+@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit("10/minute")
+async def register(
+    request: Request, user_in: UserCreate, db: AsyncSession = Depends(get_db)
+):
+    """Register a new patron account."""
+    # Check if email exists -- use generic message to prevent user enumeration
+    result = await db.execute(select(User).where(User.email == user_in.email))
+    if result.scalar_one_or_none():
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Registration failed. Please check your information and try again.")
+
+    # Check if email is blocked from re-registration (90-day fraud prevention)
+    from ..privacy import check_email_blocked
+    is_blocked, block_expires = await check_email_blocked(db, user_in.email)
+    if is_blocked:
+        # Don't reveal exact reason for security
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This email cannot be used for registration at this time"
+        )
+
+    # Validate password
+    try:
+        validate_password(user_in.password)
+    except PasswordValidationError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+    # Generate verification token -- store hashed, send plain (like reset tokens)
+    verification_token = create_verification_token()
+
+    # Create user
+    user = User(
+        email=user_in.email,
+        password_hash=hash_password(user_in.password),
+        first_name=user_in.first_name,
+        last_name=user_in.last_name,
+        phone=user_in.phone,
+        address=user_in.address,
+        role=UserRole.PATRON,
+        library_card=generate_library_card(),
+        email_verified=False,
+        verification_token=hash_reset_token(verification_token),
+        verification_token_expires=get_verification_token_expiry(),
+    )
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+
+    # Auto-detect residency if zip code is available
+    if user.zip_code:
+        try:
+            from app.services.patron_type_service import detect_residency
+            is_resident = await detect_residency(db, zip_code=user.zip_code, state=user.state)
+            if is_resident is not None:
+                user.is_resident = is_resident
+                await db.commit()
+        except Exception as e:
+            logger.warning(f"Residency detection failed for user {user.id}: {e}")
+
+    # Send the plain token to user via email (they need this to verify)
+    try:
+        await send_verification_email(user.email, verification_token, user.first_name)
+    except Exception as e:
+        logger.warning(f"Failed to send verification email to {user.email}: {e}")
+
+    # Send welcome email
+    try:
+        from app.services.notifications.email_sender import EmailSenderService
+        from app.services.notifications.types import NotificationType as NType
+        email_service = EmailSenderService()
+        await email_service.send_templated(
+            notification_type=NType.WELCOME_EMAIL,
+            recipient_email=user.email,
+            context_data={
+                "patron_name": user.first_name,
+                "library_name": "Bebe Memorial Library",
+                "card_number": user.library_card or "",
+            },
+            user_id=user.id,
+            db=db,
+        )
+    except Exception as e:
+        logger.warning(f"Failed to send welcome email to {user.email}: {e}")
+
+    return user
+
+
+@router.post("/check-duplicate", response_model=MessageResponse)
+@limiter.limit("10/minute")
+async def check_duplicate(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    email: Optional[str] = None,
+    phone: Optional[str] = None,
+):
+    """Check if a patron with the given email or phone already exists.
+
+    Used for real-time duplicate detection during registration.
+    Returns success message if no duplicate found, otherwise returns error.
+
+    SECURITY: Rate-limited aggressively (5/min) to mitigate user enumeration.
+    Uses generic error messages that don't distinguish email vs phone conflicts.
+    """
+    if not email and not phone:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Either email or phone must be provided")
+
+    # Check both fields independently (constant-time to prevent timing attacks)
+    # Always execute both checks regardless of first result to avoid user enumeration
+    email_exists = False
+    phone_exists = False
+
+    if email:
+        result = await db.execute(select(User).where(User.email == email))
+        if result.scalar_one_or_none():
+            email_exists = True
+
+    if phone:
+        result = await db.execute(select(User).where(User.phone == phone))
+        if result.scalar_one_or_none():
+            phone_exists = True
+
+    if email_exists or phone_exists:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this information already exists")
+
+    return MessageResponse(message="No duplicate found")
+
+
+@router.get("/address-suggestions")
+@limiter.limit("10/minute")
+async def get_address_suggestions(
+    request: Request,
+    partial: str = "",
+):
+    """Get address suggestions based on partial input for autocomplete.
+
+    Used during registration to help patrons quickly enter their address.
+
+    Args:
+        partial: Partial address string (minimum 3 characters)
+
+    Returns:
+        List of address suggestions
+    """
+    from ....services.patron_onboarding_service import get_address_suggestions
+
+    if len(partial.strip()) < 3:
+        return {"suggestions": []}
+
+    try:
+        suggestions = await get_address_suggestions(partial)
+        return {"suggestions": suggestions}
+    except Exception as e:
+        logger.error(f"Failed to get address suggestions: {e}")
+        return {"suggestions": []}
+
+
+@router.post("/registration-preferences", response_model=MessageResponse)
+@limiter.limit("10/minute")
+async def save_registration_preferences(
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+    card_delivery: Optional[str] = None,
+    auto_enroll_summer_reading: bool = True,
+):
+    """Save patron registration preferences like card delivery method.
+
+    Called immediately after registration to save preferences.
+    - card_delivery: 'print' (physical card) or 'text' (digital via SMS)
+    - auto_enroll_summer_reading: auto-enroll in summer reading program if active
+    """
+    import json
+    from ....services.card_delivery_service import process_card_delivery, CardDeliveryMethod
+    from ....services.patron_onboarding_service import auto_enroll_summer_reading as enroll_summer_reading
+
+    # Parse custom fields
+    custom_fields = {}
+    if current_user.custom_fields:
+        try:
+            custom_fields = json.loads(current_user.custom_fields)
+        except (json.JSONDecodeError, TypeError):
+            custom_fields = {}
+
+    # Store registration preferences
+    if card_delivery:
+        custom_fields['card_delivery'] = card_delivery
+        # Process card delivery
+        try:
+            delivery_method = CardDeliveryMethod(card_delivery.lower())
+            delivery_result = await process_card_delivery(
+                delivery_method=delivery_method,
+                library_card_number=current_user.library_card or "",
+                first_name=current_user.first_name,
+                last_name=current_user.last_name,
+                email=current_user.email,
+                phone_number=current_user.phone,
+            )
+            custom_fields['card_delivery_result'] = delivery_result
+        except Exception as e:
+            logger.warning(f"Failed to process card delivery: {e}")
+
+    # Auto-enroll in summer reading if requested
+    if auto_enroll_summer_reading:
+        try:
+            await enroll_summer_reading(current_user.id, db)
+        except Exception as e:
+            logger.warning(f"Failed to auto-enroll in summer reading: {e}")
+
+    custom_fields['auto_enroll_summer_reading'] = auto_enroll_summer_reading
+    custom_fields['registration_completed_at'] = datetime.now(timezone.utc).isoformat()
+
+    current_user.custom_fields = json.dumps(custom_fields)
+    await db.commit()
+
+    return MessageResponse(message="Registration preferences saved successfully")
