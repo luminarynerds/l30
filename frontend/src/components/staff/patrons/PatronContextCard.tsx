@@ -150,7 +150,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
         setData(contextData)
         setError(null)
       } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : "An error occurred")
+        setError(err instanceof Error ? err.message : "We couldn't load patron details. Please try again.")
       } finally {
         setLoading(false)
       }

@@ -52,7 +52,7 @@ export default function BetaFeedbackPage() {
 
       setSubmitted(true)
     } catch (err: any) {
-      setError(err.message || 'Something went wrong. Please try again.')
+      setError(err.message || "We couldn't submit your feedback just yet. Please try again in a moment.")
     } finally {
       setSubmitting(false)
     }

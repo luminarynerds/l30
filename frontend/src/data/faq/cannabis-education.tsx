@@ -26,7 +26,7 @@ export const cannabisEducationCategory: FAQCategory = {
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Community discussions (1,000+ members)</div>
           </div>
           <p className="mt-4 p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg text-yellow-800 dark:text-yellow-200 text-sm">
-            <strong>Age restriction:</strong> You must be 21 or older to access this collection. One-time age verification is required.
+            <strong>Age restriction:</strong> This collection is available to users 21 and older. One-time age verification is included.
           </p>
         </div>
       ),

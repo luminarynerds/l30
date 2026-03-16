@@ -70,7 +70,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
         setFoundPatronId(null)
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "An error occurred")
+      setError(err instanceof Error ? err.message : "We couldn't process that card scan. Please try again.")
       setFoundPatronId(null)
     } finally {
       setLoading(false)

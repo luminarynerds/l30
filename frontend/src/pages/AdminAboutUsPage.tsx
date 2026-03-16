@@ -100,7 +100,7 @@ export default function AdminAboutUsPage() {
   }
 
   if (!user || !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role)) {
-    return <div className="p-8">Access denied</div>
+    return <div className="p-8 text-lsc-dark/70 dark:text-lsc-cream/70">This page is available to authorized staff. If you need access, please contact your administrator.</div>
   }
 
   return (

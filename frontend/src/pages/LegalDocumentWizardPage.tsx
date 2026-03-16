@@ -742,7 +742,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
         {wizardStatus === 'error' && (
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-8 text-center">
             <AlertCircle className="w-12 h-12 mx-auto text-red-500 mb-4" />
-            <h2 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-2">Something went wrong</h2>
+            <h2 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-2">We hit a snag</h2>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">{t('legalDocumentWizard.weWereUnableToStart')}</p>
             <div className="flex gap-3 justify-center">
               <button onClick={handleReset} className="px-5 py-2.5 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 font-medium text-sm">

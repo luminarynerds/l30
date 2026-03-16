@@ -55,7 +55,7 @@ export const indieCatalogCategory: FAQCategory = {
           <p><strong>Yes!</strong> We welcome submissions from independent authors.</p>
           <p className="font-medium mt-4">Requirements:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
-            <li>You must be the author or have publishing rights</li>
+            <li>Authors or those with publishing rights may submit</li>
             <li>eBook format (ePub or PDF)</li>
             <li>Appropriate for public library audiences</li>
           </ul>

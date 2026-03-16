@@ -74,7 +74,7 @@ export function validatePhone(phone: string, isRequired = false): string | null 
  */
 export function validatePassword(password: string): string | null {
   if (!password) {
-    return "Don't forget your password!"
+    return "Please enter your password"
   }
 
   if (password.length < 8) {

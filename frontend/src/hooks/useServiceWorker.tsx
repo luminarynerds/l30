@@ -374,7 +374,7 @@ export function useServiceWorker() {
           setQueuedOperations((prev) =>
             prev.filter((op) => op.id !== event.data.operation!.id)
           )
-          toast.error(`Failed to sync: ${event.data.operation.error || 'Unknown error'}`)
+          toast.error(`Failed to sync: ${event.data.operation.error || 'a sync issue'}`)
         }
         break
 
@@ -439,7 +439,7 @@ export function useServiceWorker() {
     }
 
     if (!state.isOnline) {
-      toast.error('Cannot sync while offline')
+      toast.error("Syncing isn't available while offline. We'll sync automatically when you're back online.")
       return null
     }
 

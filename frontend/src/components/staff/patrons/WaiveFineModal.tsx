@@ -136,7 +136,7 @@ export function WaiveFineModal({
                   </p>
                   <p className="text-xs text-amber-800 dark:text-amber-200 mt-1">
                     This waiver exceeds ${HIGH_VALUE_WAIVER_THRESHOLD.toFixed(2)}.
-                    You must type the exact amount below to confirm.
+                    Type the exact amount below to confirm.
                   </p>
                 </div>
               </div>

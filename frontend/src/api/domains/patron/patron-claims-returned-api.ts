@@ -101,7 +101,7 @@ export async function getClaimsReturnedPolicy(
   } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
-        throw new Error('You must be signed in to view claims policy.')
+        throw new Error('Please sign in to view claims policy.')
       }
       throw new Error(error.detail || 'Failed to fetch claims returned policy')
     }
@@ -134,7 +134,7 @@ export async function fileClaim(
   } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
-        throw new Error('You must be signed in to file a claim.')
+        throw new Error('Please sign in to file a claim.')
       }
       if (error.status === 403) {
         throw new Error('You can only file claims for your own checkouts.')
@@ -185,7 +185,7 @@ export async function listMyClaims(
   } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
-        throw new Error('You must be signed in to view your claims.')
+        throw new Error('Please sign in to view your claims.')
       }
       throw new Error(error.detail || 'Failed to fetch your claims')
     }
@@ -210,7 +210,7 @@ export async function getClaimDetails(
   } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
-        throw new Error('You must be signed in to view claim details.')
+        throw new Error('Please sign in to view claim details.')
       }
       if (error.status === 403) {
         throw new Error('You can only view your own claims.')
@@ -241,7 +241,7 @@ export async function getEligibleCheckouts(
   } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
-        throw new Error('You must be signed in to view eligible checkouts.')
+        throw new Error('Please sign in to view eligible checkouts.')
       }
       throw new Error(error.detail || 'Failed to fetch eligible checkouts')
     }

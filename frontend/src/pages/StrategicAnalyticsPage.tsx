@@ -636,7 +636,7 @@ export default function StrategicAnalyticsPage() {
         <div className="max-w-4xl mx-auto text-center">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12">
             <Target className="w-16 h-16 mx-auto text-lsc-border mb-4" />
-            <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Access Denied</h1>
+            <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
               Strategic Analytics is only available to administrators.
             </p>

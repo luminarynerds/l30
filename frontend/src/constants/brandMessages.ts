@@ -372,7 +372,7 @@ export const VALIDATION_MESSAGES = {
   required: {
     default: "We'll need this one to continue",
     email: "We'll need your email to keep you updated on your account",
-    password: "Don't forget your password!",
+    password: "Please enter your password",
     firstName: "What should we call you? Your first name helps us personalize your experience",
     lastName: "We'll need your last name too",
     libraryCard: "Pop in your library card number - you'll find it on your physical card",

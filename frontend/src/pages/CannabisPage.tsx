@@ -181,7 +181,7 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
     }
 
     if (!agreed || !agreedPrivacy) {
-      setError('You must agree to all terms to continue')
+      setError('Please agree to all terms to continue')
       return
     }
 
@@ -194,7 +194,7 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
     }
 
     if (age < 21) {
-      setError('You must be 21 or older to access cannabis strain information')
+      setError('This content is available to users 21 and older')
       return
     }
 

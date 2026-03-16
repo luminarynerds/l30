@@ -53,7 +53,7 @@ export function useCheckouts(token: string | null) {
       await fetch()
       return renewedCheckout
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : 'Failed to renew item')
+      toast.error(_err instanceof Error ? _err.message : "We couldn't renew that item. It may have a hold on it, or check with the library.")
       return null
     } finally {
       setRenewingId(null)
@@ -181,7 +181,7 @@ export function useReadingLists(token: string | null) {
       await fetch()
       return newList
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : 'Failed to create list')
+      toast.error(_err instanceof Error ? _err.message : "We couldn't create that list. Please try again.")
       return null
     } finally {
       setCreating(false)
@@ -196,7 +196,7 @@ export function useReadingLists(token: string | null) {
       toast.success('List deleted')
       await fetch()
     } catch (_err) {
-      toast.error('Failed to delete list')
+      toast.error("We couldn't delete that list. Please try again.")
     } finally {
       setDeletingId(null)
     }
@@ -207,7 +207,7 @@ export function useReadingLists(token: string | null) {
     try {
       return await getList(token, listId)
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : 'Failed to load list')
+      toast.error(_err instanceof Error ? _err.message : "We couldn't load that list right now. Please try again in a moment.")
       return null
     }
   }, [token])
@@ -219,7 +219,7 @@ export function useReadingLists(token: string | null) {
       toast.success('Item removed from list')
       return true
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : 'Failed to remove item')
+      toast.error(_err instanceof Error ? _err.message : "We couldn't remove that item. Please try again.")
       return false
     }
   }, [token])

@@ -215,7 +215,7 @@ export function useReceiving() {
       setOrders(allOrders)
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error('Failed to load orders')
+      toast.error("We're having trouble loading orders right now. Please try again.")
     } finally {
       setIsLoading(false)
     }
@@ -254,7 +254,7 @@ export function useReceiving() {
       setCurrentSession(session)
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error('Failed to start receiving')
+      toast.error("We couldn't start the receiving process. Please try again.")
     } finally {
       setIsLoading(false)
     }
@@ -427,7 +427,7 @@ export function useReceiving() {
       }))
 
     if (items.length === 0) {
-      toast.error('No items to receive')
+      toast.error("There are no items ready to receive. Please add items first.")
       return false
     }
 
@@ -474,7 +474,7 @@ export function useReceiving() {
       return true
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error(error instanceof Error ? error.message : 'Failed to submit receiving')
+      toast.error(error instanceof Error ? error.message : "We couldn't complete the receiving submission. Please try again.")
       return false
     } finally {
       setIsLoading(false)

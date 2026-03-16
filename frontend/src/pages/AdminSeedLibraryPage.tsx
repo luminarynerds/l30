@@ -205,7 +205,7 @@ export default function AdminSeedLibraryPage(): React.ReactElement {
       <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <AlertTriangle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Access Denied</h1>
+          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
             Staff or admin access required
           </p>

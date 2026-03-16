@@ -89,7 +89,7 @@ export async function getMyHolds(token: string): Promise<Hold[]> {
   } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
-        throw new Error('You must be signed in to view your holds.')
+        throw new Error('Please sign in to view your holds.')
       }
       throw new Error(error.detail || 'Failed to fetch your holds')
     }
@@ -122,7 +122,7 @@ export async function cancelHold(token: string, holdId: number, reason?: string)
   } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
-        throw new Error('You must be signed in to cancel holds.')
+        throw new Error('Please sign in to cancel holds.')
       }
       if (error.status === 404) {
         throw new Error('This hold was not found. It may have already been cancelled.')
@@ -171,7 +171,7 @@ export async function placeHold(token: string, itemId: number, pickupLocationId?
     if (isApiError(error)) {
       // Provide specific error messages based on status code
       if (error.status === 401) {
-        throw new Error('You must be signed in to place a hold. Please log in and try again.')
+        throw new Error('Please sign in to place a hold. Please log in and try again.')
       }
       if (error.status === 403) {
         throw new Error('You do not have permission to place holds. Please contact the library.')
@@ -255,7 +255,7 @@ export async function checkinItem(token: string, request: CheckinRequest): Promi
   } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
-        throw new Error('You must be signed in to check in items.')
+        throw new Error('Please sign in to check in items.')
       }
       if (error.status === 404) {
         throw new Error('Item or checkout not found.')
@@ -283,7 +283,7 @@ export async function returnItem(token: string, checkoutId: number): Promise<Ret
   } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
-        throw new Error('You must be signed in to return items.')
+        throw new Error('Please sign in to return items.')
       }
       if (error.status === 404) {
         throw new Error('Checkout not found.')
@@ -310,7 +310,7 @@ export async function processExpiredHolds(token: string): Promise<ProcessExpired
   } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
-        throw new Error('You must be signed in to perform this action.')
+        throw new Error('Please sign in to perform this action.')
       }
       if (error.status === 403) {
         throw new Error('You do not have permission to process expired holds.')
@@ -335,7 +335,7 @@ export async function jobProcessExpiredHolds(token: string): Promise<JobResponse
   } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
-        throw new Error('You must be signed in to run this job.')
+        throw new Error('Please sign in to run this job.')
       }
       if (error.status === 403) {
         throw new Error('You do not have admin permission to run this job.')
@@ -355,7 +355,7 @@ export async function jobProcessOverdueFines(token: string): Promise<JobResponse
   } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
-        throw new Error('You must be signed in to run this job.')
+        throw new Error('Please sign in to run this job.')
       }
       if (error.status === 403) {
         throw new Error('You do not have admin permission to run this job.')

@@ -307,7 +307,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
       <div className="min-h-screen bg-earth-50 dark:bg-earth-900 flex items-center justify-center">
         <div className="text-center">
           <Lock className="w-16 h-16 text-red-600 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">Access Denied</h1>
+          <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">Staff-Only Area</h1>
           <p className="text-earth-600 dark:text-earth-300">{t('boardTreasurerDashboard.youDonTHavePermission')}</p>
         </div>
       </div>

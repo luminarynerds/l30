@@ -61,7 +61,7 @@ export default function DemoLandingPage(): React.ReactElement {
         localStorage.setItem('lsc_auth_token', res.access_token)
       }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Something went wrong'
+      const msg = err instanceof Error ? err.message : "We couldn't process that request. Please try again."
       if (msg.includes('already exists')) {
         setError('A demo already exists for this email. Try a different one or check your inbox.')
       } else {

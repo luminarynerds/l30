@@ -102,7 +102,7 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
     }
 
     if (!agreed) {
-      setError('You must agree to the terms to continue')
+      setError('Please agree to the terms to continue')
       return
     }
 
@@ -116,7 +116,7 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
     }
 
     if (age < 21) {
-      setError('You must be 21 or older to access this content')
+      setError('This content is available to users 21 and older')
       return
     }
 
@@ -139,7 +139,7 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
             Age Verification Required
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
-            You must be 21 or older to access cannabis strain information.
+            This content is available to users 21 and older.
           </p>
         </div>
 

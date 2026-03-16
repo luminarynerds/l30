@@ -124,7 +124,7 @@ export async function getMyHolds(): Promise<Hold[]> {
   const response = unwrap<PaginatedResponse<Hold>>(
     await api.GET(`${API_BASE}/circulation/holds`),
     'Failed to fetch your holds',
-    { 401: 'You must be signed in to view your holds.' },
+    { 401: 'Please sign in to view your holds.' },
   )
   return response.data
 }
@@ -136,7 +136,7 @@ export async function placeHold(itemId: number): Promise<Hold> {
     }),
     'Failed to place hold. Please try again.',
     {
-      401: 'You must be signed in to place a hold. Please log in and try again.',
+      401: 'Please sign in to place a hold. Please log in and try again.',
       403: 'You do not have permission to place holds. Please contact the library.',
       409: 'You already have a hold on this item.',
     },
@@ -148,7 +148,7 @@ export async function processExpiredHolds(): Promise<JobResponse> {
     await api.POST(`${API_BASE}/circulation/holds/process-expired`),
     'Failed to process expired holds',
     {
-      401: 'You must be signed in to perform this action.',
+      401: 'Please sign in to perform this action.',
       403: 'You do not have permission to process expired holds.',
     },
   )
@@ -184,7 +184,7 @@ export async function checkinItem(checkoutId: number): Promise<Checkout> {
     }),
     'Checkin failed',
     {
-      401: 'You must be signed in to check in items.',
+      401: 'Please sign in to check in items.',
       404: 'Item or checkout not found.',
     },
   )
@@ -197,7 +197,7 @@ export async function returnItem(checkoutId: number): Promise<Checkout> {
     }),
     'Return failed',
     {
-      401: 'You must be signed in to return items.',
+      401: 'Please sign in to return items.',
       404: 'Checkout not found.',
     },
   )
@@ -212,7 +212,7 @@ export async function jobProcessExpiredHolds(): Promise<unknown> {
     await api.POST(`${API_BASE}/circulation/jobs/process-expired-holds`),
     'Failed to run expired holds job',
     {
-      401: 'You must be signed in to run this job.',
+      401: 'Please sign in to run this job.',
       403: 'You do not have admin permission to run this job.',
     },
   )
@@ -223,7 +223,7 @@ export async function jobProcessOverdueFines(): Promise<unknown> {
     await api.POST(`${API_BASE}/circulation/jobs/process-overdue-fines`),
     'Failed to run overdue fines job',
     {
-      401: 'You must be signed in to run this job.',
+      401: 'Please sign in to run this job.',
       403: 'You do not have admin permission to run this job.',
     },
   )

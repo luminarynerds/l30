@@ -52,7 +52,7 @@ export default function BookRequestPage() {
       setResponse({ message: res.message, is_connected: res.is_connected });
       setSubmitted(true);
     } catch {
-      setResponse({ message: 'Something went wrong. Please try again.', is_connected: false });
+      setResponse({ message: "We couldn't submit your request just yet. Please try again.", is_connected: false });
     } finally {
       setLoading(false);
     }

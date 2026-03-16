@@ -186,7 +186,7 @@ export function GuidanceComponentsExample(): React.ReactElement {
         <ContextualHelp
           type="tip"
           title={t('components.guidanceComponentsExample.checkWithOtherSearchEngines')}
-          message="Don't forget about DuckDuckGo, Yahoo, and other smaller search engines. They often pick up data from larger engines, so you may need to request removal from them as well."
+          message="Also consider DuckDuckGo, Yahoo, and other smaller search engines. They often pick up data from larger engines, so you may need to request removal from them as well."
           isDismissible={false}
         />
 

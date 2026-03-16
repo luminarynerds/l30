@@ -161,7 +161,7 @@ export default function ProblemResolutionModal({
         alert(`Action failed: ${result.message}`)
       }
     } catch (error) {
-      alert(`Error: ${error instanceof Error ? error.message : "Unknown error"}`)
+      alert(`Error: ${error instanceof Error ? error.message : "an unexpected issue"}`)
     } finally {
       setActionInProgress(false)
     }

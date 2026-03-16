@@ -116,7 +116,7 @@ export default function AdminProgramForm({
       }
       await onSubmit(submitData)
     } catch (_err) {
-      setError(_err instanceof Error ? _err.message : 'An error occurred')
+      setError(_err instanceof Error ? _err.message : "Something didn't work as expected. Please try again.")
     }
   }
 

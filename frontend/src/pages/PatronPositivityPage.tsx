@@ -27,7 +27,7 @@ export default function PatronPositivityPage(): React.ReactElement {
       setIsSubmitting(true); setError(null)
       await submitPatronPositivity({ entry_type: entryType, text: trimmed, patron_name: patronName.trim() || undefined, patron_email: patronEmail.trim() || undefined })
       setSubmitted(true)
-    } catch (err) { setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.') } finally { setIsSubmitting(false) }
+    } catch (err) { setError(err instanceof Error ? err.message : "We couldn't save that just yet. Please try again.") } finally { setIsSubmitting(false) }
   }
 
   if (submitted) {
