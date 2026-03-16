@@ -248,25 +248,23 @@ __all__ = [
     "staff_patrons_account",
     "staff_reports",
     "staff_rooms",
-    # Other modules
+    # Enabled modules
     "admin",
     "admin_analytics",
-    "cache_dashboard",
     "ai_settings",
     "ai_tools",
-    "ollama_admin",
     "announcements",
     "annual_reports",
     "api_status",
     "audit_logs",
     "audit_reversal",
-    "operations_audit",
     "auth",
-    "undo_operations",
+    "ban_tracker",
     "bibframe_catalog",
     "book_challenges",
     "book_drop",
     "branches",
+    "cache_dashboard",
     "cannabis_strains",
     "card_applications",
     "catalog",
@@ -274,7 +272,6 @@ __all__ = [
     "circulation",
     "cohorts",
     "community",
-    # "compliance",  # DISABLED: broken import cycle
     "consortiums",
     "content_flags",
     "database_subscriptions",
@@ -284,11 +281,10 @@ __all__ = [
     "end_of_day",
     "equipment",
     "events",
-    "favorites",
-    "financial_reports",
-    "genealogy",
-    "free_ebooks",
     "feedbooks",
+    "financial_reports",
+    "free_ebooks",
+    "genealogy",
     "gutenberg",
     "health",
     "home_delivery_applications",
@@ -296,102 +292,92 @@ __all__ = [
     "home_delivery_reports",
     "home_delivery_volunteers",
     "immigrant_services",
-    "journey_analytics",
-    "indie_analytics",
-    "indie_audiobooks",
-    "indie_authors",
-    "indie_catalog",
-    "indie_content",
-    "indie_discovery",
-    "indie_discovery_collections",
-    "indie_discovery_search",
-    "indie_ebooks",
-    "indie_engagement",
-    "indie_lending",
-    "indie_marc",
-    "indie_reading_lists",
-    "indie_recommendations",
-    "indie_review",
     "inventory",
+    "journey_analytics",
+    "legal",
     "librivox",
     "manybooks",
-    "weeding",
-    "intelligent_scheduling",
-    "knowledge_base",
-    "law_enforcement",
-    "lcsh",
-    "learning",
-    "learning_certificates",
-    "learning_gamification",
-    "learning_lessons",
-    "learning_paths",
-    "learning_quizzes",
-    "legal",
-    "library_agents",
-    "lifecycle",
-    "link_health",
-    "linked_data",
-    "comic_cataloging",
-    "manga_cataloging",
-    "makerspace",
-    "marketing",
-    "material_cost",
-    "meta_tags",
-    "monitoring",
-    "notifications",
+    "ollama_admin",
     "open_library",
+    "operations_audit",
     "organization_features",
     "outreach",
-    "overdrive",
-    "overdrive_staff",
-    "overdrive_webhooks",
     "patron_claims_returned",
-    # "patron_communication",  # DISABLED
-    "patron_engagement",
     "patron_segmentation",
     "permissions",
-    "privacy",
     "print_notices",
+    "privacy",
+    "program_planning",
     "public_records",
     "publishers",
     "purchase_requests",
     "reading",
     "reading_certificates",
     "reading_leaderboards",
-    "reading_lists_public",
-    "reading_minutes",
     "reading_prizes",
     "reading_programs",
     "releases",
     "reports",
-    "review_responses",
-    "rfid",
-    "rfid_simulator",
     "roles",
     "rooms",
-    "rubrics",
     "school_reading_partnerships",
-    "series_management",
-    "sip2",
+    "shelf_reading",
     "sms",
     "social_sharing",
-    "sparql",
     "standard_ebooks",
-    "state_compliance",
-    # "strategic",  # DISABLED
-    "streaming",
-    "support",
-    "teen_volunteer",
-    "threat_response",
-    "training",
-    "unified_compliance_audit",
-    "postgres_search",
-    "shelf_reading",
+    "undo_operations",
     "unified_search",
-    "usage_statistics",
     "users",
-    "work_relationships",
+    "weeding",
     "z3950_cataloging",
-    "program_planning",
-    "ban_tracker",
+    # DISABLED modules (commented out in import block)
+    # "comic_cataloging",      # optional
+    # "compliance",            # broken import cycle
+    # "favorites",             # depends on ReadingList model
+    # "intelligent_scheduling",# optional
+    # "knowledge_base",        # optional
+    # "law_enforcement",       # references UserRole.DIRECTOR
+    # "lcsh",                  # optional
+    # "learning",              # missing ExternalResource model
+    # "learning_certificates", # learning module disabled
+    # "learning_gamification", # learning module disabled
+    # "learning_lessons",      # learning module disabled
+    # "learning_paths",        # learning module disabled
+    # "learning_quizzes",      # learning module disabled
+    # "library_agents",        # optional
+    # "lifecycle",             # optional
+    # "link_health",           # references non-existent ExternalResource
+    # "linked_data",           # optional
+    # "makerspace",            # missing model dependencies
+    # "manga_cataloging",      # optional
+    # "marketing",             # optional
+    # "material_cost",         # optional
+    # "meta_tags",             # optional
+    # "monitoring",            # references non-existent ReviewModerationStatus
+    # "notifications",         # missing PatronNotification model
+    # "overdrive",             # contract cancelled
+    # "overdrive_staff",       # contract cancelled
+    # "overdrive_webhooks",    # contract cancelled
+    # "patron_communication",  # missing model dependencies
+    # "patron_engagement",     # optional
+    # "postgres_search",       # optional
+    # "reading_lists_public",  # optional
+    # "reading_minutes",       # optional
+    # "review_responses",      # optional
+    # "rfid",                  # optional
+    # "rfid_simulator",        # optional
+    # "rubrics",               # optional
+    # "series_management",     # optional
+    # "sip2",                  # optional
+    # "sparql",                # optional
+    # "state_compliance",      # optional
+    # "strategic",             # missing model dependencies
+    # "streaming",             # optional
+    # "support",               # optional
+    # "teen_volunteer",        # broken timestamp column
+    # "threat_response",       # optional
+    # "training",              # optional
+    # "unified_compliance_audit", # optional
+    # "usage_statistics",      # optional
+    # "work_relationships",    # optional
 ]
