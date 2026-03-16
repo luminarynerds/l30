@@ -113,7 +113,7 @@ from .api.v1.legal import (
     glossary as legal_glossary, guides as legal_guides,
     packets as legal_packets, providers as legal_providers,
     reporting as legal_reporting, reviews as legal_reviews,
-    wizard as legal_wizard,
+    wizard as legal_wizard, bankruptcy as legal_bankruptcy,
 )
 from .api.v1.staff import (
     collection_alerts as staff_collection_alerts, directory as staff_directory,
@@ -442,6 +442,7 @@ app.include_router(legal_providers.router, prefix="/api/v1")
 app.include_router(legal_reporting.router, prefix="/api/v1")
 app.include_router(legal_reviews.router, prefix="/api/v1")
 app.include_router(legal_wizard.router, prefix="/api/v1")
+app.include_router(legal_bankruptcy.router, prefix="/api/v1")
 # Staff
 app.include_router(staff_collection_alerts.router, prefix="/api/v1")
 app.include_router(staff_directory.router, prefix="/api/v1")

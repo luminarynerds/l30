@@ -11,7 +11,13 @@ import pytest
 from sqlalchemy.ext.asyncio import create_async_engine
 
 # Set test environment variables BEFORE importing app modules
-_postgres_url = os.environ.get("TEST_DATABASE_URL", "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5432/lsc_test")
+# Derive test DB URL from the app's DATABASE_URL (just swap the database name)
+_app_db_url = os.environ.get("DATABASE_URL", "")
+if _app_db_url and "asyncpg" in _app_db_url:
+    # Replace the production database name with the test database name
+    _postgres_url = _app_db_url.rsplit("/", 1)[0] + "/l30_test"
+else:
+    _postgres_url = os.environ.get("TEST_DATABASE_URL", "postgresql+asyncpg://l30:l30@database:5432/l30_test")
 TEST_DATABASE_URL = _postgres_url
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ.setdefault("SECRET_KEY", "test-secret-key-do-not-use-in-production")
@@ -27,13 +33,19 @@ os.environ.setdefault("RATE_LIMIT_ENABLED", "false")
 def _check_database_availability_sync(db_url: str) -> bool:
     """Check if a database is available (synchronous version)."""
     if db_url.startswith("sqlite"):
-        # SQLite is always "available" (file-based)
         return True
 
-    # For PostgreSQL, it's safer to just return False if we can't verify
-    # This forces the use of SQLite for testing, avoiding authentication issues
-    # In production, users can set TEST_DATABASE_URL environment variable
-    return False
+    try:
+        sync_url = db_url.replace("+asyncpg", "").replace("+aiosqlite", "")
+        from sqlalchemy import create_engine, text
+        engine = create_engine(sync_url, pool_pre_ping=True)
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        engine.dispose()
+        return True
+    except Exception as e:
+        print(f"\n⚠️  PostgreSQL connection failed: {e}")
+        return False
 
 
 def _get_working_database_url():

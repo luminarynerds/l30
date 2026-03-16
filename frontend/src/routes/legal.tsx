@@ -9,12 +9,14 @@ const LegalDocumentWizardPage = lazy(() => import('../pages/LegalDocumentWizardP
 const BannedBooksPage = lazyWithRetry(() => import('../pages/BannedBooksPage'), 'banned-books-page')
 const PublicBanTrackerPage = lazyWithRetry(() => import('../pages/PublicBanTrackerPage'), 'public-ban-tracker-page')
 const AdvocacyPage = lazyWithRetry(() => import('../pages/AdvocacyPage'), 'advocacy-page')
+const BankruptcyFilingsPage = lazy(() => import('../pages/BankruptcyFilingsPage'))
 
 export const legalRoutes: React.ReactElement = (
   <>
       <Route path="legal" element={<LegalResourcesPage />} />
       <Route path="legal/calculators" element={<LegalCalculatorsPage />} />
       <Route path="legal/wizard" element={withAuth(<LegalDocumentWizardPage />)} />
+      <Route path="legal/bankruptcy" element={<BankruptcyFilingsPage />} />
       <Route
         path="banned-books"
         element={withFeature('banned_books_tracking_enabled', <BannedBooksPage />)}

@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/browser"
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Monitor,
@@ -17,32 +17,13 @@ import {
   BookOpen,
   Users,
   ArrowRight,
+  Scale,
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
-import { getUpcomingClasses, getTechHelpOptions, getQuickAccessSections, TechClass, TechHelpOption, QuickAccessSection } from '@/api/tech-support-api'
+import { getUpcomingClasses, getTechHelpOptions, getQuickAccessSections, getTechResources, TechClass, TechHelpOption, QuickAccessSection, TechResource } from '@/api/tech-support-api'
 import { useTranslation } from '@/i18n'
 
 type TabId = 'resources' | 'classes' | 'help'
-
-interface QuickLink {
-  name: string
-  url: string
-}
-
-interface QuickAccessSection {
-  title: string
-  icon: React.ReactNode
-  links: QuickLink[]
-}
-
-interface TechResource {
-  title: string
-  description: string
-  category: string
-  format: string
-  duration: string
-  href: string
-}
 
 const sectionIconMap: Record<string, React.ReactNode> = {
   'Internet & WiFi': <Wifi aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
@@ -67,56 +48,6 @@ const helpOptionIconMap: Record<string, React.ReactNode> = {
 
 export default function TechSupportPage(): React.ReactElement {
   const { t } = useTranslation()
-  const techResourceCatalog: TechResource[] = useMemo(() => [
-    {
-      title: t('techSupport.computerBasicsGettingStarted'),
-      description: t('techSupport.learnToUseAMouse'),
-      category: 'basics',
-      format: 'Self-paced guide',
-      duration: '20 min',
-      href: '/tech-support?guide=computer-basics',
-    },
-    {
-      title: 'Internet Safety Checklist',
-      description: t('techSupport.simpleStepsToAvoidScams'),
-      category: 'safety',
-      format: 'Printable PDF',
-      duration: '10 min',
-      href: '/guides/scam-recognition',
-    },
-    {
-      title: 'Email Essentials',
-      description: t('techSupport.practiceCreatingAnEmailAccount'),
-      category: 'internet',
-      format: 'Interactive lesson',
-      duration: '30 min',
-      href: '/guides/email-account',
-    },
-    {
-      title: t('techSupport.smartphoneBasicsForAndroidIphone'),
-      description: t('techSupport.getConfidentWithAppInstalls'),
-      category: 'mobile',
-      format: 'Video + worksheet',
-      duration: '25 min',
-      href: '/tech-support?guide=smartphone-basics',
-    },
-    {
-      title: t('techSupport.jobSearchWithLibraryComputers'),
-      description: t('techSupport.useBrowserBookmarksCloudStorage'),
-      category: 'apps',
-      format: 'Step-by-step guide',
-      duration: '35 min',
-      href: '/tech-support?guide=job-search',
-    },
-    {
-      title: 'Printing & Scanning Help',
-      description: t('techSupport.findInstructionsForWirelessPrinting'),
-      category: 'apps',
-      format: 'Quick reference',
-      duration: '15 min',
-      href: '/guides/library-card',
-    },
-  ], [t])
   const [activeTab, setActiveTab] = useState<TabId>('resources')
   const [searchQuery, setSearchQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
@@ -124,6 +55,7 @@ export default function TechSupportPage(): React.ReactElement {
   const [upcomingClasses, setUpcomingClasses] = useState<TechClass[]>([])
   const [techHelpOptions, setTechHelpOptions] = useState<TechHelpOption[]>([])
   const [quickAccessSections, setQuickAccessSections] = useState<QuickAccessSection[]>([])
+  const [techResources, setTechResources] = useState<TechResource[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -132,104 +64,23 @@ export default function TechSupportPage(): React.ReactElement {
       try {
         setLoading(true)
         setError(null)
-        const [classes, helpOptions, resources] = await Promise.all([
+        const [classes, helpOptions, sections, resources] = await Promise.all([
           getUpcomingClasses(),
           getTechHelpOptions(),
           getQuickAccessSections(),
+          getTechResources(),
         ])
-
-        // Provide defaults if API returns empty
-        setUpcomingClasses(classes.length > 0 ? classes : [
-          {
-            title: t('techSupport.computerBasicsForBeginners'),
-            date: 'Mar 15, 2026',
-            time: '2:00 PM',
-            location: 'Main Meeting Room',
-            level: 'Beginner',
-            description: t('techSupport.learnEssentialComputerSkillsIncluding'),
-          },
-          {
-            title: 'Email & Internet Safety',
-            date: 'Mar 18, 2026',
-            time: '3:00 PM',
-            location: 'Computer Lab',
-            level: 'Beginner',
-            description: t('techSupport.setUpEmailAccountsAnd'),
-          },
-          {
-            title: 'Smartphone Essentials',
-            date: 'Mar 22, 2026',
-            time: '10:00 AM',
-            location: 'Main Meeting Room',
-            level: 'Beginner',
-            description: t('techSupport.masterYourIphoneOrAndroid'),
-          },
-        ])
-
-        setTechHelpOptions(helpOptions.length > 0 ? helpOptions : [
-          {
-            title: 'Drop-In Tech Help',
-            description: t('techSupport.walkInWithoutAnAppointment'),
-            schedule: 'Mon–Fri 10 AM–5 PM, Sat 11 AM–3 PM',
-            location: 'Computer Lab',
-          },
-          {
-            title: 'Tech Appointments',
-            description: t('techSupport.bookAOneOnOne'),
-            schedule: 'By appointment',
-            location: 'Tech Help Desk',
-            phone: '(555) 555-0100',
-          },
-          {
-            title: 'Tech Help Hotline',
-            description: t('techSupport.callUsWithYourTech'),
-            schedule: 'Tue–Thu 2–4 PM',
-            phone: '(555) 555-0101',
-          },
-        ])
-
-        setQuickAccessSections(resources.length > 0 ? resources : [
-          {
-            title: 'Internet & WiFi',
-            links: [
-              { name: 'Connect to Library WiFi', url: '#' },
-              { name: 'Troubleshoot Connection Issues', url: '#' },
-              { name: 'WiFi Hotspot Info', url: '/catalog?q=hotspot' },
-            ],
-          },
-          {
-            title: 'Devices',
-            links: [
-              { name: 'Phone Setup Help', url: '#' },
-              { name: 'Tablet & iPad Guide', url: '#' },
-              { name: 'Laptop Basics', url: '#' },
-            ],
-          },
-          {
-            title: 'Learning',
-            links: [
-              { name: 'Free Online Courses', url: '#' },
-              { name: 'LinkedIn Learning Access', url: '#' },
-              { name: 'Job Search Resources', url: '#' },
-            ],
-          },
-          {
-            title: 'Printing & Scanning',
-            links: [
-              { name: 'Set Up Wireless Printing', url: '#' },
-              { name: 'Check Print Jobs', url: '#' },
-              { name: 'Scan Documents', url: '#' },
-            ],
-          },
-        ])
+        setUpcomingClasses(classes)
+        setTechHelpOptions(helpOptions)
+        setQuickAccessSections(sections)
+        setTechResources(resources)
       } catch (err: unknown) {
-        setError('Failed to load some tech support information, but showing default resources')
+        setError('We had trouble loading some tech support information. Please try refreshing the page.')
         Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       } finally {
         setLoading(false)
       }
     }
-
     fetchData()
   }, [])
 
@@ -239,7 +90,7 @@ export default function TechSupportPage(): React.ReactElement {
     { id: 'help', label: 'Get Help', icon: <HelpCircle aria-hidden="true" className="w-4 h-4" /> },
   ]
 
-  const filteredResources = techResourceCatalog.filter((resource) => {
+  const filteredResources = techResources.filter((resource) => {
     const matchesCategory = !activeCategory || resource.category === activeCategory
     const normalizedSearch = searchQuery.toLowerCase().trim()
     const matchesSearch =
@@ -281,6 +132,29 @@ export default function TechSupportPage(): React.ReactElement {
               </div>
               <div className="p-3 bg-lsc-orange/20 dark:bg-lsc-orange/30 rounded-xl flex-shrink-0">
                 <HelpCircle aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+              </div>
+            </div>
+          </div>
+        </Link>
+
+        {/* Bankruptcy Filing Search CTA */}
+        <Link to="/legal/bankruptcy" className="block mb-8">
+          <div className="bg-gradient-to-r from-sage-100/50 to-sage-50/30 dark:from-sage-900/20 dark:to-sage-800/10 border-2 border-sage-300/40 dark:border-sage-700/30 rounded-xl p-6 hover:border-sage-400/60 dark:hover:border-sage-600/50 transition-colors">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-2">
+                  Bankruptcy Filing Search
+                </h2>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+                  Search recent federal bankruptcy filings for free. Powered by CourtListener and the RECAP Archive.
+                </p>
+                <div className="flex items-center gap-2 text-sage-700 dark:text-sage-400 font-medium">
+                  Search Filings
+                  <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                </div>
+              </div>
+              <div className="p-3 bg-sage-200/50 dark:bg-sage-800/30 rounded-xl flex-shrink-0">
+                <Scale aria-hidden="true" className="w-6 h-6 text-sage-700 dark:text-sage-400" />
               </div>
             </div>
           </div>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   Scale,
@@ -20,6 +21,8 @@ import {
   Loader2,
   BookOpen,
   Calendar,
+  ArrowRight,
+  Landmark,
 } from 'lucide-react'
 import {
   getLegalTopics,
@@ -473,6 +476,28 @@ export default function LegalResourcesPage(): React.ReactElement {
                 ))}
               </div>
             )}
+
+            {/* Bankruptcy Filing Search */}
+            <Link
+              to="/legal/bankruptcy"
+              className="block bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/40 dark:hover:border-lsc-orange/30 transition-colors mb-6"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Landmark aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                    <h3 className="font-medium text-lsc-dark dark:text-earth-50">Bankruptcy Filing Search</h3>
+                  </div>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+                    Search recent federal bankruptcy filings from all U.S. courts. Free access via CourtListener.
+                  </p>
+                  <span className="inline-flex items-center gap-1 text-sm text-lsc-orange dark:text-lsc-orange-light font-medium">
+                    Search Filings
+                    <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                  </span>
+                </div>
+              </div>
+            </Link>
 
             {/* Guides */}
             {guidesLoading ? (
