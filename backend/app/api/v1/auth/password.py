@@ -1,0 +1,358 @@
+import logging
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ....core.database import get_db
+from ....core.email import send_password_reset_email, send_verification_email
+from ....core.rate_limit import limiter
+from ....core.security import (
+    PASSWORD_HISTORY_COUNT,
+    PasswordValidationError,
+    create_reset_token,
+    create_verification_token,
+    get_reset_token_expiry,
+    get_verification_token_expiry,
+    hash_password,
+    hash_reset_token,
+    validate_password,
+    verify_password,
+)
+from ....models.user import PasswordHistory, User
+from ....schemas.user import (
+    ChangePasswordRequest,
+    ForgotPasswordRequest,
+    MessageResponse,
+    ResendVerificationRequest,
+    ResetPasswordRequest,
+    VerifyEmailRequest,
+)
+from .helpers import add_deprecated_get_headers, get_current_user, log_security_event
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter()
+
+
+@router.post("/forgot-password", response_model=MessageResponse)
+@limiter.limit("3/minute")
+async def forgot_password(
+    request: Request,
+    forgot_request: ForgotPasswordRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Request a password reset email. Only works for verified email accounts."""
+    ip_address = request.client.host if request.client else None
+
+    result = await db.execute(select(User).where(User.email == forgot_request.email))
+    user = result.scalar_one_or_none()
+
+    # Only allow password reset for verified email accounts
+    # Always return generic success message to prevent email enumeration
+    if user and user.email_verified:
+        reset_token = create_reset_token()
+        # Store hashed token in database for security (prevents token theft if DB is compromised)
+        user.reset_token = hash_reset_token(reset_token)
+        user.reset_token_expires = get_reset_token_expiry()
+        await db.commit()
+
+        log_security_event(
+            "PASSWORD_RESET_REQUESTED",
+            user_id=user.id,
+            email=user.email,
+            ip_address=ip_address,
+            severity="INFO",
+        )
+
+        # Send the plain token to user via email (they need this to reset password)
+        try:
+            await send_password_reset_email(user.email, reset_token, user.first_name)
+        except Exception as e:
+            logger.warning(f"Failed to send password reset email to {user.email}: {e}")
+    else:
+        # Log different types of failed reset attempts
+        if user and not user.email_verified:
+            log_security_event(
+                "PASSWORD_RESET_UNVERIFIED_EMAIL",
+                user_id=user.id,
+                email=user.email,
+                ip_address=ip_address,
+                severity="INFO",
+                details={"reason": "email_not_verified"},
+            )
+        else:
+            log_security_event(
+                "PASSWORD_RESET_NONEXISTENT_EMAIL",
+                email=forgot_request.email,
+                ip_address=ip_address,
+                severity="INFO",
+            )
+
+    return MessageResponse(
+        message="If a verified account exists with that email, a reset link has been sent."
+    )
+
+
+@router.post("/reset-password", response_model=MessageResponse)
+@limiter.limit("5/hour")
+async def reset_password(
+    request: Request,
+    reset_request: ResetPasswordRequest, db: AsyncSession = Depends(get_db)
+):
+    """Reset password using token from email."""
+    # Hash the incoming token to compare against stored hash
+    hashed_token = hash_reset_token(reset_request.token)
+    result = await db.execute(
+        select(User).where(User.reset_token == hashed_token)
+    )
+    user = result.scalar_one_or_none()
+
+    if not user:
+        log_security_event(
+            "PASSWORD_RESET_INVALID_TOKEN",
+            severity="WARNING",
+            details={"reason": "token_not_found"},
+        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid reset token")
+
+    if (
+        user.reset_token_expires
+        and datetime.now(timezone.utc) > user.reset_token_expires
+    ):
+        log_security_event(
+            "PASSWORD_RESET_EXPIRED_TOKEN",
+            user_id=user.id,
+            email=user.email,
+            severity="WARNING",
+        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Reset token has expired")
+
+    # Validate new password
+    try:
+        validate_password(reset_request.new_password)
+    except PasswordValidationError as e:
+        log_security_event(
+            "PASSWORD_RESET_INVALID_PASSWORD",
+            user_id=user.id,
+            email=user.email,
+            severity="WARNING",
+            details={"reason": str(e)},
+        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+    # Check against current password
+    if verify_password(reset_request.new_password, user.password_hash):
+        log_security_event(
+            "PASSWORD_RESET_REUSE_ATTEMPT",
+            user_id=user.id,
+            email=user.email,
+            severity="WARNING",
+            details={"reason": "password_reused"},
+        )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This password was used recently. For security, choose a password you have not used in your last 5 passwords.",
+        )
+
+    # Check against password history
+    history_result = await db.execute(
+        select(PasswordHistory)
+        .where(PasswordHistory.user_id == user.id)
+        .order_by(PasswordHistory.created_at.desc())
+        .limit(PASSWORD_HISTORY_COUNT)
+    )
+    password_history = history_result.scalars().all()
+
+    for history_entry in password_history:
+        if verify_password(reset_request.new_password, history_entry.password_hash):
+            log_security_event(
+                "PASSWORD_RESET_REUSE_ATTEMPT",
+                user_id=user.id,
+                email=user.email,
+                severity="WARNING",
+                details={"reason": "password_in_history"},
+            )
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="This password was used recently. For security, choose a password you have not used in your last 5 passwords.",
+            )
+
+    # Save current password to history before updating
+    history_entry = PasswordHistory(
+        user_id=user.id,
+        password_hash=user.password_hash,
+    )
+    db.add(history_entry)
+
+    # Clean up old password history entries (keep only last N)
+    old_history_result = await db.execute(
+        select(PasswordHistory)
+        .where(PasswordHistory.user_id == user.id)
+        .order_by(PasswordHistory.created_at.desc())
+        .offset(PASSWORD_HISTORY_COUNT)
+    )
+    old_entries = old_history_result.scalars().all()
+    for old_entry in old_entries:
+        await db.delete(old_entry)
+
+    # Update password and clear reset token
+    user.password_hash = hash_password(reset_request.new_password)
+    user.reset_token = None
+    user.reset_token_expires = None
+    user.failed_login_attempts = 0
+    user.locked_until = None
+    await db.commit()
+
+    log_security_event(
+        "PASSWORD_RESET_SUCCESS", user_id=user.id, email=user.email, severity="INFO"
+    )
+
+    return MessageResponse(message="Password has been reset successfully")
+
+
+@router.post("/change-password", response_model=MessageResponse)
+@limiter.limit("10/minute")
+async def change_password(
+    request: Request,
+    change_request: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Change password for authenticated user."""
+    if not verify_password(change_request.current_password, current_user.password_hash):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Current password is incorrect")
+
+    # Validate new password
+    try:
+        validate_password(change_request.new_password)
+    except PasswordValidationError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+    # Check against current password
+    if verify_password(change_request.new_password, current_user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This password was used recently. For security, choose a password you have not used in your last 5 passwords.",
+        )
+
+    # Check against password history
+    history_result = await db.execute(
+        select(PasswordHistory)
+        .where(PasswordHistory.user_id == current_user.id)
+        .order_by(PasswordHistory.created_at.desc())
+        .limit(PASSWORD_HISTORY_COUNT)
+    )
+    password_history = history_result.scalars().all()
+
+    for history_entry in password_history:
+        if verify_password(change_request.new_password, history_entry.password_hash):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="This password was used recently. For security, choose a password you have not used in your last 5 passwords.",
+            )
+
+    # Save current password to history before updating
+    history_entry = PasswordHistory(
+        user_id=current_user.id,
+        password_hash=current_user.password_hash,
+    )
+    db.add(history_entry)
+
+    # Clean up old password history entries (keep only last N)
+    old_history_result = await db.execute(
+        select(PasswordHistory)
+        .where(PasswordHistory.user_id == current_user.id)
+        .order_by(PasswordHistory.created_at.desc())
+        .offset(PASSWORD_HISTORY_COUNT)
+    )
+    old_entries = old_history_result.scalars().all()
+    for old_entry in old_entries:
+        await db.delete(old_entry)
+
+    current_user.password_hash = hash_password(change_request.new_password)
+    await db.commit()
+
+    return MessageResponse(message="Password changed successfully")
+
+
+@router.post("/verify-email", response_model=MessageResponse)
+@limiter.limit("10/minute")
+async def verify_email(
+    request: Request, verify_request: VerifyEmailRequest, db: AsyncSession = Depends(get_db)
+):
+    """Verify email address using token."""
+    # SECURITY: Hash incoming token to compare against stored hash
+    hashed_token = hash_reset_token(verify_request.token)
+    result = await db.execute(
+        select(User).where(User.verification_token == hashed_token)
+    )
+    user = result.scalar_one_or_none()
+
+    if not user:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid verification token")
+
+    if (
+        user.verification_token_expires
+        and datetime.now(timezone.utc) > user.verification_token_expires
+    ):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Verification token has expired")
+
+    user.email_verified = True
+    user.verification_token = None
+    user.verification_token_expires = None
+    await db.commit()
+
+    return MessageResponse(message="Email verified successfully")
+
+
+@router.post("/resend-verification", response_model=MessageResponse)
+@limiter.limit("10/minute")
+async def resend_verification(
+    request: Request,
+    resend_request: ResendVerificationRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Resend email verification link."""
+    result = await db.execute(select(User).where(User.email == resend_request.email))
+    user = result.scalar_one_or_none()
+
+    if user and not user.email_verified:
+        verification_token = create_verification_token()
+        # SECURITY: Store hashed token, send plain token to user
+        user.verification_token = hash_reset_token(verification_token)
+        user.verification_token_expires = get_verification_token_expiry()
+        await db.commit()
+        try:
+            await send_verification_email(user.email, verification_token, user.first_name)
+        except Exception as e:
+            logger.warning(f"Failed to resend verification email to {user.email}: {e}")
+
+    return MessageResponse(
+        message="If an unverified account exists, a verification email has been sent."
+    )
+
+
+@router.get("/change-password")
+async def get_change_password(
+    response: Response,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Legacy GET compatibility endpoint for change-password."""
+    add_deprecated_get_headers(response, replacement_method="POST")
+    return {"status": "ok"}
+
+
+@router.get("/forgot-password")
+async def get_forgot_password(
+    response: Response,
+):
+    """Legacy GET compatibility endpoint for forgot-password.
+
+    Intentionally public to avoid breaking older clients that called this
+    endpoint before authentication.
+    """
+    add_deprecated_get_headers(response, replacement_method="POST")
+    return {"status": "ok"}
