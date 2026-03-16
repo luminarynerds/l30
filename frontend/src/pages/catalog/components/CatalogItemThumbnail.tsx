@@ -40,31 +40,31 @@ const ITEM_TYPE_ICONS: Record<string, LucideIcon> = {
 }
 
 const THEME_KEYWORDS: [string[], { from: string; to: string }][] = [
-  [['mystery', 'detective', 'crime', 'thriller', 'suspense'], { from: 'from-blue-300', to: 'to-purple-400' }],
-  [['romance', 'love', 'heart', 'wedding', 'kiss'], { from: 'from-pink-300', to: 'to-rose-400' }],
-  [['science', 'space', 'cosmos', 'physics', 'quantum'], { from: 'from-indigo-300', to: 'to-cyan-400' }],
-  [['history', 'war', 'ancient', 'empire', 'civil'], { from: 'from-amber-300', to: 'to-orange-400' }],
-  [['cooking', 'recipe', 'food', 'kitchen', 'baking'], { from: 'from-green-300', to: 'to-emerald-400' }],
-  [['children', 'kids', 'baby', 'toddler', 'young'], { from: 'from-sky-300', to: 'to-violet-400' }],
-  [['fantasy', 'magic', 'dragon', 'wizard', 'quest'], { from: 'from-purple-300', to: 'to-indigo-400' }],
-  [['horror', 'ghost', 'dark', 'haunted', 'zombie'], { from: 'from-slate-300', to: 'to-gray-400' }],
-  [['nature', 'garden', 'animal', 'wildlife', 'plant'], { from: 'from-emerald-300', to: 'to-teal-400' }],
-  [['music', 'song', 'band', 'guitar', 'piano'], { from: 'from-fuchsia-300', to: 'to-pink-400' }],
-  [['technology', 'computer', 'digital', 'program', 'code'], { from: 'from-cyan-300', to: 'to-blue-400' }],
-  [['art', 'painting', 'drawing', 'creative'], { from: 'from-rose-300', to: 'to-orange-400' }],
-  [['health', 'wellness', 'fitness', 'exercise', 'yoga'], { from: 'from-lime-300', to: 'to-green-400' }],
-  [['travel', 'adventure', 'journey', 'explore'], { from: 'from-teal-300', to: 'to-cyan-400' }],
-  [['business', 'finance', 'money', 'market'], { from: 'from-slate-300', to: 'to-blue-400' }],
+  [['mystery', 'detective', 'crime', 'thriller', 'suspense'], { from: 'from-blue-500', to: 'to-purple-600' }],
+  [['romance', 'love', 'heart', 'wedding', 'kiss'], { from: 'from-pink-400', to: 'to-rose-500' }],
+  [['science', 'space', 'cosmos', 'physics', 'quantum'], { from: 'from-indigo-400', to: 'to-cyan-500' }],
+  [['history', 'war', 'ancient', 'empire', 'civil'], { from: 'from-amber-400', to: 'to-orange-500' }],
+  [['cooking', 'recipe', 'food', 'kitchen', 'baking'], { from: 'from-green-400', to: 'to-emerald-500' }],
+  [['children', 'kids', 'baby', 'toddler', 'young'], { from: 'from-sky-400', to: 'to-violet-500' }],
+  [['fantasy', 'magic', 'dragon', 'wizard', 'quest'], { from: 'from-purple-400', to: 'to-indigo-500' }],
+  [['horror', 'ghost', 'dark', 'haunted', 'zombie'], { from: 'from-slate-600', to: 'to-gray-800' }],
+  [['nature', 'garden', 'animal', 'wildlife', 'plant'], { from: 'from-emerald-400', to: 'to-teal-600' }],
+  [['music', 'song', 'band', 'guitar', 'piano'], { from: 'from-fuchsia-400', to: 'to-pink-500' }],
+  [['technology', 'computer', 'digital', 'program', 'code'], { from: 'from-cyan-400', to: 'to-blue-600' }],
+  [['art', 'painting', 'drawing', 'creative'], { from: 'from-rose-400', to: 'to-orange-500' }],
+  [['health', 'wellness', 'fitness', 'exercise', 'yoga'], { from: 'from-lime-400', to: 'to-green-500' }],
+  [['travel', 'adventure', 'journey', 'explore'], { from: 'from-teal-400', to: 'to-cyan-600' }],
+  [['business', 'finance', 'money', 'market'], { from: 'from-slate-500', to: 'to-blue-700' }],
 ]
 
 const FALLBACK_GRADIENTS: { from: string; to: string }[] = [
-  { from: 'from-orange-300', to: 'to-amber-400' },
-  { from: 'from-indigo-300', to: 'to-violet-400' },
-  { from: 'from-teal-300', to: 'to-emerald-400' },
-  { from: 'from-rose-300', to: 'to-pink-400' },
-  { from: 'from-sky-300', to: 'to-blue-400' },
-  { from: 'from-amber-300', to: 'to-orange-400' },
-  { from: 'from-violet-300', to: 'to-purple-400' },
+  { from: 'from-orange-400', to: 'to-amber-500' },
+  { from: 'from-indigo-400', to: 'to-violet-500' },
+  { from: 'from-teal-400', to: 'to-emerald-500' },
+  { from: 'from-rose-400', to: 'to-pink-500' },
+  { from: 'from-sky-400', to: 'to-blue-500' },
+  { from: 'from-amber-400', to: 'to-orange-500' },
+  { from: 'from-violet-400', to: 'to-purple-500' },
 ]
 
 function getTheme(title: string, itemType?: string): ThemeMatch {
