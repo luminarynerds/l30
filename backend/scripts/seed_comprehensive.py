@@ -148,9 +148,11 @@ CATALOG_ITEMS = [
 # This ensures events show realistic local times regardless of when the seed runs
 _today = date.today()
 def _event_dt(days_offset: int, hour: int, minute: int = 0) -> datetime:
-    """Create event datetime at a specific clock time (UTC, intended for US Central display)."""
+    """Create event datetime at a desired US Central display time.
+    Stores as UTC (adds 6 hours for CT → UTC conversion)."""
     target_date = _today + timedelta(days=days_offset)
-    return datetime.combine(target_date, time(hour, minute), tzinfo=timezone.utc)
+    local_dt = datetime.combine(target_date, time(hour, minute), tzinfo=timezone.utc)
+    return local_dt + timedelta(hours=6)  # CT is UTC-6
 
 EVENTS = [
     {"title": "Neurodivergent Book Club: Unmasking Autism Discussion", "event_type": "book_club",
