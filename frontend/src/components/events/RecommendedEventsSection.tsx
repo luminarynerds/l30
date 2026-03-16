@@ -5,7 +5,7 @@
 import { Sparkles, Settings } from 'lucide-react'
 import type { Event } from '@/api/api'
 import type { EventPreferences } from '@/hooks/useEventPersonalization'
-import EventCard from './EventCard'
+import HorizontalEventCarousel from './HorizontalEventCarousel'
 
 interface RecommendedEventsSectionProps {
   events: Event[]
@@ -185,20 +185,15 @@ export default function RecommendedEventsSection({
         ))}
       </div>
 
-      {/* Recommended events */}
-      <div className="space-y-3">
-        {upcomingRecommended.map(event => (
-          <EventCard
-            key={event.id}
-            event={event}
-            onRegister={onRegister}
-            onClick={() => onViewEvent(event)}
-            isBookmarked={isBookmarked(event.id)}
-            onToggleBookmark={onToggleBookmark}
-            isRegistered={isRegistered(event.id)}
-          />
-        ))}
-      </div>
+      {/* Recommended events carousel */}
+      <HorizontalEventCarousel
+        events={upcomingRecommended}
+        onEventClick={onViewEvent}
+        onRegister={onRegister}
+        onToggleBookmark={onToggleBookmark}
+        isBookmarked={isBookmarked}
+        isRegistered={isRegistered}
+      />
     </section>
   )
 }
