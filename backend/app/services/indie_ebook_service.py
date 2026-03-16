@@ -36,6 +36,7 @@ from .ollama_service import get_ollama_service, OllamaError
 from .recommendation_service import get_recommendation_service
 from .trending_service import get_trending_service
 from .storage_service import get_storage, StorageService
+from .indie_royalty_service import RoyaltyCalculationService
 
 logger = logging.getLogger(__name__)
 
@@ -1010,7 +1011,7 @@ class IndieLendingService:
         else:
             user_result = await db.execute(select(User).where(User.id == user_id))
             user_obj = user_result.scalar_one_or_none()
-            if user_obj and hasattr(user_obj, 'is_resident') and not user_obj.is_resident:
+            if user_obj and hasattr(user_obj, 'is_resident') and user_obj.is_resident is False:
                 raise ValueError("Out-of-county patrons require an active ebook subscription to borrow")
 
         # Create borrow record
@@ -1042,6 +1043,15 @@ class IndieLendingService:
             await db.commit()
 
         await self._invalidate_indie_caches(ebook.id)
+
+        # Record royalty for the author
+        if author:
+            try:
+                await RoyaltyCalculationService.create_royalty_transaction(
+                    borrow=borrow, ebook=ebook, author=author, db=db
+                )
+            except Exception as e:
+                logger.error(f"Failed to create royalty transaction for borrow {borrow.id}: {e}")
 
         return borrow
 

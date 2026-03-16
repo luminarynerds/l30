@@ -25,7 +25,11 @@ router = APIRouter(prefix="/indie/admin/settings", tags=["indie-admin-settings"]
 
 class PlatformSettingsResponse(BaseModel):
     commission_rate: float
+    royalty_per_checkout: float
+    audiobook_royalty_per_checkout: float
     min_payout_threshold: float
+    royalty_holdback_rate: float
+    backup_withholding_rate: float
     max_upload_size_mb: int
     auto_approve_verified: bool
     require_isbn: bool
@@ -39,7 +43,11 @@ class PlatformSettingsResponse(BaseModel):
 
 class UpdateSettingsRequest(BaseModel):
     commission_rate: Optional[float] = None
+    royalty_per_checkout: Optional[float] = None
+    audiobook_royalty_per_checkout: Optional[float] = None
     min_payout_threshold: Optional[float] = None
+    royalty_holdback_rate: Optional[float] = None
+    backup_withholding_rate: Optional[float] = None
     max_upload_size_mb: Optional[int] = None
     auto_approve_verified: Optional[bool] = None
     require_isbn: Optional[bool] = None
@@ -55,7 +63,9 @@ async def _get_config(db: AsyncSession) -> dict:
     """Get platform config from DB, creating default row if missing."""
     result = await db.execute(text(
         "SELECT commission_rate, min_payout_threshold, max_upload_size_mb, "
-        "auto_approve_verified, require_isbn, max_active_submissions "
+        "auto_approve_verified, require_isbn, max_active_submissions, "
+        "royalty_per_checkout, audiobook_royalty_per_checkout, "
+        "royalty_holdback_rate, backup_withholding_rate "
         "FROM indie_platform_config WHERE id = 1"
     ))
     row = result.first()
@@ -67,13 +77,21 @@ async def _get_config(db: AsyncSession) -> dict:
             "auto_approve_verified": row[3],
             "require_isbn": row[4],
             "max_active_submissions": row[5],
+            "royalty_per_checkout": row[6],
+            "audiobook_royalty_per_checkout": row[7],
+            "royalty_holdback_rate": row[8],
+            "backup_withholding_rate": row[9],
         }
     # Create default row if missing
     await db.execute(text("INSERT INTO indie_platform_config (id) VALUES (1)"))
     await db.commit()
     return {
         "commission_rate": 0.30,
+        "royalty_per_checkout": 0.25,
+        "audiobook_royalty_per_checkout": 0.20,
         "min_payout_threshold": 25.00,
+        "royalty_holdback_rate": 0.10,
+        "backup_withholding_rate": 0.26,
         "max_upload_size_mb": 100,
         "auto_approve_verified": False,
         "require_isbn": False,

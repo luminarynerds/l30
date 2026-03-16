@@ -246,7 +246,7 @@ class IndieEbook(Base):
     # Basic Metadata
     title = Column(String(500), nullable=False, index=True)
     description = Column(Text, nullable=False, index=True)
-    cover_url = Column(String(500), nullable=True)
+    cover_url = Column(Text, nullable=True)
 
     # File Information
     file_path = Column(String(500), nullable=True)  # Storage path

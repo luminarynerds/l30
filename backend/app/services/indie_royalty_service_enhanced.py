@@ -15,23 +15,49 @@ from datetime import datetime, timezone
 from typing import Optional, List, Dict, Tuple
 from decimal import Decimal
 
-from sqlalchemy import select, func, and_
+from sqlalchemy import select, func, and_, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 logger = logging.getLogger(__name__)
 
-# Royalty configuration using Decimal for precision
-DEFAULT_ROYALTY_RATE = Decimal('0.15')  # $0.15 per checkout
+# Fallback defaults (used when platform config unavailable)
+DEFAULT_ROYALTY_RATE = Decimal('0.25')
 MINIMUM_PAYOUT_THRESHOLD = Decimal('25.00')
-ROYALTY_HOLDBACK_RATE = Decimal('0.10')  # 10% holdback for disputes/chargebacks
+ROYALTY_HOLDBACK_RATE = Decimal('0.10')
 BACKUP_WITHHOLDING_RATE = Decimal('0.26')
 
-# Volume-based royalty tiers
+# Volume-based royalty tiers (base rates scale from platform config)
 ROYALTY_TIERS = [
-    {'min_checkouts': 0, 'max_checkouts': 1000, 'rate': Decimal('0.15')},
-    {'min_checkouts': 1001, 'max_checkouts': 5000, 'rate': Decimal('0.18')},
-    {'min_checkouts': 5001, 'max_checkouts': float('inf'), 'rate': Decimal('0.20')},
+    {'min_checkouts': 0, 'max_checkouts': 1000, 'rate': Decimal('0.25')},
+    {'min_checkouts': 1001, 'max_checkouts': 5000, 'rate': Decimal('0.28')},
+    {'min_checkouts': 5001, 'max_checkouts': float('inf'), 'rate': Decimal('0.30')},
 ]
+
+
+async def _load_enhanced_config(db: AsyncSession) -> dict:
+    """Load rate config from indie_platform_config for the enhanced service."""
+    try:
+        result = await db.execute(text(
+            "SELECT royalty_per_checkout, min_payout_threshold, "
+            "royalty_holdback_rate, backup_withholding_rate "
+            "FROM indie_platform_config WHERE id = 1"
+        ))
+        row = result.first()
+        if row:
+            return {
+                "royalty_rate": Decimal(str(row[0])) if row[0] else DEFAULT_ROYALTY_RATE,
+                "min_payout": Decimal(str(row[1])) if row[1] else MINIMUM_PAYOUT_THRESHOLD,
+                "holdback_rate": Decimal(str(row[2])) if row[2] else ROYALTY_HOLDBACK_RATE,
+                "withholding_rate": Decimal(str(row[3])) if row[3] else BACKUP_WITHHOLDING_RATE,
+            }
+    except Exception:
+        pass
+    return {
+        "royalty_rate": DEFAULT_ROYALTY_RATE,
+        "min_payout": MINIMUM_PAYOUT_THRESHOLD,
+        "holdback_rate": ROYALTY_HOLDBACK_RATE,
+        "withholding_rate": BACKUP_WITHHOLDING_RATE,
+    }
 
 
 class EnhancedRoyaltyCalculationService:
@@ -129,6 +155,9 @@ class EnhancedRoyaltyCalculationService:
             if not author:
                 return {'success': False, 'error': f'Author {author_id} not found'}
 
+            # Load rates from platform config
+            config = await _load_enhanced_config(db)
+
             # Determine royalty rate
             if rate is None:
                 rate = EnhancedRoyaltyCalculationService.get_royalty_rate_for_volume(
@@ -155,14 +184,14 @@ class EnhancedRoyaltyCalculationService:
                     author_id=author_id,
                     gross_amount=gross_amount,
                     withholding_type='backup',
-                    withholding_rate=BACKUP_WITHHOLDING_RATE,
+                    withholding_rate=config["withholding_rate"],
                     reason=withholding_reason,
                     db=db
                 )
 
             # Calculate holdback (dispute reserve)
             holdback_amount, available_balance = EnhancedRoyaltyCalculationService.calculate_holdback_amount(
-                net_amount
+                net_amount, holdback_rate=config["holdback_rate"]
             )
 
             # Create transaction record
