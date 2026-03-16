@@ -863,7 +863,7 @@ BLURAY = [
     {
         "title": "Blade Runner 2049 (4K Ultra HD Blu-ray)",
         "author": "Denis Villeneuve",
-        "item_type": "dvd",
+        "item_type": "bluray",
         "publisher": "Warner Bros",
         "publication_year": 2017,
         "subjects": "Film, Science Fiction, Action, Visually Stunning",
@@ -874,7 +874,7 @@ BLURAY = [
     {
         "title": "Dune (4K Ultra HD Blu-ray)",
         "author": "Denis Villeneuve",
-        "item_type": "dvd",
+        "item_type": "bluray",
         "publisher": "Warner Bros",
         "publication_year": 2021,
         "subjects": "Film, Science Fiction, Epic, Visually Stunning",
