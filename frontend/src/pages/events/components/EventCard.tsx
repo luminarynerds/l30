@@ -6,6 +6,7 @@ import { getCategoryColorClasses, getCategoryBorderClasses, getCategoryDisplayNa
 import { formatTime } from '@/pages/events/utils/formatters'
 import { getCapacityUrgency, isNewThisWeek } from '@/pages/events/utils/eventsPageUtils'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
+import ShareButton from '@/components/ShareButton'
 import QuickViewPopover from './QuickViewPopover'
 import EventImagePlaceholder from './EventImagePlaceholder'
 import type { Event } from '@/api/api'
@@ -76,26 +77,41 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
       role="article"
       aria-label={t('events.eventLabel', { title: event.title })}
     >
-      {/* Bookmark button - positioned at top right */}
-      {onToggleBookmark && !isPast && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation()
-            onToggleBookmark(event.id)
-          }}
-          className={`absolute top-3 right-3 z-10 p-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
-            isBookmarked
-              ? 'bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30'
-              : 'bg-lsc-white/80 dark:bg-earth-800/80 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-orange hover:bg-lsc-white dark:hover:bg-earth-800 opacity-0 group-hover:opacity-100 focus:opacity-100'
-          }`}
-          aria-label={isBookmarked ? t('events.removeFromSaved', { title: event.title }) : t('events.saveForLater', { title: event.title })}
-          aria-pressed={isBookmarked}
-        >
-          <Bookmark
-            aria-hidden="true"
-            className={`w-4 h-4 ${isBookmarked ? 'fill-current' : ''}`}
+      {/* Bookmark + Share buttons - positioned at top right */}
+      {!isPast && (
+        <div className="absolute top-3 right-3 z-10 flex items-center gap-1">
+          {onToggleBookmark && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                onToggleBookmark(event.id)
+              }}
+              className={`p-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+                isBookmarked
+                  ? 'bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30'
+                  : 'bg-lsc-white/80 dark:bg-earth-800/80 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-orange hover:bg-lsc-white dark:hover:bg-earth-800 opacity-0 group-hover:opacity-100 focus:opacity-100'
+              }`}
+              aria-label={isBookmarked ? t('events.removeFromSaved', { title: event.title }) : t('events.saveForLater', { title: event.title })}
+              aria-pressed={isBookmarked}
+            >
+              <Bookmark
+                aria-hidden="true"
+                className={`w-4 h-4 ${isBookmarked ? 'fill-current' : ''}`}
+              />
+            </button>
+          )}
+          <ShareButton
+            resourceType="event"
+            resourceId={event.id}
+            title={event.title}
+            {...(event.description ? { description: event.description } : {})}
+            date={event.start_time}
+            {...(event.image_url ? { imageUrl: event.image_url } : {})}
+            variant="compact"
+            platforms={['copy_link', 'email', 'whatsapp']}
+            className="ml-1"
           />
-        </button>
+        </div>
       )}
 
       <div className="flex flex-col sm:flex-row">
