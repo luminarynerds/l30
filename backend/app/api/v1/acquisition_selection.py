@@ -142,7 +142,6 @@ async def add_selection_item(
     return item
 
 
-@router.get("/selection-list/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/selection-list/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_selection_item(
     item_id: int,
@@ -159,7 +158,6 @@ async def remove_selection_item(
     return None
 
 
-@router.get("/selection-list/convert-to-po", response_model=PurchaseOrderResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/selection-list/convert-to-po", response_model=PurchaseOrderResponse, status_code=status.HTTP_201_CREATED)
 async def convert_to_purchase_order(
     request: ConvertToPoRequest,

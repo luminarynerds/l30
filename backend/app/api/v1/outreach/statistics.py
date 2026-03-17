@@ -609,7 +609,6 @@ async def create_outreach_report(
     )
 
 
-@router.get("/reports/generate", response_model=OutreachReportResponse)
 @router.post("/reports/generate", response_model=OutreachReportResponse)
 async def generate_outreach_report(
     report_request: OutreachReportRequest,

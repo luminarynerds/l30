@@ -247,7 +247,6 @@ async def get_ai_tool(
     return tool
 
 
-@router.get("/{tool_id}/chat", response_model=ChatResponse)
 @router.post("/{tool_id}/chat", response_model=ChatResponse)
 async def chat_with_ai_tool(
     tool_id: str,

@@ -314,7 +314,6 @@ async def update_strain(
     return CannabisStrainResponse.model_validate(strain)
 
 
-@router.get("/strains/{strain_id}/verify", response_model=CannabisStrainResponse)
 @router.post("/strains/{strain_id}/verify", response_model=CannabisStrainResponse)
 async def verify_strain(
     strain_id: int,
@@ -351,7 +350,6 @@ async def delete_strain(
     return None
 
 
-@router.get("/strains/{strain_id}/terpenes", response_model=TerpeneProfileResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/strains/{strain_id}/terpenes", response_model=TerpeneProfileResponse, status_code=status.HTTP_201_CREATED)
 async def add_terpene_to_strain(
     strain_id: int,

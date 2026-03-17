@@ -123,7 +123,6 @@ class NewsletterSubscriptionResponse(BaseModel):
 # =============================================================================
 
 
-@router.get("/newsletter/subscribe", status_code=status.HTTP_201_CREATED)
 @router.post("/newsletter/subscribe", status_code=status.HTTP_201_CREATED)
 async def subscribe_to_newsletter(
     request: Request,
@@ -234,7 +233,6 @@ async def subscribe_to_newsletter(
     }
 
 
-@router.get("/newsletter/confirm")
 @router.post("/newsletter/confirm")
 async def confirm_newsletter_subscription(
     confirm: NewsletterConfirmRequest,
@@ -354,7 +352,6 @@ async def get_newsletter_status(
     }
 
 
-@router.get("/newsletter/unsubscribe")
 @router.delete("/newsletter/unsubscribe")
 async def unsubscribe_from_newsletter(
     current_user: User = Depends(get_current_user),

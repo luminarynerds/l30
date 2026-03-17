@@ -244,7 +244,6 @@ async def get_knowledge_entry(
     return entry
 
 
-@router.get("/{entry_id}/helpful", status_code=status.HTTP_204_NO_CONTENT)
 @router.post("/{entry_id}/helpful", status_code=status.HTTP_204_NO_CONTENT)
 async def mark_entry_helpful(entry_id: int, db: AsyncSession = Depends(get_db)) -> None:
     """Mark a knowledge entry as helpful"""

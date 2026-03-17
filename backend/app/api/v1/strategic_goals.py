@@ -276,7 +276,6 @@ async def delete_goal(
     return {"message": "Goal deleted"}
 
 
-@router.get("/plans/{plan_id}/goals/reorder")
 @router.put("/plans/{plan_id}/goals/reorder")
 async def reorder_goals(
     plan_id: int,

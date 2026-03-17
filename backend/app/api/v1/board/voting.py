@@ -52,7 +52,6 @@ async def get_votes(
     return result.scalars().all()
 
 
-@router.get("/{vote_id}/cast", response_model=VoteCastResponse)
 @router.post("/{vote_id}/cast", response_model=VoteCastResponse)
 async def cast_vote(
     vote_id: int,
@@ -105,7 +104,6 @@ async def cast_vote(
     return db_cast
 
 
-@router.get("/{vote_id}/open")
 @router.post("/{vote_id}/open")
 async def open_vote(
     vote_id: int,
@@ -141,7 +139,6 @@ async def open_vote(
     return {"message": "Vote opened"}
 
 
-@router.get("/{vote_id}/close")
 @router.post("/{vote_id}/close")
 async def close_vote(
     vote_id: int,
@@ -212,7 +209,6 @@ async def close_vote(
     }
 
 
-@router.get("/{vote_id}")
 @router.delete("/{vote_id}")
 async def delete_vote(
     vote_id: int,

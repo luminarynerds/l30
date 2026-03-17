@@ -232,7 +232,6 @@ async def get_application(
     )
 
 
-@router.get("/staff/applications/{application_id}/review", response_model=HomeDeliveryApplicationResponse)
 @router.post("/staff/applications/{application_id}/review", response_model=HomeDeliveryApplicationResponse)
 async def review_application(
     application_id: int,
@@ -449,7 +448,6 @@ async def update_enrollment(
     return _build_enrollment_response(enrollment)
 
 
-@router.get("/staff/enrollments/{enrollment_id}/status", response_model=HomeDeliveryEnrollmentResponse)
 @router.post("/staff/enrollments/{enrollment_id}/status", response_model=HomeDeliveryEnrollmentResponse)
 async def update_enrollment_status(
     enrollment_id: int,

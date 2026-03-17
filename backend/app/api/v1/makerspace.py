@@ -956,8 +956,6 @@ async def get_my_waitlist_entries(
     ]
 
 
-@router.get("/waitlist", response_model=WaitlistResponse, status_code=status.HTTP_201_CREATED)
-@limiter.limit("10/minute")
 @router.post("/waitlist", response_model=WaitlistResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def join_waitlist(
@@ -1059,8 +1057,6 @@ async def get_waitlist_position(
     )
 
 
-@router.get("/waitlist/{waitlist_id}", status_code=status.HTTP_204_NO_CONTENT)
-@limiter.limit("10/minute")
 @router.delete("/waitlist/{waitlist_id}", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("10/minute")
 async def leave_waitlist(
@@ -1228,8 +1224,6 @@ async def get_workshop(
     return response
 
 
-@router.get("/workshops/{workshop_id}/register", response_model=WorkshopRegistrationResponse, status_code=status.HTTP_201_CREATED)
-@limiter.limit("10/minute")
 @router.post("/workshops/{workshop_id}/register", response_model=WorkshopRegistrationResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def register_for_workshop(
@@ -1365,8 +1359,6 @@ async def get_my_workshop_registrations(
     ]
 
 
-@router.get("/workshops/{workshop_id}/registration", status_code=status.HTTP_204_NO_CONTENT)
-@limiter.limit("10/minute")
 @router.delete("/workshops/{workshop_id}/registration", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("10/minute")
 async def cancel_workshop_registration(

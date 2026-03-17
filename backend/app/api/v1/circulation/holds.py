@@ -510,7 +510,6 @@ async def get_hold_aging_report(
     )
 
 
-@router.get("/renew/{checkout_id}", response_model=CheckoutResponse)
 @router.post("/renew/{checkout_id}", response_model=CheckoutResponse)
 async def renew_item(
     checkout_id: int,

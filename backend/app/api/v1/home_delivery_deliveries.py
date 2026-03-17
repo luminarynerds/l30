@@ -231,7 +231,6 @@ async def update_delivery(
     return _build_delivery_response(delivery)
 
 
-@router.get("/staff/deliveries/{delivery_id}/status", response_model=DeliveryResponse)
 @router.post("/staff/deliveries/{delivery_id}/status", response_model=DeliveryResponse)
 async def update_delivery_status(
     delivery_id: int,
@@ -352,7 +351,6 @@ async def update_delivery_item(
     return DeliveryItemResponse.model_validate(item)
 
 
-@router.get("/staff/deliveries/{delivery_id}/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/staff/deliveries/{delivery_id}/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_item_from_delivery(
     delivery_id: int,
@@ -513,7 +511,6 @@ async def update_route(
     return _build_route_response(route)
 
 
-@router.get("/staff/routes/{route_id}/assign-deliveries", response_model=DeliveryRouteResponse)
 @router.post("/staff/routes/{route_id}/assign-deliveries", response_model=DeliveryRouteResponse)
 async def assign_deliveries_to_route(
     route_id: int,
@@ -542,7 +539,6 @@ async def assign_deliveries_to_route(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
-@router.get("/staff/routes/{route_id}/optimize", response_model=DeliveryRouteResponse)
 @router.post("/staff/routes/{route_id}/optimize", response_model=DeliveryRouteResponse)
 async def optimize_route(
     route_id: int,
@@ -571,7 +567,6 @@ async def optimize_route(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
-@router.get("/staff/routes/{route_id}/status", response_model=DeliveryRouteResponse)
 @router.post("/staff/routes/{route_id}/status", response_model=DeliveryRouteResponse)
 async def update_route_status(
     route_id: int,
@@ -1113,7 +1108,6 @@ async def get_feedback_requiring_followup(
     ]
 
 
-@router.get("/staff/feedback/{feedback_id}/follow-up", response_model=DeliveryFeedbackResponse)
 @router.post("/staff/feedback/{feedback_id}/follow-up", response_model=DeliveryFeedbackResponse)
 async def complete_feedback_followup(
     feedback_id: int,

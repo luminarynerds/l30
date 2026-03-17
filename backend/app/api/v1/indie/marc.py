@@ -242,8 +242,6 @@ async def export_single_marc_record(
         )
 
 
-@router.get("/staff/marc/export-batch")
-@limiter.limit("10/hour")
 @router.post("/staff/marc/export-batch")
 @limiter.limit("10/hour")
 async def export_batch_marc_records(

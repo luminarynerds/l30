@@ -45,7 +45,6 @@ TYPICAL_QUESTION_COUNT = 5
 # Wizard Session Management
 # ============================================================================
 
-@router.get("/wizard/start", response_model=FormFinderWizardResponse)
 @router.post("/wizard/start", response_model=FormFinderWizardResponse)
 async def start_wizard(
     start_data: Optional[FormFinderWizardStart] = None,
@@ -80,7 +79,6 @@ async def start_wizard(
 # Wizard Answer Processing
 # ============================================================================
 
-@router.get("/wizard/{session_token}/answer", response_model=FormFinderWizardResponse)
 @router.post("/wizard/{session_token}/answer", response_model=FormFinderWizardResponse)
 async def submit_wizard_answer(
     session_token: str,
@@ -114,7 +112,6 @@ async def submit_wizard_answer(
 # Wizard Completion and Results
 # ============================================================================
 
-@router.get("/wizard/{session_token}/complete", response_model=FormFinderResultsResponse)
 @router.post("/wizard/{session_token}/complete", response_model=FormFinderResultsResponse)
 async def complete_wizard(
     session_token: str,
@@ -216,7 +213,6 @@ async def get_wizard_progress(
     }
 
 
-@router.get("/wizard/{session_token}/help")
 @router.post("/wizard/{session_token}/help")
 async def request_wizard_help(
     session_token: str,

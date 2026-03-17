@@ -126,7 +126,6 @@ async def update_sharing_config(
     return _config_to_dict(config)
 
 
-@router.get("/track")
 @router.post("/track")
 async def track_share(
     resource_type: ShareableResourceType = Query(..., description="Type of resource being shared"),

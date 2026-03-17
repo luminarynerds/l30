@@ -568,7 +568,6 @@ async def checkout_streaming_content(
         await manager.close_clients()
 
 
-@router.get("/return/{checkout_id}")
 @router.post("/return/{checkout_id}")
 async def return_streaming_content(
     checkout_id: int,

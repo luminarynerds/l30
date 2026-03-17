@@ -113,7 +113,6 @@ async def checkin_item(
     )
 
 
-@router.get("/return/{checkout_id}", response_model=CheckoutResponse)
 @router.post("/return/{checkout_id}", response_model=CheckoutResponse)
 async def return_item(
     checkout_id: int,

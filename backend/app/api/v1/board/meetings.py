@@ -247,7 +247,6 @@ async def update_meeting(
     return db_meeting
 
 
-@router.get("/{meeting_id}/cancel")
 @router.post("/{meeting_id}/cancel")
 async def cancel_meeting(
     meeting_id: int,
@@ -517,7 +516,6 @@ async def add_attendance_record(
     return db_attendance
 
 
-@router.get("/{meeting_id}/attendance/{attendance_id}/checkin", response_model=AttendanceResponse)
 @router.post("/{meeting_id}/attendance/{attendance_id}/checkin", response_model=AttendanceResponse)
 async def check_in_attendee(
     meeting_id: int,
@@ -556,7 +554,6 @@ async def check_in_attendee(
     return db_attendance
 
 
-@router.get("/{meeting_id}/attendance/{attendance_id}/checkout", response_model=AttendanceResponse)
 @router.post("/{meeting_id}/attendance/{attendance_id}/checkout", response_model=AttendanceResponse)
 async def check_out_attendee(
     meeting_id: int,
@@ -596,7 +593,6 @@ async def check_out_attendee(
     return db_attendance
 
 
-@router.get("/{meeting_id}/attendance/{attendance_id}/absent")
 @router.post("/{meeting_id}/attendance/{attendance_id}/absent")
 async def mark_absent(
     meeting_id: int,

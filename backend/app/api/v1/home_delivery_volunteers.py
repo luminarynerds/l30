@@ -40,7 +40,6 @@ router = APIRouter(prefix="/home-delivery/volunteers", tags=["home-delivery-volu
 # Volunteer Registration (Self-service)
 # ============================================================================
 
-@router.get("/register", response_model=DeliveryVolunteerResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/register", response_model=DeliveryVolunteerResponse, status_code=status.HTTP_201_CREATED)
 async def register_as_volunteer(
     data: DeliveryVolunteerCreate,
@@ -256,7 +255,6 @@ async def update_volunteer(
     return _build_volunteer_response(volunteer, volunteer.user)
 
 
-@router.get("/{volunteer_id}/status", response_model=DeliveryVolunteerResponse)
 @router.post("/{volunteer_id}/status", response_model=DeliveryVolunteerResponse)
 async def update_volunteer_status(
     volunteer_id: int,
@@ -401,7 +399,6 @@ async def create_schedule_entry(
     return VolunteerScheduleResponse.model_validate(schedule)
 
 
-@router.get("/{volunteer_id}/schedule/{schedule_date}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/{volunteer_id}/schedule/{schedule_date}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_schedule_entry(
     volunteer_id: int,

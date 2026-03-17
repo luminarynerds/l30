@@ -159,7 +159,6 @@ async def get_learning_path_detail(
 # ===== USER ENROLLMENT ENDPOINTS =====
 
 
-@router.get("/{path_id}/enroll", response_model=PathEnrollmentResponse)
 @router.post("/{path_id}/enroll", response_model=PathEnrollmentResponse)
 async def enroll_in_path(
     path_id: int,
@@ -322,7 +321,6 @@ async def get_my_enrollments(
     return detailed_enrollments
 
 
-@router.get("/{path_id}/progress", response_model=PathEnrollmentResponse)
 @router.post("/{path_id}/progress", response_model=PathEnrollmentResponse)
 async def update_course_progress(
     path_id: int,

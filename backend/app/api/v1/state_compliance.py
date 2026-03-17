@@ -206,7 +206,6 @@ async def get_state_compliance_summary(
     return StateComplianceSummary(**summary)
 
 
-@router.get("/validate-disclosure", response_model=DisclosureValidationResponse)
 @router.post("/validate-disclosure", response_model=DisclosureValidationResponse)
 async def validate_disclosure_request(
     request: DisclosureValidationRequest,
@@ -332,7 +331,6 @@ async def get_id_verification_requirements(
     return await service.get_id_verification_requirements(state_code.upper())
 
 
-@router.get("/validate-registration", response_model=RegistrationValidationResponse)
 @router.post("/validate-registration", response_model=RegistrationValidationResponse)
 async def validate_registration_documents(
     request: RegistrationValidationRequest,
@@ -741,7 +739,6 @@ class CreateVPATRequest(BaseModel):
     initialize_criteria: bool = True
 
 
-@router.get("/vpat", status_code=status.HTTP_201_CREATED, response_model=dict)
 @router.post("/vpat", status_code=status.HTTP_201_CREATED, response_model=dict)
 async def create_vpat_report(
     request: CreateVPATRequest,
@@ -821,7 +818,6 @@ class UpdateVPATCriterionRequest(BaseModel):
     remarks: Optional[str] = None
 
 
-@router.get("/vpat/criteria/{criterion_id}", response_model=dict)
 @router.put("/vpat/criteria/{criterion_id}", response_model=dict)
 async def update_vpat_criterion(
     criterion_id: int,

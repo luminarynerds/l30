@@ -105,7 +105,6 @@ async def update_plan_endpoint(
     return await svc.update_plan(plan_id, plan_data.model_dump(exclude_unset=True), db)
 
 
-@router.get("/plans/{plan_id}/activate")
 @router.post("/plans/{plan_id}/activate")
 async def activate_plan(
     plan_id: int,

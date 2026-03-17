@@ -122,7 +122,6 @@ async def create_simulated_reader(
     }
 
 
-@router.get("/scan")
 @router.post("/scan")
 async def simulate_tag_read(
     request: SimulateTagReadRequest,
@@ -189,7 +188,6 @@ async def simulate_batch_read(
     }
 
 
-@router.get("/security-alert")
 @router.post("/security-alert")
 async def simulate_security_alert(
     request: SimulateSecurityAlertRequest,
@@ -210,7 +208,6 @@ async def simulate_security_alert(
     return result
 
 
-@router.get("/reader-status")
 @router.post("/reader-status")
 async def simulate_reader_status(
     request: SimulateReaderStatusRequest,
@@ -340,7 +337,6 @@ async def get_auto_scan_status(
     return rfid_simulator.get_auto_scan_status()
 
 
-@router.get("/test-tags")
 @router.post("/test-tags")
 async def create_test_tags(
     request: CreateTestTagsRequest,

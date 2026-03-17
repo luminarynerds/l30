@@ -170,7 +170,6 @@ async def create_reply(
 # ============================================================================
 
 
-@router.get("/questions", response_model=StaffQAResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/questions", response_model=StaffQAResponse, status_code=status.HTTP_201_CREATED)
 async def submit_question(
     question_data: StaffQAQuestionCreate,
@@ -210,7 +209,6 @@ async def get_faq(
     return [StaffQAResponse.model_validate(q) for q in questions]
 
 
-@router.get("/questions/{question_id}/answer", response_model=StaffQAResponse)
 @router.post("/questions/{question_id}/answer", response_model=StaffQAResponse)
 async def answer_question(
     question_id: int,
@@ -345,7 +343,6 @@ async def create_event(
 # ============================================================================
 
 
-@router.get("/report")
 @router.post("/report")
 async def report_content(
     report_data: ContentReportCreate,
@@ -391,7 +388,6 @@ async def get_moderation_queue(
     return [ModerationQueueItem.model_validate(item) for item in items]
 
 
-@router.get("/moderation/reviews/{review_id}")
 @router.post("/moderation/reviews/{review_id}")
 async def moderate_review(
     review_id: int,

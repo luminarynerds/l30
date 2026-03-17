@@ -100,7 +100,6 @@ async def get_document(
     return doc
 
 
-@router.get("/{document_id}/publish", response_model=BoardDocumentResponse)
 @router.post("/{document_id}/publish", response_model=BoardDocumentResponse, status_code=status.HTTP_200_OK)
 async def publish_document(
     document_id: int,
@@ -163,7 +162,6 @@ async def publish_document(
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
-@router.get("/{document_id}/archive", response_model=BoardDocumentResponse)
 @router.post("/{document_id}/archive", response_model=BoardDocumentResponse, status_code=status.HTTP_200_OK)
 async def archive_document(
     document_id: int,

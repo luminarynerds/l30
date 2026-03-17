@@ -447,7 +447,6 @@ async def get_request(
     }
 
 
-@router.get("/{request_id}/acknowledge")
 @router.post("/{request_id}/acknowledge")
 async def acknowledge_request(
     request_id: int,
@@ -478,7 +477,6 @@ async def acknowledge_request(
     return {"message": "Request acknowledged", "status": prr.status.value}
 
 
-@router.get("/{request_id}/status")
 @router.post("/{request_id}/status")
 async def update_status(
     request_id: int,
@@ -510,7 +508,6 @@ async def update_status(
     return {"message": "Status updated", "status": prr.status.value}
 
 
-@router.get("/{request_id}/assign")
 @router.post("/{request_id}/assign")
 async def assign_request(
     request_id: int,
@@ -541,7 +538,6 @@ async def assign_request(
     return {"message": "Request assigned", "assigned_to_id": prr.assigned_to_id}
 
 
-@router.get("/{request_id}/extend")
 @router.post("/{request_id}/extend")
 async def grant_extension(
     request_id: int,
@@ -576,7 +572,6 @@ async def grant_extension(
     }
 
 
-@router.get("/{request_id}/estimate-fees")
 @router.post("/{request_id}/estimate-fees")
 async def estimate_fees(
     request_id: int,
@@ -615,7 +610,6 @@ async def estimate_fees(
     }
 
 
-@router.get("/{request_id}/waive-fees")
 @router.post("/{request_id}/waive-fees")
 async def waive_fees(
     request_id: int,
@@ -646,7 +640,6 @@ async def waive_fees(
     return {"message": "Fees waived", "status": prr.status.value}
 
 
-@router.get("/{request_id}/record-payment")
 @router.post("/{request_id}/record-payment")
 async def record_fee_payment(
     request_id: int,
@@ -754,7 +747,6 @@ async def get_redactions(
     }
 
 
-@router.get("/{request_id}/respond")
 @router.post("/{request_id}/respond")
 async def record_response(
     request_id: int,
@@ -795,7 +787,6 @@ async def record_response(
     }
 
 
-@router.get("/{request_id}/deny")
 @router.post("/{request_id}/deny")
 async def deny_request(
     request_id: int,
@@ -831,7 +822,6 @@ async def deny_request(
     }
 
 
-@router.get("/{request_id}/appeal")
 @router.post("/{request_id}/appeal")
 async def record_appeal(
     request_id: int,
@@ -862,7 +852,6 @@ async def record_appeal(
     return {"message": "Appeal recorded", "status": prr.status.value}
 
 
-@router.get("/{request_id}/appeal-decision")
 @router.post("/{request_id}/appeal-decision")
 async def record_appeal_decision(
     request_id: int,
@@ -930,7 +919,6 @@ async def get_audit_log(
     }
 
 
-@router.get("/{request_id}/notes")
 @router.post("/{request_id}/notes")
 async def add_note(
     request_id: int,

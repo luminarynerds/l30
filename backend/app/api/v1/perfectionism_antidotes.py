@@ -83,7 +83,7 @@ async def track_antidote(
         )
 
     service = PerfectionismAntidotesService(db)
-    result = service.track_antidote_application(current_user.id, antidote_id, action)
+    result = await service.track_antidote_application(current_user.id, antidote_id, action)
     return {"result": result}
 
 
@@ -96,7 +96,7 @@ async def mark_favorite(
 ):
     """Mark or unmark antidote as user favorite"""
     service = PerfectionismAntidotesService(db)
-    result = service.mark_favorite(current_user.id, antidote_id, is_favorite)
+    result = await service.mark_favorite(current_user.id, antidote_id, is_favorite)
     return {"result": result}
 
 
@@ -114,7 +114,7 @@ async def create_session(
 ):
     """Create a new coaching session for perfectionism challenges"""
     service = PerfectionismAntidotesService(db)
-    session = service.create_coaching_session(
+    session = await service.create_coaching_session(
         user_id=current_user.id,
         topic=topic,
         challenge=challenge,
@@ -145,7 +145,7 @@ async def update_session(
     """Update a coaching session"""
     service = PerfectionismAntidotesService(db)
     try:
-        session = service.update_coaching_session(session_id, updates)
+        session = await service.update_coaching_session(session_id, updates)
         return {"session": session}
     except ValueError as e:
         raise HTTPException(
@@ -170,7 +170,7 @@ async def create_milestone(
 ):
     """Record a milestone in overcoming perfectionism"""
     service = PerfectionismAntidotesService(db)
-    milestone = service.create_milestone(
+    milestone = await service.create_milestone(
         user_id=current_user.id,
         title=title,
         what_happened=what_happened,
@@ -202,7 +202,7 @@ async def celebrate_milestone(
     """Celebrate and mark a milestone as celebrated"""
     service = PerfectionismAntidotesService(db)
     try:
-        milestone = service.celebrate_milestone(milestone_id)
+        milestone = await service.celebrate_milestone(milestone_id)
         return {"milestone": milestone}
     except ValueError as e:
         raise HTTPException(
@@ -236,7 +236,7 @@ async def acknowledge_reminder(
     """Mark reminder as acknowledged with optional reflection"""
     service = PerfectionismAntidotesService(db)
     try:
-        reminder = service.acknowledge_reminder(reminder_id, reflection)
+        reminder = await service.acknowledge_reminder(reminder_id, reflection)
         return {"reminder": reminder}
     except ValueError as e:
         raise HTTPException(
@@ -260,7 +260,7 @@ async def create_balance_model(
 ):
     """Record how manager models healthy work-life balance"""
     service = PerfectionismAntidotesService(db)
-    model = service.create_manager_model(
+    model = await service.create_manager_model(
         manager_id=current_user.id,
         commitment=commitment,
         boundaries=boundaries,
@@ -296,5 +296,5 @@ async def update_balance_model(
 ):
     """Update manager's balance modeling information"""
     service = PerfectionismAntidotesService(db)
-    model = service.update_manager_model(current_user.id, updates)
+    model = await service.update_manager_model(current_user.id, updates)
     return {"balance_model": model}

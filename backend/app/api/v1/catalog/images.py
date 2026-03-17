@@ -30,8 +30,6 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
-@router.get("/{item_id}/fetch-cover", response_model=CatalogItemResponse)
-@limiter.limit("30/minute")
 @router.post("/{item_id}/fetch-cover", response_model=CatalogItemResponse)
 @limiter.limit("30/minute")
 async def fetch_cover_for_item(

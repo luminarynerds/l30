@@ -211,7 +211,6 @@ async def get_patron_summary(
     )
 
 
-@router.get("/patron", response_model=PatronStatisticsResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/patron", response_model=PatronStatisticsResponse, status_code=status.HTTP_201_CREATED)
 async def create_patron_statistics(
     data: PatronStatisticsCreate,
@@ -250,7 +249,6 @@ async def get_program_summary(
     )
 
 
-@router.get("/program", response_model=ProgramStatisticsResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/program", response_model=ProgramStatisticsResponse, status_code=status.HTTP_201_CREATED)
 async def create_program_statistics(
     data: ProgramStatisticsCreate,
@@ -417,7 +415,6 @@ async def get_visit_summary(
     )
 
 
-@router.get("/visits/count", response_model=VisitCountResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/visits/count", response_model=VisitCountResponse, status_code=status.HTTP_201_CREATED)
 async def record_visit_count(
     data: VisitCountCreate,
@@ -463,7 +460,6 @@ async def record_visit_count(
     return visit_count
 
 
-@router.get("/visits/count/{count_date}", response_model=VisitCountResponse)
 @router.patch("/visits/count/{count_date}", response_model=VisitCountResponse)
 async def update_visit_count(
     count_date: date,
@@ -641,7 +637,6 @@ async def update_peer_library(
     return library
 
 
-@router.get("/peers/{peer_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/peers/{peer_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_peer_library(
     peer_id: int,
@@ -655,7 +650,6 @@ async def delete_peer_library(
     await db.commit()
 
 
-@router.get("/peers/{peer_id}/data", response_model=PeerComparisonDataResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/peers/{peer_id}/data", response_model=PeerComparisonDataResponse, status_code=status.HTTP_201_CREATED)
 async def add_peer_comparison_data(
     peer_id: int,
@@ -918,7 +912,6 @@ async def create_settings(
     return settings
 
 
-@router.get("/settings/{settings_id}", response_model=UsageStatisticsSettingsResponse)
 @router.patch("/settings/{settings_id}", response_model=UsageStatisticsSettingsResponse)
 async def update_settings(
     settings_id: int,

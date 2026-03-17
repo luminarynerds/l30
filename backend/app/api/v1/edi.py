@@ -310,7 +310,6 @@ def _profile_to_response(profile: VendorEDIProfile) -> VendorEDIProfileResponse:
 # ============ Connection Testing ============
 
 
-@router.get("/test-connection", response_model=TestConnectionResponse)
 @router.post("/test-connection", response_model=TestConnectionResponse)
 async def test_connection(
     request: TestConnectionRequest,
@@ -353,7 +352,6 @@ async def test_connection(
 # ============ Send Orders ============
 
 
-@router.get("/send-order", response_model=SendEDIOrderResponse)
 @router.post("/send-order", response_model=SendEDIOrderResponse)
 async def send_edi_order(
     request: SendEDIOrderRequest,
@@ -527,7 +525,6 @@ async def get_transaction(
     )
 
 
-@router.get("/transactions/{transaction_id}/retry", response_model=RetryTransactionResponse)
 @router.post("/transactions/{transaction_id}/retry", response_model=RetryTransactionResponse)
 async def retry_transaction(
     transaction_id: int,
@@ -558,7 +555,6 @@ async def retry_transaction(
 # ============ Process Inbound Messages ============
 
 
-@router.get("/process-inbound", response_model=ProcessInboundResponse)
 @router.post("/process-inbound", response_model=ProcessInboundResponse)
 async def process_inbound_messages(
     request: ProcessInboundRequest,

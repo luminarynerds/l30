@@ -261,7 +261,6 @@ async def update_plan_endpoint(
     return result.scalar_one()
 
 
-@router.get("/plans/{plan_id}/activate")
 @router.post("/plans/{plan_id}/activate")
 async def activate_plan(
     plan_id: int,

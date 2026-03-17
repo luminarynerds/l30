@@ -21,7 +21,6 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
-@router.get("/staff/initiate-deletion")
 @router.post("/staff/initiate-deletion")
 async def staff_initiate_deletion(
     request: Request,
@@ -146,7 +145,6 @@ async def staff_check_patron_deletion_eligibility(
     return await check_deletion_eligibility(db, patron)
 
 
-@router.get("/staff/patron/{patron_id}/cancel-deletion")
 @router.post("/staff/patron/{patron_id}/cancel-deletion")
 async def staff_cancel_patron_deletion(
     request: Request,
