@@ -51,7 +51,7 @@ async def _load_enhanced_config(db: AsyncSession) -> dict:
                 "withholding_rate": Decimal(str(row[3])) if row[3] else BACKUP_WITHHOLDING_RATE,
             }
     except Exception:
-        pass
+        logger.debug("Platform config table not available, using defaults")
     return {
         "royalty_rate": DEFAULT_ROYALTY_RATE,
         "min_payout": MINIMUM_PAYOUT_THRESHOLD,
@@ -268,7 +268,7 @@ class EnhancedRoyaltyCalculationService:
             }
 
         except Exception as e:
-            logger.error(f"Error creating royalty transaction: {e}")
+            logger.error("Error creating royalty transaction: %s", e)
             return {'success': False, 'error': str(e)}
 
     @staticmethod
@@ -373,7 +373,7 @@ class EnhancedRoyaltyCalculationService:
             }
 
         except Exception as e:
-            logger.error(f"Error getting earnings summary for author {author_id}: {e}")
+            logger.error("Error getting earnings summary for author %s: %s", author_id, e)
             return {'error': str(e)}
 
     @staticmethod
@@ -434,5 +434,5 @@ class EnhancedRoyaltyCalculationService:
             }
 
         except Exception as e:
-            logger.error(f"Error reconciling precision errors: {e}")
+            logger.error("Error reconciling precision errors: %s", e)
             return {'success': False, 'error': str(e)}

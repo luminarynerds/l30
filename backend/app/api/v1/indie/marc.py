@@ -30,7 +30,6 @@ from ....services.metislib_errors import (
     MetisLibError, MetisLibUnavailable, MetisLibNotFound
 )
 from ..auth import get_current_user
-from ..auth import get_current_user
 
 logger = logging.getLogger(__name__)
 
@@ -144,7 +143,7 @@ async def update_ebook_marc_data(
     await db.commit()
     await db.refresh(ebook)
 
-    logger.info(f"MARC data updated for ebook {ebook_id} by staff {staff.id}")
+    logger.info("MARC data updated for ebook %s by staff %s", ebook_id, staff.id)
 
     return MARCDataResponse(
         ebook_id=ebook.id,
@@ -230,7 +229,7 @@ async def export_single_marc_record(
         ebook.marc_exported_at = datetime.now(timezone.utc)
         await db.commit()
 
-        logger.info(f"MARC export: ebook={ebook_id}, format={format}, by staff={staff.id}")
+        logger.info("MARC export: ebook=%s, format=%s, by staff=%s", ebook_id, format, staff.id)
 
         if isinstance(content, str):
             content = content.encode("utf-8")
@@ -320,7 +319,7 @@ async def export_batch_marc_records(
             ebook.marc_exported_at = now
         await db.commit()
 
-        logger.info(f"Batch MARC export: count={len(ebooks)}, format={format}, by staff={staff.id}")
+        logger.info("Batch MARC export: count=%s, format=%s, by staff=%s", len(ebooks), format, staff.id)
 
         if isinstance(content, str):
             content = content.encode("utf-8")

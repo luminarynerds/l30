@@ -20,11 +20,11 @@ async def process_weekly_payouts() -> None:
 
             results = await PayoutSchedulerService.process_weekly_payouts(db)
             logger.info(
-                f"Weekly payouts complete: {results['successful']} successful, "
-                f"{results['failed']} failed, ${results['total_amount']:.2f} transferred"
+                "Weekly payouts complete: %s successful, %s failed, $%.2f transferred",
+                results['successful'], results['failed'], results['total_amount']
             )
     except Exception as e:
-        logger.error(f"Error in weekly payout processing: {e}", exc_info=True)
+        logger.error("Error in weekly payout processing: %s", e, exc_info=True)
 
 
 async def process_biweekly_payouts() -> None:
@@ -40,11 +40,11 @@ async def process_biweekly_payouts() -> None:
 
             results = await PayoutSchedulerService.process_biweekly_payouts(db)
             logger.info(
-                f"Biweekly payouts complete: {results['successful']} successful, "
-                f"{results['failed']} failed, ${results['total_amount']:.2f} transferred"
+                "Biweekly payouts complete: %s successful, %s failed, $%.2f transferred",
+                results['successful'], results['failed'], results['total_amount']
             )
     except Exception as e:
-        logger.error(f"Error in biweekly payout processing: {e}", exc_info=True)
+        logger.error("Error in biweekly payout processing: %s", e, exc_info=True)
 
 
 async def process_monthly_payouts() -> None:
@@ -60,11 +60,11 @@ async def process_monthly_payouts() -> None:
 
             results = await PayoutSchedulerService.process_monthly_payouts(db)
             logger.info(
-                f"Monthly payouts complete: {results['successful']} successful, "
-                f"{results['failed']} failed, ${results['total_amount']:.2f} transferred"
+                "Monthly payouts complete: %s successful, %s failed, $%.2f transferred",
+                results['successful'], results['failed'], results['total_amount']
             )
     except Exception as e:
-        logger.error(f"Error in monthly payout processing: {e}", exc_info=True)
+        logger.error("Error in monthly payout processing: %s", e, exc_info=True)
 
 
 async def process_quarterly_payouts() -> None:
@@ -79,8 +79,8 @@ async def process_quarterly_payouts() -> None:
 
             results = await PayoutSchedulerService.process_quarterly_payouts(db)
             logger.info(
-                f"Quarterly payouts complete: {results['successful']} successful, "
-                f"{results['failed']} failed, ${results['total_amount']:.2f} transferred"
+                "Quarterly payouts complete: %s successful, %s failed, $%.2f transferred",
+                results['successful'], results['failed'], results['total_amount']
             )
     except Exception as e:
-        logger.error(f"Error in quarterly payout processing: {e}", exc_info=True)
+        logger.error("Error in quarterly payout processing: %s", e, exc_info=True)
