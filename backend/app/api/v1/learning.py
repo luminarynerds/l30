@@ -25,7 +25,8 @@ from ...schemas.learning import (
     ModuleCreate, ModuleUpdate, ModuleResponse,
     LessonCreate, LessonUpdate, LessonResponse,
     CoursePrerequisitesStatus, PrerequisiteCourseInfo,
-    UserPreferencesResponse
+    UserPreferencesResponse, UserPreferencesUpdate,
+    CourseProgressResponse, StatusResponse
 )
 from .auth import get_current_user, get_current_user_optional
 from .dependencies import can_access_course, is_admin, is_staff_or_admin, require_staff
@@ -718,7 +719,7 @@ async def list_my_courses(
     return enrolled_courses
 
 
-@router.get("/progress/{course_id}")
+@router.get("/progress/{course_id}", response_model=CourseProgressResponse)
 async def get_course_progress(
     course_id: int,
     db: AsyncSession = Depends(get_db),
@@ -884,7 +885,7 @@ async def delete_external_resource(
     await db.commit()
 
 
-@router.post("/external-resources/{resource_id}/click", status_code=status.HTTP_201_CREATED)
+@router.post("/external-resources/{resource_id}/click", response_model=StatusResponse, status_code=status.HTTP_201_CREATED)
 async def track_external_resource_click(
     resource_id: int,
     db: AsyncSession = Depends(get_db),
@@ -1149,7 +1150,7 @@ def _prefs_to_response(prefs: UserPreferences) -> UserPreferencesResponse:
     return UserPreferencesResponse.model_validate(prefs)
 
 
-@router.get("/preferences")
+@router.get("/preferences", response_model=UserPreferencesResponse)
 async def get_preferences(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -1169,9 +1170,9 @@ async def get_preferences(
     return _prefs_to_response(prefs)
 
 
-@router.put("/preferences")
+@router.put("/preferences", response_model=UserPreferencesResponse)
 async def update_preferences(
-    updates: dict,
+    updates: UserPreferencesUpdate,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -1185,20 +1186,8 @@ async def update_preferences(
         prefs = UserPreferences(user_id=current_user.id)
         db.add(prefs)
 
-    allowed_fields = {
-        "theme", "font_size", "dyslexia_font", "reduced_motion", "high_contrast",
-        "focus_mode", "hide_streaks", "hide_gamification", "preferred_content_variant",
-        "dashboard_layout", "sidebar_collapsed", "compact_mode", "favorite_actions",
-        "action_shortcuts", "notification_preferences", "email_digests_enabled",
-        "digest_frequency", "quiet_hours_start", "quiet_hours_end", "workflow_templates",
-        "default_list_view", "auto_expand_details", "keyboard_shortcuts_enabled",
-        "search_filters_saved", "focus_timer_duration", "break_duration",
-        "enable_focus_timer", "enable_break_reminders",
-    }
-
-    for key, value in updates.items():
-        if key in allowed_fields:
-            setattr(prefs, key, value)
+    for key, value in updates.model_dump(exclude_unset=True).items():
+        setattr(prefs, key, value)
 
     await db.commit()
     await db.refresh(prefs)
