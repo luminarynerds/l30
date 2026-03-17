@@ -33,7 +33,7 @@ export interface MyEventRegistration {
   id: number
   event_id: number
   event_title: string
-  event_date: string
+  event_date?: string
   event_start_time?: string
   event_end_time?: string
   event_location?: string

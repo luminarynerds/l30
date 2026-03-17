@@ -788,7 +788,7 @@ class ActiveBorrowResponse(BaseModel):
     author_pen_name: str
     borrowed_at: datetime
     due_at: datetime
-    access_token: str
+    access_token: Optional[str] = None
     status: BorrowStatus
     download_count: int
     max_downloads: int
@@ -824,7 +824,7 @@ class BorrowReviewResponse(BaseModel):
     returned_at: Optional[datetime] = None
     rating: Optional[int] = None
     review_text: Optional[str] = None
-    review_created_at: Optional[datetime] = None
+    review_submitted_at: Optional[datetime] = None
     is_review_deleted: bool = False
     deletion_reason: Optional[str] = None
     status: BorrowStatus

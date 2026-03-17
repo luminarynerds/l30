@@ -338,9 +338,9 @@ async def delete_review(
     is_author = borrow.user_id == current_user.id
     is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
 
-    if is_author and borrow.review_created_at:
+    if is_author and borrow.review_submitted_at:
         # Author can only delete within 24 hours
-        time_elapsed = datetime.now(tz.utc) - borrow.review_created_at
+        time_elapsed = datetime.now(tz.utc) - borrow.review_submitted_at
         if time_elapsed > timedelta(hours=24):
             raise HTTPException(
                 status_code=403,

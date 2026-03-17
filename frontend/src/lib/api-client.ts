@@ -2,6 +2,20 @@ import { getAccessToken } from '../utils/tokenStore'
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api/v1'
 
+export class ApiError extends Error {
+  status: number
+  detail: string
+  isAuthError: boolean
+
+  constructor(message: string, status: number, detail: string) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.detail = detail
+    this.isAuthError = status === 401 || status === 403
+  }
+}
+
 interface RequestOptions {
   method?: string
   params?: Record<string, any>
@@ -55,10 +69,7 @@ export async function apiClient<T = any>(path: string, options: RequestOptions =
         detail = String(rawDetail)
       }
     } catch { /* ignore parse errors */ }
-    const err = new Error(detail) as any
-    err.status = res.status
-    err.detail = detail
-    throw err
+    throw new ApiError(detail, res.status, detail)
   }
 
   if (skipJsonParse) return undefined as T
@@ -81,8 +92,8 @@ export function post<T = any>(path: string, data?: any): Promise<T> {
 }
 
 // Error utilities
-export function isApiError(error: unknown): error is Error {
-  return error instanceof Error && error.message.startsWith('API error:')
+export function isApiError(error: unknown): error is ApiError {
+  return error instanceof ApiError
 }
 
 export function getErrorMessage(error: unknown, fallback?: string): string {
