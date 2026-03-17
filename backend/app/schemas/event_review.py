@@ -28,11 +28,15 @@ class EventReviewCreate(BaseModel):
 
 
 class EventReviewResponse(BaseModel):
-    """Schema for event review response."""
+    """Schema for event review response.
+
+    patron_email is Optional so it can be redacted (set to None)
+    when returned from public endpoints.
+    """
 
     id: int
     event_id: int
-    patron_email: str
+    patron_email: str | None = None
     rating: int
     comment: str | None
     moderation_status: str

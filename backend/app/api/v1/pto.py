@@ -24,7 +24,7 @@ from sqlalchemy import select
 
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
-from .dependencies import get_current_user
+from .dependencies import get_current_user, require_staff
 from app.models.user import User
 from app.models.pto import PTOType, PTORequestStatus
 from app.services.pto_service import PTOService
@@ -42,13 +42,13 @@ router = APIRouter(prefix="/pto", tags=["pto"])
 async def create_pto_request(
     request_data: PTORequestCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Create a new PTO request"""
     try:
         pto_request = await PTOService.create_pto_request(
             db=db,
-            user_id=current_user.id,
+            user_id=staff_user.id,
             start_date=request_data.start_date,
             end_date=request_data.end_date,
             pto_type=request_data.pto_type,
@@ -66,12 +66,12 @@ async def create_pto_request(
 @router.get("/balance", response_model=List[PTOBalanceResponse])
 async def get_pto_balance(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Get current PTO balance for user"""
     from app.models.pto import PTOBalance
     result = await db.execute(
-        select(PTOBalance).where(PTOBalance.user_id == current_user.id)
+        select(PTOBalance).where(PTOBalance.user_id == staff_user.id)
     )
     balances = result.scalars().all()
     return balances
@@ -80,12 +80,12 @@ async def get_pto_balance(
 @router.get("/reminders", response_model=List[PTOReminderResponse])
 async def get_pto_reminders(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
     unread_only: bool = Query(False),
 ):
     """Get PTO reminders for user"""
     from app.models.pto import PTOReminder
-    stmt = select(PTOReminder).where(PTOReminder.user_id == current_user.id)
+    stmt = select(PTOReminder).where(PTOReminder.user_id == staff_user.id)
 
     if unread_only:
         stmt = stmt.where(PTOReminder.read_at.is_(None))
@@ -98,10 +98,10 @@ async def get_pto_reminders(
 async def list_pto_requests(
     status: Optional[PTORequestStatus] = None,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """List PTO requests for current user"""
-    stmt = select(PTORequest).where(PTORequest.user_id == current_user.id)
+    stmt = select(PTORequest).where(PTORequest.user_id == staff_user.id)
 
     if status:
         stmt = stmt.where(PTORequest.status == status)
@@ -114,7 +114,7 @@ async def list_pto_requests(
 async def get_pto_request(
     request_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Get a specific PTO request"""
     from app.models.pto import PTORequest
@@ -126,7 +126,7 @@ async def get_pto_request(
     if not request:
         raise HTTPException(status_code=404, detail="PTO request not found")
 
-    if request.user_id != current_user.id and request.coverage_manager_assigned != current_user.id:
+    if request.user_id != staff_user.id and request.coverage_manager_assigned != staff_user.id:
         raise HTTPException(status_code=403, detail="Not authorized to view this request")
 
     return request
@@ -137,7 +137,7 @@ async def update_pto_request(
     request_id: int,
     request_data: PTORequestUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Update a PTO request (only if draft/submitted)"""
     from app.models.pto import PTORequest
@@ -149,7 +149,7 @@ async def update_pto_request(
     if not request:
         raise HTTPException(status_code=404, detail="PTO request not found")
 
-    if request.user_id != current_user.id:
+    if request.user_id != staff_user.id:
         raise HTTPException(status_code=403, detail="Not authorized to update this request")
 
     if request.status not in [PTORequestStatus.DRAFT, PTORequestStatus.SUBMITTED]:
@@ -177,7 +177,7 @@ async def approve_pto_request(
     request_id: int,
     approval_data: PTOApprovalRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Approve a PTO request (manager only)"""
     from app.models.pto import PTORequest
@@ -190,14 +190,14 @@ async def approve_pto_request(
         raise HTTPException(status_code=404, detail="PTO request not found")
 
     # Check if current user is manager/has approval rights
-    if not hasattr(current_user, "is_manager") or not current_user.is_manager:
+    if not hasattr(staff_user, "is_manager") or not staff_user.is_manager:
         raise HTTPException(status_code=403, detail="Not authorized to approve PTO requests")
 
     try:
         approved_request = await PTOService.approve_pto_request(
             db=db,
             request_id=request_id,
-            approver_id=current_user.id,
+            approver_id=staff_user.id,
             coverage_assessment=approval_data.coverage_assessment,
             notes=approval_data.notes,
         )
@@ -214,7 +214,7 @@ async def deny_pto_request(
     request_id: int,
     denial_data: PTOApprovalRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Deny a PTO request with reason (manager only)"""
     from app.models.pto import PTORequest
@@ -226,14 +226,14 @@ async def deny_pto_request(
     if not request:
         raise HTTPException(status_code=404, detail="PTO request not found")
 
-    if not hasattr(current_user, "is_manager") or not current_user.is_manager:
+    if not hasattr(staff_user, "is_manager") or not staff_user.is_manager:
         raise HTTPException(status_code=403, detail="Not authorized to deny PTO requests")
 
     try:
         denied_request = await PTOService.deny_pto_request(
             db=db,
             request_id=request_id,
-            approver_id=current_user.id,
+            approver_id=staff_user.id,
             denial_reason=denial_data.notes or "Not provided",
             notes=denial_data.coverage_assessment,
         )
@@ -246,7 +246,7 @@ async def deny_pto_request(
 async def get_upcoming_pto(
     days_ahead: int = Query(30),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Get upcoming approved PTO for team coordination"""
     return await PTOService.get_upcoming_pto(db, days_ahead)
@@ -256,7 +256,7 @@ async def get_upcoming_pto(
 async def celebrate_vacation(
     request_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Create vacation celebration message"""
     from app.models.pto import PTOVacationCelebration
@@ -281,7 +281,7 @@ async def celebrate_vacation(
 async def get_delegation_info(
     request_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Get delegation information for coverage while away"""
     from app.models.pto import PTORequest
@@ -293,7 +293,7 @@ async def get_delegation_info(
     if not request:
         raise HTTPException(status_code=404, detail="PTO request not found")
 
-    if request.user_id != current_user.id:
+    if request.user_id != staff_user.id:
         raise HTTPException(status_code=403, detail="Not authorized")
 
     return await PTOService.get_delegation_handoff(db, request_id)
@@ -303,7 +303,7 @@ async def get_delegation_info(
 async def get_inbox_return_schedule(
     request_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Get gradual inbox return schedule"""
     from app.models.pto import PTORequest
@@ -315,7 +315,7 @@ async def get_inbox_return_schedule(
     if not request:
         raise HTTPException(status_code=404, detail="PTO request not found")
 
-    if request.user_id != current_user.id:
+    if request.user_id != staff_user.id:
         raise HTTPException(status_code=403, detail="Not authorized")
 
     return await PTOService.get_gradual_inbox_return_schedule(db, request_id)
@@ -326,7 +326,7 @@ async def get_pto_calendar(
     start_date: date = Query(...),
     end_date: date = Query(...),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """
     Get calendar view of PTO with coverage information.
@@ -377,7 +377,7 @@ async def check_pto_conflicts(
     end_date: date = Query(...),
     partial_day_type: Optional[str] = Query(None),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """
     Check for conflicts with existing PTO requests before submitting.
@@ -389,7 +389,7 @@ async def check_pto_conflicts(
     # Find overlapping approved/submitted requests for same user
     stmt = select(PTORequest).where(
         and_(
-            PTORequest.user_id == current_user.id,
+            PTORequest.user_id == staff_user.id,
             PTORequest.status.in_([PTORequestStatus.APPROVED, PTORequestStatus.SUBMITTED]),
             PTORequest.start_date <= end_date,
             PTORequest.end_date >= start_date,
@@ -429,7 +429,7 @@ async def get_team_coverage(
     start_date: date = Query(...),
     end_date: date = Query(...),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """
     See who else is already off that day for team awareness.
@@ -441,7 +441,7 @@ async def get_team_coverage(
     # Get all approved PTO in date range (excluding current user)
     stmt = select(PTORequest).where(
         and_(
-            PTORequest.user_id != current_user.id,
+            PTORequest.user_id != staff_user.id,
             PTORequest.status == PTORequestStatus.APPROVED,
             PTORequest.start_date <= end_date,
             PTORequest.end_date >= start_date,
@@ -472,7 +472,7 @@ async def get_team_coverage(
 async def cancel_pto_request(
     request_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Cancel a pending PTO request"""
     from app.models.pto import PTORequest
@@ -485,7 +485,7 @@ async def cancel_pto_request(
     if not request:
         raise HTTPException(status_code=404, detail="PTO request not found")
 
-    if request.user_id != current_user.id:
+    if request.user_id != staff_user.id:
         raise HTTPException(status_code=403, detail="Not authorized to cancel this request")
 
     if request.status not in [PTORequestStatus.DRAFT, PTORequestStatus.SUBMITTED]:

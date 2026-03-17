@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
 from ....models.user import User, UserRole
+from ....models.indie_author import IndieAuthor
 from ....schemas.dmca import (
     DmcaNoticeCreate, DmcaNoticeResponse, DmcaReviewRequest,
     DmcaCounterNoticeCreate, DmcaCounterNoticeResponse,
@@ -148,6 +149,17 @@ async def get_author_strikes(
     db: AsyncSession = Depends(get_db),
 ):
     """Get DMCA strikes for an author (staff or the author themselves)."""
+    from sqlalchemy import select as sa_select
+    # Authorization: only the author themselves or staff can view strikes
+    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
+    if not is_staff:
+        # Look up the IndieAuthor to check if current_user owns this author profile
+        author_result = await db.execute(
+            sa_select(IndieAuthor).where(IndieAuthor.id == author_id)
+        )
+        author = author_result.scalar_one_or_none()
+        if not author or author.user_id != current_user.id:
+            raise HTTPException(status_code=403, detail="Not authorized to view strike history")
     service = get_dmca_service()
     strikes = await service.get_author_strikes(author_id, db)
     return [DmcaStrikeResponse.model_validate(s) for s in strikes]

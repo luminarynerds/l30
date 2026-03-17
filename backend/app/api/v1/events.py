@@ -923,8 +923,14 @@ async def get_event_reviews(
     reviews = reviews_result.scalars().all()
 
     total_pages = calculate_total_pages(total, pagination.page_size)
+    # Redact patron_email from public review responses (PII protection)
+    redacted_reviews = []
+    for r in reviews:
+        review_data = EventReviewResponse.model_validate(r)
+        review_data.patron_email = None
+        redacted_reviews.append(review_data)
     return PaginatedResponse(
-        data=[EventReviewResponse.model_validate(r) for r in reviews],
+        data=redacted_reviews,
         pagination=PaginationInfo(
             page=pagination.page,
             per_page=pagination.page_size,

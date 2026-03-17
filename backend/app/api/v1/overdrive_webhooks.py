@@ -215,9 +215,14 @@ async def handle_webhook(
     # Read raw body for signature verification
     body = await request.body()
 
-    # Verify signature if configured
+    # Verify signature
     webhook_secret = getattr(settings, "overdrive_webhook_secret", "")
-    if webhook_secret and x_overdrive_signature:
+    if webhook_secret:
+        if not x_overdrive_signature:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Missing webhook signature",
+            )
         if not verify_webhook_signature(body, x_overdrive_signature, webhook_secret):
             logger.warning("Invalid webhook signature")
             raise HTTPException(

@@ -21,7 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
-from .dependencies import get_current_user
+from .dependencies import get_current_user, require_staff
 from ...models import (
     User, StorytimeSeries, StorytimeSession, StorytimeAttendance, RepeatAttendee,
     StorytimeTheme, StorytimeBook, StorytimeSong, StorytimeRhyme, StorytimeCraft,
@@ -83,7 +83,7 @@ def _recognition_from_total_sessions(total_sessions: int) -> tuple[str, List[str
 async def create_storytime_series(
     series: StorytimeSeriesCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Create a new storytime series."""
     db_series = StorytimeSeries(**series.dict())
@@ -99,7 +99,7 @@ async def list_storytime_series(
     limit: int = Query(100, ge=1, le=1000),
     is_active: Optional[bool] = None,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """List storytime series with optional filtering."""
     stmt = select(StorytimeSeries)
@@ -114,7 +114,7 @@ async def list_storytime_series(
 async def get_storytime_series(
     series_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Get a specific storytime series."""
     result = await db.execute(
@@ -131,7 +131,7 @@ async def update_storytime_series(
     series_id: int,
     series_update: StorytimeSeriesUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Update a storytime series."""
     result = await db.execute(
@@ -154,7 +154,7 @@ async def update_storytime_series(
 async def delete_storytime_series(
     series_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Delete a storytime series."""
     result = await db.execute(
@@ -177,7 +177,7 @@ async def delete_storytime_series(
 async def create_storytime_session(
     session: StorytimeSessionCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Create a new storytime session."""
     db_session = StorytimeSession(**session.dict())
@@ -194,7 +194,7 @@ async def list_storytime_sessions(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """List storytime sessions with optional filtering."""
     stmt = select(StorytimeSession)
@@ -211,7 +211,7 @@ async def list_storytime_sessions(
 async def get_storytime_session(
     session_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Get a specific storytime session."""
     result = await db.execute(
@@ -228,7 +228,7 @@ async def update_storytime_session(
     session_id: int,
     session_update: StorytimeSessionUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Update a storytime session."""
     result = await db.execute(
@@ -255,7 +255,7 @@ async def update_storytime_session(
 async def record_attendance(
     attendance: StorytimeAttendanceCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Record attendance for a storytime session (walk-in)."""
     db_attendance = StorytimeAttendance(**attendance.dict())
@@ -314,7 +314,7 @@ async def get_session_attendance(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Get attendance records for a session."""
     result = await db.execute(
@@ -332,7 +332,7 @@ async def list_repeat_attendees(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """List repeat attendees for recognition and caregiver follow-up workflows."""
     stmt = select(RepeatAttendee).where(RepeatAttendee.total_sessions_attended >= minimum_sessions)
@@ -351,7 +351,7 @@ async def list_repeat_attendees(
 async def create_theme(
     theme: StorytimeThemeCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Create a new storytime theme."""
     db_theme = StorytimeTheme(**theme.dict())
@@ -367,7 +367,7 @@ async def list_themes(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """List storytime themes."""
     stmt = select(StorytimeTheme)
@@ -382,7 +382,7 @@ async def list_themes(
 async def get_theme(
     theme_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Get a specific storytime theme."""
     result = await db.execute(
@@ -399,7 +399,7 @@ async def update_theme(
     theme_id: int,
     theme_update: StorytimeThemeUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Update a storytime theme."""
     result = await db.execute(
@@ -426,7 +426,7 @@ async def update_theme(
 async def create_book(
     book: StorytimeBookCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Create a new storytime book."""
     db_book = StorytimeBook(**book.dict())
@@ -442,7 +442,7 @@ async def list_books(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """List storytime books."""
     stmt = select(StorytimeBook).offset(skip).limit(limit)
@@ -454,7 +454,7 @@ async def list_books(
 async def get_book(
     book_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Get a specific storytime book."""
     result = await db.execute(
@@ -474,7 +474,7 @@ async def get_book(
 async def create_song(
     song: StorytimeSongCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Create a new storytime song."""
     db_song = StorytimeSong(**song.dict())
@@ -489,7 +489,7 @@ async def list_songs(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """List storytime songs."""
     result = await db.execute(
@@ -502,7 +502,7 @@ async def list_songs(
 async def create_rhyme(
     rhyme: StorytimeRhymeCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Create a new storytime rhyme."""
     db_rhyme = StorytimeRhyme(**rhyme.dict())
@@ -517,7 +517,7 @@ async def list_rhymes(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """List storytime rhymes."""
     result = await db.execute(
@@ -534,7 +534,7 @@ async def list_rhymes(
 async def create_craft(
     craft: StorytimeCraftCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Create a new storytime craft."""
     db_craft = StorytimeCraft(**craft.dict())
@@ -549,7 +549,7 @@ async def list_crafts(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """List storytime crafts."""
     result = await db.execute(
@@ -562,7 +562,7 @@ async def list_crafts(
 async def create_craft_supply(
     supply: CraftSupplyInventoryCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Create a new craft supply inventory item."""
     db_supply = CraftSupplyInventory(**supply.dict())
@@ -577,7 +577,7 @@ async def list_craft_supplies(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """List craft supply inventory."""
     result = await db.execute(
@@ -589,7 +589,7 @@ async def list_craft_supplies(
 @router.get("/craft-supplies/low-stock")
 async def get_low_stock_supplies(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Get craft supplies that are low in stock."""
     result = await db.execute(
@@ -608,7 +608,7 @@ async def get_low_stock_supplies(
 async def create_caregiver_contact(
     contact: CaregiverContactCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Create a new caregiver contact."""
     db_contact = CaregiverContact(**contact.dict())
@@ -623,7 +623,7 @@ async def list_caregiver_contacts(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """List caregiver contacts."""
     result = await db.execute(
@@ -637,7 +637,7 @@ async def update_caregiver_contact(
     contact_id: int,
     contact_update: CaregiverContactUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Update a caregiver contact."""
     result = await db.execute(
@@ -660,7 +660,7 @@ async def update_caregiver_contact(
 async def create_communication(
     communication: CaregiverCommunicationCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Create a new caregiver communication."""
     db_comm = CaregiverCommunication(**communication.dict())
@@ -676,7 +676,7 @@ async def list_communications(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """List caregiver communications."""
     stmt = select(CaregiverCommunication)
@@ -695,7 +695,7 @@ async def list_communications(
 async def create_sub_leader(
     leader: StorytimeSubLeaderCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Create a new sub storytime leader."""
     db_leader = StorytimeSubLeader(**leader.dict())
@@ -711,7 +711,7 @@ async def list_sub_leaders(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """List sub storytime leaders."""
     stmt = select(StorytimeSubLeader)
@@ -727,7 +727,7 @@ async def update_sub_leader(
     leader_id: int,
     leader_update: StorytimeSubLeaderUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Update a sub storytime leader."""
     result = await db.execute(
@@ -750,7 +750,7 @@ async def update_sub_leader(
 async def create_assignment(
     assignment: SubLeaderAssignmentCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Create a sub leader assignment."""
     db_assignment = SubLeaderAssignment(**assignment.dict())
@@ -764,7 +764,7 @@ async def create_assignment(
 async def get_session_assignments(
     session_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Get sub leader assignments for a session."""
     result = await db.execute(
@@ -783,7 +783,7 @@ async def get_session_assignments(
 async def create_annual_plan(
     plan: StorytimeAnnualPlanCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Create an annual storytime plan."""
     db_plan = StorytimeAnnualPlan(**plan.dict())
@@ -797,7 +797,7 @@ async def create_annual_plan(
 async def get_annual_plan(
     year: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Get annual plan for a specific year."""
     result = await db.execute(
@@ -813,7 +813,7 @@ async def get_annual_plan(
 async def create_monthly_plan(
     plan: StorytimeMonthlyPlanCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Create a monthly storytime plan."""
     db_plan = StorytimeMonthlyPlan(**plan.dict())
@@ -830,7 +830,7 @@ async def list_monthly_plans(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """List monthly plans."""
     stmt = select(StorytimeMonthlyPlan)
@@ -851,7 +851,7 @@ async def list_monthly_plans(
 async def create_weather_alert(
     alert: WeatherAlertCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Create a weather alert."""
     db_alert = WeatherAlert(**alert.dict())
@@ -867,7 +867,7 @@ async def list_weather_alerts(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """List weather alerts."""
     stmt = select(WeatherAlert)
@@ -888,7 +888,7 @@ async def apply_weather_cancellations(
     alert_id: int,
     request: WeatherCancellationApplyRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Cancel matching scheduled sessions based on an existing weather alert."""
     alert = await get_or_404(db, WeatherAlert, alert_id, "Weather alert not found")
@@ -939,7 +939,7 @@ async def apply_weather_cancellations(
 @router.get("/dashboard/summary")
 async def get_storytime_dashboard(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
 ):
     """Get storytime program dashboard summary."""
     total_series = (await db.execute(

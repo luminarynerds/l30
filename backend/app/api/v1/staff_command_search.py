@@ -7,8 +7,11 @@ Searches patrons, catalog items, and returns static page matches.
 
 from typing import Optional, List
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
+
+from .dependencies import require_staff
+from ...models.user import User
 
 router = APIRouter(prefix="/staff", tags=["Staff"])
 
@@ -31,6 +34,7 @@ class CommandSearchResponse(BaseModel):
 async def command_search(
     q: str = Query(..., min_length=1),
     types: Optional[str] = Query(None, description="Comma-separated: patron,catalog,page"),
+    staff_user: User = Depends(require_staff),
 ):
     """Unified search for the command palette. Searches patrons, catalog items, and pages."""
     search_types = types.split(",") if types else ["patron", "catalog", "page"]

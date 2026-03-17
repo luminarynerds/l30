@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
-from ..dependencies import get_current_user
+from ..dependencies import get_current_user, require_staff
 from ....models.user import User
 from ....services.staff_search_service import (
     get_staff_search_service,
@@ -49,7 +49,7 @@ async def unified_search(
     page: int = Query(1, ge=1, description="Page number"),
     per_page: int = Query(20, ge=1, le=100, description="Results per page"),
     types: Optional[str] = Query(None, description="Comma-separated entity types to filter by"),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Search across patrons, items, checkouts, and events.
@@ -67,7 +67,7 @@ async def unified_search(
     service = get_staff_search_service(db)
     result = await service.search(
         query=q,
-        user_id=current_user.id,
+        user_id=staff_user.id,
         page=page,
         per_page=per_page,
         entity_types=entity_types,
@@ -78,9 +78,9 @@ async def unified_search(
 @router.get("/recent", response_model=RecentSearchesResponse)
 async def get_recent_search_list(
     limit: int = Query(10, ge=1, le=50, description="Number of recent searches to return"),
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get recent searches for the current user."""
-    searches = await get_recent_searches(db, current_user.id, limit)
+    searches = await get_recent_searches(db, staff_user.id, limit)
     return RecentSearchesResponse(searches=searches)
