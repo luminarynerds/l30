@@ -22,6 +22,7 @@ class LessonType(str, Enum):
     video = "video"
     quiz = "quiz"
     sandbox = "sandbox"
+    lab = "lab"
 
 
 class ProgressStatus(str, Enum):
@@ -299,6 +300,7 @@ class UserPreferencesBase(BaseModel):
     high_contrast: bool = False
     focus_mode: FocusMode = FocusMode.balanced
     hide_streaks: bool = False
+    hide_gamification: bool = False
     preferred_content_variant: str = "default"
     # Dashboard layout customization
     dashboard_layout: dict = Field(default_factory=dict)
@@ -334,6 +336,7 @@ class UserPreferencesUpdate(BaseModel):
     high_contrast: Optional[bool] = None
     focus_mode: Optional[FocusMode] = None
     hide_streaks: Optional[bool] = None
+    hide_gamification: Optional[bool] = None
     preferred_content_variant: Optional[str] = None
     # Dashboard layout customization
     dashboard_layout: Optional[dict] = None
@@ -674,3 +677,38 @@ class CourseFeedbackListResponse(BaseModel):
     page_size: int
     pending_count: int = 0
     issue_count: int = 0
+
+
+# Generic response schemas
+class MessageResponse(BaseModel):
+    message: str
+
+
+class StatusResponse(BaseModel):
+    status: str
+
+
+class PositionSavedResponse(BaseModel):
+    message: str
+    position: float
+
+
+class RecentCourseView(BaseModel):
+    id: int
+    title: str
+    viewedAt: Optional[str] = None
+
+
+class CourseProgressResponse(BaseModel):
+    course_id: int
+    course_title: str
+    progress_percentage: float
+    completed_lessons: int
+    total_lessons: int
+    in_progress_lessons: int
+    next_lesson_id: Optional[int] = None
+    next_lesson_title: Optional[str] = None
+
+
+class LessonPositionUpdate(BaseModel):
+    position: float = 0
