@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { AlertCircle, AlertTriangle } from 'lucide-react'
 import { createBranchClosure } from '../../api/branch-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 interface CloseTodayButtonProps {
   branchId: number
@@ -32,14 +33,14 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
     setIsLoading(true)
     try {
       const today = new Date().toISOString().split('T')[0] ?? ''
-      const closure = await createBranchClosure(branchId, {
+      const closure = await createBranchClosure(branchId, clean({
         start_date: today,
         end_date: today,
         reason,
         description: documentation || undefined,
         is_system_wide: false,
         is_annual: false,
-      })
+      }))
 
       onSuccess?.(closure)
       setIsOpen(false)

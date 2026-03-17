@@ -25,6 +25,9 @@ interface RequestOptions {
   headers?: Record<string, string>
   token?: string
   skipJsonParse?: boolean
+  timeoutMs?: number
+  signal?: AbortSignal
+  responseType?: string
 }
 
 export async function apiClient<T = any>(path: string, options: RequestOptions = {}): Promise<T> {

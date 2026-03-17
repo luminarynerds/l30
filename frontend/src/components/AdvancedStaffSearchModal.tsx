@@ -164,7 +164,7 @@ export function AdvancedStaffSearchModal({
       const types =
         selectedType === 'all'
           ? undefined
-          : [selectedType === 'all' ? '' : selectedType];
+          : [selectedType];
 
       const response = await staffSearchService.search(searchQuery, clean({
         page: 1,

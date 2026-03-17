@@ -78,7 +78,7 @@ export default function AdminMaterialCostsPage(): React.ReactElement {
   const [categoryFilter, setCategoryFilter] = useState<number | ''>('')
   const [showInactive, setShowInactive] = useState(false)
 
-  const isAdmin = user?.role === 'admin' || user?.role === 'super_admin'
+  const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'
 
   const tabs = [
     { id: 'dashboard' as TabType, label: 'Dashboard', icon: BarChart3 },

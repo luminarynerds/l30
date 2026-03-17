@@ -17,7 +17,7 @@ interface Achievement {
   icon?: string;
   name: string;
   description: string;
-  category: string;
+  category?: string;
   xp_value: number;
   earned_at?: string;
 }

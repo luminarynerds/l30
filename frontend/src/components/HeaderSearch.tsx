@@ -386,7 +386,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
     recognition.interimResults = true
     recognition.lang = 'en-US'
 
-    recognition.onstart = () => setIsListening(true)
+    ;(recognition as any).onstart = () => setIsListening(true)
 
     recognition.onresult = (event: SpeechRecognitionEvent) => {
       const transcript = Array.from(event.results)

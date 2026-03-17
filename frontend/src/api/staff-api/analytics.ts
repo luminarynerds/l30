@@ -49,10 +49,6 @@ interface BackendActivityItem {
   timestamp: string
 }
 
-interface ActivityFeedResponse {
-  activities: BackendActivityItem[]
-}
-
 function normalizeActivityItem(item: ActivityItem | BackendActivityItem, index: number): ActivityItem {
   if ('type' in item) {
     return {

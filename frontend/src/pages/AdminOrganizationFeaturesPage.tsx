@@ -47,7 +47,7 @@ export default function AdminOrganizationFeaturesPage() {
 
   const handleToggle = (field: string) => {
     if (!formData) return;
-    setFormData({ ...formData, [field]: !(formData as Record<string, unknown>)[field] });
+    setFormData({ ...formData, [field]: !(formData as unknown as Record<string, unknown>)[field] });
   };
 
   const handleNumberChange = (field: string, value: number) => {
@@ -170,14 +170,14 @@ export default function AdminOrganizationFeaturesPage() {
             <button
               onClick={() => handleToggle(key)}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                (formData as Record<string, unknown>)[key]
+                (formData as unknown as Record<string, unknown>)[key]
                   ? 'bg-yellow-600'
                   : 'bg-earth-200 dark:bg-earth-700'
               }`}
             >
               <span
                 className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
-                  (formData as Record<string, unknown>)[key] ? 'translate-x-6' : 'translate-x-1'
+                  (formData as unknown as Record<string, unknown>)[key] ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />
             </button>

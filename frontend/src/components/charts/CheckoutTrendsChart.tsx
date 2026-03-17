@@ -25,6 +25,7 @@ function AccessibleDataTable({
   formatDate: (dateStr: string) => string
   comparisonMode: "none" | "previous_period" | "previous_year"
 }) {
+  const { t } = useTranslation()
   if (data.length === 0) return null
 
   return (

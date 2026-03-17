@@ -59,7 +59,7 @@ export default function AdminDatabasesPage(): React.ReactElement {
   const [statusFilter, setStatusFilter] = useState<SubscriptionStatus | ''>('')
   const [categoryFilter, setCategoryFilter] = useState<DatabaseCategory | ''>('')
 
-  const isAdmin = user?.role === 'admin' || user?.role === 'super_admin'
+  const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'
 
   // Fetch dashboard data
   const { data: dashboard, isLoading: dashboardLoading } = useQuery({

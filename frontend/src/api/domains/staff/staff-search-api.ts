@@ -6,6 +6,7 @@
  */
 
 import { fetchApi, isApiError } from '@/lib/api-client'
+import { clean } from '@/lib/utils'
 import { getAccessToken } from '@/utils/tokenStore'
 import type { ApiResponse } from './types'
 
@@ -79,11 +80,11 @@ export async function unifiedSearch(
   try {
     const data = await fetchApi<StaffSearchResponse>(
       `/staff/search/unified?${params.toString()}`,
-      {
+      clean({
         method: 'GET',
         token,
         signal: options?.signal,
-      }
+      })
     )
 
     return {
