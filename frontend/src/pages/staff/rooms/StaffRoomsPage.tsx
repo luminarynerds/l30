@@ -175,6 +175,7 @@ function EquipmentFormModal({
 }
 
 export default function StaffRoomsPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { user, token, isLoading: authLoading } = useAuth()
   const { language } = useLanguage()
   const locale = getLocale(language)

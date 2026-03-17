@@ -287,6 +287,16 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
     include_comparison: true,
   });
   const [emailInput, setEmailInput] = useState("");
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleting, setDeleting] = useState<number | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
+  const confirmDeleteSchedule = async () => {
+    if (pendingDeleteId === null) return;
+    setDeleting(pendingDeleteId);
+    setPendingDeleteId(null);
+    setShowDeleteConfirm(false);
+    setDeleting(null);
+  };
 
   useEffect(() => {
     if (scheduleId) {
