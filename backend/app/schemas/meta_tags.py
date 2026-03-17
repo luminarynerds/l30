@@ -4,8 +4,11 @@ Schemas for dynamic Open Graph and Twitter Card meta tags.
 Supports social sharing for books, events, authors, and reading lists.
 """
 
+import os
 from typing import Optional
 from pydantic import BaseModel, Field
+
+_LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
 
 
 class OpenGraphTags(BaseModel):
@@ -16,7 +19,7 @@ class OpenGraphTags(BaseModel):
     og_image: str = Field(..., description="URL to the image/cover for the resource")
     og_url: str = Field(..., description="The canonical URL of the resource")
     og_type: str = Field(default="website", description="Type: website, book, profile, etc.")
-    og_site_name: str = Field(default="Bébé Memorial Library", description="Site name")
+    og_site_name: str = Field(default=_LIBRARY_NAME, description="Site name")
 
 
 class TwitterCardTags(BaseModel):
@@ -42,7 +45,7 @@ class MetaTagsResponse(BaseModel):
     og_image: str
     og_url: str
     og_type: str = Field(default="website")
-    og_site_name: str = Field(default="Bébé Memorial Library")
+    og_site_name: str = Field(default=_LIBRARY_NAME)
 
     # Twitter Card tags
     twitter_card: str = Field(default="summary_large_image")
@@ -70,7 +73,7 @@ class MetaTagsResponse(BaseModel):
                 "og_image": "https://example.com/covers/great-gatsby.jpg",
                 "og_url": "https://library.example.com/books/123",
                 "og_type": "book",
-                "og_site_name": "Bébé Memorial Library",
+                "og_site_name": _LIBRARY_NAME,
                 "twitter_card": "summary_large_image",
                 "twitter_title": "The Great Gatsby",
                 "twitter_description": "A classic novel about wealth, love, and the American Dream",
@@ -90,15 +93,15 @@ class MetaTagsNotFoundResponse(BaseModel):
 
     resource_type: str
     resource_id: int
-    og_title: str = Field(default="Bébé Memorial Library")
-    og_description: str = Field(default="Discover books, events, and more at Bébé Memorial Library")
+    og_title: str = Field(default=_LIBRARY_NAME)
+    og_description: str = Field(default=f"Discover books, events, and more at {_LIBRARY_NAME}")
     og_image: str = Field(default="https://library.example.com/default-og-image.jpg")
     og_url: str
     og_type: str = Field(default="website")
-    og_site_name: str = Field(default="Bébé Memorial Library")
+    og_site_name: str = Field(default=_LIBRARY_NAME)
     twitter_card: str = Field(default="summary_large_image")
-    twitter_title: str = Field(default="Bébé Memorial Library")
-    twitter_description: str = Field(default="Discover books, events, and more at Bébé Memorial Library")
+    twitter_title: str = Field(default=_LIBRARY_NAME)
+    twitter_description: str = Field(default=f"Discover books, events, and more at {_LIBRARY_NAME}")
     twitter_image: str = Field(default="https://library.example.com/default-og-image.jpg")
     twitter_site: Optional[str] = None
     resource_found: bool = Field(default=False, description="Whether the resource was found")

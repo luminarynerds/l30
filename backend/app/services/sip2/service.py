@@ -138,7 +138,7 @@ class SIP2Service:
 
         # Configuration from settings
         self._institution_id = getattr(settings, "sip2_institution_id", "LSC")
-        self._library_name = getattr(settings, "sip2_library_name", "Bébé Memorial Library")
+        self._library_name = getattr(settings, "sip2_library_name", "My Library")
         self._terminal_password = getattr(settings, "sip2_terminal_password", "")
         self._require_checksum = getattr(settings, "sip2_require_checksum", True)
         self._require_login = getattr(settings, "sip2_require_login", True)

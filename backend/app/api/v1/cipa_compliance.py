@@ -8,6 +8,7 @@ Provides endpoints for Children's Internet Protection Act compliance:
 - CIPA compliance reporting
 """
 import logging
+import os
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
@@ -217,8 +218,8 @@ async def get_current_policy(
     policies = {
         "internet_use": {
             "title": "Internet Safety Policy & Acceptable Use Agreement",
-            "content_html": """
-<h2>Bébé Memorial Public Library Internet Safety Policy</h2>
+            "content_html": f"""
+<h2>{os.environ.get("LIBRARY_NAME", "My Library")} Internet Safety Policy</h2>
 
 <h3>Purpose</h3>
 <p>The library provides Internet access to support its mission of providing information

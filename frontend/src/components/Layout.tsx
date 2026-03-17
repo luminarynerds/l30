@@ -266,7 +266,7 @@ export default function Layout(): React.ReactElement {
                 className="hidden lg:flex items-center gap-2.5 shrink-0 text-lg font-bold text-earth-900 dark:text-white hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors whitespace-nowrap"
               >
                 <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-                LSCRL
+                L30
               </Link>
 
               {/* ─── Desktop Navigation ─── */}
@@ -647,7 +647,7 @@ export default function Layout(): React.ReactElement {
               >
                 <BookOpen className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
                 <span className="hidden sm:inline">{t('components.layout.littleSchittCreekRegionalLibrary')}</span>
-                <span className="sm:hidden">LSCRL</span>
+                <span className="sm:hidden">L30</span>
               </Link>
               <div className="flex lg:hidden items-center gap-1">
                 {isStaffUser && <HeaderSOSButton />}

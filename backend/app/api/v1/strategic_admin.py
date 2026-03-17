@@ -5,6 +5,7 @@ Handles templates, goal templates, public story content, imports/exports,
 and staff department views. Administrative configuration and data management.
 """
 
+import os
 from datetime import datetime
 from typing import List, Optional
 
@@ -93,7 +94,7 @@ class PublicMilestone(BaseModel):
 
 class OurStoryResponse(BaseModel):
     has_plan: bool
-    library_name: str = "Bébé Memorial Library"
+    library_name: str = os.environ.get("LIBRARY_NAME", "My Library")
     mission: Optional[str] = None
     vision: Optional[str] = None
     values: List[str] = []

@@ -4,10 +4,13 @@ Shared across all strategic planning sub-routers to ensure consistent
 request/response contracts.
 """
 
+import os
 from datetime import datetime
 from typing import List, Optional
 
 from pydantic import BaseModel, Field
+
+_LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
 
 
 # ============ Metric / Update Schemas ============
@@ -412,7 +415,7 @@ class PublicMilestone(BaseModel):
 
 class OurStoryResponse(BaseModel):
     has_plan: bool
-    library_name: str = "Bébé Memorial Library"
+    library_name: str = _LIBRARY_NAME
     mission: Optional[str] = None
     vision: Optional[str] = None
     values: List[str] = []

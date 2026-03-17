@@ -1,5 +1,5 @@
 """
-RFID Reader Service for Bébé Memorial Library.
+RFID Reader Service.
 
 Handles RFID reader communication, tag programming, batch operations,
 security gate integration, and inventory scanning.

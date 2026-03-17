@@ -24,7 +24,7 @@ const emptyStateMeta: Meta<typeof EmptyState> = {
     docs: {
       description: {
         component: `
-A reusable component for displaying empty states with the Little Schitt Creek brand voice.
+A reusable component for displaying empty states with the L30 brand voice.
 
 **Brand Voice Principles:**
 - Warm & welcoming (not negative or failure-focused)

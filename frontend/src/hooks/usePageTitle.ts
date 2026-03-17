@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-const SITE_NAME = 'LSCRL - Little Schitt Creek Regional Library'
+const SITE_NAME = 'L30 Community Library'
 
 /**
  * Sets document.title for the current page and restores the default on unmount.

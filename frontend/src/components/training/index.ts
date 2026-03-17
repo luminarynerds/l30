@@ -1,4 +1,4 @@
-// Training Components - Little Schitt Creek
+// Training Components
 
 // Skills
 export { SkillsList } from './SkillsList';

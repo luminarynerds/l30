@@ -1,5 +1,5 @@
 /**
- * MetisLib Ebooks Page — LSCRL Design
+ * MetisLib Ebooks Page — L30 Design
  * Dark glass aesthetic with horizontal scroll sections
  */
 import { useState } from 'react'

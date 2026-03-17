@@ -1,5 +1,5 @@
 """
-PII Filter Middleware / Decorator for Bébé Memorial Library.
+PII Filter Middleware / Decorator.
 
 Provides a ``@pii_filtered`` decorator that can be applied to any FastAPI
 endpoint.  When the decorated endpoint returns a response, the decorator:

@@ -5,6 +5,7 @@ Generates PDF notices for mailing using ReportLab, with library branding
 and USPS-compliant address formatting.
 """
 
+import os
 from datetime import datetime, timezone
 from decimal import Decimal
 from io import BytesIO
@@ -40,9 +41,9 @@ LIBRARY_COLORS = {
 
 # Library configuration (would come from settings in production)
 LIBRARY_CONFIG = {
-    "name": "Bébé Memorial Library",
+    "name": os.environ.get("LIBRARY_NAME", "My Library"),
     "address": "123 Library Lane",
-    "city_state_zip": "Library 2030, NS 12345",
+    "city_state_zip": os.environ.get("LIBRARY_CITY_STATE_ZIP", ""),
     "phone": "(555) 123-4567",
     "email": "library@library2030.org",
     "website": "www.library2030.org",

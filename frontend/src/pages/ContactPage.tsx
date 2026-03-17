@@ -25,7 +25,7 @@ interface FAQItem {
 const faqItems: FAQItem[] = [
   {
     question: 'How do I get a library card?',
-    answer: 'Visit us with proof of address (utility bill, lease, or government ID) and a photo ID. Cards are free for all Little Schitt Creek residents. Non-residents can purchase a card for $50/year. You can also start the process online through our Account page.',
+    answer: 'Visit us with proof of address (utility bill, lease, or government ID) and a photo ID. Cards are free for all local residents. Non-residents can purchase a card for $50/year. You can also start the process online through our Account page.',
   },
   {
     question: 'What are the loan periods?',
@@ -177,7 +177,7 @@ export default function ContactPage(): React.ReactElement {
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Address</h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
             123 Main Street<br />
-            Little Schitt Creek, SN<br />
+            Our Town, SN<br />
             12345
           </p>
           {/* Map Placeholder */}
@@ -399,11 +399,11 @@ export default function ContactPage(): React.ReactElement {
           <div>
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Directions</h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-              The library is located in downtown Little Schitt Creek, on the corner of Main Street and Library Lane,
+              The library is located downtown, on the corner of Main Street and Library Lane,
               directly across from the Town Hall. Look for the historic brick building with the green awning.
             </p>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              <strong>From Highway 7:</strong> Take Exit 42 toward Little Schitt Creek. Continue on County Road 15
+              <strong>From Highway 7:</strong> Take Exit 42 toward town. Continue on County Road 15
               for 3 km, then turn left onto Main Street. The library is 200 meters on your right.
             </p>
           </div>

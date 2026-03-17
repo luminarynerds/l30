@@ -60,7 +60,7 @@ export default function EssentialsHomePage() {
       {/* Search-first header area */}
       <div className="border-b border-[#E2E2DE] dark:border-[#333330] bg-white dark:bg-[#1A1A18]">
         <div className="max-w-3xl mx-auto px-4 py-12 sm:py-16">
-          <h1 className="sr-only">Little Schitt Creek</h1>
+          <h1 className="sr-only">L30 Community Library</h1>
           {/* Status line */}
           <div className="flex items-center gap-3 mb-8 font-mono text-sm">
             <span

@@ -11,6 +11,7 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from .auth import get_current_user, get_current_user_optional
@@ -417,7 +418,7 @@ def _rule_based_response(
     # Greetings
     greeting_words = ["hi", "hello", "hey", "howdy", "greetings"]
     if any(word in message_lower for word in greeting_words):
-        return agent.greeting_message or f"Hi there! I'm {agent.name}, {agent.role} at Bébé Memorial Library. {agent.bio} How can I help you today?"
+        return agent.greeting_message or f"Hi there! I'm {agent.name}, {agent.role} at {get_settings().library_name}. {agent.bio} How can I help you today?"
 
     # Hours questions
     if any(word in message_lower for word in ["hours", "open", "close", "when"]):
@@ -567,7 +568,8 @@ def get_suggested_followups(agent: LibraryAgent, intent: Optional[str]) -> List[
 
 def generate_system_prompt(agent: AgentBase) -> str:
     """Generate system prompt for the agent."""
-    return f"""You are {agent.name}, {agent.role} at Bébé Memorial Library System.
+    _lib_name = get_settings().library_name
+    return f"""You are {agent.name}, {agent.role} at {_lib_name}.
 
 PERSONALITY: {agent.personality}
 TONE: {agent.tone or 'warm and helpful'}
@@ -582,7 +584,7 @@ YOU CAN HELP WITH:
 {chr(10).join(f'- {h}' for h in agent.can_help_with)}
 
 LIBRARY CONTEXT:
-- Bébé Memorial Library is a small-town library in North of Somewhere
+- {_lib_name} is a small-town library
 - We have 3 locations: Main Branch, Elmdale Branch, and Jamie Chick Community Annex
 - We value inclusivity, community, and making reading accessible to everyone
 - Our motto: "Everyone belongs at the library"

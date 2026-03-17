@@ -3,6 +3,7 @@ import {
   FileText,
   CreditCard,
   BookOpen,
+  BookHeadphones,
   Monitor,
   Users,
   UserX,
@@ -11,13 +12,13 @@ import {
   Shield,
   RefreshCw,
   HelpCircle,
-  Phone,
   Mail,
+  Flag,
+  Trash2,
+  PenTool,
 } from 'lucide-react'
-import { useTranslation } from '@/i18n'
 
 export default function TermsOfServicePage(): React.ReactElement {
-  const { t } = useTranslation()
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -28,11 +29,11 @@ export default function TermsOfServicePage(): React.ReactElement {
           </div>
           <div>
             <h1 className="text-3xl font-serif font-bold">Terms of Service</h1>
-            <p className="text-lsc-border">{t('termsOfService.lastUpdatedMarchEst')}</p>
+            <p className="text-lsc-border">Last updated: March 17, 2026</p>
           </div>
         </div>
         <p className="text-lg text-sage-100 max-w-3xl">
-          Welcome to Little Schitt Creek, Somewhere North. By using our services, facilities, and resources, you agree to these terms and conditions.
+          Welcome to L30 Community Library. By using our services, facilities, and resources, you agree to these terms and conditions.
         </p>
       </div>
 
@@ -42,7 +43,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           Agreement to Terms
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          These Terms of Service govern your use of the Little Schitt Creek Regional Library's physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.
+          These Terms of Service govern your use of the L30 Community Library&apos;s website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.
         </p>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
           If you do not agree with any part of these terms, please contact us to discuss your concerns or refrain from using our services.
@@ -64,7 +65,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
-              Library cards are free for residents of the Little Schitt Creek service area
+              Library cards are free and open to all community members
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
@@ -92,7 +93,7 @@ export default function TermsOfServicePage(): React.ReactElement {
               <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-              Borrowing Policies and Fines
+              Borrowing Policies
             </h3>
           </div>
           <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
@@ -114,7 +115,41 @@ export default function TermsOfServicePage(): React.ReactElement {
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
-              Accounts with fines over $10.00 will have borrowing privileges suspended
+              Accounts with fines over $10.00 will have borrowing privileges suspended until resolved
+            </li>
+          </ul>
+        </div>
+
+        {/* Digital Resources and Ebooks */}
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
+              <BookHeadphones aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            </div>
+            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              Digital Resources and Ebooks
+            </h3>
+          </div>
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+            <li className="flex items-start gap-2">
+              <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+              Ebooks and audiobooks are available for borrowing with a valid library card
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+              Digital loans have set borrowing periods; items are automatically returned when the loan expires
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+              Downloaded files are for personal use only and may not be redistributed or shared
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+              Open access titles from Standard Ebooks and similar sources are governed by their respective open licenses
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+              Circumventing digital rights management (DRM) or copy protections is prohibited
             </li>
           </ul>
         </div>
@@ -140,7 +175,7 @@ export default function TermsOfServicePage(): React.ReactElement {
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
-              Internet access is filtered in accordance with the Children's Internet Protection Act (CIPA)
+              Internet access is filtered in accordance with the Children&apos;s Internet Protection Act (CIPA)
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
@@ -186,6 +221,40 @@ export default function TermsOfServicePage(): React.ReactElement {
             </li>
           </ul>
         </div>
+
+        {/* Indie Author Content */}
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
+              <PenTool aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            </div>
+            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              Indie Author Platform
+            </h3>
+          </div>
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+            <li className="flex items-start gap-2">
+              <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+              Authors retain full copyright of all submitted works
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+              By submitting content, authors grant the library a non-exclusive license to distribute it through our lending platform
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+              All submissions must be original work; plagiarized or infringing content will be removed
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+              Content must comply with our content rating and community guidelines
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+              Authors may request removal of their works at any time by contacting library staff
+            </li>
+          </ul>
+        </div>
       </div>
 
       {/* Account Termination */}
@@ -228,6 +297,45 @@ export default function TermsOfServicePage(): React.ReactElement {
         </p>
       </section>
 
+      {/* DMCA and Copyright */}
+      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
+            <Flag aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          </div>
+          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            DMCA and Copyright Notices
+          </h3>
+        </div>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          L30 Community Library respects the intellectual property rights of others. If you believe that content hosted on our platform infringes your copyright, you may submit a notice under the Digital Millennium Copyright Act (DMCA).
+        </p>
+        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-4">
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            DMCA takedown requests can be submitted through our{' '}
+            <Link
+              to="/indie/dmca"
+              className="text-lsc-orange dark:text-lsc-orange-light underline decoration-2 underline-offset-2 hover:decoration-lsc-orange/50"
+            >
+              DMCA Notice form
+            </Link>
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            Our designated DMCA agent can be reached at howdy@littleschitt.com
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            We will respond to valid notices promptly and remove infringing content as required by law
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            Repeat infringers will have their accounts terminated
+          </li>
+        </ul>
+      </section>
+
       {/* Intellectual Property */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-3 mb-4">
@@ -239,7 +347,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           </h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          The library's website content, logos, and original materials are protected by copyright and trademark laws. You may:
+          The library&apos;s website content, logos, and original materials are protected by copyright and trademark laws. You may:
         </p>
         <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-4">
           <li className="flex items-start gap-2">
@@ -271,7 +379,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           </h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          Little Schitt Creek Regional Library provides services and resources in good faith but cannot guarantee:
+          L30 Community Library provides services and resources in good faith but cannot guarantee:
         </p>
         <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-4">
           <li className="flex items-start gap-2">
@@ -296,29 +404,70 @@ export default function TermsOfServicePage(): React.ReactElement {
         </p>
       </section>
 
-      {/* Privacy Reference */}
+      {/* Privacy and Data */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <Shield aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-            Privacy
+            Privacy and Your Data
           </h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          Your privacy is important to us. We collect and use your personal information in accordance with our Privacy Policy, which explains how we protect your data, what information we collect, and how we use it.
-        </p>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-          Please review our{' '}
+          Your privacy is important to us. We collect and use your personal information in accordance with our{' '}
           <Link
             to="/privacy"
             className="text-lsc-orange dark:text-lsc-orange-light underline decoration-2 underline-offset-2 hover:decoration-lsc-orange/50"
           >
             Privacy Policy
-          </Link>{' '}
-          for complete details about our data practices. By using our services, you consent to the collection and use of information as described in the Privacy Policy.
+          </Link>
+          , which explains how we protect your data, what information we collect, and how we use it.
         </p>
+        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-4">
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            Personal information is encrypted at rest and protected by industry-standard security measures
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            Borrowing history and reading activity are private and will not be disclosed except as required by law
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            We do not sell or share your data with third parties for marketing purposes
+          </li>
+        </ul>
+      </section>
+
+      {/* Data Retention and Deletion */}
+      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
+            <Trash2 aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          </div>
+          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            Data Retention and Account Deletion
+          </h3>
+        </div>
+        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            You may request a full export of your personal data at any time through your account settings
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            You may request deletion of your account and associated personal data by contacting library staff
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            Account deletion is permanent and cannot be reversed; outstanding fines must be resolved first
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+            Certain records may be retained as required by law or for legitimate library operational needs
+          </li>
+        </ul>
       </section>
 
       {/* Changes to Terms */}
@@ -337,7 +486,7 @@ export default function TermsOfServicePage(): React.ReactElement {
         <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-4">
           <li className="flex items-start gap-2">
             <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
-            We will update the "Last updated" date at the top of this page
+            We will update the &quot;Last updated&quot; date at the top of this page
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
@@ -366,20 +515,12 @@ export default function TermsOfServicePage(): React.ReactElement {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
           If you have questions about these Terms of Service or need clarification on any policies, please contact us:
         </p>
-        <div className="flex flex-col sm:flex-row gap-4 mb-4">
+        <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Mail aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
             <span>howdy@littleschitt.com</span>
           </div>
-          <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
-            <Phone aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-            <span>(555) 123-4567</span>
-          </div>
         </div>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          Little Schitt Creek Regional Library<br />
-          123 Main Street, Little Schitt Creek, SN 12345
-        </p>
       </section>
     </div>
   )

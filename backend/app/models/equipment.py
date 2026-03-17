@@ -1,5 +1,5 @@
 """
-Equipment Lending Models for Bébé Memorial Library.
+Equipment Lending Models.
 from app.models.mixins import TimestampMixin
 
 Manages equipment inventory (laptops, hotspots, projectors, etc.) with:
@@ -10,6 +10,7 @@ Manages equipment inventory (laptops, hotspots, projectors, etc.) with:
 """
 
 import enum
+import os
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Optional
@@ -705,9 +706,11 @@ I have read and understand this agreement and agree to abide by its terms.
 """
 
 # Laptop-specific lending agreement template
-LAPTOP_LENDING_AGREEMENT = """
+_LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
+
+LAPTOP_LENDING_AGREEMENT = f"""
 LAPTOP LENDING AGREEMENT
-Bébé Memorial Public Library
+{_LIBRARY_NAME}
 
 By signing this agreement, I acknowledge and agree to the following terms and conditions
 for the borrowing of a library laptop computer:

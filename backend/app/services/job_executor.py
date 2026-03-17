@@ -458,7 +458,7 @@ async def _send_hold_expired_notification(
         </p>
         <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
         <p style="color: {COLORS['text_light']}; font-size: 12px;">
-            {settings.app_name} - Bébé Memorial Library
+            {settings.app_name} - {settings.library_name}
         </p>
     </div>
     """
@@ -571,7 +571,7 @@ async def _send_hold_ready_notification(
         </p>
         <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
         <p style="color: {COLORS['text_light']}; font-size: 12px;">
-            {settings.app_name} - Bébé Memorial Library
+            {settings.app_name} - {settings.library_name}
         </p>
     </div>
     """
@@ -803,7 +803,7 @@ async def _send_hold_expiration_reminder_notification(
         </p>
         <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
         <p style="color: {COLORS['text_light']}; font-size: 12px;">
-            {settings.app_name} - Bébé Memorial Library
+            {settings.app_name} - {settings.library_name}
         </p>
     </div>
     """
@@ -945,7 +945,7 @@ async def _send_overdue_notification_email(
             and allow a few days for our records to update.
         </p>
         <p style="color: {COLORS['text_light']}; font-size: 12px;">
-            {settings.app_name} - Bébé Memorial Library
+            {settings.app_name} - {settings.library_name}
         </p>
     </div>
     """
@@ -1644,7 +1644,7 @@ async def _send_account_transition_notification(
 
         <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
         <p style="color: {COLORS['text_light']}; font-size: 12px;">
-            {settings.app_name} - Bébé Memorial Library
+            {settings.app_name} - {settings.library_name}
         </p>
     </div>
     """
@@ -1711,7 +1711,7 @@ async def _send_parent_transition_notification(
 
         <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
         <p style="color: {COLORS['text_light']}; font-size: 12px;">
-            {settings.app_name} - Bébé Memorial Library
+            {settings.app_name} - {settings.library_name}
         </p>
     </div>
     """

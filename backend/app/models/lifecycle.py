@@ -1,5 +1,5 @@
 """
-Lifecycle tracking models for Bébé Memorial Library.
+Lifecycle tracking models.
 from app.models.mixins import TimestampMixin
 ItemLifecycleEvent
 """

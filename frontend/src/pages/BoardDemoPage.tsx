@@ -55,7 +55,7 @@ const SCENES: DemoScene[] = [
     bgGradient: 'from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30',
     durationMinutes: 2,
     talkingPoints: [
-      'Welcome, board members. Today we\'ll walk through what LSC does for Little Schitt Creek.',
+      'Welcome, board members. Today we\'ll walk through what L30 does for our community.',
       'Every feature you\'ll see was built to answer a real need from our patrons and staff.',
       'Let\'s tell the story of how technology serves our community.',
     ],
@@ -178,7 +178,7 @@ const SCENES: DemoScene[] = [
       'RFID integration for inventory: scan an entire shelf in 30 seconds.',
       'AI-powered reading recommendations that respect privacy.',
       'Emergency operations mode: the library keeps running even when the internet doesn\'t.',
-      'This system was built for Little Schitt Creek. It knows our community.',
+      'This system was built for our community. It knows what we need.',
     ],
   },
 ]
@@ -421,7 +421,7 @@ function WelcomeScene() {
     <div className="space-y-8">
       <div className="text-center space-y-4">
         <h2 className="text-4xl font-bold text-earth-900 dark:text-earth-50">
-          Little Schitt Creek System
+          L30 Community Library System
         </h2>
         <p className="text-xl text-earth-600 dark:text-earth-300 max-w-2xl mx-auto">
           A modern library platform built for our community&mdash;by people who understand what a small town library means.
@@ -1180,7 +1180,7 @@ function WowScene() {
           <p className="text-earth-300 max-w-lg mx-auto">
             A modern, accessible, secure library system that respects patron privacy,
             empowers staff, and demonstrates measurable community value.
-            Built with care for Little Schitt Creek.
+            Built with care for our community.
           </p>
         </div>
       </div>

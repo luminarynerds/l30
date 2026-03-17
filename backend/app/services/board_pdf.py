@@ -27,6 +27,9 @@ from ..models.board.agenda import AgendaItem
 from ..models.board.minutes import BoardMinutes
 from ..models.board.vote import BoardVote, BoardVoteCast
 
+import os
+
+_LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
 
 # Library branding colors (consistent with other PDFs)
 LIBRARY_COLORS = {
@@ -44,10 +47,10 @@ LIBRARY_COLORS = {
 
 # Library configuration
 LIBRARY_CONFIG = {
-    "name": "Bébé Memorial Library",
+    "name": _LIBRARY_NAME,
     "short_name": "LSCRL",
     "address": "123 Library Lane",
-    "city_state_zip": "Bébé Memorial, NS 12345",
+    "city_state_zip": os.environ.get("LIBRARY_CITY_STATE_ZIP", ""),
     "phone": "(555) 123-4567",
     "email": "board@library2030.org",
     "website": "www.library2030.org",

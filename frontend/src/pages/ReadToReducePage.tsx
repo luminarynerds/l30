@@ -167,7 +167,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
           <div className="print:p-0">
             <div className="p-6 print:p-8" id="reading-report">
               <div className="text-center mb-6 print:mb-8">
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-earth-800/30 rounded-full mb-2 print:bg-transparent"><Book className="w-5 h-5 text-lsc-orange" /><span className="font-medium text-lsc-orange dark:text-lsc-cream/70">Little Schitt Creek</span></div>
+                <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-earth-800/30 rounded-full mb-2 print:bg-transparent"><Book className="w-5 h-5 text-lsc-orange" /><span className="font-medium text-lsc-orange dark:text-lsc-cream/70">L30 Community Library</span></div>
                 <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Reading Progress Report</h1>
               </div>
               <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-4 mb-6 print:border print:border-lsc-border">

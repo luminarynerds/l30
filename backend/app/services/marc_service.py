@@ -7,6 +7,7 @@ Generates MARC21 records for indie ebooks to enable:
 - Professional cataloging standards compliance
 - Export in MARC21 binary and MARCXML formats
 """
+import os
 from datetime import datetime, timezone
 from io import BytesIO
 from typing import Optional
@@ -15,6 +16,9 @@ import xml.etree.ElementTree as ET
 from pymarc import Record, Field, Subfield, XMLWriter, MARCWriter
 
 from ..models.indie_author import IndieEbook, IndieAuthor, ContentRating
+
+_LIBRARY_CODE = os.environ.get("LIBRARY_CODE", "L30")
+_LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
 
 
 # MARC21 field definitions
@@ -66,9 +70,9 @@ class MARCRecordService:
     """Service for generating and exporting MARC records for indie ebooks."""
 
     # Library identifiers (customize for your library)
-    LIBRARY_CODE = "LSC"  # Bébé Memorial
-    LIBRARY_NAME = "Bébé Memorial Public Library"
-    CATALOGING_SOURCE = "LSCcat"  # Cataloging source code
+    LIBRARY_CODE = _LIBRARY_CODE
+    LIBRARY_NAME = _LIBRARY_NAME
+    CATALOGING_SOURCE = f"{_LIBRARY_CODE}cat"  # Cataloging source code
 
     def generate_leader(self, ebook: IndieEbook) -> str:
         """
@@ -302,7 +306,7 @@ class MARCRecordService:
             tag="264",
             indicators=[" ", "1"],  # Publication
             subfields=[
-                Subfield(code="a", value="[Bébé Memorial, Texas] :"),
+                Subfield(code="a", value=f"[{os.environ.get('LIBRARY_CITY', '')}] :"),
                 Subfield(code="b", value="Self-published,"),
                 Subfield(code="c", value=f"[{pub_year}]"),
             ]
@@ -373,7 +377,7 @@ class MARCRecordService:
         record.add_field(Field(
             tag="490",
             indicators=["0", " "],  # Series not traced
-            subfields=[Subfield(code="a", value="Bébé Memorial indie authors collection")]
+            subfields=[Subfield(code="a", value=f"{_LIBRARY_NAME} indie authors collection")]
         ))
 
         # 500 - General Note
@@ -594,7 +598,7 @@ class MARCRecordService:
         ET.SubElement(dc, "dc:language").text = ebook.language
 
         # dc:rights
-        ET.SubElement(dc, "dc:rights").text = "Available for lending through Bébé Memorial Public Library"
+        ET.SubElement(dc, "dc:rights").text = f"Available for lending through {_LIBRARY_NAME}"
 
         return ET.tostring(dc, encoding="unicode", xml_declaration=True)
 

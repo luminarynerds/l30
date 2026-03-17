@@ -1,6 +1,7 @@
 """Service for handling library card delivery via printing or SMS."""
 
 import logging
+import os
 from enum import Enum
 from typing import Optional
 
@@ -8,6 +9,8 @@ from reportlab.lib.pagesizes import letter
 from reportlab.lib.units import inch
 from reportlab.pdfgen import canvas
 from io import BytesIO
+
+_LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +57,7 @@ async def generate_library_card_pdf(
     # Library name (top)
     c.setFont("Helvetica-Bold", 16)
     c.setFillColor(1, 1, 1)  # White
-    c.drawString(0.15*inch, 1.7*inch, "Bébé Memorial")
+    c.drawString(0.15*inch, 1.7*inch, _LIBRARY_NAME)
     c.setFont("Helvetica", 10)
     c.drawString(0.15*inch, 1.5*inch, "Library System")
 

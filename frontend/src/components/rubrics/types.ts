@@ -1,4 +1,4 @@
-// Rubric Types for Little Schitt Creek
+// Rubric Types
 
 export interface RubricCriterion {
   id: number;

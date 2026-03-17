@@ -1,4 +1,4 @@
-# robots.txt for Little Schitt Creek Regional Library
+# robots.txt for L30 Community Library
 # https://www.robotstxt.org/
 
 # Allow all major search engine crawlers

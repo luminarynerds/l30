@@ -150,7 +150,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         <div className="p-4 bg-lsc-orange dark:bg-lsc-brown text-white">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-white dark:bg-earth-800/20 rounded-xl flex items-center justify-center"><Shield aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" /></div>
-            <div><p className="font-semibold">Staff Portal</p><p className="text-sm text-lsc-cream">LSCRL Management</p></div>
+            <div><p className="font-semibold">Staff Portal</p><p className="text-sm text-lsc-cream">L30 Management</p></div>
           </div>
         </div>
         <nav className="p-2">

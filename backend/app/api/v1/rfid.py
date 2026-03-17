@@ -1,5 +1,5 @@
 """
-RFID API routes for Bébé Memorial Library.
+RFID API routes.
 Handles RFID reader management, tag operations, batch circulation, and security.
 """
 

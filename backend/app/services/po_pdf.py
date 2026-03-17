@@ -1,5 +1,6 @@
 """Purchase Order PDF generation using ReportLab"""
 
+import os
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -14,6 +15,8 @@ from reportlab.platypus import (Paragraph, SimpleDocTemplate, Spacer, Table,
                                 TableStyle)
 
 from ..models.acquisition import PurchaseOrder
+
+_LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
 
 
 def generate_barcode() -> str:
@@ -63,7 +66,7 @@ def generate_po_pdf(po: PurchaseOrder) -> bytes:
 
     # Header Information Table
     header_data = [
-        ["Bébé Memorial Library", "", "PO Number:", po.po_number],
+        [_LIBRARY_NAME, "", "PO Number:", po.po_number],
         ["123 Library Lane", "", "Date:", datetime.now().strftime("%B %d, %Y")],
         ["Library 2030, NS", "", "Status:", po.status.value.replace("_", " ").title()],
         ["Phone: (555) 123-4567", "", "Fund:", po.fund.name if po.fund else "N/A"],
@@ -207,7 +210,7 @@ def generate_po_pdf(po: PurchaseOrder) -> bytes:
 
     footer_text = Paragraph(
         f"Generated on {datetime.now().strftime('%B %d, %Y at %I:%M %p')}<br/>"
-        "Bébé Memorial Library - Acquisitions Department",
+        f"{_LIBRARY_NAME} - Acquisitions Department",
         footer_style,
     )
     elements.append(Spacer(1, 0.3 * inch))

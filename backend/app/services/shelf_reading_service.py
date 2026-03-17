@@ -1,5 +1,5 @@
 """
-Shelf Reading Service for Bébé Memorial Library.
+Shelf Reading Service.
 
 Provides business logic for shelf reading operations:
 - Starting and managing shelf reading sessions
