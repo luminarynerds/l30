@@ -60,6 +60,33 @@ class OrganizationFeaturesBase(BaseModel):
     free_ebooks_enabled: bool = True
     outreach_enabled: bool = True
 
+    # Additional feature toggles for complete coverage
+    legal_services_enabled: bool = True
+    strategic_planning_enabled: bool = True
+    literacy_programs_enabled: bool = True
+    tech_services_enabled: bool = True
+    emergency_services_enabled: bool = True
+    compliance_enabled: bool = True
+    volunteers_enabled: bool = True
+    notifications_enabled: bool = True
+    marketing_enabled: bool = True
+    streaming_enabled: bool = True
+    staff_scheduling_enabled: bool = True
+    beta_features_enabled: bool = True
+    cannabis_info_enabled: bool = True
+    storytime_enabled: bool = True
+    digital_access_enabled: bool = True
+    collection_management_enabled: bool = True
+    patron_engagement_enabled: bool = True
+    staff_wellness_enabled: bool = True
+    faq_chatbot_enabled: bool = True
+    financial_reports_enabled: bool = True
+    book_clubs_enabled: bool = True
+    overdrive_enabled: bool = True
+    sip2_rfid_enabled: bool = True
+    signage_enabled: bool = True
+    printing_enabled: bool = True
+
     # Array configurations
     enabled_focus_modes: List[str] = Field(default_factory=list)
     enabled_themes: List[str] = Field(default_factory=list)
@@ -119,6 +146,33 @@ class OrganizationFeaturesUpdate(BaseModel):
     genealogy_enabled: Optional[bool] = None
     free_ebooks_enabled: Optional[bool] = None
     outreach_enabled: Optional[bool] = None
+
+    # Additional feature toggles for complete coverage
+    legal_services_enabled: Optional[bool] = None
+    strategic_planning_enabled: Optional[bool] = None
+    literacy_programs_enabled: Optional[bool] = None
+    tech_services_enabled: Optional[bool] = None
+    emergency_services_enabled: Optional[bool] = None
+    compliance_enabled: Optional[bool] = None
+    volunteers_enabled: Optional[bool] = None
+    notifications_enabled: Optional[bool] = None
+    marketing_enabled: Optional[bool] = None
+    streaming_enabled: Optional[bool] = None
+    staff_scheduling_enabled: Optional[bool] = None
+    beta_features_enabled: Optional[bool] = None
+    cannabis_info_enabled: Optional[bool] = None
+    storytime_enabled: Optional[bool] = None
+    digital_access_enabled: Optional[bool] = None
+    collection_management_enabled: Optional[bool] = None
+    patron_engagement_enabled: Optional[bool] = None
+    staff_wellness_enabled: Optional[bool] = None
+    faq_chatbot_enabled: Optional[bool] = None
+    financial_reports_enabled: Optional[bool] = None
+    book_clubs_enabled: Optional[bool] = None
+    overdrive_enabled: Optional[bool] = None
+    sip2_rfid_enabled: Optional[bool] = None
+    signage_enabled: Optional[bool] = None
+    printing_enabled: Optional[bool] = None
 
     # Array configurations
     enabled_focus_modes: Optional[List[str]] = None
