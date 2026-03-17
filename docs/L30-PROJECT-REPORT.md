@@ -6,7 +6,7 @@ L30 is a free, open-source **Integrated Library System (ILS)** built for public 
 
 - **Version**: 0.1.0
 - **Domain**: librarians.cloud
-- **Repository**: github.com/luminarynerds/lsc
+- **Repository**: github.com/luminarynerds/l30
 - **License**: Open-source
 
 ---
