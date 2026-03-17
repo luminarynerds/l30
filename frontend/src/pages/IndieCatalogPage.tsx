@@ -35,6 +35,7 @@ import {
 } from '@/api/indie-api'
 import FeaturedBookHero from '@/components/indie/FeaturedBookHero'
 import StaffPicksSection from '@/components/indie/StaffPicksSection'
+import NewThisWeekSection from '@/components/indie/NewThisWeekSection'
 
 import { getRatingInfo } from '@/utils/content-ratings'
 
@@ -206,6 +207,7 @@ export default function IndieCatalogPage(): React.ReactElement {
   })
   const featuredBook = discoveryData?.featured?.[0]
   const staffPicks = discoveryData?.staff_picks || []
+  const newArrivals = discoveryData?.new_arrivals || []
 
   const [searchQuery, setSearchQuery] = useState('')
   const [submittedQuery, setSubmittedQuery] = useState('')
@@ -293,6 +295,12 @@ export default function IndieCatalogPage(): React.ReactElement {
       {/* Staff Picks */}
       <StaffPicksSection
         books={staffPicks}
+        onBookClick={(slug) => navigate(`/indie/book/${slug}`)}
+      />
+
+      {/* New This Week */}
+      <NewThisWeekSection
+        books={newArrivals}
         onBookClick={(slug) => navigate(`/indie/book/${slug}`)}
       />
 
