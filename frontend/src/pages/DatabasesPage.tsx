@@ -22,7 +22,6 @@ import {
   ChevronDown,
   Info,
 } from 'lucide-react'
-import toast from 'react-hot-toast'
 
 import {
   DatabaseCardSkeletonGrid,

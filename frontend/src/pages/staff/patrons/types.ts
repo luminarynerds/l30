@@ -38,7 +38,6 @@ import {
   MessageChannel,
 } from "../../../api/patron-communication-api"
 import { BulkOperationResult } from "../../../components/staff"
-import { PatronStatus } from "../../../components/staff/patrons"
 import { StaffDeletionEligibility } from "../../../api/privacy-api"
 
 export type StatusFilter = "all" | "active" | "blocked"

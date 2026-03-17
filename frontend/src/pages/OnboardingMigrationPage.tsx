@@ -1,7 +1,6 @@
 /**
  * First-run onboarding: migration wizard with welcome framing.
  */
-import React from 'react'
 import { Library } from 'lucide-react'
 import MigrationWizardPage from './MigrationWizardPage'
 import { useTranslation } from '@/i18n'

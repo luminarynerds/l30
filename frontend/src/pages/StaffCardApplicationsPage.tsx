@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
-import { CreditCard, Search, CheckCircle, XCircle, Clock, Eye, Filter, RefreshCw, AlertCircle, FileText, Users } from 'lucide-react'
+import { CreditCard, Search, CheckCircle, XCircle, Clock, Eye, Filter, RefreshCw, AlertCircle, FileText } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import {
   listCardApplications,

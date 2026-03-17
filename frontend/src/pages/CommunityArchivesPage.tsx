@@ -2,7 +2,6 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useMemo } from 'react'
 import { Upload, BookOpen, CheckCircle2, AlertCircle, ChevronDown, ChevronUp, HelpCircle, Loader } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { clsx } from '@/utils/helpers'
 import { Button } from '@/components/ui/Button'
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'

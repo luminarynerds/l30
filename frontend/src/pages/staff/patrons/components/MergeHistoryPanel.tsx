@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Loader2, Calendar, User, ArrowRight } from 'lucide-react'
+import { Loader2, Calendar, ArrowRight } from 'lucide-react'
 import {
   getPatronMergeHistory,
   getMergeAuditDetails,

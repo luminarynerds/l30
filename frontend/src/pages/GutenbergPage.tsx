@@ -26,7 +26,6 @@ import {
   PenLine,
   ShieldCheck,
 } from 'lucide-react'
-import { clsx } from '@/utils/helpers'
 
 interface Genre {
   id: string

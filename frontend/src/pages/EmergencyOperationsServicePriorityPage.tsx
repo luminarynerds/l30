@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/browser"
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffLayout } from '../components/staff/StaffLayout'

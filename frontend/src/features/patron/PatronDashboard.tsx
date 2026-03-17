@@ -1,4 +1,3 @@
-import React from 'react'
 import { AccountBalance } from '../account/AccountBalance'
 import { PrintQueue } from '../printing/PrintQueue'
 import { ActiveSession } from '../computers/ActiveSession'

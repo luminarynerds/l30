@@ -10,7 +10,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { CheckCircle2, AlertCircle, Clock, Eye } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Eye } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 
 interface StaffMember {

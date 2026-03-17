@@ -3,7 +3,7 @@
  * Type-safe API wrapper for all indie audiobook endpoints
  */
 
-import { fetchApi, isApiError } from '@/lib/api-client'
+import { fetchApi } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
 import { API_BASE } from '@/api/types'
 

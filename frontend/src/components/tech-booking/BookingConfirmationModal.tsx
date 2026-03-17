@@ -5,7 +5,7 @@
  */
 
 import { useState } from 'react'
-import { CheckCircle, Calendar, Clock, User, Mail, Bell, X, Copy } from 'lucide-react'
+import { CheckCircle, Calendar, Clock, User, Mail, Bell, Copy } from 'lucide-react'
 import { COPY_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
 import {
   Dialog,

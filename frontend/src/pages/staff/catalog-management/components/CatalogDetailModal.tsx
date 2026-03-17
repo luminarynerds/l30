@@ -1,4 +1,4 @@
-import { X, Loader2, BookOpen, Barcode } from 'lucide-react'
+import { X, Loader2, Barcode } from 'lucide-react'
 import type { CatalogItem } from '../hooks/useCatalog'
 
 interface CatalogDetailModalProps {

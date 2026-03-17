@@ -12,7 +12,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor, fireEvent, within } from '../utils/test-utils'
+import { render, screen, waitFor, fireEvent } from '../utils/test-utils'
 import userEvent from '@testing-library/user-event'
 import RoomBookingPage from '@/pages/RoomBookingPage'
 import { API_BASE } from '@/api/types'

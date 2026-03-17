@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Baby, BookOpen, Code2, Cpu, Users, Archive, Sparkles } from 'lucide-react'
+import { ArrowRight, Baby, BookOpen, Code2, Cpu, Users, Archive } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
 

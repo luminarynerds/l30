@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/browser"
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Scale, Search, Filter, Star, Loader2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom'
+import { Scale, Search, Star, Loader2 } from 'lucide-react'
 import { RubricCard } from '../components/rubrics/RubricCard';
 import { rubricsApi } from '../components/rubrics/api';
 import type { Rubric } from '../components/rubrics/types';

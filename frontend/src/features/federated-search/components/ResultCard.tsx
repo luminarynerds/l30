@@ -5,7 +5,7 @@
  */
 
 import React from 'react'
-import { Star, BookOpen, AlertCircle } from 'lucide-react'
+import { Star, BookOpen } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import SourceAttribution from './SourceAttribution'
 import DeduplicationIndicator from './DeduplicationIndicator'

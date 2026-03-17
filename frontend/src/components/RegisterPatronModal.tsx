@@ -5,7 +5,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useFormModal } from '../hooks/useFormModal'
 import { VALIDATORS } from '../utils/validation'
 import { Modal } from './ui/Modal'
-import { notifySuccess, notifyError } from '../utils/toastNotifications'
+import { notifySuccess } from '../utils/toastNotifications'
 
 interface RegisterPatronModalProps {
   isOpen: boolean

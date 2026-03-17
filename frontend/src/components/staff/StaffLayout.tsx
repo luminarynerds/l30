@@ -2,7 +2,6 @@ import React, { useState } from 'react'
 import { Menu, X, Loader2 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { UnifiedStaffSidebar } from './UnifiedStaffSidebar'
-import { clsx } from '../../utils/helpers'
 
 interface StaffLayoutProps {
   children: React.ReactNode

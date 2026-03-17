@@ -6,7 +6,7 @@
  * banners when issues are detected. Honesty about tech problems
  * reduces stress for everyone.
  */
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {

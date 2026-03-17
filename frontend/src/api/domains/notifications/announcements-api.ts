@@ -1,4 +1,4 @@
-import { fetchApi, isApiError } from '@/lib/api-client'
+import { fetchApi } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
 import { buildQueryString, extractErrorMessage } from '@/lib/api-helpers'
 

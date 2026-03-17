@@ -9,7 +9,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { EmptyState, EmptyStateCard, EmptyStateInline } from './EmptyState';
 import { ErrorAlert, ErrorAlertCompact } from './ErrorAlert';
 import { NetworkError, OfflineIndicator } from './NetworkError';
-import { BookOpen, Heart, Search, Users, Calendar, Database, AlertCircle } from 'lucide-react';
+import { BookOpen, Heart, Search, Users, Calendar, Database } from 'lucide-react'
 
 /* ===============================================
    EMPTY STATE STORIES

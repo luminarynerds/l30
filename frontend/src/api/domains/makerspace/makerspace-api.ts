@@ -1,5 +1,4 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
-import { API_BASE } from '@/api/types'
 
 // ==================== Types ====================
 

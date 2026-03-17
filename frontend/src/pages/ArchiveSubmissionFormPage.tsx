@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/browser"
 import { useState } from 'react'
-import { Upload, CheckCircle2, AlertCircle, Loader } from 'lucide-react'
+import { Upload, CheckCircle2, Loader } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useTranslation } from '@/i18n'

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BookOpen, Users, DollarSign, Clock, Shield, Mail, TrendingUp, Library } from 'lucide-react';
+import { BookOpen, Users, DollarSign, Clock, Shield, Mail, TrendingUp } from 'lucide-react'
 
 export default function LibrarianConnectPage() {
   const [searchParams] = useSearchParams();

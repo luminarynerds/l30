@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Check } from 'lucide-react'
 import type { CatalogItem } from '@/api/api'
-import { getItemIcon, formatItemType } from './ItemOverview'
+import { formatItemType } from './ItemOverview'
 import CatalogItemThumbnail from './CatalogItemThumbnail'
 
 interface RelatedItemsProps {

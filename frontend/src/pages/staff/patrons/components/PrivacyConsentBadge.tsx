@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Loader2, Shield, AlertCircle } from 'lucide-react'
+import { Shield, AlertCircle } from 'lucide-react'
 import { fetchApi } from '@/lib/api-client'
-import toast from 'react-hot-toast'
 
 interface PrivacyConsentBadgeProps {
   patronId: number

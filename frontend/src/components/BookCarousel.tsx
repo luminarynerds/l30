@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight, BookOpen } from 'lucide-react'
-import { useTranslation } from '@/i18n'
 
 interface Book {
   id: string | number

@@ -4,7 +4,7 @@
  */
 
 import React, { useState } from 'react'
-import { Loader2, AlertCircle, Upload, CheckCircle } from 'lucide-react'
+import { Loader2, Upload, CheckCircle } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import api from '@/api/api'

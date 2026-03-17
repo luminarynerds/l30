@@ -6,7 +6,7 @@
  */
 
 import React from 'react'
-import { Merge2, AlertCircle } from 'lucide-react'
+import { Merge2 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import type { DeduplicationInfo } from '../types/federated-search.types'
 

@@ -15,7 +15,7 @@ import * as Sentry from "@sentry/browser"
  */
 
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
-import { Search, Mic, X, Filter, Loader2, AlertCircle } from 'lucide-react';
+import { Search, Mic, X, Loader2, AlertCircle } from 'lucide-react'
 import { staffSearchService } from '../services/staff-search-service';
 import type { StaffSearchResponse, StaffSearchResult } from '../api/staff-search-api';
 import { useTranslation } from '@/i18n'

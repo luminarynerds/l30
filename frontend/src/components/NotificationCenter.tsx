@@ -8,7 +8,7 @@
  * Powered by the useLibraryEvents hook and the patron WebSocket connection.
  */
 
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Bell, BookOpen, Clock, DollarSign, Award, Library,

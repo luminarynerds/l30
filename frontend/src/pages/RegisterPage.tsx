@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { Eye, EyeOff, Loader2, CheckCircle, Mail, Check, AlertCircle, Upload } from 'lucide-react'
+import { Eye, EyeOff, Loader2, CheckCircle, Mail, Check, AlertCircle } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { validateRegistration, validateEmail, validatePassword, validateName, validatePhone } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'

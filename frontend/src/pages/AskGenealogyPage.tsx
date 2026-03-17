@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/browser"
 import { useState } from 'react'
-import { MessageCircle, CheckCircle2, AlertCircle, User, Mail, Phone, Loader } from 'lucide-react'
+import { MessageCircle, CheckCircle2, AlertCircle, Loader } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { API_BASE } from '@/api/types'

@@ -5,7 +5,7 @@
  * Ensures proper functionality, accessibility, keyboard navigation, and focus management
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render } from "@testing-library/react"
 import { screen, waitFor } from "@testing-library/react"
 import userEvent from '@testing-library/user-event'

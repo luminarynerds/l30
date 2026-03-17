@@ -5,8 +5,7 @@
  * Organized by category for easy reference.
  */
 
-import { useCallback } from 'react'
-import { Keyboard, Navigation, Zap, Settings } from 'lucide-react'
+import { Navigation, Zap, Settings } from 'lucide-react'
 import { PATRON_SHORTCUTS, type KeyboardShortcut } from '@/hooks/usePatronKeyboardShortcuts'
 import { Modal } from '../ui/Modal'
 
