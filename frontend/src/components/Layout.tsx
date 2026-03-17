@@ -125,8 +125,8 @@ export default function Layout(): React.ReactElement {
         heading: t('navigation.explore'),
         items: [
           { to: '/digital', label: t('navigation.onlineResources'), icon: Monitor, description: t('navigation.onlineResourcesDesc') },
-          { to: '/ebooks', label: 'Ebooks', icon: Library, description: t('components.layout.browseAndBorrowDigitalBooks') },
-          ...(isAuthenticated ? [{ to: '/my-books', label: 'My Books', icon: BookMarked, description: 'All your borrowed ebooks in one place' }] : []),
+          { to: '/ebooks', label: 'eBooks', icon: Library, description: t('components.layout.browseAndBorrowDigitalBooks') },
+          ...(isAuthenticated ? [{ to: '/account?tab=ebooks', label: 'My eBooks', icon: BookMarked, description: 'All your borrowed eBooks in one place' }] : []),
           ...(isAuthenticated ? [{ to: '/my-shelf', label: 'My Shelf', icon: BookOpen, description: 'Track what you\'re reading' }] : []),
           ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') }] : []),
           ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap, description: t('navigation.learningAndClassesDesc') }] : []),
@@ -422,7 +422,7 @@ export default function Layout(): React.ReactElement {
                             </Link>
 
                             <Link
-                              to="/my-books"
+                              to="/account?tab=ebooks"
                               className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
                             >
                               <span className="flex items-center gap-3">
