@@ -13,7 +13,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../api/api';
 import toast from 'react-hot-toast';
-import { addToRecentlyViewed, setLastLesson } from './LearnPage';
+import { addToRecentlyViewed, setLastLesson } from '../services/learning-storage';
 import { useTranslation } from '@/i18n'
 
 // Security: Strict DOMPurify config to limit XSS attack surface

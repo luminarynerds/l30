@@ -162,17 +162,21 @@ class LearningService:
         """
         Calculate progress percentage for a course.
 
-        Returns:
-            Dict with progress details
+        Uses a single query with JOINs to count total, completed, and
+        in-progress lessons instead of fetching all lesson objects first.
         """
-        # Get all lessons in the course
-        result = await db.execute(
-            select(Lesson)
+        # Subquery for lesson IDs in this course
+        course_lessons = (
+            select(Lesson.id)
             .join(Module, Module.id == Lesson.module_id)
             .where(Module.course_id == course_id)
+        ).subquery()
+
+        # Count total lessons
+        total_result = await db.execute(
+            select(func.count()).select_from(course_lessons)
         )
-        all_lessons = result.scalars().all()
-        total_lessons = len(all_lessons)
+        total_lessons = total_result.scalar()
 
         if total_lessons == 0:
             return {
@@ -182,31 +186,28 @@ class LearningService:
                 "in_progress_lessons": 0
             }
 
-        # Get completed lessons
-        completed_result = await db.execute(
-            select(func.count(LessonProgress.id))
+        # Count completed and in-progress in a single query
+        status_counts = await db.execute(
+            select(
+                LessonProgress.status,
+                func.count(LessonProgress.id)
+            )
             .where(
                 and_(
                     LessonProgress.user_id == user_id,
-                    LessonProgress.lesson_id.in_([l.id for l in all_lessons]),
-                    LessonProgress.status == ProgressStatus.COMPLETED
+                    LessonProgress.lesson_id.in_(select(course_lessons.c.id)),
+                    LessonProgress.status.in_([
+                        ProgressStatus.COMPLETED,
+                        ProgressStatus.IN_PROGRESS
+                    ])
                 )
             )
+            .group_by(LessonProgress.status)
         )
-        completed_lessons = completed_result.scalar()
+        counts_by_status = {row[0]: row[1] for row in status_counts.all()}
 
-        # Get in-progress lessons
-        in_progress_result = await db.execute(
-            select(func.count(LessonProgress.id))
-            .where(
-                and_(
-                    LessonProgress.user_id == user_id,
-                    LessonProgress.lesson_id.in_([l.id for l in all_lessons]),
-                    LessonProgress.status == ProgressStatus.IN_PROGRESS
-                )
-            )
-        )
-        in_progress_lessons = in_progress_result.scalar()
+        completed_lessons = counts_by_status.get(ProgressStatus.COMPLETED, 0)
+        in_progress_lessons = counts_by_status.get(ProgressStatus.IN_PROGRESS, 0)
 
         progress_percentage = (completed_lessons / total_lessons * 100) if total_lessons > 0 else 0.0
 
