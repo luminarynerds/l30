@@ -125,6 +125,8 @@ const BetaFeedbackPage = lazy(() => import("../pages/BetaFeedbackPage"))
 const BetaInvitePage = lazy(() => import("../pages/BetaInvitePage"))
 const LibrarianConnectPage = lazy(() => import('../pages/LibrarianConnectPage'))
 const BookRequestPage = lazy(() => import('../pages/BookRequestPage'))
+const AmaListingPage = lazy(() => import('../pages/AmaListingPage'))
+const AmaDetailPage = lazy(() => import('../pages/AmaDetailPage'))
 
 export const publicAuthRoutes: React.ReactElement = (
   <>
@@ -151,6 +153,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="events" element={withFeature('events_enabled', <EventsPage />)} />
       <Route path="events/:seriesSlug" element={withFeature('events_enabled', <EventsPage />)} />
       <Route path="events/detail/:eventId" element={withFeature('events_enabled', <EventDetailPage />)} />
+      <Route path="amas" element={withFeature('ama_enabled', <AmaListingPage />)} />
+      <Route path="amas/:id" element={withFeature('ama_enabled', <AmaDetailPage />)} />
       <Route path="programs" element={withFeature('reading_programs_enabled', <ReadingProgramsPage />)} />
       <Route path="reading-logs" element={withFeature('gamification_enabled', <ReadingLogsPage />)} />
       <Route path="reading-minutes" element={withFeature('gamification_enabled', withAuth(<ReadingMinutesPage />))} />

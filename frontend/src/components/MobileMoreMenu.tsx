@@ -39,6 +39,7 @@ import { useHapticFeedback } from '../hooks/useHapticFeedback'
 import LanguageSwitcher from './LanguageSwitcher'
 import { clsx } from '@/utils/helpers'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 
 interface MobileMoreMenuProps {
   onOpenAuth: () => void
@@ -55,6 +56,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const triggerButtonRef = useRef<HTMLButtonElement>(null)
   const { settings: a11ySettings, updateSetting: updateA11ySetting } = useUnifiedAccessibility()
+  const { isFeatureEnabled } = useOrganizationFeatures()
   const quietMode = a11ySettings?.quietMode || false
   const touchStartY = useRef<number>(0)
   const touchEndY = useRef<number>(0)
@@ -144,8 +146,9 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
       { to: '/indie', label: t('navigation.localAuthors'), icon: Feather },
       { to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale },
       { to: '/staff-reviews', label: 'Staff Reviews', icon: Star },
+      ...(isFeatureEnabled('ama_enabled') ? [{ to: '/amas', label: 'Author AMAs', icon: MessageCircle }] : []),
     ],
-    [t, isAuthenticated]
+    [t, isAuthenticated, isFeatureEnabled]
   )
 
   const visitItems = useMemo(

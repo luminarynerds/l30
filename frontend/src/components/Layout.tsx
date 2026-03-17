@@ -133,6 +133,7 @@ export default function Layout(): React.ReactElement {
           ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather, description: t('navigation.localAuthorsDesc') }] : []),
           { to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale, description: t('navigation.intellectualFreedomDesc') },
           { to: '/staff-reviews', label: 'Staff Reviews', icon: Star, description: 'Book reviews by our librarians' },
+          ...(isFeatureEnabled('ama_enabled') ? [{ to: '/amas', label: 'Author AMAs', icon: MessageCircle, description: 'Live Q&A sessions with authors' }] : []),
         ],
       },
     ],
