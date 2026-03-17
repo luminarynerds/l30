@@ -8,11 +8,9 @@ import { useComplianceAlerts } from '../hooks/useComplianceApi';
 import {
   Loader2,
   AlertTriangle,
-  AlertCircle,
   CheckCircle2,
   Calendar,
   Search,
-  Filter,
   Bell,
   Archive,
   RefreshCw,

@@ -66,7 +66,6 @@ const STATUS_CONFIG: Record<string, { label: string; icon: React.ElementType; cl
 };
 
 function TypeBadge({ type }: { type: string }) {
-  const { t } = useTranslation()
   const config = (FEEDBACK_TYPE_CONFIG[type] ?? FEEDBACK_TYPE_CONFIG.other)!;
   const Icon = config.icon;
   return (

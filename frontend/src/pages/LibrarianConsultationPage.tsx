@@ -75,7 +75,7 @@ function ConsultationCalendar({ selectedDate, onDateChange, highlightedDates }: 
     if (day === 0) return false
     const dateStr = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day)
       .toISOString()
-      .split('T')[0]
+      .split('T')[0] ?? ''
     return highlightedDates.includes(dateStr)
   }
 
@@ -264,7 +264,7 @@ function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
 
   const formatTime = (timeStr: string) => {
     if (!timeStr) return ''
-    const [hours, minutes] = timeStr.split(':')
+    const [hours = '0', minutes] = timeStr.split(':')
     const hour = parseInt(hours)
     const ampm = hour >= 12 ? 'PM' : 'AM'
     const displayHour = hour % 12 || 12
@@ -378,7 +378,7 @@ function BookingConfirmationModal({ slot, isOpen, onConfirm, onClose, isLoading 
 
   const formatTime = (timeStr: string) => {
     if (!timeStr) return ''
-    const [hours, minutes] = timeStr.split(':')
+    const [hours = '0', minutes] = timeStr.split(':')
     const hour = parseInt(hours)
     const ampm = hour >= 12 ? 'PM' : 'AM'
     const displayHour = hour % 12 || 12
@@ -613,14 +613,14 @@ export default function LibrarianConsultationPage() {
 
   const highlightedDates = useMemo(() => {
     return allSlots
-      .map((slot) => slot.scheduled_date.split('T')[0])
-      .filter((date, idx, arr) => arr.indexOf(date) === idx)
+      .map((slot) => slot.scheduled_date.split('T')[0] ?? '')
+      .filter((date, idx, arr) => date !== '' && arr.indexOf(date) === idx)
   }, [allSlots])
 
   const filteredSlots = useMemo(() => {
-    const dateStr = selectedDate.toISOString().split('T')[0]
+    const dateStr = selectedDate.toISOString().split('T')[0] ?? ''
     return allSlots.filter((slot) => {
-      const slotDate = slot.scheduled_date.split('T')[0]
+      const slotDate = slot.scheduled_date.split('T')[0] ?? ''
       const matchesDate = slotDate === dateStr
       const matchesType = filterType === '' || slot.consultation_type === filterType
       return matchesDate && matchesType

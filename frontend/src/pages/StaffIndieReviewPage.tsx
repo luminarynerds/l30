@@ -58,6 +58,9 @@ const CONTENT_RATING_LABELS: Record<ContentRating, string> = {
   nc17: 'Adults Only (18+)',
   e: 'Everyone',
   e10: 'Everyone 10+',
+  general: 'General',
+  teen: 'Teen (13+)',
+  mature: 'Mature (18+)',
 }
 
 const AI_ISSUE_COLORS: Record<string, string> = {

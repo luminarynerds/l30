@@ -219,7 +219,7 @@ describe("Badge Progress Calculations", () => {
 
   it("should mark first-book badge as earned with 1 book", () => {
     const stats = { books: 1, minutes: 30, pages: 50, streak: 1 }
-    const progress = calculateBadgeProgress(badges[0], stats)
+    const progress = calculateBadgeProgress(badges[0]!, stats)
 
     expect(progress.earned).toBe(true)
     expect(progress.progressPercentage).toBe(100)
@@ -257,7 +257,7 @@ describe("Badge Progress Calculations", () => {
 
   it("should handle zero progress", () => {
     const stats = { books: 0, minutes: 0, pages: 0, streak: 0 }
-    const progress = calculateBadgeProgress(badges[0], stats)
+    const progress = calculateBadgeProgress(badges[0]!, stats)
 
     expect(progress.earned).toBe(false)
     expect(progress.progressPercentage).toBe(0)
@@ -626,8 +626,8 @@ describe("Weekly Activity Tracking", () => {
     for (let i = 6; i >= 0; i--) {
       const date = new Date(today)
       date.setDate(date.getDate() - i)
-      const dateStr = date.toISOString().split("T")[0]
-      const dayName = dayNames[date.getDay()]
+      const dateStr = date.toISOString().split("T")[0] ?? ''
+      const dayName = dayNames[date.getDay()] ?? ''
       const activity = activityData.get(dateStr) || { lessons: 0, minutes: 0 }
       result.push({
         day: dayName,

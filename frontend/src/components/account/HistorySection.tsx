@@ -59,7 +59,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
       const query = searchQuery.toLowerCase()
       result = result.filter(
         (item) =>
-          item.item_title.toLowerCase().includes(query) ||
+          (item.item_title ?? '').toLowerCase().includes(query) ||
           (item.item_author && item.item_author.toLowerCase().includes(query))
       )
     }
@@ -70,7 +70,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
       if (sortField === 'date') {
         comparison = new Date(b.checked_out_at).getTime() - new Date(a.checked_out_at).getTime()
       } else if (sortField === 'title') {
-        comparison = a.item_title.localeCompare(b.item_title)
+        comparison = (a.item_title ?? '').localeCompare(b.item_title ?? '')
       }
       return sortOrder === 'asc' ? -comparison : comparison
     })

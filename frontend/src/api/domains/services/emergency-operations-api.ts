@@ -173,6 +173,7 @@ interface ClosureResponse {
 
 interface ServicePriorityCreate {
   service_name: string;
+  service_description?: string;
   service_category: string;
   priority: string;
   rto_minutes: number;

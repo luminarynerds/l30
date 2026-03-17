@@ -7,7 +7,6 @@ import {
   getCatalogItemReviews,
   upsertReview,
   deleteReview,
-  type CatalogItemReviews,
 } from '@/api/domains/content/reviews-api'
 
 export function useReviews(catalogItemId?: number) {

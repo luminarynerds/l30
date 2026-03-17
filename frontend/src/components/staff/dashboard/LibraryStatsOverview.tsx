@@ -8,8 +8,6 @@ import React, { useState, useEffect } from 'react';
 import {
   TrendingUp,
   TrendingDown,
-  AlertCircle,
-  Clock,
   Users,
   BookOpen,
   Zap,

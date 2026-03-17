@@ -99,7 +99,7 @@ export default function CatalogResultsList({
             <CatalogListCard
               key={`${item.source}-${item.id}`}
               item={item}
-              source={item.source}
+              {...(item.source ? { source: item.source } : {})}
               simplifiedView={effectiveSimplifiedView}
               quietMode={effectiveQuietMode}
               showImages={effectiveShowImages}
@@ -169,7 +169,7 @@ export default function CatalogResultsList({
           <div key={`${item.source}-${item.id}`} role="listitem">
             <CatalogListCard
               item={item}
-              source={item.source}
+              {...(item.source ? { source: item.source } : {})}
               simplifiedView={effectiveSimplifiedView}
               quietMode={effectiveQuietMode}
               showImages={effectiveShowImages}
@@ -188,7 +188,7 @@ export default function CatalogResultsList({
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[18px]" role="list">
       {filteredItems.map((item: CatalogDisplayItem) => (
         <div key={`${item.source}-${item.id}`} role="listitem">
-          <CatalogGridCard item={item} source={item.source} shelfStatus={shelfStatusMap.get(item.id)} />
+          <CatalogGridCard item={item} {...(item.source ? { source: item.source } : {})} shelfStatus={shelfStatusMap.get(item.id)} />
         </div>
       ))}
     </div>

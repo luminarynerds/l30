@@ -97,13 +97,6 @@ export function appendUtmParams(
 }
 
 /**
- * Generate URL-encoded text for sharing
- */
-function _encodeShareText(text: string): string {
-  return encodeURIComponent(text)
-}
-
-/**
  * Generate a Bluesky share URL
  */
 export function generateBlueskyShareUrl(resource: ShareableResource): string {

@@ -160,7 +160,7 @@ export default function HeaderSOSButton() {
           </div>
 
           {/* Reason chips — tap to trigger immediately */}
-          {state === 'sending' ? (
+          {(state as State) === 'sending' ? (
             <div className="flex items-center justify-center gap-2 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <span className="w-4 h-4 border-2 border-red-500 border-t-transparent rounded-full motion-safe:animate-spin" />
               Sending alert...

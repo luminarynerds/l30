@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -12,8 +12,6 @@ import {
   getFocusTimeBlocks,
   getFocusTimeSettings,
   FocusWorkType,
-  FocusTimeBlock,
-  FocusTimeSettings,
 } from '@/api/focus-time-api'
 import {
   Loader2,

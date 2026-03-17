@@ -36,7 +36,6 @@ function CourseCard({
   onEnroll: (courseId: number) => void
   isEnrolling: boolean
 }) {
-  const { t } = useTranslation()
   const difficultyColors = {
     beginner: 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20',
     intermediate: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20',

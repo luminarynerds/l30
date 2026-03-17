@@ -251,7 +251,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
                       <ProgramCard
                         program={program}
                         isRegistered={true}
-                        registration={registrationMap.get(program.id)}
+                        {...(registrationMap.get(program.id) ? { registration: registrationMap.get(program.id)! } : {})}
                         onRegister={() => {}}
                         onClick={() => setDetailProgram(program)}
                       />
@@ -408,7 +408,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
       {detailProgram && (
         <ProgramDetailModal
           program={detailProgram}
-          registration={registrationMap.get(detailProgram.id)}
+          {...(registrationMap.get(detailProgram.id) ? { registration: registrationMap.get(detailProgram.id)! } : {})}
           onClose={() => setDetailProgram(null)}
           onRegister={(program) => {
             setDetailProgram(null)

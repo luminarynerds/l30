@@ -169,7 +169,7 @@ export function PatronListTable({
                 aria-label={`Sort by ${label}${sortBy === field ? `, currently ${sortDirection === "asc" ? "ascending" : "descending"}` : ""}`}
               >
                 {label}
-                <SortIcon field={field} activeField={sortBy} direction={sortDirection} />
+                <SortIcon field={field} {...(sortBy ? { activeField: sortBy } : {})} {...(sortDirection ? { direction: sortDirection } : {})} />
               </button>
             ))}
           </div>

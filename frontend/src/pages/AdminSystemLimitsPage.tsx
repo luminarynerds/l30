@@ -6,7 +6,7 @@ import api from '@/lib/api-client';
 import toast from 'react-hot-toast';
 import { API_BASE } from '@/api/types';
 import {
-  Settings, Save, RefreshCw, AlertTriangle, _Check, ChevronDown, ChevronUp,
+  Settings, Save, RefreshCw, AlertTriangle, ChevronDown, ChevronUp,
   Users, BookOpen, Clock, Shield, Loader2, Info
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
@@ -262,7 +262,8 @@ export default function AdminSystemLimitsPage() {
     }));
   };
 
-  const renderLimitInput = (config: LimitConfig) => {
+  const renderLimitInput = (config: LimitConfig | undefined) => {
+    if (!config) return null;
     const key = config.key as keyof SystemLimitsConfig;
     const value = limits[key];
     const error = errors[key];

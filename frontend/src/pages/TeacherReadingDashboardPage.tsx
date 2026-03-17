@@ -5,12 +5,10 @@ import {
   Users,
   TrendingUp,
   AlertCircle,
-  Filter,
   Download,
   Plus,
   Award,
   Calendar,
-  Target,
   Zap,
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
@@ -56,7 +54,7 @@ interface ReadingProgram {
 export default function TeacherReadingDashboardPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token } = useAuth()
-  const [schoolId, setSchoolId] = useState<number | null>(null)
+  const [schoolId, _setSchoolId] = useState<number | null>(null)
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'active' | 'completed'>('all')
 
   // Check authorization
@@ -79,7 +77,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
   const {
     data: dashboardData,
     isLoading: dashboardLoading,
-    error: dashboardError,
+    error: _dashboardError,
   } = useQuery({
     queryKey: ['teacher-dashboard', defaultSchoolId],
     queryFn: async () => {
@@ -101,7 +99,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
   const {
     data: programs = [],
     isLoading: programsLoading,
-    error: programsError,
+    error: _programsError,
   } = useQuery({
     queryKey: ['school-programs', defaultSchoolId],
     queryFn: async () => {
@@ -122,7 +120,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
   // Fetch school badges
   const {
     data: badges = [],
-    isLoading: badgesLoading,
+    isLoading: _badgesLoading,
   } = useQuery({
     queryKey: ['school-badges', defaultSchoolId],
     queryFn: async () => {

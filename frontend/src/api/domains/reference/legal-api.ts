@@ -359,6 +359,7 @@ export async function getLegalProviders(params?: {
   language?: string
   accepts_walkins?: boolean
   virtual_services?: boolean
+  is_active?: boolean
   offset?: number
   limit?: number
 }): Promise<LegalProviderListResponse> {

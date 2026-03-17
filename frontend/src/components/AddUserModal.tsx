@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react'
+import React, { useState } from 'react'
 import { Loader2, Eye, EyeOff } from 'lucide-react'
 import { createUser, type CreateUserData } from '../api/staff-api'
 import { useAuth } from '../contexts/AuthContext'

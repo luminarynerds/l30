@@ -2,11 +2,8 @@ import * as Sentry from "@sentry/browser"
 import React, { useState } from 'react'
 import {
   Calendar,
-  AlertCircle,
   CheckCircle,
   X,
-  Mail,
-  Trash2,
 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 

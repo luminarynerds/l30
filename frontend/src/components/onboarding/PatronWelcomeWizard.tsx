@@ -15,12 +15,9 @@ import {
   X,
   ChevronRight,
   ChevronLeft,
-  ArrowRight,
   Book,
   Search,
   Bell,
-  Calendar,
-  Heart,
   CheckCircle,
   Sparkles,
 } from 'lucide-react';

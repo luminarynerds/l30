@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import { Sparkles, CheckCircle, XCircle, BookOpen, Users, Calendar, Search } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 
 export default function BetaInvitePage() {
   const { t } = useTranslation()
   const { code } = useParams<{ code: string }>()
-  const _navigate = useNavigate()
   const [status, setStatus] = useState<'loading' | 'valid' | 'invalid'>('loading')
   const [message, setMessage] = useState('')
 

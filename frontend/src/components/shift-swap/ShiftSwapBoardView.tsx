@@ -18,7 +18,7 @@ export const ShiftSwapBoardView: React.FC<Props> = ({
   listings,
   onListingClick,
   onQuickClaim,
-  _isLoading = false,
+  isLoading: _isLoading = false,
 }) => {
   const [claimingId, setClaimingId] = useState<number | null>(null)
 

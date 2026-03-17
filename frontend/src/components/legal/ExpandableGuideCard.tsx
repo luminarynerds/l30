@@ -60,9 +60,11 @@ export default function ExpandableGuideCard({
     }))
   }
 
+  const helpfulCount = guide.helpful_count ?? 0
+  const notHelpfulCount = guide.not_helpful_count ?? 0
   const helpfulRatio =
-    guide.helpful_count + guide.not_helpful_count > 0
-      ? Math.round((guide.helpful_count / (guide.helpful_count + guide.not_helpful_count)) * 100)
+    helpfulCount + notHelpfulCount > 0
+      ? Math.round((helpfulCount / (helpfulCount + notHelpfulCount)) * 100)
       : null
 
   return (

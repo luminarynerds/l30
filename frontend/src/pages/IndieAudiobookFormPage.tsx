@@ -3,7 +3,7 @@
  * Two-step form for authors to upload audiobooks
  */
 
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Loader2, Upload, CheckCircle } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
@@ -44,7 +44,7 @@ export function IndieAudiobookFormPage() {
   const [step, setStep] = useState<FormStep>('metadata')
   const [formData, setFormData] = useState<AudiobookFormData>(DEFAULT_FORM_DATA)
   const [audioFile, setAudioFile] = useState<File | null>(null)
-  const [_coverImage, setCoverImage] = useState<File | null>(null)
+  const [_coverImage, _setCoverImage] = useState<File | null>(null)
   const [audiobookId, setAudiobookId] = useState<number | null>(null)
   const [newWarning, setNewWarning] = useState('')
 
@@ -80,11 +80,7 @@ export function IndieAudiobookFormPage() {
       if (audiobookId) {
         formDataObj.append('audiobook_id', audiobookId.toString())
       }
-      return api.post('/api/v1/indie/audiobooks/upload', formDataObj, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      })
+      return api.post('/api/v1/indie/audiobooks/upload', formDataObj)
     },
     onSuccess: () => {
       toast.success('Audiobook uploaded successfully!')

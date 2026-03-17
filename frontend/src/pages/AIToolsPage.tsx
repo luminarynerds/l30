@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import {
   Sparkles, Server, ShieldCheck, EyeOff, Lightbulb, Cpu,
   PenTool, BookOpen, Sprout, ChevronDown, ChevronUp, Headphones,
-  MapPin, _Palette, Lock, Eye, ExternalLink
+  MapPin, Lock, Eye, ExternalLink
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import StandardPageLayout from '@/components/StandardPageLayout'

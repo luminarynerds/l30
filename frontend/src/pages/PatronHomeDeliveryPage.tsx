@@ -42,7 +42,6 @@ import {
   getMyItemRequests,
   type HomeDeliveryApplication,
   type HomeDeliveryEnrollment,
-  type ReadingPreferenceProfile,
   type Delivery,
   type UpcomingDeliveriesInfo,
   type HomeDeliveryItemRequest,
@@ -119,7 +118,6 @@ function formatDate(dateStr?: string): string {
 }
 
 function StarRating({ value, onChange }: { value: number; onChange: (v: number) => void }) {
-  const { t } = useTranslation()
   return (
     <div className="flex gap-1" role="radiogroup" aria-label="Rating">
       {[1, 2, 3, 4, 5].map(n => (
@@ -1002,10 +1000,10 @@ function DeliveriesTab() {
 function DeliveryTimeline({ delivery }: { delivery: Delivery }) {
   const steps: { label: string; date?: string; done: boolean }[] = [
     { label: 'Scheduled', date: delivery.created_at, done: true },
-    { label: 'Items Selected', date: undefined, done: ['items_selected', 'packed', 'out_for_delivery', 'delivered', 'picked_up'].includes(delivery.status) },
-    { label: 'Packed', date: delivery.packed_at, done: ['packed', 'out_for_delivery', 'delivered', 'picked_up'].includes(delivery.status) },
-    { label: 'Out for Delivery', date: delivery.out_for_delivery_at, done: ['out_for_delivery', 'delivered', 'picked_up'].includes(delivery.status) },
-    { label: 'Delivered', date: delivery.delivered_at, done: delivery.status === 'delivered' || delivery.status === 'picked_up' },
+    { label: 'Items Selected', done: ['items_selected', 'packed', 'out_for_delivery', 'delivered', 'picked_up'].includes(delivery.status) },
+    { label: 'Packed', ...(delivery.packed_at ? { date: delivery.packed_at } : {}), done: ['packed', 'out_for_delivery', 'delivered', 'picked_up'].includes(delivery.status) },
+    { label: 'Out for Delivery', ...(delivery.out_for_delivery_at ? { date: delivery.out_for_delivery_at } : {}), done: ['out_for_delivery', 'delivered', 'picked_up'].includes(delivery.status) },
+    { label: 'Delivered', ...(delivery.delivered_at ? { date: delivery.delivered_at } : {}), done: delivery.status === 'delivered' || delivery.status === 'picked_up' },
   ]
 
   if (delivery.status === 'delivery_failed') {

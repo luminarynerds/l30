@@ -22,7 +22,6 @@ export default function DocumentVersionHistory({
   canCreate,
   onClose,
 }: DocumentVersionHistoryProps): React.ReactElement {
-  const { t } = useTranslation()
   const [versions, setVersions] = useState<DocumentVersion[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)

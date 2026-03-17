@@ -104,7 +104,6 @@ function getDaysFromNow(dateStr: string): number {
 
 // Circular Progress Indicator
 function CircularProgress({ value, size = 120, strokeWidth = 10 }: { value: number; size?: number; strokeWidth?: number }) {
-  const { t } = useTranslation()
   const radius = (size - strokeWidth) / 2;
   const circumference = radius * 2 * Math.PI;
   const offset = circumference - (value / 100) * circumference;
@@ -600,7 +599,7 @@ export default function StrategicAnalyticsPage() {
           goal_id: u.goal_id,
           goal_title: u.goal_title,
           progress: u.progress,
-          note: u.note,
+          note: u.note ?? '',
           updated_by_name: u.updated_by || "System",
           created_at: u.updated_at,
         })),

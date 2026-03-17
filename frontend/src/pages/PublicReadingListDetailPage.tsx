@@ -55,7 +55,6 @@ interface GetPublicListPreviewResponse {
 }
 
 function formatDate(dateString: string): string {
-  const { t } = useTranslation()
   const date = new Date(dateString)
   return date.toLocaleDateString('en-US', {
     year: 'numeric',

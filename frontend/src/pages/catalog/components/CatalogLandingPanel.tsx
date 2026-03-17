@@ -48,7 +48,7 @@ export default function CatalogLandingPanel({
             <CatalogListCard
               key={`${item.source}-${item.id}`}
               item={item}
-              source={item.source}
+              {...(item.source ? { source: item.source } : {})}
               simplifiedView={effectiveSimplifiedView}
               quietMode={effectiveQuietMode}
               showImages={effectiveShowImages}
@@ -67,7 +67,7 @@ export default function CatalogLandingPanel({
           <div key={`${item.source}-${item.id}`} role="listitem">
             <CatalogListCard
               item={item}
-              source={item.source}
+              {...(item.source ? { source: item.source } : {})}
               simplifiedView={effectiveSimplifiedView}
               quietMode={effectiveQuietMode}
               showImages={effectiveShowImages}
@@ -85,7 +85,7 @@ export default function CatalogLandingPanel({
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[18px]" role="list">
       {filteredItems.map((item: CatalogDisplayItem) => (
         <div key={`${item.source}-${item.id}`} role="listitem">
-          <CatalogGridCard item={item} source={item.source} />
+          <CatalogGridCard item={item} {...(item.source ? { source: item.source } : {})} />
         </div>
       ))}
     </div>

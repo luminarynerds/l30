@@ -135,7 +135,6 @@ async function fetchAllRoomReports(token: string, params: {
   let roomTypeById = new Map<number, string>()
   try {
     const roomsData = await getStaffRooms(token, { include_inactive: true, per_page: 1000 })
-      const { t } = useTranslation()
     roomTypeById = new Map(roomsData.items.map((room) => [room.id, room.room_type]))
   } catch {
     // Keep reports usable even if room metadata lookup fails.
@@ -216,7 +215,7 @@ function normalizeNoShowResponse(data: NoShowReport): NoShowTrackingResponse {
       patron_email: patron.email,
       no_show_count: patron.no_show_count,
     })),
-    weekly_trend: data.by_day_of_week.map((day: { day_name: string; no_show_count: number }) => ({
+    weekly_trend: (data.by_day_of_week ?? []).map((day: { day_name: string; no_show_count: number }) => ({
       day: day.day_name,
       no_shows: day.no_show_count,
     })),
@@ -299,8 +298,8 @@ export default function RoomReservationReportsPage(): React.ReactElement {
     const firstRow = data[0]
     if (!firstRow) return
     const headers = Object.keys(firstRow).join(",")
-    const _rows = data.map((row) => Object.values(row).join(",")).join("\n")
-    const csv = `${headers}\${rows}`
+    const rows = data.map((row) => Object.values(row).join(",")).join("\n")
+    const csv = `${headers}\n${rows}`
     const blob = new Blob([csv], { type: "text/csv" })
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")

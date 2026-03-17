@@ -21,8 +21,6 @@ import {
   Globe,
   Clock,
   X,
-  ArrowRight,
-  RotateCcw,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { useTranslation } from '@/i18n'

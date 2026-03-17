@@ -23,13 +23,11 @@ import {
 import {
   Loader2,
   Search,
-  RefreshCw,
   Clock,
   Package,
   BookOpen,
   ArrowRight,
   ArrowRightLeft,
-  AlertTriangle,
   Wrench,
   Clipboard,
   Trash2,
@@ -37,12 +35,9 @@ import {
   FileText,
   Plus,
   X,
-  ChevronDown,
-  ChevronRight,
   Filter,
   History,
   BarChart3,
-  Eye,
   PlusCircle,
   ListChecks,
 } from "lucide-react"
@@ -141,7 +136,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
         } else {
           const itemTimelines = await getCatalogItemLifecycle(token, id)
           setTimelines(itemTimelines)
-          setSelectedTimeline(itemTimelines.length > 0 ? itemTimelines[0] : null)
+          setSelectedTimeline(itemTimelines.length > 0 ? itemTimelines[0]! : null)
         }
         setViewMode("timeline")
       }

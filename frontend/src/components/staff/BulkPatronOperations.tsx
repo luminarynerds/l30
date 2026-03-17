@@ -16,10 +16,8 @@ import {
   CheckCircle,
   DollarSign,
   Bell,
-  UserCog,
   Download,
   Mail,
-  Shield,
   AlertTriangle,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -216,6 +214,7 @@ export default function BulkPatronOperations({
       }
       waiveFinesResolverRef.current?.(errorResult)
       waiveFinesResolverRef.current = null
+      return errorResult
     }
   }, [token, waiveFinesReason, onOperationComplete])
 
@@ -264,6 +263,7 @@ export default function BulkPatronOperations({
       }
       notificationResolverRef.current?.(errorResult)
       notificationResolverRef.current = null
+      return errorResult
     }
   }, [token, notificationData, onOperationComplete])
 

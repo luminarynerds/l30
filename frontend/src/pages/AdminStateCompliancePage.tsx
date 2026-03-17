@@ -15,7 +15,6 @@ import {
   Shield,
   Scale,
   Eye,
-  Settings,
   ChevronRight,
   AlertTriangle,
   Bell,
@@ -351,7 +350,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                   </div>
                 ) : stateDetails ? (
                   <div className="p-4 space-y-4">
-                    {stateDetails.confidentiality && (
+                    {!!stateDetails.confidentiality && (
                       <div>
                         <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                           <Shield className="w-4 h-4" />
@@ -363,7 +362,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                         </div>
                       </div>
                     )}
-                    {stateDetails.retention && (
+                    {!!stateDetails.retention && (
                       <div>
                         <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                           <Clock className="w-4 h-4" />
@@ -375,7 +374,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                         </div>
                       </div>
                     )}
-                    {stateDetails.law_enforcement && (
+                    {!!stateDetails.law_enforcement && (
                       <div>
                         <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                           <Scale className="w-4 h-4" />

@@ -2,8 +2,8 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Bell, Mail, Smartphone, Monitor, _Moon, Clock,
-  ArrowLeft, ChevronDown, ChevronRight, Save, Info, _Eye, Loader2
+  Bell, Mail, Smartphone, Monitor,
+  ArrowLeft, ChevronDown, ChevronRight, Save, Info, Loader2
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '@/i18n'

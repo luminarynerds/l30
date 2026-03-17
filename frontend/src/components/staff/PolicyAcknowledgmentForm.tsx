@@ -101,7 +101,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
       <CardContent className="space-y-4">
         {policies && policies.length > 0 ? (
           <div className="space-y-3">
-            {policies.map((policy: { id: number; title: string; description?: string; is_mandatory?: boolean; document_url?: string }) => {
+            {policies.map((policy: { id: number; title: string; description?: string; is_mandatory?: boolean; document_url?: string; version?: string; effective_date?: string; content?: string }) => {
               const isAcknowledged = checkedPolicies.has(policy.id);
               const isMandatory = policy.is_mandatory;
 

@@ -6,7 +6,6 @@ import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   AlertTriangle,
   Shield,
-  Wifi,
   WifiOff,
   Phone,
   FileText,
@@ -14,15 +13,9 @@ import {
   Building2,
   Package,
   Users,
-  Clock,
   Activity,
   RefreshCw,
-  Plus,
-  Settings,
   ChevronRight,
-  CheckCircle2,
-  AlertCircle,
-  XCircle,
   Loader2,
 } from "lucide-react"
 import toast from "react-hot-toast"
@@ -40,7 +33,7 @@ interface DashboardStats {
 
 export default function EmergencyOperationsDashboardPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, _token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, token: _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)

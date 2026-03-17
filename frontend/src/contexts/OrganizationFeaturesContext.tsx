@@ -104,7 +104,7 @@ export function OrganizationFeaturesProvider({ children }: { children: ReactNode
     try {
       setLoading(true);
       const response = await getOrganizationFeatures();
-      setFeatures(response);
+      setFeatures({ ...DEFAULT_FEATURES, ...response });
     } catch (_err) {
       if (import.meta.env.DEV) {
         Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));

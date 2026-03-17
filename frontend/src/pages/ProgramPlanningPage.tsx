@@ -11,13 +11,11 @@ import {
   getMarketingReminders,
   type ProgramTemplateListItem,
   type ProgramTemplate,
-  type _SuccessMetricsResponse,
-  type _ProgramMarketingMilestone,
 } from '../api/program-planning-api'
 import {
   Shield, Plus, Copy, Trash2, FileText, DollarSign, Package,
   Calendar, Users, ClipboardCheck, BarChart3, Bell, ChevronRight,
-  Search, _Filter, Star, Clock, Target, Loader2, BookOpen, X
+  Search, Star, Clock, Target, Loader2, BookOpen, X
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
@@ -40,12 +38,6 @@ const TEMPLATE_CATEGORIES = [
   { value: 'other', label: 'Other' },
 ]
 
-const _BUDGET_CATEGORIES = [
-  'supplies', 'food_beverage', 'speaker_fees', 'equipment_rental',
-  'marketing', 'printing', 'venue', 'licenses', 'transportation',
-  'decorations', 'prizes', 'miscellaneous',
-]
-
 const AUDIENCES = [
   'children', 'teen', 'adult', 'senior', 'family', 'all_ages',
 ]
@@ -61,7 +53,6 @@ type ActiveTab = 'templates' | 'reminders' | 'metrics'
 export default function ProgramPlanningPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user } = useAuth()
-  const _queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<ActiveTab>('templates')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
@@ -790,8 +781,6 @@ function MarketingRemindersTab() {
     queryKey: ['marketing-reminders', daysAhead],
     queryFn: () => getMarketingReminders(daysAhead),
   })
-
-  const _queryClient = useQueryClient()
 
   return (
     <div>

@@ -3,7 +3,6 @@ import {
   Mail,
   Phone,
   Users,
-  AlertCircle,
   Send,
   Copy,
   CheckCircle,
@@ -32,7 +31,7 @@ interface PatronNotificationPreviewProps {
 export const PatronNotificationPreview: React.FC<
   PatronNotificationPreviewProps
 > = ({
-  _closureId,
+  closureId: _closureId,
   closureReason,
   startDate,
   endDate,

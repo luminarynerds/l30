@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Users, BookOpen, Calendar, Search, Filter, MessageCircle,
-  _ArrowRight, MapPin, Loader2
+  Loader2
 } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
 import { listBookClubs, type BookClubListItem } from '../api/book-clubs-api'

@@ -175,20 +175,6 @@ export const SubtleVariant: EmptyStateStory = {
    EMPTY STATE CARD
    =============================================== */
 
-const _emptyStateCardMeta: Meta<typeof EmptyStateCard> = {
-  title: 'Feedback/Empty State Card',
-  component: EmptyStateCard,
-  tags: ['autodocs'],
-  parameters: {
-    layout: 'padded',
-    docs: {
-      description: {
-        component: 'Empty state with a card background for better visual separation.',
-      },
-    },
-  },
-};
-
 export const CardVariant: StoryObj<typeof EmptyStateCard> = {
   args: {
     icon: BookOpen,
@@ -205,20 +191,6 @@ export const CardVariant: StoryObj<typeof EmptyStateCard> = {
    EMPTY STATE INLINE
    =============================================== */
 
-const _emptyStateInlineMeta: Meta<typeof EmptyStateInline> = {
-  title: 'Feedback/Empty State Inline',
-  component: EmptyStateInline,
-  tags: ['autodocs'],
-  parameters: {
-    layout: 'padded',
-    docs: {
-      description: {
-        component: 'Compact inline variant for smaller sections within a page.',
-      },
-    },
-  },
-};
-
 export const Inline: StoryObj<typeof EmptyStateInline> = {
   args: {
     icon: Heart,
@@ -234,40 +206,6 @@ export const Inline: StoryObj<typeof EmptyStateInline> = {
 /* ===============================================
    ERROR ALERT STORIES
    =============================================== */
-
-const _errorAlertMeta: Meta<typeof ErrorAlert> = {
-  title: 'Feedback/Error Alert',
-  component: ErrorAlert,
-  tags: ['autodocs'],
-  parameters: {
-    layout: 'padded',
-    docs: {
-      description: {
-        component: `
-Displays inline error messages with brand-friendly messaging and recovery actions.
-
-**Brand Voice:**
-- Warm, helpful, supportive, not blaming
-- Focuses on solutions, not problems
-- Provides clear next steps
-- Uses friendly language
-
-**Features:**
-- Multiple severity levels (error, warning, info)
-- Recovery action buttons
-- Error code display for support reference
-- Dismissible option
-- Icons for visual clarity
-- Full accessibility support
-
-**Accessibility:**
-- Uses \role="alert"\ for screen readers
-- \aria-live="polite"\ for dynamic updates
-        `,
-      },
-    },
-  },
-};
 
 export const ErrorSeverity: StoryObj<typeof ErrorAlert> = {
   args: {
@@ -379,20 +317,6 @@ export const LongMessage: StoryObj<typeof ErrorAlert> = {
    ERROR ALERT COMPACT
    =============================================== */
 
-const _errorAlertCompactMeta: Meta<typeof ErrorAlertCompact> = {
-  title: 'Feedback/Error Alert Compact',
-  component: ErrorAlertCompact,
-  tags: ['autodocs'],
-  parameters: {
-    layout: 'padded',
-    docs: {
-      description: {
-        component: 'Smaller, more compact version of error alert for inline use.',
-      },
-    },
-  },
-};
-
 export const CompactError: StoryObj<typeof ErrorAlertCompact> = {
   args: {
     message: 'Please check your internet connection',
@@ -419,37 +343,6 @@ export const CompactInfo: StoryObj<typeof ErrorAlertCompact> = {
 /* ===============================================
    NETWORK ERROR STORIES
    =============================================== */
-
-const _networkErrorMeta: Meta<typeof NetworkError> = {
-  title: 'Feedback/Network Error',
-  component: NetworkError,
-  tags: ['autodocs'],
-  parameters: {
-    layout: 'padded',
-    docs: {
-      description: {
-        component: `
-Displays friendly network connectivity error states with recovery actions.
-
-**Features:**
-- Auto-detects online/offline status
-- Shows reconnecting states
-- Provides retry functionality
-- Multiple display variants (banner, page, inline)
-- Multiple error types (offline, timeout, server-error, slow)
-- Auto-retry on connection restore
-- Brand-friendly messaging
-
-**Error Types:**
-- \offline\: No internet connection
-- \timeout\: Request took too long
-- \server-error\: Server is unavailable
-- \slow\: Slow connection detected
-        `,
-      },
-    },
-  },
-};
 
 export const Offline: StoryObj<typeof NetworkError> = {
   args: {
@@ -547,29 +440,6 @@ export const CustomMessage: StoryObj<typeof NetworkError> = {
 /* ===============================================
    OFFLINE INDICATOR
    =============================================== */
-
-const _offlineIndicatorMeta: Meta<typeof OfflineIndicator> = {
-  title: 'Feedback/Offline Indicator',
-  component: OfflineIndicator,
-  tags: ['autodocs'],
-  parameters: {
-    layout: 'fullscreen',
-    docs: {
-      description: {
-        component: `
-Small banner that appears when user goes offline. Auto-hides when connection is restored.
-
-**Features:**
-- Automatically detects online/offline status
-- Minimal, unobtrusive design
-- Auto-hides when online
-
-**Note:** This component monitors the actual browser online/offline state.
-        `,
-      },
-    },
-  },
-};
 
 export const OfflineBanner: StoryObj<typeof OfflineIndicator> = {
   render: () => (

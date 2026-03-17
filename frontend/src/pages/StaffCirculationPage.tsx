@@ -12,7 +12,6 @@ import { useTranslation } from '@/i18n'
 
 // Barcode validation - checks if input looks like a valid barcode format
 const isValidBarcodeFormat = (value: string): boolean => {
-  const { t } = useTranslation()
   if (value.length < 4) return false
   // Common barcode formats: ISBN (10/13 digits), library barcodes (alphanumeric, 8-14 chars)
   return /^[\dA-Z-]{4,20}$/i.test(value.trim())

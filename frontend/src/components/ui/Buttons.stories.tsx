@@ -254,51 +254,6 @@ export const AllVariants: ButtonStory = {
    ICON BUTTON STORIES
    =============================================== */
 
-const _iconButtonMeta: Meta<typeof IconButton> = {
-  title: 'Components/IconButton',
-  component: IconButton,
-  tags: ['autodocs'],
-  parameters: {
-    layout: 'centered',
-    docs: {
-      description: {
-        component: `
-Icon-only button with required ARIA labels for accessibility.
-
-**Features:**
-- Required \ariaLabel\ for screen readers
-- Touch target compliant (minimum 44x44px)
-- Multiple variants (default, danger, success, info)
-- Optional hover background
-- Consistent focus states
-- Dark mode support
-
-**Accessibility:**
-- Requires \ariaLabel\ prop (enforced by TypeScript)
-- Auto-adds \title\ attribute for tooltips
-- WCAG AA compliant focus indicators
-        `,
-      },
-    },
-  },
-  argTypes: {
-    variant: {
-      control: 'select',
-      options: ['default', 'danger', 'success', 'info'],
-    },
-    size: {
-      control: 'select',
-      options: ['sm', 'md', 'lg'],
-    },
-    showBackground: {
-      control: 'boolean',
-    },
-    disabled: {
-      control: 'boolean',
-    },
-  },
-};
-
 export const IconDefault: StoryObj<typeof IconButton> = {
   args: {
     icon: <Settings className="w-5 h-5" />,

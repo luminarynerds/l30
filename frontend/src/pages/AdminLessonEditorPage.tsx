@@ -77,9 +77,6 @@ export default function AdminLessonEditorPage() {
   const navigate = useNavigate();
   const isNew = lessonId === 'new';
 
-  const _moduleIndex = searchParams.get('module');
-  const _lessonIndex = searchParams.get('lesson');
-
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);

@@ -49,7 +49,6 @@ function formatCurrency(value: string): string {
 
 // Cost range display component
 function CostRange({ factor }: { factor: CostFactor }) {
-  const { t } = useTranslation()
   return (
     <div className="bg-white dark:bg-earth-700 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
       <div className="flex items-center justify-between mb-2">

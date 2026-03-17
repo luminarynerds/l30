@@ -13,14 +13,10 @@ import {
   Zap,
   Clock,
   Server,
-  Cpu,
   HardDrive,
-  Wifi,
   Bell,
   Settings,
   BarChart3,
-  TrendingUp,
-  TrendingDown,
   Eye,
 } from "lucide-react"
 import toast from "react-hot-toast"

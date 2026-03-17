@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import {
-  BookOpen, Check, X, Loader2, _ChevronDown, BarChart3,
+  BookOpen, Check, X, Loader2, BarChart3,
   Package, AlertTriangle, Star, Filter, CheckSquare, Square, FileText
 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -25,7 +25,6 @@ const STATUS_OPTIONS: { value: PurchaseRequestStatus | ''; label: string }[] = [
 ]
 
 function StatusBadge({ status }: { status: PurchaseRequestStatus }) {
-  const { t } = useTranslation()
   const styles: Record<string, string> = {
     pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
     under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',

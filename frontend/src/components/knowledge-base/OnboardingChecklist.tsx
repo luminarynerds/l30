@@ -88,10 +88,6 @@ export default function OnboardingChecklist() {
         const completedItems = checklist.checklist_items.filter(item => item.completed).length;
         const totalItems = checklist.checklist_items.length;
         const progressPercent = (completedItems / totalItems) * 100;
-        const _daysElapsed = Math.floor(
-          (Date.now() - new Date(checklist.start_date).getTime()) / (1000 * 60 * 60 * 24)
-        );
-
         return (
           <div
             key={checklist.id}

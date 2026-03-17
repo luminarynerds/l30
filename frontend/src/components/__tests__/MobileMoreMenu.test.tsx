@@ -350,7 +350,7 @@ describe('MobileMoreMenu Component', () => {
     })
 
     it('all interactive elements are keyboard accessible', async () => {
-      const _user = userEvent.setup()
+      userEvent.setup()
       render(<MobileMoreMenu isOpen={true} />)
 
       const closeButton = screen.getByRole('button', { name: 'Close menu' })

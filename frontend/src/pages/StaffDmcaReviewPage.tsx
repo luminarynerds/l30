@@ -93,34 +93,6 @@ function AuditTrail({ noticeId }: { noticeId: number }) {
 
 // ── Strike count ───────────────────────────────────────────────
 
-function _StrikeCount({ authorId }: { authorId?: number }) {
-  const { t } = useTranslation()
-  const { data } = useQuery<DmcaStrikeResponse[]>({
-    queryKey: ['dmca-strikes', authorId],
-    queryFn: () => getAuthorStrikes(authorId!),
-    enabled: !!authorId,
-  })
-
-  if (!data) return null
-
-  const active = data.filter((s) => s.is_active).length
-
-  return (
-    <span
-      className={`inline-flex items-center gap-1 text-xs font-medium ${
-        active >= 3
-          ? 'text-red-600 dark:text-red-400'
-          : active > 0
-            ? 'text-amber-600 dark:text-amber-400'
-            : 'text-earth-500'
-      }`}
-    >
-      <AlertTriangle className="w-3.5 h-3.5" />
-      {active} {t('dmca.activeStrikes', 'active strike(s)')}
-    </span>
-  )
-}
-
 // ── Notice detail row ──────────────────────────────────────────
 
 function NoticeRow({ notice }: { notice: DmcaNoticeResponse }) {

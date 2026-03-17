@@ -8,14 +8,11 @@ import { useStaffCertifications, useExpiringCertifications, useCreateStaffCertif
 import {
   Plus,
   Loader2,
-  AlertCircle,
-  Calendar,
   Users,
   CheckCircle2,
   AlertTriangle,
   X,
   Search,
-  Filter,
   Clock,
 } from 'lucide-react';
 import clsx from 'clsx';

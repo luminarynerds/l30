@@ -68,7 +68,6 @@ export default function DocumentsSection({
   token,
   userRole,
 }: DocumentsSectionProps): React.ReactElement {
-  const { t } = useTranslation()
   const [documents, setDocuments] = useState<BoardDocument[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)

@@ -3,7 +3,6 @@ import {
   Archive,
   Plus,
   Search,
-  Filter,
   FileText,
   Image,
   Music,
@@ -12,9 +11,7 @@ import {
   Trash2,
   AlertCircle,
   BookOpen,
-  MapPin,
   Calendar,
-  User,
   ExternalLink,
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -166,7 +163,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
       title: formData.title,
       description: formData.description,
       type: formData.type as Submission['type'],
-      submittedDate: new Date().toISOString().split('T')[0],
+      submittedDate: new Date().toISOString().split('T')[0] ?? '',
       status: 'pending',
       category: formData.category,
     }

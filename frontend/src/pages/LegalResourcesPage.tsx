@@ -31,12 +31,6 @@ import {
   getUpcomingLegalClinics,
   getLegalProviders,
   getLegalCollections,
-  type _LegalTopic,
-  type _LegalGuideSummary,
-  type _LegalForm,
-  type _LegalClinicSummary,
-  type _LegalProviderSummary,
-  type _LegalCollection,
 } from '@/api/legal-api'
 import LegalCollectionCard from '../components/legal/LegalCollectionCard'
 import ExpandableGuideCard from '../components/legal/ExpandableGuideCard'
@@ -264,7 +258,7 @@ export default function LegalResourcesPage(): React.ReactElement {
   }
 
   const formatTime = (timeStr: string) => {
-    const [hours, minutes] = timeStr.split(':')
+    const [hours = '0', minutes] = timeStr.split(':')
     const hour = parseInt(hours)
     const ampm = hour >= 12 ? 'PM' : 'AM'
     const hour12 = hour % 12 || 12

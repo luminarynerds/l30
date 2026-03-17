@@ -22,11 +22,6 @@ import {
   getCommunityReadingData,
   getReadingLeaderboard,
   logReading,
-  type ReadingBalance,
-  type ReadingStats,
-  type ReadingAchievement,
-  type CommunityReadingData,
-  type LeaderboardEntry,
 } from '@/api/reading-gamification-api'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTranslation } from '@/i18n'
@@ -99,8 +94,6 @@ export default function ReadingGamificationPage(): React.ReactElement {
       ...(logNotes ? { notes: logNotes } : {}),
     })
   }
-
-  const isLoading = loadingBalance || loadingStats || loadingAchievements || loadingCommunity || loadingLeaderboard
 
   return (
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">

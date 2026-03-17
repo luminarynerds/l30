@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import { useState } from "react"
 import { DollarSign } from "lucide-react"
 import { Patron } from "../../../api/api"
 import { FinePaymentModal } from "./FinePaymentModal"

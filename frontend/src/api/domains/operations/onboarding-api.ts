@@ -30,6 +30,8 @@ export interface OnboardingUpdate {
   status?: string
   actual_completion_date?: string
   completion_notes?: string
+  probation_status?: string
+  notes?: string
 }
 
 export const onboardingApi = {

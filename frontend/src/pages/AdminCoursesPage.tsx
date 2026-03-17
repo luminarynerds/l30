@@ -275,14 +275,14 @@ export default function AdminCoursesPage() {
                     className="px-6 py-4 text-center text-xs font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wider"
                   >
                     <span className="sr-only">Modules</span>
-                    <Layers className="w-4 h-4 inline" aria-hidden="true" title="Modules" />
+                    <Layers className="w-4 h-4 inline" aria-hidden="true" />
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-4 text-center text-xs font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wider"
                   >
                     <span className="sr-only">Lessons</span>
-                    <FileText className="w-4 h-4 inline" aria-hidden="true" title="Lessons" />
+                    <FileText className="w-4 h-4 inline" aria-hidden="true" />
                   </th>
                   <th
                     scope="col"
@@ -332,7 +332,7 @@ export default function AdminCoursesPage() {
 
                     {/* Difficulty */}
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <DifficultyBadge difficulty={course.difficulty} />
+                      <DifficultyBadge {...(course.difficulty ? { difficulty: course.difficulty } : {})} />
                     </td>
 
                     {/* Access level */}

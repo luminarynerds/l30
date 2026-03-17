@@ -9,7 +9,6 @@ import {
   Search,
   ChevronRight,
   HelpCircle,
-  CheckCircle,
   Clock,
   ArrowRight,
 } from 'lucide-react'
@@ -192,7 +191,7 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
 
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
-  const [_expandedFAQ, setExpandedFAQ] = useState<string | null>(null)
+  const [_expandedFAQ, _setExpandedFAQ] = useState<string | null>(null)
 
   const filteredGuides = guides.filter((guide) => {
     const matchesSearch =

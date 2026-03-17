@@ -15,9 +15,6 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  Filter,
-  Zap,
-  DollarSign,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
@@ -43,7 +40,7 @@ interface ServicePriority {
 
 export default function EmergencyOperationsServicePriorityPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, _token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, token: _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)

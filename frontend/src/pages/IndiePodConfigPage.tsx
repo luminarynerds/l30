@@ -23,7 +23,6 @@ import {
   getCostEstimate,
   type PodConfigCreate,
   type PodConfigResponse,
-  type _CostEstimateResponse,
 } from '@/api/pod-api'
 
 const BINDING_TYPES = ['paperback', 'hardcover', 'coil']

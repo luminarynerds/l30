@@ -59,7 +59,7 @@ export default function VotingSection({
       const data = await api.get(`${API_BASE}/board/votes`)
       if (data && typeof data === 'object') {
         const votes = Array.isArray(data) ? data : (data.votes || [])
-        votes.sort((a: Record<string, string>, b: Record<string, string>) => new Date(b.created_date).getTime() - new Date(a.created_date).getTime())
+        votes.sort((a: { created_date?: string }, b: { created_date?: string }) => new Date(b.created_date ?? '').getTime() - new Date(a.created_date ?? '').getTime())
         setVotes(votes)
       }
     } catch (_err) {

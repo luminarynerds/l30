@@ -10,13 +10,10 @@ import {
   RefreshCw,
   Loader2,
   Save,
-  CheckCircle,
-  AlertTriangle,
   Globe,
   Mail,
   Link2,
   BarChart3,
-  Eye,
   Copy,
 } from "lucide-react"
 import toast from "react-hot-toast"

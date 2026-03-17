@@ -137,6 +137,11 @@ export const learningAPI = {
     const token = getAccessToken()
     return fetchApi(`/learning/certificates/${certificateId}/verify`, { ...(token ? { token } : {}) })
   },
+
+  downloadCertificatePDF: async (courseId: number) => {
+    const token = getAccessToken()
+    return fetchApi(`/learning/courses/${courseId}/certificate/pdf`, { ...(token ? { token } : {}) })
+  },
 }
 
 export default learningAPI

@@ -401,7 +401,7 @@ export function IndieAudiobookBorrowsPage() {
           <div className="space-y-4">
             {borrows.map((borrow) => {
               const timeUntilDue = getTimeUntilDue(borrow.due_at)
-              const isExpanded = expandedBorrows[borrow.id]
+              const isExpanded = expandedBorrows[borrow.id] ?? false
 
               return (
                 <BorrowCard

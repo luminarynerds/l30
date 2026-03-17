@@ -413,9 +413,10 @@ export default function SchoolImpactReportingPage() {
                       cy="50%"
                       outerRadius={100}
                     >
-                      {impactData.badgeEarnings.badgesByType.map((_, index) => (
-                        <Cell key={`cell-${index}`} fill={['#8B7355', '#D4A574', '#A0826D', '#6F5C47'][index % 4]} />
-                      ))}
+                      {impactData.badgeEarnings.badgesByType.map((_, index) => {
+                        const colors = ['#8B7355', '#D4A574', '#A0826D', '#6F5C47']
+                        return <Cell key={`cell-${index}`} fill={colors[index % 4]!} />
+                      })}
                     </Pie>
                     <Tooltip contentStyle={{ backgroundColor: isDark ? '#2F2E2C' : '#FFFFFF', border: `1px solid ${isDark ? '#3D3B38' : '#ECEAE8'}`, color: isDark ? '#D5D3D0' : '#2D2D2A' }} />
                     <Legend wrapperStyle={{ color: isDark ? '#D5D3D0' : '#5D5B57' }} />

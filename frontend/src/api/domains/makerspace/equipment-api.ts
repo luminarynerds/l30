@@ -26,6 +26,8 @@ export type EquipmentType =
   | 'gaming_console'
   | 'vr_headset'
   | 'telescope'
+  | 'microscope'
+  | 'tools'
   | 'other'
 
 export type EquipmentStatus =

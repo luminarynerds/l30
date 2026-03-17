@@ -63,7 +63,6 @@ const TAB_CONFIG: { id: SelectorTab; label: string; icon: React.ElementType }[] 
 
 // ─── Helpers ────────────────────────────────────────────────────
 function formatDate(iso: string | null): string {
-  const { t } = useTranslation()
   if (!iso) return '—'
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
@@ -88,7 +87,6 @@ const INSIGHT_LABELS: Record<string, string> = {
 //  MAIN COMPONENT
 // ═══════════════════════════════════════════════════════════════════
 export default function SelectorDashboardPage(): React.ReactElement {
-  const { t } = useTranslation()
   const { token } = useAuth()
   const [activeTab, setActiveTab] = useState<SelectorTab>('requests')
 
@@ -128,7 +126,7 @@ export default function SelectorDashboardPage(): React.ReactElement {
   const scrollToTab = (tab: SelectorTab) => setActiveTab(tab)
 
   return (
-    <StaffLayout activeTab="selectors" title="Selector Dashboard" subtitle="Collection development workflow">
+    <StaffLayout title="Selector Dashboard" subtitle="Collection development workflow">
       {/* ─── Summary bar ──────────────────────────────────────── */}
       <StatGrid columns={4}>
         <StatCard title="Patron Requests" value={requestCount} icon={Inbox} color="orange" onClick={() => scrollToTab('requests')} />

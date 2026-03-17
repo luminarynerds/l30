@@ -3,7 +3,7 @@
  * Browse, search, and filter audiobooks from indie authors
  */
 
-import React, { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Search, Filter, Loader2, AlertCircle } from 'lucide-react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
@@ -11,7 +11,6 @@ import {
   getAudiobookCatalog,
   borrowAudiobook,
   joinAudiobookWaitlist,
-  IndieAudiobookPublic,
   ContentRating,
 } from '@/api/indie-audiobook-api'
 import { AudiobookCard } from '@/components/indie/AudiobookCard'
@@ -268,11 +267,11 @@ export function IndieAudiobookCatalogPage() {
                     key={audiobook.id}
                     id={audiobook.id}
                     title={audiobook.title}
-                    narrator_name={audiobook.narrator_name}
-                    cover_url={audiobook.cover_url}
-                    duration_seconds={audiobook.duration_seconds}
-                    genre={audiobook.genre}
-                    average_rating={audiobook.average_rating}
+                    {...(audiobook.narrator_name != null ? { narrator_name: audiobook.narrator_name } : {})}
+                    {...(audiobook.cover_url != null ? { cover_url: audiobook.cover_url } : {})}
+                    {...(audiobook.duration_seconds != null ? { duration_seconds: audiobook.duration_seconds } : {})}
+                    {...(audiobook.genre != null ? { genre: audiobook.genre } : {})}
+                    {...(audiobook.average_rating != null ? { average_rating: audiobook.average_rating } : {})}
                     rating_count={audiobook.rating_count}
                     available_copies={audiobook.available_copies}
                     total_copies={audiobook.total_copies}

@@ -20,7 +20,7 @@ import {
 } from "@/api/manga-cataloging-api"
 import {
   Book, Plus, Copy, Search, Loader2, Trash2, X, BarChart3,
-  BookOpen, Image, Layers, _ArrowRight, ChevronDown, ChevronUp,
+  BookOpen, Image, Layers,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { clean } from '@/lib/utils'

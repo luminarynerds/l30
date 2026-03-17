@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import {
-  Bot, Plus, Edit2, ToggleLeft, ToggleRight, _Trash2, Search,
+  Bot, Plus, Edit2, ToggleLeft, ToggleRight, Search,
   MessageCircle, ThumbsUp, ThumbsDown, BarChart2, BookOpen, Loader,
   ChevronDown, ChevronUp, Users, TrendingUp, Clock, Star, Tag,
   AlertCircle, Check, X
@@ -47,7 +47,6 @@ function StatCard({
   icon: React.ElementType
   sublabel?: string
 }) {
-  const { t } = useTranslation()
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
       <div className="flex items-start justify-between">
@@ -432,7 +431,7 @@ function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
               {form.tags?.map(t => (
                 <span key={t} className="flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded-lg text-xs text-lsc-dark dark:text-lsc-cream">
                   {t}
-                  <button type="button" onClick={() => setForm(p => ({ ...p, tags: p.tags?.filter(x => x !== t) }))} className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-red-600" aria-label={`Remove tag: ${t}`}>
+                  <button type="button" onClick={() => setForm(p => ({ ...p, ...(p.tags ? { tags: p.tags.filter(x => x !== t) } : {}) }))} className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-red-600" aria-label={`Remove tag: ${t}`}>
                     <X className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </span>
@@ -462,7 +461,7 @@ function AgentsTab({
   onEdit,
   onToggle,
   isTogglingId,
-  _token,
+  token: _token,
 }: {
   agents: LibraryAgent[]
   onEdit: (agent: LibraryAgent) => void

@@ -60,7 +60,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
     }),
   })
 
-  const { data: vendorDetail } = useQuery({
+  const { data: _vendorDetail } = useQuery({
     queryKey: ['acquisition', 'vendor', selectedVendor?.id],
     queryFn: () => getVendor(selectedVendor!.id),
     enabled: !!selectedVendor,

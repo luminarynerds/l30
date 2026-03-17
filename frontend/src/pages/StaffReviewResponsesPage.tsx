@@ -13,18 +13,13 @@ import {
   Clock,
   Star,
   Filter,
-  ChevronDown,
-  ChevronUp,
   ChevronLeft,
   ChevronRight,
   Loader2,
   Send,
-  BarChart3,
   Calendar,
   Leaf,
   BookOpen,
-  Users,
-  Search,
   X,
   Eye,
   Edit,
@@ -41,7 +36,6 @@ import {
   type ModerationStatus,
   type PendingResponseItem,
   type PendingReviewItem,
-  type _ReviewResponseStats,
   type CreateReviewResponseRequest,
 } from '@/api/review-response-api'
 import { clsx, formatDate } from '@/utils/helpers'
@@ -73,7 +67,6 @@ function StatsCard({ icon, label, value, subtext, color }: {
   subtext?: string
   color?: string
 }): React.ReactElement {
-  const { t } = useTranslation()
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
       <div className="flex items-center gap-2 mb-2">
@@ -775,10 +768,6 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
     approveMutation.mutate({ responseId: response.id, reviewType: response.review_type })
   }, [approveMutation])
 
-  const handleReject = useCallback((response: PendingResponseItem, reason: string) => {
-    rejectMutation.mutate({ responseId: response.id, reviewType: response.review_type, reason })
-  }, [rejectMutation])
-
   const handleBatchReject = useCallback((reason: string) => {
     if (selectedResponses.length === 0 || !pendingData) return
     const firstResponse = pendingData.items.find((r: { id: number }) => selectedResponses.includes(r.id))
@@ -985,7 +974,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
             </div>
           ) : pendingData && pendingData.items.length > 0 ? (
             <div className="space-y-4">
-              {pendingData.items.map((response: { id: number; review_type: string; review_id: number; content: string; reviewer_name?: string; rating?: number }) => (
+              {pendingData.items.map((response) => (
                 <PendingResponseCard
                   key={response.id}
                   response={response}
@@ -1072,7 +1061,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
             </div>
           ) : needingResponseData && needingResponseData.items.length > 0 ? (
             <div className="space-y-4">
-              {needingResponseData.items.map((review: { review_type: string; review_id: number; content: string; reviewer_name?: string }) => (
+              {needingResponseData.items.map((review) => (
                 <ReviewNeedingResponseCard
                   key={`${review.review_type}-${review.review_id}`}
                   review={review}

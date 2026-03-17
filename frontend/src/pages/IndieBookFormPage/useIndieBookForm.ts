@@ -107,7 +107,7 @@ export function useIndieBookForm() {
   // Auto-save hook
   const autoSave = useAutoSave(autoSaveData, {
     ebookId: isNew ? null : (id || null),
-    enabled: !!user && !!profile && canAutoSave,
+    enabled: !!user && !!profile && !!canAutoSave,
     serverUpdatedAt: ebook?.updated_at || null,
     onAutoSaveToServer: useCallback(() => {
       // Only auto-save to server for existing drafts

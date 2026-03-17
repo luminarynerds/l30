@@ -4,7 +4,7 @@ import * as Sentry from "@sentry/browser"
  * Reusable grid card for displaying audiobooks in catalog
  */
 
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Star, Clock, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { formatDurationFriendly } from '@/api/indie-audiobook-api'
@@ -38,7 +38,7 @@ export function AudiobookCard({
   total_copies,
   onBorrow,
   onWaitlist,
-  _isLoading = false,
+  isLoading: _isLoading = false,
 }: AudiobookCardProps) {
   const [actionLoading, setActionLoading] = useState(false)
   const isAvailable = available_copies > 0

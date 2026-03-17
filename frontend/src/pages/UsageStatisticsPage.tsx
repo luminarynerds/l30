@@ -44,9 +44,9 @@ export default function UsageStatisticsPage(): React.ReactElement {
   const [periodStart, setPeriodStart] = useState(() => {
     const date = new Date()
     date.setMonth(date.getMonth() - 1)
-    return date.toISOString().split("T")[0]
+    return date.toISOString().split("T")[0] ?? ''
   })
-  const [periodEnd, setPeriodEnd] = useState(() => new Date().toISOString().split("T")[0])
+  const [periodEnd, setPeriodEnd] = useState(() => new Date().toISOString().split("T")[0] ?? '')
   const [periodType, setPeriodType] = useState<PeriodType>("MONTHLY")
   const [branchLocation, setBranchLocation] = useState<string>("")
 

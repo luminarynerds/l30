@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Dialog,
   DialogContent,
@@ -13,15 +13,10 @@ import {
   CheckCircle2,
   Clock,
   AlertCircle,
-  FileText,
   Users,
-  Settings,
-  MessageCircle,
   Calendar,
   User,
 } from 'lucide-react';
-import { onboardingApi } from '@/api/onboarding-api';
-import toast from 'react-hot-toast';
 import { useTranslation } from '@/i18n'
 
 interface CheckInMeeting {
@@ -117,15 +112,6 @@ interface OnboardingDetails {
   system_access_provisioning?: SystemProvisioning[]
 }
 
-interface ApiError {
-  response?: {
-    data?: {
-      detail?: string
-    }
-  }
-  message?: string
-}
-
 interface StaffOnboardingDetailsModalProps {
   onboarding: OnboardingDetails;
   isOpen: boolean;
@@ -138,22 +124,6 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
   onClose,
 }) => {
   const { t } = useTranslation()
-  const [_isLoading, setIsLoading] = useState(false);
-
-  const _acknowledgePolicy = async (policyId: number) => {
-    try {
-      setIsLoading(true);
-      await onboardingApi.acknowledgePolicy(onboarding.id, policyId);
-      toast.success('Policy acknowledged successfully');
-      // Refresh onboarding data
-    } catch (error: unknown) {
-      const apiError = error as ApiError;
-      toast.error(apiError.response?.data?.detail || 'Failed to acknowledge policy');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   if (!onboarding) return null;
 
   return (

@@ -44,7 +44,6 @@ function EquipmentFormModal({
   onSave: (data: StaffEquipmentCreate) => void
   isLoading: boolean
 }) {
-  const { t } = useTranslation()
   const [formData, setFormData] = useState<StaffEquipmentCreate>(() => ({
     name: equipment?.name || '',
     equipment_code: equipment?.equipment_code || '',

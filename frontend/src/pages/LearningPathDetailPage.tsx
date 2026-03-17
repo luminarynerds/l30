@@ -85,7 +85,20 @@ export default function LearningPathDetailPage() {
         ← Back to Learning Paths
       </Button>
 
-      <LearningPathDetail {...path} isAuthenticated={isAuthenticated} onEnroll={handleEnroll} />
+      <LearningPathDetail
+        title={path.title}
+        description={path.description}
+        difficulty={path.difficulty}
+        estimated_hours={path.estimated_hours}
+        total_courses={path.total_courses}
+        required_courses={path.required_courses}
+        optional_courses={path.optional_courses}
+        courses={path.courses as unknown as React.ComponentProps<typeof LearningPathDetail>['courses']}
+        is_enrolled={path.is_enrolled}
+        enrollment_progress={path.enrollment_progress}
+        isAuthenticated={isAuthenticated}
+        onEnroll={handleEnroll}
+      />
     </div>
   );
 }

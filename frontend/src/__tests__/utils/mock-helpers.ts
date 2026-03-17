@@ -6,10 +6,12 @@
 
 import { vi } from 'vitest'
 import { QueryClient } from '@tanstack/react-query'
+import type { User } from '@/api/auth-api'
+import type { AgeGroupLimits } from '@/api/organization-features-api'
 
 // ==================== Mock User Data ====================
 
-export const mockUser = {
+export const mockUser: User = {
   id: 1,
   email: 'test@example.com',
   first_name: 'Test',
@@ -22,6 +24,9 @@ export const mockUser = {
   email_verified: true,
   track_reading_history: true,
   created_at: '2024-01-01T00:00:00Z',
+  onboarding_completed_at: null,
+  onboarding_skipped: false,
+  home_branch_id: null,
 }
 
 export const mockAdminUser = {
@@ -98,17 +103,17 @@ export const mockOrganizationFeatures = {
   free_ebooks_enabled: true,
   outreach_enabled: true,
   ama_enabled: false,
-  age_group_limits: null,
-  enabled_focus_modes: ['deep_dive', 'pomodoro'],
-  enabled_themes: ['light', 'dark', 'forest'],
-  enabled_fonts: ['dyslexic', 'opendyslexic'],
+  enabled_focus_modes: ['deep_dive', 'pomodoro'] as string[],
+  enabled_themes: ['light', 'dark', 'forest'] as string[],
+  enabled_fonts: ['dyslexic', 'opendyslexic'] as string[],
   default_daily_goal_minutes: 30,
   max_holds_per_patron: 10,
   max_checkouts_per_patron: 5,
-  configuration: null,
+  configuration: null as Record<string, unknown> | null,
+  age_group_limits: null as AgeGroupLimits | null,
   created_at: '2024-01-01T00:00:00Z',
-  updated_at: null,
-  updated_by_id: null,
+  updated_at: null as string | null,
+  updated_by_id: null as number | null,
 }
 
 // ==================== Mock Auth Responses ====================
@@ -198,7 +203,7 @@ export function createMockSpeechSynthesis() {
     speak: vi.fn((utterance: SpeechSynthesisUtterance) => {
       utterances.push(utterance)
       // Simulate speaking completion after a short delay
-      setTimeout(() => utterance.onend?.(new Event('end')), 10)
+      setTimeout(() => utterance.onend?.(new Event('end') as SpeechSynthesisEvent), 10)
     }),
     cancel: vi.fn(),
     pause: vi.fn(),

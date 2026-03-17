@@ -131,7 +131,7 @@ export default function ReviewResponsesSection({
           onClose={() => setIsComposerOpen(false)}
           reviewType={reviewType}
           reviewId={reviewId}
-          borrowId={borrowId}
+          {...(borrowId != null ? { borrowId } : {})}
           onSuccess={() => {
             setIsComposerOpen(false)
             queryClient.invalidateQueries({

@@ -5,7 +5,7 @@
  * Supports different notification types and templates.
  */
 
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Bell, Loader2, Send, Mail, MessageSquare, AlertCircle } from 'lucide-react'
 import type { Patron } from '@/api/staff-api'
 import type { NotificationTemplate } from '@/api/staff-api'
@@ -82,14 +82,6 @@ export default function SendNotificationModal({
       setMessage(template.message)
     }
   }, [selectedTemplate, availableTemplates])
-
-  // Handle escape key
-  const _handleKeyDown = useCallback((event: React.KeyboardEvent) => {
-    if (event.key === 'Escape' && !isLoading) {
-      event.preventDefault()
-      onClose()
-    }
-  }, [isLoading, onClose])
 
   // Handle send
   const handleSend = async (e: React.FormEvent) => {

@@ -195,10 +195,6 @@ function formatReason(raw: string): string {
   return REASON_LABELS[raw] ?? raw.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
 }
 
-function _formatSource(raw: string): string {
-  return SOURCE_LABELS[raw] ?? raw.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
-}
-
 // ==================== Sub-components ====================
 
 function StatCard({
@@ -740,7 +736,6 @@ function CatalogMatchesSection({
 }: {
   reports: BanReport[]
 }): React.ReactElement | null {
-  const { t } = useTranslation()
   const matched = reports.filter((r) => r.has_in_catalog)
   if (matched.length === 0) return null
 
@@ -853,7 +848,6 @@ function MostChallengedSection({
 }: {
   books: MostBannedBook[]
 }): React.ReactElement | null {
-  const { t } = useTranslation()
   if (books.length === 0) return null
 
   const getRankStyle = (rank: number): string => {

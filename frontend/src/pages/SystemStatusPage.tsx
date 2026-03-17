@@ -52,7 +52,6 @@ import { useTranslation } from '@/i18n'
 const STATUS_POLL_INTERVAL = 30_000
 
 export default function SystemStatusPage() {
-  const { t } = useTranslation()
   const { user, token } = useAuth()
   const isStaff = user && ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role)
 

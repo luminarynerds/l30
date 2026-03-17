@@ -55,7 +55,6 @@ function EarningsCard({
   subtext?: string
   highlight?: boolean
 }): React.ReactElement {
-  const { t } = useTranslation()
   const formattedAmount = typeof amount === 'number' ? `$${amount.toFixed(2)}` : amount
 
   return (

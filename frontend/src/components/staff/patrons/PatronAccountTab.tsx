@@ -22,7 +22,6 @@ import {
   staffDeposit,
   staffRefund,
   type PatronAccountBalance,
-  type _PatronTransaction,
   type TransactionListResponse,
   type AccountPaymentMethod,
   type TransactionType,

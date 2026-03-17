@@ -9,16 +9,11 @@ import {
   Loader2,
   CheckCircle2,
   AlertCircle,
-  Download,
   Eye,
   EyeOff,
-  Filter,
-  Printer,
   Clock,
   User,
   Barcode,
-  CheckSquare,
-  Square,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
@@ -40,7 +35,7 @@ interface PaperSubmission {
 
 export default function EmergencyOperationsPaperBackupPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, _token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, token: _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
@@ -68,7 +63,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
   const loadSubmissions = useCallback(async () => {
     try {
       setIsLoading(true)
-      const data = await emergencyOperationsAPI.paperBackup.getPendingSubmissions(filterType, 999)
+      const data = await emergencyOperationsAPI.paperBackup.getPendingSubmissions(filterType ?? undefined, 999)
       setSubmissions(data)
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -81,7 +76,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
   const handleSyncSubmission = async (submissionId: number) => {
     try {
       setIsSyncing(true)
-      await emergencyOperationsAPI.dataSync.dataSync.queueSyncItem({
+      await emergencyOperationsAPI.dataSync.queueSyncItem({
         sync_source: "paper_forms",
         entity_type: "paper_submission",
         entity_data: { submission_id: submissionId },
@@ -106,7 +101,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
     try {
       setIsSyncing(true)
       for (const id of selectedSubmissions) {
-        await emergencyOperationsAPI.dataSync.dataSync.queueSyncItem({
+        await emergencyOperationsAPI.dataSync.queueSyncItem({
           sync_source: "paper_forms",
           entity_type: "paper_submission",
           entity_data: { submission_id: id },

@@ -38,7 +38,6 @@ import {
   Activity,
   Inbox,
   CheckCircle,
-  X,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
@@ -59,6 +58,7 @@ import { BookDropExceptionsPanel } from "./staff/book-drops/components/BookDropE
 // Modal components
 import { SessionModal } from "./staff/book-drops/components/SessionModal"
 import { ResolveExceptionModal } from "./staff/book-drops/components/ResolveExceptionModal"
+import type { CheckInException } from "@/api/book-drop-api"
 import { DeleteConfirmModal } from "./staff/book-drops/components/DeleteConfirmModal"
 import { useTranslation } from '@/i18n'
 
@@ -503,9 +503,9 @@ export default function BookDropManagementPage(): React.ReactElement {
               exceptions={exceptionsHook.exceptions}
               isLoading={exceptionsHook.isLoading}
               filter={exceptionsHook.filter}
-              onFilterChange={exceptionsHook.setFilter}
+              onFilterChange={exceptionsHook.setFilter as (filter: string) => void}
               onResolve={(exception) => {
-                bookDropsHook.setSelectedItem(exception)
+                bookDropsHook.setSelectedItem(exception as unknown as Parameters<typeof bookDropsHook.setSelectedItem>[0])
                 setModalType("resolve")
               }}
             />
@@ -549,7 +549,7 @@ export default function BookDropManagementPage(): React.ReactElement {
 
       {modalType === "resolve" && bookDropsHook.selectedItem && "exception_type" in bookDropsHook.selectedItem && (
         <ResolveExceptionModal
-          exception={bookDropsHook.selectedItem}
+          exception={bookDropsHook.selectedItem as unknown as CheckInException}
           isSaving={bookDropsHook.isSaving}
           onSubmit={handleResolveException}
           onCancel={() => {

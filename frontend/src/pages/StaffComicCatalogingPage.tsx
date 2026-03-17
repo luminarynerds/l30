@@ -15,7 +15,6 @@ import {
   listIssueCreators,
   addIssueCreator,
   listVariantCovers,
-  createVariantCover,
   ComicSeries,
   ComicIssue,
   StoryArc,
@@ -29,7 +28,7 @@ import {
 } from "../api/comic-cataloging-api"
 import {
   BookOpen, Plus, Search, Loader2, X, BarChart3,
-  Book, Layers, Users, ArrowRight, _Shield, ChevronDown, ChevronUp, RefreshCw,
+  Book, Layers, Users, ArrowRight, ChevronDown, ChevronUp, RefreshCw,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
@@ -86,14 +85,14 @@ function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
     setEditSeries(s)
     setForm({
       title: s.title,
-      sort_title: s.sort_title || undefined,
-      description: s.description || undefined,
+      ...(s.sort_title ? { sort_title: s.sort_title } : {}),
+      ...(s.description ? { description: s.description } : {}),
       publisher: s.publisher,
-      publisher_imprint: s.publisher_imprint || undefined,
+      ...(s.publisher_imprint ? { publisher_imprint: s.publisher_imprint } : {}),
       original_language: s.original_language,
       comic_format: s.comic_format,
       is_ongoing: s.is_ongoing,
-      first_publication_year: s.first_publication_year || undefined,
+      ...(s.first_publication_year ? { first_publication_year: s.first_publication_year } : {}),
       is_crossover_series: s.is_crossover_series,
     })
     setShowForm(true)
@@ -135,7 +134,7 @@ function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Sort Title</label>
               <input type="text" value={form.sort_title || ""}
-                onChange={e => setForm(prev => ({ ...prev, sort_title: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { sort_title: e.target.value } : {}) }))}
                 placeholder="e.g., Amazing Spider-Man, The"
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
@@ -149,7 +148,7 @@ function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Publisher Imprint</label>
               <input type="text" value={form.publisher_imprint || ""}
-                onChange={e => setForm(prev => ({ ...prev, publisher_imprint: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { publisher_imprint: e.target.value } : {}) }))}
                 placeholder="e.g., MAX, Vertigo"
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
@@ -177,7 +176,7 @@ function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">First Publication Year</label>
               <input type="number" value={form.first_publication_year || ""}
-                onChange={e => setForm(prev => ({ ...prev, first_publication_year: e.target.value ? Number(e.target.value) : undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { first_publication_year: Number(e.target.value) } : {}) }))}
                 placeholder="e.g., 1963"
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
@@ -198,7 +197,7 @@ function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
             <div className="col-span-2">
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Description</label>
               <textarea value={form.description || ""}
-                onChange={e => setForm(prev => ({ ...prev, description: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { description: e.target.value } : {}) }))}
                 rows={3}
                 placeholder="Brief description of the series..."
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
@@ -292,7 +291,6 @@ function IssuesTab({ series }: IssuesTabProps) {
 
   const [form, setForm] = useState<Partial<ComicIssueCreate>>({
     issue_number: "",
-    series_id: undefined,
     catalog_item_id: 0,
     is_annual: false,
     is_special: false,
@@ -384,7 +382,7 @@ function IssuesTab({ series }: IssuesTabProps) {
       await createComicIssue(form as ComicIssueCreate)
       toast.success(`Issue #${form.issue_number} created`)
       setShowForm(false)
-      setForm({ issue_number: "", series_id: undefined, catalog_item_id: 0, is_annual: false, is_special: false, has_variant_covers: false, is_part_of_crossover: false, is_color: true })
+      setForm({ issue_number: "", catalog_item_id: 0, is_annual: false, is_special: false, has_variant_covers: false, is_part_of_crossover: false, is_color: true })
       if (selectedSeriesId === form.series_id) loadIssues(form.series_id)
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "Failed to create issue"
@@ -476,7 +474,7 @@ function IssuesTab({ series }: IssuesTabProps) {
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Series *</label>
               <select value={form.series_id || ""}
-                onChange={e => setForm(prev => ({ ...prev, series_id: e.target.value ? Number(e.target.value) : undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { series_id: Number(e.target.value) } : {}) }))}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500">
                 <option value="">Select a series...</option>
                 {series.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
@@ -499,49 +497,49 @@ function IssuesTab({ series }: IssuesTabProps) {
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Issue Title</label>
               <input type="text" value={form.issue_title || ""}
-                onChange={e => setForm(prev => ({ ...prev, issue_title: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { issue_title: e.target.value } : {}) }))}
                 placeholder="Story arc title"
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Variant Designation</label>
               <input type="text" value={form.variant_designation || ""}
-                onChange={e => setForm(prev => ({ ...prev, variant_designation: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { variant_designation: e.target.value } : {}) }))}
                 placeholder="e.g., A, B, Director's Cut"
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Cover Date</label>
               <input type="text" value={form.cover_date || ""}
-                onChange={e => setForm(prev => ({ ...prev, cover_date: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { cover_date: e.target.value } : {}) }))}
                 placeholder="e.g., January 2024"
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">ISBN</label>
               <input type="text" value={form.isbn || ""}
-                onChange={e => setForm(prev => ({ ...prev, isbn: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { isbn: e.target.value } : {}) }))}
                 placeholder="978-..."
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">UPC Code</label>
               <input type="text" value={form.upc_code || ""}
-                onChange={e => setForm(prev => ({ ...prev, upc_code: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { upc_code: e.target.value } : {}) }))}
                 placeholder="UPC barcode"
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Page Count</label>
               <input type="number" value={form.page_count || ""}
-                onChange={e => setForm(prev => ({ ...prev, page_count: e.target.value ? Number(e.target.value) : undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { page_count: Number(e.target.value) } : {}) }))}
                 placeholder="e.g., 32"
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Rating</label>
               <select value={form.rating || ""}
-                onChange={e => setForm(prev => ({ ...prev, rating: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { rating: e.target.value } : {}) }))}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500">
                 <option value="">Not Rated</option>
                 <option value="All Ages">All Ages</option>
@@ -555,7 +553,7 @@ function IssuesTab({ series }: IssuesTabProps) {
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Crossover Event</label>
               <input type="text" value={form.crossover_event || ""}
-                onChange={e => setForm(prev => ({ ...prev, crossover_event: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { crossover_event: e.target.value } : {}) }))}
                 placeholder="e.g., Secret Wars, Civil War"
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
@@ -589,7 +587,7 @@ function IssuesTab({ series }: IssuesTabProps) {
             <div className="col-span-2">
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Story Synopsis</label>
               <textarea value={form.story_synopsis || ""}
-                onChange={e => setForm(prev => ({ ...prev, story_synopsis: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { story_synopsis: e.target.value } : {}) }))}
                 rows={3}
                 placeholder="Summary of the story in this issue..."
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
@@ -787,28 +785,28 @@ function StoryArcsTab({ series }: StoryArcsTabProps) {
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Start Issue</label>
               <input type="text" value={form.start_issue_number || ""}
-                onChange={e => setForm(prev => ({ ...prev, start_issue_number: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { start_issue_number: e.target.value } : {}) }))}
                 placeholder="e.g., 129"
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">End Issue</label>
               <input type="text" value={form.end_issue_number || ""}
-                onChange={e => setForm(prev => ({ ...prev, end_issue_number: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { end_issue_number: e.target.value } : {}) }))}
                 placeholder="e.g., 137"
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Crossover Event Name</label>
               <input type="text" value={form.crossover_event_name || ""}
-                onChange={e => setForm(prev => ({ ...prev, crossover_event_name: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { crossover_event_name: e.target.value } : {}) }))}
                 placeholder="e.g., Secret Wars"
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Sequence Number</label>
               <input type="number" value={form.sequence_number || ""}
-                onChange={e => setForm(prev => ({ ...prev, sequence_number: e.target.value ? Number(e.target.value) : undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { sequence_number: Number(e.target.value) } : {}) }))}
                 placeholder="Order in series"
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
@@ -837,7 +835,7 @@ function StoryArcsTab({ series }: StoryArcsTabProps) {
             <div className="col-span-2">
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Description</label>
               <textarea value={form.description || ""}
-                onChange={e => setForm(prev => ({ ...prev, description: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { description: e.target.value } : {}) }))}
                 rows={3}
                 placeholder="Overview of this story arc..."
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
@@ -845,7 +843,7 @@ function StoryArcsTab({ series }: StoryArcsTabProps) {
             <div className="col-span-2">
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Skip Notes</label>
               <input type="text" value={form.skip_notes || ""}
-                onChange={e => setForm(prev => ({ ...prev, skip_notes: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { skip_notes: e.target.value } : {}) }))}
                 placeholder="Notes for readers who want to skip this arc"
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
@@ -995,7 +993,7 @@ function ReadingOrderTab() {
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Event Type</label>
               <select value={form.event_type || ""}
-                onChange={e => setForm(prev => ({ ...prev, event_type: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { event_type: e.target.value } : {}) }))}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500">
                 <option value="">Select type...</option>
                 <option value="crossover">Crossover Event</option>
@@ -1009,28 +1007,28 @@ function ReadingOrderTab() {
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Total Issues</label>
               <input type="number" value={form.total_issues || ""}
-                onChange={e => setForm(prev => ({ ...prev, total_issues: e.target.value ? Number(e.target.value) : undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { total_issues: Number(e.target.value) } : {}) }))}
                 placeholder="Total issue count across all series"
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Start Date</label>
               <input type="text" value={form.start_date || ""}
-                onChange={e => setForm(prev => ({ ...prev, start_date: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { start_date: e.target.value } : {}) }))}
                 placeholder="YYYY-MM-DD"
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">End Date</label>
               <input type="text" value={form.end_date || ""}
-                onChange={e => setForm(prev => ({ ...prev, end_date: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { end_date: e.target.value } : {}) }))}
                 placeholder="YYYY-MM-DD"
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div className="col-span-2">
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Description</label>
               <textarea value={form.description || ""}
-                onChange={e => setForm(prev => ({ ...prev, description: e.target.value || undefined }))}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { description: e.target.value } : {}) }))}
                 rows={3}
                 placeholder="Overview of this crossover event..."
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />

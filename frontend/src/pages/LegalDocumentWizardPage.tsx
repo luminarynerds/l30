@@ -3,7 +3,6 @@ import { useMutation } from '@tanstack/react-query'
 import {
   Scale,
   ChevronRight,
-  ChevronLeft,
   Loader2,
   CheckCircle,
   FileText,
@@ -21,12 +20,8 @@ import {
   submitWizardAnswer,
   completeWizard,
   requestWizardHelp,
-  type _FormFinderWizardResponse,
   type FormFinderResultsResponse,
   type FormFinderQuestion,
-  type _LegalForm,
-  type _LegalGuideSummary,
-  type _LegalFormPacketSummary,
 } from '@/api/legal-api'
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
@@ -672,7 +667,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
             {/* Question */}
             <QuestionCard
               question={wizardState.nextQuestion}
-              currentAnswer={wizardState.answers[wizardState.nextQuestion.slug]}
+              {...(wizardState.answers[wizardState.nextQuestion.slug] != null ? { currentAnswer: wizardState.answers[wizardState.nextQuestion.slug] } : {})}
               onAnswer={handleAnswer}
               submitting={isSubmitting}
             />

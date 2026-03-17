@@ -7,7 +7,6 @@ import {
   Loader2,
 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
-import type { Workshop } from '@/api/makerspace-api'
 import type { Event } from '@/api/events-api'
 import type { useMakerspace } from './useMakerspace'
 
@@ -41,7 +40,7 @@ const WorkshopsTab: React.FC<WorkshopsTabProps> = ({
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading workshops...</p>
         </div>
       ) : workshopsData?.items && workshopsData.items.length > 0 ? (
-        workshopsData.items.map((event: Workshop) => (
+        workshopsData.items.map((event) => (
           <div
             key={event.id}
             className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
@@ -66,7 +65,7 @@ const WorkshopsTab: React.FC<WorkshopsTabProps> = ({
                     </span>
                   )}
                 </div>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{event.short_description || event.description}</p>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{event.short_description ?? ''}</p>
                 <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                   <span className="flex items-center gap-1">
                     <Calendar aria-hidden="true" className="w-4 h-4" />
@@ -109,7 +108,7 @@ const WorkshopsTab: React.FC<WorkshopsTabProps> = ({
                   )}
                 </div>
               </div>
-              {event.registration_required ? (
+              {event.max_participants > 0 ? (
                 <button
                   onClick={() => setSelectedEvent(event as unknown as Event)}
                   className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors whitespace-nowrap"

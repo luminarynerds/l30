@@ -63,8 +63,8 @@ export default function MeetingsSection({
         const meetings = Array.isArray(data) ? data : (data.meetings || [])
         // Sort by scheduled_date descending
         meetings.sort(
-          (a: Record<string, string>, b: Record<string, string>) =>
-            new Date(b.scheduled_date).getTime() - new Date(a.scheduled_date).getTime()
+          (a: { scheduled_date?: string }, b: { scheduled_date?: string }) =>
+            new Date(b.scheduled_date ?? '').getTime() - new Date(a.scheduled_date ?? '').getTime()
         )
         setMeetings(meetings)
       }

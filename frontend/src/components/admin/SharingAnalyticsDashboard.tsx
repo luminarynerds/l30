@@ -306,7 +306,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
           title="Total Shares"
           value={data.total_shares}
           icon={Share2}
-          trend={data.shares_trend}
+          {...(data.shares_trend ? { trend: data.shares_trend } : {})}
           isDarkMode={isDarkMode}
         />
         <MetricCard

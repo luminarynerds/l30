@@ -63,7 +63,7 @@ export const PanicAlertProvider: React.FC<{
   const [activeAlerts, setActiveAlerts] = useState<PanicAlertList[]>([])
   const [activeAlertsLoading, setActiveAlertsLoading] = useState(false)
 
-  const [showButton, setShowButton] = useState(true)
+  const [showButton, _setShowButton] = useState(true)
   const [buttonPosition] = useState<'corner' | 'hidden'>('corner')
 
   const [isMobileDevice, setIsMobileDevice] = useState(false)

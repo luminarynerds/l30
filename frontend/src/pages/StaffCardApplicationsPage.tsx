@@ -15,7 +15,6 @@ import {
 import { useTranslation } from '@/i18n'
 
 function StatusBadge({ status }: { status: CardApplicationStatus }) {
-  const { t } = useTranslation()
   const styles = {
     pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
     under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',

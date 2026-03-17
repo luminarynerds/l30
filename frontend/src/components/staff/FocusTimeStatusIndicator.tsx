@@ -28,7 +28,6 @@ const WORK_TYPE_COLORS: Record<FocusWorkType, string> = {
  * Compact status indicator - Show in staff directory or list
  */
 const CompactIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) => {
-  const { t } = useTranslation()
   if (!status.in_focus_time) {
     return <span className="text-xs text-earth-600 dark:text-earth-300">Available</span>
   }

@@ -212,7 +212,6 @@ function ApplicationForm({ mode, onSuccess }: {
 // ============================================================================
 
 function StatusView({ app, onRefresh }: { app: AuthorApplication; onRefresh: () => void }) {
-  const _navigate = useNavigate()
   const status = app.application_status
 
   // Approved -> go to dashboard

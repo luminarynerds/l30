@@ -719,7 +719,7 @@ export default function SelectionListPage(): React.ReactElement {
                   >
                     <option value="">Select fund...</option>
                     {fundsData?.items.map((fund) => (
-                      <option key={fund.id} value={fund.id}>{fund.name} (${fund.current_balance.toLocaleString()} available)</option>
+                      <option key={fund.id} value={fund.id}>{fund.name} (${(fund.current_balance ?? 0).toLocaleString()} available)</option>
                     ))}
                   </select>
                 </div>

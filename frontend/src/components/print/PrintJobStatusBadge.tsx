@@ -101,5 +101,4 @@ export default function PrintJobStatusBadge({
   )
 }
 
-export { statusConfig }
 export type { StatusConfig }

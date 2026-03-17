@@ -34,13 +34,9 @@ import {
   CheckCircle,
   XCircle,
   AlertTriangle,
-  Clock,
-  BarChart3,
   ChevronLeft,
   ChevronRight,
-  Filter,
   Activity,
-  Settings,
   Wifi,
   WifiOff,
 } from "lucide-react"

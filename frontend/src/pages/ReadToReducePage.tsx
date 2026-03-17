@@ -92,7 +92,6 @@ const ICON_MAP: Record<string, React.ReactNode> = {
 }
 
 function ProgressRing({ progress, size = 60, strokeWidth = 6 }: { progress: number; size?: number; strokeWidth?: number }) {
-  const { t } = useTranslation()
   const radius = (size - strokeWidth) / 2
   const circumference = radius * 2 * Math.PI
   const offset = circumference - (progress / 100) * circumference

@@ -84,7 +84,6 @@ const motionTypeLabels: Record<string, string> = {
 };
 
 const StatusIcon = ({ status }: { status: string }) => {
-  const { t } = useTranslation()
   switch (status) {
     case "passed":
       return <CheckCircle2 className="h-4 w-4" />;

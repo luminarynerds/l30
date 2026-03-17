@@ -1,4 +1,4 @@
-import { fetchApi, isApiError } from '@/lib/api-client'
+import { fetchApi } from '@/lib/api-client'
 import type { CatalogItem } from '@/api/domains/catalog/catalog-api'
 
 export interface ReviewRecord {

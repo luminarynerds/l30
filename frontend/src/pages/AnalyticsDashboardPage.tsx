@@ -26,7 +26,6 @@ import { StatGrid } from '@/components/ui/StatGrid'
 import { useTranslation } from '@/i18n'
 
 function SectionHeader({ title, icon: Icon }: { title: string; icon: React.ElementType }) {
-  const { t } = useTranslation()
   return (
     <div className="flex items-center gap-2 mb-4">
       <Icon className="w-5 h-5 text-lsc-orange" />

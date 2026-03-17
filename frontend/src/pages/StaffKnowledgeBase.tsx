@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   BookOpen,
@@ -9,8 +9,6 @@ import {
   Bookmark,
   Flag,
   Zap,
-  BarChart3,
-  TrendingUp,
 } from 'lucide-react';
 import KnowledgeBaseSearch from '../components/knowledge-base/KnowledgeBaseSearch';
 import ArticleList from '../components/knowledge-base/ArticleList';

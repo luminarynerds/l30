@@ -105,6 +105,7 @@ export default function AchievementsPage() {
 
   // Get recently earned (last 7 days)
   const recentlyEarned = myAchievements?.filter(a => {
+    if (!a.earned_at) return false;
     const earnedDate = new Date(a.earned_at);
     const weekAgo = new Date();
     weekAgo.setDate(weekAgo.getDate() - 7);
@@ -191,8 +192,8 @@ export default function AchievementsPage() {
                 </h2>
                 <div className="flex gap-4 overflow-x-auto pb-2">
                   {recentlyEarned.map((achievement) => {
-                    const Icon = CATEGORY_ICONS[achievement.category] || Award;
-                    const colorClass = CATEGORY_COLORS[achievement.category] || 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-cream dark:bg-lsc-brown';
+                    const Icon = CATEGORY_ICONS[achievement.category ?? 'other'] || Award;
+                    const colorClass = CATEGORY_COLORS[achievement.category ?? 'other'] || 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-cream dark:bg-lsc-brown';
                     return (
                       <div
                         key={achievement.id}

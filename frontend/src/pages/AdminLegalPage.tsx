@@ -12,7 +12,6 @@ import {
   Plus,
   Search,
   Edit,
-  Trash2,
   CheckCircle,
   XCircle,
   Clock,
@@ -22,7 +21,6 @@ import {
   Phone,
   Globe,
   Shield,
-  RefreshCw,
   Eye,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -32,25 +30,16 @@ import {
   getLegalClinics,
   createLegalClinic,
   getLegalProviders,
-  createLegalProvider,
   getLegalForms,
-  createLegalForm,
   getLegalGuides,
   createLegalGuide,
   publishLegalGuide,
   getLegalCourts,
-  createCourt,
   getDeadlineRules,
   getLegalGlossaryTerms,
   getLegalReviewCycles,
   getLegalTopics,
-  type _LegalClinicSummary,
-  type _LegalProviderSummary,
-  type _LegalForm,
-  type _LegalGuideSummary,
   type LegalTopic,
-  type _DeadlineRule,
-  type _LegalGlossaryTerm,
 } from '@/api/legal-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'

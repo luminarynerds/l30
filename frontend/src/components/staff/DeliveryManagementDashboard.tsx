@@ -11,9 +11,7 @@ import {
   Loader2,
   Package,
   CheckCircle,
-  XCircle,
   Truck,
-  Clock,
 } from 'lucide-react'
 import {
   DeliveryRequest,

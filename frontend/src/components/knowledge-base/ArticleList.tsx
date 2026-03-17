@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, ThumbsUp, Bookmark } from 'lucide-react'
 import api from '../../api/api';

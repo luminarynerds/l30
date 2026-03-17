@@ -3,7 +3,7 @@
  *
  * Shows past migration jobs and allows starting new migrations.
  */
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Plus, RefreshCw } from 'lucide-react'
 import { StaffLayout } from '../components/staff/StaffLayout';
 import { migrationApi, type MigrationHistoryResponse } from '../api/migration-api'

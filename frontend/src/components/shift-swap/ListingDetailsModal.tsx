@@ -20,7 +20,7 @@ export const ListingDetailsModal: React.FC<Props> = ({
   listing,
   onClose,
   onClaim,
-  _onRefresh,
+  onRefresh: _onRefresh,
 }) => {
   const { t } = useTranslation()
   const [loading, setLoading] = useState(false)

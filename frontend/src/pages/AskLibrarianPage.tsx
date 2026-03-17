@@ -102,7 +102,7 @@ export default function AskLibrarianPage() {
         sender: "agent",
         text: response.response,
         timestamp: new Date(),
-        conversationId: response.session_id ? parseInt(response.session_id) : undefined,
+        ...(response.session_id ? { conversationId: parseInt(response.session_id) } : {}),
       };
 
       setChatSession((prev) => {

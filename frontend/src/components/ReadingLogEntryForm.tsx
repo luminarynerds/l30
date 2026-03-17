@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { Loader2, CheckCircle, BookOpen, Clock, Award } from 'lucide-react'
-import { createLogEntry, type ReadingRegistration, type ReadingProgram } from '@/api/api'
+import { createLogEntry, type ReadingRegistration, type ReadingProgram, type ReadingLogEntry } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/Button'
 import { useTranslation } from '@/i18n'
@@ -26,7 +26,7 @@ export default function ReadingLogEntryForm({
   const { token } = useAuth()
   const [mode, setMode] = useState<EntryMode>('quick')
   const [success, setSuccess] = useState(false)
-  const [successData, setSuccessData] = useState<Record<string, unknown> | null>(null)
+  const [successData, setSuccessData] = useState<ReadingLogEntry | null>(null)
 
   // Quick entry fields
   const [minutesRead, setMinutesRead] = useState<string>('')
@@ -40,7 +40,7 @@ export default function ReadingLogEntryForm({
   const [notes, setNotes] = useState<string>('')
 
   const mutation = useMutation({
-    mutationFn: (data: Record<string, unknown>) => createLogEntry(token!, data),
+    mutationFn: (data: Parameters<typeof createLogEntry>[1]) => createLogEntry(token!, data),
     onSuccess: (data) => {
       setSuccessData(data)
       setSuccess(true)
@@ -75,10 +75,10 @@ export default function ReadingLogEntryForm({
       minutes_read: parseInt(minutesRead || '0', 10),
       books_read: parseInt(booksRead || '0', 10),
       pages_read: parseInt(pagesRead || '0', 10),
-      title: title || undefined,
-      author: author || undefined,
-      rating: rating ? parseInt(rating, 10) : undefined,
-      notes: notes || undefined,
+      ...(title ? { title } : {}),
+      ...(author ? { author } : {}),
+      ...(rating ? { rating: parseInt(rating, 10) } : {}),
+      ...(notes ? { notes } : {}),
     })
   }
 

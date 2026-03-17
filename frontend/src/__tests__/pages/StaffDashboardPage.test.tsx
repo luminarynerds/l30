@@ -272,7 +272,7 @@ describe('StaffDashboardPage', () => {
 
       // Find and click dismiss button
       const dismissButtons = screen.getAllByLabelText(/Dismiss alert/i)
-      fireEvent.click(dismissButtons[0])
+      fireEvent.click(dismissButtons[0]!)
 
       // Alert should be dismissed
       await waitFor(() => {

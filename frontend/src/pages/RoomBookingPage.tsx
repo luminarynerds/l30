@@ -29,7 +29,6 @@ const ROOM_TYPE_LABELS: Record<string, string> = {
 }
 
 function formatSlotTime(isoString: string) {
-  const { t } = useTranslation()
   return new Date(isoString).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 }
 

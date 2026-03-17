@@ -26,7 +26,6 @@ import {
   BarChart3,
   Lock,
   LogOut,
-  RefreshCw,
   Loader,
   ChevronDown,
   ChevronUp,
@@ -35,12 +34,10 @@ import {
   Send,
   HardDrive,
   Shield,
-  TrendingUp,
   Calendar,
   Zap,
   AlertTriangle,
   Banknote,
-  X,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { getCurrentSession } from "@/api/domains/staff/cash-drawer-api"
@@ -48,7 +45,6 @@ import { useTranslation } from '@/i18n'
 
 // Cash Drawer Status Card for EOD integration
 function DrawerStatusCard() {
-  const { t } = useTranslation()
   const drawerQuery = useQuery({
     queryKey: ["eod-cash-drawer-status"],
     queryFn: async () => {

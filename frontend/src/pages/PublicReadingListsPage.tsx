@@ -117,7 +117,6 @@ function formatDate(dateString: string): string {
 
 // ListCard Component
 function ListCard({ list, isDark }: { list: PublicReadingListPreview; isDark: boolean }) {
-  const { t } = useTranslation()
   return (
     <Link
       to={`/public-reading-lists/${list.id}`}

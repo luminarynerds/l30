@@ -6,7 +6,7 @@
 
 import React, { useState } from 'react'
 
-interface Notification {
+export interface Notification {
   id: number
   user_id: number
   notification_type: string

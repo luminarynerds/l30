@@ -31,11 +31,8 @@ import {
   Music,
   Monitor,
   Loader2,
-  RefreshCw,
   AlertTriangle,
   CheckCircle,
-  Calendar,
-  ChevronRight,
   X,
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
@@ -45,7 +42,7 @@ type TabType = 'browse' | 'checkouts' | 'limits'
 
 export default function StreamingPage() {
   const { t } = useTranslation()
-  const { token, _user, isAuthenticated } = useAuth()
+  const { token, user: _user, isAuthenticated } = useAuth()
   const [activeTab, setActiveTab] = useState<TabType>('browse')
   const [loading, setLoading] = useState(true)
   const [dashboard, setDashboard] = useState<PatronStreamingDashboard | null>(null)
@@ -343,7 +340,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                             : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
                         }`}
                       >
-                        {item.service_name ? formatServiceName(item.service_name as unknown) : ''}
+                        {item.service_name ? formatServiceName(item.service_name as StreamingService) : ''}
                       </span>
                     </div>
                     {!item.is_available && (
@@ -442,7 +439,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                     Available on{' '}
                     <span className="font-medium">
                       {selectedItem.service_name
-                        ? formatServiceName(selectedItem.service_name as unknown)
+                        ? formatServiceName(selectedItem.service_name as StreamingService)
                         : 'streaming'}
                     </span>
                   </div>
@@ -470,7 +467,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                     className="px-4 py-3 border rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 flex items-center gap-2"
                   >
                     <ExternalLink className="w-5 h-5" />
-                    View on {selectedItem.service_name ? formatServiceName(selectedItem.service_name as unknown) : 'site'}
+                    View on {selectedItem.service_name ? formatServiceName(selectedItem.service_name as StreamingService) : 'site'}
                   </a>
                 )}
               </div>
@@ -544,7 +541,7 @@ function CheckoutsTab({
                   <div className="flex-1 min-w-0">
                     <h3 className="font-semibold text-earth-900 dark:text-earth-50">{checkout.item_title}</h3>
                     <p className="text-sm text-earth-600 dark:text-earth-300">
-                      {checkout.service_name ? formatServiceName(checkout.service_name as unknown) : ''} •{' '}
+                      {checkout.service_name ? formatServiceName(checkout.service_name as StreamingService) : ''} •{' '}
                       {checkout.item_content_type
                         ? formatContentType(checkout.item_content_type)
                         : ''}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   BarChart3, BookOpen, TrendingUp, Calendar, Award, Share2,
-  Flame, Users, PieChart, ArrowRight, Loader2
+  Flame, Users, PieChart, ArrowRight
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { EmptyState } from '../components/ui/EmptyState'

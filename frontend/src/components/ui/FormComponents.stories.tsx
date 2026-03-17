@@ -84,28 +84,6 @@ export const ErrorBrandVoice: FormErrorStory = {
    FORM HELPER STORIES
    =============================================== */
 
-const _formHelperMeta: Meta<typeof FormHelper> = {
-  title: 'Forms/Form Helper',
-  component: FormHelper,
-  tags: ['autodocs'],
-  parameters: {
-    layout: 'padded',
-    docs: {
-      description: {
-        component: `
-Reusable helper text component for form fields. Provides contextual hints and guidance to users.
-
-**Features:**
-- Optional help icon
-- Clear, readable text
-- Subtle styling that doesn't compete with labels
-- Dark mode support
-        `,
-      },
-    },
-  },
-};
-
 export const HelperDefault: StoryObj<typeof FormHelper> = {
   args: {
     text: 'Enter your email address to receive updates',
@@ -144,28 +122,6 @@ export const HelperLongText: StoryObj<typeof FormHelper> = {
    FORM SUCCESS STORIES
    =============================================== */
 
-const _formSuccessMeta: Meta<typeof FormSuccess> = {
-  title: 'Forms/Form Success',
-  component: FormSuccess,
-  tags: ['autodocs'],
-  parameters: {
-    layout: 'padded',
-    docs: {
-      description: {
-        component: `
-Success indicator for valid form fields. Shows when a field passes validation.
-
-**Features:**
-- Check icon with optional message
-- Proper ARIA attributes (\role="status"\)
-- Brand-aligned success colors
-- Screen reader accessible even without visible message
-        `,
-      },
-    },
-  },
-};
-
 export const SuccessWithMessage: StoryObj<typeof FormSuccess> = {
   args: {
     message: 'Looks good!',
@@ -199,46 +155,6 @@ export const SuccessDetailedMessage: StoryObj<typeof FormSuccess> = {
 /* ===============================================
    VALIDATED INPUT STORIES
    =============================================== */
-
-const _validatedInputMeta: Meta<typeof ValidatedInput> = {
-  title: 'Forms/Validated Input',
-  component: ValidatedInput,
-  tags: ['autodocs'],
-  parameters: {
-    layout: 'padded',
-    docs: {
-      description: {
-        component: `
-Input component with inline validation feedback. Supports on-blur validation, success states, error messages, and helper text.
-
-**Features:**
-- Real-time validation feedback
-- Success/error state indicators
-- Helper text
-- Character counter
-- Password visibility toggle
-- Fully accessible with ARIA attributes
-- Brand-aligned styling
-- Dark mode support
-
-**Accessibility:**
-- Proper label association
-- ARIA invalid state
-- ARIA described-by for errors and helper text
-- Required field indicator
-- Focus management
-        `,
-      },
-    },
-  },
-  decorators: [
-    (Story) => (
-      <div className="max-w-md">
-        <Story />
-      </div>
-    ),
-  ],
-};
 
 export const InputBasic: StoryObj<typeof ValidatedInput> = {
   render: () => {

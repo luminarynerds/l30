@@ -127,7 +127,7 @@ describe('useAutoSave Hook', () => {
   describe('Auto-Save After Delay', () => {
     it('calls save function after delay', async () => {
       const onSave = vi.fn().mockResolvedValue(undefined)
-      const { _result, rerender } = renderHook(
+      const { result: _result, rerender } = renderHook(
         ({ data }) => useAutoSave({ data, onSave, delay: 2000 }),
         { initialProps: { data: 'initial' } }
       )
@@ -532,7 +532,7 @@ describe('useAutoSave Hook', () => {
       const onSave = vi.fn().mockImplementation(
         () => new Promise((resolve) => setTimeout(resolve, 100))
       )
-      const { _result, rerender, unmount } = renderHook(
+      const { result: _result, rerender, unmount } = renderHook(
         ({ data }) => useAutoSave({ data, onSave, delay: 1000 }),
         { initialProps: { data: 'initial' } }
       )

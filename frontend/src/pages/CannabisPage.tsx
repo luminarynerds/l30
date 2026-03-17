@@ -1451,7 +1451,6 @@ function CannabisContent(): React.ReactElement {
 // ============================================================================
 
 export default function CannabisPage(): React.ReactElement {
-  const { t } = useTranslation()
   const { isAuthenticated } = useAuth()
   const [isVerified, setIsVerified] = useState<boolean | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)

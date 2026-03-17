@@ -20,7 +20,7 @@ const createMockItem = (overrides?: Partial<CatalogItem>): CatalogItem => ({
   barcode: '123456789',
   created_at: '2023-01-01T00:00:00Z',
   ...overrides,
-})
+} as CatalogItem)
 
 describe('ItemAvailability', () => {
   describe('getLocationDetails', () => {

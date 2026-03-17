@@ -21,6 +21,7 @@ import { useTranslation } from '@/i18n'
 interface OnboardingForProbation {
   id: number
   probation_status?: string
+  probation_start_date?: string
   probation_end_date?: string
   notes?: string
 }

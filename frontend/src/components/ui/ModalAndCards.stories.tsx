@@ -349,49 +349,6 @@ export const FormExample: StoryObj<typeof Modal> = {
    STAT CARD STORIES
    =============================================== */
 
-const _statCardMeta: Meta<typeof StatCard> = {
-  title: 'Components/StatCard',
-  component: StatCard,
-  tags: ['autodocs'],
-  parameters: {
-    layout: 'padded',
-    docs: {
-      description: {
-        component: `
-Statistic card component for displaying key metrics.
-
-**Features:**
-- Icon with colored background
-- Title and value display
-- Optional trend indicator (positive/negative)
-- Multiple color variants
-- Clickable variant (becomes button)
-- Dark mode support
-
-**Colors:**
-- \blue\: Default
-- \green\: Success/positive metrics
-- \orange\: Warning/attention metrics
-- \red\: Error/critical metrics
-- \purple\: Special/featured metrics
-
-**Use Cases:**
-- Dashboard statistics
-- Analytics displays
-- Key performance indicators
-- User metrics
-        `,
-      },
-    },
-  },
-  argTypes: {
-    color: {
-      control: 'select',
-      options: ['blue', 'green', 'orange', 'red', 'purple'],
-    },
-  },
-};
-
 export const StatCardBasic: StoryObj<typeof StatCard> = {
   args: {
     title: 'Total Checkouts',

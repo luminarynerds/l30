@@ -14,7 +14,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { API_BASE } from '@/api/types';
 import {
-  _BarChart, Bar, LineChart, Line, XAxis, YAxis,
+  BarChart, LineChart, Line, XAxis, YAxis,
   CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
 import { BookOpen, Target, Calendar, Award, Zap } from 'lucide-react';

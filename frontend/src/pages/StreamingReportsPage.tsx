@@ -7,6 +7,8 @@ import {
   CollectionDevelopmentReport,
   formatServiceName,
   formatContentType,
+  type StreamingService,
+  type StreamingContentType,
 } from '../api/streaming-api'
 import {
   FileText,
@@ -17,7 +19,6 @@ import {
   Headphones,
   BookOpen,
   Download,
-  Calendar,
   Loader2,
   BarChart3,
   PieChart,
@@ -33,10 +34,10 @@ export default function StreamingReportsPage() {
   const [startDate, setStartDate] = useState(() => {
     const date = new Date()
     date.setMonth(date.getMonth() - 3)
-    return date.toISOString().split('T')[0]
+    return date.toISOString().split('T')[0] ?? ''
   })
   const [endDate, setEndDate] = useState(() => {
-    return new Date().toISOString().split('T')[0]
+    return new Date().toISOString().split('T')[0] ?? ''
   })
 
   const fetchReport = useCallback(async () => {
@@ -192,8 +193,8 @@ export default function StreamingReportsPage() {
                         <div>
                           <p className="font-medium text-earth-900 dark:text-earth-50 text-sm">{title.title}</p>
                           <p className="text-xs text-earth-600 dark:text-earth-300">
-                            {title.service && formatServiceName(title.service as unknown)} •{' '}
-                            {title.content_type && formatContentType(title.content_type as unknown)}
+                            {title.service && formatServiceName(title.service as StreamingService)} •{' '}
+                            {title.content_type && formatContentType(title.content_type as StreamingContentType)}
                           </p>
                         </div>
                       </div>
@@ -221,7 +222,7 @@ export default function StreamingReportsPage() {
                       <div key={service} className="space-y-2">
                         <div className="flex justify-between items-center">
                           <span className="font-medium text-earth-900 dark:text-earth-50">
-                            {formatServiceName(service as unknown)}
+                            {formatServiceName(service as StreamingService)}
                           </span>
                           <span className="text-earth-600 dark:text-earth-300">${cost.toLocaleString()}</span>
                         </div>
@@ -292,7 +293,7 @@ export default function StreamingReportsPage() {
                       <div key={type.content_type} className="space-y-2">
                         <div className="flex justify-between items-center">
                           <span className="font-medium text-earth-900 dark:text-earth-50">
-                            {formatContentType(type.content_type as unknown)}
+                            {formatContentType(type.content_type as StreamingContentType)}
                           </span>
                           <span className="text-earth-600 dark:text-earth-300">{type.checkouts} checkouts</span>
                         </div>
@@ -327,7 +328,7 @@ export default function StreamingReportsPage() {
                   >
                     <div>
                       <p className="text-sm text-earth-600 dark:text-earth-300">
-                        {formatServiceName(service as unknown)}
+                        {formatServiceName(service as StreamingService)}
                       </p>
                       <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">{patrons}</p>
                       <p className="text-sm text-earth-600 dark:text-earth-300">unique patrons</p>
@@ -358,7 +359,7 @@ export default function StreamingReportsPage() {
                     <p className="font-medium">Top Performing Content</p>
                     <p>
                       {report.most_active_content_types[0]?.content_type
-                        ? formatContentType(report.most_active_content_types[0].content_type as unknown)
+                        ? formatContentType(report.most_active_content_types[0].content_type as StreamingContentType)
                         : 'N/A'}{' '}
                       content is your most popular category with{' '}
                       {report.most_active_content_types[0]?.checkouts || 0} checkouts.

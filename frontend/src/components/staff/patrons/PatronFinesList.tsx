@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AlertCircle, Clock, DollarSign } from 'lucide-react'
 import { listFines, type Fine } from '@/api/staff-api'
 import { getAccessToken } from '@/utils/tokenStore'

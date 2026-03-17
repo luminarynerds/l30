@@ -12,8 +12,6 @@ import {
   RefreshCw,
   Loader2,
   Plus,
-  Search,
-  Filter,
   Eye,
   Clock,
   Scale,
@@ -96,7 +94,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
   const [stats, setStats] = useState<LEStats | null>(null)
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
-  const [_searchQuery, setSearchQuery] = useState("")
+  const [_searchQuery, _setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("")
   // ========== DETAIL PANEL STATE ==========
   const [selectedRequest, setSelectedRequest] = useState<LawEnforcementRequestDetail | null>(null)
@@ -298,28 +296,6 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
     await fetchRequestDetail(request.id)
     await fetchChecklist(request.id)
     await fetchAuditLog(request.id)
-  }
-
-  const _handleEditRequest = async (updates: Partial<LawEnforcementRequest>) => {
-    if (!token || !selectedRequest) return
-    try {
-      const response = await fetch(`${API_BASE}/law-enforcement/requests/${selectedRequest.id}`, {
-        method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(updates),
-      })
-      if (!response.ok) throw new Error("Failed to update request")
-      toast.success("Request updated successfully")
-      setShowEditModal(false)
-      setEditRequest(null)
-      await fetchRequestDetail(selectedRequest.id)
-      fetchRequests()
-    } catch (error: unknown) {
-      toast.error(t('admin.adminLawEnforcement.failedToUpdateRequest'))
-    }
   }
 
   const handleWorkflowAction = async (

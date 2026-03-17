@@ -4,13 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
@@ -59,7 +52,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
 
   const createMutation = useMutation({
     mutationFn: (data: CreateOnboardingData) => onboardingApi.createOnboarding(data),
-    onSuccess: (data) => {
+    onSuccess: (_data) => {
       toast.success('Onboarding created successfully');
       onSuccess?.();
       navigate('/staff');

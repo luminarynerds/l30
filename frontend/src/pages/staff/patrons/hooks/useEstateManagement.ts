@@ -99,7 +99,7 @@ export function useEstateManagement(): UseEstateManagementReturn {
   const handleResolveEstate = useCallback(async (token: string, patronId: number) => {
     setIsResolvingEstate(true)
     try {
-      await markEstateResolved(token, patronId, { notes: estateResolutionNotes || undefined })
+      await markEstateResolved(token, patronId, estateResolutionNotes || '')
       toast.success("Estate marked as resolved")
       setShowEstatePanel(false)
       setEstateResolutionNotes("")

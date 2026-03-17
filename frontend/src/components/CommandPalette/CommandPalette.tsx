@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Search, _ArrowRight, CornerDownLeft, Command,
+  Search, CornerDownLeft,
   X, Clock, BookOpen, Users, Settings, BarChart3,
   ArrowRightLeft, ShoppingCart, GraduationCap, Radio,
   AlertTriangle, Wrench, Inbox, Shield, Package, TrendingUp
