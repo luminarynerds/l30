@@ -12,6 +12,8 @@ import {
   catalogItemLink,
 } from '../utils/catalogHelpers'
 import { getMoodTags } from '../utils/catalogItemUtils'
+import { SHELF_TOP_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfStatusMap'
+import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
 
 // ---------------------------------------------------------------------------
 // CatalogGridCard
@@ -46,9 +48,11 @@ interface CatalogGridCardProps {
   item: CatalogItem
   /** Content source identifier (e.g. 'local', 'indie', 'overdrive'). */
   source?: string
+  /** User's shelf status for this item, if any. */
+  shelfStatus?: string
 }
 
-export default function CatalogGridCard({ item, source }: CatalogGridCardProps) {
+export default function CatalogGridCard({ item, source, shelfStatus }: CatalogGridCardProps) {
   const [imageError, setImageError] = useState(false)
   const moods = getMoodTags(item.id, item.subjects ?? null)
   // Prefer primary uploaded image, then first uploaded image, then cover_url
@@ -58,6 +62,11 @@ export default function CatalogGridCard({ item, source }: CatalogGridCardProps) 
   const color = statusColor(item.status)
   // Placeholder icon — the cover image is the primary visual
 
+  const shelfBorderClass = shelfStatus
+    ? SHELF_TOP_BORDER_COLORS[shelfStatus as ShelfStatus] || ''
+    : ''
+  const shelfLabel = shelfStatus ? SHELF_STATUS_LABELS[shelfStatus as ShelfStatus] : undefined
+
   return (
     <Link
       to={catalogItemLink(item.id, item.title, source)}
@@ -66,8 +75,10 @@ export default function CatalogGridCard({ item, source }: CatalogGridCardProps) 
         'hover:-translate-y-0.5 hover:shadow-lg',
         'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
         'dark:focus:ring-offset-lsc-dark',
+        shelfStatus && 'border-t-[3px]',
+        shelfBorderClass,
       )}
-      aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${statusLabel(item.status)}`}
+      aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${statusLabel(item.status)}${shelfLabel ? `, ${shelfLabel}` : ''}`}
     >
       {/* Cover image with frosted-glass status badge */}
       <div className="relative w-full aspect-[2/3] rounded-2xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2">
