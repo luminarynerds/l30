@@ -4,7 +4,7 @@
  */
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Search,
   BookOpen,
@@ -29,9 +29,11 @@ import {
   borrowEbook,
   joinWaitlist,
   generateSlug,
+  getDiscoveryPage,
   type IndieEbookPublic,
   type ContentRating,
 } from '@/api/indie-api'
+import FeaturedBookHero from '@/components/indie/FeaturedBookHero'
 
 import { getRatingInfo } from '@/utils/content-ratings'
 
@@ -195,6 +197,13 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
 export default function IndieCatalogPage(): React.ReactElement {
   const { user } = useAuth()
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
+
+  const { data: discoveryData } = useQuery({
+    queryKey: ['indie-discovery'],
+    queryFn: getDiscoveryPage,
+  })
+  const featuredBook = discoveryData?.featured?.[0]
 
   const [searchQuery, setSearchQuery] = useState('')
   const [submittedQuery, setSubmittedQuery] = useState('')
@@ -270,6 +279,14 @@ export default function IndieCatalogPage(): React.ReactElement {
           </p>
         )}
       </div>
+
+      {/* Featured Book Hero */}
+      {featuredBook && (
+        <FeaturedBookHero
+          book={featuredBook}
+          onBookClick={(slug) => navigate(`/indie/book/${slug}`)}
+        />
+      )}
 
       {/* Become an Author CTA */}
       <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
