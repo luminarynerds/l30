@@ -12,6 +12,26 @@ We're looking for **10 libraries** to launch this with us.
 
 ---
 
+## Why Now
+
+Baker & Taylor is gone. Boundless shut down in December with weeks of notice and no way for patrons to export their reading history. Hundreds of libraries scrambled to migrate digital collections overnight — some lost access for weeks.
+
+That was one vendor. One shutdown. And it exposed how fragile the entire model is.
+
+Meanwhile, the vendors that remain are getting more expensive, not less:
+
+- **OverDrive** licenses for a single popular ebook cost **$30–65**, expire after 24 months or 26 checkouts, and generate zero revenue for the library.
+- **Hoopla's** pay-per-use model has become so unpredictable that systems like Siouxland Libraries are dropping it entirely.
+- **Clarivate/ProQuest** is pushing academic libraries toward subscription-only access — no more owning what you buy.
+
+Legislators see it too. The D.C. Council is advancing the Library E-book Pricing Fairness Amendment Act, which would ban embargo windows, price gouging, and publisher NDAs. Massachusetts passed a similar bill unanimously in the Senate. At least ten states are moving on "Freedom to Read" legislation.
+
+The industry has a name for what's happening: **platform enshittification** — vendors offer massive value to get libraries locked in, then pivot to aggressive profit extraction once there's no alternative.
+
+Indie Vault is the alternative that sidesteps all of it. Indie authors *want* to be in libraries. They'll accept $0.25 per borrow gladly — it's exposure, income, and legitimacy they can't get from Amazon's algorithm. You don't need to negotiate with the Big Five. You don't need a $50,000 digital materials budget. You need $250 and a willingness to try something different.
+
+---
+
 ## The Deal
 
 | What You Commit | What You Get |
@@ -45,9 +65,10 @@ You're not buying software. You're seeding a self-sustaining local author econom
 ### The catalog
 
 - Access to the full MetisLib indie ebook network — every author on the platform
-- Full MARC cataloging for every indie title (LCSH subjects, Dewey, call numbers)
-- Indie titles appear in your catalog alongside your existing collection
-- Staff curation tools: featured books, staff picks, collections
+- **Full MARC records** for every indie title (LCSH subjects, Dewey, call numbers) — import directly into your ILS
+- Indie titles appear in your OPAC and discovery layer alongside your existing collection, not in a separate app
+- Compatible with SirsiDynix, Koha, Evergreen, Polaris, and any system that ingests MARC
+- Staff curation tools: featured books, staff picks, themed collections
 
 ### The money part
 
@@ -58,9 +79,10 @@ You're not buying software. You're seeding a self-sustaining local author econom
 
 ### The author pipeline
 
-- Authors register, submit ebooks, and get AI + staff review
+- Authors register, submit ebooks, and get **AI-assisted quality review** — metadata extraction, content classification, and accessibility scanning happen automatically before staff ever see the submission
 - You control what enters your collection — nothing goes live without librarian approval
-- Content ratings, accessibility reviews, and public domain detection built in
+- Content ratings, reading level detection, and public domain identification built in
+- **No patron data leaves your library** — Indie Vault doesn't track reading behavior, sell analytics, or feed an ad model
 - Authors get a dashboard with earnings, analytics, and payout settings
 
 ---
@@ -74,7 +96,7 @@ You're not buying software. You're seeding a self-sustaining local author econom
 | Staff time | ~2 hours to set up | We handle the technical side |
 | Ongoing cost | $0 | Pool is replenished by Vault sales and subscriptions |
 
-**Compare that to OverDrive:** A single popular ebook license costs $30-65, expires after 24 months or 26 checkouts, and the library gets zero revenue. Your $250 seeds an entire indie catalog that pays for itself.
+**For context:** Your $250 buys 2,000 patron borrows — each one paying an indie author. That same $250 spent on OverDrive buys you 4–8 ebook licenses that expire in two years and generate nothing.
 
 ---
 
@@ -82,13 +104,14 @@ You're not buying software. You're seeding a self-sustaining local author econom
 
 This is a good fit if:
 
-- Your patrons ask about local or indie authors
-- Your Friends group wants a project beyond used book sales
-- You want a new line item for your annual report that shows community impact
-- You're applying for IMLS, NEA, or state innovation grants (this is catnip for grant reviewers)
-- You want to be first, not tenth
+- You just survived the Boundless shutdown and you're rethinking vendor dependency
+- Your patrons ask about local or indie authors and you have nothing to offer them
+- Your Friends group wants a project with visible community impact — not just used book sales
+- You want a new line item for your annual report that shows authors paid, borrows served, and revenue generated
+- You're applying for IMLS, NEA, or state innovation grants (a self-sustaining indie author economy is exactly what grant reviewers want to fund)
+- You want to be part of the legislative conversation — the D.C. bill and the Massachusetts commission are looking for proof that alternative models work
 
-This is **not** a replacement for OverDrive/Libby. It's the complement — the part of your collection that OverDrive will never serve.
+This is **not** a replacement for OverDrive/Libby. It's the complement — the part of your collection that the Big Five will never serve and OverDrive will never prioritize.
 
 ---
 
@@ -116,9 +139,11 @@ When the Founding Ten is full, it's full. The next cohort won't get the match, t
 
 ## About the Sponsor
 
-**Luminary Nerds** is a consulting group specializing in library technology. We believe libraries should own their tools, not rent them. The Founding Ten match is our investment in proving that indie author support can be self-sustaining, library-controlled, and author-fair.
+**Luminary Nerds** is a consulting group specializing in library technology. We believe libraries should own their tools, not rent them — and we've watched too many libraries learn that lesson the hard way in the last six months.
 
-This isn't charity. It's a bet that 10 libraries can prove a model that changes how indie authors and libraries work together.
+The Founding Ten match is our investment in proving that indie author support can be self-sustaining, library-controlled, and author-fair. The Palace Project proved open-source can work at scale. The D.C. Council proved legislators will fight for fair licensing. Now we need 10 libraries to prove that the indie author economy doesn't need the Big Five at all.
+
+This isn't charity. It's a bet — and the timing has never been better.
 
 ---
 
