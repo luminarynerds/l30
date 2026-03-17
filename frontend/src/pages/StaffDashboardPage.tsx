@@ -719,30 +719,28 @@ export default function StaffDashboardPage(): React.ReactElement {
                       </>
                     )}
                   </div>
+                  {peakInsights.isPeakNow && (
+                    <div className="mt-4 rounded-xl bg-earth-50 dark:bg-earth-900/30 p-4 border border-earth-200 dark:border-earth-700">
+                      <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('staffDashboard.deferredUntilAfterRush')}</p>
+                      <ul className="text-sm space-y-1 text-lsc-dark/70 dark:text-lsc-cream/80">
+                        {NON_URGENT_TASKS.map((task) => (
+                          <li key={task}>• {task}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  <div className="mt-4 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 p-4">
+                    <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Peak shortcuts</p>
+                    <div className="flex flex-wrap gap-2">
+                      {quickPeakActions.map((shortcut) => (
+                        <Link key={shortcut.path} to={shortcut.path} className="px-3 py-1.5 rounded-full text-sm bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 transition-colors">
+                          {shortcut.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
                 </>
               )}
-            </div>
-
-            {peakInsights.isPeakNow && (
-              <div className="rounded-xl bg-earth-50 dark:bg-earth-900/30 p-4 border border-earth-200 dark:border-earth-700">
-                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('staffDashboard.deferredUntilAfterRush')}</p>
-                <ul className="text-sm space-y-1 text-lsc-dark/70 dark:text-lsc-cream/80">
-                  {NON_URGENT_TASKS.map((task) => (
-                    <li key={task}>• {task}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <div className="rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 p-4">
-              <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Peak shortcuts</p>
-              <div className="flex flex-wrap gap-2">
-                {quickPeakActions.map((shortcut) => (
-                  <Link key={shortcut.path} to={shortcut.path} className="px-3 py-1.5 rounded-full text-sm bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 transition-colors">
-                    {shortcut.label}
-                  </Link>
-                ))}
-              </div>
             </div>
 
             {peakInsights.survivedRush && (
