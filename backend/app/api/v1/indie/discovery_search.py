@@ -3,9 +3,6 @@ Indie Author Discovery - Search & Browse Endpoints
 
 Provides public discovery endpoints for searching and browsing indie ebooks.
 Includes book details, genre pages, collections, feeds, and sitemaps.
-
-Supports MetisLib platform backend (when metislib_enabled=True)
-with automatic fallback to local database queries.
 """
 
 import logging
@@ -20,14 +17,11 @@ from sqlalchemy import select, func, or_, and_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from ....core.config import get_settings
 from ....core.database import get_db
 from ....models.indie_author import (
     IndieAuthor, IndieEbook,
     AuthorVerificationStatus, EbookSubmissionStatus, ContentRating
 )
-from ....services.metislib_client import get_metislib_client
-from ....services.metislib_errors import MetisLibError, MetisLibNotFound, MetisLibUnavailable
 
 logger = logging.getLogger(__name__)
 
@@ -225,19 +219,7 @@ async def get_book_detail(
     """Get full book details for SEO-friendly public page."""
     ebook_id = parse_slug_id(slug)
 
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        try:
-            return await client.get_ebook(ebook_id)
-        except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Book not found")
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-
-    # --- Local DB fallback ---
+    # Always use local DB
     ebook = await get_approved_ebook(db, ebook_id)
 
     return BookDetailResponse(
@@ -292,28 +274,7 @@ async def get_book_recommendations(
     """Get recommended similar books"""
     ebook_id = parse_slug_id(slug)
 
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        try:
-            # Get the ebook to determine genre for similarity search
-            ebook_data = await client.get_ebook(ebook_id)
-            genre = ebook_data.get("genre")
-            filters = {}
-            if genre:
-                filters["genre"] = genre
-            result = await client.search_catalog(filters=filters, per_page=limit + 1)
-            # Filter out the source ebook
-            items = [item for item in result.get("items", []) if item.get("id") != ebook_id][:limit]
-            return items
-        except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Book not found")
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-
-    # --- Local DB fallback ---
+    # Always use local DB
     ebook = await get_approved_ebook(db, ebook_id)
 
     base_filter = and_(
@@ -355,19 +316,7 @@ async def get_author_profile(
     """Get full author profile for SEO-friendly public page."""
     author_id = parse_slug_id(slug)
 
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        try:
-            return await client.get_author(author_id)
-        except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Author not found")
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-
-    # --- Local DB fallback ---
+    # Always use local DB
     author = await get_verified_author(db, author_id)
 
     return AuthorProfileResponse(
@@ -397,19 +346,7 @@ async def get_author_books(
     """Get all public books by an author"""
     author_id = parse_slug_id(slug)
 
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        try:
-            return await client.get_author_books(author_id, page=page, per_page=per_page)
-        except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Author not found")
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-
-    # --- Local DB fallback ---
+    # Always use local DB
     await get_verified_author(db, author_id)
 
     result = await db.execute(
@@ -437,35 +374,7 @@ async def get_discovery_page(
     db: AsyncSession = Depends(get_db)
 ):
     """Get discovery landing page data with featured, trending, and new arrivals."""
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        try:
-            import asyncio
-            featured_task = client.get_featured()
-            trending_task = client.get_trending(limit=8)
-            genres_task = client.list_genres()
-            # Run concurrently
-            featured_data, trending_data, genres_data = await asyncio.gather(
-                featured_task, trending_task, genres_task
-            )
-            # Get new arrivals and staff picks via catalog search
-            new_data = await client.search_catalog(per_page=8)
-            return {
-                "featured": featured_data.get("items", []) if isinstance(featured_data, dict) else featured_data,
-                "trending": trending_data.get("items", []) if isinstance(trending_data, dict) else trending_data,
-                "new_arrivals": new_data.get("items", []) if isinstance(new_data, dict) else new_data,
-                "staff_picks": [],
-                "popular_genres": genres_data if isinstance(genres_data, list) else genres_data.get("items", []),
-                "total_books": new_data.get("total", 0) if isinstance(new_data, dict) else 0,
-                "total_authors": 0
-            }
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-
-    # --- Local DB fallback ---
+    # Always use local DB
     base_filter = and_(
         IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
         IndieEbook.lending_enabled == True
@@ -592,29 +501,7 @@ async def get_genre_page(
     db: AsyncSession = Depends(get_db)
 ):
     """Get books by genre for SEO-friendly genre pages."""
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        try:
-            result = await client.search_catalog(filters={"genre": genre}, page=page, per_page=per_page)
-            items = result.get("items", [])
-            total = result.get("total", len(items))
-            return {
-                "genre": genre,
-                "description": GENRE_DESCRIPTIONS.get(genre),
-                "books": items,
-                "total": total,
-                "page": page,
-                "per_page": per_page,
-                "pages": (total + per_page - 1) // per_page if total > 0 else 0,
-                "related_genres": RELATED_GENRES.get(genre, [])
-            }
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-
-    # --- Local DB fallback ---
+    # Always use local DB
     safe_genre = genre.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     base_filter = and_(
         IndieEbook.genre.ilike(f"%{safe_genre}%"),
@@ -664,17 +551,7 @@ async def list_genres(
     db: AsyncSession = Depends(get_db)
 ):
     """List all genres with book counts"""
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        try:
-            return await client.list_genres()
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-
-    # --- Local DB fallback ---
+    # Always use local DB
     base_filter = and_(
         IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
         IndieEbook.lending_enabled == True
@@ -699,7 +576,7 @@ async def list_genres(
 
 
 # ============================================================================
-# Sitemap (always local - generates XML from DB, no MetisLib equivalent)
+# Sitemap (generates XML from DB)
 # ============================================================================
 
 @router.get("/sitemap.xml", response_class=Response)

@@ -442,7 +442,7 @@ export async function uploadEbookFile(ebookId: number, file: File): Promise<File
   formData.append('file', file)
 
   const token = getAccessToken()
-  const res = await fetch(`/indie/ebooks/mine/${ebookId}/upload`, {
+  const res = await fetch(`${API_BASE}/indie/ebooks/mine/${ebookId}/upload`, {
     method: 'POST',
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: formData,
@@ -1972,7 +1972,7 @@ export async function getApplicationQueue(page = 1, perPage = 20): Promise<{
   page: number
   per_page: number
 }> {
-  return fetchApi(`/api/v1/indie/application/queue?page=${page}&per_page=${perPage}`, {
+  return fetchApi(`/indie/application/queue?page=${page}&per_page=${perPage}`, {
     headers: { Authorization: `Bearer ${getAccessToken()}` },
   })
 }
@@ -1981,7 +1981,7 @@ export async function scheduleReviewCall(authorId: number, data: {
   scheduled_at: string
   meeting_url: string
 }): Promise<void> {
-  return fetchApi(`/api/v1/indie/application/${authorId}/schedule-call`, {
+  return fetchApi(`/indie/application/${authorId}/schedule-call`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${getAccessToken()}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
@@ -1989,7 +1989,7 @@ export async function scheduleReviewCall(authorId: number, data: {
 }
 
 export async function recordCallNotes(authorId: number, notes: string): Promise<void> {
-  return fetchApi(`/api/v1/indie/application/${authorId}/call-notes`, {
+  return fetchApi(`/indie/application/${authorId}/call-notes`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${getAccessToken()}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ notes }),
@@ -1997,7 +1997,7 @@ export async function recordCallNotes(authorId: number, notes: string): Promise<
 }
 
 export async function markNoShow(authorId: number): Promise<void> {
-  return fetchApi(`/api/v1/indie/application/${authorId}/no-show`, {
+  return fetchApi(`/indie/application/${authorId}/no-show`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${getAccessToken()}` },
   })
@@ -2009,7 +2009,7 @@ export async function decideApplication(authorId: number, data: {
   notes?: string
   rejection_type?: 'content_violation' | 'suspected_fraud'
 }): Promise<void> {
-  return fetchApi(`/api/v1/indie/application/${authorId}/decide`, {
+  return fetchApi(`/indie/application/${authorId}/decide`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${getAccessToken()}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
@@ -2017,7 +2017,7 @@ export async function decideApplication(authorId: number, data: {
 }
 
 export function getManuscriptDownloadUrl(authorId: number): string {
-  return `/api/v1/indie/application/${authorId}/manuscript`
+  return `${API_BASE}/indie/application/${authorId}/manuscript`
 }
 
 // ==================== Staff Author Lists ====================
