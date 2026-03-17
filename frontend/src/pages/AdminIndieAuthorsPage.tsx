@@ -32,7 +32,7 @@ export default function AdminIndieAuthorsPage() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
 
-  const { data, isLoading } = useQuery<AuthorListResponse>({
+  const { data, isLoading, error } = useQuery<AuthorListResponse>({
     queryKey: ['indie-admin-authors', page, search, statusFilter],
     queryFn: () => {
       const params = new URLSearchParams({ page: String(page), page_size: '20' })
@@ -105,6 +105,12 @@ export default function AdminIndieAuthorsPage() {
             <option value="rejected">Rejected</option>
           </select>
         </div>
+
+        {error && (
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-4 text-red-700 dark:text-red-300">
+            <strong>Error:</strong> {error instanceof Error ? error.message : 'Failed to load authors'}
+          </div>
+        )}
 
         {isLoading ? (
           <div className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-400" /></div>
