@@ -81,7 +81,7 @@ class IndieLendingService:
                 notes=f"Checkout of '{ebook.title}' by user #{user_id}"
             )
         except Exception as e:
-            logger.error(f"Failed to create royalty transaction for borrow {borrow.id}: {e}")
+            logger.error("Failed to create royalty transaction for borrow %s: %s", borrow.id, e)
             # Don't fail the borrow if royalty tracking fails
             pass
 
@@ -141,7 +141,7 @@ class IndieLendingService:
             waitlist_entry.notified_at = datetime.now(timezone.utc)
             waitlist_entry.notification_expires_at = datetime.now(timezone.utc) + timedelta(hours=48)
             await db.commit()
-            logger.info(f"Notified user {waitlist_entry.user_id} about available ebook {ebook_id}")
+            logger.info("Notified user %s about available ebook %s", waitlist_entry.user_id, ebook_id)
 
     async def join_waitlist(
         self,
@@ -196,7 +196,7 @@ class IndieLendingService:
 
         if count > 0:
             await db.commit()
-            logger.info(f"Expired {count} overdue indie ebook borrows")
+            logger.info("Expired %s overdue indie ebook borrows", count)
 
         return count
 

@@ -194,7 +194,7 @@ class EbookFileService:
             async with aiofiles.open(file_path, "wb") as f:
                 await f.write(content)
         except OSError as e:
-            logger.error(f"Failed to write ebook file {file_path}: {e}")
+            logger.error("Failed to write ebook file %s: %s", file_path, e)
             raise InternalServerError(
                 code=ErrorCode.FILE_OPERATION_ERROR,
                 message="Failed to save ebook file"
@@ -253,12 +253,12 @@ class EbookFileService:
                 content_type=content_type,
             )
             logger.info(
-                f"Saved ebook file via storage service: key={key}, "
-                f"hash={file_hash[:16]}..., size={file_size}"
+                "Saved ebook file via storage service: key=%s, hash=%s..., size=%s",
+                key, file_hash[:16], file_size
             )
             return storage_path, file_hash, file_size
         except Exception as e:
-            logger.error(f"Failed to save ebook file via storage service: {e}")
+            logger.error("Failed to save ebook file via storage service: %s", e)
             raise InternalServerError(
                 code=ErrorCode.FILE_OPERATION_ERROR,
                 message="Failed to save ebook file"
@@ -272,7 +272,7 @@ class EbookFileService:
                 path.unlink()
                 return True
         except Exception as e:
-            logger.error(f"Failed to delete file {file_path}: {e}")
+            logger.error("Failed to delete file %s: %s", file_path, e)
         return False
 
     def _is_local_file(self, path_or_url: Optional[str]) -> bool:
@@ -313,7 +313,7 @@ class EbookFileService:
         try:
             source = Path(file_path)
             if not source.exists():
-                logger.warning(f"File not found for trash move: {file_path}")
+                logger.warning("File not found for trash move: %s", file_path)
                 return False, None
 
             # Create trash directory structure: trash_dir/author_id/ebook_id_timestamp/
@@ -636,7 +636,7 @@ class EbookFileService:
                 # For other formats, we can't easily extract text
                 return ""
         except Exception as e:
-            logger.error(f"Failed to extract text from {file_path}: {e}")
+            logger.error("Failed to extract text from %s: %s", file_path, e)
             return ""
 
     async def _extract_pdf_text(self, file_path: str, max_chars: int) -> str:
@@ -671,7 +671,7 @@ class EbookFileService:
         try:
             return await asyncio.to_thread(_sync_extract_pdf, file_path, max_chars)
         except Exception as e:
-            logger.error(f"PDF extraction error: {e}")
+            logger.error("PDF extraction error: %s", e)
             return ""
 
     async def _extract_epub_text(self, file_path: str, max_chars: int) -> str:
@@ -705,7 +705,7 @@ class EbookFileService:
         try:
             return await asyncio.to_thread(_sync_extract_epub, file_path, max_chars)
         except Exception as e:
-            logger.error(f"EPUB extraction error: {e}")
+            logger.error("EPUB extraction error: %s", e)
             return ""
 
     async def estimate_word_count(
@@ -754,7 +754,7 @@ class EbookFileService:
 
             return None, None
         except Exception as e:
-            logger.error(f"Word count estimation error: {e}")
+            logger.error("Word count estimation error: %s", e)
             return None, None
 
 
@@ -806,7 +806,7 @@ class AIContentReviewService:
             )
             return analysis
         except OllamaError as e:
-            logger.error(f"AI review failed: {e}")
+            logger.error("AI review failed: %s", e)
             # Return a neutral result that requires manual review
             return AIReviewResult(
                 quality_score=50,
@@ -913,7 +913,7 @@ Provide your analysis as JSON."""
             )
 
         except Exception as e:
-            logger.error(f"AI analysis failed: {e}")
+            logger.error("AI analysis failed: %s", e)
             raise OllamaError(f"Content analysis failed: {e}")
 
     def _parse_ai_response(self, response: str) -> dict:
@@ -962,12 +962,12 @@ class IndieLendingService:
         try:
             await recommendation_service.clear_cache(ebook_id=ebook_id)
         except Exception as exc:
-            logger.warning(f"Failed to clear recommendation cache for ebook {ebook_id}: {exc}")
+            logger.warning("Failed to clear recommendation cache for ebook %s: %s", ebook_id, exc)
 
         try:
             await trending_service.invalidate_cache()
         except Exception as exc:
-            logger.warning(f"Failed to invalidate trending cache after ebook {ebook_id} update: {exc}")
+            logger.warning("Failed to invalidate trending cache after ebook %s update: %s", ebook_id, exc)
 
     async def borrow_ebook(
         self,
@@ -1051,7 +1051,7 @@ class IndieLendingService:
                     borrow=borrow, ebook=ebook, author=author, db=db
                 )
             except Exception as e:
-                logger.error(f"Failed to create royalty transaction for borrow {borrow.id}: {e}")
+                logger.error("Failed to create royalty transaction for borrow %s: %s", borrow.id, e)
 
         return borrow
 
@@ -1108,7 +1108,7 @@ class IndieLendingService:
             waitlist_entry.notified_at = datetime.now(timezone.utc)
             waitlist_entry.notification_expires_at = datetime.now(timezone.utc) + timedelta(hours=48)
             await db.commit()
-            logger.info(f"Notified user {waitlist_entry.user_id} about available ebook {ebook_id}")
+            logger.info("Notified user %s about available ebook %s", waitlist_entry.user_id, ebook_id)
 
     async def join_waitlist(
         self,
@@ -1165,7 +1165,7 @@ class IndieLendingService:
 
         if count > 0:
             await db.commit()
-            logger.info(f"Expired {count} overdue indie ebook borrows")
+            logger.info("Expired %s overdue indie ebook borrows", count)
             for ebook_id in ebook_ids:
                 await self._invalidate_indie_caches(ebook_id)
 
