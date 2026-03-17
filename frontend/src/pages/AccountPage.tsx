@@ -673,7 +673,7 @@ export default function AccountPage(): React.ReactElement {
                         ) : (
                           <div className="space-y-2">
                             {myEvents.slice(0, 4).map((reg) => {
-                              const eventDate = new Date(reg.event_start_time)
+                              const eventDate = new Date(reg.event_start_time ?? '')
                               const now = new Date()
                               const diffDays = Math.ceil((eventDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
                               const isToday = diffDays === 0

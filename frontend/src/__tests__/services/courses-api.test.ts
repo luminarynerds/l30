@@ -895,7 +895,7 @@ describe('Courses API', () => {
     it('should support publish, unpublish, edit, republish workflow', async () => {
       // Start with published course
       mockFetch.mockResolvedValueOnce(mockResponse({ id: 1, is_published: true }))
-      let course = await getCourse(1)
+      let course: { id?: number; is_published?: boolean; title?: string; modules?: unknown[] } = await getCourse(1)
       expect(course.is_published).toBe(true)
 
       // Unpublish for editing

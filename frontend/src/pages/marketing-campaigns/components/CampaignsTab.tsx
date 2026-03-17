@@ -26,7 +26,6 @@ import {
   type MarketingCampaign,
   type CampaignCreate,
   type CampaignUpdate,
-  type InterestCategory,
   getCampaignStatusLabel,
   getCampaignStatusColor,
   getCampaignTypeLabel,

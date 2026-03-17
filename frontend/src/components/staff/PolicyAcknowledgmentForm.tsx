@@ -145,7 +145,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
 
                         <p className="text-xs text-earth-600 dark:text-earth-300">
                           v{policy.version} • Effective:{' '}
-                          {new Date(policy.effective_date).toLocaleDateString()}
+                          {new Date(policy.effective_date ?? '').toLocaleDateString()}
                         </p>
                       </div>
 

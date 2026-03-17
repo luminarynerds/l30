@@ -336,7 +336,7 @@ describe('AccountTabsOverflow', () => {
       )
 
       const tab = screen.getByRole('tab', { name: /overview/i })
-      await userEvent.keyboard('{ArrowRight}', { target: tab })
+      await userEvent.keyboard('{ArrowRight}')
 
       // onKeyDown should be called or handled internally
       expect(tab).toBeInTheDocument()

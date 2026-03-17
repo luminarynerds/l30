@@ -146,7 +146,7 @@ export default function CatalogResultsList({
                 >
                   <CatalogListCard
                     item={item}
-                    source={item.source}
+                    {...(item.source != null ? { source: item.source } : {})}
                     simplifiedView={effectiveSimplifiedView}
                     quietMode={effectiveQuietMode}
                     showImages={effectiveShowImages}

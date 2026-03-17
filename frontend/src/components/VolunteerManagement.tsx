@@ -604,9 +604,9 @@ const TrainingTab: React.FC = () => {
                 <p className="font-medium">{training.training_type}</p>
                 <p className="text-sm text-muted-foreground">
                   {training.status === 'completed' ? (
-                    <>Completed {new Date(training.completed_at).toLocaleDateString()}</>
+                    <>Completed {new Date(training.completed_at ?? '').toLocaleDateString()}</>
                   ) : (
-                    <>Due {new Date(training.due_at).toLocaleDateString()}</>
+                    <>Due {new Date(training.due_at ?? '').toLocaleDateString()}</>
                   )}
                 </p>
               </div>

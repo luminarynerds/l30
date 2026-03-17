@@ -28,7 +28,7 @@ export function useActivityHistory(): UseActivityHistoryReturn {
   const loadActivityData = useCallback(async (token: string, patronId: number) => {
     setIsLoadingActivity(true)
     try {
-      const response = await getPatronActivity(token, patronId, { page: 1, limit: 100 })
+      const response = await getPatronActivity(token, patronId, { page: 1, perPage: 100 })
       setActivityHistory(response.activities)
     } catch (_err) {
       toast.error("Failed to load activity data")

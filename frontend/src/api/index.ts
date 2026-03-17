@@ -204,6 +204,9 @@ export { type TimelineEvent } from './domains/admin'
 // CourseEnrollment: learning vs reference → prefer learning
 export { type CourseEnrollment } from './domains/learning'
 
+// submitQuiz: makerspace vs learning → prefer learning
+export { submitQuiz } from './domains/learning'
+
 // FeedbackType: staff vs reference → prefer reference
 export { type FeedbackType } from './domains/reference'
 

@@ -55,7 +55,7 @@ const mockStats = {
 
 const mockActivityFeed = [
   {
-    id: '1',
+    id: 1,
     type: 'checkout' as const,
     description: 'Item checked out',
     patron_name: 'John Doe',
@@ -63,7 +63,7 @@ const mockActivityFeed = [
     timestamp: new Date().toISOString()
   },
   {
-    id: '2',
+    id: 2,
     type: 'return' as const,
     description: 'Item returned',
     patron_name: 'Jane Smith',
@@ -71,7 +71,7 @@ const mockActivityFeed = [
     timestamp: new Date(Date.now() - 3600000).toISOString()
   },
   {
-    id: '3',
+    id: 3,
     type: 'hold_ready' as const,
     description: 'Hold ready for pickup',
     patron_name: 'Bob Johnson',

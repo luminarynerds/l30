@@ -225,11 +225,6 @@ export function createMockQueryClient() {
         retry: false,
       },
     },
-    logger: {
-      log: () => {},
-      warn: () => {},
-      error: () => {},
-    },
   })
 }
 
