@@ -44,8 +44,15 @@ import {
 } from '@/api/indie-api'
 import { useTranslation } from '@/i18n'
 import EbookActionPanel from '@/components/indie/EbookActionPanel'
+import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
 import { getRatingInfo } from '@/utils/content-ratings'
+
+function formatGenre(genre: string): string {
+  return genre
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+}
 
 function StarRating({ rating }: { rating: number }): React.ReactElement {
   const { t } = useTranslation()
@@ -126,6 +133,7 @@ function ReviewCard({ review }: { review: PublicReview }): React.ReactElement {
 
 export default function IndieBookDetailPage(): React.ReactElement {
   const { t } = useTranslation()
+  const { settings } = useAccessibility()
   const { slug } = useParams<{ slug: string }>()
   const { user } = useAuth()
   const queryClient = useQueryClient()
@@ -247,7 +255,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
             <>
               <span className="mx-2">/</span>
               <Link to={`/indie/genre/${encodeURIComponent(book.genre)}`} className="hover:text-lsc-orange hover:underline">
-                {book.genre}
+                {formatGenre(book.genre)}
               </Link>
             </>
           )}
@@ -325,10 +333,12 @@ export default function IndieBookDetailPage(): React.ReactElement {
                   </span>
                 </div>
               )}
-              <span className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
-                <Users className="w-4 h-4" />
-                {book.total_borrows} borrows
-              </span>
+              {!settings.noFOMO && book.total_borrows > 0 && (
+                <span className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <Users className="w-4 h-4" />
+                  {book.total_borrows} readers
+                </span>
+              )}
               <span className={clsx('px-3 py-1 rounded-full text-sm font-medium', ratingInfo.color)}>
                 {ratingInfo.label}
               </span>
@@ -341,7 +351,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                   to={`/indie/genre/${encodeURIComponent(book.genre)}`}
                   className="px-3 py-1 bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream rounded-full text-sm hover:bg-lsc-orange/20"
                 >
-                  {book.genre}
+                  {formatGenre(book.genre)}
                 </Link>
               )}
               {book.subjects?.map((subject) => (
