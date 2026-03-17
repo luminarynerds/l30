@@ -14,9 +14,25 @@ from .middleware.logging_middleware import RequestLoggingMiddleware
 from .api.v1 import auth, catalog, releases, events, circulation, staff, cohorts, board, acquisition, inventory, reports, ai_settings
 from .api.v1 import reading, reading_programs
 from .api.v1 import ai_tools, announcements, community, organization_features
+from .api.v1 import library_agents
 from .api.v1 import metislib_ebooks, patron_requests, site_search
 from .api.v1 import rooms, system_status, panic_alert
 from .api.v1 import account_security
+# Batch 5: Previously disabled modules (all import clean, all DB tables exist)
+from .api.v1 import (
+    knowledge_base, learning, learning_paths, learning_lessons,
+    learning_certificates, learning_quizzes, learning_gamification,
+    reading_lists_public, reading_minutes, makerspace, training,
+    lifecycle, monitoring, streaming, sip2, rfid, rfid_simulator,
+    manga_cataloging, comic_cataloging, marketing, usage_statistics,
+    linked_data, sparql, lcsh, material_cost, rubrics, review_responses,
+    compliance, law_enforcement, state_compliance, unified_compliance_audit,
+    link_health, meta_tags, favorites, patron_communication, patron_engagement,
+    support, work_relationships, intelligent_scheduling,
+    overdrive, overdrive_staff, threat_response, series_management,
+    postgres_search, notifications,
+)
+from .api.v1.staff import ebook_curation as staff_ebook_curation
 from .api.v1.indie import catalog as indie_catalog, lending as indie_lending, authors as indie_authors
 from .api.v1.indie import (
     watermark as indie_watermark, pod as indie_pod, dmca as indie_dmca,
@@ -198,6 +214,7 @@ app.include_router(reading.router, prefix="/api/v1")
 app.include_router(reading_programs.router, prefix="/api/v1")
 app.include_router(releases.router, prefix="/api/v1")
 app.include_router(ai_tools.router, prefix="/api/v1")
+app.include_router(library_agents.router, prefix="/api/v1")
 app.include_router(announcements.router, prefix="/api/v1")
 app.include_router(community.router, prefix="/api/v1")
 app.include_router(organization_features.router, prefix="/api/v1")
@@ -467,6 +484,61 @@ app.include_router(strategic_sub_goals.router, prefix="/api/v1")
 app.include_router(strategic_sub_milestones.router, prefix="/api/v1")
 app.include_router(strategic_sub_plans.router, prefix="/api/v1")
 app.include_router(strategic_templates.router, prefix="/api/v1")
+
+# --- Batch 5: Previously disabled modules ---
+app.include_router(knowledge_base.router, prefix="/api/v1")
+app.include_router(learning.router, prefix="/api/v1")
+app.include_router(learning_paths.router, prefix="/api/v1")
+app.include_router(learning_lessons.router, prefix="/api/v1")
+app.include_router(learning_certificates.router, prefix="/api/v1")
+app.include_router(learning_quizzes.router, prefix="/api/v1")
+app.include_router(learning_gamification.router, prefix="/api/v1")
+app.include_router(reading_lists_public.router, prefix="/api/v1")
+app.include_router(reading_minutes.router, prefix="/api/v1")
+app.include_router(makerspace.router, prefix="/api/v1")
+app.include_router(training.router, prefix="/api/v1")
+app.include_router(lifecycle.router, prefix="/api/v1")
+app.include_router(monitoring.router, prefix="/api/v1")
+app.include_router(streaming.router, prefix="/api/v1")
+app.include_router(sip2.router, prefix="/api/v1")
+app.include_router(rfid.router, prefix="/api/v1")
+app.include_router(rfid_simulator.router, prefix="/api/v1")
+app.include_router(manga_cataloging.router, prefix="/api/v1")
+app.include_router(comic_cataloging.router, prefix="/api/v1")
+app.include_router(marketing.router, prefix="/api/v1")
+app.include_router(usage_statistics.router, prefix="/api/v1")
+app.include_router(linked_data.router, prefix="/api/v1")
+app.include_router(sparql.router, prefix="/api/v1")
+app.include_router(lcsh.router, prefix="/api/v1")
+app.include_router(material_cost.router, prefix="/api/v1")
+app.include_router(rubrics.router, prefix="/api/v1")
+app.include_router(review_responses.router, prefix="/api/v1")
+app.include_router(compliance.router, prefix="/api/v1")
+app.include_router(law_enforcement.router, prefix="/api/v1")
+app.include_router(state_compliance.router, prefix="/api/v1")
+app.include_router(unified_compliance_audit.router, prefix="/api/v1")
+app.include_router(link_health.router, prefix="/api/v1")
+app.include_router(meta_tags.router, prefix="/api/v1")
+app.include_router(favorites.router, prefix="/api/v1")
+app.include_router(patron_communication.router, prefix="/api/v1")
+app.include_router(patron_engagement.router, prefix="/api/v1")
+app.include_router(support.router, prefix="/api/v1")
+app.include_router(work_relationships.router, prefix="/api/v1")
+app.include_router(intelligent_scheduling.router, prefix="/api/v1")
+app.include_router(overdrive.router, prefix="/api/v1")
+app.include_router(overdrive_staff.router, prefix="/api/v1")
+app.include_router(threat_response.router, prefix="/api/v1")
+app.include_router(series_management.router, prefix="/api/v1")
+app.include_router(postgres_search.router, prefix="/api/v1")
+app.include_router(notifications.router, prefix="/api/v1")
+app.include_router(staff_ebook_curation.router, prefix="/api/v1")
+# Secondary routers from already-registered modules
+app.include_router(book_challenges.resources_router, prefix="/api/v1")
+app.include_router(ban_tracker.advocacy_router, prefix="/api/v1")
+app.include_router(patron_onboarding.analytics_router, prefix="/api/v1")
+app.include_router(meeting_rooms.staff_router, prefix="/api/v1")
+app.include_router(patron_account.staff_router, prefix="/api/v1")
+app.include_router(ebook_access_cards.admin_router, prefix="/api/v1")
 
 
 @app.on_event("startup")
