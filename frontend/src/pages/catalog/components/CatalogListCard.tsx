@@ -26,6 +26,7 @@ import {
   statusLabel,
   statusIcon,
   FORMAT_LABELS,
+  catalogItemLink,
 } from '@/pages/catalog/utils/catalogHelpers'
 import { getMoodTags } from '@/pages/catalog/utils/catalogItemUtils'
 
@@ -72,7 +73,7 @@ export const FORMAT_ICONS: Record<string, React.ReactNode> = {
 const SOURCE_BADGE_COLORS: Record<string, string> = {
   local: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
   overdrive: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300',
-  indie: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+  indie: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
   hoopla: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
   kanopy: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
 }
@@ -119,7 +120,7 @@ export default function CatalogListCard({
 
   return (
     <Link
-      to={`/catalog/${item.id}`}
+      to={catalogItemLink(item.id, item.title, source)}
       className="block bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
       aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${formatLabel}${item.is_large_print ? ', Large Print' : ''}, ${statusText}`}
     >

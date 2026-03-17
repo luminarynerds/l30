@@ -1055,7 +1055,8 @@
       "movies": "regarder",
       "games": "jouer",
       "kits": "emprunter",
-      "equipment": "emprunter"
+      "equipment": "emprunter",
+      "indieEbooks": "discover"
     },
     "formatChipLabels": {
       "book": "Livres",
@@ -1063,7 +1064,8 @@
       "dvd": "Films",
       "game": "Jeux",
       "kit": "Kits",
-      "equipment": "Équipement"
+      "equipment": "Équipement",
+      "indie_ebook": "Indie"
     },
     "browseByFormat": "Parcourir par format",
     "filterGroups": {

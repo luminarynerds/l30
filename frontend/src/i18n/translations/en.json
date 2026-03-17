@@ -1011,7 +1011,8 @@
       "movies": "watch",
       "games": "play",
       "kits": "borrow",
-      "equipment": "borrow"
+      "equipment": "borrow",
+      "indieEbooks": "discover"
     },
     "formatChipLabels": {
       "book": "Books",
@@ -1020,7 +1021,8 @@
       "dvd": "Movies",
       "game": "Games",
       "kit": "Kits",
-      "equipment": "Equipment"
+      "equipment": "Equipment",
+      "indie_ebook": "Indie"
     },
     "browseByFormat": "Browse by format",
     "filterGroups": {

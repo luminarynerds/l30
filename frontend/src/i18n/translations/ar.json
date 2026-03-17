@@ -1055,7 +1055,8 @@
       "movies": "شاهد",
       "games": "العب",
       "kits": "استعِر",
-      "equipment": "استعِر"
+      "equipment": "استعِر",
+      "indieEbooks": "discover"
     },
     "formatChipLabels": {
       "book": "كتب",
@@ -1063,7 +1064,8 @@
       "dvd": "أفلام",
       "game": "ألعاب",
       "kit": "أطقم",
-      "equipment": "معدات"
+      "equipment": "معدات",
+      "indie_ebook": "Indie"
     },
     "browseByFormat": "تصفح حسب التنسيق",
     "filterGroups": {

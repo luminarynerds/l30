@@ -971,7 +971,8 @@
       "movies": "观看",
       "games": "游玩",
       "kits": "借阅",
-      "equipment": "借阅"
+      "equipment": "借阅",
+      "indieEbooks": "discover"
     },
     "formatChipLabels": {
       "book": "图书",
@@ -979,7 +980,8 @@
       "dvd": "电影",
       "game": "游戏",
       "kit": "套件",
-      "equipment": "设备"
+      "equipment": "设备",
+      "indie_ebook": "Indie"
     },
     "browseByFormat": "按格式浏览",
     "filterGroups": {
