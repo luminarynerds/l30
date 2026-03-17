@@ -281,13 +281,6 @@ async def download_ebook(
     if not file_path:
         raise HTTPException(status_code=404, detail=error_detail("FILE_NOT_ON_SERVER"))
 
-    # Only increment download count on initial request (not range requests)
-    range_header = request.headers.get("range")
-    if not range_header:
-        borrow.download_count += 1
-        await log_ebook_event(db, current_user.id, "indie", "download", ebook.title, source_ref_id=borrow.id)
-        await db.commit()
-
     # Determine content type
     content_types = {
         EbookFormat.PDF: "application/pdf",
@@ -296,11 +289,48 @@ async def download_ebook(
         EbookFormat.AZW3: "application/vnd.amazon.ebook",
     }
     content_type = content_types.get(ebook.file_format, "application/octet-stream")
-
-    # Safe filename
     safe_filename = f"{ebook.title.replace('/', '_')}.{ebook.file_format.value}"
 
-    # Return range-aware response with streaming support
+    # Only increment download count on initial request (not range requests)
+    range_header = request.headers.get("range")
+    if not range_header:
+        borrow.download_count += 1
+        await log_ebook_event(db, current_user.id, "indie", "download", ebook.title, source_ref_id=borrow.id)
+
+        # Apply social DRM watermark on first full download
+        try:
+            from ....services.watermark_service import WatermarkService
+            from ....utils.patron_hash import generate_patron_hash
+
+            with open(str(file_path), "rb") as f:
+                file_bytes = f.read()
+
+            watermark_svc = WatermarkService()
+            watermarked_bytes, watermark_id = await watermark_svc.apply_and_record(
+                file_bytes=file_bytes,
+                file_format=ebook.file_format.value if ebook.file_format else "epub",
+                borrow_id=borrow.id,
+                user_id=current_user.id,
+                ebook_id=ebook.id,
+                patron_hash=generate_patron_hash(current_user.id),
+                db=db,
+            )
+
+            # Return watermarked file directly
+            from fastapi.responses import Response
+            return Response(
+                content=watermarked_bytes,
+                media_type=content_type,
+                headers={
+                    "Content-Disposition": f'attachment; filename="{safe_filename}"',
+                    "Content-Length": str(len(watermarked_bytes)),
+                },
+            )
+        except Exception:
+            logger.exception("Watermark failed for borrow %d, serving unwatermarked file", borrow.id)
+            await db.commit()
+
+    # Fallback: range requests or watermark failure — serve from disk
     return await create_range_response(
         request=request,
         file_path=str(file_path),
