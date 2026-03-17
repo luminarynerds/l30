@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/browser"
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import {
   getMyCheckouts,
@@ -28,6 +28,8 @@ import {
 import toast from 'react-hot-toast'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '@/i18n'
+
+const MyBooksPage = lazy(() => import('./MyBooksPage'))
 import { fetchApi } from '@/lib/api-client'
 import { NotificationsSection } from '../components/account/NotificationsSection'
 import { getNotificationPreferences, updateNotificationPreferences, NotificationPreferences } from '@/api/notifications-api'
@@ -465,6 +467,7 @@ export default function AccountPage(): React.ReactElement {
   const tabs = [
     { id: 'overview' as const, label: 'Overview', icon: User },
     { id: 'checkouts' as const, label: 'Checkouts', icon: Book },
+    { id: 'ebooks' as const, label: 'My Ebooks', icon: BookMarked },
     { id: 'holds' as const, label: 'Holds', icon: Clock },
     { id: 'favorites' as const, label: 'Favorites', icon: Heart },
     { id: 'lists' as const, label: 'Lists', icon: List },
@@ -555,9 +558,9 @@ export default function AccountPage(): React.ReactElement {
 
                   {/* Quick links + Subscription */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-                    <Link
-                      to="/my-books"
-                      className="flex items-center gap-4 p-4 bg-lsc-orange/5 dark:bg-lsc-orange/10 rounded-2xl border border-lsc-orange/20 hover:border-lsc-orange/40 transition-colors"
+                    <button
+                      onClick={() => setActiveTab('ebooks')}
+                      className="flex items-center gap-4 p-4 bg-lsc-orange/5 dark:bg-lsc-orange/10 rounded-2xl border border-lsc-orange/20 hover:border-lsc-orange/40 transition-colors text-left w-full"
                     >
                       <BookMarked className="w-8 h-8 text-lsc-orange flex-shrink-0" />
                       <div>
@@ -565,7 +568,7 @@ export default function AccountPage(): React.ReactElement {
                         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">View all borrowed ebooks</p>
                       </div>
                       <ChevronRight className="w-5 h-5 text-lsc-orange/50 ml-auto" />
-                    </Link>
+                    </button>
 
                     {subscription ? (
                       <Link
@@ -845,6 +848,16 @@ export default function AccountPage(): React.ReactElement {
                     </div>
                   )}
                 </div>
+              )}
+
+              {activeTab === 'ebooks' && (
+                <Suspense fallback={
+                  <div className="flex justify-center py-12">
+                    <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+                  </div>
+                }>
+                  <MyBooksPage />
+                </Suspense>
               )}
 
               {activeTab === 'holds' && (

@@ -112,6 +112,12 @@ export function useBreadcrumbs(): Breadcrumb[] {
         case 'seed-library':
           label = 'Seed Library'
           break
+        case 'my-books':
+          label = 'My Books'
+          break
+        case 'my-shelf':
+          label = 'My Shelf'
+          break
         case 'book-clubs':
           label = 'Book Clubs'
           break
