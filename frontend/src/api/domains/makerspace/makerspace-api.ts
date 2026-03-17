@@ -642,7 +642,7 @@ export async function uploadJobFile(
   formData.append('file', file)
 
   const response = await fetch(
-    `${import.meta.env.VITE_API_URL || '${API_BASE}'}/makerspace/jobs/upload?job_id=${jobId}`,
+    `${import.meta.env.VITE_API_URL || '/api/v1'}/makerspace/jobs/upload?job_id=${jobId}`,
     {
       method: 'POST',
       headers: {
